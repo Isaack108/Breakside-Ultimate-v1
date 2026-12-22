@@ -13,6 +13,7 @@ PR 2 of the [change plan](research/change-plan.md#build-order), built: change 7,
 - **RSA Sets and 10-20-30s are planned for nobody until Build exists.** Advanced already replaced that block with intervals built from point length. The other sprints, 5-10-5s and shuttles are still in Advanced.
 - **In-season, Foundation gets the bike instead of repeat sprints.** Small-sided games would need a group on yet another day, and practices supply them.
 - **A bike session always offers a run in its swap menu.** Players without a bike are part of v1.0, and swaps by equipment come only in Phase 3. The exception is when running is skipped as an injury limit.
+- **In Foundation, the *Top-speed sprinting* limit covers accelerations and falling starts.** They are the fastest running left there, and a player with a pulled hamstring picks that limit. Advanced keeps its accelerations. Look at this again when PR 11 adds flying 10s.
 - **Tempo runs at an easy pace, under 70%,** are the audit's suggestion that the change plan had missed. They are now part of PR 11.
 
 ### Foundation gets landing drills instead of reactive jumps

@@ -357,7 +357,7 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
 | Area | Covers |
 |---|---|
-| Top-speed sprinting | max-velocity and flying sprints |
+| Top-speed sprinting | max-velocity and flying sprints. In Foundation, accelerations and falling starts, the fastest running you do there |
 | Short sprints & cutting | acceleration, cuts, stops, agility |
 | Jumping & landing | landing drills, bounds, skying for the disc |
 | Running conditioning | tempo, shuttles, repeat sprints, long runs |
@@ -379,8 +379,8 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
 Some starting points: a sore heel or plantar fasciitis, running, jumping and
 top speed on Easier. A pulled hamstring, top speed and short sprints & cutting on
-Skip, and deadlifts & hamstrings on Easier. (In Foundation, top speed alone removes
-nothing: your sprints are all short ones.) A jammed finger, throwing, catching and pulling & grip
+Skip, and deadlifts & hamstrings on Easier. (Top speed takes out the sprints; short
+sprints & cutting also takes out the stops and cuts.) A jammed finger, throwing, catching and pulling & grip
 on Skip.
 
 Limits apply from today on, including a workout you have already started;

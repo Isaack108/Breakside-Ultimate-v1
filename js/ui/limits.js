@@ -4,8 +4,8 @@ import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort, mondayOf } from '../util.js';
 import { freezeDay, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import {
-  catsFor, easedAreas, exerciseBlocked, hasAnyLimit, LIMIT_AREAS, LIMIT_LEVELS, limits, limitsActive,
-  normalizeLimits
+  catsFor, easedAreas, exerciseBlocked, hasAnyLimit, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
+  limitsActive, normalizeLimits
 } from '../engine/limits.js';
 import { loadWeekData } from '../engine/week.js';
 import { renderBank } from './bank.js';
@@ -88,7 +88,7 @@ function renderLimitsEditor(){
     const lv = L.areas[a.key] || 'full';
     const head = a.group !== group ? '<div class="hp-lim-group">' + esc(a.group) + '</div>' : '';
     group = a.group;
-    return head + '<div class="hp-lim-row"><div class="hp-lim-label">' + esc(a.label) + '<small>' + esc(a.hint) + '</small></div>' +
+    return head + '<div class="hp-lim-row"><div class="hp-lim-label">' + esc(a.label) + '<small>' + esc(limitHint(a)) + '</small></div>' +
       '<div class="hp-lim-seg" role="radiogroup" aria-label="' + esc(a.label) + '">' +
       LIMIT_LEVELS.map(l=>'<button type="button" role="radio" class="hp-lim-btn ' + l.key + (lv === l.key ? ' on' : '') +
         '" aria-checked="' + (lv === l.key) + '" data-area="' + a.key + '" data-lv="' + l.key + '">' + l.label + '</button>').join('') +

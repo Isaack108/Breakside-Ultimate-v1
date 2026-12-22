@@ -38,7 +38,8 @@ export function catsFor(color){
 // hardest and trims sets and minutes on the rest; Skip drops everything that
 // uses it. Single exercises can also be skipped by name ("this hurts").
 export const LIMIT_AREAS = [
-  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'max-velocity and flying sprints' },
+  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'max-velocity and flying sprints',
+    foundationHint:'accelerations and falling starts, the fastest running in Foundation' },
   { key:'cutting',  group:'Running & jumping', label:'Short sprints & cutting', hint:'acceleration, cuts, stops, agility' },
   { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'landing drills, bounds, skying for the disc' },
   { key:'running',  group:'Running & jumping', label:'Running conditioning',    hint:'tempo, shuttles, repeat sprints, long runs' },
@@ -69,6 +70,12 @@ const LIMIT_TAGS = {
   g1:{hinge:2}, g9:{core:1}, g15:{running:1, cutting:1},
   g17:{jumping:1}, g18:{jumping:1}, g19:{jumping:2}, g20:{jumping:2, cutting:1}, g21:{jumping:1}, g22:{jumping:1}
 };
+// Foundation has no flying sprints, so accelerations are the fastest running in it. A
+// player with a pulled hamstring picks "Top-speed sprinting", which has to cover them.
+const FOUNDATION_LIMIT_TAGS = { r15:{cutting:1, speed:1}, r16:{cutting:1, speed:1} };
+const limitTagsOf = ex => ex && ((!isAdvanced() && FOUNDATION_LIMIT_TAGS[ex.id]) || LIMIT_TAGS[ex.id]);
+// What the editor says an area covers, at your tier.
+export const limitHint = area => (!isAdvanced() && area.foundationHint) || area.hint;
 // Sets and minutes left on an exercise eased by a limit: about two-thirds.
 export const EASE_SCALE = 0.67;
 export function normalizeLimits(raw){
@@ -93,13 +100,13 @@ export function exerciseBlocked(ex, L){
   if(!ex) return false;
   L = L || limits();
   if(L.skipEx.indexOf(ex.id) >= 0) return true;
-  const tags = LIMIT_TAGS[ex.id];
+  const tags = limitTagsOf(ex);
   if(!tags) return false;
   return Object.keys(tags).some(a=>{ const lv = limitLevel(a, L); return lv === 'skip' || (lv === 'easy' && tags[a] >= 2); });
 }
 // The Easier areas an exercise uses lightly: it stays, with less volume.
 export function easedAreas(ex, L){
-  const tags = ex && LIMIT_TAGS[ex.id];
+  const tags = limitTagsOf(ex);
   if(!tags) return [];
   return LIMIT_AREAS.filter(a=> tags[a.key] === 1 && limitLevel(a.key, L) === 'easy');
 }
