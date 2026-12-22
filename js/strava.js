@@ -2,7 +2,7 @@
 import { addDays, parseISODate } from './util.js';
 import { activities, saveActivities, saveSettings, setActivities, settings, todayStr } from './storage/state.js';
 import { toast } from './ui/dom.js';
-import { rerenderActive } from './app.js';
+import { rerenderActive } from './ui/panels.js';
 
 // ---------- Strava ----------
 // Strava OAuth needs a client secret for the code->token exchange, which cannot

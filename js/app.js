@@ -7,8 +7,8 @@ import {
   checklistCache, clearProgressionMemo, compliance, dateStatusCache, loadActivities, loadCompliance,
   loadDateStatus, loadDayPlan, loadDaySubstitutions, loadEvents, loadLockedDays, loadOverload,
   loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, overridesCache,
-  planCache, readinessCache, resetDayCaches, RETAIN_DAYS, saveDateStatus, saveDayChecklist, saveDayOverrides,
-  saveSettings, settings, setToday, todayDate, todayStr, unfreezeDay
+  planCache, resetDayCaches, RETAIN_DAYS, saveDateStatus, saveDayChecklist, saveDayOverrides, saveSettings,
+  settings, setToday, todayDate, todayStr, unfreezeDay
 } from './storage/state.js';
 import { syncConfig, syncInit } from './storage/sync.js';
 import { SEASON_GAME_WINDOW } from './engine/calendar.js';
@@ -17,59 +17,21 @@ import { maybeAutoUnlockTier, SNAPSHOT_WINDOW } from './engine/scoring.js';
 import { snapshotRecentWeeks } from './engine/week.js';
 import { renderAthlete } from './ui/athlete.js';
 import { renderBank, renderFilterRow } from './ui/bank.js';
-import { renderCalendar } from './ui/calendar.js';
 import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
+import { activePanel, rerenderActive, showPanel, updateTabBadge } from './ui/panels.js';
 import { paintSyncState } from './ui/sync-card.js';
 import { dayForm, renderDay } from './ui/today.js';
 import {
   calMonthAnchor, dayViewDate, openDay, setCalMonthAnchor, setDayViewDate, setOpenDay, setOpenLoadSlotKey,
   setOpenSwapSlotKey, setWeekAnchor, weekAnchor
 } from './ui/view.js';
-import { renderDays, scrollToToday, updateTodayJump } from './ui/week.js';
+import { renderDays, updateTodayJump } from './ui/week.js';
 import { captureStravaRedirect, stravaCanRefresh, stravaSync } from './strava.js';
 
 function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
 paintTodayLabel();
-let didInitialTodayScroll = false;
-
-// ---------- panel switching & whole-app refresh ----------
-function activePanel(){ const t = $('.hp-tab.active'); return t ? t.dataset.panel : 'day'; }
-export function updateTabBadge(){
-  const r = readinessCache[todayStr];
-  const tab = $('.hp-tab[data-panel="day"]');
-  if(tab) tab.classList.toggle('needs-checkin', !(r && r.logged));
-}
-export async function showPanel(name){
-  $$('.hp-tab').forEach(t=>{
-    const on = t.dataset.panel === name;
-    t.classList.toggle('active', on);
-    t.setAttribute('aria-selected', on ? 'true' : 'false');
-    t.tabIndex = on ? 0 : -1;
-  });
-  $$('.hp-panel').forEach(p=>p.classList.toggle('active', p.id === 'panel-' + name));
-  if(name === 'day') await renderDay();
-  if(name === 'week'){
-    await renderDays();
-    if(!didInitialTodayScroll && weekDates(weekAnchor).indexOf(todayStr) >= 0){
-      didInitialTodayScroll = true;
-      requestAnimationFrame(()=>scrollToToday(false));
-    }
-  }
-  if(name === 'calendar') await renderCalendar();
-  if(name === 'athlete') renderAthlete();
-  updateTodayJump();
-  updateTabBadge();
-}
-export async function rerenderActive(){
-  const p = activePanel();
-  if(p === 'day') await renderDay();
-  else if(p === 'week') await renderDays();
-  else if(p === 'calendar') await renderCalendar();
-  else if(p === 'athlete') renderAthlete();
-  updateTabBadge();
-}
 async function loadCoreState(){
   await loadSettings();
   await loadEvents();

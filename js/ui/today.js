@@ -12,6 +12,7 @@ import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
+import { updateTabBadge } from './panels.js';
 import { readinessFormHtml, readinessState, wireReadinessForm } from './readiness.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { renderSubstituteModal } from './substitute.js';
@@ -20,7 +21,6 @@ import {
   dayChipsHtml, dayNoteText, daySummaryText, exerciseCount, exerciseRowsHtml, toggleDayLock, toggleDayOff,
   wireExerciseRows
 } from './workout-rows.js';
-import { updateTabBadge } from '../app.js';
 import { stravaConnected } from '../strava.js';
 
 // ---------- render: Today (single-day) view ----------

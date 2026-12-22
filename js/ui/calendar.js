@@ -4,9 +4,9 @@ import { esc, parseISODate, toISODate } from '../util.js';
 import { compliance, loadDateStatus, saveDateStatus, todayStr } from '../storage/state.js';
 import { getEffectiveStatus } from '../engine/calendar.js';
 import { $, $$ } from './dom.js';
+import { showPanel } from './panels.js';
 import { calMonthAnchor, setCalMonthAnchor, setDayViewDate } from './view.js';
 import { toggleDayOff } from './workout-rows.js';
-import { showPanel } from '../app.js';
 
 let calSelectedDate = null;
 

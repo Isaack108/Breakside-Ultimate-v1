@@ -4,9 +4,9 @@ import { clearReadiness, DEFAULT_READINESS, readinessCache, saveReadiness } from
 import { bodyBatteryZone, getReadinessScale, RHR_ELEVATED_BPM, stressZone } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { $, $$, toast } from './dom.js';
+import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openReadinessDate, setOpenReadinessDate } from './view.js';
-import { rerenderActive } from '../app.js';
 
 // ---------- readiness form (shared by the Today tab and the week-view modal) ----------
 // Copies every stored field, so editing an older check-in keeps values the

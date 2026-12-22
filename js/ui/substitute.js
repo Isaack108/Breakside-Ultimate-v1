@@ -2,8 +2,8 @@
 import { COLORS } from '../data.js';
 import { daySubstitutions, setDaySubstitution } from '../storage/state.js';
 import { $, $$, toast } from './dom.js';
+import { rerenderActive } from './panels.js';
 import { openSubstituteDate, setOpenSubstituteDate } from './view.js';
-import { rerenderActive } from '../app.js';
 
 // ---------- render: substitute modal ----------
 export function renderSubstituteModal(dayInfo){

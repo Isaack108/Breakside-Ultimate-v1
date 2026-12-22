@@ -10,6 +10,7 @@ import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
+import { showPanel } from './panels.js';
 import { renderReadinessModal } from './readiness.js';
 import { renderSubstituteModal } from './substitute.js';
 import {
@@ -19,7 +20,6 @@ import {
 import {
   dayChipsHtml, dayNoteText, exerciseRowsHtml, toggleDayLock, toggleDayOff, wireExerciseRows
 } from './workout-rows.js';
-import { showPanel } from '../app.js';
 
 let setupOpen = false;
 
