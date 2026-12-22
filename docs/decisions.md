@@ -38,7 +38,7 @@ v1.0 is a clean start (see [vision.md](vision.md), "Out of scope"). Storage keys
 
 ## Known issues for the Firebase step
 
-Both were reproduced in a browser on 2026-12-22.
+Checked in a browser on 2026-12-22. The restore issue was reproduced in full. For the startup issue, the unwanted uploads were seen joining the queue; the overwrite itself follows from the sync code and was not tested against a real Firebase project.
 
 ### Startup scores past days before sync connects
 
