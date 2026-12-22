@@ -6,6 +6,7 @@ import {
   readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, dayClass, getEffectiveStatus } from './calendar.js';
+import { hasLanding, landingDaysPerWeek, landingDrills } from './landing.js';
 import { catsForPlan, isAdvanced } from './limits.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
 import { getReadinessScale } from './readiness.js';
@@ -66,7 +67,7 @@ export function tierLabel(n){
 }
 export function getExerciseOrderForSession(color, categories){
   if(color === 'red'){
-    const order = ['acceleration', 'contrast_reactive', 'top_speed', 'reactive_plyo', 'deceleration', 'multidirectional_cod'];
+    const order = ['acceleration', 'contrast_reactive', 'top_speed', 'deceleration', 'multidirectional_cod'];
     return categories.map(c=>c.key).sort((a,b)=> order.indexOf(a) - order.indexOf(b));
   }
   if(color === 'blue'){
@@ -147,6 +148,8 @@ const PLANNED_REST_ALLOWANCE = 2;
 // not by the day, so the dose is steady and never lands right before a hard
 // session.
 export const PREHAB_CATS = { posterior_chain_prehab: 'hamstring', ankle_calf: 'ankle' };
+// Green blocks with their own placement, which a day's recovery work never draws on.
+export const PLACED_CATS = Object.assign({ warm_up: true, landing: true }, PREHAB_CATS);
 const PREHAB_PER_WEEK = {
   hamstring: { offseason: 2, preseason: 2, inseason: 1 },
   ankle:     { offseason: 2, preseason: 2, inseason: 2 }
@@ -164,7 +167,7 @@ export function computeCustomWeek(dates){
     const readinessScale = getReadinessScale(readiness, dateStr);
     const comp = compliance[dateStr] || null;
     return { dateStr, day: dayOfWeekName(dateStr), idx, status, cls,
-      counts:{green:0, blue:0, orange:0, red:0, skill:0}, readiness, readinessScale, comp, prehab: [] };
+      counts:{green:0, blue:0, orange:0, red:0, skill:0}, readiness, readinessScale, comp, prehab: [], landing: false };
   });
 
   info.forEach(d=>{
@@ -241,7 +244,7 @@ export function computeCustomWeek(dates){
       const p = plan ? plan.counts : (lockedDayPrescriptions[d.dateStr] || {});
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
-      if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.isRest = !!plan.rest; }
+      if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.isRest = !!plan.rest; }
       redTarget = Math.max(0, redTarget - d.counts.red);
       orangeTarget = Math.max(0, orangeTarget - d.counts.orange);
       blueTarget = Math.max(0, blueTarget - d.counts.blue);
@@ -545,13 +548,35 @@ export function computeCustomWeek(dates){
   }
   // How many exercises a day will show, counted the way buildWeekRows builds them.
   // Conditioning is one or two drills (see BLUE_TEMPLATES), and a training day
-  // opens with a warm-up.
-  const recoveryCats = catsForPlan('green').filter(c=>!PREHAB_CATS[c.key] && c.key !== 'warm_up');
+  // opens with a warm-up. The landing block is left out: it is a few short drills,
+  // and counting it pushed Nordics out of busy weeks.
+  const recoveryCats = catsForPlan('green').filter(c=>!PLACED_CATS[c.key]);
   const plannedExercises = d => COLOR_ORDER.reduce((sum, c)=> sum + (d.counts[c] <= 0 ? 0
       : c === 'blue' ? Math.min(2, d.counts.blue)
       : buildQueue(d.counts[c], c === 'green' ? recoveryCats : catsForPlan(c), c).length), 0) +
     d.prehab.reduce((sum, k)=> sum + ((catsForPlan('green').find(c=>c.key === k) || {list:[]}).list.length), 0) +
     (TRAINABLE.some(k=>d.counts[k] > 0) ? 1 : 0);
+  // Foundation's landing block: the speed day first, then the earliest field days
+  // that are not next to another landing day. Extra days are never a lift-only day
+  // (landings want grass or turf), a pickup, or the week's first or last day, where
+  // they could end up next to the neighbouring week's.
+  function placeLanding(){
+    if(isAdvanced() || !landingDrills(0).length) return;
+    const taken = info.filter(d=>d.landing).map(d=>d.dateStr);
+    let room = landingDaysPerWeek(dates[0]) - taken.length;
+    const nextDoor = [addDays(dates[0], -1), addDays(dates[6], 1)].filter(ds=>hasLanding(planCache[ds]));
+    const add = days => days.forEach(d=>{
+      if(room <= 0 || unavailable(d) || taken.concat(nextDoor).some(t=>Math.abs(daysBetween(t, d.dateStr)) < 2)) return;
+      d.landing = true;
+      taken.push(d.dateStr);
+      room--;
+    });
+    add(info.filter(d=>d.counts.red > 0));
+    const extra = info.filter(d=>d.idx > 0 && d.idx < 6 && d.cls === 'open' && !d.isRest && (d.counts.skill > 0 || d.counts.blue > 0));
+    add(extra.filter(d=>!(d.counts.orange > 0)));   // a lift day is long enough already
+    add(extra);
+  }
+  placeLanding();
   function placePrehab(kind, catKey){
     const blockSize = (catsForPlan('green').find(c=>c.key === catKey) || {list:[]}).list.length;
     if(!blockSize) return;   // your limits skip every exercise in the block

@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Nothing here is built yet. Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PR 1 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording.
 
@@ -443,7 +443,7 @@ Each row is one small pull request. Safety comes first.
 
 | PR | What it does | Changes | Size | Needs |
 |---|---|---|---|---|
-| 1 | Reactive jumps out of Foundation, landing block in | 2 | Small | |
+| 1 (built) | Reactive jumps out of Foundation, landing block in. Deceleration Sprints reworded to moderate speed, from change 7 | 2, 7 (part) | Small | |
 | 2 | Top speed and 180° turns out of Foundation; rest times corrected | 4 (part), 7 | Small | |
 | 3 | Lighter beginner lifting: 2–3 sets, RPE 7 at most, no heavy third week | 14 (part) | Small | |
 | 4 | Injury limits cover every exercise | 8 | Small | |

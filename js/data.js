@@ -64,28 +64,28 @@ export const EXERCISES = {
       {id:'r11', name:'Resisted Sled Sprints (10% BW)', vol:'5x20m, full rest', tier:'advanced', ben:'Horizontal force production for the first three steps'},
       {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, full rest', tier:'advanced', ben:'Supramaximal stride rate — raises the speed ceiling'}
     ]},
-    { key:'reactive_plyo', label:'Reactive Plyometrics', units:2, list:[
-      {id:'r3', name:'Depth Jumps', vol:'3x5, <0.2s contact', ben:'Reactive strength — explosive first-step cuts'},
-      {id:'r4', name:'Drop Catch / Reactive Bound', vol:'3x5', ben:'Elastic tendon stiffness, quick re-accel'},
-      {id:'r5', name:'Single-Leg Bound', vol:'3x4/side', ben:'Explosive power, layout push-off strength'}
-    ]},
+    // The two maximal jumps here are Advanced: Foundation gets easier versions in
+    // the landing block (under green).
     { key:'deceleration', label:'Deceleration', units:1, list:[
-      {id:'r6', name:'Broad Jump to Stick', vol:'4x3', ben:'Deceleration & layout-landing safety'},
-      {id:'r7', name:'Deceleration Sprints', vol:'6x15m + hard stop', ben:'Trains eccentric braking'},
-      {id:'r8', name:'Lateral Bound to Stick', vol:'3x4/side', ben:'Single-leg absorption, ankle/knee resilience'}
+      {id:'r6', name:'Broad Jump to Stick', vol:'4x3', tier:'advanced', ben:'Deceleration & layout-landing safety'},
+      {id:'r7', name:'Deceleration Sprints', vol:'6x15m, 3-step stop', ben:'Trains eccentric braking'},
+      {id:'r8', name:'Lateral Bound to Stick', vol:'3x4/side', tier:'advanced', ben:'Single-leg absorption, ankle/knee resilience'}
     ]},
     { key:'multidirectional_cod', label:'Multi-Directional COD', units:1, list:[
       {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', ben:'Multi-directional COD under game angles'},
       {id:'r10', name:'Cutting Drill vs. Cone', vol:'6-8 reps', ben:'Game-speed COD with disc-reading'}
     ]},
-    // Replaces the foundation plyo block at the advanced tier. The two advanced
-    // plyos live here: in the block this supersedes, they could never appear.
-    { key:'contrast_reactive', label:'Advanced Reactive Work', units:2, tier:'advanced', supersedes:'reactive_plyo', list:[
+    // Every reactive jump is Advanced. Listed last, so a speed session cut to two
+    // units keeps the stopping and landing work and drops this.
+    { key:'contrast_reactive', label:'Advanced Reactive Work', units:2, tier:'advanced', list:[
       {id:'r20', name:'Depth Jump to Sprint Complex', vol:'4x(3 depth jumps + 20m sprint)', ben:'Potentiated acceleration — the deep-cut launch'},
       {id:'r21', name:'Heavy Sled Push to Free Sprint', vol:'4x(15m sled + 20m free)', ben:'Contrast accel — force then velocity'},
       {id:'r22', name:'Trap Bar Jump to Flying 20', vol:'4x(3 jumps + 20m fly)', ben:'Loaded jump potentiation into max velocity'},
       {id:'r13', name:'Depth Jump to Hurdle Hop', vol:'4x4, full rest', tier:'advanced', ben:'Chains absorption straight into re-projection'},
-      {id:'r14', name:'Single-Leg Depth Drop to Bound', vol:'3x3/side', tier:'advanced', ben:'Highest-demand reactive work — needs a real landing base'}
+      {id:'r14', name:'Single-Leg Depth Drop to Bound', vol:'3x3/side', tier:'advanced', ben:'Highest-demand reactive work — needs a real landing base'},
+      {id:'r3', name:'Depth Jumps', vol:'3x5, <0.2s contact', ben:'Reactive strength — explosive first-step cuts'},
+      {id:'r4', name:'Drop Catch / Reactive Bound', vol:'3x5', ben:'Elastic tendon stiffness, quick re-accel'},
+      {id:'r5', name:'Single-Leg Bound', vol:'3x4/side', ben:'Explosive power, layout push-off strength'}
     ]}
   ],
   blue: [
@@ -175,6 +175,16 @@ export const EXERCISES = {
     { key:'warm_up', label:'Warm-Up', units:1, list:[
       {id:'g15', name:'Field Warm-Up', vol:'10-12 min', ben:'Raises temperature and rehearses landing and cutting; structured warm-ups cut injuries by about a third in field sports'},
       {id:'g16', name:'Gym Warm-Up', vol:'8-10 min', ben:'Mobility and ramp-up sets before the first lift'}
+    ]},
+    // Foundation's landing block. Which drills a day gets, and how much of each,
+    // is in engine/landing.js; `vol` here is only the range the bank shows.
+    { key:'landing', label:'Landing', units:1, list:[
+      {id:'g17', name:'Snap-Down', vol:'5-10 landings', ben:'Teaches a quiet, balanced landing before any real jumping'},
+      {id:'g18', name:'Jump and Stick', vol:'6-12 landings', ben:'Two-foot landing control — landing practice is among the best-supported knee protection'},
+      {id:'g19', name:'One-Leg Hop and Stick', vol:'3-8 a side', ben:'Single-leg landing control for cuts and layout takeoffs'},
+      {id:'g20', name:'Skater Hop to Stick', vol:'3-8 a side', ben:'Sideways landing control, the position a hard cut puts you in'},
+      {id:'g21', name:'Pogo Hops', vol:'8-12 small hops', ben:'Easy spring for the calves and Achilles'},
+      {id:'g22', name:'Low Box Jump (step down)', vol:'8-12 jumps', ben:'Takeoff practice with a soft landing on top of the box'}
     ]}
   ]
 };
@@ -280,7 +290,7 @@ export const HOW_TO = {
   r6: ['Stand with feet hip-width, swing your arms back and jump forward as far as you can.',
        'Land on both feet with hips back and knees over toes, and hold the landing for 2 seconds without moving your feet.',
        'Reset between reps. A clean landing matters more than distance.'],
-  r7: ['Sprint 15 m at close to full speed.',
+  r7: ['Run 15 m at a moderate speed, not a sprint.',
        'Stop completely within 2–3 steps: lower your hips, shorten your steps and lean back slightly.',
        'Finish in an athletic stance with knees over toes. Walk back and recover fully.'],
   r8: ['Stand on one leg and push off sideways like a speed skater, jumping as far as you can.',
@@ -445,6 +455,24 @@ export const HOW_TO = {
   g16: ['Row, bike or jog easily for 3–5 minutes.',
         'Mobility, about 5 each side: 90/90 hip switches, ankle rocks and thoracic rotations.',
         'Ramp into your first lift with 2–3 lighter warm-up sets, adding weight each set.'],
+  g17: ['Stand tall on your toes with your arms overhead.',
+        'Drop fast into a quarter squat, swinging your arms down, and land flat-footed with your hips back and knees over your toes.',
+        'Freeze for 2 seconds. It should be quiet and still before the next rep. Do it on grass or turf.'],
+  g18: ['Stand with feet hip-width, swing your arms and jump forward a short way, at 70–80% effort.',
+        'Land quietly on both feet, hips back and knees over your toes, not caving in.',
+        'Hold for 2–3 seconds without moving your feet, then reset. If you wobble, jump shorter. Do it on grass or turf.'],
+  g19: ['Stand on one leg and hop a short way forward, about one shoe length to start.',
+        'Land on the same leg with your hip and knee bent and your knee over your toes.',
+        'Hold for 2–3 seconds, then reset. Finish one leg before switching. If you cannot hold it, make the hop smaller.'],
+  g20: ['Stand on one leg and hop a short way sideways onto the other, about half a metre to start. This is not a jump for distance.',
+        'Land quietly with your hip and knee bent, knee over your toes and not caving inward.',
+        'Hold for 2–3 seconds, then hop back the other way. One landing on each leg is one rep a side.'],
+  g21: ['Stand tall with soft knees and hop on the spot on both feet, only a few centimetres high.',
+        'Bounce from your ankles, landing on the balls of your feet, with quick, quiet contacts.',
+        'Stay relaxed and stop if your calves or Achilles hurt. Do it on grass or turf.'],
+  g22: ['Use a sturdy box 15–30 cm high. Stand just behind it with feet hip-width.',
+        'Swing your arms, jump up and land softly with both whole feet on the box, knees over your toes. Hold for 2 seconds.',
+        'Step down one foot at a time. Never jump down.'],
   g12: ['Lie on your back with your hips close to a wall and your legs resting straight up it.',
         'Breathe slowly: about 4 seconds in through the nose and 6–8 seconds out.',
         'Stay for 8–10 minutes, then get up slowly.']
@@ -457,7 +485,7 @@ const EST_MIN = {
   r15:10, r16:8, r1:22, r2:16, r11:14, r12:14, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:12,
   b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b20:10, b21:9, b22:15,
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8,
-  g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9
+  g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3
 };
 export const estMinutes = rows => rows.reduce((sum, r)=> sum + (EST_MIN[r.ex.id] || 8), 0);
 

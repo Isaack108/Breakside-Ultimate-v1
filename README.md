@@ -243,12 +243,27 @@ window after — each as long as you set. Events also pause your strength cycle
 | 🟠 | **Orange** | Strength & power. Runs on a 4-week RPE wave. |
 | 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. |
 | 🔵 | **Blue** | Conditioning — repeat-sprint ability, shuttles, aerobic base. |
-| 🔴 | **Red** | Max speed, reactive plyos, deceleration, change of direction. Always concentrated into one day. |
-| 🟢 | **Green** | Recovery, mobility, and prehab scheduled by the week (below). |
+| 🔴 | **Red** | Max speed, deceleration, change of direction, and reactive jumps once you reach Advanced. Always concentrated into one day. |
+| 🟢 | **Green** | Recovery, mobility, and the landing drills and prehab scheduled by the week (below). |
 
 Exercises are **numbered in the order you should do them**, and the day runs
 Red → Skill → Orange → Blue → Green. Do the numbered work in order: if you are
 cooked after ①, you know to scale the rest rather than finding out halfway in.
+
+**Landing drills (Foundation) come right after the warm-up**, on the speed day and
+one or two other field days, never two days in a row. There are four: a snap-down,
+a two-foot jump and stick, a one-leg landing that alternates between a forward hop
+and a sideways skater hop, and small hops or a low box jump. Do them on grass or
+turf at 70–80% effort, aiming for a quiet, still landing.
+
+| Trained weeks | Landings on the speed day | On other days |
+|---|---|---|
+| 1–2 | 28 | 28, one day |
+| 3–4 | 40 | 25, one day |
+| 5 onward | 50 | 25, up to two days |
+
+A trained week is one that counts toward the Foundation clock (80% or more done).
+Practice days, pickups and lift-only days don't get landing drills yet.
 
 **Prehab is placed by the week, not by the day:**
 
@@ -336,7 +351,7 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 |---|---|
 | Top-speed sprinting | max-velocity and flying sprints |
 | Short sprints & cutting | acceleration, cuts, stops, agility |
-| Jumping & landing | plyos, bounds, skying for the disc |
+| Jumping & landing | landing drills, bounds, skying for the disc |
 | Running conditioning | tempo, shuttles, repeat sprints, long runs |
 | Squats & lunges | knee-dominant leg lifts |
 | Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back |
@@ -420,7 +435,7 @@ older is re-scored.
 
 ## Foundation → Advanced tier
 
-Advanced work — depth-jump contrast complexes, resisted and overspeed sprints,
+Advanced work — depth jumps, bounds and contrast complexes, resisted and overspeed sprints,
 live layout D — assumes a strength and landing base already exists. Skipping that
 base is one of the most common avoidable injury paths, so it is gated on **both**
 of these, not either:
@@ -568,6 +583,7 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | `engine/planner.js` | Ceilings on how much can land on one day |
 | `PLACE_PENALTY`, `MIN_LIFTS` | `engine/planner.js` | How the week's rest, sprint and lifting days are chosen, and the minimum lifts per week |
 | `PREHAB_PER_WEEK` | `engine/planner.js` | Weekly Nordic/Copenhagen and ankle/calf frequency |
+| `LANDING_SLOTS`, `LANDING_DOSES`, `LANDING_STEPS` | `engine/landing.js` | The landing block: its drills, how much of each, and the trained weeks each step needs |
 | `EXERCISES` | `data.js` | The exercise bank itself — add your own |
 | `HOW_TO` | `data.js` | The how-to cues for each exercise, keyed by exercise id — add one for any exercise you add |
 | `EST_MIN` | `data.js` | Minutes per exercise (including its rest) behind each day's time estimate |

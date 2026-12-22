@@ -28,8 +28,8 @@ Its injury-mitigation features (game buffers, the Foundation gate, the landing c
 | Orange | Strength and power, on the 4-week wave |
 | Skill | Throwing, cutting footwork, contested disc, disc-in-hand conditioning |
 | Blue | Repeat sprints, shuttles, tempo, aerobic base |
-| Red | Acceleration, top speed, reactive plyometrics, deceleration, change of direction |
-| Green | Recovery, mobility, prehab and warm-ups |
+| Red | Acceleration, top speed, deceleration, change of direction. Reactive jumps in Advanced only |
+| Green | Recovery, mobility, prehab, landing drills and warm-ups |
 
 - **Skill is its own pillar** because it does the most to make someone a better *ultimate player*, not just a more athletic one.
 - **Blue is capped at two categories a session** (tier A), because repeat sprints, aerobic tempo and game-specific work train competing systems and interfere when stacked.
@@ -43,7 +43,7 @@ Volume is counted in units. A unit is a slot, not a set, rep, minute or load, an
 |---|---|---|---|
 | 1 | 1 | 1 | 1 |
 | 2 | 3 | 3 | 3 |
-| 3 or more | 6 (all categories) | 5 (all categories) | 3 (its cap) |
+| 3 or more | 6 (all categories) | 4 (all categories) | 3 (its cap) |
 
 Counts are for the Foundation tier with no injury limits. Blue ignores this table: each session follows a season template of one or two drills.
 
@@ -66,7 +66,7 @@ Four multipliers are then applied together: season phase, wave week, missed sess
 
 ## Placing the week
 
-The rest day, the speed day and the lifting days are chosen together by scoring every combination. Conditioning and skill then fill the easier days, and prehab goes in last.
+The rest day, the speed day and the lifting days are chosen together by scoring every combination. Conditioning and skill then fill the easier days, then landing drills, and prehab goes in last.
 
 **Rest and minimums**
 
@@ -96,6 +96,26 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 - Buffers read the real adjacent date, including across week boundaries.
 - Work that doesn't fit is trimmed and reported in the week view, not forced in.
 - In the Advanced tier, conditioning avoids lift and speed days, and skill avoids speed days, whenever another day has room.
+
+**Landing (Foundation)**
+
+Landing practice is among the best-supported ways to protect the knee ([research report](research/field-sports-training.md), section 3 [A]). It replaces the depth jumps, reactive bounds and single-leg bounds a new player used to get, which the report keeps for strong, experienced players [B].
+
+- **The block:** snap-down, two-foot jump and stick, one-leg landing, then small hops or low box jumps, at 70–80% effort on grass or turf. The one-leg landing alternates between a forward hop and a short sideways skater hop, because a cut loads the knee sideways.
+- **When:** right after the warm-up, before sprints, while fresh.
+- **Which days:** the speed day, then field days between Tuesday and Saturday, those without a lift first. Never on back-to-back days, a rest day, a game or practice day, or in a tournament window. Extra days are never a pickup or a lift-only day.
+- **Squeezed sessions keep it.** It is not part of the speed units, and it doesn't count toward the exercise limit below, because counting it pushed Nordics out of busy weeks.
+- **A low check-in** trims its sets like the rest of the day, but leaves the drills in.
+
+| Trained weeks | Foot contacts on the speed day | On other days | Days a week |
+|---|---|---|---|
+| 1–2 | 28 | 28 | 2 |
+| 3–4 | 40 | 25 | 2 |
+| 5 onward | 50 | 25 | Up to 3 |
+
+- **Trained weeks** are the ones that count toward the gate below, up to the Monday of the week in question. The dose never changes partway through a week.
+- **Skill work isn't counted.** Jumping for the disc and layouts add landings on top.
+- **Advanced has no landing block yet.** Its doses come with the Build stage ([change plan](research/change-plan.md#2-reactive-jumps-out-of-foundation)).
 
 **Prehab**
 
@@ -152,7 +172,7 @@ Auto picks in-season when an event is within 28 days or started in the last 10, 
 
 ## The Foundation-to-Advanced gate
 
-General preparation comes before specific preparation, and advanced reactive work assumes a strength and landing base (tier A). The gate withholds contrast complexes, resisted and overspeed sprints, and live layout defence. **Both** time served and every test are required:
+General preparation comes before specific preparation, and advanced reactive work assumes a strength and landing base (tier A). The gate withholds depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, contrast complexes, resisted and overspeed sprints, and live layout defence. **Both** time served and every test are required:
 
 | Requirement | Standard | Tier |
 |---|---|---|
@@ -166,7 +186,7 @@ General preparation comes before specific preparation, and advanced reactive wor
 - These are rules of thumb. The dossier knew of no validation of them as readiness criteria for ultimate.
 - **The landing check is the weak point.** It is self-assessed, alone, by someone who wants to pass, on the test that most directly protects the knees. Filming it is not enough.
 - A failed test is named, not met with a generic refusal. Passing everything unlocks the tier automatically. A manual override exists and warns against itself.
-- **Advanced blocks replace Foundation blocks; they don't add to them.** That is how contrast work is normally programmed, and adding them made a speed session far too large.
+- **Advanced blocks replace Foundation blocks; they don't add to them.** The exception is reactive jumps, which Foundation no longer has. They are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
 
 ## Missed sessions
 
@@ -204,6 +224,9 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Blue categories per session | 2 at most | A |
 | Nordic and Copenhagen as defaults | Yes | A |
 | Speed on one day a week | Yes | B |
+| Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
+| Reactive jumps kept out of Foundation | Yes | B |
+| Landing contacts, days a week, and the trained weeks for each step | See [Placing the week](#placing-the-week) | C |
 | Speed and strength kept apart | Preferred, not absolute | B for the original hard rule; current form unrated |
 | Gate: time | 10 weeks, 80% | B |
 | Gate: strength and jump | 1.5× bodyweight, 1.2× height | B |
@@ -298,7 +321,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 
@@ -310,5 +333,4 @@ A weekly rest day, minimum lifts, warm-ups on every training day, acceleration w
 
 ### Where the code and the plan disagree
 
-- **Depth jumps are in Foundation.** The gate withholds depth-jump *complexes*, but plain Depth Jumps are in the Foundation bank. [vision.md](vision.md) moves them to Advanced for v1.0.
 - **Strava.** The dossier's Strava rules still work in the code, but [Strava support will be removed](decisions.md#the-strava-proxy-and-strava-support-will-be-removed). An activity logged by hand has the same effect.
