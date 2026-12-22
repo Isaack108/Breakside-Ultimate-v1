@@ -6,9 +6,9 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 |---|---|---|
 | 0 | Foundation and hosting | Done |
 | 1 | Logic research and the change-plan build order | In progress |
-| 2 | Removing Strava support | Not started |
+| 2 | Removing Strava support, privacy page and account deletion | Not started |
 | 3 | Day controls | Not started |
-| 4 | Ground-up UI redesign | Not started |
+| 4 | Ground-up UI redesign, first-run setup and progress view | Not started |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -19,9 +19,13 @@ Done. The decisions behind it are in [decisions.md](decisions.md).
 
 The [research report](research/field-sports-training.md) and [engine audit](research/engine-audit.md) are done. What remains is the [build order](research/change-plan.md#build-order) in the change plan, one small pull request at a time; that table shows which are built. It also fixes the [Phase 1 known issues](decisions.md#phase-1-logic-audit).
 
-## Phase 2: removing Strava support
+## Phase 2: Strava removal, privacy and account deletion
 
-Remove Strava sync and its proxy ([decision](decisions.md#the-strava-proxy-and-strava-support-will-be-removed)). Logging an activity by hand stays.
+- **Remove Strava sync and its proxy** ([decision](decisions.md#the-strava-proxy-and-strava-support-will-be-removed)). Logging an activity by hand stays.
+- **Privacy page** in plain language, matching what the app stores and sends.
+- **Account deletion** that also deletes the player's cloud data.
+
+The privacy page and account deletion are here so they are done well before Phase 5's audit.
 
 Automatic watch connections are not part of this phase. They come after v1.0.
 
@@ -37,6 +41,11 @@ This phase also fixes the [Phase 3 known issues](decisions.md#phase-3-day-contro
 1. Screen map
 2. Design system
 3. Rebuild, one screen at a time
+
+Two new screens are part of this phase:
+
+- **First-run setup**, including the check that the player is 18 or older.
+- **Progress view:** simple trends for lifts, test results and consistency.
 
 The landing block should show as one grouped item ([why](decisions.md#foundation-gets-landing-drills-instead-of-reactive-jumps)).
 
