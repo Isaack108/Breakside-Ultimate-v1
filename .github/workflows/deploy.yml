@@ -1,6 +1,6 @@
 # Publishes the app to Firebase Hosting whenever main changes.
-# The key in FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1 was made with
-# "firebase init hosting:github"; the README explains how to make a new one.
+# The key in FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1 belongs to the Google
+# service account "github-deploy"; the README explains how to replace it.
 name: Deploy
 
 on:
