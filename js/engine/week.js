@@ -17,7 +17,6 @@ import { RHR_BASELINE_DAYS } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
-import { weekAnchor } from '../app.js';
 
 // ---------- build the week's exercise rows ----------
 // Rows are built once for the whole week so exercise rotation stays consistent
@@ -31,7 +30,7 @@ function buildWeekRows(days){
   // Lifts are seeded by the strength wave instead, so the same lifts run for a
   // whole 4-week wave: the app's own check (week 3 heavier than week 1 at the
   // same RPE) needs the same exercise both weeks. They change with each wave.
-  const seedMonday = days.length ? mondayOf(days[0].dateStr) : weekAnchor;
+  const seedMonday = days.length ? mondayOf(days[0].dateStr) : todayStr;
   const weekSeed = parseInt(seedMonday.replace(/-/g,''), 10) || 0;
   const liftSeed = progressionCycle(seedMonday);
   // Session templates start one step further along each week, so over a few

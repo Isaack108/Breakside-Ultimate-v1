@@ -179,7 +179,7 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState === 'visible' && !restTimer.done) holdScreenOn(true);
   paintRest();
 });
-export let weekAnchor = mondayOf(todayStr); // Monday of the currently displayed week — navigable
+let weekAnchor = mondayOf(todayStr); // Monday of the currently displayed week — navigable
 function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
 paintTodayLabel();
 let openDay = todayStr;
