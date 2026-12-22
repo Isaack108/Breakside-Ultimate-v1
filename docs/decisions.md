@@ -14,6 +14,7 @@ All recorded 2026-12-22. "Today" describes the code on that date.
 - **Bounds are Advanced only for now.** They move to Build when it exists.
 - **Advanced has no landing block yet.** It comes with Build, with its own doses.
 - **Landing drills are Green,** because they belong to Prevention (below).
+- **Landing days can reach 14 rows,** four of them landing drills. The block doesn't count toward the 10-exercise day limit, because counting it pushed Nordics, Copenhagens and ankle work out of busy weeks. The Phase 4 redesign should show the landing block as one grouped item.
 
 ### Build comes after 8 trained weeks, and Advanced after 16
 
