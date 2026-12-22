@@ -91,7 +91,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 ## Known issues for the Firebase step
 
-Checked in a browser on 2026-12-22. The restore issue was reproduced in full. For the startup issue, the unwanted uploads were seen joining the queue; the overwrite itself follows from the sync code and was not tested against a real Firebase project.
+Checked in a browser on 2026-12-22. The restore issue was reproduced in full. For the startup issue, the unwanted uploads were seen joining the queue; the overwrite itself follows from the sync code and was not tested against a real Firebase project. The stuck label was reproduced with a stand-in for Firebase, not a real project.
 
 ### Startup scores past days before sync connects
 
@@ -106,3 +106,9 @@ This can overwrite cloud history.
 - **What happens:** *Restore from file* adds `husky_` to every key in the file. Backups made with the README's old browser-console method already have it, so they are saved as `husky_husky_…`, which the app never reads. The app says "Backup restored", but the data has gone from view.
 - **When it doesn't happen:** files from *Download backup* have no prefix and restore correctly.
 - **Release check it blocks:** "Every backup format v1.0 or its README offers restores correctly, or is refused without changing any data" in [vision.md](vision.md).
+
+### The sync label can stay on "Syncing…" after reconnecting
+
+- **What happens:** if a signed-in device goes offline and comes back with nothing to upload, the label at the top stays on "Syncing…". It clears at the next upload, or when a change arrives from another device.
+- **Cause:** reconnecting sets the label to "Syncing…" and calls `syncFlush` in `js/storage/sync.js`, which returns early when nothing is queued and never sets it back to "Synced".
+- **Why it matters:** no data is affected, but the player can't tell that everything is already saved.
