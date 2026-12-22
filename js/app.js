@@ -7,41 +7,7 @@ import {
   addDays, dayOfWeekName, daysBetween, esc, formatShort, isDate, isObj, mondayOf, parseISODate, toISODate,
   weekDates
 } from './util.js';
-
-const root = document.getElementById('husky-root');
-const $ = (sel, ctx) => (ctx||root).querySelector(sel);
-const $$ = (sel, ctx) => Array.from((ctx||root).querySelectorAll(sel));
-
-// ---------- toasts & choice dialog ----------
-const recentToasts = {};
-function toast(msg, kind, ms, onTap){
-  const text = String(msg);
-  const now = Date.now();
-  if(recentToasts[text] && now - recentToasts[text] < 3000) return;
-  recentToasts[text] = now;
-  const box = $('#hp-toasts');
-  if(!box) return;
-  const t = document.createElement('div');
-  t.className = 'hp-toast ' + (kind || 'info');
-  t.textContent = text;
-  const remove = ()=>{ if(t.parentNode) t.parentNode.removeChild(t); };
-  t.onclick = ()=>{ remove(); if(onTap) onTap(); };
-  box.appendChild(t);
-  setTimeout(remove, ms || (kind === 'error' ? 7000 : 3500));
-}
-function choose(title, bodyHtml, options){
-  return new Promise(resolve=>{
-    const m = $('#hp-choice-modal');
-    $('#hp-choice-title').textContent = title;
-    $('#hp-choice-body').innerHTML = bodyHtml;
-    $('#hp-choice-foot').innerHTML = options.map((o,i)=>
-      '<button type="button" data-i="' + i + '" class="' + (o.cls || '') + '">' + esc(o.label) + '</button>').join('');
-    $$('#hp-choice-foot button').forEach(b=>{
-      b.onclick = ()=>{ m.classList.remove('open'); resolve(options[Number(b.dataset.i)].value); };
-    });
-    m.classList.add('open');
-  });
-}
+import { $, $$, choose, root, toast } from './ui/dom.js';
 
 // ---------- rest timer ----------
 // Rest between sets, read from the prescription where it says ("90s rest",
