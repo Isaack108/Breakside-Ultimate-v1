@@ -126,7 +126,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Install It as an App</h3>
-      <p>Added to the home screen, the app opens full screen from its own icon. Served over <b style="color:var(--ink)">HTTPS</b> (the README sets this up on the Pi with Tailscale), it also keeps a copy of itself on the phone, so it opens and works with no connection, and it tells you when a newer version is ready. Over plain http on the home network it still works, just not offline: phones only allow offline copies on secure addresses.</p>
+      <p>Added to the home screen, the app opens full screen from its own icon. On an iPhone, open it in Safari and choose <i>Share → Add to Home Screen</i>. Then open it from the icon once while you have signal and wait for <i>Saved for offline use</i>: from then on it opens and works with no connection. It tells you when a newer version is ready; tap the message to load it, or close the app and open it again.</p>
       <p>The installed app keeps its own saved data, separate from the browser tab you had before. Move your log across once with <i>Download backup</i> in the old one and <i>Restore</i> in the new one, or turn on cloud sync. Without sync, the app reminds you now and then to download a backup.</p>
     </div>
   `;

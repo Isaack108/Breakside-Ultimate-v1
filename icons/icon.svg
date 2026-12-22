@@ -1,0 +1,8 @@
+<!-- Source of the PNG icons: the mark from the header of breakside.html, on its background.
+     The maskable icon uses viewBox "-13 -6 200 200", so nothing is lost when Android crops it to a circle. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 14 160 160">
+  <rect x="-100" y="-100" width="400" height="400" fill="#1C1C1E"/>
+  <circle cx="90" cy="78" r="40" fill="#2EE6C8"/>
+  <circle cx="90" cy="78" r="28" fill="none" stroke="#1C1C1E" stroke-width="3" opacity="0.3"/>
+  <path d="M30 135 C80 165 150 145 140 70" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+</svg>

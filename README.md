@@ -10,7 +10,10 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | `breakside.html` | The page: its layout and styles. It loads the code in `js/`. |
 | `js/` | The code, as plain JavaScript modules: no build step, no dependencies. `engine/` plans the training, `storage/` saves and syncs it, `ui/` draws it. |
 | `tests/` | Automated tests. Run them with `npm test`. |
-| `manifest.json` | The name, colors and icon list phones use when the app is installed. |
+| `sw.js` | Keeps a copy of the app on the phone, so it opens with no signal. |
+| `manifest.json`, `icons/` | The name, colors and icons phones use when the app is installed. |
+| `fonts/` | The app's fonts and their licences. |
+| `firebase.json`, `.firebaserc`, `tools/`, `.github/` | How the app is [published](#publishing-changes). |
 | `strava-proxy-worker.js` | Unused going forward. Strava support is [being removed](#strava-being-removed). |
 | `docs/vision.md` | What v1.0 is for and what it must do. |
 | `docs/training-principles.md` | Why each training rule exists, its current numbers, and how much evidence is behind each one. |
@@ -39,16 +42,61 @@ then **Restore from file** here.
 
 ## On your phone
 
-The app will be hosted on **Firebase Hosting**, on the free Spark plan, and
-installed to the home screen as an app that works offline. **This is not set up
-yet**, so there is no public address, and two things are missing from this
-repository:
+The app's address is <https://breakside-ultimate-v1.firebaseapp.com>. To install
+it on an iPhone:
 
-- `sw.js`, the service worker that keeps a copy of the app on the phone. Without
-  it the app does not open with no connection.
-- `icons/`, the home-screen icons that `manifest.json` points to.
+1. Open the address in **Safari**, then **Share → Add to Home Screen**. If it
+   shows **Open as Web App**, leave that on.
+2. Open Breakside **from its icon** while you still have signal, and wait for
+   **Saved for offline use**.
 
-Running it from a Raspberry Pi is no longer supported.
+From then on it opens with no signal. Log your training only in the installed
+app: Safari keeps a separate log.
+
+When a new version is out, the app says so. Tap the message to load it, or close
+the app fully and open it again.
+
+**To check that it works offline:** swipe the app closed, turn on airplane mode
+and make sure Wi-Fi is off too (iPhones can keep Wi-Fi on in airplane mode). Open
+it from the icon, tick an exercise, swipe it closed and open it again. The tick
+should still be there.
+
+Firebase also serves the app at `breakside-ultimate-v1.web.app`. Don't use that
+one: data is saved per address, and Google sign-in is set up for the first.
+
+## Publishing changes
+
+**Merging to `main` publishes the app.** GitHub runs the tests, then deploys
+(`.github/workflows/deploy.yml`). If a test fails, nothing is published. Progress
+is in the repository's **Actions** tab, where **Run workflow** deploys again.
+
+To deploy from your own computer (Node 22 or newer), run these in the project
+folder. The first is only needed once:
+
+```bash
+npx firebase-tools@16.0.1 login
+```
+
+```bash
+npx firebase-tools@16.0.1 deploy --only hosting
+```
+
+**The deploy key.** GitHub deploys with a key saved as the secret
+`FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1`. To make it, or replace it:
+
+```bash
+npx firebase-tools@16.0.1 init hosting:github
+```
+
+Enter `Isaack108/Breakside-Ultimate-v1` as the repository, and answer **No** to
+the build script and **No** to automatic deployment, because the workflow is
+already here. The command also adds
+`.github/workflows/firebase-hosting-pull-request.yml` and may reformat
+`firebase.json`; undo both.
+
+**Free plan limits:** 10 GB of storage and 10 GB of downloads a month. Past the
+download limit the site is turned off until the next month, but phones that
+already have the app installed still open it.
 
 ## Where your data lives
 
@@ -414,8 +462,8 @@ uploads when it reconnects.
    it into **Athlete → Data, Backup & Sync** on each device.
 7. Sign-in works from `localhost` by default. Any other address
    must use **https** and be listed under **Authentication → Settings →
-   Authorized domains**. Firebase Hosting is the chosen home for the app but is
-   [not set up yet](#on-your-phone).
+   Authorized domains**. The app's own address,
+   `breakside-ultimate-v1.firebaseapp.com`, is there from the start.
 8. Open the app on each device → **Sign in with Google**.
 
 **First sign-in on a device that already has data:** if your account already

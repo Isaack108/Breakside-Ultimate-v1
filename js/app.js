@@ -173,25 +173,49 @@ window.addEventListener('pageshow', checkDateRollover);
 setInterval(checkDateRollover, 60000);
 
 // ---------- install as an app ----------
-// Served over HTTPS, a service worker (sw.js) keeps a copy of the app on the
-// device, so the home-screen icon opens it with no connection like an
-// installed app. Plain http on the home network cannot have one (browsers only
-// allow it on secure addresses); there the page works as it always has. On
-// localhost it is opt-in with ?sw=1, so editing the file is never hidden
-// behind an old saved copy.
+// A service worker (sw.js) keeps a copy of the app on the device, so the
+// home-screen icon opens it with no connection. Browsers only allow one on
+// https addresses and localhost. On localhost it is opt-in with ?sw=1, so
+// editing a file is never hidden behind an old saved copy.
 const OFFLINE_CAPABLE = 'serviceWorker' in navigator && (location.protocol === 'https:' ||
   (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]sw=1\b/.test(location.search)));
 const RUNNING_AS_APP = !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
-if('serviceWorker' in navigator){
-  // Listening from the start, before the page finishes loading, so an update
-  // notice sent while it loads is not missed.
-  navigator.serviceWorker.addEventListener('message', e=>{
-    if(e.data && e.data.type === 'husky-updated') toast('A new version of the app is ready. Tap here to load it.', 'info', 20000, ()=> location.reload());
+// A new version is saved next to the running one and waits. Tapping the message
+// switches to it and reloads; otherwise it takes over once the app is closed.
+function offerUpdate(reg){
+  toast('A new version of the app is ready. Tap here to load it.', 'info', 20000, ()=>{
+    const next = reg.waiting;
+    if(!next){ location.reload(); return; }
+    next.addEventListener('statechange', ()=>{ if(next.state === 'activated') location.reload(); });
+    next.postMessage('activate');
   });
+}
+async function setUpOfflineCopy(){
+  const reg = await navigator.serviceWorker.register('sw.js');
+  const watch = worker=>{
+    if(!worker) return;
+    // With no active version yet this is the first copy, not an update.
+    const check = ()=>{ if(worker.state === 'installed' && reg.active) offerUpdate(reg); };
+    worker.addEventListener('statechange', check);
+    check();
+  };
+  watch(reg.waiting);
+  watch(reg.installing);
+  reg.addEventListener('updatefound', ()=> watch(reg.installing));
+  // A phone can keep the app open for days, so look for updates on return too.
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'visible') reg.update().catch(()=>{});
+  });
+  // Ready means every file is saved. Said once, so the player knows it is safe to lose signal.
+  await navigator.serviceWorker.ready;
+  if(!metaGet('offlineReady', false)){
+    metaSet('offlineReady', true);
+    toast('Saved for offline use. The app now opens with no signal.', 'success', 8000);
+  }
 }
 if(OFFLINE_CAPABLE){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('sw.js').catch(e=> console.warn('Offline copy not set up:', e));
+    setUpOfflineCopy().catch(e=> console.warn('Offline copy not set up:', e));
   });
 }
 // Installed, ask the browser to keep saved data under storage pressure rather
