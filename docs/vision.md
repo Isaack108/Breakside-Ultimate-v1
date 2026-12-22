@@ -11,7 +11,7 @@ Adult (18+) club and college players who find Breakside on their own and set it 
 | Player | What they need | How v1.0 helps |
 |---|---|---|
 | **Busy, no coach** | To know what to do on which day | Plans the week around games and practices |
-| **New to training** | A safe start and clear instructions | Starts in the Foundation tier, with a how-to for every exercise |
+| **New to training** | A safe start and clear instructions | Starts in a Foundation tier made safe for beginners, with a how-to for every exercise |
 | **Serious competitor** | To arrive fresh for big events and see progress | Tapers before tournaments, advanced tier, progress view |
 
 No one group has priority. When features compete, choose the one that most improves the daily action below.
@@ -35,13 +35,20 @@ This must work offline, without an account, and without a check-in. If the rest 
 1. **Hosted and installable.** One public web address that installs to the home screen and works offline.
 2. **First-run setup.** Covers schedule and equipment, confirms the player is 18 or older, and ends on their first workout.
 3. **Plans by equipment.** The player picks full gym, dumbbells only or no gym. Plans and swaps use only exercises they can do.
-4. **Simple check-in for any watch or none.** Two taps: how you feel and how sore you are.
+4. **Beginner-safe Foundation tier.** Foundation must be safe for someone new to training.
+   - Depth jumps move to the Advanced tier, and Foundation uses lighter lift variations.
+   - Phase 1's research and audit will decide the exact exercises.
+5. **Simple check-in for any watch or none.** Two taps: how you feel and how sore you are.
    - One optional field takes the watch's own 0–100 readiness score, such as Garmin Body Battery, WHOOP recovery or Oura readiness.
    - Skipping the check-in gives the full workout.
    - Readiness accepts a score from any source, so automatic connections can be added later without reworking it.
-5. **Optional account and safe sync.** The whole app works without an account. Signing in keeps data the same across devices, with no Firebase setup by the player.
-6. **Progress view.** Simple trends for lifts, test results and consistency.
-7. **Player data basics.** A plain-language privacy page, data export, and account deletion that also removes the cloud copy.
+6. **Optional account and safe sync.** The whole app works without an account. Signing in keeps data the same across devices, with no Firebase setup by the player.
+7. **Progress view.** Simple trends for lifts, test results and consistency.
+8. **Player data basics.** A plain-language privacy page, data export, and account deletion that also removes the cloud copy.
+
+## Hosting and cost
+
+v1.0 runs on Firebase's free Spark plan, under the owner's account. If a free limit is reached, sync may pause, but today's workout must still work.
 
 ## Out of scope for v1.0
 
@@ -53,6 +60,7 @@ This must work offline, without an account, and without a check-in. If the rest 
 - **Plans by experience level.** Everyone starts in the Foundation tier.
 - **Session length limits**
 - **Players under 18**
+- **Carrying over data from the current version.** v1.0 is a clean start.
 
 ## Release criteria
 
@@ -62,8 +70,7 @@ v1.0 is finished when every must-have works and every check below passes. There 
 
 - [ ] Automated tests pass for backup, restore, two-device sync, and a device coming back after weeks unused.
 - [ ] A stale device cannot overwrite newer training history in the cloud.
-- [ ] Every backup format the app or README offers restores correctly, or is refused without changing any data.
-- [ ] Data saved by the current version opens correctly in v1.0.
+- [ ] Every backup format v1.0 or its README offers restores correctly, or is refused without changing any data.
 
 ### Safe plans
 
@@ -72,7 +79,8 @@ Automated tests across many schedules, equipment choices and injury limits confi
 - [ ] No max-speed sprints are planned on the day of, or the day before, a Medium-or-harder game or practice.
 - [ ] Every week has at least one rest day, unless games or practices fill all seven days.
 - [ ] Skipped areas and unavailable equipment never appear in a plan or its swap options.
-- [ ] Advanced exercises never appear while the player is in the Foundation tier.
+- [ ] Advanced exercises, including depth jumps, never appear while the player is in the Foundation tier.
+- [ ] Foundation contains only exercises that Phase 1's research and audit approved for someone new to training.
 
 ### Works on real phones
 
@@ -95,6 +103,5 @@ On one real iPhone and one real Android phone:
 
 - **How should scores from different watches be treated?** Today's cut-offs were set for Garmin Body Battery. A 50 from WHOOP or Oura may not mean the same thing.
 - **Which watch connects first?** The current app is built around a Garmin Forerunner 55. Garmin access is believed to need partner approval, so confirm that before promising it.
-- **Is the Foundation tier gentle enough for beginners?** It includes barbell lifts and depth jumps, and v1.0 has no experience-based plans to soften it.
 - **Are there enough exercises for players with no gym?** Some strength categories may need new ones.
-- **Where will it be hosted, and who pays?** v1.0 is free but will have running costs.
+- **How many players do the Spark plan's limits support?** Check current limits for hosting, storage and daily sync before launch.
