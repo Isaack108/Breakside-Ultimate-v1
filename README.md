@@ -92,7 +92,7 @@ the deploy key can only publish the website. Until you publish them, the old rul
 stay in force. Do one of these:
 
 - In the [Firebase console](https://console.firebase.google.com/project/breakside-ultimate-v1/firestore/rules),
-  open **Firestore Database → Rules**, replace everything with the contents of
+  open **Firestore → Rules**, replace everything with the contents of
   `firestore.rules`, and click **Publish**.
 - Or run this in the project folder, after `login` above:
 
@@ -489,22 +489,16 @@ Players never do any of this. In the
 [Firebase console](https://console.firebase.google.com/project/breakside-ultimate-v1),
 in this order:
 
-1. **Authentication → Get started → Sign-in method → Google → Enable.** Choose a
-   support email, then **Save**.
-2. **Firestore Database → Create database.** Choose the location nearest your
-   players (it can't be changed later) and **production mode**.
-3. **Firestore Database → Rules:** paste the contents of `firestore.rules` and click
+1. **Security → Authentication → Get started**, then **Sign-in method → Google →
+   Enable**. Choose a support email and **Save**.
+2. **Databases & Storage → Firestore → Create database.** Choose the location
+   nearest your players (it can't be changed later) and **production mode**.
+3. In **Firestore → Rules**, paste the contents of `firestore.rules` and click
    **Publish**. Until you do, sync fails with "permission denied".
-4. **Project settings (gear) → General → Your apps:** if there is no web app, click
-   **Web (`</>`)**, register one and tick **Also set up Firebase Hosting**, choosing
-   the `breakside-ultimate-v1` site. This is how the app finds the project by
-   itself. To check, open
-   <https://breakside-ultimate-v1.firebaseapp.com/__/firebase/init.json>: it should
-   show an `apiKey` and an `appId`.
-5. **Authentication → Settings → Authorized domains:** check that both
+4. **Authentication → Settings → Authorized domains:** check that both
    `breakside-ultimate-v1.firebaseapp.com` and `breakside-ultimate-v1.web.app` are
    listed. Add whichever is missing.
-6. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials?project=breakside-ultimate-v1),
+5. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials?project=breakside-ultimate-v1),
    open **APIs & Services → Credentials** and the OAuth web client that Firebase
    made in step 1. Under **Authorized redirect URIs**, check that both of these are
    listed. The second one normally has to be added:
@@ -515,6 +509,9 @@ in this order:
    ```
 
    Without it, signing in from `.web.app` fails with `redirect_uri_mismatch`.
+
+You don't need to register a web app or copy any keys. Firebase Hosting gives the app
+its settings at `/__/firebase/init.json`.
 
 **Free plan limits:** 50,000 reads, 20,000 writes and 20,000 deletes a day, and 1 GB
 stored. Opening the app reads about 25 documents after a year of training. Past a

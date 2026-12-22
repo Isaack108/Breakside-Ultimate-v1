@@ -243,9 +243,10 @@ const usingEmulators = ()=> onLocalhost() && /[?&]emulators=1\b/.test(location.s
 // is what protects the data. The copy kept here is for starting with no signal.
 // Resolves to null when there is no cloud here, and rejects when there is no signal.
 async function loadConfig(){
-  if(usingEmulators()) return { apiKey: 'demo', appId: 'demo', projectId: 'demo-breakside', authDomain: 'localhost' };
+  if(usingEmulators()) return { apiKey: 'demo', projectId: 'demo-breakside', authDomain: 'localhost' };
   if(onLocalhost()) return null;
-  const valid = c => isObj(c) && c.projectId === PROJECT_ID && !!c.apiKey && !!c.appId;
+  // There is no appId unless a web app is registered in the project. Nothing here needs one.
+  const valid = c => isObj(c) && c.projectId === PROJECT_ID && !!c.apiKey;
   const fetched = fetch('/__/firebase/init.json', { cache: 'no-cache' }).then(async res=>{
     if(!res.ok) return null;
     const c = await res.json().catch(()=> null);

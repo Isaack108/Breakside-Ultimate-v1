@@ -52,7 +52,7 @@ To test offline, run `node tools/build-site.mjs`, serve `dist/` and open <http:/
 
 - **Offline-first.** Every feature must work with no signal and without an account. Never make the screen wait for Firebase.
 - **Players never paste Firebase config.** The app gets it from `/__/firebase/init.json`, which Firebase Hosting serves. Don't add a config box, and don't put keys in the code.
-- **`firestore.rules` is published by hand.** Merging doesn't publish it: say so in any pull request that changes it. Paste it in the Firebase console (Firestore Database → Rules → Publish) or run `npx firebase-tools@16.0.1 deploy --only firestore:rules`.
+- **`firestore.rules` is published by hand.** Merging doesn't publish it: say so in any pull request that changes it. Paste it in the Firebase console (Firestore → Rules → Publish) or run `npx firebase-tools@16.0.1 deploy --only firestore:rules`.
 - **Never save a past day's score before the player's history has loaded.** Check `historyMode()` in `js/storage/sync.js` before saving anything the app works out by itself.
 
 ## Gotchas

@@ -31,6 +31,21 @@ test('sign-in stays on the address the player is using', async () => {
   }
 });
 
+test('the app finds its project by itself, at both addresses, and remembers it for starting offline', async () => {
+  // What Firebase Hosting really answers when no web app is registered: there is no appId.
+  const live = { apiKey: 'key', authDomain: 'breakside-ultimate-v1.firebaseapp.com', databaseURL: '', messagingSenderId: '1', projectId: 'breakside-ultimate-v1', storageBucket: 'b' };
+  for(const host of ['breakside-ultimate-v1.firebaseapp.com', 'breakside-ultimate-v1.web.app']){
+    const app = await openApp({ now: NOW });
+    await assert.rejects(app.configAt(host, null), /no signal/, 'never connected yet');
+    assert.deepEqual(await app.configAt(host, live), live);
+    assert.deepEqual(await app.configAt(host, null), live, 'the saved copy');
+  }
+  const app = await openApp({ now: NOW });
+  assert.equal(await app.configAt('example.com', '404'), null);
+  assert.equal(await app.configAt('example.com', { ...live, projectId: 'someone-else' }), null);
+  assert.equal(await app.configAt('localhost', live), null, 'development never reaches real data');
+});
+
 test('nobody pastes Firebase settings, and none are in the code', () => {
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const card = read('js/ui/sync-card.js'), sync = read('js/storage/sync.js');

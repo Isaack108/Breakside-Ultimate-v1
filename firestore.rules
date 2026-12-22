@@ -3,8 +3,8 @@ rules_version = '2';
 // Each signed-in player can read and write their own training data, and nothing
 // else. Anything not allowed here is refused.
 //
-// Merging does not publish this file. Paste it into Firebase console > Firestore
-// Database > Rules and click Publish, or run:
+// Merging does not publish this file. Paste it into the Firebase console
+// (Firestore > Rules) and click Publish, or run:
 //   npx firebase-tools@16.0.1 deploy --only firestore:rules
 service cloud.firestore {
   match /databases/{database}/documents {

@@ -154,6 +154,16 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
     },
     // For a test where the app is meant to hit an error, log it and carry on.
     expectErrors: () => { reach('console.error = () => {}', 'host'); },
+    // The Firebase settings the app would use at an address that answers with `body`,
+    // or that can't be reached (null).
+    configAt: (hostname, body) => reach('(' + ((host, text) => {
+      location.hostname = host;
+      globalThis.fetch = async () => {
+        if(text === null) throw new Error('no signal');
+        return { ok: text !== '404', json: async () => JSON.parse(text) };
+      };
+      return loadConfig();
+    }) + ')(' + JSON.stringify(hostname) + ',' + JSON.stringify(body === null || body === '404' ? body : JSON.stringify(body)) + ')', 'loadConfig').then(copy),
     // Picks a file under "Restore from file" and answers the question. Resolves to
     // the messages shown.
     restore: async (file, answer = true) => {

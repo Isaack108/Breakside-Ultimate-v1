@@ -21,7 +21,7 @@ Replaces "Firestore is the source of truth, with an offline cache" below, and sa
 
 Players never paste config. The app reads `/__/firebase/init.json`, which Firebase Hosting serves, and keeps a copy for starting offline. On localhost there is no sync except with the emulators (`?emulators=1`).
 
-- **Depends on:** a web app registered in the Firebase project and linked to the Hosting site.
+- **Checked on the live site, 2026-12-22:** both addresses serve the settings. No web app is registered in the project, so there is no `appId`, and none is needed.
 
 ### The Firebase library is copied into the app
 
