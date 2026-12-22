@@ -7,6 +7,11 @@ import {
   addDays, dayOfWeekName, daysBetween, esc, formatShort, isDate, isObj, mondayOf, parseISODate, toISODate,
   weekDates
 } from './util.js';
+import { host } from './storage/host.js';
+import {
+  allLocalKeys, corruptKeys, deviceId, hasClaudeStorage, LOCAL_ONLY_PREFIX, metaGet, metaSet, safeParse,
+  snapshotLocalData, stashLocalBackup, storageAPI
+} from './storage/local.js';
 import { $, $$, choose, root, toast } from './ui/dom.js';
 
 // ---------- rest timer ----------
@@ -143,100 +148,19 @@ document.addEventListener('visibilitychange', ()=>{
   paintRest();
 });
 
-// ---------- storage abstraction ----------
-const hasClaudeStorage = (typeof window !== 'undefined' && !!window.storage);
-
-// A value that fails to parse is reset to its default rather than taking the
-// whole app down, and the raw text is kept aside so nothing is silently lost.
-const corruptKeys = [];
-function safeParse(res, fallback, key, check){
-  if(!res || res.value == null || res.value === '') return fallback;
-  try {
-    const v = JSON.parse(res.value);
-    if(check && !check(v)) throw new Error('unexpected shape');
-    return v;
-  } catch(e){
-    corruptKeys.push(key);
-    if(!hasClaudeStorage){ try { localStorage.setItem('husky__corrupt_' + key + '_' + Date.now(), String(res.value)); } catch(_){} }
-    return fallback;
-  }
-}
-
-let lastStorageFailToast = 0;
-const storageAPI = {
-  async get(key){
-    if(hasClaudeStorage){
-      try { return await window.storage.get(key, false); } catch(e){ return null; }
-    } else {
-      try {
-        const v = localStorage.getItem('husky_' + key);
-        return v !== null ? { value: v } : null;
-      } catch(e){ return null; }
-    }
-  },
-  async set(key, value){
-    if(hasClaudeStorage){
-      try { return await window.storage.set(key, value, false); } catch(e){ console.error(e); return null; }
-    }
-    try { localStorage.setItem('husky_' + key, value); }
-    catch(e){
-      console.error(e);
-      if(Date.now() - lastStorageFailToast > 10000){
-        lastStorageFailToast = Date.now();
-        toast('Could not save — browser storage is full or blocked. Download a backup from Athlete → Data & Sync.', 'error');
-      }
-      return null;
-    }
-    markDirty(key);
-    return { value };
-  },
-  // An empty value reads back as "nothing stored" (see safeParse), which is
-  // how the sandboxed storage forgets a key; localStorage removes it outright
-  // and the sync queue uploads the removal.
-  async remove(key){
-    if(hasClaudeStorage) return this.set(key, '');
-    try { localStorage.removeItem('husky_' + key); } catch(e){ return null; }
-    markDirty(key);
-    return true;
-  }
-};
-
 // ---------- cloud sync (optional: Google sign-in + Firestore) ----------
 // Paste the firebaseConfig object from the Firebase console here to enable
 // sync on every device that loads this file. It identifies the project; it is
 // not a secret. Access is enforced by the Firestore security rules (README).
 const FIREBASE_CONFIG = null;
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
-// Keys with this prefix are device-local bookkeeping and never leave the device.
-const LOCAL_ONLY_PREFIX = 'husky__';
 
 const Sync = { state:'off', detail:'', user:null, fb:null, auth:null, db:null, col:null, unsub:null,
   authWired:false, flushing:false, flushTimer:null, retryTimer:null, reloadTimer:null };
-
-function metaGet(k, fallback){
-  try { const v = localStorage.getItem(LOCAL_ONLY_PREFIX + k); return v == null ? fallback : JSON.parse(v); }
-  catch(e){ return fallback; }
-}
-function metaSet(k, v){ try { localStorage.setItem(LOCAL_ONLY_PREFIX + k, JSON.stringify(v)); } catch(e){ console.error(e); } }
-function deviceId(){
-  let id = metaGet('deviceId', null);
-  if(!id){ id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); metaSet('deviceId', id); }
-  return id;
-}
-function allLocalKeys(){
-  const out = [];
-  try {
-    for(let i=0; i<localStorage.length; i++){
-      const k = localStorage.key(i);
-      if(k && k.indexOf('husky_') === 0 && k.indexOf(LOCAL_ONLY_PREFIX) !== 0) out.push(k.slice(6));
-    }
-  } catch(e){}
-  return out;
-}
 function getDirty(){ return metaGet('dirty', []); }
 // Changes are only queued once this device is linked to an account, so a
 // device that never signs in does not accumulate an ever-growing queue.
-function markDirty(key){
+export function markDirty(key){
   if(hasClaudeStorage || key.indexOf('/') >= 0 || !metaGet('linkedUid', null)) return;
   const d = getDirty();
   if(d.indexOf(key) < 0){ d.push(key); metaSet('dirty', d); }
@@ -349,19 +273,6 @@ function localHasUserData(){
     if(k === 'overload') return isObj(v) && Object.keys(v).length > 0;
     return false;
   });
-}
-function snapshotLocalData(){
-  const keys = {};
-  allLocalKeys().forEach(k=>{ keys[k] = localStorage.getItem('husky_' + k); });
-  return keys;
-}
-function stashLocalBackup(label){
-  const keys = snapshotLocalData();
-  if(!Object.keys(keys).length) return true;
-  try {
-    localStorage.setItem(LOCAL_ONLY_PREFIX + 'backup_' + label, JSON.stringify({ savedAt: new Date().toISOString(), keys }));
-    return true;
-  } catch(e){ console.warn('Local backup failed', e); return false; }
 }
 
 async function syncOnSignIn(user){
@@ -4549,6 +4460,8 @@ function maybeRemindBackup(){
       if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
     });
 }
+
+Object.assign(host, { toast });
 
 (async function init(){
   try {
