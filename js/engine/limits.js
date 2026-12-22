@@ -38,7 +38,7 @@ export function catsFor(color){
 // hardest and trims sets and minutes on the rest; Skip drops everything that
 // uses it. Single exercises can also be skipped by name ("this hurts").
 export const LIMIT_AREAS = [
-  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'max-velocity and flying sprints',
+  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'flying sprints, accelerations and sled sprints',
     foundationHint:'accelerations and falling starts, the fastest running in Foundation' },
   { key:'cutting',  group:'Running & jumping', label:'Short sprints & cutting', hint:'acceleration, cuts, stops, agility' },
   { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'landing drills, bounds, skying for the disc' },
@@ -54,13 +54,15 @@ export const LIMIT_AREAS = [
 export const LIMIT_LEVELS = [{ key:'full', label:'Full' }, { key:'easy', label:'Easier' }, { key:'skip', label:'Skip' }];
 // What each exercise asks of those areas: 1 uses it, 2 loads it hard.
 // Exercises not listed (mobility, breathing, most prehab) ask nothing of them.
+// Accelerations count as speed too: a player with a pulled hamstring picks "Top-speed
+// sprinting", so it has to take out every sprint.
 const LIMIT_TAGS = {
   o1:{hinge:2, squat:1, pull:1}, o2:{squat:2}, o3:{squat:2, hinge:1}, o4:{squat:2}, o5:{hinge:1}, o6:{squat:1}, o7:{squat:2},
   o8:{pull:2}, o9:{pull:1}, o10:{push:2}, o11:{push:1}, o12:{core:1}, o13:{core:2}, o16:{core:2}, o14:{pull:2, core:1}, o15:{pull:1, core:1},
   o20:{squat:2, jumping:2}, o21:{hinge:2, jumping:2, pull:1}, o22:{squat:2, jumping:2},
-  r15:{cutting:1}, r16:{cutting:1}, r1:{speed:2}, r2:{speed:2}, r11:{cutting:1}, r12:{speed:2},
+  r15:{cutting:1, speed:1}, r16:{cutting:1, speed:1}, r1:{speed:2}, r2:{speed:2}, r11:{cutting:1, speed:1}, r12:{speed:2},
   r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1}, r9:{cutting:2}, r10:{cutting:2},
-  r20:{jumping:2, cutting:1}, r21:{cutting:1, squat:1}, r22:{jumping:2, speed:2}, r13:{jumping:2}, r14:{jumping:2},
+  r20:{jumping:2, cutting:1, speed:1}, r21:{cutting:1, squat:1, speed:1}, r22:{jumping:2, speed:2}, r13:{jumping:2}, r14:{jumping:2},
   b1:{running:2, cutting:1}, b8:{running:2, cutting:2}, b2:{running:2, cutting:1}, b9:{running:2, cutting:1}, b4:{running:1}, b3:{running:1},
   b6:{pull:1}, b7:{running:2, cutting:2, throwing:1, catching:1}, b23:{running:2, cutting:1}, b20:{running:2, cutting:1}, b21:{running:2, cutting:2}, b22:{running:2, cutting:1},
   s1:{throwing:2}, s2:{throwing:2}, s3:{throwing:1}, s4:{throwing:1}, s5:{throwing:2}, s16:{throwing:2},
@@ -70,10 +72,6 @@ const LIMIT_TAGS = {
   g1:{hinge:2}, g9:{core:1}, g15:{running:1, cutting:1},
   g17:{jumping:1}, g18:{jumping:1}, g19:{jumping:2}, g20:{jumping:2, cutting:1}, g21:{jumping:1}, g22:{jumping:1}
 };
-// Foundation has no flying sprints, so accelerations are the fastest running in it. A
-// player with a pulled hamstring picks "Top-speed sprinting", which has to cover them.
-const FOUNDATION_LIMIT_TAGS = { r15:{cutting:1, speed:1}, r16:{cutting:1, speed:1} };
-const limitTagsOf = ex => ex && ((!isAdvanced() && FOUNDATION_LIMIT_TAGS[ex.id]) || LIMIT_TAGS[ex.id]);
 // What the editor says an area covers, at your tier.
 export const limitHint = area => (!isAdvanced() && area.foundationHint) || area.hint;
 // Sets and minutes left on an exercise eased by a limit: about two-thirds.
@@ -100,13 +98,13 @@ export function exerciseBlocked(ex, L){
   if(!ex) return false;
   L = L || limits();
   if(L.skipEx.indexOf(ex.id) >= 0) return true;
-  const tags = limitTagsOf(ex);
+  const tags = LIMIT_TAGS[ex.id];
   if(!tags) return false;
   return Object.keys(tags).some(a=>{ const lv = limitLevel(a, L); return lv === 'skip' || (lv === 'easy' && tags[a] >= 2); });
 }
 // The Easier areas an exercise uses lightly: it stays, with less volume.
 export function easedAreas(ex, L){
-  const tags = limitTagsOf(ex);
+  const tags = ex && LIMIT_TAGS[ex.id];
   if(!tags) return [];
   return LIMIT_AREAS.filter(a=> tags[a.key] === 1 && limitLevel(a.key, L) === 'easy');
 }

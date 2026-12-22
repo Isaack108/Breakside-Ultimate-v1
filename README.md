@@ -357,7 +357,7 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
 | Area | Covers |
 |---|---|
-| Top-speed sprinting | max-velocity and flying sprints. In Foundation, accelerations and falling starts, the fastest running you do there |
+| Top-speed sprinting | every sprint: accelerations and falling starts, plus flying and sled sprints in Advanced |
 | Short sprints & cutting | acceleration, cuts, stops, agility |
 | Jumping & landing | landing drills, bounds, skying for the disc |
 | Running conditioning | tempo, shuttles, repeat sprints, long runs |

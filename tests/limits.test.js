@@ -73,10 +73,10 @@ test('a sore hamstring: sprints go, hinges are swapped within their category and
     ['g15 g17 g18 g20 g22 r7 r10 s3 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2', 'g16 o2 o6 o9 o11 o13 o15 g2']);
 });
 
-// ---------- top speed in Foundation ----------
-// Foundation has no flying sprints, so accelerations and falling starts are the
-// fastest running a beginner does, and the top-speed limit has to cover them.
-const SPRINTS = ['r15', 'r16'], FLYING = ['r1', 'r2', 'r12', 'r22'];
+// ---------- the top-speed limit covers every sprint ----------
+// A player with a pulled hamstring picks this limit, so it takes out accelerations
+// too. In Foundation those are the fastest running there is.
+const SPRINTS = ['r15', 'r16'], FLYING = ['r1', 'r2', 'r12', 'r22'], SLEDS = ['r11', 'r21'], DEPTH_JUMP_SPRINT = 'r20';
 // Everything planned over four weeks, and everything its swap menus offer.
 async function plannedAndOffered(app){
   const planned = [], offered = [];
@@ -119,13 +119,31 @@ test('Foundation: skipping top-speed sprinting partway through a speed day takes
   assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r7 r10 s3 g13 g14');
 });
 
-test('Advanced: skipping top-speed sprinting takes out flying sprints and keeps accelerations', async () => {
+test('Advanced: skipping top-speed sprinting takes out every sprint: flying, accelerations and sleds', async () => {
+  const all = [...FLYING, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT];
+  for(const seasonPhase of ['offseason', 'preseason', 'inseason']){
+    const app = await openMonday();
+    app.set('settings.tier', 'advanced');
+    app.set('settings.seasonPhase', seasonPhase);
+    const before = await plannedAndOffered(app);
+    all.forEach(id => assert.ok(before.planned.has(id) || before.offered.has(id), seasonPhase + ': ' + id + ' is there with no limits'));
+    await app.setLimits({ areas: { speed: 'skip' } });
+    const { planned, offered } = await plannedAndOffered(app);
+    assert.deepEqual(all.filter(id => planned.has(id) || offered.has(id)), [], seasonPhase);
+    // Stops, turns and jumps have limits of their own, so the speed day is not empty.
+    ['r7', 'r9'].forEach(id => assert.ok(planned.has(id), seasonPhase + ': ' + id + ' stays'));
+  }
+});
+
+test('Advanced: Easier on top-speed sprinting drops flying sprints and trims accelerations', async () => {
   const app = await openMonday();
   app.set('settings.tier', 'advanced');
-  await app.setLimits({ areas: { speed: 'skip' } });
+  await app.setLimits({ areas: { speed: 'easy' } });
+  const w = await app.openWeek(MON), rows = w.rowsByDate[MON];
+  assert.match(app.call('exerciseRowsHtml', w.days[0], rows), /4x10m, 90-120s rest \(trimmed from 6x10m/);
   const { planned, offered } = await plannedAndOffered(app);
+  assert.deepEqual(FLYING.filter(id => planned.has(id) || offered.has(id)), []);
   SPRINTS.forEach(id => assert.ok(planned.has(id), id));
-  FLYING.forEach(id => assert.ok(!planned.has(id) && !offered.has(id), id));
 });
 
 test('the top-speed limit says what it covers in each tier', async () => {
@@ -135,7 +153,7 @@ test('the top-speed limit says what it covers in each tier', async () => {
     return app.call('limitHint', app.get('LIMIT_AREAS').find(a => a.key === 'speed'));
   };
   assert.match(shown('foundation'), /accelerations and falling starts/);
-  assert.equal(shown('advanced'), 'max-velocity and flying sprints');
+  assert.equal(shown('advanced'), 'flying sprints, accelerations and sled sprints');
   app.set('settings.tier', 'foundation');
   assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(2\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts/);
 });
