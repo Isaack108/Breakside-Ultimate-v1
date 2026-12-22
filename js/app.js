@@ -45,6 +45,11 @@ import {
 import { adjustVolForReadiness, epley1RM, readinessEffectText, readinessRpeCap, volFor } from './engine/volume.js';
 import { annotateRows, loadWeekData, snapshotRecentWeeks } from './engine/week.js';
 import { $, $$, choose, root, toast } from './ui/dom.js';
+import {
+  calMonthAnchor, dayViewDate, openDay, openLoadSlotKey, openReadinessDate, openSubstituteDate,
+  openSwapSlotKey, setCalMonthAnchor, setDayViewDate, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate,
+  setOpenSubstituteDate, setOpenSwapSlotKey, setWeekAnchor, weekAnchor
+} from './ui/view.js';
 
 // ---------- rest timer ----------
 // Rest between sets, read from the prescription where it says ("90s rest",
@@ -179,17 +184,10 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState === 'visible' && !restTimer.done) holdScreenOn(true);
   paintRest();
 });
-let weekAnchor = mondayOf(todayStr); // Monday of the currently displayed week — navigable
 function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
 paintTodayLabel();
-let openDay = todayStr;
-let openSwapSlotKey = null;
-let openLoadSlotKey = null;
-let openReadinessDate = null;
 let setupOpen = false;
-let calMonthAnchor = todayStr.slice(0,7) + '-01';
 let calSelectedDate = null;
-let openSubstituteDate = null;
 let didInitialTodayScroll = false;
 // The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
 // which hide the bank's "what it's for" column, still see it when expanded.
@@ -383,8 +381,8 @@ async function repeatWeekSchedule(dates, weeks){
   renderDays();
 }
 $('#hp-setup-head').onclick = ()=>{ setupOpen = !setupOpen; $('#hp-setup-card').classList.toggle('open', setupOpen); };
-$('#hp-week-prev').onclick = ()=>{ weekAnchor = addDays(weekAnchor, -7); renderDays(); };
-$('#hp-week-next').onclick = ()=>{ weekAnchor = addDays(weekAnchor, 7); renderDays(); };
+$('#hp-week-prev').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, -7)); renderDays(); };
+$('#hp-week-next').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, 7)); renderDays(); };
 
 // Chips and summaries describe what is actually prescribed: the number of
 // exercises per pillar. The old unit-based labels called 4–6 strength units
@@ -536,8 +534,8 @@ function wireExerciseRows(container, d, rows, rerender){
     };
     const togglePanel = (ev)=>{
       ev.stopPropagation();
-      openSwapSlotKey = (openSwapSlotKey === slotKey) ? null : slotKey;
-      openLoadSlotKey = null;
+      setOpenSwapSlotKey((openSwapSlotKey === slotKey) ? null : slotKey);
+      setOpenLoadSlotKey(null);
       rerender();
     };
     row.querySelector('[data-role="info"]').onclick = togglePanel;
@@ -545,8 +543,8 @@ function wireExerciseRows(container, d, rows, rerender){
     const logBtn = row.querySelector('[data-role="log"]');
     if(logBtn) logBtn.onclick = (ev)=>{
       ev.stopPropagation();
-      openLoadSlotKey = (openLoadSlotKey === slotKey) ? null : slotKey;
-      openSwapSlotKey = null;
+      setOpenLoadSlotKey((openLoadSlotKey === slotKey) ? null : slotKey);
+      setOpenSwapSlotKey(null);
       rerender();
     };
   });
@@ -594,7 +592,7 @@ function wireExerciseRows(container, d, rows, rerender){
       if(!overloadLog[dateStr]) overloadLog[dateStr] = {};
       overloadLog[dateStr][slotKey] = { exId, w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? 8 : state.rpe) };
       await saveOverload();
-      openLoadSlotKey = null;
+      setOpenLoadSlotKey(null);
       toast('Set logged.', 'success');
       rerender();
     };
@@ -603,7 +601,7 @@ function wireExerciseRows(container, d, rows, rerender){
       ev.stopPropagation();
       if(overloadLog[dateStr]) delete overloadLog[dateStr][slotKey];
       await saveOverload();
-      openLoadSlotKey = null;
+      setOpenLoadSlotKey(null);
       rerender();
     };
   });
@@ -736,7 +734,7 @@ async function renderDays(){
     };
     dayEl.querySelector('[data-role="substitute-day"]').onclick = (ev)=>{
       ev.stopPropagation();
-      openSubstituteDate = d.dateStr;
+      setOpenSubstituteDate(d.dateStr);
       renderSubstituteModal(d);
     };
     dayEl.querySelector('[data-role="lock-day"]').onclick = async (ev)=>{
@@ -748,17 +746,17 @@ async function renderDays(){
       ev.stopPropagation();
       // Same rule as the Today tab: a check-in describes a morning that has happened.
       if(d.dateStr > todayStr){ toast('Check-in opens on the day.', 'warn'); return; }
-      openReadinessDate = d.dateStr;
+      setOpenReadinessDate(d.dateStr);
       renderReadinessModal();
     };
     dayEl.querySelector('[data-role="open-day"]').onclick = (ev)=>{
       ev.stopPropagation();
-      dayViewDate = d.dateStr;
+      setDayViewDate(d.dateStr);
       showPanel('day');
     };
     dayEl.querySelector('.hp-day-head').onclick = ()=>{
-      openDay = (openDay===d.dateStr) ? null : d.dateStr;
-      openSwapSlotKey = null; openLoadSlotKey = null;
+      setOpenDay((openDay===d.dateStr) ? null : d.dateStr);
+      setOpenSwapSlotKey(null); setOpenLoadSlotKey(null);
       renderDays();
     };
     wireExerciseRows(dayEl, d, rows, renderDays);
@@ -807,10 +805,10 @@ function updateTodayJump(){
 }
 $('#hp-today-jump').onclick = async ()=>{
   if(weekDates(weekAnchor).indexOf(todayStr) < 0){
-    weekAnchor = mondayOf(todayStr);
+    setWeekAnchor(mondayOf(todayStr));
     await renderDays();
   }
-  if(openDay !== todayStr){ openDay = todayStr; await renderDays(); }
+  if(openDay !== todayStr){ setOpenDay(todayStr); await renderDays(); }
   scrollToToday(true);
 };
 
@@ -1450,7 +1448,7 @@ async function renderCalendar(){
         (comp ? '<div class="hp-cal-day-editor-note">Logged: ' + comp.d + ' of ' + comp.p + ' prescribed — ' + comp.status + '.</div>' : '') +
         '<button class="hp-link-btn" id="hp-cal-open-day">Open this day ›</button>' +
       '</div>';
-    $('#hp-cal-open-day', editorEl).onclick = ()=>{ dayViewDate = calSelectedDate; showPanel('day'); };
+    $('#hp-cal-open-day', editorEl).onclick = ()=>{ setDayViewDate(calSelectedDate); showPanel('day'); };
     if(!isEvent){
       $$('.hp-level-btn', editorEl).forEach(btn=>{
         btn.onclick = async ()=>{
@@ -1462,8 +1460,8 @@ async function renderCalendar(){
     }
   }
 }
-$('#hp-cal-prev').onclick = ()=>{ const d=parseISODate(calMonthAnchor); d.setMonth(d.getMonth()-1); calMonthAnchor = toISODate(d); renderCalendar(); };
-$('#hp-cal-next').onclick = ()=>{ const d=parseISODate(calMonthAnchor); d.setMonth(d.getMonth()+1); calMonthAnchor = toISODate(d); renderCalendar(); };
+$('#hp-cal-prev').onclick = ()=>{ const d=parseISODate(calMonthAnchor); d.setMonth(d.getMonth()-1); setCalMonthAnchor(toISODate(d)); renderCalendar(); };
+$('#hp-cal-next').onclick = ()=>{ const d=parseISODate(calMonthAnchor); d.setMonth(d.getMonth()+1); setCalMonthAnchor(toISODate(d)); renderCalendar(); };
 
 // ---------- render: events manager ----------
 function renderEvents(){
@@ -1553,7 +1551,7 @@ function renderSubstituteModal(dayInfo){
 
   const primary = ['orange','red','blue','skill'].find(c=>dayInfo.counts[c]>0);
   const currentSubst = daySubstitutions[dateStr];
-  const closeModal = ()=>{ modal.classList.remove('open'); openSubstituteDate = null; };
+  const closeModal = ()=>{ modal.classList.remove('open'); setOpenSubstituteDate(null); };
   $('#hp-substitute-cancel').onclick = (e)=>{ e.stopPropagation(); closeModal(); };
   $('#hp-substitute-clear').onclick = async (e)=>{
     e.stopPropagation();
@@ -1727,7 +1725,7 @@ function renderReadinessModal(){
     '<div class="hp-readiness-note" style="margin:8px 0 12px;">Leaving this un-logged trains at 100% — no data is not treated as bad data.</div>';
   wireReadinessForm(body, state, null, dateStr);
 
-  const close = ()=>{ modal.classList.remove('open'); openReadinessDate = null; };
+  const close = ()=>{ modal.classList.remove('open'); setOpenReadinessDate(null); };
   $('#hp-readiness-save').onclick = async (e)=>{
     e.stopPropagation();
     await saveReadiness(dateStr, state);
@@ -1872,9 +1870,7 @@ root.addEventListener('click', (e)=>{
   const t = e.target && e.target.closest ? e.target.closest('[data-open-limits]') : null;
   if(t){ e.preventDefault(); e.stopPropagation(); openLimitsEditor(); }
 });
-
 // ---------- render: Today (single-day) view ----------
-let dayViewDate = todayStr;
 // Unsaved check-in edits survive re-renders (including ones triggered by sync).
 let dayForm = { date:null, state:null, dirty:false, editing:false };
 
@@ -1903,8 +1899,8 @@ function readinessSummaryHtml(r, dateStr){
 function goDay(dateStr){
   if(dayForm.dirty && !confirm('Discard your unsaved check-in changes?')) return;
   dayForm = { date:null, state:null, dirty:false, editing:false };
-  dayViewDate = dateStr;
-  openSwapSlotKey = null; openLoadSlotKey = null;
+  setDayViewDate(dateStr);
+  setOpenSwapSlotKey(null); setOpenLoadSlotKey(null);
   renderDay();
 }
 
@@ -2040,7 +2036,7 @@ async function renderDay(){
 
   $('[data-role="mark-off"]', el).onclick = async ()=>{ await toggleDayOff(dateStr); renderDay(); };
   $('[data-role="lock-day"]', el).onclick = async ()=>{ await toggleDayLock(d, rows); renderDay(); };
-  $('[data-role="substitute-day"]', el).onclick = ()=>{ openSubstituteDate = dateStr; renderSubstituteModal(d); };
+  $('[data-role="substitute-day"]', el).onclick = ()=>{ setOpenSubstituteDate(dateStr); renderSubstituteModal(d); };
 
   const openForm = async ()=>{
     dayForm.editing = true;
@@ -2477,10 +2473,10 @@ async function rollOverToNewDay(){
   const prev = todayStr;
   setToday(new Date());
   paintTodayLabel();
-  if(dayViewDate === prev && !dayForm.dirty){ dayViewDate = todayStr; openSwapSlotKey = null; openLoadSlotKey = null; }
-  if(weekAnchor === mondayOf(prev)) weekAnchor = mondayOf(todayStr);
-  if(openDay === prev) openDay = todayStr;
-  if(calMonthAnchor === prev.slice(0,7) + '-01') calMonthAnchor = todayStr.slice(0,7) + '-01';
+  if(dayViewDate === prev && !dayForm.dirty){ setDayViewDate(todayStr); setOpenSwapSlotKey(null); setOpenLoadSlotKey(null); }
+  if(weekAnchor === mondayOf(prev)) setWeekAnchor(mondayOf(todayStr));
+  if(openDay === prev) setOpenDay(todayStr);
+  if(calMonthAnchor === prev.slice(0,7) + '-01') setCalMonthAnchor(todayStr.slice(0,7) + '-01');
   clearProgressionMemo();
   for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, RHR_BASELINE_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
   await snapshotRecentWeeks();
