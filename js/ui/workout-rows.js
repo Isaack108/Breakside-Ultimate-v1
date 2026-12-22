@@ -1,16 +1,19 @@
 // One day's exercises: the rows with their ticks, swaps, how-tos and logged sets, and
 // the chips and notes about the day. Shared by the Today and week views.
-import { COLOR_ORDER, COLORS, estMinutes, HOW_TO, TRAINABLE } from '../data.js';
+import { COLOR_ORDER, COLORS, estMinutes, TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
 import {
   checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog, overridesCache,
   saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
-import { catsFor, catsForPlan, EASE_SCALE, easedAreas, trimMinutes } from '../engine/limits.js';
+import {
+  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, trimMinutes, warmUpIsEasy
+} from '../engine/limits.js';
 import { tierLabel } from '../engine/planner.js';
 import { getProgressionWeek, getRPETargetForWeek } from '../engine/progression.js';
 import { activityOnDate } from '../engine/scoring.js';
+import { extraSwaps } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { $$, toast } from './dom.js';
 import { skipExerciseNamed } from './limits.js';
@@ -20,9 +23,9 @@ import { openLoadSlotKey, openSwapSlotKey, setOpenLoadSlotKey, setOpenSwapSlotKe
 
 // The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
 // which hide the bank's "what it's for" column, still see it when expanded.
-export function howHtml(ex, withBenefit){
-  const steps = HOW_TO[ex.id];
-  if(!steps || !steps.length) return '';
+export function howHtml(ex, withBenefit, live = true){
+  const steps = howToSteps(ex, live);
+  if(!steps.length) return '';
   return '<div class="hp-how">' +
     (withBenefit ? '<div class="hp-how-ben">' + esc(ex.ben) + '</div>' : '') +
     '<div class="hp-how-label">How to do it</div>' +
@@ -107,6 +110,7 @@ export function exerciseRowsHtml(d, rows){
     const logRec = (overloadLog[d.dateStr] || {})[r.slotKey];
     const prevLog = lastLoadFor(r.ex.id, d.dateStr);
     const loggable = r.color === 'orange';
+    const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || !exerciseBlocked(ex));
     return '<div>' +
       '<div class="hp-ex-row" data-slotkey="' + r.slotKey + '" data-date="' + d.dateStr + '" data-color="' + r.color + '" data-catkey="' + r.catKey + '" data-exid="' + r.ex.id + '">' +
         '<div class="hp-ex-color-tab" style="background:' + COLORS[r.color].hex + '"></div>' +
@@ -121,6 +125,7 @@ export function exerciseRowsHtml(d, rows){
           '<div class="hp-ex-meta">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + ' · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? '<div class="hp-ex-order-note">' + r.orderNote + '</div>' : '') +
           (eased.length ? '<div class="hp-ex-limit">Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', ')) + '</div>' : '') +
+          (live && warmUpIsEasy(r.ex) ? '<div class="hp-ex-limit">For your limit: easy running under 70%, no build-ups</div>' : '') +
           (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>Week ' + r.progWeek + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
             (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '') + '</div>' : '') +
           (logRec ? '<div class="hp-load-prev">Logged: ' + logRec.w + ' x ' + logRec.reps + ' @ RPE ' + logRec.rpe +
@@ -133,15 +138,16 @@ export function exerciseRowsHtml(d, rows){
         '</div>' +
       '</div>' +
       '<div class="hp-swap-panel" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' +
-        howHtml(r.ex) +
+        howHtml(r.ex, false, live) +
         restStartHtml(r.ex, r.color) +
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
           '<option value="">— Auto (rotates weekly) —</option>' +
-          (live ? catsForPlan : catsFor)(r.color).filter(c=>c.key===r.catKey).reduce((acc,c)=>c.list,[]).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId)).map(ex=>
+          (live ? catsForPlan : catsFor)(r.color).filter(c=>c.key===r.catKey).reduce((acc,c)=>c.list,[]).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId))
+            .concat(extras).map(ex=>
             '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(ex)) + '</option>').join('') +
         '</select>' +
-        '<div class="hp-swap-hint">Same movement pattern (' + esc(r.catLabel) + ') only. Set back to Auto to let it rotate.</div>' +
+        '<div class="hp-swap-hint">' + (extras.length ? 'Runs that need no group or equipment are listed too.' : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + ' Set back to Auto to let it rotate.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
           '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
           '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits ›</button></div>' : '') +

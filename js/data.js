@@ -54,15 +54,17 @@ export const EXERCISES = {
   red: [
     // Acceleration leads: most cuts in ultimate are 5-20 m, and a full speed
     // day used to repeat the top-speed block instead of training the start.
+    // engine/speed.js sets how far r15 goes; `vol` here is only the range the bank shows.
     { key:'acceleration', label:'Acceleration', units:1, list:[
-      {id:'r15', name:'Acceleration Sprints (10-20m)', vol:'6x15m, walk-back rest', ben:'First-step quickness — most cuts in ultimate are short'},
-      {id:'r16', name:'Falling Starts to 10m', vol:'5x10m, full rest', ben:'Forward lean and first-step drive out of a stance'}
+      {id:'r15', name:'Acceleration Sprints (10-20m)', vol:'6x10-20m, 90-120s rest', ben:'First-step quickness — most cuts in ultimate are short'},
+      {id:'r16', name:'Falling Starts to 10m', vol:'6x10m, 90-120s rest', ben:'Forward lean and first-step drive out of a stance'}
     ]},
-    { key:'top_speed', label:'Top-End Speed', units:2, list:[
+    // Advanced only until relaxed flying 10s are added for Foundation.
+    { key:'top_speed', label:'Top-End Speed', units:2, tier:'advanced', list:[
       {id:'r1', name:'Max Velocity Sprints', vol:'4-6x, 3-5min rest', ben:'Top-end speed — separating deep for hucks'},
-      {id:'r2', name:'Flying 30s', vol:'4x30m fly, full rest', ben:'Maximal velocity exposure with a run-in'},
+      {id:'r2', name:'Flying 30s', vol:'4x30m fly, 4 min rest', ben:'Maximal velocity exposure with a run-in'},
       {id:'r11', name:'Resisted Sled Sprints (10% BW)', vol:'5x20m, full rest', tier:'advanced', ben:'Horizontal force production for the first three steps'},
-      {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, full rest', tier:'advanced', ben:'Supramaximal stride rate — raises the speed ceiling'}
+      {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, 4 min rest', tier:'advanced', ben:'Supramaximal stride rate — raises the speed ceiling'}
     ]},
     // The two maximal jumps here are Advanced: Foundation gets easier versions in
     // the landing block (under green).
@@ -72,15 +74,15 @@ export const EXERCISES = {
       {id:'r8', name:'Lateral Bound to Stick', vol:'3x4/side', tier:'advanced', ben:'Single-leg absorption, ankle/knee resilience'}
     ]},
     { key:'multidirectional_cod', label:'Multi-Directional COD', units:1, list:[
-      {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', ben:'Multi-directional COD under game angles'},
-      {id:'r10', name:'Cutting Drill vs. Cone', vol:'6-8 reps', ben:'Game-speed COD with disc-reading'}
+      {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', tier:'advanced', ben:'Multi-directional COD under game angles'},
+      {id:'r10', name:'Cutting Drill vs. Cone', vol:'6-8 reps', ben:'Planned cuts with a clean plant, before any at full speed'}
     ]},
     // Every reactive jump is Advanced. Listed last, so a speed session cut to two
     // units keeps the stopping and landing work and drops this.
     { key:'contrast_reactive', label:'Advanced Reactive Work', units:2, tier:'advanced', list:[
       {id:'r20', name:'Depth Jump to Sprint Complex', vol:'4x(3 depth jumps + 20m sprint)', ben:'Potentiated acceleration — the deep-cut launch'},
       {id:'r21', name:'Heavy Sled Push to Free Sprint', vol:'4x(15m sled + 20m free)', ben:'Contrast accel — force then velocity'},
-      {id:'r22', name:'Trap Bar Jump to Flying 20', vol:'4x(3 jumps + 20m fly)', ben:'Loaded jump potentiation into max velocity'},
+      {id:'r22', name:'Trap Bar Jump to Flying 20', vol:'4x(3 jumps + 20m fly), 4 min rest', ben:'Loaded jump potentiation into max velocity'},
       {id:'r13', name:'Depth Jump to Hurdle Hop', vol:'4x4, full rest', tier:'advanced', ben:'Chains absorption straight into re-projection'},
       {id:'r14', name:'Single-Leg Depth Drop to Bound', vol:'3x3/side', tier:'advanced', ben:'Highest-demand reactive work — needs a real landing base'},
       {id:'r3', name:'Depth Jumps', vol:'3x5, <0.2s contact', ben:'Reactive strength — explosive first-step cuts'},
@@ -89,11 +91,14 @@ export const EXERCISES = {
     ]}
   ],
   blue: [
-    { key:'rsa', label:'Repeat Sprint Ability', units:2, list:[
+    // Repeat sprints and shuttles are Advanced: 180° turns while tired come later.
+    // Advanced's point-length intervals take the place of the first block, so nobody
+    // is given it until the Build stage exists.
+    { key:'rsa', label:'Repeat Sprint Ability', units:2, tier:'advanced', list:[
       {id:'b1', name:'RSA Sets', vol:'10x20m, 20s rest', ben:'Trains PCr resynthesis — mirrors point demand'},
       {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', ben:'RSA with progressive distance — mirrors variable cut lengths'}
     ]},
-    { key:'shuttle_conditioning', label:'Shuttle Conditioning', units:2, list:[
+    { key:'shuttle_conditioning', label:'Shuttle Conditioning', units:2, tier:'advanced', list:[
       {id:'b2', name:'Shuttle Run Ladders', vol:'4-6 reps, 90s rest', ben:'Repeated COD under fatigue'},
       {id:'b9', name:'300-Yard Shuttle Repeats', vol:'4 reps, 3 min rest', ben:'Longer-duration RSA, builds late-point fatigue resistance'}
     ]},
@@ -109,7 +114,9 @@ export const EXERCISES = {
       {id:'b6', name:'Assault Bike / Row Tabata', vol:'8x20s/10s', ben:'Anaerobic glycolytic capacity'}
     ]},
     { key:'game_specific', label:'Game-Specific', units:1, list:[
-      {id:'b7', name:'Small-Sided Games (3v3)', vol:'4x4 min, 2 min rest', ben:'Sport-specific conditioning + decisions under fatigue'}
+      {id:'b7', name:'Small-Sided Games (3v3)', vol:'4x4 min, 2 min rest', ben:'Sport-specific conditioning + decisions under fatigue'},
+      // `swapOnly`: never planned, only offered in the swap menu (see engine/speed.js).
+      {id:'b23', name:'Relaxed 20 m Repeats (no group)', vol:'2x(5x20m), 40-60s rest, 3 min between sets', swapOnly:true, ben:'Straight, relaxed running for when there is nobody to play with'}
     ]},
     { key:'game_sim_rsa', label:'Game-Simulated RSA', units:2, tier:'advanced', supersedes:'rsa', list:[
       {id:'b20', name:'Point-Length Repeats (your logged points)', dyn:'point_repeat', vol:'', ben:'Work:rest built from your real logged point lengths, not a generic interval'},
@@ -193,6 +200,9 @@ export const EXERCISES = {
 // point), shown when you tap an exercise in the Exercise Bank and in the panel
 // that opens when you tap an exercise in a workout. Keyed by exercise id; an
 // exercise without an entry just shows no cues.
+// The field warm-up's last step while top-speed sprinting is skipped (see howToSteps
+// in engine/limits.js): its build-up runs would be the fastest running of the day.
+export const EASY_WARM_UP_STEP = 'Activation, then easy running: 10 glute bridges and 10 lateral band steps each way, then 3–4 easy runs at under 70%, relaxed and pain-free. These replace the build-up runs while you skip top-speed sprinting.';
 export const HOW_TO = {
   // Orange — strength & power
   o1: ['Stand in the middle of the bar, feet hip-width. Push your hips back and bend your knees to grip the handles, chest up and back flat.',
@@ -256,22 +266,22 @@ export const HOW_TO = {
   // Red — max speed, plyometrics, deceleration, change of direction
   r15: ['Start in an athletic or staggered stance with a slight forward lean.',
         'Drive hard for the first three steps with big arm swings, pushing the ground back, and let your body rise gradually over 10–20 m.',
-        'Walk back and go again. Every rep is full effort; stop the set when you start to slow.'],
+        'Walk back and rest until 90–120 seconds have passed. Every rep is full effort; stop the set when you start to slow.'],
   r16: ['Stand tall on your toes and lean forward from the ankles, keeping your body straight.',
         'When you are about to fall, explode into a sprint for 10 m, driving your knees and arms.',
-        'Take full rest between reps so every start is sharp.'],
+        'Rest 90–120 seconds between reps so every start is sharp.'],
   r1: ['Warm up fully first, including 3–4 build-up runs at 70–90% speed.',
        'Accelerate over 20–30 m, then hold top speed for another 10–20 m. Run tall and relaxed, with fast arms and feet landing under your hips.',
        'Walk back and take the full 3–5 minutes of rest. Stop at any hamstring tightness, or when you start slowing down.'],
   r2: ['Set cones for a 20–30 m run-in, then a 30 m sprint zone.',
        'Build speed through the run-in so you reach the first cone near full speed, then sprint all-out through the zone.',
-       'Slow down gradually after the last cone. Take full rest between reps.'],
+       'Slow down gradually after the last cone. Rest about 4 minutes between reps.'],
   r11: ['Load the sled to about 10% of your bodyweight so it still looks like sprinting, not a grind. Attach it at your waist.',
         'From a staggered start, lean forward and drive the ground back with powerful steps for 20 m.',
         'Walk back and rest fully between reps.'],
   r12: ['A partner in front holds a long elastic band attached to your waist, or use a very gentle downhill.',
         'Let the band pull you just faster than your normal top speed. Keep your steps quick and under you; do not overstride.',
-        'Keep the assist light and rest fully. Stop if your form breaks down.'],
+        'Keep the assist light and rest about 4 minutes between reps. Stop if your form breaks down.'],
   r3: ['Start on a low box, 12–18 in high. Step off; do not jump off.',
        'Land on the balls of both feet and rebound straight up as fast as you can, as if the ground is hot.',
        'Reset between reps. If you cannot rebound quickly or land quietly, use a lower box.'],
@@ -299,9 +309,9 @@ export const HOW_TO = {
   r9: ['Mark three lines 5 yd apart and start straddling the middle line in an athletic stance.',
        'Sprint 5 yd to one side and touch the line, sprint 10 yd to the far line and touch it, then sprint 5 yd back through the middle.',
        'Stay low through the turns and plant on the outside foot. Alternate the starting direction and rest 60–90 seconds.'],
-  r10: ['Run at a cone, plant hard on your outside foot at the cone and cut into a sprint at 45° or 90°.',
+  r10: ['Run at a cone at a moderate speed, not a sprint. Plant on your outside foot and cut away at 45° or 90°.',
         'Drop your hips before the cut and keep your knee over your foot, not caving inward.',
-        'Mix directions and angles. With a thrower, catch a disc coming out of the cut.'],
+        'Decide the direction and angle before you start, and do both sides. Walk back and recover fully.'],
   r20: ['Do 3 quality depth jumps from a low box.',
         'Walk to your start line and sprint 20 m all-out from a staggered start.',
         'Rest 3–4 minutes between rounds.'],
@@ -310,7 +320,7 @@ export const HOW_TO = {
         'Rest fully between rounds. The free sprint should feel light and fast.'],
   r22: ['With a light trap bar (about 20–30% of your deadlift), dip and jump as high as you can 3 times, landing softly each time.',
         'Then build up over about 20 m and sprint all-out through a 20 m zone.',
-        'Rest fully between rounds.'],
+        'Rest about 4 minutes between rounds.'],
 
   // Blue — conditioning
   b1: ['Warm up well, then sprint 20 m all-out.',
@@ -336,13 +346,19 @@ export const HOW_TO = {
         'A good choice the day after a hard practice, when your legs need the aerobic work without the pounding.'],
   b5: ['Warm up for 5–10 minutes on a stationary or air bike.',
        'Sprint all-out for 15 seconds against solid resistance, then pedal easily for 45 seconds.',
-       'Repeat 8 times. There is no impact, so this is a good choice when your legs are beat up.'],
+       'Repeat 8 times. There is no impact, so this is a good choice when your legs are beat up.',
+       'No bike? Swap this for a run in the swap menu.'],
   b6: ['Warm up for 5–10 minutes.',
        'Go all-out for 20 seconds, then rest 10 seconds, for 8 rounds (4 minutes total).',
-       'On a rower, drive with legs, then body, then arms, and return in the reverse order.'],
+       'On a rower, drive with legs, then body, then arms, and return in the reverse order.',
+       'No bike or rower? Swap this for a run in the swap menu.'],
   b7: ['Play 3-on-3 ultimate on a small field, about 20 by 30 yd, with small end zones.',
        'Play 4-minute games at full intensity with 2 minutes of rest between them.',
-       'Use a short stall count (such as 6) to force quick decisions.'],
+       'Use a short stall count (such as 6) to force quick decisions.',
+       'Nobody to play with? After 4 trained weeks, the swap menu offers solo runs instead.'],
+  b23: ['Mark 20 m in a straight line on grass or turf. Warm up fully first.',
+        'Run it strong but relaxed: tall, loose shoulders, no turn at the end. This is not a sprint.',
+        'Walk back and rest 40–60 seconds between runs. Do 5, rest 3 minutes, then do 5 more. Stop if a muscle grabs or feels tight.'],
   b20: ['Work for the time shown (your logged average point length), moving like a real point: cuts, clears, short sprints and resets.',
         'Rest for the time shown, then go again.',
         'Match the intensity of a real game point on every rep.'],
@@ -482,8 +498,8 @@ export const HOW_TO = {
 // day. Anything missing counts as 8 minutes.
 const EST_MIN = {
   o1:14, o2:14, o3:14, o4:12, o5:8, o6:8, o7:7, o8:9, o9:7, o10:9, o11:7, o12:5, o13:5, o16:6, o14:4, o15:5, o20:16, o21:16, o22:12,
-  r15:10, r16:8, r1:22, r2:16, r11:14, r12:14, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:12,
-  b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b20:10, b21:9, b22:15,
+  r15:10, r16:10, r1:22, r2:16, r11:14, r12:16, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16,
+  b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8,
   g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3
 };

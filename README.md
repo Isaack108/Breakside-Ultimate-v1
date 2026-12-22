@@ -242,13 +242,21 @@ window after — each as long as you set. Events also pause your strength cycle
 |---|---|---|
 | 🟠 | **Orange** | Strength & power. Runs on a 4-week RPE wave. |
 | 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. |
-| 🔵 | **Blue** | Conditioning — repeat-sprint ability, shuttles, aerobic base. |
-| 🔴 | **Red** | Max speed, deceleration, change of direction, and reactive jumps once you reach Advanced. Always concentrated into one day. |
+| 🔵 | **Blue** | Conditioning — small-sided games, tempo runs, bike work, aerobic base. Repeat sprints and shuttles once you reach Advanced. |
+| 🔴 | **Red** | Acceleration, deceleration, change of direction. Top speed, 180° turns and reactive jumps once you reach Advanced. Always concentrated into one day. |
 | 🟢 | **Green** | Recovery, mobility, and the landing drills and prehab scheduled by the week (below). |
 
 Exercises are **numbered in the order you should do them**, and the day runs
 Red → Skill → Orange → Blue → Green. Do the numbered work in order: if you are
 cooked after ①, you know to scale the rest rather than finding out halfway in.
+
+**Foundation speed days have no top-speed sprints.** You get six accelerations (10 m
+at first, 20 m from your fourth trained week), stops, and planned cuts at moderate
+speed. Practice supplies your fast running for now.
+
+**No group, or no bike?** Tap the exercise and look under *Swap exercise*. A bike
+session always offers a run instead, unless you have skipped *Running conditioning*.
+Small-sided games offer solo runs once you have four trained weeks.
 
 **Landing drills (Foundation) come right after the warm-up**, on the speed day and
 one or two other field days, never two days in a row. There are four: a snap-down,
@@ -349,7 +357,7 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
 | Area | Covers |
 |---|---|
-| Top-speed sprinting | max-velocity and flying sprints |
+| Top-speed sprinting | every sprint: accelerations and falling starts, plus flying and sled sprints in Advanced |
 | Short sprints & cutting | acceleration, cuts, stops, agility |
 | Jumping & landing | landing drills, bounds, skying for the disc |
 | Running conditioning | tempo, shuttles, repeat sprints, long runs |
@@ -365,13 +373,15 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
   at about two-thirds of the sets or minutes, with lifts capped at RPE 7.
 - **Skip** drops everything that uses the area. A pillar left empty is not
   planned at all (skip all running and jumping and there is no speed day); a
-  pillar left partly empty just gets a shorter session.
+  pillar left partly empty just gets a shorter session. With top-speed sprinting
+  skipped, the field warm-up ends in easy runs under 70% instead of build-up runs.
 - **One exercise:** tap it in a workout and choose **This hurts**. Undo from
   the toast, or bring it back in the editor or the Exercise Bank.
 
 Some starting points: a sore heel or plantar fasciitis, running, jumping and
-top speed on Easier. A pulled hamstring, top speed on Skip and deadlifts &
-hamstrings on Easier. A jammed finger, throwing, catching and pulling & grip
+top speed on Easier. A pulled hamstring, top speed and short sprints & cutting on
+Skip, and deadlifts & hamstrings on Easier. (Top speed takes out the sprints; short
+sprints & cutting also takes out the stops and cuts.) A jammed finger, throwing, catching and pulling & grip
 on Skip.
 
 Limits apply from today on, including a workout you have already started;
@@ -435,8 +445,8 @@ older is re-scored.
 
 ## Foundation → Advanced tier
 
-Advanced work — depth jumps, bounds and contrast complexes, resisted and overspeed sprints,
-live layout D — assumes a strength and landing base already exists. Skipping that
+Advanced work — top-speed sprints, 5-10-5s and shuttles, depth jumps, bounds and
+contrast complexes, resisted and overspeed sprints, live layout D — assumes a strength and landing base already exists. Skipping that
 base is one of the most common avoidable injury paths, so it is gated on **both**
 of these, not either:
 

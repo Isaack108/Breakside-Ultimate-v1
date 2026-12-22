@@ -61,16 +61,147 @@ test('LOOKS WRONG: with every area skipped, the week still has bike sprints and 
   assert.equal(idsOn(w, '2026-03-05'), 'g16 b5 g2');
 });
 
-test('a sore hamstring: hinges are swapped within their category and the week keeps its shape', async () => {
+test('a sore hamstring: sprints go, hinges are swapped within their category and the week keeps its shape', async () => {
   const app = await openMonday();
   const before = await app.openWeek(MON);
   await app.setLimits({ areas: { hinge: 'skip', speed: 'skip' } });
   const after = await app.openWeek(MON);
   assert.deepEqual(summarize(after), summarize(before));
   assert.deepEqual([MON, WED, FRI].map(d => idsOn(before, d)),
-    ['g15 g17 g18 g20 g22 r15 r1 r7 r9 s3 g13 g14', 'g16 o1 o4 o8 o10 o12 o14 g1 g2', 'g16 o2 o5 o9 o11 o13 o15 g1 g2']);
+    ['g15 g17 g18 g20 g22 r15 r7 r10 s3 g13 g14', 'g16 o1 o4 o8 o10 o12 o14 g1 g2', 'g16 o2 o5 o9 o11 o13 o15 g1 g2']);
   assert.deepEqual([MON, WED, FRI].map(d => idsOn(after, d)),
-    ['g15 g17 g18 g20 g22 r15 r7 r9 s3 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2', 'g16 o2 o6 o9 o11 o13 o15 g2']);
+    ['g15 g17 g18 g20 g22 r7 r10 s3 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2', 'g16 o2 o6 o9 o11 o13 o15 g2']);
+});
+
+// ---------- the top-speed limit covers every sprint ----------
+// A player with a pulled hamstring picks this limit, so it takes out accelerations
+// too. In Foundation those are the fastest running there is.
+const SPRINTS = ['r15', 'r16'], FLYING = ['r1', 'r2', 'r12', 'r22'], SLEDS = ['r11', 'r21'], DEPTH_JUMP_SPRINT = 'r20';
+// Everything planned over four weeks, and everything its swap menus offer.
+async function plannedAndOffered(app){
+  const planned = [], offered = [];
+  for(const m of [MON, '2026-03-09', '2026-03-16', '2026-03-23']){
+    const w = await app.openWeek(m);
+    w.days.forEach(d => {
+      planned.push(...w.rowsByDate[d.dateStr].map(r => r.ex.id));
+      offered.push(...Array.from(app.call('exerciseRowsHtml', d, w.rowsByDate[d.dateStr]).matchAll(/<option value="(\w+)"/g), x => x[1]));
+    });
+  }
+  return { planned: new Set(planned), offered: new Set(offered) };
+}
+
+test('Foundation: skipping top-speed sprinting takes out accelerations and falling starts', async () => {
+  for(const seasonPhase of ['offseason', 'preseason', 'inseason']){
+    const app = await openMonday();
+    app.set('settings.seasonPhase', seasonPhase);
+    const before = await plannedAndOffered(app);
+    SPRINTS.forEach(id => assert.ok(before.planned.has(id), seasonPhase + ': ' + id + ' is planned with no limits'));
+    await app.setLimits({ areas: { speed: 'skip' } });
+    const { planned, offered } = await plannedAndOffered(app);
+    SPRINTS.forEach(id => assert.ok(!planned.has(id) && !offered.has(id), seasonPhase + ': ' + id));
+    ['r7', 'r10'].forEach(id => assert.ok(planned.has(id), seasonPhase + ': ' + id + ' is moderate speed and stays'));
+  }
+});
+
+test('Foundation: Easier on top-speed sprinting keeps accelerations, with about two-thirds of the sprints', async () => {
+  const app = await openMonday();
+  await app.setLimits({ areas: { speed: 'easy' } });
+  const w = await app.openWeek(MON), rows = w.rowsByDate[MON];
+  assert.ok(rows.some(r => r.ex.id === 'r15'));
+  assert.match(app.call('exerciseRowsHtml', w.days[0], rows), /4x10m, 90-120s rest \(trimmed from 6x10m/);
+});
+
+test('Foundation: skipping top-speed sprinting partway through a speed day takes its sprints out too', async () => {
+  const app = await openMonday();
+  await app.tick(MON, r => r.ex.id === 'r7');
+  assert.match(idsOn(await app.openWeek(MON), MON), /r15 r7 r10/);
+  await app.setLimits({ areas: { speed: 'skip' } });
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r7 r10 s3 g13 g14');
+});
+
+test('Advanced: skipping top-speed sprinting takes out every sprint: flying, accelerations and sleds', async () => {
+  const all = [...FLYING, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT];
+  for(const seasonPhase of ['offseason', 'preseason', 'inseason']){
+    const app = await openMonday();
+    app.set('settings.tier', 'advanced');
+    app.set('settings.seasonPhase', seasonPhase);
+    const before = await plannedAndOffered(app);
+    all.forEach(id => assert.ok(before.planned.has(id) || before.offered.has(id), seasonPhase + ': ' + id + ' is there with no limits'));
+    await app.setLimits({ areas: { speed: 'skip' } });
+    const { planned, offered } = await plannedAndOffered(app);
+    assert.deepEqual(all.filter(id => planned.has(id) || offered.has(id)), [], seasonPhase);
+    // Stops, turns and jumps have limits of their own, so the speed day is not empty.
+    ['r7', 'r9'].forEach(id => assert.ok(planned.has(id), seasonPhase + ': ' + id + ' stays'));
+  }
+});
+
+test('Advanced: Easier on top-speed sprinting drops flying sprints and trims accelerations', async () => {
+  const app = await openMonday();
+  app.set('settings.tier', 'advanced');
+  await app.setLimits({ areas: { speed: 'easy' } });
+  const w = await app.openWeek(MON), rows = w.rowsByDate[MON];
+  assert.match(app.call('exerciseRowsHtml', w.days[0], rows), /4x10m, 90-120s rest \(trimmed from 6x10m/);
+  const { planned, offered } = await plannedAndOffered(app);
+  assert.deepEqual(FLYING.filter(id => planned.has(id) || offered.has(id)), []);
+  SPRINTS.forEach(id => assert.ok(planned.has(id), id));
+});
+
+test('the top-speed limit says what it covers in each tier', async () => {
+  const app = await openMonday();
+  const shown = tier => {
+    app.set('settings.tier', tier);
+    return app.call('limitHint', app.get('LIMIT_AREAS').find(a => a.key === 'speed'));
+  };
+  assert.match(shown('foundation'), /accelerations and falling starts/);
+  assert.equal(shown('advanced'), 'flying sprints, accelerations and sled sprints');
+  app.set('settings.tier', 'foundation');
+  assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(2\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts/);
+});
+
+// ---------- the warm-up while top speed is skipped ----------
+const FAST = /build-up runs to 80–90%/, EASY = /easy runs at under 70%/;
+// The warm-up's card and how-to on a day, as the screen shows them.
+async function fieldWarmUp(app, date){
+  const w = await app.openWeek(app.call('mondayOf', date));
+  const row = w.rowsByDate[date].find(r => r.ex.id === 'g15');
+  assert.ok(row, date + ' has the field warm-up');
+  return app.call('exerciseRowsHtml', w.days.find(d => d.dateStr === date), [row]);
+}
+
+test('skipping top-speed sprinting turns the warm-up\'s build-up runs into easy running, in both tiers', async () => {
+  for(const tier of ['foundation', 'advanced']){
+    const app = await openMonday();
+    app.set('settings.tier', tier);
+    // What the exercise bank shows.
+    const bank = () => app.call('howHtml', { id: 'g15' }, true);
+    for(const areas of [{}, { speed: 'easy' }, { hinge: 'skip' }]){
+      await app.setLimits({ areas });
+      for(const html of [await fieldWarmUp(app, MON), bank()]){
+        assert.match(html, FAST, tier + ' ' + JSON.stringify(areas));
+        assert.doesNotMatch(html, /under 70%/, tier + ' ' + JSON.stringify(areas));
+      }
+    }
+    await app.setLimits({ areas: { speed: 'skip' } });
+    for(const html of [await fieldWarmUp(app, MON), bank()]){
+      assert.match(html, EASY, tier);
+      assert.doesNotMatch(html, FAST, tier);
+      assert.match(html, /Jog easily.*Dynamic mobility.*glute bridges/s, tier + ': the rest of the warm-up stays');
+    }
+    // Nobody reopens the how-to of a warm-up they know, so the card says it too.
+    assert.match((await fieldWarmUp(app, MON)).split('data-swap-panel')[0], /under 70%/, tier);
+    await app.setLimits({ areas: {} });
+    assert.match(await fieldWarmUp(app, MON), FAST, tier + ': back once the limit is cleared');
+  }
+});
+
+test('the easy warm-up applies to a started day, and finished days keep what they had', async () => {
+  const app = await openMonday();
+  await app.tick(MON, r => r.ex.id === 'g15');
+  await app.setLimits({ areas: { speed: 'skip' } });
+  assert.match(await fieldWarmUp(app, MON), EASY);
+  app.setClock('2026-03-03T09:00');
+  await app.noticeNewDay();
+  assert.match(await fieldWarmUp(app, MON), FAST);
 });
 
 test('Easier keeps light work with about two-thirds of the sets', async () => {

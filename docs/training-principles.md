@@ -27,8 +27,8 @@ Its injury-mitigation features (game buffers, the Foundation gate, the landing c
 |---|---|
 | Orange | Strength and power, on the 4-week wave |
 | Skill | Throwing, cutting footwork, contested disc, disc-in-hand conditioning |
-| Blue | Repeat sprints, shuttles, tempo, aerobic base |
-| Red | Acceleration, top speed, deceleration, change of direction. Reactive jumps in Advanced only |
+| Blue | Small-sided games, tempo, bike work, aerobic base. Repeat sprints and shuttles in Advanced only |
+| Red | Acceleration, deceleration, change of direction. Top speed, 180° turns and reactive jumps in Advanced only |
 | Green | Recovery, mobility, prehab, landing drills and warm-ups |
 
 - **Skill is its own pillar** because it does the most to make someone a better *ultimate player*, not just a more athletic one.
@@ -43,7 +43,7 @@ Volume is counted in units. A unit is a slot, not a set, rep, minute or load, an
 |---|---|---|---|
 | 1 | 1 | 1 | 1 |
 | 2 | 3 | 3 | 3 |
-| 3 or more | 6 (all categories) | 4 (all categories) | 3 (its cap) |
+| 3 or more | 6 (all categories) | 3 (all categories) | 3 (its cap) |
 
 Counts are for the Foundation tier with no injury limits. Blue ignores this table: each session follows a season template of one or two drills.
 
@@ -77,7 +77,17 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 
 - All on one day a week, never split (tier B).
 - Never on a Medium-or-harder game or practice day, the day before one, the day after a tournament window, or the first day back after two or more days off. Sprinting on fatigued hamstrings is the classic strain setup.
-- Allowed the day after an ordinary game, but penalized and limited to 2 units.
+- Allowed the day after an ordinary game, but penalized and limited to 2 units. In Foundation that is still the whole session, which has no top speed.
+
+**What a Foundation speed day holds**
+
+- **Accelerations, stops and planned cuts.** Stops and 45° or 90° cuts are at moderate speed, where the [research report](research/field-sports-training.md) starts beginners (section 2).
+- **No top speed.** All-out sprinting in week 1 is a hamstring risk, and the report adds flying sprints only after 4–6 weeks. Relaxed flying 10s come later ([change plan](research/change-plan.md#4-building-up-to-top-speed)). Until then the acceleration card says that practice supplies the fast running.
+- **Skipping *Top-speed sprinting* removes the accelerations and falling starts too,** and in Advanced the sled sprints and the depth jumps that end in a sprint. Easier trims them. A player with a pulled hamstring expects that limit to cover every sprint. Stops and cuts stay unless *Short sprints & cutting* is skipped.
+- **The field warm-up slows down with that limit, in both tiers.** While *Top-speed sprinting* is skipped, its build-up runs to 80–90% become easy runs under 70%, so it still warms the player up without fast running.
+- **No 5-10-5s.** The report brings in 135–180° turns after the first 8–12 weeks.
+- **Six accelerations, growing with trained weeks:** 10 m in weeks 1–2, 15 m in week 3, 20 m from week 4. Falling starts stay at 10 m. The distance is the same in both tiers, so unlocking Advanced never changes a finished day.
+- **Rest** is 90–120 seconds after accelerations and about 4 minutes after top-speed sprints, in both tiers.
 
 **Strength**
 
@@ -89,6 +99,9 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 
 - Never the day before a Medium-or-harder session, on a pickup day, or on a day with both speed and a lift.
 - The day after a hard session it is easy aerobic work or tempo only.
+- **Foundation has no repeat sprints or shuttles,** because they mean 180° turns while tired. In pre-season, small-sided games and the bike take their place. In-season it is tempo or the bike, since practices already supply the games.
+- **Nobody to play small-sided games with?** After 4 trained weeks the swap menu offers 2 sets of 5 x 20 m, straight and relaxed. The planner never picks it by itself.
+- **No bike?** Every bike session's swap menu offers a run that needs no equipment and isn't already on that day, unless running is skipped as an injury limit.
 
 **Size and spill-over**
 
@@ -172,7 +185,7 @@ Auto picks in-season when an event is within 28 days or started in the last 10, 
 
 ## The Foundation-to-Advanced gate
 
-General preparation comes before specific preparation, and advanced reactive work assumes a strength and landing base (tier A). The gate withholds depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, contrast complexes, resisted and overspeed sprints, and live layout defence. **Both** time served and every test are required:
+General preparation comes before specific preparation, and advanced reactive work assumes a strength and landing base (tier A). The gate withholds top-speed sprints, 5-10-5s, shuttles, repeat sprints, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, contrast complexes, resisted and overspeed sprints, and live layout defence. **Both** time served and every test are required:
 
 | Requirement | Standard | Tier |
 |---|---|---|
@@ -186,7 +199,7 @@ General preparation comes before specific preparation, and advanced reactive wor
 - These are rules of thumb. The dossier knew of no validation of them as readiness criteria for ultimate.
 - **The landing check is the weak point.** It is self-assessed, alone, by someone who wants to pass, on the test that most directly protects the knees. Filming it is not enough.
 - A failed test is named, not met with a generic refusal. Passing everything unlocks the tier automatically. A manual override exists and warns against itself.
-- **Advanced blocks replace Foundation blocks; they don't add to them.** The exception is reactive jumps, which Foundation no longer has. They are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
+- **Advanced blocks replace Foundation blocks; they don't add to them.** The exceptions are top speed, shuttles and reactive jumps, which Foundation no longer has. Reactive jumps are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
 
 ## Missed sessions
 
@@ -226,6 +239,11 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Speed on one day a week | Yes | B |
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
 | Reactive jumps kept out of Foundation | Yes | B |
+| Top speed, 180° turns and repeat sprints kept out of Foundation | Yes | B |
+| Rest after accelerations and top-speed sprints | 90–120 s; about 4 min | B |
+| Acceleration distance by trained week | 10, 10, 15, then 20 m | C |
+| Solo runs: when they unlock, and their dose | 4 trained weeks; 2 sets of 5 x 20 m | C |
+| Foundation conditioning: the bike in-season | Yes | C |
 | Landing contacts, days a week, and the trained weeks for each step | See [Placing the week](#placing-the-week) | C |
 | Speed and strength kept apart | Preferred, not absolute | B for the original hard rule; current form unrated |
 | Gate: time | 10 weeks, 80% | B |
@@ -321,7 +339,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

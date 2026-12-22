@@ -11,7 +11,7 @@ import { SEASON_GAME_WINDOW } from './calendar.js';
 import { doseLanding, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { catsForPlan, exerciseBlocked } from './limits.js';
 import {
-  BLUE_TEMPLATES, buildQueue, computeCustomWeek, getExerciseOrderForSession, getOrderNote, pickExercise,
+  blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, getOrderNote, pickExercise,
   PLACED_CATS, SKILL_ROTATION, withOccurrence
 } from './planner.js';
 import { getProgressionWeek, getRPETargetForWeek, progressionCycle } from './progression.js';
@@ -19,6 +19,7 @@ import { RHR_BASELINE_DAYS } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
+import { doseSpeed, findSwap } from './speed.js';
 
 // ---------- build the week's exercise rows ----------
 // Rows are built once for the whole week so exercise rotation stays consistent
@@ -53,8 +54,8 @@ function buildWeekRows(days){
     const rows = [];
     const choose = (cat, slotKey, usageIndex, seed)=>{
       const defaultEx = pickExercise(cat, usageIndex, seed);
-      const overrideId = overrides[slotKey];
-      return { defaultEx, exercise: overrideId ? (cat.list.find(x=>x.id===overrideId) || defaultEx) : defaultEx };
+      const swapped = findSwap(cat, overrides[slotKey]);
+      return { defaultEx, exercise: swapped && !exerciseBlocked(swapped) ? swapped : defaultEx };
     };
     // A frozen day shows exactly the exercises it was built with, plus any swap.
     // From today on, injury limits still apply: a skipped exercise is swapped for
@@ -65,8 +66,7 @@ function buildWeekRows(days){
       d.plan.rows.forEach(p=>{
         const cat = findCategory(p.color, p.catKey);
         const baseEx = findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
-        const overrideId = overrides[p.slotKey];
-        let exercise = overrideId && cat ? (cat.list.find(x=>x.id===overrideId) || baseEx) : baseEx;
+        let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
         let planned = baseEx;
         if(live && exerciseBlocked(exercise)){
           const fits = catsForPlan(p.color).find(c=>c.key === p.catKey);
@@ -85,7 +85,7 @@ function buildWeekRows(days){
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
       if(d.plan.rows.some(p=>p.color === 'skill')) skillSession++;
       if(d.landing) landingTurn++;
-      out[d.dateStr] = doseLanding(rows, d);
+      out[d.dateStr] = doseSpeed(doseLanding(rows, d), d);
       return;
     }
     COLOR_ORDER.forEach(color=>{
@@ -102,7 +102,7 @@ function buildWeekRows(days){
         // first, then the easy aerobic piece. When a day that already holds a
         // lift or a speed session only has room for one drill, it gets short
         // tempo work, not another hard drill or a 40-minute run.
-        const tpl = BLUE_TEMPLATES[d.phase] || BLUE_TEMPLATES.offseason;
+        const tpl = blueTemplates(d.phase);
         const find = k => categories.find(c=>c.key === k) || categories.find(c=>c.supersedes === k);
         const easy = c => c.key === 'tempo' || c.key === 'aerobic_base';
         let session = tpl[blueSession % tpl.length].map(find).filter(Boolean);
@@ -120,7 +120,9 @@ function buildWeekRows(days){
           categoryUsage[usageKey] = usageIndex + 1;
           const pick = choose(cat, slotKey, usageIndex, weekSeed);
           const row = makeRow('blue', cat, pick.exercise, pick.defaultEx, slotKey, 0, i, i + 1);
-          row.orderNote = session.length > 1 ? (easy(cat) ? 'Easy pace to finish' : 'Do first (the hard part)') : null;
+          // A run swapped in from outside the category is not the hard part.
+          const swappedIn = cat.list.indexOf(pick.exercise) < 0 && cat.key !== 'game_specific';
+          row.orderNote = session.length > 1 && !swappedIn ? (easy(cat) ? 'Easy pace to finish' : 'Do first (the hard part)') : null;
           built.push(row);
         });
         built.forEach(r=>rows.push(r));
@@ -191,7 +193,7 @@ function buildWeekRows(days){
       const exercise = overrideId ? (warmOk.find(x=>x.id===overrideId) || base) : base;
       rows.unshift(makeRow('green', warm, exercise, base, slotKey, 0, -1, null));
     }
-    out[d.dateStr] = doseLanding(rows, d);
+    out[d.dateStr] = doseSpeed(doseLanding(rows, d), d);
   });
   return out;
 }

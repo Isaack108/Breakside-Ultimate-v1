@@ -107,7 +107,7 @@ export function renderAthlete(){
 
     '<div class="hp-ref-card">' +
       '<h3>Athletic Base' + (isAdvanced() ? ' <span class="hp-badge pass">advanced unlocked</span>' : ' <span class="hp-badge locked">foundation tier</span>') + '</h3>' +
-      '<p>Advanced reactive work — depth-jump contrast complexes, overspeed sprints, live layout D — assumes a strength and landing-mechanics base already exists. Skipping that base is one of the most common avoidable injury paths, so it is gated on both time served and a test battery.</p>' +
+      '<p>Advanced work — top-speed sprints, 180° turns, depth-jump contrast complexes, overspeed sprints, live layout D — assumes a strength and landing-mechanics base already exists. Skipping that base is one of the most common avoidable injury paths, so it is gated on both time served and a test battery.</p>' +
       '<div style="font-family:\'JetBrains Mono\'; font-size:12px; color:var(--ink-dim);">Adherent foundation weeks: <b style="color:var(--ink)">' +
         prog.adherentWeeks + ' / ' + FOUNDATION_WEEKS_REQUIRED + '</b>' +
         (prog.weeksLogged > prog.adherentWeeks ? ' (' + (prog.weeksLogged - prog.adherentWeeks) + ' logged week(s) below the 80% floor did not count)' : '') + '</div>' +
@@ -378,7 +378,7 @@ function renderTestModal(){
     const unlockedNow = await maybeAutoUnlockTier();
     modal.classList.remove('open');
     renderAthlete(); renderBank(); renderDays();
-    if(unlockedNow) toast('Advanced tier unlocked — you met the 10-week adherence minimum and passed every test. Contrast complexes, overspeed sprints and game-simulated RSA are now in the rotation.', 'success', 9000);
+    if(unlockedNow) toast('Advanced tier unlocked — you met the 10-week adherence minimum and passed every test. Top-speed sprints, contrast complexes and game-simulated RSA are now in the rotation.', 'success', 9000);
     else toast('Test battery saved.', 'success');
   };
   $('#hp-test-cancel').onclick = ()=> modal.classList.remove('open');

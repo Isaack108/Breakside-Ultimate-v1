@@ -34,6 +34,7 @@ const FILES = [
   'js/engine/progression.js',
   'js/engine/readiness.js',
   'js/engine/scoring.js',
+  'js/engine/speed.js',
   'js/engine/volume.js',
   'js/engine/week.js',
   'js/storage/backup.js',

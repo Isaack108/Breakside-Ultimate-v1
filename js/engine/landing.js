@@ -1,9 +1,9 @@
 // Foundation's landing block: which drills a day gets and how much of each.
 // Which days get it is decided with the rest of the week, in planner.js.
 import { findExercise } from '../data.js';
-import { daysBetween, mondayOf } from '../util.js';
+import { daysBetween } from '../util.js';
 import { exerciseBlocked } from './limits.js';
-import { foundationProgress } from './scoring.js';
+import { weeksTrainedBefore } from './scoring.js';
 
 export const LANDING_CAT = 'landing';
 // The block in order. Where a slot has two drills they take turns: forward and
@@ -22,9 +22,6 @@ const LANDING_DOSES = {
 // Finished weeks of training needed for the 40-contact speed day, then the 50.
 const LANDING_STEPS = [2, 4];
 
-// Counted up to the Monday of the week in question, so the dose cannot change
-// partway through a week and a finished day keeps the one it had.
-const weeksTrainedBefore = dateStr => foundationProgress(mondayOf(dateStr)).adherentWeeks;
 export function landingDaysPerWeek(dateStr){ return weeksTrainedBefore(dateStr) >= LANDING_STEPS[1] ? 3 : 2; }
 export const hasLanding = plan => !!plan && plan.rows.some(r=>r.catKey === LANDING_CAT);
 export const sameLandingSlot = (a, b) => LANDING_SLOTS.some(s=>s.indexOf(a) >= 0 && s.indexOf(b) >= 0);

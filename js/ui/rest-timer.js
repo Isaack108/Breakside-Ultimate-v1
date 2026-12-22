@@ -5,7 +5,7 @@ import { $ } from './dom.js';
 
 // ---------- rest timer ----------
 // Rest between sets, read from the prescription where it says ("90s rest",
-// "2 min rest", "3-5min rest", "full rest"), otherwise a default for the kind
+// "90-120s rest", "2 min rest", "3-5min rest", "full rest"), otherwise a default for the kind
 // of work: heavy compound lifts 3 min, speed and power 2 min (quality needs
 // near-full recovery), accessory lifts 90 s, conditioning and skill 1 min,
 // prehab 30 s. A range starts in the middle; +30s on the timer covers the rest.
@@ -15,6 +15,7 @@ function restSecondsFor(ex, color){
   let m;
   if((m = v.match(/(\d+)\s*-\s*(\d+)\s*min\w*\s*rest/))) return Math.round((Number(m[1]) + Number(m[2])) / 2 * 60);
   if((m = v.match(/(\d+(?:\.\d+)?)\s*min\w*\s*rest/))) return Math.round(Number(m[1]) * 60);
+  if((m = v.match(/(\d+)\s*-\s*(\d+)\s*s(?:ec\w*)?\s*rest/))) return Math.round((Number(m[1]) + Number(m[2])) / 2);
   if((m = v.match(/(\d+)\s*s(?:ec\w*)?\s*rest/))) return Number(m[1]);
   if(v.indexOf('full rest') >= 0) return color === 'orange' ? 180 : 120;
   if(v.indexOf('walk-back') >= 0) return 45;

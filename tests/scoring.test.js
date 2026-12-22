@@ -25,7 +25,7 @@ test('a past day is scored and its exact plan is stored', async () => {
   const shown = idsOn(await app.openWeek(MON), MON);
   await app.tick(MON, r => r.color === 'red');
   await goTo(app, TUE + 'T09:00');
-  assert.deepEqual(app.stored('compliance'), { [MON]: { p: 12, d: 4, status: 'partial', op: 0, od: 0 } });
+  assert.deepEqual(app.stored('compliance'), { [MON]: { p: 11, d: 3, status: 'partial', op: 0, od: 0 } });
   assert.equal(app.stored('plan:' + MON).rows.map(r => r.exId).join(' '), shown);
 });
 
@@ -165,7 +165,7 @@ test('LOOKS WRONG: unlocking a day that was locked and then trained erases the w
     const after = await app.openWeek(MON);
     return [summarize(after)[0], app.get('compliance')[MON]];
   };
-  assert.deepEqual(await afterUnlock(false), ['Mon open: red 5, skill 1 +ankle', { p: 12, d: 12, status: 'complete', op: 0, od: 0 }]);
+  assert.deepEqual(await afterUnlock(false), ['Mon open: red 5, skill 1 +ankle', { p: 11, d: 11, status: 'complete', op: 0, od: 0 }]);
   // Every exercise was done; now Monday is a rest day with nothing on record.
   assert.deepEqual(await afterUnlock(true), ['Mon rest: -', { p: 0, d: 0, status: 'none', op: 0, od: 0 }]);
 });
