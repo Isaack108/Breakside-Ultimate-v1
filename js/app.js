@@ -1,5 +1,5 @@
 // The Breakside app: everything outside the page's markup and styles.
-import { COLOR_ORDER, COLORS, EXERCISES, findExercise, GAME_LEVELS, ORDERED_DAYS, SEASON_PHASES } from './data.js';
+import { EXERCISES, GAME_LEVELS, ORDERED_DAYS, SEASON_PHASES } from './data.js';
 import { addDays, esc, formatShort, isDate, mondayOf, parseISODate, toISODate, weekDates } from './util.js';
 import { downloadJson, exportBackup, importBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
@@ -19,18 +19,19 @@ import {
 import {
   activeSeasonPhase, IN_SEASON_WEEK_GAMES, IN_SEASON_WINDOW_GAMES, SEASON_GAME_WINDOW
 } from './engine/calendar.js';
-import { easedAreas, exerciseBlocked, isAdvanced, limits, limitsActive } from './engine/limits.js';
+import { isAdvanced, limitsActive } from './engine/limits.js';
 import { restingHrBaseline, RHR_BASELINE_DAYS, RHR_ELEVATED_BPM, RHR_MIN_SAMPLES } from './engine/readiness.js';
 import {
   adherenceInWindow, evaluateTest, FOUNDATION_WEEKS_REQUIRED, latestTest, maybeAutoUnlockTier, missedInWindow,
   SNAPSHOT_WINDOW, TEST_TARGETS, tierGateStatus
 } from './engine/scoring.js';
-import { epley1RM, volFor } from './engine/volume.js';
+import { epley1RM } from './engine/volume.js';
 import { snapshotRecentWeeks } from './engine/week.js';
+import { renderBank, renderFilterRow } from './ui/bank.js';
 import { renderCalendar } from './ui/calendar.js';
 import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
-import { limitsBannerHtml, saveLimits, skipExerciseNamed } from './ui/limits.js';
+import { limitsBannerHtml } from './ui/limits.js';
 import { MAIN_LIFTS } from './ui/rest-timer.js';
 import { stepperHtml, wireSteppers } from './ui/steppers.js';
 import { dayForm, renderDay } from './ui/today.js';
@@ -39,7 +40,6 @@ import {
   setOpenSwapSlotKey, setWeekAnchor, weekAnchor
 } from './ui/view.js';
 import { renderDays, scrollToToday, updateTodayJump } from './ui/week.js';
-import { howHtml } from './ui/workout-rows.js';
 
 function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
 paintTodayLabel();
@@ -520,103 +520,6 @@ function renderTestModal(){
   modal.classList.add('open');
 }
 
-// ---------- render: exercise bank ----------
-let activeFilters = new Set(Object.keys(COLORS));
-let searchTerm = '';
-// Exercises whose how-to is expanded; kept across re-renders so typing in the
-// search box does not collapse what you are reading.
-const openHowIds = new Set();
-
-function renderFilterRow(){
-  const el = $('#hp-filter-row');
-  el.innerHTML = '';
-  COLOR_ORDER.forEach(c=>{
-    const chip = document.createElement('div');
-    const on = activeFilters.has(c);
-    chip.className = 'hp-filter-chip' + (on ? ' on' : '');
-    chip.style.background = on ? COLORS[c].hex : '';
-    chip.style.borderColor = on ? COLORS[c].hex : '';
-    chip.textContent = COLORS[c].label;
-    chip.onclick = ()=>{
-      if(activeFilters.has(c)) activeFilters.delete(c); else activeFilters.add(c);
-      renderFilterRow(); renderBank();
-    };
-    el.appendChild(chip);
-  });
-}
-
-// The bank shows advanced work even while it is locked, marked as such — the
-// point of a tier system is that you can see what you are working toward.
-export function renderBank(){
-  const el = $('#hp-bank-content');
-  el.innerHTML = '';
-  const adv = isAdvanced();
-  COLOR_ORDER.forEach(c=>{
-    if(!activeFilters.has(c)) return;
-    const categories = EXERCISES[c].map(cat=>Object.assign({}, cat, {
-      list: cat.list.filter(ex => !searchTerm || ex.name.toLowerCase().includes(searchTerm) || ex.ben.toLowerCase().includes(searchTerm))
-    })).filter(cat=>cat.list.length);
-    if(!categories.length) return;
-    const group = document.createElement('div');
-    group.className = 'hp-bank-group';
-    group.innerHTML =
-      '<div class="hp-bank-title"><span class="hp-bank-dot" style="background:' + COLORS[c].hex + '"></span>' +
-        COLORS[c].label + ' — ' + COLORS[c].desc + '</div>' +
-      categories.map(cat=>{
-        const catLocked = cat.tier === 'advanced' && !adv;
-        return '<div class="hp-bank-cat">' +
-          '<div class="hp-bank-cat-title">' + esc(cat.label) +
-            (cat.tier === 'advanced' ? ' <span class="hp-adv-badge">' + (adv ? 'ADVANCED' : '🔒 ADVANCED — LOCKED') + '</span>' : '') +
-          '</div>' +
-          '<table class="hp-bank-table">' +
-            cat.list.map(ex=>{
-              const locked = catLocked || (ex.tier === 'advanced' && !adv);
-              const open = openHowIds.has(ex.id);
-              return '<tr class="hp-bank-ex' + (locked?' locked':'') + (open?' open':'') + '" data-how-id="' + ex.id + '"><td>' +
-                '<button type="button" class="hp-how-toggle" aria-expanded="' + open + '" aria-controls="hp-how-' + ex.id + '">' +
-                  '<span class="hp-how-caret" aria-hidden="true">›</span><span>' + esc(ex.name) +
-                  (ex.tier === 'advanced' && !cat.tier ? ' <span class="hp-adv-badge">' + (adv?'ADV':'🔒') + '</span>' : '') +
-                  (exerciseBlocked(ex) ? '<span class="hp-lim-badge skip">SKIPPED</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? '<span class="hp-lim-badge easy">LIGHTER</span>' : '') +
-                '</span></button>' +
-                '</td><td class="vol">' + esc(volFor(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +
-                '<tr class="hp-how-row" id="hp-how-' + ex.id + '"' + (open ? '' : ' hidden') + '><td colspan="3">' + howHtml(ex, true) +
-                  (limits().skipEx.indexOf(ex.id) >= 0 ? '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">Skipped: bring it back</button>'
-                    : exerciseBlocked(ex) ? '<div class="hp-swap-hint">Left out while your injury limits are on.</div>'
-                    : '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">This hurts: skip it from now on</button>') +
-                '</td></tr>';
-            }).join('') +
-          '</table>' +
-        '</div>';
-      }).join('');
-    el.appendChild(group);
-  });
-  // Tap anywhere on an exercise row to show or hide how to do it.
-  $$('.hp-bank-ex', el).forEach(tr=>{
-    tr.onclick = ()=>{
-      const id = tr.dataset.howId;
-      const open = !openHowIds.has(id);
-      if(open) openHowIds.add(id); else openHowIds.delete(id);
-      tr.classList.toggle('open', open);
-      tr.querySelector('.hp-how-toggle').setAttribute('aria-expanded', String(open));
-      const howRow = el.querySelector('#hp-how-' + id);
-      if(howRow) howRow.hidden = !open;
-    };
-  });
-  $$('[data-bank-skip]', el).forEach(b=>{
-    b.onclick = async (ev)=>{
-      ev.stopPropagation();
-      const id = b.dataset.bankSkip, L = limits();
-      if(L.skipEx.indexOf(id) < 0){ await skipExerciseNamed(id); return; }
-      await saveLimits(Object.assign({}, L, { skipEx: L.skipEx.filter(x=>x !== id) }));
-      const ex = findExercise(id);
-      toast((ex ? ex.name : 'That exercise') + ' is back in your plans.', 'success');
-    };
-  });
-  if(!el.children.length){
-    el.innerHTML = '<div style="color:var(--ink-dim); font-size:13px; padding:20px 0; text-align:center;">No exercises match.</div>';
-  }
-}
-
 // ---------- render: data, backup & sync card ----------
 // Shows the sync state in the header pill, the note under it and the Data & Sync card.
 function paintSyncState(){
@@ -949,8 +852,6 @@ $('#hp-sync-pill').onclick = async ()=>{
   const card = $('#hp-sync-card');
   if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
 };
-
-$('#hp-search').oninput = (e)=>{ searchTerm = e.target.value.toLowerCase(); renderBank(); };
 
 $('#hp-reset-btn').onclick = async ()=>{
   if(!confirm('Reset the checklist and exercise swaps for the 7 days currently shown? Other weeks are unaffected.')) return;

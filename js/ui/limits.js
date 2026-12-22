@@ -8,8 +8,9 @@ import {
   normalizeLimits
 } from '../engine/limits.js';
 import { loadWeekData } from '../engine/week.js';
+import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
-import { renderBank, rerenderActive } from '../app.js';
+import { rerenderActive } from '../app.js';
 
 // ---------- injuries & limits: saving and the editor ----------
 export function limitsBannerHtml(){
