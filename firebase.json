@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "public": "dist",
+    "predeploy": "node tools/build-site.mjs",
+    "rewrites": [
+      { "source": "/", "destination": "/breakside.html" }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  }
+}
