@@ -6,6 +6,29 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### Build comes after 8 trained weeks, and Advanced after 16
+
+Build is a new stage between Foundation and Advanced. Each step also needs clean landings. The design is in the [change plan](research/change-plan.md#the-middle-stage).
+
+- **Why:** without a strength requirement, time and landings are all that protect a player from depth jumps. The 16 weeks is our number, not the research's.
+- **The tests unlock nothing.** The sprint and broad jump are for tracking progress.
+- **The manual override stops at Build.** Experienced lifters do the eight beginner sessions like everyone else in v1.0, because [vision.md](vision.md) rules out plans by experience level.
+- **Today:** not built. There is one step, at 10 weeks, and the override goes straight to Advanced.
+
+### A sore player is asked "All over, or one spot?"
+
+The check-in stays at two taps, plus this one when soreness is 3 or lower out of 5. Pain in one spot stops sprints, jumps and cutting that day.
+
+- **Why:** a tight hamstring often feels like only mild soreness.
+- **Today:** not built.
+
+### Sleep, resting heart rate and stress don't change the plan either
+
+They are charted, like the watch score.
+
+- **Why:** the report reads heart rate as a trend over days, not one morning (section 8).
+- **Today:** not built. Short sleep and a high resting heart rate each trim the day. Without a watch score, sleep hours and soreness decide. Stress is only a note.
+
 ### A watch score is charted but never changes the plan
 
 The app records and charts the watch's 0–100 score. The plan responds only to how the player says they feel and how sore they are.

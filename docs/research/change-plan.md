@@ -2,7 +2,7 @@
 
 How to build the changes proposed in the [training engine audit](engine-audit.md). Nothing here is built yet. Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
-The owner's five answers are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [Five points need the owner](#needs-the-owner).
+The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording.
 
 ## Summary
 
@@ -203,7 +203,7 @@ The watch no longer matters here. What remains is when two answers trim the day.
 - **Soreness of 3 or lower asks one more thing: "All over, or one spot?"** One spot in the hamstring, groin, calf, Achilles or knee means no sprints, jumps or cutting today, and opens the injury limits. A tight hamstring often feels like only a 2 or 3.
 - **An answer of 1 asks about pain or illness,** and leads to the advice in change 5.
 - **Every sprint card says:** "Stop at any grab or tightness. Don't test it."
-- **Sleep hours, resting heart rate and stress also stop changing the plan.** The owner's decision covers only the watch score, so this goes one step further: the report reads heart-rate trends over days, not single mornings (§8 [C]).
+- **Sleep hours, resting heart rate and stress also stop changing the plan.** The owner has agreed to this as well as the watch score. The report reads heart-rate trends over days, not single mornings (§8 [C]).
 
 ### 7. Sharp turns
 
@@ -427,19 +427,15 @@ A subagent reviewed the first draft as a skeptical strength and conditioning coa
 | Suggestion | Why not |
 |---|---|
 | Relaxed flying 10s in the practice warm-up | The vision bans planned max-speed sprints on hard practice days. Build-ups to 90% give some of the benefit |
-| Letting players declare a year of barbell experience | The vision rules out plans by experience level. Eight sessions is about four weeks at two lifts a week, longer in-season. See below |
+| Letting players declare a year of barbell experience | The vision rules out plans by experience level. Eight sessions is about four weeks at two lifts a week, longer in-season. The owner agreed |
 | Repeat sprints as the last 10 minutes of a hard practice | It means sprinting tired, on a day the vision keeps clear of it. They are skipped instead |
 | No new block within two weeks of a tournament | With one every second weekend, nothing new would ever start. One week instead |
 
-## Needs the owner
+## Still open
 
-1. **Are 8 and 16 trained weeks right for Build and Advanced?** I recommend yes. An experienced player can use the override, but only to Build.
-2. **Do the tests stop unlocking anything?** I read your decision as making weeks and landings the whole gate, so the broad jump no longer counts toward it.
-3. **Can the two-tap check-in ask a third question when a player is sore?** I recommend yes. It is the best protection for a tight hamstring.
-4. **Do sleep hours and resting heart rate also stop changing the plan?** I recommend yes, charted like the watch score.
-5. **Who can check the illness and injury wording?** It needs a clinician before release.
+**Who checks the illness and injury wording?** A clinician should read the advice in [change 5](#5-coming-back-after-time-away) and the pain question in [change 6](#6-the-two-tap-check-in) before release. PRs 7 and 12 can be built first, but v1.0 should not ship without it.
 
-A smaller one: should experienced lifters be able to skip the eight beginner sessions? I recommend no for v1.0, to keep to the vision.
+The other points raised here were settled on 22 December 2026 and are in [decisions.md](../decisions.md#decisions).
 
 ## Build order
 
