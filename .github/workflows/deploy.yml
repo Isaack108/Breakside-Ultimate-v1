@@ -1,0 +1,35 @@
+# Publishes the app to Firebase Hosting whenever main changes.
+# The key in FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1 was made with
+# "firebase init hosting:github"; the README explains how to make a new one.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, so an older one can't finish last.
+concurrency:
+  group: deploy
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm test
+      # firebase.json runs tools/build-site.mjs before the upload.
+      - uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1 }}
+          projectId: breakside-ultimate-v1
+          channelId: live
+          firebaseToolsVersion: 16.0.1
