@@ -1,0 +1,133 @@
+// The How It Works tab: the app's own user guide.
+import { GAME_LEVELS } from '../data.js';
+import { $ } from './dom.js';
+
+// ---------- render: how it works ----------
+export function renderHowItWorks(){
+  const el = $('#panel-frameworks');
+  el.innerHTML = `
+    <div class="hp-ref-card">
+      <h3>Today, Sync &amp; Backup</h3>
+      <p><b style="color:var(--ink)">Today</b> is the one-day version of the week. The workout comes first, numbered in the order to do it, with an estimate of how long it takes; the morning check-in sits below it and opens with <i>Log check-in</i>. Tap an exercise for how to do it, a rest timer and swaps. After training, set <i>Session effort</i> at the bottom of the workout. Prev / Next or the date picker reach any day — past days show what was prescribed and what you checked off, future days show the current plan. A red dot on the tab means today's check-in is not logged yet.</p>
+      <p>Check-offs are saved against the real date, so ticking Monday this week no longer marks every Monday. <b style="color:var(--ink)">Cloud sync</b> (Athlete → Data, Backup &amp; Sync) mirrors everything to your Google account so it follows you between phone and laptop; each device keeps a working copy for offline use. <b style="color:var(--ink)">Download backup</b> saves one file you can restore from at any time.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>The Five Pillars</h3>
+      <p><b style="color:var(--orange)">Orange — Strength &amp; Power.</b> Lifts, unilateral work, rotational power. Runs on a 4-week RPE wave.</p>
+      <p><b style="color:var(--skill)">Skill — Throwing, Footwork &amp; Contested Disc.</b> The pillar that makes you a better <i>ultimate player</i> rather than a more athletic generic team-sport athlete. Throwing power and mechanics, cut-timing and fake-and-go footwork (disc-reading and timing, distinct from Red's raw change-of-direction), and layout/sky/box-out work. Low CNS cost, so it fits on days strength and speed cannot.</p>
+      <p><b style="color:var(--blue)">Blue — Aerobic &amp; Anaerobic Capacity.</b> RSA, shuttles, tempo, aerobic base. Each session follows a plan for the season phase: off-season builds the aerobic base with tempo and game-specific work, pre-season adds repeat sprints and shuttles, in-season keeps short tempo and repeat-sprint work. The day after a hard practice gets easy Zone 2 instead, and a day that also has sprints or a lift gets a short tempo finish. At most two categories per session, because these energy systems compete.</p>
+      <p><b style="color:var(--red)">Red — Max CNS / Plyo / Speed.</b> Acceleration over 10–20 m first (most cuts in ultimate are short), then top-end speed, reactive plyos, deceleration and COD. Always concentrated into one day.</p>
+      <p><b style="color:var(--green)">Green — Recovery &amp; Mobility.</b> Every training day starts with a warm-up: a field warm-up before sprints, conditioning or throwing, a shorter gym warm-up before a lift. Then joint mobility, tissue work and downshift work, plus prehab placed by the week: a Nordic + Copenhagen block twice a week (once in-season) and an ankle &amp; calf block twice a week.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>How the Week Is Built</h3>
+      <p>Put games and practices on any day; everything else is planned around them. The app scores every combination of a rest day, a sprint day and one or two lifting days and keeps the best:</p>
+      <ul style="margin:8px 0; padding-left:20px; color:var(--ink-dim); font-size:12.5px; line-height:1.6;">
+        <li><b style="color:var(--ink)">One rest day a week</b>, with no training. A day you marked off counts. Set a preferred rest day in the Athlete tab; a game on it always wins and the rest day moves.</li>
+        <li><b style="color:var(--ink)">A minimum dose:</b> at least two lifts a week while building (one in-season) and one speed session, even in a crowded week. One heavy session a week is enough to hold strength; none for a season is not.</li>
+        <li><b style="color:var(--ink)">Distance from hard sessions:</b> lifts go as far from games and hard practices as the week allows. The day after one beats the day before, and a short lift after practice on the same day is the last resort.</li>
+        <li><b style="color:var(--ink)">Spacing:</b> no lifting the day before sprints, no back-to-back lifts, no lift / sprint / lift runs where avoidable. When days are scarce, sprints and a short lift share one day, sprints first.</li>
+        <li><b style="color:var(--ink)">One session per day:</b> on a lift or speed day, extra throwing or conditioning is a single block, and a prehab block only goes where there is room. Volume that does not fit is trimmed rather than crammed.</li>
+      </ul>
+      <p>Prehab follows the same logic. Nordics and Copenhagens never land on the rest day, a game or practice day, the day before one, or within two days of a tournament: the soreness they cause is the wrong thing to carry into a hard session.</p>
+      <p><b style="color:var(--ink)">A regular schedule is entered once.</b> Set one week's practices and games, then open <i>Set This Week's Games</i> and copy it to the next 4 or 8 weeks. <i>Add</i> keeps one-off games already entered; <i>Replace</i> clears them for when the regular schedule itself changed. Days you marked off stay off, tournaments are untouched, and any single day can still be changed: nothing is tied to a weekday.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Readiness Check-In (Garmin Forerunner 55)</h3>
+      <p>The check-in asks only for what a Forerunner 55 records: <b style="color:var(--ink)">Body Battery at wake-up</b>, sleep hours, resting heart rate, yesterday's average stress, and optionally recovery time left and calories — plus soreness and a note. The Forerunner 55 has no Sleep Score, HRV Status or Training Readiness, so nothing depends on them. Check in on the Today tab, or with the ○ / ✓ button on any day in This Week. Session effort is separate: you set it after training, at the bottom of the workout.</p>
+      <p><b style="color:var(--ink)">Body Battery is the primary signal when logged</b> — it is the watch's own composite of heart rate, stress, sleep and activity. Log the wake-up number: it drains all day, so an afternoon reading would trim a day that started fully charged. Sleep hours and soreness are the fallback on days without one.</p>
+      <p><b style="color:var(--ink)">A day with no check-in trains at 100% of prescription.</b> That matters more than it sounds: an earlier version defaulted every unlogged day to a sleep/soreness pair that scored into the "moderate" band, which silently cut every un-logged day to 67% of target with no indication anywhere in the UI. No data is not bad data.</p>
+      <table class="hp-ref-table">
+        <tr><td>Body Battery 65+</td><td class="d">Full session (100%)</td></tr>
+        <tr><td>45–64</td><td class="d">Trimmed (85%)</td></tr>
+        <tr><td>30–44</td><td class="d">Moderate (67%)</td></tr>
+        <tr><td>Under 30</td><td class="d">Touch (40%)</td></tr>
+        <tr><td>No Body Battery</td><td class="d">Falls back to sleep hours minus half your soreness score</td></tr>
+        <tr><td>"Off today"</td><td class="d">Caps the day at 67% regardless of the numbers</td></tr>
+        <tr><td>Under 6h sleep</td><td class="d">Caps at 85% even if Body Battery recharged</td></tr>
+        <tr><td>Resting HR 5+ bpm high</td><td class="d">Caps at 85% — measured against the median of your last four weeks (needs 5+ logged mornings)</td></tr>
+        <tr><td>Stress, recovery time</td><td class="d">Shown as notes only; Body Battery already accounts for them</td></tr>
+      </table>
+      <p>What a lower score changes: at 85%, one set fewer on the bigger exercises and lifts at the low end of the week's RPE range. At 67%, fewer sets, lifts capped at RPE 7, and one block less of speed, conditioning and skill. At 40%, a short session with a touch of each quality and lifts capped at RPE 6. Each exercise shows its trimmed sets next to the original, so you can see exactly what changed.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Strength Progression (4-Week Wave)</h3>
+      <p>Orange sessions run a 4-week cycle: weeks 1–3 step up in RPE, week 4 deloads. <b style="color:var(--ink)">Week 4 cuts prescribed volume too</b> — Orange down 40%, Red down 30% — not just the RPE label. A deload that keeps the same number of session-blocks and only relabels the target intensity is not a deload.</p>
+      <p><b style="color:var(--ink)">The clock pauses when you are not training normally.</b> Taper, event and recovery windows do not advance the wave, and neither does a finished week whose lifts mostly did not happen (under half the lift exercises ticked). Rest days never pause it. Otherwise the strength cycle and the competitive calendar drift out of phase over a season, and you arrive at a tournament in what the app thinks is week 3.</p>
+      <p><b style="color:var(--ink)">The same lifts stay in place for the whole wave</b>, so week 1 and week 3 loads are comparable and the RPE steps mean something; the rotation moves on when the next wave starts. Log what you actually lift with the ▤ button on any Orange row. The Athlete tab tracks your best estimated 1RM per lift, so the wave can be checked against real numbers rather than trusted because it is displayed.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Season Phase</h3>
+      <p>Set off-season / pre-season / in-season in the Athlete tab, or leave it on Auto. Auto works week by week: in-season when a tournament or tryout is within four weeks, or the week has three or more Medium-or-harder games (five or more across the surrounding three weeks — a once-a-week league game alone does not cut your strength block), pre-season when an event is 4–10 weeks out, otherwise off-season. Off-season raises the strength and skill ceiling; in-season drops strength <i>volume</i> to about two-thirds while holding the RPE target, which is standard team-sport periodization — general prep heavy in the off-season, specific prep and maintenance in-season, with the games themselves carrying the load.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Missed Sessions</h3>
+      <p>A prescribed day that is still entirely unchecked after end-of-day — and was never explicitly marked off — is logged as a missed session. Games and practices rated Medium or harder count as <i>played</i> on their own, so the optional recovery work on those days never turns them into missed sessions; a casual Chill/Light pickup day still has work that counts. A missed day has three downstream effects:</p>
+      <ul style="margin:8px 0; padding-left:20px; color:var(--ink-dim); font-size:12.5px; line-height:1.6;">
+        <li>Half credit toward recovery-week detection, alongside explicit days off.</li>
+        <li>A rolling 14-day count that trims weekly volume (7% at 2 missed, 15% at 4+), so the generator stops assuming you absorbed work you did not do.</li>
+        <li>It counts against the 80% adherence floor on the Foundation tier clock.</li>
+      </ul>
+      <p>A synced or hand-logged Strava activity on that date downgrades it from <i>missed</i> to <i>logged externally</i> — evidence the session happened and just was not ticked off. Marking a day off explicitly is always cleaner than ghosting it.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Foundation → Advanced Tier</h3>
+      <p>General prep before specific prep is standard sequencing. Advanced reactive work — depth-jump contrast complexes, resisted and overspeed sprints, live layout D — assumes a strength and landing-mechanics base already exists, and skipping that base is one of the most common avoidable injury paths. So it is gated on <b style="color:var(--ink)">both</b> conditions, not either:</p>
+      <ul style="margin:8px 0; padding-left:20px; color:var(--ink-dim); font-size:12.5px; line-height:1.6;">
+        <li><b style="color:var(--ink)">Time served:</b> 10 weeks of Foundation training at 80%+ adherence. Weeks below the floor do not advance the clock — the point is time actually trained.</li>
+        <li><b style="color:var(--ink)">Test battery:</b> relative strength (squat or trap-bar e1RM ÷ bodyweight ≥ 1.5x), broad jump ÷ height ≥ 1.2x, a three-part landing-mechanics check, and a 300-yard shuttle inside your target. Retest every 4–6 weeks.</li>
+      </ul>
+      <p>On a failed retest the Athlete tab names the specific test that is the gap. On unlock, advanced exercises enter the rotation and the generator switches to a second ruleset that builds dedicated single-quality days — conditioning and skill stop sharing a day with max-CNS or heavy strength work — instead of blended sessions.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Substitute Days (No Gym? No Field?)</h3>
+      <p>Tap ⇄ in a day header to swap that day's primary block. Skill work is usually the best substitute for a missed gym day — throwing and footwork need nothing but a disc and space. The removed color is re-placed elsewhere in the week if a safe day exists; if it cannot fit, it is flagged as unplaced rather than crammed somewhere unsafe. Game and practice days have nothing to swap: the session is the training. Tap ⇄ again and Clear to undo.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Lock Days</h3>
+      <p>Finished days keep their workout automatically: once a day is in the past, or you have ticked anything on it, its exact exercises are stored, so a new tournament, next week's games or a tier change re-plan only the days still ahead. Lock (🔒) is for a <i>future</i> day you want kept as it is. Kept and locked days are excluded from reallocation, and their units come off the week's targets so the remaining days are built around what is already fixed.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Exercise Ordering (CNS-Aware Sequencing)</h3>
+      <p>Sessions are both numbered and displayed in the order they should be performed, after the warm-up. <b style="color:var(--ink)">Red:</b> acceleration first, then contrast complexes and top-end speed on the freshest CNS, then reactive plyos, then deceleration and COD. <b style="color:var(--ink)">Blue:</b> RSA first at peak power, then shuttles, then aerobic. <b style="color:var(--ink)">Skill:</b> technical throwing and footwork while fresh, disc-in-hand conditioning last. Across colors, a day runs Red → Skill → Orange → Blue → Green.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>The Intensity Scale</h3>
+      <p>Set every game, practice or pickup from the This Week tab for the current 7 days, or the Calendar tab for any date months out. Settings are saved per real calendar date and persist indefinitely. Whether a level blocks heavy training on its own day is driven by the level's own <code>blocksHeavy</code> flag, so changing that flag changes behavior.</p>
+      <table class="hp-ref-table">
+        ${GAME_LEVELS.map(gl=>'<tr><td style="color:'+gl.hex+'">'+gl.abbr+'</td><td class="d">'+gl.label+(gl.level>0?(gl.blocksHeavy?' — counts as the day\'s session, with '+gl.green+' optional recovery block(s); a short lift goes after it only when no better day is free':' — a casual day: training still goes here and counts')+(gl.buffersRed?', no max-speed work the day before (the day after is kept short)':'')+(gl.buffersOrange?', lifting avoids the days either side':(gl.buffersOrangeEve?', lifting avoids the day before':''))+(gl.blocksHeavy?', no extra conditioning the days either side':'')+'.':'')+'</td></tr>').join('')}
+      </table>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Real Dates, Not a Sealed Week</h3>
+      <p>The calendar runs on actual dates, so a game on the last day of one week correctly protects the first day or two of the next. Buffering checks read the real adjacent calendar date, including across the displayed week's boundaries.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Tryouts &amp; Tournaments (Calendar tab)</h3>
+      <p>High-load events get three automatic windows: a <b style="color:var(--orange)">taper</b> before (heavy work backs off; throwing stays in, layout and contested work does not), the <b style="color:var(--red)">event</b> itself (max intensity, recovery-only training), and a <b style="color:var(--green)">recovery</b> window after. These override manual game settings on the days they touch, and they pause the strength wave.</p>
+      <p>Logging an event's average point length feeds the advanced game-simulated RSA work, so those intervals are built from your real points rather than a generic 20-second template.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Wearables: What Is and Is Not Possible</h3>
+      <p>Garmin has no accessible personal API — the Connect Developer Program is business/partner-gated, and community workarounds broke against Garmin's bot detection and are not a stable foundation. So the Forerunner 55's Body Battery, sleep, resting HR and stress numbers are quick manual entries each morning.</p>
+      <p>Strava's API does provide per-activity duration, pace, heart rate and calories, which is enough to verify a prescribed session happened and how hard it was. It does <b style="color:var(--ink)">not</b> carry Body Battery, sleep or stress — that is Garmin-proprietary and never enters Strava's data model, which is exactly why the manual entries are not redundant with the integration.</p>
+      <p>Strava's OAuth needs a client secret for the code-to-token exchange, which cannot safely live in a single-file client-side app. Three paths, in the Athlete tab: paste a short-lived access token (no backend, expires in hours), deploy the included proxy worker and point the app at it, or log activities by hand. Sandboxed artifact frames also block outbound network calls, so live sync requires opening this file directly in a browser.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Built for a Phone, Mid-Workout</h3>
+      <p>Every control has at least a 44px tappable area even where the visual size is smaller; on a phone the tabs sit in a bar at the bottom, within thumb reach; day headers reflow so the button cluster gets its own row instead of squeezing seven elements onto one line; tap states are explicit rather than hover-only; small mono labels have a font-size floor on narrow screens; number fields have − / + steppers and also take a typed value, so a 185 lb squat is not eighteen taps; modals use a sticky footer with dynamic-viewport height so the confirm button survives the on-screen keyboard; and the app opens on the Today tab with the workout first, so the question "what do I do right now" does not start with scrolling.</p>
+      <p><b style="color:var(--ink)">Rest timer.</b> Tap an exercise and <i>Start</i> under <i>Rest between sets</i>. The length comes from the prescription where it names one (90s rest, 3-5 min rest, full rest), otherwise from the kind of work: 3 minutes after heavy squats and pulls, 2 after sprints and jumps, 90 seconds after accessory lifts, 1 minute for conditioning and throwing. The countdown stays at the bottom of the screen while you switch tabs or tick boxes, keeps the screen awake where the browser allows it, and beeps at zero (and vibrates, on Android).</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Injuries &amp; Limits</h3>
+      <p>Hurt something? Open <i>Injured or sore? Set limits</i> on the Today tab, or Athlete → Injuries &amp; Limits. You mark what hurts by what it stops you doing rather than by diagnosis: top-speed sprinting, short sprints and cutting, jumping, running conditioning, squats, deadlifts and hamstrings, pushing, pulling and grip, core and rotation, throwing, and catching and layouts. Each is <b style="color:var(--ink)">Full</b>, <b style="color:var(--ink)">Easier</b> or <b style="color:var(--ink)">Skip</b>.</p>
+      <p><b style="color:var(--ink)">Easier</b> drops the exercises that load that area hardest (max-speed sprints, depth jumps, repeat-sprint conditioning, Nordics…) and keeps the rest at about two-thirds of the sets or minutes, with lifts capped at RPE 7. <b style="color:var(--ink)">Skip</b> drops everything that uses the area. If that empties a whole pillar, the week is planned without it; if it empties part of one, the session is simply shorter rather than doubled up from what is left. With running skipped, conditioning moves to the bike or pool and the warm-up moves to the gym version. For one exercise that hurts, tap it in a workout and choose <i>This hurts</i>; you can undo it straight away, or bring it back later in the editor or the Exercise Bank.</p>
+      <p>Limits apply from today on, including a day you have already started. Finished days keep what they had, so your history and scores stay true. The banner at the top of Today and This Week shows what you are working around; clear it when you are back to normal. Pain that lasts more than a week or two, keeps getting worse, or changes how you move is worth showing a physio or doctor.</p>
+    </div>
+    <div class="hp-ref-card">
+      <h3>Install It as an App</h3>
+      <p>Added to the home screen, the app opens full screen from its own icon. Served over <b style="color:var(--ink)">HTTPS</b> (the README sets this up on the Pi with Tailscale), it also keeps a copy of itself on the phone, so it opens and works with no connection, and it tells you when a newer version is ready. Over plain http on the home network it still works, just not offline: phones only allow offline copies on secure addresses.</p>
+      <p>The installed app keeps its own saved data, separate from the browser tab you had before. Move your log across once with <i>Download backup</i> in the old one and <i>Restore</i> in the new one, or turn on cloud sync. Without sync, the app reminds you now and then to download a backup.</p>
+    </div>
+  `;
+}
