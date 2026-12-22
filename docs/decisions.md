@@ -6,6 +6,14 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### The code is split into ES modules, with no build step
+
+The script in `breakside.html` moved to `js/`: training engine, storage and sync, and UI. `CLAUDE.md` has the layout and the import rule, and `tests/modules.test.js` checks it. It was a move only: no behavior changed, and the known issues below are all still there.
+
+- **Given up:** opening `breakside.html` by double-clicking, and pasting it into a Claude artifact as one file. Browsers only load modules from a web address.
+- **For the service worker:** `sw.js` must cache the page and every file in `js/` as one versioned set. With a file missing the app does not start offline, and files from two versions can break each other.
+- **Today:** the code for running inside a Claude artifact (`hasClaudeStorage`) is still there but can no longer be reached.
+
 ### The Raspberry Pi is retired
 
 The app is no longer served from a Pi, and the Pi, Tailscale and nginx instructions are gone from the README.
