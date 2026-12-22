@@ -36,6 +36,51 @@ Logging an activity by hand is not part of Strava support.
 
 v1.0 is a clean start (see [vision.md](vision.md), "Out of scope"). Storage keys and formats can change without a migration.
 
+## Known issues found by the tests
+
+Recorded 2026-12-22 while writing the characterization tests. Each has a test in `tests/` whose name starts with `LOOKS WRONG` and that records the behavior as it is today. They are fixed together in the phase shown, not one at a time. When one is fixed, update its test and remove it from this list.
+
+| Fixed in | Covers | Issues |
+|---|---|---|
+| Phase 1 (logic audit) | Rules and scoring | 11 |
+| Phase 3 (day controls) | Locks and the state of a day | 6 |
+| Firebase step | Sync | 1 |
+
+### Phase 1: logic audit
+
+**Readiness and volume**
+
+- **[Phase 1] A low check-in on speed day adds a second speed session.** Once the day is ticked or over, the units the check-in removed count as still owed, so they are planned on a later day. At Body Battery 10, the next day gets five speed exercises. (`readiness.test.js`)
+- **[Phase 1] A 67% day still shows all five speed exercises.** The app says "one block less of speed", but 3 units give the same exercises as 5. Only the sets come down. (`readiness.test.js`)
+- **[Phase 1] A deload week has the same speed session as a normal week.** The banner says "Red −30%", but 4 units give the same five exercises as 5, and the sets are not trimmed. (`week.test.js`)
+- **[Phase 1] Recent missed sessions shrink weeks far ahead.** The 14-day trim applies to every week you open, including one three months away. (`week.test.js`)
+- **[Phase 1] A tournament week overstates trimmed skill work.** Taper-day throwing is added after the leftover is counted, so the banner can say 3 units were trimmed when 1 was. (`week.test.js`)
+
+**Scoring and the strength wave**
+
+- **[Phase 1] Taper and recovery days count as missed sessions.** Only the tournament days themselves are exempt. One tournament can add three missed days and trim the next week. (`scoring.test.js`)
+- **[Phase 1] A tournament added after the weekend leaves its days marked missed.** Entering the same day as a game does correct it. (`scoring.test.js`)
+- **[Phase 1] Weeks the app was not opened count as trained.** Only the last 13 days can be scored, and the wave treats a week with no scores as done. Five weeks away lands on the deload week. (`progression.test.js`)
+- **[Phase 1] Lifts logged as an outside activity count as 0% done.** The day is not marked missed, but it still pauses the wave and lowers adherence. (`progression.test.js`)
+
+**Exercise choice**
+
+- **[Phase 1] Some exercises survive every injury limit.** With all areas skipped, the plan still has Bike Sprint Intervals (`b5`) and Copenhagen Planks (`g2`), which have no `LIMIT_TAGS` entry. Single-Leg Calf Raise (`g14`) and Gym Warm-Up (`g16`) have none either and need a decision. (`limits.test.js`)
+- **[Phase 1] In New Zealand the clock change disrupts the conditioning rotation.** The week number is rounded from milliseconds, and a local Monday rounds the other way in summer time. One step repeats in September and one is skipped in April; only September has a test. (`midnight.test.js`)
+
+### Phase 3: day controls
+
+- **[Phase 3] Unlocking a day you locked and then trained can erase the workout.** The stored plan is dropped, so if the schedule has changed since, a fully ticked day can become a rest day with no score. (`scoring.test.js`)
+- **[Phase 3] A locked day keeps its full lift after it is marked off or becomes a game day.** (`week.test.js`)
+- **[Phase 3] Marking a finished day off and back on rebuilds it from today's rules.** Its exercises can change while its ticks stay. (`scoring.test.js`)
+- **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Trap Bar Deadlift, say it hurts, and Front Squat shows as done. (`limits.test.js`)
+- **[Phase 3] Undoing a limit does not restore a day you have started.** Exercises that were swapped or dropped stay that way. (`limits.test.js`)
+- **[Phase 3] Skipping an exercise you swapped in can drop its slot.** On a day you have started, the original exercise does not come back. (`limits.test.js`)
+
+### Firebase step
+
+- **[Firebase step] A device unused for two weeks queues "missed" days to upload before it syncs.** See [Startup scores past days before sync connects](#startup-scores-past-days-before-sync-connects). (`scoring.test.js`)
+
 ## Known issues for the Firebase step
 
 Checked in a browser on 2026-12-22. The restore issue was reproduced in full. For the startup issue, the unwanted uploads were seen joining the queue; the overwrite itself follows from the sync code and was not tested against a real Firebase project.

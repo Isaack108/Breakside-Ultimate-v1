@@ -1,0 +1,181 @@
+'use strict';
+// Scoring past days, freezing their plans, and what can change them afterwards.
+// Records what the app does today; "LOOKS WRONG" marks a probable bug.
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { openApp, summarize, idsOn } = require('./load-app.js');
+
+const MON = '2026-03-02', TUE = '2026-03-03', WED = '2026-03-04', THU = '2026-03-05', SAT = '2026-03-07', SUN = '2026-03-08';
+const openMonday = () => openApp({ now: MON + 'T09:00' });
+const goTo = async (app, time) => { app.setClock(time); await app.noticeNewDay(); };
+const statusOf = (app, date) => (app.get('compliance')[date] || {}).status;
+
+test('how a day is scored', async () => {
+  const app = await openMonday();
+  const score = (prescribed, done, off = false) => app.call('complianceStatus', prescribed, done, off, WED);
+  assert.deepEqual([score(10, 10), score(10, 8), score(10, 7), score(10, 1), score(10, 0), score(0, 0), score(10, 0, true)],
+    ['complete', 'complete', 'partial', 'partial', 'missed', 'none', 'off']);
+  app.set('activities', [{ id: 'a', date: WED, type: 'Run' }]);
+  assert.deepEqual([score(10, 0), score(10, 1)], ['external', 'partial']);
+});
+
+test('a past day is scored and its exact plan is stored', async () => {
+  const app = await openMonday();
+  const shown = idsOn(await app.openWeek(MON), MON);
+  await app.tick(MON, r => r.color === 'red');
+  await goTo(app, TUE + 'T09:00');
+  assert.deepEqual(app.stored('compliance'), { [MON]: { p: 9, d: 5, status: 'partial', op: 0, od: 0 } });
+  assert.equal(app.stored('plan:' + MON).rows.map(r => r.exId).join(' '), shown);
+});
+
+test('games, practices, pickup, tournaments and days off', async () => {
+  const app = await openMonday();
+  await app.setGame(MON, 3);                       // practice
+  await app.setGame(TUE, 1);                       // casual pickup
+  await app.markOff(WED);
+  await app.addEvent({ start: SAT, end: SUN });
+  await goTo(app, '2026-03-10T09:00');
+  assert.equal(statusOf(app, MON), 'played');
+  assert.equal(statusOf(app, TUE), 'missed', 'pickup days still have work to tick');
+  assert.equal(statusOf(app, WED), 'off');
+  assert.deepEqual([statusOf(app, SAT), statusOf(app, SUN)], [undefined, undefined], 'tournament days are never scored');
+});
+
+test('LOOKS WRONG: resting before and after a tournament counts as three missed sessions', async () => {
+  // Only the tournament days themselves are exempt. Taper and recovery days are
+  // scored on their mobility and throwing touch, then trim the next week.
+  const app = await openMonday();
+  await app.addEvent({ start: SAT, end: SUN });
+  await app.tick(MON);
+  await goTo(app, WED + 'T18:00');
+  await app.tick(WED);
+  await goTo(app, '2026-03-10T09:00');
+  assert.deepEqual([THU, '2026-03-06', '2026-03-09'].map(d => statusOf(app, d)), ['missed', 'missed', 'missed']);
+  assert.equal(app.call('missedLoadMultiplier').mult, 0.93);
+});
+
+test('LOOKS WRONG: adding a tournament after the weekend leaves its days marked missed', async () => {
+  const app = await openMonday();
+  await goTo(app, '2026-03-09T09:00');
+  assert.deepEqual([statusOf(app, SAT), statusOf(app, SUN)], ['missed', 'missed']);
+  await app.addEvent({ start: SAT, end: SUN });
+  await app.openWeek(MON);
+  assert.deepEqual([statusOf(app, SAT), statusOf(app, SUN)], ['missed', 'missed']);
+  // Entering the same day as a game does correct it.
+  const other = await openMonday();
+  await goTo(other, '2026-03-09T09:00');
+  await other.setGame(SAT, 4);
+  await other.openWeek(MON);
+  assert.equal(statusOf(other, SAT), 'played');
+});
+
+test('only the last 13 days are scored, and never from before the app was installed', async () => {
+  const first = await openMonday();
+  const app = await openApp({ now: '2026-03-16T09:00', storage: first.storage });
+  const scored = Object.keys(app.get('compliance')).sort();
+  assert.deepEqual([scored[0], scored.at(-1), scored.length], [TUE, '2026-03-15', 13], 'Monday the 2nd is 14 days ago');
+  const fresh = await openApp({ now: '2026-03-16T09:00' });
+  assert.deepEqual(fresh.get('compliance'), {});
+});
+
+test('ticking a past day late still counts', async () => {
+  const app = await openMonday();
+  await goTo(app, TUE + 'T09:00');
+  assert.equal(statusOf(app, MON), 'missed');
+  await app.tick(MON);
+  await app.openWeek(MON);
+  assert.equal(statusOf(app, MON), 'complete');
+});
+
+test('later changes do not rewrite a finished day', async () => {
+  const app = await openMonday();
+  await app.tick(MON);
+  await goTo(app, THU + 'T09:00');
+  const before = await app.openWeek(MON);
+  const score = app.get('compliance');
+  await app.setLimits({ areas: { hinge: 'skip', speed: 'skip' } });
+  await app.setGame('2026-03-06', 5);
+  app.set('settings.seasonPhase', 'inseason');
+  app.set('settings.tier', 'advanced');
+  const after = await app.openWeek(MON);
+  for(const d of [MON, TUE, WED]) assert.equal(idsOn(after, d), idsOn(before, d));
+  assert.deepEqual(app.get('compliance'), score);
+  assert.notDeepEqual(summarize(after).slice(3), summarize(before).slice(3), 'the days ahead did change');
+});
+
+test('ticking anything freezes today; until then it follows changes', async () => {
+  const withGameTomorrow = async started => {
+    const app = await openMonday();
+    if(started) await app.tick(MON, r => r.ex.id === 'r15');
+    await app.setGame(TUE, 4);
+    return summarize(await app.openWeek(MON))[0];
+  };
+  assert.equal(await withGameTomorrow(true), 'Mon open: red 5, skill 1 +ankle');
+  assert.equal(await withGameTomorrow(false), 'Mon rest: -');
+});
+
+test('opening past weeks that are out of range, or future weeks, writes nothing', async () => {
+  const first = await openMonday();
+  const app = await openApp({ now: '2026-04-15T09:00', storage: first.storage });
+  const before = Array.from(app.storage);
+  await app.openWeek(MON);
+  await app.openWeek('2026-04-20');
+  assert.deepEqual(Array.from(app.storage), before);
+});
+
+test('opening a recent week does write: it re-scores a past day whose setting changed', async () => {
+  const app = await openMonday();
+  await goTo(app, THU + 'T09:00');
+  await app.markOff(MON);
+  assert.equal(app.stored('compliance')[MON].status, 'missed', 'not re-scored yet');
+  assert.equal(app.stored('plan:' + MON), undefined, 'its frozen plan was dropped');
+  await app.openWeek(MON);
+  assert.equal(app.stored('compliance')[MON].status, 'off');
+});
+
+test('LOOKS WRONG: marking a finished day off and back on rebuilds it from today\'s rules', async () => {
+  // Two taps on the same button. The day was trap bar deadlifts; an injury limit
+  // added since turns the finished, ticked slot into front squats.
+  const app = await openMonday();
+  await goTo(app, WED + 'T18:00');
+  await app.tick(WED);
+  await goTo(app, THU + 'T09:00');
+  const done = idsOn(await app.openWeek(MON), WED);
+  await app.setLimits({ areas: { hinge: 'skip' } });
+  await app.markOff(WED);
+  await app.openWeek(MON);
+  await app.markOff(WED);
+  assert.equal(done, 'g16 o1 o4 o8 o10 o12 o14 g1 g2');
+  assert.equal(idsOn(await app.openWeek(MON), WED), 'g16 o2 o4 o8 o10 o12 o14 g2');
+  assert.equal(statusOf(app, WED), 'complete');
+});
+
+test('LOOKS WRONG: unlocking a day that was locked and then trained erases the workout', async () => {
+  // The comment on unlockDay says a past or started day stays as it was. But the
+  // plan keeps the reason it was first frozen for ("locked"), so unlocking drops it.
+  const afterUnlock = async locked => {
+    const app = await openMonday();
+    const w = await app.openWeek(MON);
+    if(locked) await app.call('lockDay', MON, w.days[0], w.rowsByDate[MON]);
+    await app.tick(MON);
+    await app.setGame(TUE, 4);
+    if(locked) await app.call('unlockDay', MON);
+    await goTo(app, TUE + 'T09:00');
+    const after = await app.openWeek(MON);
+    return [summarize(after)[0], app.get('compliance')[MON]];
+  };
+  assert.deepEqual(await afterUnlock(false), ['Mon open: red 5, skill 1 +ankle', { p: 9, d: 9, status: 'complete', op: 0, od: 0 }]);
+  // Every exercise was done; now Monday is a rest day with nothing on record.
+  assert.deepEqual(await afterUnlock(true), ['Mon rest: -', { p: 0, d: 0, status: 'none', op: 0, od: 0 }]);
+});
+
+test('LOOKS WRONG: a device unused for two weeks queues "missed" days to upload before it syncs', async () => {
+  // The known startup issue in docs/decisions.md, seen from the scoring side.
+  const first = await openMonday();
+  first.storage.set('husky__linkedUid', '"player"');
+  const app = await openApp({ now: '2026-03-16T09:00', storage: first.storage });
+  const queue = JSON.parse(app.storage.get('husky__dirty'));
+  assert.ok(queue.includes('compliance'));
+  assert.equal(queue.filter(k => k.startsWith('plan:')).length, 13);
+});

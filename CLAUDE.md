@@ -1,6 +1,6 @@
 # Breakside
 
-Ultimate frisbee training app: one HTML file, no build step, no package manager, no automated tests yet.
+Ultimate frisbee training app: one HTML file, no build step, no dependencies.
 
 ## Commands
 
@@ -15,6 +15,14 @@ Syntax-check the script inside the HTML (no output means it passed):
 ```bash
 sed -n '/^<script>$/,/^<\/script>$/p' breakside.html | sed '1d;$d' | node --check -
 ```
+
+Run the tests (Node 22, nothing to install):
+
+```bash
+npm test
+```
+
+They record what the planner does today, bugs included. Test names starting with `LOOKS WRONG` are probable bugs: fixing one means updating its test.
 
 There is no deploy command yet; Firebase Hosting is chosen but not set up.
 
