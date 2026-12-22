@@ -6,6 +6,42 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### A watch score is charted but never changes the plan
+
+The app records and charts the watch's 0–100 score. The plan responds only to how the player says they feel and how sore they are.
+
+- **Why:** the research found these scores rest on unpublished formulas with almost no validation. How a player says they feel tracks training load better ([research report](research/field-sports-training.md), section 8).
+- **Also settles:** scores from different watches don't need to match, because nothing has a cut-off.
+- **Today:** not built. Garmin Body Battery still decides, and soreness is ignored when it is logged.
+
+### Advanced is earned with trained weeks and clean landings, not a 1.5× lift
+
+Landings are judged by a partner or from reviewed video. Strength is shown as advice.
+
+- **Why:** the report calls the 1.5× bodyweight rule coach lore, and found that feedback from others lowers knee injury risk (section 3).
+- **Today:** not built. The gate still needs 1.5× bodyweight, a broad jump, a 300-yard shuttle and a landing check the player judges alone.
+
+### The core fitness tests are a 10 m sprint and the broad jump
+
+The Yo-Yo test is added later, when the app can play its beeps.
+
+- **Why:** both need only a tape measure and a phone. The Yo-Yo is the best-supported test for ultimate, but needs timed beeps.
+- **Today:** not built. The tests are the four in the gate above, and there is no sprint test.
+
+### Green splits into Prevention and Recovery
+
+Prevention covers warm-ups, landing work, Nordics, Copenhagens, and ankle and calf work. Recovery covers mobility, foam rolling and breathing.
+
+- **Why:** prevention is the best-supported work in the report (section 7), and today it sits under "Recovery / Mobility", which looks optional.
+- **Today:** not built. Both are Green.
+
+### The player gives season dates in first-run setup
+
+Events refine them. Practices no longer decide the season.
+
+- **Why:** two Medium practices a week put the app in-season all year, which cuts lifting to once a week.
+- **Today:** not built. Auto guesses from events, games and practices.
+
 ### Firestore holds a signed-in player's history
 
 Replaces "Firestore is the source of truth, with an offline cache" below, and says how it works.
