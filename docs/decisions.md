@@ -16,6 +16,7 @@ Replaces "Firestore is the source of truth, with an offline cache" below, and sa
 - **Scoring waits for the history.** Past days are not scored before it loads. From the offline copy they are scored on screen only. They are saved once the server confirms the data is current.
 - **Given up:** a device offline for more than 13 days doesn't record "missed" for the older days. Everything the player logged is kept.
 - **Signing out unlinks the device.** Its data stays, and it carries on as one without an account.
+- **Checked on a real iPhone by the owner, 2026-12-22:** Google sign-in reached "Synced", and an exercise ticked in airplane mode survived a restart and appeared on a second device after reconnecting.
 
 ### The app finds its Firebase project by itself
 
@@ -38,6 +39,7 @@ Replaces "The app's address is breakside-ultimate-v1.firebaseapp.com" below. The
 - **How:** on those two addresses `authDomain` is the page's own. Safari can block redirect sign-in when they differ.
 - **Needs in Google's settings:** both in Authorized domains, and both `/__/auth/handler` addresses in the OAuth client's redirect URIs.
 - **Still true:** data on the device is saved per address. Signing in on both brings it together.
+- **Checked by the owner, 2026-12-22:** signing in works from both addresses.
 
 ### Replaced: the app's address is breakside-ultimate-v1.firebaseapp.com
 
