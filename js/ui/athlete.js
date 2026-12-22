@@ -21,7 +21,7 @@ import { MAIN_LIFTS } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { renderSyncCard } from './sync-card.js';
 import { renderDays } from './week.js';
-import { stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '../app.js';
+import { stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '../strava.js';
 
 // ---------- render: athlete panel ----------
 export function renderAthlete(){

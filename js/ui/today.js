@@ -20,7 +20,8 @@ import {
   dayChipsHtml, dayNoteText, daySummaryText, exerciseCount, exerciseRowsHtml, toggleDayLock, toggleDayOff,
   wireExerciseRows
 } from './workout-rows.js';
-import { stravaConnected, updateTabBadge } from '../app.js';
+import { updateTabBadge } from '../app.js';
+import { stravaConnected } from '../strava.js';
 
 // ---------- render: Today (single-day) view ----------
 // Unsaved check-in edits survive re-renders (including ones triggered by sync).
