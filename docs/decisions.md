@@ -6,6 +6,16 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### Foundation gets landing drills instead of reactive jumps
+
+[Change 2](research/change-plan.md#2-reactive-jumps-out-of-foundation) of the change plan, built. The rules are in [training-principles.md](training-principles.md#placing-the-week).
+
+- **Maximal jumps are Advanced too.** Broad Jump to Stick and Lateral Bound to Stick are done for distance, so Foundation has easier versions in the landing block. The skater hop is there so sideways landing isn't lost.
+- **Bounds are Advanced only for now.** They move to Build when it exists.
+- **Advanced has no landing block yet.** It comes with Build, with its own doses.
+- **Landing drills are Green,** because they belong to Prevention (below).
+- **Landing days can reach 14 rows,** four of them landing drills. The block doesn't count toward the 10-exercise day limit, because counting it pushed Nordics, Copenhagens and ankle work out of busy weeks. The Phase 4 redesign should show the landing block as one grouped item.
+
 ### Build comes after 8 trained weeks, and Advanced after 16
 
 Build is a new stage between Foundation and Advanced. Each step also needs clean landings. The design is in the [change plan](research/change-plan.md#the-middle-stage).
@@ -169,9 +179,9 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 **Readiness and volume**
 
-- **[Phase 1] A low check-in on speed day adds a second speed session.** Once the day is ticked or over, the units the check-in removed count as still owed, so they are planned on a later day. At Body Battery 10, the next day gets five speed exercises. (`readiness.test.js`)
-- **[Phase 1] A 67% day still shows all five speed exercises.** The app says "one block less of speed", but 3 units give the same exercises as 5. Only the sets come down. (`readiness.test.js`)
-- **[Phase 1] A deload week has the same speed session as a normal week.** The banner says "Red −30%", but 4 units give the same five exercises as 5, and the sets are not trimmed. (`week.test.js`)
+- **[Phase 1] A low check-in on speed day adds a second speed session.** Once the day is ticked or over, the units the check-in removed count as still owed, so they are planned on a later day. At Body Battery 10, the next day gets four speed exercises. (`readiness.test.js`)
+- **[Phase 1] A 67% day still shows all four speed exercises.** The app says "one block less of speed", but 3 units give the same exercises as 5. Only the sets come down. (`readiness.test.js`)
+- **[Phase 1] A deload week has the same speed session as a normal week.** The banner says "Red −30%", but 4 units give the same four exercises as 5, and the sets are not trimmed. (`week.test.js`)
 - **[Phase 1] Recent missed sessions shrink weeks far ahead.** The 14-day trim applies to every week you open, including one three months away. (`week.test.js`)
 - **[Phase 1] A tournament week overstates trimmed skill work.** Taper-day throwing is added after the leftover is counted, so the banner can say 3 units were trimmed when 1 was. (`week.test.js`)
 

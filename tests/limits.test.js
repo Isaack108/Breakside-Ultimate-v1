@@ -68,9 +68,9 @@ test('a sore hamstring: hinges are swapped within their category and the week ke
   const after = await app.openWeek(MON);
   assert.deepEqual(summarize(after), summarize(before));
   assert.deepEqual([MON, WED, FRI].map(d => idsOn(before, d)),
-    ['g15 r15 r1 r3 r6 r9 s3 g13 g14', 'g16 o1 o4 o8 o10 o12 o14 g1 g2', 'g16 o2 o5 o9 o11 o13 o15 g1 g2']);
+    ['g15 g17 g18 g20 g22 r15 r1 r7 r9 s3 g13 g14', 'g16 o1 o4 o8 o10 o12 o14 g1 g2', 'g16 o2 o5 o9 o11 o13 o15 g1 g2']);
   assert.deepEqual([MON, WED, FRI].map(d => idsOn(after, d)),
-    ['g15 r15 r3 r6 r9 s3 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2', 'g16 o2 o6 o9 o11 o13 o15 g2']);
+    ['g15 g17 g18 g20 g22 r15 r7 r9 s3 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2', 'g16 o2 o6 o9 o11 o13 o15 g2']);
 });
 
 test('Easier keeps light work with about two-thirds of the sets', async () => {
@@ -90,7 +90,7 @@ test('hurt mid-workout: what is left changes, finished days do not', async () =>
   await app.setLimits({ areas: { hinge: 'skip', jumping: 'skip' } });
   const w = await app.openWeek(MON);
   assert.equal(idsOn(w, WED), 'g16 o2 o4 o8 o10 o12 o14 g2', 'trap bar swapped, Nordics dropped');
-  assert.equal(idsOn(w, MON), monday, 'Monday keeps its depth jumps');
+  assert.equal(idsOn(w, MON), monday, 'Monday keeps its landing drills');
 });
 
 test('LOOKS WRONG: tick an exercise, say it hurts, and a different one shows as done', async () => {

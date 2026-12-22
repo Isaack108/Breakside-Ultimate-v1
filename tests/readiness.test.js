@@ -107,7 +107,7 @@ test('a lift day keeps its units at 67% and loses them only at 40%', async () =>
   assert.deepEqual(lifts, ['Wed open: orange 4 +hamstring', 'Wed open: orange 4', 'Wed open: orange 2']);
 });
 
-test('LOOKS WRONG: at 67% a speed day still shows all five speed exercises', async () => {
+test('LOOKS WRONG: at 67% a speed day still shows all four speed exercises', async () => {
   // The app says "one block less of speed". Units go from 5 to 3, but 3 units
   // already give every category, so only the sets come down.
   const full = await mondayAfterCheckIn(90), low = await mondayAfterCheckIn(35);
@@ -124,6 +124,6 @@ test('LOOKS WRONG: a low-readiness speed day brings a second speed session the n
     return { units: w.days.map(d => d.counts.red).join(' '), tuesday: idsOn(w, '2026-03-03') };
   };
   assert.deepEqual(await redAfterTicking(90), { units: '5 0 0 0 0 0 0', tuesday: '' });
-  assert.deepEqual(await redAfterTicking(35), { units: '3 2 0 0 0 0 0', tuesday: 'g15 r16 r2 r4' });
-  assert.deepEqual(await redAfterTicking(10), { units: '2 3 0 0 0 0 0', tuesday: 'g15 r16 r2 r4 r6 r9 s3' });
+  assert.deepEqual(await redAfterTicking(35), { units: '3 2 0 0 0 0 0', tuesday: 'g15 r16 r2 r7' });
+  assert.deepEqual(await redAfterTicking(10), { units: '2 3 0 0 0 0 0', tuesday: 'g15 r16 r2 r7 r9 s3' });
 });

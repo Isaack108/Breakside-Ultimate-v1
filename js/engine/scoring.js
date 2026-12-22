@@ -68,9 +68,10 @@ function weeklyComplianceRollup(){
   });
   return byWeek;
 }
-function foundationProgress(){
+// `before` counts only the weeks that started earlier than that Monday.
+export function foundationProgress(before){
   const byWeek = weeklyComplianceRollup();
-  const weeks = Object.keys(byWeek).filter(m => m >= mondayOf(settings.foundationStart)).sort();
+  const weeks = Object.keys(byWeek).filter(m => m >= mondayOf(settings.foundationStart) && (!before || m < before)).sort();
   let adherent = 0;
   weeks.forEach(m=>{ if(byWeek[m].d / byWeek[m].p >= ADHERENCE_FLOOR) adherent++; });
   return { weeksLogged: weeks.length, adherentWeeks: adherent, timeMet: adherent >= FOUNDATION_WEEKS_REQUIRED };

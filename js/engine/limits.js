@@ -39,7 +39,7 @@ export function catsFor(color){
 export const LIMIT_AREAS = [
   { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'max-velocity and flying sprints' },
   { key:'cutting',  group:'Running & jumping', label:'Short sprints & cutting', hint:'acceleration, cuts, stops, agility' },
-  { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'plyos, bounds, skying for the disc' },
+  { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'landing drills, bounds, skying for the disc' },
   { key:'running',  group:'Running & jumping', label:'Running conditioning',    hint:'tempo, shuttles, repeat sprints, long runs' },
   { key:'squat',    group:'Lifting',           label:'Squats & lunges',         hint:'knee-dominant leg lifts' },
   { key:'hinge',    group:'Lifting',           label:'Deadlifts & hamstrings',  hint:'hinges, RDLs, Nordics, lower back' },
@@ -65,7 +65,8 @@ const LIMIT_TAGS = {
   s6:{cutting:1, catching:1}, s7:{cutting:2}, s8:{cutting:1}, s9:{cutting:1}, s17:{cutting:2, catching:1},
   s10:{catching:2}, s11:{jumping:2, catching:1}, s12:{catching:1}, s13:{catching:1}, s18:{catching:2, cutting:1},
   s14:{running:1, throwing:1, catching:1}, s15:{cutting:1},
-  g1:{hinge:2}, g9:{core:1}, g15:{running:1, cutting:1}
+  g1:{hinge:2}, g9:{core:1}, g15:{running:1, cutting:1},
+  g17:{jumping:1}, g18:{jumping:1}, g19:{jumping:2}, g20:{jumping:2, cutting:1}, g21:{jumping:1}, g22:{jumping:1}
 };
 // Sets and minutes left on an exercise eased by a limit: about two-thirds.
 export const EASE_SCALE = 0.67;

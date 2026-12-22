@@ -6,6 +6,7 @@ import {
   checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog, overridesCache,
   saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
+import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { catsFor, catsForPlan, EASE_SCALE, easedAreas, trimMinutes } from '../engine/limits.js';
 import { tierLabel } from '../engine/planner.js';
 import { getProgressionWeek, getRPETargetForWeek } from '../engine/progression.js';
@@ -99,7 +100,7 @@ export function exerciseRowsHtml(d, rows){
   return rows.map(r=>{
     const baseVol = volFor(r.ex);
     const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
-    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 ? readinessScale : 1, eased.length ? EASE_SCALE : 1);
+    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, eased.length ? EASE_SCALE : 1);
     let shownVol = setScale < 1 ? adjustVolForReadiness(baseVol, setScale) : baseVol;
     if(eased.length) shownVol = trimMinutes(shownVol, EASE_SCALE);
     const rpeScale = Math.min(readinessScale, eased.length ? EASE_SCALE : 1);
@@ -137,7 +138,7 @@ export function exerciseRowsHtml(d, rows){
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
           '<option value="">— Auto (rotates weekly) —</option>' +
-          (live ? catsForPlan : catsFor)(r.color).filter(c=>c.key===r.catKey).reduce((acc,c)=>c.list,[]).map(ex=>
+          (live ? catsForPlan : catsFor)(r.color).filter(c=>c.key===r.catKey).reduce((acc,c)=>c.list,[]).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId)).map(ex=>
             '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(ex)) + '</option>').join('') +
         '</select>' +
         '<div class="hp-swap-hint">Same movement pattern (' + esc(r.catLabel) + ') only. Set back to Auto to let it rotate.</div>' +

@@ -8,10 +8,11 @@ import {
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { SEASON_GAME_WINDOW } from './calendar.js';
+import { doseLanding, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { catsForPlan, exerciseBlocked } from './limits.js';
 import {
   BLUE_TEMPLATES, buildQueue, computeCustomWeek, getExerciseOrderForSession, getOrderNote, pickExercise,
-  PREHAB_CATS, SKILL_ROTATION, withOccurrence
+  PLACED_CATS, SKILL_ROTATION, withOccurrence
 } from './planner.js';
 import { getProgressionWeek, getRPETargetForWeek, progressionCycle } from './progression.js';
 import { RHR_BASELINE_DAYS } from './readiness.js';
@@ -38,6 +39,8 @@ function buildWeekRows(days){
   // weeks every conditioning and skill template gets its turn.
   const weekNo = Math.round(parseISODate(seedMonday).getTime() / 604800000);
   let blueSession = weekNo, skillSession = weekNo;
+  // One step along per landing day, starting one further each week.
+  let landingTurn = weekIndex(seedMonday);
   const makeRow = (color, cat, exercise, baseEx, slotKey, occurrence, orderRank, orderIndex)=>({
     ex: exercise, baseExId: baseEx.id, color, slotKey, catLabel: cat ? cat.label : '', catKey: cat ? cat.key : '',
     advanced: !!((cat && cat.tier === 'advanced') || exercise.tier === 'advanced'),
@@ -68,7 +71,8 @@ function buildWeekRows(days){
         if(live && exerciseBlocked(exercise)){
           const fits = catsForPlan(p.color).find(c=>c.key === p.catKey);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
-          const alt = fits ? fits.list.find(x=>used.indexOf(x.id) < 0) : null;
+          // A landing drill only gives way to the other one in its slot.
+          const alt = fits ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;
           // The swap becomes the day's planned exercise, so it is what the day
           // keeps once it is over.
@@ -80,7 +84,8 @@ function buildWeekRows(days){
       });
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
       if(d.plan.rows.some(p=>p.color === 'skill')) skillSession++;
-      out[d.dateStr] = rows;
+      if(d.landing) landingTurn++;
+      out[d.dateStr] = doseLanding(rows, d);
       return;
     }
     COLOR_ORDER.forEach(color=>{
@@ -88,7 +93,7 @@ function buildWeekRows(days){
       // the day's Green work; the day's Green count covers recovery only.
       let categories = catsForPlan(color);
       const prehabCats = color === 'green' ? (d.prehab || []).map(k=>categories.find(c=>c.key === k)).filter(Boolean) : [];
-      if(color === 'green') categories = categories.filter(c=>!PREHAB_CATS[c.key] && c.key !== 'warm_up');
+      if(color === 'green') categories = categories.filter(c=>!PLACED_CATS[c.key]);
       const n = d.counts[color];
       if(n <= 0 && !prehabCats.length) return;
       const built = [];
@@ -161,14 +166,24 @@ function buildWeekRows(days){
       built.sort((a,b)=> a.orderRank - b.orderRank || a.occurrence - b.occurrence);
       built.forEach(r=>rows.push(r));
     });
+    // The landing block comes before everything but the warm-up, while legs are fresh.
+    if(d.landing){
+      const cat = findCategory('green', LANDING_CAT);
+      const block = landingDrills(landingTurn++).map(({ slot, drill })=>{
+        const slotKey = wd + ':green:' + LANDING_CAT + ':' + slot;
+        const swap = catsForPlan('green').find(c=>c.key === LANDING_CAT).list.find(x=>x.id === overrides[slotKey]);
+        return makeRow('green', cat, swap || drill, drill, slotKey, slot, -1, null);
+      });
+      rows.unshift(...block);
+    }
     // Every training day opens with a warm-up: on the field for speed,
     // conditioning or disc work, in the gym for a lift-only day. Structured
     // warm-ups are among the best-supported injury-prevention habits.
     // With running or cutting skipped, the gym warm-up stands in for the field one.
     const warm = findCategory('green', 'warm_up');
     const warmOk = warm ? warm.list.filter(ex=>!exerciseBlocked(ex)) : [];
-    if(warmOk.length && rows.some(r=>TRAINABLE.indexOf(r.color) >= 0)){
-      const onField = rows.some(r=>r.color === 'red' || r.color === 'blue' || r.color === 'skill');
+    if(warmOk.length && rows.some(r=>TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT)){
+      const onField = d.landing || rows.some(r=>r.color === 'red' || r.color === 'blue' || r.color === 'skill');
       const want = warm.list[onField ? 0 : 1] || warm.list[0];
       const base = warmOk.indexOf(want) >= 0 ? want : warmOk[0];
       const slotKey = wd + ':green:warm_up:0';
@@ -176,7 +191,7 @@ function buildWeekRows(days){
       const exercise = overrideId ? (warmOk.find(x=>x.id===overrideId) || base) : base;
       rows.unshift(makeRow('green', warm, exercise, base, slotKey, 0, -1, null));
     }
-    out[d.dateStr] = rows;
+    out[d.dateStr] = doseLanding(rows, d);
   });
   return out;
 }
@@ -206,6 +221,9 @@ export async function loadWeekData(mondayStr){
     if(!overridesCache[dateStr]) await loadDayOverrides(dateStr);
     await loadDayPlan(dateStr);
   }
+  // The days either side: a landing block on one keeps landings off its neighbour.
+  await loadDayPlan(toPreload[0]);
+  await loadDayPlan(toPreload[8]);
   let week = computeCustomWeek(dates);
   let rowsByDate = buildWeekRows(week.days);
   const mode = historyMode();

@@ -83,5 +83,6 @@ Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, stora
 ## Where things are written down
 
 - [docs/vision.md](docs/vision.md): v1.0 scope and release criteria.
+- [docs/roadmap.md](docs/roadmap.md): the phases that lead to v1.0, and which are done. Update it when a phase starts or finishes.
 - [docs/training-principles.md](docs/training-principles.md): why each training rule exists and how sure we are of it. Update it whenever a rule or number changes.
 - [README.md](README.md): user guide. Keep it matching the app.
