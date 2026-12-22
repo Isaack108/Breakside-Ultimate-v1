@@ -4,8 +4,7 @@ import {
   SEASON_PHASES, TRAINABLE
 } from './data.js';
 import {
-  addDays, dayOfWeekName, daysBetween, esc, formatShort, isDate, isObj, mondayOf, parseISODate, toISODate,
-  weekDates
+  addDays, dayOfWeekName, daysBetween, esc, formatShort, isDate, mondayOf, parseISODate, toISODate, weekDates
 } from './util.js';
 import { downloadJson, exportBackup, importBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
@@ -27,6 +26,10 @@ import {
   FIREBASE_CONFIG, parseFirebaseConfig, scheduleFlush, Sync, syncConfig, syncFail, syncInit, syncListen,
   syncSignIn, syncSignOut
 } from './storage/sync.js';
+import {
+  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, hasAnyLimit, isAdvanced, LIMIT_AREAS,
+  LIMIT_LEVELS, limits, limitsActive, normalizeLimits, trimMinutes
+} from './engine/limits.js';
 import { $, $$, choose, root, toast } from './ui/dom.js';
 
 // ---------- rest timer ----------
@@ -174,117 +177,6 @@ let calMonthAnchor = todayStr.slice(0,7) + '-01';
 let calSelectedDate = null;
 let openSubstituteDate = null;
 let didInitialTodayScroll = false;
-
-// ---------- tier gating (Foundation -> Advanced) ----------
-function isAdvanced(){ return settings.tier === 'advanced'; }
-
-// Categories and individual exercises tagged tier:'advanced' stay hidden until
-// the gate is passed, so the generator cannot prescribe depth-jump contrast work
-// to somebody without a landing base.
-function catsFor(color){
-  const adv = isAdvanced();
-  let cats = EXERCISES[color]
-    .filter(cat => adv || !cat.tier)
-    .map(cat => Object.assign({}, cat, { list: cat.list.filter(ex => adv || !ex.tier) }))
-    .filter(cat => cat.list.length);
-  if(!adv) return cats;
-  // An advanced category with `supersedes` REPLACES the foundation block it
-  // stands in for, in that block's own slot — a heavy-squat-to-broad-jump
-  // contrast complex is how you do your squat block at this tier, not an
-  // extra block bolted onto the end of the session. Without this, unlocking
-  // the tier would quietly inflate every full session by a category.
-  const superseded = {};
-  cats.forEach(cat=>{ if(cat.supersedes) superseded[cat.supersedes] = cat; });
-  const out = [];
-  cats.forEach(cat=>{
-    if(cat.supersedes) return;               // placed into its target's slot below
-    if(superseded[cat.key]) out.push(superseded[cat.key]);
-    else out.push(cat);
-  });
-  return out;
-}
-// ---------- injuries & limits ----------
-// Not an injury list: you mark what hurts by what it stops you doing. Each
-// area is Full, Easier or Skip. Easier drops the exercises that load the area
-// hardest and trims sets and minutes on the rest; Skip drops everything that
-// uses it. Single exercises can also be skipped by name ("this hurts").
-const LIMIT_AREAS = [
-  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'max-velocity and flying sprints' },
-  { key:'cutting',  group:'Running & jumping', label:'Short sprints & cutting', hint:'acceleration, cuts, stops, agility' },
-  { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'plyos, bounds, skying for the disc' },
-  { key:'running',  group:'Running & jumping', label:'Running conditioning',    hint:'tempo, shuttles, repeat sprints, long runs' },
-  { key:'squat',    group:'Lifting',           label:'Squats & lunges',         hint:'knee-dominant leg lifts' },
-  { key:'hinge',    group:'Lifting',           label:'Deadlifts & hamstrings',  hint:'hinges, RDLs, Nordics, lower back' },
-  { key:'push',     group:'Lifting',           label:'Pushing',                 hint:'presses: chest and shoulders' },
-  { key:'pull',     group:'Lifting',           label:'Pulling & grip',          hint:'rows, pull-ups, carries: back, arms, hands' },
-  { key:'core',     group:'Lifting',           label:'Core & rotation',         hint:'chops, rotational throws, anti-rotation' },
-  { key:'throwing', group:'Disc',              label:'Throwing',                hint:'every throwing drill' },
-  { key:'catching', group:'Disc',              label:'Catching & layouts',      hint:'catching, contested disc, diving' }
-];
-const LIMIT_LEVELS = [{ key:'full', label:'Full' }, { key:'easy', label:'Easier' }, { key:'skip', label:'Skip' }];
-// What each exercise asks of those areas: 1 uses it, 2 loads it hard.
-// Exercises not listed (mobility, breathing, most prehab) ask nothing of them.
-const LIMIT_TAGS = {
-  o1:{hinge:2, squat:1, pull:1}, o2:{squat:2}, o3:{squat:2, hinge:1}, o4:{squat:2}, o5:{hinge:1}, o6:{squat:1}, o7:{squat:2},
-  o8:{pull:2}, o9:{pull:1}, o10:{push:2}, o11:{push:1}, o12:{core:1}, o13:{core:2}, o16:{core:2}, o14:{pull:2, core:1}, o15:{pull:1, core:1},
-  o20:{squat:2, jumping:2}, o21:{hinge:2, jumping:2, pull:1}, o22:{squat:2, jumping:2},
-  r15:{cutting:1}, r16:{cutting:1}, r1:{speed:2}, r2:{speed:2}, r11:{cutting:1}, r12:{speed:2},
-  r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1}, r9:{cutting:2}, r10:{cutting:2},
-  r20:{jumping:2, cutting:1}, r21:{cutting:1, squat:1}, r22:{jumping:2, speed:2}, r13:{jumping:2}, r14:{jumping:2},
-  b1:{running:2, cutting:1}, b8:{running:2, cutting:2}, b2:{running:2, cutting:1}, b9:{running:2, cutting:1}, b4:{running:1}, b3:{running:1},
-  b6:{pull:1}, b7:{running:2, cutting:2, throwing:1, catching:1}, b20:{running:2, cutting:1}, b21:{running:2, cutting:2}, b22:{running:2, cutting:1},
-  s1:{throwing:2}, s2:{throwing:2}, s3:{throwing:1}, s4:{throwing:1}, s5:{throwing:2}, s16:{throwing:2},
-  s6:{cutting:1, catching:1}, s7:{cutting:2}, s8:{cutting:1}, s9:{cutting:1}, s17:{cutting:2, catching:1},
-  s10:{catching:2}, s11:{jumping:2, catching:1}, s12:{catching:1}, s13:{catching:1}, s18:{catching:2, cutting:1},
-  s14:{running:1, throwing:1, catching:1}, s15:{cutting:1},
-  g1:{hinge:2}, g9:{core:1}, g15:{running:1, cutting:1}
-};
-// Sets and minutes left on an exercise eased by a limit: about two-thirds.
-const EASE_SCALE = 0.67;
-function normalizeLimits(raw){
-  const L = isObj(raw) ? raw : {};
-  const areas = {};
-  if(isObj(L.areas)) LIMIT_AREAS.forEach(a=>{ if(L.areas[a.key] === 'easy' || L.areas[a.key] === 'skip') areas[a.key] = L.areas[a.key]; });
-  const skipEx = Array.isArray(L.skipEx) ? L.skipEx.filter(id=> typeof id === 'string' && findExercise(id)).filter((id, i, arr)=> arr.indexOf(id) === i) : [];
-  const out = { areas, skipEx, note: typeof L.note === 'string' ? L.note.slice(0, 80) : '' };
-  if(isDate(L.since)) out.since = L.since;
-  return out;
-}
-let limitsMemo = null;
-function limits(){
-  if(!limitsMemo || limitsMemo.src !== settings.limits) limitsMemo = { src: settings.limits, val: normalizeLimits(settings.limits) };
-  return limitsMemo.val;
-}
-const limitLevel = (area, L) => (L || limits()).areas[area] || 'full';
-const hasAnyLimit = L => Object.keys(L.areas).length > 0 || L.skipEx.length > 0;
-function limitsActive(){ return hasAnyLimit(limits()); }
-// Whether your limits take an exercise out of the plan.
-function exerciseBlocked(ex, L){
-  if(!ex) return false;
-  L = L || limits();
-  if(L.skipEx.indexOf(ex.id) >= 0) return true;
-  const tags = LIMIT_TAGS[ex.id];
-  if(!tags) return false;
-  return Object.keys(tags).some(a=>{ const lv = limitLevel(a, L); return lv === 'skip' || (lv === 'easy' && tags[a] >= 2); });
-}
-// The Easier areas an exercise uses lightly: it stays, with less volume.
-function easedAreas(ex, L){
-  const tags = ex && LIMIT_TAGS[ex.id];
-  if(!tags) return [];
-  return LIMIT_AREAS.filter(a=> tags[a.key] === 1 && limitLevel(a.key, L) === 'easy');
-}
-// The bank as the planner sees it: your limits applied, empty categories gone.
-function catsForPlan(color){
-  return catsFor(color).map(cat=>Object.assign({}, cat, { list: cat.list.filter(ex=>!exerciseBlocked(ex)) })).filter(cat=>cat.list.length);
-}
-// Timed work under an Easier limit keeps about two-thirds of the minutes.
-function trimMinutes(vol, scale){
-  return String(vol).replace(/^(\d+)(?:-(\d+))?(\s*min\b)/, (m, a, b, unit)=>{
-    const lo = Math.max(1, Math.round(Number(a) * scale));
-    const hi = b != null ? Math.max(lo, Math.round(Number(b) * scale)) : null;
-    return lo + (hi != null && hi !== lo ? '-' + hi : '') + unit;
-  });
-}
 
 function volFor(ex){
   if(!ex.dyn) return ex.vol;
