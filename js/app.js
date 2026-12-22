@@ -3,14 +3,14 @@ import {
   COLOR_ORDER, COLORS, estMinutes, EXERCISES, findCategory, findExercise, GAME_LEVELS, HOW_TO, ORDERED_DAYS,
   SEASON_PHASES, TRAINABLE
 } from './data.js';
+import {
+  addDays, dayOfWeekName, daysBetween, esc, formatShort, isDate, isObj, mondayOf, parseISODate, toISODate,
+  weekDates
+} from './util.js';
 
 const root = document.getElementById('husky-root');
 const $ = (sel, ctx) => (ctx||root).querySelector(sel);
 const $$ = (sel, ctx) => Array.from((ctx||root).querySelectorAll(sel));
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
-const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
 // ---------- toasts & choice dialog ----------
 const recentToasts = {};
@@ -566,16 +566,6 @@ async function importBackup(file){
   await reloadAllState();
   toast('Backup restored.', 'success');
 }
-
-// ---------- date utilities (real calendar dates, not a sealed Mon-Sun box) ----------
-function toISODate(d){ const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+day; }
-function parseISODate(s){ const p=s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
-function addDays(dateStr, n){ const d=parseISODate(dateStr); d.setDate(d.getDate()+n); return toISODate(d); }
-function daysBetween(a, b){ return Math.round((parseISODate(b) - parseISODate(a)) / 86400000); }
-function mondayOf(dateStr){ const d=parseISODate(dateStr); const dow=(d.getDay()+6)%7; d.setDate(d.getDate()-dow); return toISODate(d); }
-function formatShort(dateStr){ const d=parseISODate(dateStr); return d.toLocaleDateString(undefined,{weekday:'short', month:'short', day:'numeric'}); }
-function dayOfWeekName(dateStr){ const names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']; return names[parseISODate(dateStr).getDay()]; }
-function weekDates(mondayStr){ const out=[]; for(let i=0;i<7;i++) out.push(addDays(mondayStr, i)); return out; }
 
 // Both move forward when the app is left open past midnight (rollOverToNewDay).
 let todayDate = new Date();
