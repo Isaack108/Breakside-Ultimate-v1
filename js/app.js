@@ -27,6 +27,10 @@ import {
   syncSignIn, syncSignOut
 } from './storage/sync.js';
 import {
+  activeSeasonPhase, dayClass, getEffectiveStatus, getEventPhase, IN_SEASON_WEEK_GAMES, IN_SEASON_WINDOW_GAMES,
+  SEASON_GAME_WINDOW
+} from './engine/calendar.js';
+import {
   catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, hasAnyLimit, isAdvanced, LIMIT_AREAS,
   LIMIT_LEVELS, limits, limitsActive, normalizeLimits, trimMinutes
 } from './engine/limits.js';
@@ -316,6 +320,7 @@ function canSnapshot(dateStr){
   return !since || dateStr >= addDays(since, -6);
 }
 let compliancePendingSave = false;
+function setCompliancePendingSave(on){ compliancePendingSave = on; }
 // `extra.played` marks a Medium-or-harder game or practice day: the session
 // itself is the day's work, so it scores as done in full ("played") and the
 // optional recovery rows cannot turn it into a missed session. A casual
@@ -428,38 +433,6 @@ function getProgressionMultipliers(weekNum){
   if(weekNum === 4) return { orange:0.6, red:0.7, blue:0.85, skill:1.0 };
   if(weekNum === 3) return { orange:1.0, red:1.0, blue:1.0, skill:1.0 };
   return { orange:1.0, red:1.0, blue:1.0, skill:1.0 };
-}
-
-// ---------- season phase ----------
-// Inferred per week, not from today, so a week months out reflects its own
-// calendar. Regular competitive games count as well as tournaments: three or
-// more Medium-or-harder games across the surrounding three weeks is a season
-// in progress, and the games are already carrying the load.
-// A once-a-week summer-league game should not cut a summer strength block, so
-// the bar is a game-heavy week or a sustained two-a-week schedule.
-const SEASON_GAME_WINDOW = { before: 7, after: 13 };
-const IN_SEASON_WEEK_GAMES = 3;
-const IN_SEASON_WINDOW_GAMES = 5;
-function competitiveGames(mondayStr, from, to){
-  let n = 0;
-  for(let i = from; i <= to; i++){
-    const s = dateStatusCache[addDays(mondayStr, i)];
-    if(s && !s.off && s.level >= 3) n++;
-  }
-  return n;
-}
-function inferSeasonPhase(refDate){
-  const ref = mondayOf(refDate || todayStr);
-  const soon = events.some(ev => ev.start >= addDays(ref, -10) && ev.start <= addDays(ref, 28));
-  const gameHeavy = competitiveGames(ref, 0, 6) >= IN_SEASON_WEEK_GAMES ||
-    competitiveGames(ref, -SEASON_GAME_WINDOW.before, SEASON_GAME_WINDOW.after) >= IN_SEASON_WINDOW_GAMES;
-  if(soon || gameHeavy) return 'inseason';
-  const mid = events.some(ev => ev.start > addDays(ref, 28) && ev.start <= addDays(ref, 70));
-  if(mid) return 'preseason';
-  return 'offseason';
-}
-function activeSeasonPhase(refDate){
-  return settings.seasonPhase === 'auto' ? inferSeasonPhase(refDate) : settings.seasonPhase;
 }
 
 // ---------- readiness scaling ----------
@@ -621,63 +594,6 @@ function getOrderNote(color, catKey, orderIndex){
   if(color === 'skill' && orderIndex === 0) return 'Do first (technical quality)';
   if(color === 'skill' && catKey === 'disc_conditioning') return 'Do last (fatiguing)';
   return null;
-}
-
-// ---------- event-phase resolution ----------
-function getEventPhase(dateStr){
-  for(const ev of events){
-    if(dateStr >= ev.start && dateStr <= ev.end) return {phase:'event', event:ev};
-  }
-  for(const ev of events){
-    if(!ev.prepDays) continue;
-    const prepStart = addDays(ev.start, -ev.prepDays);
-    if(dateStr >= prepStart && dateStr < ev.start) return {phase:'taper', event:ev};
-  }
-  for(const ev of events){
-    if(!ev.recoveryDays) continue;
-    const recEnd = addDays(ev.end, ev.recoveryDays);
-    if(dateStr > ev.end && dateStr <= recEnd) return {phase:'recovery', event:ev};
-  }
-  return null;
-}
-
-function getEffectiveStatus(dateStr){
-  const evPhase = getEventPhase(dateStr);
-  if(evPhase){
-    const ev = evPhase.event;
-    if(evPhase.phase==='event'){
-      return { level:5, isOff:false, meta:GAME_LEVELS[5], source:'event',
-        chipLabel: ev.type + ': ' + ev.name, chipClass:'game', chipHex:GAME_LEVELS[5].hex,
-        note: ev.type + ' — treat this as max intensity. Training stays recovery-only around it.' };
-    }
-    if(evPhase.phase==='taper'){
-      const daysOut = daysBetween(dateStr, ev.start);
-      return { level:3, isOff:false, meta:{green:1, blocksHeavy:true, buffersRed:true, buffersOrange:false}, source:'taper',
-        chipLabel:'Taper (' + daysOut + 'd to ' + ev.name + ')', chipClass:'taper', chipHex:'#E08A34',
-        note:'Tapering into ' + ev.name + ' — no new heavy strength/speed added here so you arrive fresh. Throwing stays in.' };
-    }
-    if(evPhase.phase==='recovery'){
-      return { level:4, isOff:false, meta:{green:2, blocksHeavy:true, buffersRed:true, buffersOrange:true}, source:'recovery',
-        chipLabel:'Recovery from ' + ev.name, chipClass:'recovery', chipHex:'#4C9A6A',
-        note:'Recovering from ' + ev.name + ' — kept light regardless of what the calendar would normally schedule.' };
-    }
-  }
-  const manual = dateStatusCache[dateStr] || {level:0, off:false};
-  if(manual.off){
-    return { level:0, isOff:true, meta:GAME_LEVELS[0], source:'manual', chipLabel:null, chipClass:null, chipHex:null, note:null };
-  }
-  const lvl = manual.level || 0;
-  const gl = GAME_LEVELS[lvl];
-  return { level:lvl, isOff:false, meta:gl, source:'manual',
-    chipLabel: lvl>0 ? gl.abbr + ': ' + gl.label : null, chipClass:'game', chipHex: lvl>0 ? gl.hex : null, note:null };
-}
-
-// blocksHeavy is the gate, not level>2 — the flag now actually does the job it
-// was declared for, and changing a level's flag changes behavior.
-function dayClass(status){
-  if(status.isOff) return 'off';
-  if(status.level === 0) return 'open';
-  return status.meta.blocksHeavy ? 'blocked' : 'semi';
 }
 
 // ---------- dynamic weekly generator ----------
@@ -1583,7 +1499,7 @@ async function loadWeekData(mondayStr){
   }
   if(compliancePendingSave || froze){
     if(compliancePendingSave){
-      compliancePendingSave = false;
+      setCompliancePendingSave(false);
       clearProgressionMemo();
       await saveCompliance();
     }
