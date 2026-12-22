@@ -82,17 +82,27 @@ npx firebase-tools@16.0.1 deploy --only hosting
 ```
 
 **The deploy key.** GitHub deploys with a key saved as the secret
-`FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1`. To make it, or replace it:
+`FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1`. It belongs to a Google service
+account named `github-deploy`. To replace the key, open the project's
+[service accounts](https://console.cloud.google.com/iam-admin/serviceaccounts?project=breakside-ultimate-v1):
 
-```bash
-npx firebase-tools@16.0.1 init hosting:github
-```
+1. Only if `github-deploy` isn't listed: click **Create service account** and use
+   that name. Give it the roles **Firebase Hosting Admin**, **API Keys Viewer**
+   and **Service Usage Consumer**. Wait a minute before the next step.
+2. Click the account's email address, then **Keys → Add key → Create new key →
+   JSON → Create**. A file downloads. Treat it like a password, and never put it
+   in this folder: the repository is public.
+3. Save it as the secret. This uses the newest key file in Downloads:
 
-Enter `Isaack108/Breakside-Ultimate-v1` as the repository, and answer **No** to
-the build script and **No** to automatic deployment, because the workflow is
-already here. The command also adds
-`.github/workflows/firebase-hosting-pull-request.yml` and may reformat
-`firebase.json`; undo both.
+   ```bash
+   gh secret set FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1 --repo Isaack108/Breakside-Ultimate-v1 < "$(ls -t ~/Downloads/breakside-ultimate-v1-*.json | head -1)"
+   ```
+
+4. Use **Run workflow** in the **Actions** tab to check that it deploys. Then
+   delete the downloaded file, and any old key still listed under **Keys**.
+
+`firebase init hosting:github` is meant to do all this, but it failed for this
+project with "Unknown service account".
 
 **Free plan limits:** 10 GB of storage and 10 GB of downloads a month. Past the
 download limit the site is turned off until the next month, but phones that
