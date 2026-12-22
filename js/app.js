@@ -1,4 +1,5 @@
-// The Breakside app: everything outside the page's markup and styles.
+// Starts the app: loads saved data, draws the first screen, wires the tabs, and
+// handles midnight, installing and errors. Nothing imports this file.
 import { addDays, esc, isDate, mondayOf, toISODate, weekDates } from './util.js';
 import { exportBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
