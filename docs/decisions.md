@@ -40,7 +40,9 @@ The app is no longer served from a Pi, and the Pi, Tailscale and nginx instructi
 
 ### The app must work offline as an installed PWA
 
-- **Today:** built, and checked in Chrome with the server stopped. Not yet checked on a real iPhone or Android phone, which [vision.md](vision.md) requires.
+- **Today:** built and live.
+- **Checked on a real iPhone, 2026-12-22:** in airplane mode the installed app opened from its icon, and a ticked exercise was still there after closing and reopening it.
+- **Still to check for [vision.md](vision.md):** a full workout offline and an update arriving on the iPhone, and everything on an Android phone. Updates have only been checked in Chrome.
 
 ### Firestore is the source of truth, with an offline cache
 
