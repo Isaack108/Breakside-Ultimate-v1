@@ -28,7 +28,7 @@ The app must still work with no signal and, per [vision.md](vision.md), without 
 
 ### The Strava proxy and Strava support will be removed
 
-This goes further than [vision.md](vision.md), which only says to hide the Strava connection. Logging an activity by hand is not part of Strava support.
+Logging an activity by hand is not part of Strava support.
 
 - **Today:** both are still in the code.
 

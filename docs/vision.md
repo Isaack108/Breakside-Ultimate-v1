@@ -56,7 +56,7 @@ v1.0 runs on Firebase's free Spark plan, under the owner's account. If a free li
 - **Coach and team features:** shared schedules, rosters, dashboards, or seeing teammates' training
 - **Native iPhone and Android apps**
 - **Payments:** subscriptions, paid tiers or ads. v1.0 is free.
-- **Strava sync.** Hide the existing connection.
+- **Strava sync.** The existing connection and its proxy will be removed.
 - **Plans by experience level.** Everyone starts in the Foundation tier.
 - **Session length limits**
 - **Players under 18**
