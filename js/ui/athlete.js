@@ -19,8 +19,9 @@ import { $, $$, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
+import { renderSyncCard } from './sync-card.js';
 import { renderDays } from './week.js';
-import { renderSyncCard, stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '../app.js';
+import { stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '../app.js';
 
 // ---------- render: athlete panel ----------
 export function renderAthlete(){
