@@ -96,13 +96,22 @@ export async function loadDayPlan(dateStr){
   planCache[dateStr] = safeParse(res, null, 'plan:' + dateStr, isPlan);
   return planCache[dateStr];
 }
-export async function freezeDay(d, rows, why){
-  if(!d || d.status.isOff || planCache[d.dateStr]) return;
+// `preview` keeps the plan in memory only, while the player's newest history is
+// still on its way (see historyMode in sync.js); a real freeze replaces it.
+export async function freezeDay(d, rows, why, preview){
+  if(!d || d.status.isOff || (planCache[d.dateStr] && !planCache[d.dateStr].preview)) return;
   const plan = { v:1, why, counts: Object.assign({}, d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
     rows: rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color, catKey:r.catKey,
       occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex })) };
   planCache[d.dateStr] = plan;
+  if(preview){ plan.preview = true; return; }
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
+}
+// Forgets results that were only worked out for the screen, before scoring for real.
+export async function dropPreviews(){
+  Object.keys(planCache).forEach(d=>{ if(planCache[d] && planCache[d].preview) delete planCache[d]; });
+  clearProgressionMemo();
+  await loadCompliance();
 }
 export async function unfreezeDay(dateStr){
   if(!planCache[dateStr]) return;
@@ -133,9 +142,7 @@ export async function migrateWeekdayChecklists(){
   }
   if(!hasClaudeStorage && Object.keys(legacy).length){
     metaSet('legacy_weekday_checklists', legacy);
-    ORDERED_DAYS.forEach(wd=>{
-      try { localStorage.removeItem('husky_progress:' + wd); localStorage.removeItem('husky_overrides:' + wd); } catch(e){}
-    });
+    for(const wd of Object.keys(legacy)){ await storageAPI.remove('progress:' + wd); await storageAPI.remove('overrides:' + wd); }
   }
   settings.checklistDateKeyedSince = todayStr;
   await saveSettings();

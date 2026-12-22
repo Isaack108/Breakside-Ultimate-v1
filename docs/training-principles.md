@@ -182,6 +182,7 @@ Exceptions:
 - Tournament days are never scored, since recording the hardest training of the block as missed inverts the signal.
 - Medium-or-harder games and practices count as played.
 - Only the last 13 days can be scored.
+- Signed in, a day's score is saved only after the player's history has loaded and the server has confirmed it is current. Until then it is worked out for the screen only. This stops a device unused for weeks from recording missed days over real training.
 
 **Recovery weeks.** The ratio is (days off beyond two + half of missed days) ÷ 7.
 
@@ -302,7 +303,7 @@ A weekly rest day, minimum lifts, warm-ups on every training day, acceleration w
 ### Claims about the app that are out of date
 
 - **Name and size.** Husky Pipeline is now Breakside. The file is about 5,800 lines, not 3,000, with six tabs, not five.
-- **Storage.** "No account, nothing transmitted" and "backup is a manual console snippet" are no longer true: there is optional cloud sync and a backup download.
+- **Storage.** "No account, nothing transmitted" and "backup is a manual console snippet" are no longer true: there is optional cloud sync (signed in, the cloud holds the history) and a backup download.
 - **Audience.** The dossier describes one college-entry athlete. [vision.md](vision.md) targets adult club and college players.
 - **Testing.** The dossier's browser checks were of the September version and do not vouch for this one.
 - **Named constants.** The dossier says every tier C number is one. Several, including the base targets and readiness bands, are written inside functions.

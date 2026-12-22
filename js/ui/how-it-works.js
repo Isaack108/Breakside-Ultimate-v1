@@ -9,7 +9,7 @@ export function renderHowItWorks(){
     <div class="hp-ref-card">
       <h3>Today, Sync &amp; Backup</h3>
       <p><b style="color:var(--ink)">Today</b> is the one-day version of the week. The workout comes first, numbered in the order to do it, with an estimate of how long it takes; the morning check-in sits below it and opens with <i>Log check-in</i>. Tap an exercise for how to do it, a rest timer and swaps. After training, set <i>Session effort</i> at the bottom of the workout. Prev / Next or the date picker reach any day — past days show what was prescribed and what you checked off, future days show the current plan. A red dot on the tab means today's check-in is not logged yet.</p>
-      <p>Check-offs are saved against the real date, so ticking Monday this week no longer marks every Monday. <b style="color:var(--ink)">Cloud sync</b> (Athlete → Data, Backup &amp; Sync) mirrors everything to your Google account so it follows you between phone and laptop; each device keeps a working copy for offline use. <b style="color:var(--ink)">Download backup</b> saves one file you can restore from at any time.</p>
+      <p>Check-offs are saved against the real date, so ticking Monday this week no longer marks every Monday. <b style="color:var(--ink)">Cloud sync</b> (Athlete → Data, Backup &amp; Sync) keeps your history in your Google account, so it follows you between phone and laptop. It still works with no signal: what you log is kept on the device and uploads later. <b style="color:var(--ink)">Download backup</b> saves one file you can restore from at any time.</p>
     </div>
     <div class="hp-ref-card">
       <h3>The Five Pillars</h3>

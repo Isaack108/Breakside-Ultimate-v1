@@ -36,6 +36,7 @@ const FILES = [
   'js/engine/volume.js',
   'js/engine/week.js',
   'js/storage/backup.js',
+  'js/storage/cloud-docs.js',
   'js/storage/host.js',
   'js/storage/local.js',
   'js/storage/state.js',
@@ -59,6 +60,9 @@ const FILES = [
   'js/ui/week.js',
   'js/ui/workout-rows.js',
   'js/util.js',
+  'vendor/firebase/firebase-app.js',
+  'vendor/firebase/firebase-auth.js',
+  'vendor/firebase/firebase-firestore.js',
 ];
 
 const PREFIX = 'breakside-';

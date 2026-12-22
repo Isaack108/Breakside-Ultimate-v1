@@ -3,15 +3,15 @@
 import { addDays, esc, isDate, mondayOf, toISODate, weekDates } from './util.js';
 import { exportBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
-import { allLocalKeys, corruptKeys, hasClaudeStorage, metaGet, metaSet } from './storage/local.js';
+import { allLocalKeys, corruptKeys, forgetReads, hasClaudeStorage, metaGet, metaSet, storageAPI } from './storage/local.js';
 import {
-  checklistCache, clearProgressionMemo, compliance, dateStatusCache, loadActivities, loadCompliance,
+  checklistCache, clearProgressionMemo, compliance, dateStatusCache, dropPreviews, loadActivities, loadCompliance,
   loadDateStatus, loadDayPlan, loadDaySubstitutions, loadEvents, loadLockedDays, loadOverload,
   loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, overridesCache,
   planCache, resetDayCaches, RETAIN_DAYS, saveDateStatus, saveDayChecklist, saveDayOverrides, saveSettings,
   settings, setToday, todayDate, todayStr, unfreezeDay
 } from './storage/state.js';
-import { syncConfig, syncInit } from './storage/sync.js';
+import { recheckHistory, syncInit, syncLinked } from './storage/sync.js';
 import { SEASON_GAME_WINDOW } from './engine/calendar.js';
 import { RHR_BASELINE_DAYS } from './engine/readiness.js';
 import { maybeAutoUnlockTier, SNAPSHOT_WINDOW } from './engine/scoring.js';
@@ -53,23 +53,38 @@ async function loadCoreState(){
   const thisMonday = mondayOf(todayStr);
   for(let i = -SEASON_GAME_WINDOW.before; i <= SEASON_GAME_WINDOW.after; i++) await loadDateStatus(addDays(thisMonday, i));
 }
-// Used after a restore or when another device's changes arrive.
 // Frozen plans are kept as long as the rest of the history, then dropped.
 function prunePlans(){
   if(hasClaudeStorage) return;
   const cutoff = addDays(todayStr, -RETAIN_DAYS);
   allLocalKeys().forEach(k=>{
-    if(k.indexOf('plan:') === 0 && k.slice(5) < cutoff){ try { localStorage.removeItem('husky_' + k); } catch(e){} }
+    if(k.indexOf('plan:') === 0 && k.slice(5) < cutoff) storageAPI.remove(k);
   });
 }
+async function scorePastDays(){
+  await snapshotRecentWeeks();
+  return maybeAutoUnlockTier();
+}
+// Used after a restore or when another device's changes arrive.
 async function reloadAllState(){
+  forgetReads();
   resetDayCaches();
   clearProgressionMemo();
   await loadCoreState();
+  await scorePastDays();
   renderFilterRow();
   renderBank();
   renderEvents();
   await rerenderActive();
+}
+
+// Used when the player's history has loaded, or the server has confirmed it, and
+// nothing in it was new. Redraws only if a score changed, so a signal that comes
+// and goes doesn't clear a weight you are typing.
+async function scoreLoadedHistory(){
+  const shown = JSON.stringify(compliance);
+  await dropPreviews();
+  if(await scorePastDays() || JSON.stringify(compliance) !== shown) await rerenderActive();
 }
 
 // ---------- tabs ----------
@@ -158,6 +173,8 @@ async function rollOverToNewDay(){
   if(calMonthAnchor === prev.slice(0,7) + '-01') setCalMonthAnchor(todayStr.slice(0,7) + '-01');
   clearProgressionMemo();
   for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, RHR_BASELINE_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
+  // Overnight another device may have logged more, so ask the server again first.
+  recheckHistory();
   await snapshotRecentWeeks();
   renderEvents();
   await rerenderActive();
@@ -229,9 +246,9 @@ function requestPersistentStorage(){
 }
 // Without cloud sync the training log exists only on this device. Once a week
 // has passed without a backup, a reminder at most every few days; never while
-// sync is set up.
+// signed in.
 function maybeRemindBackup(){
-  if(hasClaudeStorage || syncConfig()) return;
+  if(hasClaudeStorage || syncLinked()) return;
   if(Object.keys(compliance).length < 7) return;
   const now = Date.now(), DAY = 86400000;
   const last = Number(metaGet('lastBackupAt', 0)) || 0;
@@ -247,15 +264,14 @@ function maybeRemindBackup(){
     });
 }
 
-Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloadAllState });
+Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloadAllState, historyLoaded: scoreLoadedHistory });
 
 (async function init(){
   try {
     await loadCoreState();
     await captureStravaRedirect();
     await migrateWeekdayChecklists();
-    await snapshotRecentWeeks();
-    await maybeAutoUnlockTier();
+    await scorePastDays();
     await renderDay();
     renderFilterRow();
     renderBank();

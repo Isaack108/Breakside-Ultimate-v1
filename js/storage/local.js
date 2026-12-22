@@ -1,7 +1,8 @@
 // This device's saved data: reading and writing keys in localStorage, the
 // device-only bookkeeping kept beside them, and copies of the whole lot.
+import { mergeValue } from './cloud-docs.js';
 import { host } from './host.js';
-import { markDirty } from './sync.js';
+import { queueChange } from './sync.js';
 
 // ---------- storage abstraction ----------
 export const hasClaudeStorage = (typeof window !== 'undefined' && !!window.storage);
@@ -22,6 +23,16 @@ export function safeParse(res, fallback, key, check){
   }
 }
 
+// What this tab last read or wrote for each key. The app keeps that in memory, so
+// a save is compared with it, not with storage: another tab or device may have
+// changed storage in between, and that must not look like something you deleted.
+let lastRead = new Map();
+export function forgetReads(){ lastRead = new Map(); }
+export function readsAreStale(){
+  for(const [key, text] of lastRead) if(localStorage.getItem('husky_' + key) !== text) return true;
+  return false;
+}
+
 let lastStorageFailToast = 0;
 export const storageAPI = {
   async get(key){
@@ -30,6 +41,7 @@ export const storageAPI = {
     } else {
       try {
         const v = localStorage.getItem('husky_' + key);
+        lastRead.set(key, v);
         return v !== null ? { value: v } : null;
       } catch(e){ return null; }
     }
@@ -38,7 +50,12 @@ export const storageAPI = {
     if(hasClaudeStorage){
       try { return await window.storage.set(key, value, false); } catch(e){ console.error(e); return null; }
     }
-    try { localStorage.setItem('husky_' + key, value); }
+    let before;
+    try {
+      const stored = localStorage.getItem('husky_' + key);
+      before = lastRead.has(key) ? lastRead.get(key) : stored;
+      localStorage.setItem('husky_' + key, stored === before ? value : mergeValue(key, before, value, stored));
+    }
     catch(e){
       console.error(e);
       if(Date.now() - lastStorageFailToast > 10000){
@@ -47,7 +64,8 @@ export const storageAPI = {
       }
       return null;
     }
-    markDirty(key);
+    lastRead.set(key, value);
+    queueChange(key, before, value);
     return { value };
   },
   // An empty value reads back as "nothing stored" (see safeParse), which is
@@ -55,8 +73,10 @@ export const storageAPI = {
   // and the sync queue uploads the removal.
   async remove(key){
     if(hasClaudeStorage) return this.set(key, '');
-    try { localStorage.removeItem('husky_' + key); } catch(e){ return null; }
-    markDirty(key);
+    let before;
+    try { before = localStorage.getItem('husky_' + key); localStorage.removeItem('husky_' + key); } catch(e){ return null; }
+    lastRead.set(key, null);
+    queueChange(key, before, null);
     return true;
   }
 };
@@ -68,11 +88,6 @@ export function metaGet(k, fallback){
   catch(e){ return fallback; }
 }
 export function metaSet(k, v){ try { localStorage.setItem(LOCAL_ONLY_PREFIX + k, JSON.stringify(v)); } catch(e){ console.error(e); } }
-export function deviceId(){
-  let id = metaGet('deviceId', null);
-  if(!id){ id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); metaSet('deviceId', id); }
-  return id;
-}
 export function allLocalKeys(){
   const out = [];
   try {
@@ -95,4 +110,15 @@ export function stashLocalBackup(label){
     localStorage.setItem(LOCAL_ONLY_PREFIX + 'backup_' + label, JSON.stringify({ savedAt: new Date().toISOString(), keys }));
     return true;
   } catch(e){ console.warn('Local backup failed', e); return false; }
+}
+// Makes this device's saved data exactly `keys`. If the browser runs out of space
+// part-way, the previous data is put back rather than leaving a mix, and it throws.
+export function replaceLocalData(keys){
+  const before = snapshotLocalData();
+  const write = data=>{
+    allLocalKeys().forEach(k=>{ if(!(k in data)) localStorage.removeItem('husky_' + k); });
+    Object.keys(data).forEach(k=> localStorage.setItem('husky_' + k, data[k]));
+  };
+  try { write(keys); }
+  catch(e){ try { write(before); } catch(_){} throw e; }
 }

@@ -1,8 +1,11 @@
 // Backup files: download everything on this device, or replace it from a file.
 import { esc, isObj, toISODate } from '../util.js';
+import { docOf, splitValue } from './cloud-docs.js';
 import { host } from './host.js';
-import { allLocalKeys, hasClaudeStorage, metaSet, snapshotLocalData, stashLocalBackup } from './local.js';
-import { markDirty, Sync } from './sync.js';
+import {
+  hasClaudeStorage, LOCAL_ONLY_PREFIX, metaSet, replaceLocalData, snapshotLocalData, stashLocalBackup
+} from './local.js';
+import { queueReplacement, syncLinked } from './sync.js';
 
 // ---------- backup / restore ----------
 export function downloadJson(obj, filename){
@@ -19,39 +22,51 @@ export function exportBackup(){
     'breakside-backup-' + toISODate(new Date()) + '.json');
   metaSet('lastBackupAt', Date.now());
 }
+// The saved items in a backup file as { key: text }, or null if it isn't one.
+// Files from "Download backup" name keys without the husky_ prefix. Files made with
+// the browser-console method the README used to describe have it on every key, and
+// also hold this app's device-only bookkeeping (husky__...), which is left out.
+export function readBackup(data){
+  const raw = isObj(data) && isObj(data.keys) ? data.keys : data;
+  if(!isObj(raw)) return null;
+  let names = Object.keys(raw);
+  const prefixed = names.filter(k=> k.indexOf('husky_') === 0).length;
+  if(prefixed && prefixed !== names.length) return null;
+  if(prefixed) names = names.filter(k=> k.indexOf(LOCAL_ONLY_PREFIX) !== 0);
+  const keys = {};
+  names.forEach(k=>{ keys[prefixed ? k.slice(6) : k] = raw[k]; });
+  names = Object.keys(keys);
+  // Anything the app could not read back would be reset to empty, so refuse it now.
+  if(names.some(k=> !k || k.charAt(0) === '_' || typeof keys[k] !== 'string' || splitValue(k, keys[k]) === null)) return null;
+  // It has to hold something of ours. Any other file would replace everything with nothing.
+  return names.some(k=> docOf(k) !== 'other') ? keys : null;
+}
 export async function importBackup(file){
   let data;
   try { data = JSON.parse(await file.text()); }
   catch(e){ host.toast('That file is not a valid backup (could not read it as JSON).', 'error'); return; }
-  const kv = isObj(data) && isObj(data.keys) ? data.keys : data;
-  if(!isObj(kv) || !Object.keys(kv).length || Object.keys(kv).some(k=> typeof kv[k] !== 'string' || k.charAt(0) === '_')){
-    host.toast('That file does not look like a Breakside backup.', 'error');
+  const kv = readBackup(data);
+  if(!kv){
+    host.toast('That file does not look like a Breakside backup. Nothing was changed.', 'error');
     return;
   }
   const n = Object.keys(kv).length;
   const ok = await host.choose('Restore this backup?',
-    'This replaces all data on this device' + (Sync.user ? ' <b style="color:var(--ink)">and in your cloud account</b>' : '') +
+    'This replaces all data on this device' + (syncLinked() ? ' <b style="color:var(--ink)">and in your cloud account</b>' : '') +
     ' with the ' + n + ' saved items in the file' + (data.exportedAt ? ' (exported ' + esc(String(data.exportedAt).slice(0,10)) + ')' : '') +
     '. A copy of the current data is kept on this device first.',
     [{label:'Restore', value:true, cls:'save'}, {label:'Cancel', value:false, cls:'cancel'}]);
   if(!ok) return;
   if(!stashLocalBackup('pre-import')) exportBackup();
   const before = snapshotLocalData();
-  try {
-    allLocalKeys().forEach(k=>{ if(!(k in kv)){ localStorage.removeItem('husky_' + k); markDirty(k); } });
-    Object.keys(kv).forEach(k=>{ localStorage.setItem('husky_' + k, kv[k]); markDirty(k); });
-  } catch(e){
-    // Out of space part-way through: put the previous data back rather than
-    // leaving a half-restored mix of the two.
+  try { replaceLocalData(kv); }
+  catch(e){
     console.error(e);
-    try {
-      allLocalKeys().forEach(k=>{ if(!(k in before)) localStorage.removeItem('husky_' + k); });
-      Object.keys(before).forEach(k=>{ localStorage.setItem('husky_' + k, before[k]); markDirty(k); });
-    } catch(_){}
     await host.reloadAll();
     host.toast('Restore failed: this browser ran out of storage space. Your previous data was put back.', 'error');
     return;
   }
+  queueReplacement(before, kv);
   await host.reloadAll();
   host.toast('Backup restored.', 'success');
 }

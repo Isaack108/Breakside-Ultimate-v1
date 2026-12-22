@@ -6,6 +6,7 @@ import {
   checklistCache, clearProgressionMemo, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
   loadDayPlan, loadReadiness, overridesCache, planCache, saveCompliance, todayStr
 } from '../storage/state.js';
+import { historyMode } from '../storage/sync.js';
 import { SEASON_GAME_WINDOW } from './calendar.js';
 import { catsForPlan, exerciseBlocked } from './limits.js';
 import {
@@ -189,6 +190,9 @@ function countDone(dateStr, rows){
 // week boundary), computes it, snapshots compliance for finished days, freezes
 // them, then recomputes so the missed-session signal feeds this week's
 // targets instead of arriving a render too late.
+// Past days are scored only once the player's history has loaded, and the result
+// is saved only once the server has confirmed it is the newest (see historyMode).
+// Otherwise a device unused for weeks would mark them missed over the real results.
 export async function loadWeekData(mondayStr){
   const dates = weekDates(mondayStr);
   // Game settings for the surrounding weeks feed season-phase detection.
@@ -204,7 +208,8 @@ export async function loadWeekData(mondayStr){
   }
   let week = computeCustomWeek(dates);
   let rowsByDate = buildWeekRows(week.days);
-  week.days.forEach(d=>{
+  const mode = historyMode();
+  if(mode !== 'wait') week.days.forEach(d=>{
     const rows = rowsByDate[d.dateStr] || [];
     const lifts = rows.filter(r=>r.color === 'orange');
     snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, d.status.source,
@@ -214,8 +219,8 @@ export async function loadWeekData(mondayStr){
   // scored, so nothing later can rewrite them.
   let froze = false;
   for(const d of week.days){
-    if(canSnapshot(d.dateStr) && !planCache[d.dateStr] && !d.status.isOff){
-      await freezeDay(d, rowsByDate[d.dateStr] || [], 'past');
+    if(mode !== 'wait' && canSnapshot(d.dateStr) && !planCache[d.dateStr] && !d.status.isOff){
+      await freezeDay(d, rowsByDate[d.dateStr] || [], 'past', mode === 'preview');
       froze = true;
     }
   }
@@ -223,7 +228,7 @@ export async function loadWeekData(mondayStr){
     if(compliancePendingSave){
       setCompliancePendingSave(false);
       clearProgressionMemo();
-      await saveCompliance();
+      if(mode === 'save') await saveCompliance();
     }
     week = computeCustomWeek(dates);
     rowsByDate = buildWeekRows(week.days);

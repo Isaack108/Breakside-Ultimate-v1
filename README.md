@@ -8,8 +8,10 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | File | What it is |
 |---|---|
 | `breakside.html` | The page: its layout and styles. It loads the code in `js/`. |
-| `js/` | The code, as plain JavaScript modules: no build step, no dependencies. `engine/` plans the training, `storage/` saves and syncs it, `ui/` draws it. |
-| `tests/` | Automated tests. Run them with `npm test`. |
+| `js/` | The code, as plain JavaScript modules: no build step. `engine/` plans the training, `storage/` saves and syncs it, `ui/` draws it. |
+| `vendor/firebase/` | Google's Firebase library, kept here so the app never waits for another site. |
+| `firestore.rules` | Who can read and write what in the cloud. [Published by hand](#publishing-the-security-rules). |
+| `tests/` | Automated tests. Run them with `npm test`, and `npm run test:firebase` for sync. |
 | `sw.js` | Keeps a copy of the app on the phone, so it opens with no signal. |
 | `manifest.json`, `icons/` | The name, colors and icons phones use when the app is installed. |
 | `fonts/` | The app's fonts and their licences. |
@@ -61,12 +63,14 @@ and make sure Wi-Fi is off too (iPhones can keep Wi-Fi on in airplane mode). Ope
 it from the icon, tick an exercise, swipe it closed and open it again. The tick
 should still be there.
 
-Firebase also serves the app at `breakside-ultimate-v1.web.app`. Don't use that
-one: data is saved per address, and Google sign-in is set up for the first.
+Firebase also serves the app at <https://breakside-ultimate-v1.web.app>. Either
+works, and you can sign in from both, but each keeps its own copy of your data on
+the phone. Use one, or sign in with the same Google account on both.
 
 ## Publishing changes
 
-**Merging to `main` publishes the app.** GitHub runs the tests, then deploys
+**Merging to `main` publishes the app, but not `firestore.rules`**
+([below](#publishing-the-security-rules)). GitHub runs the tests, then deploys
 (`.github/workflows/deploy.yml`). If a test fails, nothing is published. Progress
 is in the repository's **Actions** tab, where **Run workflow** deploys again.
 
@@ -81,7 +85,24 @@ npx firebase-tools@16.0.1 login
 npx firebase-tools@16.0.1 deploy --only hosting
 ```
 
-**The deploy key.** GitHub deploys with a key saved as the secret
+### Publishing the security rules
+
+**Changes to `firestore.rules` must be published by hand.** Merging doesn't do it:
+the deploy key can only publish the website. Until you publish them, the old rules
+stay in force. Do one of these:
+
+- In the [Firebase console](https://console.firebase.google.com/project/breakside-ultimate-v1/firestore/rules),
+  open **Firestore → Rules**, replace everything with the contents of
+  `firestore.rules`, and click **Publish**.
+- Or run this in the project folder, after `login` above:
+
+  ```bash
+  npx firebase-tools@16.0.1 deploy --only firestore:rules
+  ```
+
+### The deploy key
+
+GitHub deploys with a key saved as the secret
 `FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1`. It belongs to a Google service
 account named `github-deploy`. To replace the key, open the project's
 [service accounts](https://console.cloud.google.com/iam-admin/serviceaccounts?project=breakside-ultimate-v1):
@@ -110,16 +131,14 @@ already have the app installed still open it.
 
 ## Where your data lives
 
-Everything is saved in the browser you use, on that device. Nothing is uploaded
-unless you turn on [cloud sync](#cloud-sync-use-it-on-several-devices). Without
-it, two devices, two browsers, or a browser tab and an installed app each keep
-separate logs, so pick one and see
+Without an account, everything is saved in the browser you use, on that device,
+and nothing is uploaded. Two devices, two browsers, or a browser tab and an
+installed app each keep separate logs, so pick one and see
 [Backing up your data](#backing-up-your-data).
 
-The plan is for the cloud copy (Firestore) to become the main one, with an
-offline copy on each device. The app will still work with no signal: sync is a
-bonus, not a requirement. v1.0 is a clean start, so data from this version will
-not carry over.
+Signed in with Google, your history lives in your own private space in the cloud
+(Firestore), and each device keeps a copy that works with no signal. See
+[Cloud sync](#cloud-sync-use-it-on-several-devices).
 
 ---
 
@@ -439,95 +458,78 @@ them up. To record an activity, use Athlete tab → *Log an activity by hand*.
 
 # Cloud sync (use it on several devices)
 
-Optional, free, and about 10 minutes of one-time setup. Once it is on, you sign
-in with Google on each device and every check-off, check-in and setting follows
-you. Each device keeps a full working copy, so the app still works offline and
-uploads when it reconnects.
+Optional and free. Open **Athlete → Data, Backup & Sync → Sign in with Google** on
+each device, with the same account. There is nothing to set up or paste. Every
+check-off, check-in and setting then follows you.
 
-1. Go to <https://console.firebase.google.com> → **Add project** (Google
-   Analytics can be off).
-2. **Build → Authentication → Get started → Sign-in method → Google → Enable →
-   Save.**
-3. **Build → Firestore Database → Create database** → production mode → pick a
-   region near you.
-4. **Firestore → Rules**, replace everything with this, then **Publish**:
+**With no signal** you train and log as usual. What you log is kept on the device,
+even if you close the app, and uploads when you reconnect. The label at the top
+says **Offline**, then **Synced** once everything is saved in your account.
+
+**First sign-in on a device that already has data:** if your account has different
+data from another device, it asks which copy to use: the cloud's, or this device's
+(which then replaces the cloud copy for all devices). Either way a copy of this
+device's previous data is kept locally, downloadable from **Download pre-sync copy**.
+
+**When two devices change things offline,** both keep their work: each day, lift
+log date, event and setting is saved separately. If both changed the same one, for
+example ticked exercises on the same day, the one that reaches the cloud last wins.
+
+**Past days** are scored only after your history has loaded, so an old device can't
+mark days as missed over what you really did. With no signal, scores on screen are
+worked out from the device's copy and saved once you are back online. If a device
+is offline for more than 13 days, older days with nothing ticked are not recorded as
+missed. Everything you logged is kept.
+
+**Signing out** keeps your data on the device and stops syncing it.
+
+## Setting up Firebase (owner only, once)
+
+Players never do any of this. In the
+[Firebase console](https://console.firebase.google.com/project/breakside-ultimate-v1),
+in this order:
+
+1. **Security → Authentication → Get started**, then **Sign-in method → Google →
+   Enable**. Choose a support email and **Save**.
+2. **Databases & Storage → Firestore → Create database.** Choose the location
+   nearest your players (it can't be changed later) and **production mode**.
+3. In **Firestore → Rules**, paste the contents of `firestore.rules` and click
+   **Publish**. Until you do, sync fails with "permission denied".
+4. **Authentication → Settings → Authorized domains:** check that both
+   `breakside-ultimate-v1.firebaseapp.com` and `breakside-ultimate-v1.web.app` are
+   listed. Add whichever is missing.
+5. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials?project=breakside-ultimate-v1),
+   open **APIs & Services → Credentials** and the OAuth web client that Firebase
+   made in step 1. Under **Authorized redirect URIs**, check that both of these are
+   listed. The second one normally has to be added:
 
    ```
-   rules_version = '2';
-   service cloud.firestore {
-     match /databases/{database}/documents {
-       match /users/{uid}/{document=**} {
-         allow read, write: if request.auth != null && request.auth.uid == uid;
-       }
-     }
-   }
+   https://breakside-ultimate-v1.firebaseapp.com/__/auth/handler
+   https://breakside-ultimate-v1.web.app/__/auth/handler
    ```
 
-   This is what keeps your data private to your Google account — skip it and
-   sync fails with "permission denied".
-5. **Project settings (gear) → General → Your apps → Web (`</>`)** → register an
-   app → copy the `firebaseConfig` object it shows.
-6. Either paste that object into `FIREBASE_CONFIG` near the top of
-   `js/storage/sync.js` (every device then picks it up), or paste
-   it into **Athlete → Data, Backup & Sync** on each device.
-7. Sign-in works from `localhost` by default. Any other address
-   must use **https** and be listed under **Authentication → Settings →
-   Authorized domains**. The app's own address,
-   `breakside-ultimate-v1.firebaseapp.com`, is there from the start.
-8. Open the app on each device → **Sign in with Google**.
+   Without it, signing in from `.web.app` fails with `redirect_uri_mismatch`.
 
-**First sign-in on a device that already has data:** if your account already
-has data from another device, it asks which copy this device should use — the
-cloud's, or this device's (which then replaces the cloud copy for all devices).
-Either way a copy of this device's previous data is kept locally, downloadable
-from **Download pre-sync copy**.
+You don't need to register a web app or copy any keys. Firebase Hosting gives the app
+its settings at `/__/firebase/init.json`.
 
-**How conflicts resolve:** the most recent save of each item wins. Day-level
-items (a day's checklist, check-in, game setting) sync independently; the lift
-log, compliance history, events and activity list are each one item, so editing
-the same one on two devices while both are offline keeps the later save.
-
-**Known issue:** opening the app on a linked device you haven't used for a while
-can overwrite newer history in the cloud, because it scores past days before it
-connects. Until that is fixed, download a backup on your main device before
-opening an old one. Details are in [docs/decisions.md](docs/decisions.md).
+**Free plan limits:** 50,000 reads, 20,000 writes and 20,000 deletes a day, and 1 GB
+stored. Opening the app reads about 25 documents after a year of training. Past a
+limit, sync pauses until the next day and the app keeps working from the device.
 
 ---
 
 # Backing up your data
 
 **Athlete → Data, Backup & Sync → Download backup** saves everything as one JSON
-file; **Restore from file** loads it back (on any device). With cloud sync on,
-a restore also replaces the cloud copy. Without sync there is no server-side
-copy — if you clear your browser data, it is gone. Every key is prefixed
-`husky_` in `localStorage` (from the app's old name). Without sync, the app
-reminds you to download a backup once a week has passed since the last one (at most every few days).
+file; **Restore from file** loads it back (on any device). Signed in, a restore
+also replaces the cloud copy. Without an account there is no other copy: if you
+clear your browser data, it is gone. So the app reminds you to download a backup
+once a week has passed since the last one (at most every few days).
 
-The console method below still works as a fallback, but **restore a console
-export only with the console**. *Restore from file* adds the `husky_` prefix a
-second time to these exports, so the app can't see the restored data. Files from
-**Download backup** are not affected.
-
-**To export:** open the page, open your browser's developer console, and run:
-
-```js
-copy(JSON.stringify(Object.fromEntries(
-  Object.entries(localStorage).filter(([k]) => k.startsWith('husky_'))
-)))
-```
-
-That puts a JSON blob on your clipboard. Paste it into a file and keep it
-somewhere safe. (On a phone, use *Share → Copy* of the same output, or just do
-this occasionally from a desktop browser.)
-
-**To restore it, or to move your data to another device**, run this on the target
-device with your backup pasted in place of `BACKUP`:
-
-```js
-const BACKUP = { /* paste the JSON here */ };
-Object.entries(BACKUP).forEach(([k, v]) => localStorage.setItem(k, v));
-location.reload();
-```
+An earlier version of this guide made backups by pasting code into the browser's
+developer console. **Restore from file** accepts those files too. A file that is
+damaged, or isn't a Breakside backup, is refused and changes nothing.
 
 Compliance and lifting history are pruned after 400 days.
 

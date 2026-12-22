@@ -2,6 +2,7 @@
 // prescribed work was done.
 import { addDays, daysBetween, mondayOf } from '../util.js';
 import { activities, compliance, saveSettings, settings, tests, todayStr } from '../storage/state.js';
+import { historyMode } from '../storage/sync.js';
 import { isAdvanced } from './limits.js';
 
 export function latestTest(){
@@ -90,7 +91,7 @@ export function tierGateStatus(){
   };
 }
 export async function maybeAutoUnlockTier(){
-  if(isAdvanced()) return false;
+  if(isAdvanced() || historyMode() !== 'save') return false;
   const g = tierGateStatus();
   if(g.eligible){
     settings.tier = 'advanced';

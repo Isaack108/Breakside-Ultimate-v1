@@ -59,7 +59,7 @@ function startWorker(source, { device = new Map(), network = async () => new Res
 function copyOfProject(t){
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'breakside-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for(const f of ['breakside.html', 'manifest.json', 'sw.js', 'js', 'icons', 'fonts', 'tools']){
+  for(const f of ['breakside.html', 'manifest.json', 'sw.js', 'js', 'icons', 'fonts', 'tools', 'vendor']){
     fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   }
   return dir;
@@ -98,7 +98,7 @@ test('the app opens and runs from the saved copy with no network', async () => {
 test('sign-in addresses, other sites and uploads are left to the browser', async () => {
   const sw = startWorker(read('sw.js'));
   await sw.install();
-  for(const url of ['/__/auth/handler', '/__/firebase/init.json', '/sw.js', '/js/', 'https://www.gstatic.com/js/app.js']){
+  for(const url of ['/__/auth/handler', '/__/auth/handler?state=x', '/__/auth/iframe', '/__/firebase/init.json', '/sw.js', '/js/', 'https://www.gstatic.com/js/app.js']){
     assert.equal(await sw.get(url), null, url);
   }
   assert.equal(await sw.get('/', 'POST'), null);
@@ -141,7 +141,7 @@ test('the published site has the app files, the font licences and nothing else',
   fs.writeFileSync(path.join(dir, 'notes.txt'), 'private');
   fs.writeFileSync(path.join(dir, 'js', 'notes.txt'), 'private');
   const { files } = startWorker(build(dir));
-  const licences = ['fonts/inter-OFL.txt', 'fonts/jetbrains-mono-OFL.txt', 'fonts/oswald-OFL.txt'];
+  const licences = ['fonts/inter-OFL.txt', 'fonts/jetbrains-mono-OFL.txt', 'fonts/oswald-OFL.txt', 'vendor/firebase/LICENSE'];
   assert.deepEqual(filesIn(path.join(dir, 'dist')), files.concat('sw.js', licences).sort());
 });
 
