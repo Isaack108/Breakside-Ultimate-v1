@@ -15,8 +15,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'dist'));
 
-// The fonts' licences have to travel with them, but the app never loads them.
-const NOT_CACHED = ['fonts/inter-OFL.txt', 'fonts/jetbrains-mono-OFL.txt', 'fonts/oswald-OFL.txt'];
+// The licences of the fonts and Firebase have to travel with them, but the app never loads them.
+const NOT_CACHED = ['fonts/inter-OFL.txt', 'fonts/jetbrains-mono-OFL.txt', 'fonts/oswald-OFL.txt', 'vendor/firebase/LICENSE'];
 
 const sha256 = (data, encoding) => createHash('sha256').update(data).digest(encoding);
 

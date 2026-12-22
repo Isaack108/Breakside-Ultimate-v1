@@ -6,7 +6,40 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
-### The app's address is breakside-ultimate-v1.firebaseapp.com
+### Firestore holds a signed-in player's history
+
+Replaces "Firestore is the source of truth, with an offline cache" below, and says how it works.
+
+- **On the device:** Firestore's offline cache is on. `localStorage` is the copy the screen reads, and all there is without an account. The screen never waits for Firebase: on a weak signal, sign-in alone can take 30 to 60 seconds to start.
+- **In the cloud:** `users/{uid}/data/{document}`, laid out in `js/storage/cloud-docs.js`. Only changed entries are written, so devices that log different days offline both keep their work. For the same entry, the last to arrive wins.
+- **Why days are grouped by month:** one document per item would be about 2,000 a year, all read again on opening. Spark allows 50,000 reads a day for all players together.
+- **Scoring waits for the history.** Past days are not scored before it loads. From the offline copy they are scored on screen only. They are saved once the server confirms the data is current.
+- **Given up:** a device offline for more than 13 days doesn't record "missed" for the older days. Everything the player logged is kept.
+- **Signing out unlinks the device.** Its data stays, and it carries on as one without an account.
+
+### The app finds its Firebase project by itself
+
+Players never paste config. The app reads `/__/firebase/init.json`, which Firebase Hosting serves, and keeps a copy for starting offline. On localhost there is no sync except with the emulators (`?emulators=1`).
+
+- **Depends on:** a web app registered in the Firebase project and linked to the Hosting site.
+
+### The Firebase library is copied into the app
+
+`vendor/firebase/` holds Google's own browser build, about 1 MB before compression, and `sw.js` caches it. From Google's server it would be missing offline.
+
+### Security rules are published by hand
+
+`firestore.rules` is not deployed when `main` changes. The deploy key can only publish the website, and stays that way so a leaked key can't open up players' data.
+
+### Sign-in works from both addresses
+
+Replaces "The app's address is breakside-ultimate-v1.firebaseapp.com" below. The same site is at `breakside-ultimate-v1.firebaseapp.com` and `breakside-ultimate-v1.web.app`, and the owner's iPhone may have either.
+
+- **How:** on those two addresses `authDomain` is the page's own. Safari can block redirect sign-in when they differ.
+- **Needs in Google's settings:** both in Authorized domains, and both `/__/auth/handler` addresses in the OAuth client's redirect URIs.
+- **Still true:** data on the device is saved per address. Signing in on both brings it together.
+
+### Replaced: the app's address is breakside-ultimate-v1.firebaseapp.com
 
 Firebase serves the same site at `.firebaseapp.com` and `.web.app`. Players should be given only the first.
 
@@ -22,7 +55,7 @@ Firebase serves the same site at `.firebaseapp.com` and `.web.app`. Players shou
 
 ### The code is split into ES modules, with no build step
 
-The script in `breakside.html` moved to `js/`: training engine, storage and sync, and UI. `CLAUDE.md` has the layout and the import rule, and `tests/modules.test.js` checks it. It was a move only: no behavior changed, and the known issues below are all still there.
+The script in `breakside.html` moved to `js/`: training engine, storage and sync, and UI. `CLAUDE.md` has the layout and the import rule, and `tests/modules.test.js` checks it. It was a move only: no behavior changed, and the known issues listed at the time were all still there.
 
 - **Given up:** opening `breakside.html` by double-clicking, and pasting it into a Claude artifact as one file. Browsers only load modules from a web address.
 - **For the service worker:** `sw.js` must cache the page and every file in `js/` as one versioned set. With a file missing the app does not start offline, and files from two versions can break each other.
@@ -44,11 +77,13 @@ The app is no longer served from a Pi, and the Pi, Tailscale and nginx instructi
 - **Checked on a real iPhone, 2026-12-22:** in airplane mode the installed app opened from its icon, and a ticked exercise was still there after closing and reopening it.
 - **Still to check for [vision.md](vision.md):** a full workout offline and an update arriving on the iPhone, and everything on an Android phone. Updates have only been checked in Chrome.
 
-### Firestore is the source of truth, with an offline cache
+### Replaced: Firestore is the source of truth, with an offline cache
+
+Done. See "Firestore holds a signed-in player's history" above.
 
 The app must still work with no signal and, per [vision.md](vision.md), without an account.
 
-- **Today:** the reverse. `localStorage` is the main copy and Firestore is an optional mirror, where the last save of each item wins. Firestore's own offline cache is not turned on.
+- **Before:** the reverse. `localStorage` is the main copy and Firestore is an optional mirror, where the last save of each item won. Firestore's own offline cache was not turned on.
 
 ### The Strava proxy and Strava support will be removed
 
@@ -68,7 +103,6 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 |---|---|---|
 | Phase 1 (logic audit) | Rules and scoring | 11 |
 | Phase 3 (day controls) | Locks and the state of a day | 6 |
-| Firebase step | Sync | 1 |
 
 ### Phase 1: logic audit
 
@@ -100,31 +134,3 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 - **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Trap Bar Deadlift, say it hurts, and Front Squat shows as done. (`limits.test.js`)
 - **[Phase 3] Undoing a limit does not restore a day you have started.** Exercises that were swapped or dropped stay that way. (`limits.test.js`)
 - **[Phase 3] Skipping an exercise you swapped in can drop its slot.** On a day you have started, the original exercise does not come back. (`limits.test.js`)
-
-### Firebase step
-
-- **[Firebase step] A device unused for two weeks queues "missed" days to upload before it syncs.** See [Startup scores past days before sync connects](#startup-scores-past-days-before-sync-connects). (`scoring.test.js`)
-
-## Known issues for the Firebase step
-
-Checked in a browser on 2026-12-22. The restore issue was reproduced in full. For the startup issue, the unwanted uploads were seen joining the queue; the overwrite itself follows from the sync code and was not tested against a real Firebase project. The stuck label was reproduced with a stand-in for Firebase, not a real project.
-
-### Startup scores past days before sync connects
-
-This can overwrite cloud history.
-
-- **What happens:** on opening, the app scores and freezes up to 13 past days from local data, and only then connects to sync. On a device already linked to an account, those writes join the upload queue.
-- **Why it matters:** a queued local change beats the cloud's version. A device unused for two weeks can mark those days as missed and upload that over the real results. All compliance scores are one stored item, so the whole history is replaced, not just those days.
-- **Release check it blocks:** "A stale device cannot overwrite newer training history in the cloud" in [vision.md](vision.md).
-
-### Restore from file adds the `husky_` prefix a second time
-
-- **What happens:** *Restore from file* adds `husky_` to every key in the file. Backups made with the README's old browser-console method already have it, so they are saved as `husky_husky_…`, which the app never reads. The app says "Backup restored", but the data has gone from view.
-- **When it doesn't happen:** files from *Download backup* have no prefix and restore correctly.
-- **Release check it blocks:** "Every backup format v1.0 or its README offers restores correctly, or is refused without changing any data" in [vision.md](vision.md).
-
-### The sync label can stay on "Syncing…" after reconnecting
-
-- **What happens:** if a signed-in device goes offline and comes back with nothing to upload, the label at the top stays on "Syncing…". It clears at the next upload, or when a change arrives from another device.
-- **Cause:** reconnecting sets the label to "Syncing…" and calls `syncFlush` in `js/storage/sync.js`, which returns early when nothing is queued and never sets it back to "Synced".
-- **Why it matters:** no data is affected, but the player can't tell that everything is already saved.

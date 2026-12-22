@@ -1,231 +1,412 @@
-// Optional cloud sync: Google sign-in and a Firestore copy of this device's keys.
-// Everything works without it. Changes queue here and upload when they can.
+// Google sign-in and Firestore. For a signed-in player Firestore holds the real
+// history, with its offline cache on; localStorage is the copy the screen reads.
+// Without an account nothing here is needed and localStorage is all there is.
+//
+// A save goes to localStorage and its changed entries join the outbox. They are
+// handed to Firestore, and leave the outbox once the server has accepted them.
+// What Firestore reports is written over localStorage, except entries still in
+// the outbox. The screen never waits for any of this, because on a weak signal
+// Firebase can take a minute to start; only scoring past days does (historyMode).
 import { isObj } from '../util.js';
 import { exportBackup } from './backup.js';
+import { changedEntries, docOf, joinDoc, splitValue, toDocs } from './cloud-docs.js';
 import { host } from './host.js';
-import { allLocalKeys, deviceId, hasClaudeStorage, metaGet, metaSet, stashLocalBackup } from './local.js';
+import {
+  allLocalKeys, hasClaudeStorage, metaGet, metaSet, readsAreStale, replaceLocalData, snapshotLocalData, stashLocalBackup
+} from './local.js';
 
-// ---------- cloud sync (optional: Google sign-in + Firestore) ----------
-// Paste the firebaseConfig object from the Firebase console here to enable
-// sync on every device that loads this file. It identifies the project; it is
-// not a secret. Access is enforced by the Firestore security rules (README).
-export const FIREBASE_CONFIG = null;
-const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+export const PROJECT_ID = 'breakside-ultimate-v1';
+// Firebase Hosting serves the app at both addresses, and a player may use either.
+const HOSTING_ADDRESSES = [PROJECT_ID + '.firebaseapp.com', PROJECT_ID + '.web.app'];
 
-export const Sync = { state:'off', detail:'', user:null, fb:null, auth:null, db:null, col:null, unsub:null,
-  authWired:false, flushing:false, flushTimer:null, retryTimer:null, reloadTimer:null };
-function getDirty(){ return metaGet('dirty', []); }
-// Changes are only queued once this device is linked to an account, so a
-// device that never signs in does not accumulate an ever-growing queue.
-export function markDirty(key){
-  if(hasClaudeStorage || key.indexOf('/') >= 0 || !metaGet('linkedUid', null)) return;
-  const d = getDirty();
-  if(d.indexOf(key) < 0){ d.push(key); metaSet('dirty', d); }
-  scheduleFlush();
-}
-export function scheduleFlush(delay){
-  clearTimeout(Sync.flushTimer);
-  Sync.flushTimer = setTimeout(()=>{ syncFlush(); }, delay == null ? 800 : delay);
-}
-export function syncConfig(){ return FIREBASE_CONFIG || metaGet('firebaseConfig', null); }
-// Accepts either JSON or the JS object literal the Firebase console shows.
-export function parseFirebaseConfig(text){
-  const out = {};
-  const re = /["']?(\w+)["']?\s*:\s*["']([^"']+)["']/g;
-  let m;
-  while((m = re.exec(text))) out[m[1]] = m[2];
-  return (out.apiKey && out.authDomain && out.projectId && out.appId) ? out : null;
+export const Sync = {
+  user: null,         // the signed-in Google account
+  loaded: null,       // what has arrived: null, 'cache' (this device's offline copy) or 'server'
+  linking: false,     // first sign-in on this device, choosing which copy to keep
+  starting: false,    // Firebase is loading, or checking who is signed in
+  available: true,    // false where the app has no cloud to connect to
+  error: '',
+  refused: '',        // why the server turned down a save, until one goes through
+  fb: null, auth: null, db: null, stopListening: null, flushTimer: null
+};
+let startup = null;
+// Entries handed to Firestore since the app opened and not yet accepted: 'doc/entry' -> text or null.
+const sending = new Map();
+
+// ---------- what the rest of the app asks ----------
+export function syncLinked(){ return !!metaGet('linkedUid', null); }
+
+// Whether past days can be scored now.
+//   'save'     yes. There is no account, or the server has confirmed this is the
+//              newest history.
+//   'preview'  only for the screen. This is the offline copy, which another device
+//              may have moved on from, so nothing worked out from it is saved.
+//   'wait'     no. The player's history has not loaded yet.
+export function historyMode(){
+  if(!syncLinked()) return 'save';
+  return Sync.loaded === 'server' ? 'save' : Sync.loaded === 'cache' ? 'preview' : 'wait';
 }
 
-function setSyncState(state, detail){
-  Sync.state = state;
-  Sync.detail = detail || '';
-  host.paintSync();
+// Worked out from the facts each time, so it can't be left showing an old state.
+export function syncState(){
+  if(hasClaudeStorage) return 'off';
+  if(syncError() && navigator.onLine !== false) return 'error';
+  if(!Sync.available) return 'unconfigured';
+  if(!Sync.user) return navigator.onLine === false ? 'offline' : Sync.starting ? 'connecting' : 'signed-out';
+  if(navigator.onLine === false) return 'offline';
+  if(Sync.linking) return 'syncing';
+  if(Sync.loaded !== 'server') return 'connecting';
+  return getOutbox().length ? 'syncing' : 'synced';
+}
+export function syncError(){ return Sync.error || Sync.refused; }
+function repaint(){ host.paintSync(); }
+
+function explain(e){
+  const code = (e && e.code) || '';
+  return code.indexOf('permission-denied') >= 0 ? 'the cloud refused access (permission denied)'
+    : code === 'auth/unauthorized-domain' ? 'sign-in is not set up for this web address'
+    : (e && e.message) || String(e);
 }
 export function syncFail(e){
   console.error(e);
-  const code = (e && e.code) || '';
-  const msg = code.indexOf('permission-denied') >= 0 ? 'permission denied — check the Firestore security rules in the README'
-    : code === 'auth/unauthorized-domain' ? 'this web address is not in Firebase Auth → Settings → Authorized domains'
-    : (e && e.message) || String(e);
-  setSyncState(navigator.onLine === false ? 'offline' : 'error', msg);
+  Sync.error = explain(e);
+  repaint();
 }
 
-export async function syncInit(){
-  if(hasClaudeStorage){ setSyncState('off'); return; }
-  const cfg = syncConfig();
-  if(!cfg){ setSyncState('unconfigured'); return; }
-  if(location.protocol === 'file:'){
-    setSyncState('error', 'sign-in needs the app served over http(s), not opened as a file');
-    return;
-  }
-  setSyncState('connecting');
-  try {
-    if(!Sync.fb){
-      const mods = await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(FIREBASE_SDK + f)));
-      Sync.fb = { app: mods[0], auth: mods[1], fs: mods[2] };
-      const fbApp = Sync.fb.app.initializeApp(cfg);
-      Sync.auth = Sync.fb.auth.getAuth(fbApp);
-      Sync.db = Sync.fb.fs.getFirestore(fbApp);
-    }
-    if(!Sync.authWired){
-      Sync.authWired = true;
-      Sync.fb.auth.onAuthStateChanged(Sync.auth, user=>{
-        if(user) syncOnSignIn(user).catch(syncFail);
-        else { syncStopListening(); Sync.user = null; Sync.col = null; setSyncState('signed-out'); }
+// ---------- outbox ----------
+function getOutbox(){ return metaGet('outbox', []); }
+function addToOutbox(ids){
+  if(!ids.length) return;
+  metaSet('outbox', Array.from(new Set(getOutbox().concat(ids))));
+  clearTimeout(Sync.flushTimer);
+  Sync.flushTimer = setTimeout(syncFlush, 200);
+  repaint();
+}
+// Called after every save. Only what changed is queued. If the old text could not
+// be read, the app has just replaced it with defaults, which must not go over the
+// real thing in the cloud; the next snapshot puts that back instead.
+export function queueChange(key, before, after){
+  if(hasClaudeStorage || !syncLinked()) return;
+  const a = splitValue(key, before), b = splitValue(key, after);
+  if(!a || !b) return;
+  const doc = docOf(key);
+  addToOutbox(changedEntries({ [doc]: a }, { [doc]: b }));
+}
+export function queueReplacement(before, after){
+  if(syncLinked()) addToOutbox(changedEntries(toDocs(before), toDocs(after)));
+}
+
+function dataCollection(uid){ return Sync.fb.fs.collection(Sync.db, 'users', uid, 'data'); }
+function signedInAndLinked(){ return !!Sync.user && metaGet('linkedUid', null) === Sync.user.uid; }
+
+export function syncFlush(){
+  if(!signedInAndLinked()) return;
+  const F = Sync.fb.fs, uid = Sync.user.uid;
+  const docs = toDocs(snapshotLocalData());
+  const writes = {};
+  getOutbox().forEach(id=>{
+    const at = id.indexOf('/'), doc = id.slice(0, at), entry = id.slice(at + 1);
+    const text = docs[doc] && docs[doc][entry] !== undefined ? docs[doc][entry] : null;
+    if(sending.has(id) && sending.get(id) === text) return;
+    sending.set(id, text);
+    if(!writes[doc]) writes[doc] = {};
+    writes[doc][entry] = text;
+  });
+  // One write per document, so one the server refuses doesn't hold up the others.
+  Object.keys(writes).forEach(doc=>{
+    const e = {};
+    Object.keys(writes[doc]).forEach(k=>{ e[k] = writes[doc][k] === null ? F.deleteField() : writes[doc][k]; });
+    // Offline this is saved in Firestore's cache, and settles once the server answers.
+    F.setDoc(F.doc(dataCollection(uid), doc), { e }, { merge: true })
+      .then(()=> settle(uid, doc, writes[doc], true), err=>{
+        console.error(err);
+        Sync.refused = explain(err);
+        settle(uid, doc, writes[doc], false);
+        repaint();
       });
-      Sync.fb.auth.getRedirectResult(Sync.auth).catch(syncFail);
-    }
-  } catch(e){ syncFail(e); }
+  });
+  repaint();
+}
+// Refused entries stay in the outbox: they are kept here and tried again later.
+function settle(uid, doc, entries, accepted){
+  const done = [];
+  Object.keys(entries).forEach(k=>{
+    const id = doc + '/' + k;
+    if(sending.get(id) !== entries[k]) return;   // changed again since; that write decides
+    sending.delete(id);
+    if(accepted) done.push(id);
+  });
+  if(!accepted || metaGet('linkedUid', null) !== uid) return;
+  Sync.refused = '';
+  // Another tab may have changed an entry since it was sent. Then it stays queued.
+  const docs = toDocs(snapshotLocalData());
+  const same = id=>{
+    const at = id.indexOf('/'), d = docs[id.slice(0, at)], now = d && d[id.slice(at + 1)];
+    return (now === undefined ? null : now) === entries[id.slice(at + 1)];
+  };
+  metaSet('outbox', getOutbox().filter(id=> done.indexOf(id) < 0 || !same(id)));
+  repaint();
 }
 
-export async function syncSignIn(){
-  if(!Sync.auth){ await syncInit(); if(!Sync.auth) return; }
-  const A = Sync.fb.auth;
-  const provider = new A.GoogleAuthProvider();
-  try {
-    if(navigator.standalone) await A.signInWithRedirect(Sync.auth, provider);
-    else await A.signInWithPopup(Sync.auth, provider);
-  } catch(e){
-    if(e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')){
-      await A.signInWithRedirect(Sync.auth, provider);
-      return;
-    }
-    if(e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
-    syncFail(e);
-    host.toast('Sign-in failed: ' + Sync.detail, 'error');
-  }
+// ---------- receiving ----------
+function entriesIn(snap){
+  const docs = {};
+  snap.forEach(d=>{
+    const e = d.data().e;
+    if(!isObj(e)) return;
+    const texts = {};
+    Object.keys(e).forEach(k=>{ if(typeof e[k] === 'string') texts[k] = e[k]; });
+    if(Object.keys(texts).length) docs[d.id] = texts;
+  });
+  return docs;
 }
-export async function syncSignOut(){
-  syncStopListening();
-  await Sync.fb.auth.signOut(Sync.auth);
-  host.toast('Signed out. Your data stays on this device.');
+// Writes the cloud's entries over this device's. Entries waiting to upload keep
+// this device's value. Only the server can say something is gone: the offline
+// copy may just not have it.
+function applyCloud(cloud, confirmed){
+  const local = toDocs(snapshotLocalData());
+  const waiting = new Set(getOutbox());
+  changedEntries(local, cloud).map(id=> id.slice(0, id.indexOf('/'))).filter((d, i, all)=> all.indexOf(d) === i).forEach(doc=>{
+    const mine = local[doc] || {}, theirs = cloud[doc] || {};
+    const next = {};
+    Object.keys(Object.assign({}, mine, theirs)).forEach(k=>{
+      const keep = waiting.has(doc + '/' + k) || (!confirmed && theirs[k] === undefined);
+      const text = keep ? mine[k] : theirs[k];
+      if(text !== undefined) next[k] = text;
+    });
+    if(!changedEntries({ [doc]: mine }, { [doc]: next }).length) return;
+    const texts = joinDoc(doc, next);
+    allLocalKeys().filter(k=> docOf(k) === doc && texts[k] === undefined).forEach(k=> localStorage.removeItem('husky_' + k));
+    Object.keys(texts).forEach(k=>{ if(localStorage.getItem('husky_' + k) !== texts[k]) localStorage.setItem('husky_' + k, texts[k]); });
+  });
+}
+
+function listen(){
+  stopListening();
+  const uid = Sync.user.uid;
+  // Metadata changes say when the connection is lost and when it is back.
+  Sync.stopListening = Sync.fb.fs.onSnapshot(dataCollection(uid), { includeMetadataChanges: true }, snap=>{
+    if(!signedInAndLinked() || Sync.user.uid !== uid) return;
+    try {
+      const confirmed = !snap.metadata.fromCache, had = Sync.loaded;
+      const cloud = entriesIn(snap);
+      if(confirmed && !Object.keys(cloud).length && localHasUserData()){
+        // A linked account always has data, so the cloud copy was wiped. Fill it
+        // again from here rather than empty this device too.
+        queueReplacement({}, snapshotLocalData());
+      } else applyCloud(cloud, confirmed);
+      Sync.loaded = confirmed ? 'server' : 'cache';
+      if(confirmed) Sync.error = '';
+      // In the same step as the change to storage, so nothing on screen can save
+      // what it read before it.
+      if(readsAreStale()) host.reloadAll().catch(syncFail);
+      else if(!had || (confirmed && had !== 'server')) host.historyLoaded().catch(syncFail);
+      repaint();
+    } catch(e){ syncFail(e); }
+  }, e=>{ Sync.stopListening = null; Sync.loaded = null; syncFail(e); });
+}
+function stopListening(){
+  if(Sync.stopListening) Sync.stopListening();
+  Sync.stopListening = null;
+  Sync.loaded = null;
+}
+// The app was asleep or a new day began: what was confirmed earlier may be old, so
+// scores wait for the server to confirm it again.
+export function recheckHistory(){
+  if(!signedInAndLinked()) return;
+  const had = Sync.loaded;
+  listen();
+  if(had) Sync.loaded = 'cache';
+  repaint();
+}
+export function syncNow(){
+  Sync.error = Sync.refused = '';
+  if(signedInAndLinked()){ recheckHistory(); syncFlush(); }
+  else if(Sync.user) onUser(Sync.user).catch(syncFail);
+  else syncInit();
+  repaint();
+}
+
+// ---------- connecting ----------
+// Sign-in has to finish on the address the player is on: Safari blocks it when it
+// passes through another one. So this is worked out from the page every time and
+// never read from the saved config.
+export function authDomainFor(hostname, config){
+  return HOSTING_ADDRESSES.indexOf(hostname) >= 0 ? hostname : config.authDomain;
+}
+const onLocalhost = ()=> /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// localhost never touches real data: it has the emulators or nothing.
+const usingEmulators = ()=> onLocalhost() && /[?&]emulators=1\b/.test(location.search);
+
+// Firebase Hosting serves the project's own settings at this address, so nobody
+// ever pastes them. They identify the project and are not secret; firestore.rules
+// is what protects the data. The copy kept here is for starting with no signal.
+// Resolves to null when there is no cloud here, and rejects when there is no signal.
+async function loadConfig(){
+  if(usingEmulators()) return { apiKey: 'demo', appId: 'demo', projectId: 'demo-breakside', authDomain: 'localhost' };
+  if(onLocalhost()) return null;
+  const valid = c => isObj(c) && c.projectId === PROJECT_ID && !!c.apiKey && !!c.appId;
+  const fetched = fetch('/__/firebase/init.json', { cache: 'no-cache' }).then(async res=>{
+    if(!res.ok) return null;
+    const c = await res.json().catch(()=> null);
+    if(!valid(c)) return null;
+    metaSet('firebaseConfig', c);
+    return c;
+  });
+  const saved = metaGet('firebaseConfig', null);
+  if(valid(saved)){ fetched.catch(()=>{}); return saved; }
+  return fetched;
+}
+
+export function syncInit(){
+  if(hasClaudeStorage || Sync.auth) return Promise.resolve();
+  if(!startup) startup = connect().catch(syncFail).finally(()=>{ startup = null; repaint(); });
+  return startup;
+}
+async function connect(){
+  Sync.starting = true;
+  repaint();
+  try {
+    let config;
+    try { config = await loadConfig(); }
+    catch(e){ return; }   // no signal; tried again when it is back
+    Sync.available = !!config;
+    if(!config) return;
+    if(!Sync.fb){
+      const [app, auth, fs] = await Promise.all([import('../../vendor/firebase/firebase-app.js'),
+        import('../../vendor/firebase/firebase-auth.js'), import('../../vendor/firebase/firebase-firestore.js')]);
+      Sync.fb = { app, auth, fs };
+    }
+    const { app: P, auth: A, fs: F } = Sync.fb;
+    const firebaseApp = P.initializeApp(Object.assign({}, config, { authDomain: authDomainFor(location.hostname, config) }));
+    Sync.db = F.initializeFirestore(firebaseApp, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+    // With the resolver, phones load Google's sign-in frame before anything else.
+    // A linked device doesn't need it to start, and must not wait for it offline.
+    const auth = A.initializeAuth(firebaseApp, Object.assign({ persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] },
+      syncLinked() ? {} : { popupRedirectResolver: A.browserPopupRedirectResolver }));
+    if(usingEmulators()){
+      A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+      F.connectFirestoreEmulator(Sync.db, '127.0.0.1', 8085);
+    }
+    Sync.auth = auth;
+    let first = true;
+    await new Promise(resolve=>{
+      A.onAuthStateChanged(auth, user=>{
+        Sync.starting = false;
+        // Coming back from Google's page, and any error it returned with.
+        if(first && !user) A.getRedirectResult(auth, A.browserPopupRedirectResolver).catch(syncFail);
+        first = false;
+        onUser(user).catch(syncFail);
+        resolve();
+      });
+    });
+  } finally { Sync.starting = false; }
+}
+
+async function onUser(user){
+  stopListening();
+  sending.clear();
+  Sync.user = user;
+  Sync.linking = false;
+  if(user){
+    Sync.error = '';
+    if(!signedInAndLinked()) await linkDevice(user);
+    if(Sync.user !== user || !signedInAndLinked()) return;
+    listen();
+    syncFlush();
+  }
+  repaint();
 }
 
 function localHasUserData(){
   return allLocalKeys().some(k=>{
     if(/^(check|swap|readiness|daystatus2):/.test(k)) return true;
-    let v = null;
-    try { v = JSON.parse(localStorage.getItem('husky_' + k)); } catch(e){ return false; }
-    if(k === 'events' || k === 'tests' || k === 'activities') return Array.isArray(v) && v.length > 0;
-    if(k === 'overload') return isObj(v) && Object.keys(v).length > 0;
-    return false;
+    const e = splitValue(k, localStorage.getItem('husky_' + k));
+    return ['events', 'tests', 'activities', 'overload'].indexOf(k) >= 0 && !!e && Object.keys(e).length > 0;
   });
 }
 
-async function syncOnSignIn(user){
-  Sync.user = user;
-  setSyncState('syncing');
-  const F = Sync.fb.fs;
-  Sync.col = F.collection(Sync.db, 'users', user.uid, 'kv');
-  if(metaGet('linkedUid', null) !== user.uid){
-    // First sign-in on this device for this account: decide whose data wins.
-    const snap = await F.getDocs(Sync.col);
-    const remote = {};
-    let maxT = 0;
-    snap.forEach(ds=>{
-      const v = ds.data();
-      const t = v.t && v.t.toMillis ? v.t.toMillis() : 0;
-      if(t > maxT) maxT = t;
-      remote[ds.id] = v.v == null ? null : String(v.v);
-    });
-    const remoteLive = Object.keys(remote).filter(k=>remote[k] != null);
-    let mode = 'upload';
-    if(remoteLive.length){
-      mode = !localHasUserData() ? 'cloud' : await host.choose('Your cloud account already has training data',
-        'This device also has its own saved data. Which copy should this device use?<br><br>' +
-        '<b style="color:var(--ink)">Use cloud data</b> — pick this if you have been training on another device. This device\'s current data is replaced (a backup copy is kept on this device).<br><br>' +
-        '<b style="color:var(--ink)">Replace cloud with this device</b> — pick this if this device has your real history. Your other devices switch to it.',
-        [{label:'Use cloud data', value:'cloud', cls:'save'}, {label:'Replace cloud with this device', value:'upload', cls:'cancel'}]);
-    }
-    if(!stashLocalBackup('pre-sync')) exportBackup();
-    if(mode === 'cloud'){
-      allLocalKeys().forEach(k=>{ if(remote[k] == null) localStorage.removeItem('husky_' + k); });
-      remoteLive.forEach(k=>{ localStorage.setItem('husky_' + k, remote[k]); });
-      metaSet('dirty', []);
-    } else {
-      // Cloud-only keys are queued too; they flush as tombstones (v:null).
-      const local = allLocalKeys();
-      metaSet('dirty', local.concat(remoteLive.filter(k=>local.indexOf(k) < 0)));
-    }
-    metaSet('lastPull_' + user.uid, maxT);
-    metaSet('linkedUid', user.uid);
-    if(mode === 'cloud') await host.reloadAll();
-  }
-  syncListen();
-  await syncFlush();
-  if(Sync.state === 'syncing' && !Sync.flushing) setSyncState('synced');
-}
-
-export function syncListen(){
-  syncStopListening();
-  const F = Sync.fb.fs;
-  const uid = Sync.user.uid;
-  const since = metaGet('lastPull_' + uid, 0);
-  const q = F.query(Sync.col, F.where('t', '>', F.Timestamp.fromMillis(since)), F.orderBy('t'));
-  Sync.unsub = F.onSnapshot(q, snap=>{
-    let lastPull = metaGet('lastPull_' + uid, 0);
-    let changed = false;
-    const dirty = getDirty();
-    const me = deviceId();
-    snap.docChanges().forEach(ch=>{
-      if(ch.type === 'removed' || ch.doc.metadata.hasPendingWrites) return;
-      const data = ch.doc.data();
-      const t = data.t && data.t.toMillis ? data.t.toMillis() : 0;
-      if(!t) return;
-      if(t > lastPull) lastPull = t;
-      // Our own echo, or a key with a local edit still waiting to upload (that edit wins).
-      if(data.d === me || dirty.indexOf(ch.doc.id) >= 0) return;
-      const lk = 'husky_' + ch.doc.id;
-      const cur = localStorage.getItem(lk);
-      if(data.v == null){ if(cur != null){ localStorage.removeItem(lk); changed = true; } }
-      else if(cur !== String(data.v)){ localStorage.setItem(lk, String(data.v)); changed = true; }
-    });
-    metaSet('lastPull_' + uid, lastPull);
-    if(changed){
-      clearTimeout(Sync.reloadTimer);
-      Sync.reloadTimer = setTimeout(()=>{ host.reloadAll().catch(e=>console.error(e)); }, 400);
-    }
-    if(!Sync.flushing && !getDirty().length && Sync.state !== 'synced') setSyncState('synced');
-  }, syncFail);
-}
-function syncStopListening(){ if(Sync.unsub){ Sync.unsub(); Sync.unsub = null; } }
-
-async function syncFlush(){
-  if(!Sync.user || !Sync.col || Sync.flushing) return;
-  const dirty = getDirty();
-  if(!dirty.length) return;
-  Sync.flushing = true;
-  setSyncState('syncing');
-  const F = Sync.fb.fs;
-  const me = deviceId();
+// First sign-in on this device for this account: decide whose data wins.
+async function linkDevice(user){
+  Sync.linking = true;
+  repaint();
   try {
-    const sent = {};
-    for(let i=0; i<dirty.length; i+=400){
-      const batch = F.writeBatch(Sync.db);
-      dirty.slice(i, i+400).forEach(k=>{
-        const v = localStorage.getItem('husky_' + k);
-        sent[k] = v;
-        batch.set(F.doc(Sync.col, k), { v: v, t: F.serverTimestamp(), d: me });
-      });
-      await batch.commit();
+    // Asked of the server, never the offline cache: with no signal the cache would
+    // make an account full of history look empty.
+    const cloud = entriesIn(await Sync.fb.fs.getDocsFromServer(dataCollection(user.uid)));
+    let use = 'device';
+    if(Object.keys(cloud).length){
+      if(!localHasUserData()) use = 'cloud';
+      else if(changedEntries(toDocs(snapshotLocalData()), cloud).length){
+        use = await host.choose('Your cloud account already has training data',
+          'This device also has its own saved data. Which copy should this device use?<br><br>' +
+          '<b style="color:var(--ink)">Use cloud data</b> — pick this if you have been training on another device. This device\'s current data is replaced (a backup copy is kept on this device).<br><br>' +
+          '<b style="color:var(--ink)">Replace cloud with this device</b> — pick this if this device has your real history. Your other devices switch to it.',
+          [{label:'Use cloud data', value:'cloud', cls:'save'}, {label:'Replace cloud with this device', value:'device', cls:'cancel'}]);
+      }
     }
-    // Anything edited again while the upload was in flight stays queued.
-    const still = getDirty().filter(k=> !(k in sent) || localStorage.getItem('husky_' + k) !== sent[k]);
-    metaSet('dirty', still);
-    Sync.flushing = false;
-    if(still.length) scheduleFlush(300);
-    else setSyncState('synced');
+    // Signed out, or already linked from another tab, while the question was open.
+    if(Sync.user !== user || signedInAndLinked()) return;
+    if(!stashLocalBackup('pre-sync')) exportBackup();
+    if(use === 'cloud'){
+      replaceLocalData(Object.assign({}, ...Object.keys(cloud).map(doc=> joinDoc(doc, cloud[doc]))));
+      metaSet('outbox', []);
+    } else {
+      metaSet('outbox', changedEntries(toDocs(snapshotLocalData()), cloud));
+    }
+    metaSet('linkedUid', user.uid);
+    if(use === 'cloud') await host.reloadAll();
+  } finally { Sync.linking = false; }
+}
+
+export async function syncSignIn(){
+  await syncInit();
+  if(!Sync.auth){
+    host.toast(Sync.available ? 'Signing in needs a connection. Try again when you have signal.' : 'Cloud sync is not available at this address.', 'warn');
+    return;
+  }
+  Sync.error = '';
+  const A = Sync.fb.auth;
+  const provider = new A.GoogleAuthProvider();
+  try {
+    if(navigator.standalone) await A.signInWithRedirect(Sync.auth, provider, A.browserPopupRedirectResolver);
+    else await A.signInWithPopup(Sync.auth, provider, A.browserPopupRedirectResolver);
   } catch(e){
-    Sync.flushing = false;
+    if(e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')){
+      await A.signInWithRedirect(Sync.auth, provider, A.browserPopupRedirectResolver);
+      return;
+    }
+    if(e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
     syncFail(e);
-    clearTimeout(Sync.retryTimer);
-    Sync.retryTimer = setTimeout(()=>{ syncFlush(); }, 20000);
+    host.toast('Sign-in failed: ' + Sync.error, 'error');
   }
 }
+// Signing out unlinks the device, which then carries on as one without an account.
+export async function syncSignOut(){
+  const n = getOutbox().length;
+  if(n && !await host.choose('Some changes haven\'t uploaded yet',
+    n + ' saved ' + (n === 1 ? 'item has' : 'items have') + ' not reached your account. Signed out, they stay on this device only. To keep them in your account, connect to the internet and wait for <b style="color:var(--ink)">Synced</b> first.',
+    [{label:'Stay signed in', value:false, cls:'save'}, {label:'Sign out anyway', value:true, cls:'cancel'}])) return;
+  stopListening();
+  clearTimeout(Sync.flushTimer);
+  sending.clear();
+  try { ['linkedUid', 'outbox'].forEach(k=> localStorage.removeItem('husky__' + k)); } catch(e){ console.error(e); }
+  if(Sync.auth) await Sync.fb.auth.signOut(Sync.auth);
+  Sync.user = null;
+  Sync.error = Sync.refused = '';
+  await host.historyLoaded();
+  repaint();
+  host.toast('Signed out. Your data stays on this device.');
+}
+
 window.addEventListener('online', ()=>{
-  if(Sync.user){ setSyncState('syncing'); scheduleFlush(0); }
-  // Opened with no connection, the sync library never loaded: try again now.
-  else if(!Sync.fb && !hasClaudeStorage && syncConfig()) syncInit();
+  if(!Sync.auth) syncInit();
+  else if(signedInAndLinked()){
+    if(!Sync.stopListening) listen();
+    syncFlush();
+  }
+  // A first sign-in that lost its connection is tried again.
+  else if(Sync.user && !Sync.linking) onUser(Sync.user).catch(syncFail);
+  repaint();
 });
-window.addEventListener('offline', ()=>{ if(Sync.user) setSyncState('offline'); });
+window.addEventListener('offline', repaint);

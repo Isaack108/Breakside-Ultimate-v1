@@ -152,6 +152,19 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
       await reach('saveDayChecklist')(date);
       return picked.length;
     },
+    // For a test where the app is meant to hit an error, log it and carry on.
+    expectErrors: () => { reach('console.error = () => {}', 'host'); },
+    // Picks a file under "Restore from file" and answers the question. Resolves to
+    // the messages shown.
+    restore: async (file, answer = true) => {
+      const host = reach('host'), said = [];
+      host.toast = m => { said.push(m); };
+      host.choose = async () => answer;
+      await reach('importBackup')({ text: async () => typeof file === 'string' ? file : JSON.stringify(file) });
+      return said;
+    },
+    // What arriving data does: 'cache' is this device's offline copy, 'server' is confirmed.
+    historyArrives: async loaded => { app.set('Sync.loaded', loaded); await reach('host').historyLoaded(); },
     // What the once-a-minute timer and returning to the app both run. Resolves to
     // whether the app moved to a new day.
     noticeNewDay: async () => {

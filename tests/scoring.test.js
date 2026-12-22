@@ -170,12 +170,53 @@ test('LOOKS WRONG: unlocking a day that was locked and then trained erases the w
   assert.deepEqual(await afterUnlock(true), ['Mon rest: -', { p: 0, d: 0, status: 'none', op: 0, od: 0 }]);
 });
 
-test('LOOKS WRONG: a device unused for two weeks queues "missed" days to upload before it syncs', async () => {
-  // The known startup issue in docs/decisions.md, seen from the scoring side.
+// ---- signed in: past days wait for the player's history ----
+const linked = storage => { storage.set('husky__linkedUid', '"player"'); return storage; };
+const savedResults = app => Array.from(app.storage.keys()).filter(k => /^husky_(compliance|plan:|_outbox)/.test(k)).sort();
+
+test('a signed-in device unused for two weeks scores nothing before its history has loaded', async () => {
   const first = await openMonday();
-  first.storage.set('husky__linkedUid', '"player"');
-  const app = await openApp({ now: '2026-03-16T09:00', storage: first.storage });
-  const queue = JSON.parse(app.storage.get('husky__dirty'));
-  assert.ok(queue.includes('compliance'));
-  assert.equal(queue.filter(k => k.startsWith('plan:')).length, 13);
+  const app = await openApp({ now: '2026-03-16T09:00', storage: linked(first.storage) });
+  await app.openWeek(MON);
+  await app.openWeek('2026-03-09');
+  assert.deepEqual(app.get('compliance'), {});
+  assert.deepEqual(savedResults(app), []);
+  assert.equal(app.call('historyMode'), 'wait');
+});
+
+test('from the offline copy, past days are scored on screen but not saved or queued', async () => {
+  const first = await openMonday();
+  const app = await openApp({ now: '2026-03-16T09:00', storage: linked(first.storage) });
+  await app.historyArrives('cache');
+  assert.equal(Object.values(app.get('compliance')).filter(c => c.status === 'missed').length > 5, true);
+  assert.deepEqual(savedResults(app), []);
+});
+
+test('once the server confirms the history, past days are scored and saved', async () => {
+  const first = await openMonday();
+  const app = await openApp({ now: '2026-03-16T09:00', storage: linked(first.storage) });
+  await app.historyArrives('cache');
+  await app.historyArrives('server');
+  const withoutAccount = await openApp({ now: '2026-03-16T09:00', storage: new Map((await openMonday()).storage) });
+  assert.deepEqual(app.stored('compliance'), withoutAccount.stored('compliance'));
+  assert.equal(savedResults(app).filter(k => k.startsWith('husky_plan:')).length, 13);
+  const outbox = JSON.parse(app.storage.get('husky__outbox'));
+  assert.ok(outbox.includes('compliance/2026-03-10') && outbox.includes('days-2026-03/plan:2026-03-10'));
+});
+
+test('ticking a past day before the server has answered still keeps the plan it was ticked on', async () => {
+  const first = await openMonday();
+  const app = await openApp({ now: TUE + 'T09:00', storage: linked(first.storage) });
+  await app.historyArrives('cache');
+  const shown = idsOn(await app.openWeek(MON), MON);
+  await app.tick(MON);
+  assert.equal(app.stored('plan:' + MON).rows.map(r => r.exId).join(' '), shown);
+  assert.equal(app.stored('compliance'), undefined);
+});
+
+test('Advanced does not unlock on results that have not been confirmed', async () => {
+  const app = await openMonday();
+  app.set('Sync.loaded', 'cache');
+  linked(app.storage);
+  assert.equal(await app.call('maybeAutoUnlockTier'), false);
 });

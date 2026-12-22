@@ -26,6 +26,17 @@ jobs:
         with:
           node-version: 24
       - run: npm test
+      # The Firebase emulators need Java 25. GitHub's machines usually have it.
+      - name: Test sync and the security rules
+        run: |
+          if [ -z "$JAVA_HOME_25_X64" ]; then
+            sudo apt-get update -q && sudo apt-get install -y -q openjdk-25-jre-headless
+            JAVA_HOME_25_X64=/usr/lib/jvm/java-25-openjdk-amd64
+          fi
+          export JAVA_HOME="$JAVA_HOME_25_X64" PATH="$JAVA_HOME_25_X64/bin:$PATH"
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:firebase
       # firebase.json runs tools/build-site.mjs before the upload.
       - uses: FirebaseExtended/action-hosting-deploy@29553fc0f0df023a63adbadd02d89f8e4011932a # v0.12.0
         with:

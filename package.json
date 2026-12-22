@@ -2,6 +2,13 @@
   "name": "breakside",
   "private": true,
   "scripts": {
-    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning --test --test-reporter=spec"
+    "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning --test --test-reporter=spec",
+    "test:firebase": "firebase emulators:exec --project demo-breakside --only auth,firestore \"node --test --test-reporter=spec tests/firebase/rules.emulator.mjs tests/firebase/app.emulator.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1",
+    "firebase-tools": "16.0.1",
+    "playwright": "1.63.0"
   }
 }
