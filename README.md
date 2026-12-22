@@ -373,7 +373,8 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
   at about two-thirds of the sets or minutes, with lifts capped at RPE 7.
 - **Skip** drops everything that uses the area. A pillar left empty is not
   planned at all (skip all running and jumping and there is no speed day); a
-  pillar left partly empty just gets a shorter session.
+  pillar left partly empty just gets a shorter session. With top-speed sprinting
+  skipped, the field warm-up ends in easy runs under 70% instead of build-up runs.
 - **One exercise:** tap it in a workout and choose **This hurts**. Undo from
   the toast, or bring it back in the editor or the Exercise Bank.
 

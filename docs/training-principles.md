@@ -84,6 +84,7 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 - **Accelerations, stops and planned cuts.** Stops and 45° or 90° cuts are at moderate speed, where the [research report](research/field-sports-training.md) starts beginners (section 2).
 - **No top speed.** All-out sprinting in week 1 is a hamstring risk, and the report adds flying sprints only after 4–6 weeks. Relaxed flying 10s come later ([change plan](research/change-plan.md#4-building-up-to-top-speed)). Until then the acceleration card says that practice supplies the fast running.
 - **Skipping *Top-speed sprinting* removes the accelerations and falling starts too,** in Foundation only, and Easier trims them. They are the fastest running a beginner does, so a player with a pulled hamstring expects that limit to cover them. Stops and cuts at moderate speed stay unless *Short sprints & cutting* is skipped.
+- **The field warm-up slows down with that limit, in both tiers.** While *Top-speed sprinting* is skipped, its build-up runs to 80–90% become easy runs under 70%, so it still warms the player up without fast running.
 - **No 5-10-5s.** The report brings in 135–180° turns after the first 8–12 weeks.
 - **Six accelerations, growing with trained weeks:** 10 m in weeks 1–2, 15 m in week 3, 20 m from week 4. Falling starts stay at 10 m. The distance is the same in both tiers, so unlocking Advanced never changes a finished day.
 - **Rest** is 90–120 seconds after accelerations and about 4 minutes after top-speed sprints, in both tiers.

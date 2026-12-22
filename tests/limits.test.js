@@ -140,6 +140,52 @@ test('the top-speed limit says what it covers in each tier', async () => {
   assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(2\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts/);
 });
 
+// ---------- the warm-up while top speed is skipped ----------
+const FAST = /build-up runs to 80–90%/, EASY = /easy runs at under 70%/;
+// The warm-up's card and how-to on a day, as the screen shows them.
+async function fieldWarmUp(app, date){
+  const w = await app.openWeek(app.call('mondayOf', date));
+  const row = w.rowsByDate[date].find(r => r.ex.id === 'g15');
+  assert.ok(row, date + ' has the field warm-up');
+  return app.call('exerciseRowsHtml', w.days.find(d => d.dateStr === date), [row]);
+}
+
+test('skipping top-speed sprinting turns the warm-up\'s build-up runs into easy running, in both tiers', async () => {
+  for(const tier of ['foundation', 'advanced']){
+    const app = await openMonday();
+    app.set('settings.tier', tier);
+    // What the exercise bank shows.
+    const bank = () => app.call('howHtml', { id: 'g15' }, true);
+    for(const areas of [{}, { speed: 'easy' }, { hinge: 'skip' }]){
+      await app.setLimits({ areas });
+      for(const html of [await fieldWarmUp(app, MON), bank()]){
+        assert.match(html, FAST, tier + ' ' + JSON.stringify(areas));
+        assert.doesNotMatch(html, /under 70%/, tier + ' ' + JSON.stringify(areas));
+      }
+    }
+    await app.setLimits({ areas: { speed: 'skip' } });
+    for(const html of [await fieldWarmUp(app, MON), bank()]){
+      assert.match(html, EASY, tier);
+      assert.doesNotMatch(html, FAST, tier);
+      assert.match(html, /Jog easily.*Dynamic mobility.*glute bridges/s, tier + ': the rest of the warm-up stays');
+    }
+    // Nobody reopens the how-to of a warm-up they know, so the card says it too.
+    assert.match((await fieldWarmUp(app, MON)).split('data-swap-panel')[0], /under 70%/, tier);
+    await app.setLimits({ areas: {} });
+    assert.match(await fieldWarmUp(app, MON), FAST, tier + ': back once the limit is cleared');
+  }
+});
+
+test('the easy warm-up applies to a started day, and finished days keep what they had', async () => {
+  const app = await openMonday();
+  await app.tick(MON, r => r.ex.id === 'g15');
+  await app.setLimits({ areas: { speed: 'skip' } });
+  assert.match(await fieldWarmUp(app, MON), EASY);
+  app.setClock('2026-03-03T09:00');
+  await app.noticeNewDay();
+  assert.match(await fieldWarmUp(app, MON), FAST);
+});
+
 test('Easier keeps light work with about two-thirds of the sets', async () => {
   const app = await openLiftDay();
   await app.setLimits({ areas: { squat: 'easy' } });

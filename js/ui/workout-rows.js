@@ -1,13 +1,15 @@
 // One day's exercises: the rows with their ticks, swaps, how-tos and logged sets, and
 // the chips and notes about the day. Shared by the Today and week views.
-import { COLOR_ORDER, COLORS, estMinutes, HOW_TO, TRAINABLE } from '../data.js';
+import { COLOR_ORDER, COLORS, estMinutes, TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
 import {
   checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog, overridesCache,
   saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
-import { catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, trimMinutes } from '../engine/limits.js';
+import {
+  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, trimMinutes, warmUpIsEasy
+} from '../engine/limits.js';
 import { tierLabel } from '../engine/planner.js';
 import { getProgressionWeek, getRPETargetForWeek } from '../engine/progression.js';
 import { activityOnDate } from '../engine/scoring.js';
@@ -21,9 +23,9 @@ import { openLoadSlotKey, openSwapSlotKey, setOpenLoadSlotKey, setOpenSwapSlotKe
 
 // The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
 // which hide the bank's "what it's for" column, still see it when expanded.
-export function howHtml(ex, withBenefit){
-  const steps = HOW_TO[ex.id];
-  if(!steps || !steps.length) return '';
+export function howHtml(ex, withBenefit, live = true){
+  const steps = howToSteps(ex, live);
+  if(!steps.length) return '';
   return '<div class="hp-how">' +
     (withBenefit ? '<div class="hp-how-ben">' + esc(ex.ben) + '</div>' : '') +
     '<div class="hp-how-label">How to do it</div>' +
@@ -123,6 +125,7 @@ export function exerciseRowsHtml(d, rows){
           '<div class="hp-ex-meta">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + ' · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? '<div class="hp-ex-order-note">' + r.orderNote + '</div>' : '') +
           (eased.length ? '<div class="hp-ex-limit">Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', ')) + '</div>' : '') +
+          (live && warmUpIsEasy(r.ex) ? '<div class="hp-ex-limit">For your limit: easy running under 70%, no build-ups</div>' : '') +
           (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>Week ' + r.progWeek + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
             (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '') + '</div>' : '') +
           (logRec ? '<div class="hp-load-prev">Logged: ' + logRec.w + ' x ' + logRec.reps + ' @ RPE ' + logRec.rpe +
@@ -135,7 +138,7 @@ export function exerciseRowsHtml(d, rows){
         '</div>' +
       '</div>' +
       '<div class="hp-swap-panel" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' +
-        howHtml(r.ex) +
+        howHtml(r.ex, false, live) +
         restStartHtml(r.ex, r.color) +
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +

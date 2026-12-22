@@ -200,6 +200,9 @@ export const EXERCISES = {
 // point), shown when you tap an exercise in the Exercise Bank and in the panel
 // that opens when you tap an exercise in a workout. Keyed by exercise id; an
 // exercise without an entry just shows no cues.
+// The field warm-up's last step while top-speed sprinting is skipped (see howToSteps
+// in engine/limits.js): its build-up runs would be the fastest running of the day.
+export const EASY_WARM_UP_STEP = 'Activation, then easy running: 10 glute bridges and 10 lateral band steps each way, then 3–4 easy runs at under 70%, relaxed and pain-free. These replace the build-up runs while you skip top-speed sprinting.';
 export const HOW_TO = {
   // Orange — strength & power
   o1: ['Stand in the middle of the bar, feet hip-width. Push your hips back and bend your knees to grip the handles, chest up and back flat.',

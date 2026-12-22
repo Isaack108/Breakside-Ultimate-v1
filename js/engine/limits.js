@@ -1,5 +1,5 @@
 // Which exercises you can be given: your tier, and what an injury or limit rules out.
-import { EXERCISES, findExercise } from '../data.js';
+import { EASY_WARM_UP_STEP, EXERCISES, findExercise, HOW_TO } from '../data.js';
 import { isDate, isObj } from '../util.js';
 import { settings } from '../storage/state.js';
 
@@ -109,6 +109,15 @@ export function easedAreas(ex, L){
   const tags = limitTagsOf(ex);
   if(!tags) return [];
   return LIMIT_AREAS.filter(a=> tags[a.key] === 1 && limitLevel(a.key, L) === 'easy');
+}
+// With top speed skipped, at either tier, the field warm-up ends in easy runs instead
+// of build-ups to 80-90%, so it still warms you up.
+const FIELD_WARM_UP = 'g15';
+export const warmUpIsEasy = ex => ex.id === FIELD_WARM_UP && limitLevel('speed') === 'skip';
+// How to do an exercise. `live` is false for past days, which keep what they had.
+export function howToSteps(ex, live){
+  const steps = HOW_TO[ex.id] || [];
+  return live && warmUpIsEasy(ex) ? steps.slice(0, -1).concat(EASY_WARM_UP_STEP) : steps;
 }
 // The bank as the planner sees it: your limits applied, empty categories gone.
 export function catsForPlan(color){
