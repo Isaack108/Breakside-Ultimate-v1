@@ -7,10 +7,11 @@ import {
   saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
-import { catsFor, catsForPlan, EASE_SCALE, easedAreas, trimMinutes } from '../engine/limits.js';
+import { catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, trimMinutes } from '../engine/limits.js';
 import { tierLabel } from '../engine/planner.js';
 import { getProgressionWeek, getRPETargetForWeek } from '../engine/progression.js';
 import { activityOnDate } from '../engine/scoring.js';
+import { extraSwaps } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { $$, toast } from './dom.js';
 import { skipExerciseNamed } from './limits.js';
@@ -107,6 +108,7 @@ export function exerciseRowsHtml(d, rows){
     const logRec = (overloadLog[d.dateStr] || {})[r.slotKey];
     const prevLog = lastLoadFor(r.ex.id, d.dateStr);
     const loggable = r.color === 'orange';
+    const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || !exerciseBlocked(ex));
     return '<div>' +
       '<div class="hp-ex-row" data-slotkey="' + r.slotKey + '" data-date="' + d.dateStr + '" data-color="' + r.color + '" data-catkey="' + r.catKey + '" data-exid="' + r.ex.id + '">' +
         '<div class="hp-ex-color-tab" style="background:' + COLORS[r.color].hex + '"></div>' +
@@ -138,10 +140,11 @@ export function exerciseRowsHtml(d, rows){
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
           '<option value="">— Auto (rotates weekly) —</option>' +
-          (live ? catsForPlan : catsFor)(r.color).filter(c=>c.key===r.catKey).reduce((acc,c)=>c.list,[]).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId)).map(ex=>
+          (live ? catsForPlan : catsFor)(r.color).filter(c=>c.key===r.catKey).reduce((acc,c)=>c.list,[]).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId))
+            .concat(extras).map(ex=>
             '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(ex)) + '</option>').join('') +
         '</select>' +
-        '<div class="hp-swap-hint">Same movement pattern (' + esc(r.catLabel) + ') only. Set back to Auto to let it rotate.</div>' +
+        '<div class="hp-swap-hint">' + (extras.length ? 'Runs that need no group or equipment are listed too.' : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + ' Set back to Auto to let it rotate.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
           '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
           '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits ›</button></div>' : '') +

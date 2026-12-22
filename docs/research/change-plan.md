@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PR 1 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 and 2 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording.
 
@@ -444,7 +444,7 @@ Each row is one small pull request. Safety comes first.
 | PR | What it does | Changes | Size | Needs |
 |---|---|---|---|---|
 | 1 (built) | Reactive jumps out of Foundation, landing block in. Deceleration Sprints reworded to moderate speed, from change 7 | 2, 7 (part) | Small | |
-| 2 | Top speed and 180° turns out of Foundation; rest times corrected | 4 (part), 7 | Small | |
+| 2 (built) | Top speed and 180° turns out of Foundation; rest times corrected | 4 (part), 7 | Small | |
 | 3 | Lighter beginner lifting: 2–3 sets, RPE 7 at most, no heavy third week | 14 (part) | Small | |
 | 4 | Injury limits cover every exercise | 8 | Small | |
 | 5 | A low check-in removes hard work for good | 3 | Medium | |
@@ -453,7 +453,7 @@ Each row is one small pull request. Safety comes first.
 | 8 | Green becomes Prevention and Recovery | Decision 4 | Medium | |
 | 9 | Practice and game-day warm-ups, with Nordics after practice | 1 | Medium | 1, 8 |
 | 10 | Trained weeks and sessions counted fairly | 20 (part), 21 | Medium | 8 |
-| 11 | Relaxed flying 10s after 4 trained weeks | 4 | Small | 2, 10 |
+| 11 | Relaxed flying 10s after 4 trained weeks. Tempo runs eased to under 70% ([audit](engine-audit.md#conditioning-skill-and-prehab)) | 4 | Small | 2, 10 |
 | 12 | Easing back after time away, illness or injury | 5 | Medium | 7, 11 |
 | 13 | Hard work kept clear of hard days | 10 | Medium | |
 | 14 | Arm care and hard-throwing limit | 9 | Small | 8 |

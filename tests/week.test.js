@@ -98,7 +98,7 @@ test('an in-season week: two practices and a Sunday game, every week', async () 
   assert.equal(w.minLifts, 1);
   assert.deepEqual(targets(w), [3, 4, 1, 4]);
   assert.deepEqual(w.unplaced, { orange: 2, red: 1, blue: 1, skill: 0 });
-  assert.equal(idsOn(w, '2026-03-13'), 'g15 g17 g18 g20 g22 r16 r2 r7 o1 o4 o8 g1 g2', 'sprints come before the lift');
+  assert.equal(idsOn(w, '2026-03-13'), 'g15 g17 g18 g20 g22 r16 r7 r10 o1 o4 o8 g1 g2', 'sprints come before the lift');
 });
 
 test('season phase from the calendar: event distance and number of games', async () => {
@@ -140,9 +140,9 @@ test('LOOKS WRONG: a deload week has the same speed session as a normal week', a
   const app = await openMonday();
   const speedRows = w => w.days.flatMap(d => w.rowsByDate[d.dateStr]).filter(r => r.color === 'red').length;
   // The banner says "Red -30%". Units drop from 5 to 4, but 3 or more units
-  // always give all four exercises, and nothing trims the sets.
-  assert.equal(speedRows(await app.openWeek(MON)), 4);
-  assert.equal(speedRows(await app.openWeek('2026-03-23')), 4);
+  // always give all three exercises, and nothing trims the sets.
+  assert.equal(speedRows(await app.openWeek(MON)), 3);
+  assert.equal(speedRows(await app.openWeek('2026-03-23')), 3);
 });
 
 test('an in-season deload drops to a single short lift', async () => {

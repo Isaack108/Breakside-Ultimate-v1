@@ -76,6 +76,9 @@ export function foundationProgress(before){
   weeks.forEach(m=>{ if(byWeek[m].d / byWeek[m].p >= ADHERENCE_FLOOR) adherent++; });
   return { weeksLogged: weeks.length, adherentWeeks: adherent, timeMet: adherent >= FOUNDATION_WEEKS_REQUIRED };
 }
+// Finished weeks of training before the week a date is in. What it decides cannot
+// change partway through a week, and a finished day keeps what it had.
+export const weeksTrainedBefore = dateStr => foundationProgress(mondayOf(dateStr)).adherentWeeks;
 export function tierGateStatus(){
   const prog = foundationProgress();
   const t = latestTest();

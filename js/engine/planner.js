@@ -24,11 +24,21 @@ const SESSION_CATEGORY_CAP = { orange: 99, red: 99, blue: 2, green: 99, skill: 3
 // aerobic base; pre-season adds repeat sprints and game-like intervals;
 // in-season, the games carry most of it. Before, every session was repeat
 // sprints plus shuttles, and aerobic work could never appear.
-export const BLUE_TEMPLATES = {
+const BLUE_TEMPLATES = {
   offseason: [['aerobic_base'], ['game_specific', 'tempo'], ['alt_modality', 'tempo']],
   preseason: [['rsa', 'tempo'], ['game_specific'], ['shuttle_conditioning', 'tempo']],
   inseason:  [['tempo'], ['rsa']]
 };
+// Foundation has no repeat sprints or shuttles. Before the season, small-sided games
+// and the bike take their place; in-season, practices already supply the games.
+const FOUNDATION_BLUE_TEMPLATES = Object.assign({}, BLUE_TEMPLATES, {
+  preseason: [['game_specific', 'tempo'], ['game_specific'], ['alt_modality', 'tempo']],
+  inseason:  [['tempo'], ['alt_modality']]
+});
+export function blueTemplates(phase){
+  const byPhase = isAdvanced() ? BLUE_TEMPLATES : FOUNDATION_BLUE_TEMPLATES;
+  return byPhase[phase] || byPhase.offseason;
+}
 // Skill sessions always lead with throwing; the other blocks rotate through
 // the week so footwork, contested-disc work and disc-in-hand conditioning all
 // get turns. Before, disc-in-hand conditioning could never appear.

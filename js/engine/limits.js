@@ -8,12 +8,13 @@ export function isAdvanced(){ return settings.tier === 'advanced'; }
 
 // Categories and individual exercises tagged tier:'advanced' stay hidden until
 // the gate is passed, so the generator cannot prescribe depth-jump contrast work
-// to somebody without a landing base.
+// to somebody without a landing base. Exercises marked `swapOnly` are left out too:
+// they are only ever offered as a swap (see extraSwaps in speed.js).
 export function catsFor(color){
   const adv = isAdvanced();
   let cats = EXERCISES[color]
     .filter(cat => adv || !cat.tier)
-    .map(cat => Object.assign({}, cat, { list: cat.list.filter(ex => adv || !ex.tier) }))
+    .map(cat => Object.assign({}, cat, { list: cat.list.filter(ex => (adv || !ex.tier) && !ex.swapOnly) }))
     .filter(cat => cat.list.length);
   if(!adv) return cats;
   // An advanced category with `supersedes` REPLACES the foundation block it
@@ -60,7 +61,7 @@ const LIMIT_TAGS = {
   r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1}, r9:{cutting:2}, r10:{cutting:2},
   r20:{jumping:2, cutting:1}, r21:{cutting:1, squat:1}, r22:{jumping:2, speed:2}, r13:{jumping:2}, r14:{jumping:2},
   b1:{running:2, cutting:1}, b8:{running:2, cutting:2}, b2:{running:2, cutting:1}, b9:{running:2, cutting:1}, b4:{running:1}, b3:{running:1},
-  b6:{pull:1}, b7:{running:2, cutting:2, throwing:1, catching:1}, b20:{running:2, cutting:1}, b21:{running:2, cutting:2}, b22:{running:2, cutting:1},
+  b6:{pull:1}, b7:{running:2, cutting:2, throwing:1, catching:1}, b23:{running:2, cutting:1}, b20:{running:2, cutting:1}, b21:{running:2, cutting:2}, b22:{running:2, cutting:1},
   s1:{throwing:2}, s2:{throwing:2}, s3:{throwing:1}, s4:{throwing:1}, s5:{throwing:2}, s16:{throwing:2},
   s6:{cutting:1, catching:1}, s7:{cutting:2}, s8:{cutting:1}, s9:{cutting:1}, s17:{cutting:2, catching:1},
   s10:{catching:2}, s11:{jumping:2, catching:1}, s12:{catching:1}, s13:{catching:1}, s18:{catching:2, cutting:1},
