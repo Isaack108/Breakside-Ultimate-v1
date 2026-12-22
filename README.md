@@ -8,238 +8,53 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | File | What it is |
 |---|---|
 | `breakside.html` | The whole app. One file, no build step, no dependencies. |
-| `manifest.json`, `sw.js`, `icons/` | What makes it installable as an app that works offline. The page runs without them; copy them next to it on the Pi. See [Install it as an app](#install-it-as-an-app-works-offline). |
-| `strava-proxy-worker.js` | Optional. A tiny serverless function for the Strava OAuth token exchange. Only needed for automatic Strava sync — see [Strava](#strava-optional). |
-| `peer-review.html` | A dossier for peer review: how the training logic works, and which of its numbers rest on established practice versus my own calibration. Open it in a browser. |
+| `manifest.json` | The name, colors and icon list phones use when the app is installed. |
+| `strava-proxy-worker.js` | Unused going forward. Strava support is [being removed](#strava-being-removed). |
+| `docs/vision.md` | What v1.0 is for and what it must do. |
+| `docs/training-principles.md` | Why each training rule exists, its current numbers, and how much evidence is behind each one. |
+| `docs/decisions.md` | Decisions made so far, and known issues to fix. |
+| `CLAUDE.md` | Working notes for Claude Code. |
 | `README.md` | This file. |
 
 ---
 
 # Part 1 — Running it
 
-## Option A: just open the file (no Pi, no server)
+## On one computer
 
-Double-click `breakside.html`. It runs entirely in the browser.
-This is the right choice if you only ever use it on one computer.
-
-Your data is saved in that browser's local storage. **Nothing is uploaded anywhere.**
-
-## Option B: serve it from a Raspberry Pi 3
-
-This is what you want if you plan to use it on your **phone** (which is the point —
-it is built to be used mid-workout, one-handed). The Pi becomes an always-on
-web server on your home network, and your phone opens it like any website.
-
-### Read this first: where your data actually lives
-
-The Pi serves the **page**. It does **not** store your training data.
-Everything is saved in the `localStorage` of whichever browser opened the page.
-
-That has one consequence that will bite you if you skip it:
-
-> **Your phone and the Pi's own browser keep completely separate training logs.**
-> Checking a box on your phone will never show up on your laptop, and vice versa.
-
-So: **pick one device as your source of truth** — almost certainly your phone —
-and use it consistently. See [Backing up your data](#backing-up-your-data) for
-moving data between devices and for backups, which you should actually do, because
-there is no server-side copy of anything.
-
-### Step 1 — Prerequisites
-
-Raspberry Pi OS (any recent version, Lite is fine — you do not need a desktop).
-Python 3 is preinstalled, which is all we need. Check it:
+Double-click `breakside.html`. It runs entirely in the browser. To serve it
+instead (needed for cloud sync), run this in the project folder and open
+<http://localhost:8080/breakside.html>:
 
 ```bash
-python3 --version
+python3 -m http.server 8080
 ```
 
-Get the Pi's address. Either of these works:
+## On your phone
 
-```bash
-hostname -I          # e.g. 192.168.1.42
-hostname             # e.g. raspberrypi  -> reachable as raspberrypi.local
-```
+The app will be hosted on **Firebase Hosting**, on the free Spark plan, and
+installed to the home screen as an app that works offline. **This is not set up
+yet**, so there is no public address, and two things are missing from this
+repository:
 
-The `.local` name works on iPhones, Macs and most Androids because Raspberry Pi OS
-ships Avahi/mDNS. If it does not resolve, use the IP address instead, and consider
-giving the Pi a static DHCP reservation in your router so the IP stops changing.
+- `sw.js`, the service worker that keeps a copy of the app on the phone. Without
+  it the app does not open with no connection.
+- `icons/`, the home-screen icons that `manifest.json` points to.
 
-### Step 2 — Copy the app onto the Pi
+Running it from a Raspberry Pi is no longer supported.
 
-From your Mac, in this folder. Make the app's own directory on the Pi:
+## Where your data lives
 
-```bash
-ssh pi@raspberrypi.local 'mkdir -p /home/pi/frisbee'
-```
+Everything is saved in the browser you use, on that device. Nothing is uploaded
+unless you turn on [cloud sync](#cloud-sync-use-it-on-several-devices). Without
+it, two devices, two browsers, or a browser tab and an installed app each keep
+separate logs, so pick one and see
+[Backing up your data](#backing-up-your-data).
 
-Copy the app in as `index.html`, so the address stays short:
-
-```bash
-scp breakside.html pi@raspberrypi.local:/home/pi/frisbee/index.html
-```
-
-Copy the files that make it installable next to it:
-
-```bash
-scp -r manifest.json sw.js icons pi@raspberrypi.local:/home/pi/frisbee/
-```
-
-After you change the app, only the first `scp` needs repeating.
-
-### Step 3 — Try it manually first
-
-```bash
-cd /home/pi/frisbee
-python3 -m http.server 8080 --bind 0.0.0.0
-```
-
-Now open `http://raspberrypi.local:8080` on your phone. If the dashboard loads,
-stop the server with `Ctrl+C` and make it permanent in step 4.
-
-If it does not load, jump to [Troubleshooting](#troubleshooting).
-
-### Step 4 — Make it start automatically on boot
-
-Create a systemd service:
-
-```bash
-sudo nano /etc/systemd/system/frisbee.service
-```
-
-Paste this (if your user is not `pi`, change both `User=` and the paths):
-
-```ini
-[Unit]
-Description=Breakside ultimate training app
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-User=pi
-WorkingDirectory=/home/pi/frisbee
-ExecStart=/usr/bin/python3 -m http.server 8080 --bind 0.0.0.0
-Restart=always
-RestartSec=3
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Enable and start it:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now frisbee.service
-sudo systemctl status frisbee.service
-```
-
-It will now come back on its own after a reboot or a power cut.
-
-Useful later:
-
-```bash
-sudo systemctl restart frisbee.service   # after replacing index.html
-sudo journalctl -u frisbee.service -n 50 # look at its log
-```
-
-### Step 5 — Put it on your phone's home screen
-
-This is worth the 20 seconds. It removes the browser chrome and makes it open
-like a real app, with its own icon.
-
-- **iPhone (Safari):** open the page, tap Share, then *Add to Home Screen*.
-- **Android (Chrome):** open the page, tap the ⋮ menu, then *Add to Home screen*.
-
-Note that Safari and the home-screen shortcut can be treated as separate storage
-contexts. Once you add it to the home screen, **always open it from the home-screen
-icon** so you are always looking at the same saved data.
-
-Over plain `http://` on your home network this is a shortcut that needs the Pi
-to be reachable: away from home Wi-Fi it will not open. To make it a real app
-that opens anywhere, with or without a connection, do the next section instead.
-
-### Install it as an app (works offline)
-
-Phones only let a web page save itself for offline use when it is served over
-**HTTPS**. Tailscale gives the Pi an HTTPS address with a real certificate that
-your phone can reach from anywhere (home Wi-Fi or cellular) while the Tailscale
-app is on, without exposing the Pi to the internet. It is free for personal use.
-
-1. **On the Pi**, install Tailscale and sign in:
-
-   ```bash
-   curl -fsSL https://tailscale.com/install.sh | sh
-   ```
-
-   ```bash
-   sudo tailscale up
-   ```
-
-   Open the link it prints and log in.
-2. **On your phone**, install the Tailscale app and sign in to the same account.
-3. In the Tailscale admin console, open **DNS**, make sure **MagicDNS** is on,
-   and under **HTTPS Certificates** select **Enable HTTPS**. (This publishes
-   your machine names in the public certificate log, so do not use a device
-   name you would mind being public.)
-4. **On the Pi**, serve the app over HTTPS in the background:
-
-   ```bash
-   sudo tailscale serve --bg 8080
-   ```
-
-   It prints the address, something like
-   `https://raspberrypi.your-tailnet.ts.net`. The setting survives reboots.
-   `tailscale serve status` shows it, and `sudo tailscale serve --https=443 off`
-   turns it off. (Using nginx on port 80 instead? Serve `80`.)
-5. **On your phone**, with Tailscale connected, open that `https://` address
-   and add it to the home screen as in Step 5. Open it once from the icon while
-   connected. From then on it opens and works with no connection, and the rest
-   timer can keep the screen awake.
-
-**Move your data across once.** The installed app is a new address, so it
-starts empty. In the page you used before: **Athlete → Data, Backup & Sync →
-Download backup**. In the installed app, same card: **Restore from file**. Or
-turn on [cloud sync](#cloud-sync-use-it-on-several-devices) and add the ts.net
-address under Firebase **Authorized domains**.
-
-**Updating it:** copy the new `index.html` to the Pi as usual. The next time
-the app opens with a connection, it downloads the new version and shows
-*A new version of the app is ready. Tap here to load it.*
-
-If you use the Strava proxy, add the ts.net address to `ALLOWED_REDIRECT_HOSTS`
-in `strava-proxy-worker.js` and redeploy it.
-
-### Optional: nginx instead of `python3 -m http.server`
-
-`http.server` is single-threaded and is not meant for serious traffic — but you are
-serving one ~340 KB file to one phone, so it is genuinely fine. If you would rather
-use a real web server:
-
-```bash
-sudo apt update && sudo apt install -y nginx
-sudo cp -r /home/pi/frisbee/. /var/www/html/
-sudo systemctl enable --now nginx
-```
-
-Then the URL is just `http://raspberrypi.local` (port 80, no port number), and you
-should disable the python service so the two do not both try to run:
-
-```bash
-sudo systemctl disable --now frisbee.service
-```
-
-### A note on HTTPS and using this away from home
-
-Everything above serves plain HTTP on your local network, which is fine: the app
-sends no data anywhere, and `localStorage` works on plain HTTP.
-
-Do **not** port-forward this to the open internet as-is. If you want to reach it
-away from home, use Tailscale as described in
-[Install it as an app](#install-it-as-an-app-works-offline) (which also makes it
-work offline), another VPN such as WireGuard, or a tunnel like Cloudflare Tunnel.
-Those give you HTTPS and authentication; a bare port-forward gives you neither.
+The plan is for the cloud copy (Firestore) to become the main one, with an
+offline copy on each device. The app will still work with no signal: sync is a
+bonus, not a requirement. v1.0 is a clean start, so data from this version will
+not carry over.
 
 ---
 
@@ -266,7 +81,7 @@ app adapt instead of just displaying a fixed plan.
 ## The six tabs
 
 **Today** — one day at a time: that day's workout in order with an estimate of
-how long it takes, the morning check-in below it, any Strava/manual activity,
+how long it takes, the morning check-in below it, any logged activity,
 and a one-line preview of tomorrow. Tap an exercise for its how-to, a rest
 timer and swaps. Prev / Next or the date picker reach any day; past days show
 what you checked off. On a phone the tabs sit in a bar at the bottom of the
@@ -280,7 +95,7 @@ tournaments and tryouts. The small bars under dates show completed (green) and
 missed (red) days.
 
 **Athlete** — season phase, the Foundation→Advanced gate and test battery, your
-lifting log and best estimated 1RMs, adherence stats, body metrics, Strava, and
+lifting log and best estimated 1RMs, adherence adherence stats, body metrics, activity log, and
 **Data, Backup & Sync**.
 
 **Exercise Bank** — every exercise, searchable, with what it is for. Tap any
@@ -299,8 +114,8 @@ Set this for every game, practice and pickup. It drives everything else.
 | **None** | No game | Day is free for training |
 | **Chill** | Easy jog / social pickup | A casual day: training still goes here and still counts, kept to a short session |
 | **Light** | Light practice / easy scrimmage | Same as Chill |
-| **Medium** | Competitive game | Counts as the day's session. No max-speed work the day before or after; lifting the day before is avoided |
-| **High** | High-intensity competitive game | Counts as the day's session. No max-speed work the day before; lifting and speed avoid the days either side |
+| **Medium** | Competitive game | Counts as the day's session. No max-speed work the day before, and only a short session the day after; lifting the day before is avoided |
+| **High** | High-intensity competitive game | Counts as the day's session. No max-speed work the day before, and only a short session the day after; lifting avoids the days either side |
 | **Max** | 3hr practice + conditioning | Same as High, with more (optional) recovery work |
 
 Games can go on **any** day; the week re-plans around wherever you put them.
@@ -474,7 +289,7 @@ Orange sessions cycle: weeks 1–3 step up in RPE, week 4 deloads.
 | 1 | RPE 6-7 (light, learn form) | full |
 | 2 | RPE 7-8 (moderate) | full |
 | 3 | RPE 8-9 (heavy) | full |
-| 4 | RPE 6-7 (deload) | Orange −40%, Red −30% |
+| 4 | RPE 6-7 (deload) | Orange −40%, Red −30%, Blue −15% |
 
 Match the **RPE**, not a fixed weight. Adjust load up or down to hit it.
 
@@ -513,7 +328,7 @@ consequences of a missed day:
   stops prescribing against work you did not absorb.
 - It counts against the 80% adherence floor on the Foundation clock.
 
-A logged or synced Strava activity that day downgrades it from *missed* to
+An activity logged that day (Athlete tab → *Log an activity by hand*) downgrades it from *missed* to
 *logged externally* — evidence the session happened and just was not ticked off.
 
 The last **13 days** are scored (the checklist is stored per real date). Nothing
@@ -544,43 +359,16 @@ a heavy set of 3–5 is fine, and the app will suggest one from your logged sets
 
 Fail a retest and the Athlete tab names the **specific** test that is the gap.
 Pass everything with the clock met and advanced work unlocks itself, and the
-generator switches to dedicated single-quality days instead of blended sessions.
+generator keeps conditioning off lift and speed days, and skill off speed days,
+whenever another day has room.
 
 There is a manual override, and a real reason not to use it unless you genuinely
 have years of that base already.
 
-## Strava (optional)
+## Strava (being removed)
 
-Strava gives per-activity duration, heart rate and calories — enough to confirm a
-session happened and how hard it was. It does **not** carry Body Battery, sleep or
-stress; that is Garmin-proprietary and never enters Strava's data model, which is
-why the manual entries are not redundant with it.
-
-Three ways to get activity data in, easiest first:
-
-**1. Log it by hand.** Athlete tab → *Log an activity by hand*. Always works.
-
-**2. Paste an access token.** Get one from your Strava API settings
-(<https://www.strava.com/settings/api>), paste it into the *Strava access token*
-field, and hit *Sync activities*. No server needed. The token expires in about six
-hours, so this is for occasional catch-up syncs.
-
-**3. Deploy `strava-proxy-worker.js`** for a durable connection. Strava's
-code-to-token exchange requires your client secret, which cannot live in a
-client-side file — anyone who opens the file could read it. The worker does that
-exchange on infrastructure you control. Full deploy instructions are in the
-comment block at the top of that file.
-
-**Why not run the proxy on the Pi?** Because Strava's OAuth callback has to be a
-publicly reachable HTTPS address, and a Pi behind home NAT is neither public nor
-HTTPS without extra work (a domain, port forwarding, certificates). Cloudflare
-Workers gives you both for free on its free tier, which is why the worker targets
-it. Options 1 and 2 above need no server at all and are the natural fit for a
-Pi-hosted setup.
-
-Note also that live sync needs the page opened as a real web page — which the Pi
-setup gives you. It will not work inside a sandboxed artifact frame, which blocks
-outbound network calls.
+Strava sync and its proxy are still in the app but will be removed, so don't set
+them up. To record an activity, use Athlete tab → *Log an activity by hand*.
 
 ---
 
@@ -617,13 +405,11 @@ uploads when it reconnects.
 6. Either paste that object into `FIREBASE_CONFIG` near the top of the script in
    `breakside.html` (every device then picks it up), or paste
    it into **Athlete → Data, Backup & Sync** on each device.
-7. Serve the page over **https**. Sign-in does not work when the file is opened
-   directly (`file://`). The simplest route is Firebase Hosting, which is free
-   and works away from home too: copy the HTML to `public/index.html`, then
-   `npm install -g firebase-tools`, `firebase login`, `firebase init hosting`,
-   `firebase deploy` → `https://<project>.web.app`. If you keep using the Pi,
-   add its address under **Authentication → Settings → Authorized domains**
-   (`localhost` is allowed by default).
+7. Open the app from a web address. Sign-in does not work when the file is
+   opened directly (`file://`). `localhost` works by default; any other address
+   must use **https** and be listed under **Authentication → Settings →
+   Authorized domains**. Firebase Hosting is the chosen home for the app but is
+   [not set up yet](#on-your-phone).
 8. Open the app on each device → **Sign in with Google**.
 
 **First sign-in on a device that already has data:** if your account already
@@ -637,6 +423,11 @@ items (a day's checklist, check-in, game setting) sync independently; the lift
 log, compliance history, events and activity list are each one item, so editing
 the same one on two devices while both are offline keeps the later save.
 
+**Known issue:** opening the app on a linked device you haven't used for a while
+can overwrite newer history in the cloud, because it scores past days before it
+connects. Until that is fixed, download a backup on your main device before
+opening an old one. Details are in [docs/decisions.md](docs/decisions.md).
+
 ---
 
 # Backing up your data
@@ -645,10 +436,13 @@ the same one on two devices while both are offline keeps the later save.
 file; **Restore from file** loads it back (on any device). With cloud sync on,
 a restore also replaces the cloud copy. Without sync there is no server-side
 copy — if you clear your browser data, it is gone. Every key is prefixed
-`husky_` in `localStorage` (kept from the app's old name, so existing data carries over). Without sync, the app reminds you to download a
-backup once a week has passed since the last one (at most every few days).
+`husky_` in `localStorage` (from the app's old name). Without sync, the app
+reminds you to download a backup once a week has passed since the last one (at most every few days).
 
-The console method below still works as a fallback.
+The console method below still works as a fallback, but **restore a console
+export only with the console**. *Restore from file* adds the `husky_` prefix a
+second time to these exports, so the app can't see the restored data. Files from
+**Download backup** are not affected.
 
 **To export:** open the page, open your browser's developer console, and run:
 
@@ -677,29 +471,10 @@ Compliance and lifting history are pruned after 400 days.
 
 # Troubleshooting
 
-**The page will not load on my phone.**
-Check the server is up: `sudo systemctl status frisbee.service`. Then confirm the
-phone is on the **same Wi-Fi network** as the Pi (not guest Wi-Fi, and not on
-cellular). Try the raw IP from `hostname -I` instead of the `.local` name.
-
-**`raspberrypi.local` does not resolve.**
-mDNS is blocked on some networks and some Android versions. Use the IP address, and
-give the Pi a static DHCP reservation in your router so it stays put.
-
-**Port 8080 is already in use.**
-Pick another port in the service file (`8081`, `8888`), then
-`sudo systemctl daemon-reload && sudo systemctl restart frisbee.service`.
-
-**I replaced `index.html` and nothing changed.**
-Installed over HTTPS, the app opens its saved copy first and fetches the new one
-in the background: wait for *A new version of the app is ready* and tap it. Over
-plain http, your browser cached the old one: hard-refresh, or on iOS close the
-tab and reopen from the home-screen icon.
-
 **My progress vanished.**
 Almost always a different storage context: a different browser, a private/incognito
-window, Safari vs. the home-screen icon, the installed app vs. the old `http://`
-page, or cleared site data. The data is per browser per device and per address.
+window, Safari vs. the home-screen icon, a different web address, or cleared site
+data. The data is per browser per device and per address.
 Pick one and stick to it, and move data with Download backup / Restore from file.
 
 **Every day says "Missed".**
@@ -735,6 +510,5 @@ Everything is plain, commented JavaScript in one file — search for these to ad
 | `LIMIT_AREAS`, `LIMIT_TAGS`, `EASE_SCALE` | The injury-limit areas, which areas each exercise uses (1) or loads hard (2), and how much an Easier limit leaves |
 | `GAME_LEVELS` | The intensity scale, including which levels block heavy work |
 
-After editing, copy the file to the Pi again. The python server picks it up
-without a restart; the installed app offers the new version the next time it
-opens with a connection.
+After editing, reload the page. If you change a training rule or number, update
+[docs/training-principles.md](docs/training-principles.md) too.

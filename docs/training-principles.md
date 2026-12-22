@@ -1,0 +1,313 @@
+# Training principles
+
+Why each training rule in Breakside exists, what its current value is, and how much evidence stands behind it.
+
+This was converted from a peer-review dossier dated 23 September 2026, written by the AI assistant that built version 2. Every rule and number was checked against `breakside.html` on 22 December 2026. Values here are the code's. The reasoning and confidence tiers are the dossier's. [The last section](#what-no-longer-matches-the-dossier) lists what changed.
+
+## Confidence tiers
+
+| Tier | Meaning |
+|---|---|
+| **A** | The *principle* is established practice, though the specific value still needed choosing |
+| **B** | Reasoned and consistent with common practice, but unvalidated in this context |
+| **C** | Chosen because it looked plausible. No evidential basis |
+| **None** | The rule was added or changed after the dossier, so nobody has rated it |
+
+**The structure is largely tier A, and almost every magnitude is tier C.** The tiers are the dossier author's own assessment and are open to review. The dossier recorded no review of this programming by a qualified professional.
+
+## Scope and safety
+
+Breakside plans and logs training. It is not a medical device or a substitute for coaching.
+
+Its injury-mitigation features (game buffers, the Foundation gate, the landing check) are heuristics that encode conventional caution. They remove some obvious ways to get hurt. They have not been validated against injury outcomes and guarantee nothing. The design leans conservative because players train largely unsupervised.
+
+## The five pillars
+
+| Pillar | Quality |
+|---|---|
+| Orange | Strength and power, on the 4-week wave |
+| Skill | Throwing, cutting footwork, contested disc, disc-in-hand conditioning |
+| Blue | Repeat sprints, shuttles, tempo, aerobic base |
+| Red | Acceleration, top speed, reactive plyometrics, deceleration, change of direction |
+| Green | Recovery, mobility, prehab and warm-ups |
+
+- **Skill is its own pillar** because it does the most to make someone a better *ultimate player*, not just a more athletic one.
+- **Blue is capped at two categories a session** (tier A), because repeat sprints, aerobic tempo and game-specific work train competing systems and interfere when stacked.
+- **Skill is treated as low-cost**, so it can share days with other work. This is a judgement; see [question 4](#open-questions).
+
+## Units: the weakest abstraction
+
+Volume is counted in units. A unit is a slot, not a set, rep, minute or load, and it does not convert evenly into exercises:
+
+| Units on a day | Orange | Red | Skill |
+|---|---|---|---|
+| 1 | 1 | 1 | 1 |
+| 2 | 3 | 3 | 3 |
+| 3 or more | 6 (all categories) | 5 (all categories) | 3 (its cap) |
+
+Counts are for the Foundation tier with no injury limits. Blue ignores this table: each session follows a season template of one or two drills.
+
+So a weekly Orange target of 6 means two full sessions. Sets and reps come from the exercise bank and do not change with units. **The system cannot measure how much work was done**: it cannot tell a heavy squat session from a light one.
+
+## Weekly targets
+
+Games already supply some qualities, so training for those recedes as games increase (tier A). The numbers are tier C.
+
+| Pillar | Base units | Responds to |
+|---|---|---|
+| Red | 5 / 4 / 3 | 0, 1, or 2+ days that week at High or above |
+| Blue | 6 / 4 / 2 / 1 | Game-load points: under 4, 4–6, 7–9, 10+. Points are the sum of each day's level, Chill 1 to Max 5 |
+| Orange | 6 | Nothing |
+| Skill | 4 | Nothing |
+
+Tournament windows count too: event days as 5, recovery days as 4, taper days as 3.
+
+Four multipliers are then applied together: season phase, wave week, missed sessions and recovery week. **Their interaction was never modelled.** Floors stop a collapse: Orange 2, the others 1. In-season, deload and 4+ missed sessions together take Orange from 6 to about 2, a third of base.
+
+## Placing the week
+
+The rest day, the speed day and the lifting days are chosen together by scoring every combination. Conditioning and skill then fill the easier days, and prehab goes in last.
+
+**Rest and minimums**
+
+- One rest day a week, unless nothing is free. A day marked off counts.
+- At least two lifts a week, or one in-season, and one speed session, where a permitted day exists.
+
+**Speed**
+
+- All on one day a week, never split (tier B).
+- Never on a Medium-or-harder game or practice day, the day before one, the day after a tournament window, or the first day back after two or more days off. Sprinting on fatigued hamstrings is the classic strain setup.
+- Allowed the day after an ordinary game, but penalized and limited to 2 units.
+
+**Strength**
+
+- Never the day before or after a tournament or tryout day.
+- Around ordinary games it is avoided, not banned. The day before costs most, the day after a High or Max game costs less, and the day after a Medium game costs nothing. A lift on the game day itself, after the game, is the last resort and limited to 2 units.
+- Sharing a day with speed is penalized. When it happens, sprints go first and each is limited to 2 units.
+
+**Conditioning**
+
+- Never the day before a Medium-or-harder session, on a pickup day, or on a day with both speed and a lift.
+- The day after a hard session it is easy aerobic work or tempo only.
+
+**Size and spill-over**
+
+- No more than 7 weighted units are planned onto a day, with Skill counting half. The first day back after two or more days off is limited to 4.
+- Buffers read the real adjacent date, including across week boundaries.
+- Work that doesn't fit is trimmed and reported in the week view, not forced in.
+- In the Advanced tier, conditioning avoids lift and speed days, and skill avoids speed days, whenever another day has room.
+
+**Prehab**
+
+- Nordic curls and Copenhagen planks are defaults (tier A): twice a week, once in-season.
+- They never go on the rest day, a hard day, the day before one, a day scaled to 67% or less, or within two days of a tournament, because of the soreness they cause.
+- Ankle and calf work is twice a week in every phase.
+
+## Readiness
+
+Garmin Body Battery is the primary signal because it already combines heart-rate variability, sleep, stress and activity, so it carries more information than sleep hours alone (tier B). Without it, the score is sleep hours − 0.5 × soreness.
+
+| Body Battery | Fallback score | Day scales to |
+|---|---|---|
+| 65+ | 5.0+ | 100% |
+| 45–64 | 3.5–4.9 | 85% |
+| 30–44 | 2.0–3.4 | 67% |
+| Under 30 | Under 2.0 | 40% |
+
+- **No check-in means 100%.** No data must not be treated as bad data. An early version silently cut every unlogged day to 67%.
+- **Further caps:** "Off today" at 67%. Under 6 hours of sleep at 85%, when Body Battery is the signal. Resting heart rate 5+ bpm above the four-week median at 85%, once at least 5 mornings are logged.
+
+Low readiness reduces both volume and intensity:
+
+| Scale | Sets | Lift RPE cap | Units |
+|---|---|---|---|
+| 85% | 4 sets become 3; 3 stay at 3 | Low end of the week's range | Unchanged |
+| 67% | About two-thirds, never below 2 | 7 | Red, Blue and Skill cut; Orange unchanged |
+| 40% | About 40% | 6 | All four cut |
+
+## The 4-week strength wave
+
+| Week | RPE | Volume |
+|---|---|---|
+| 1 | 6–7 | Full |
+| 2 | 7–8 | Full |
+| 3 | 8–9 | Full |
+| 4 (deload) | 6–7 | Orange ×0.6, Red ×0.7, Blue ×0.85 |
+
+- **Having a deload is tier A; the size of the cut is tier C.** Volume falls with RPE because changing only the RPE label is not a deload.
+- **The wave pauses** in a week with any taper, event or recovery day, and in a finished week where under half the lift exercises were ticked. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
+- **The same lifts stay for a whole wave**, so week 1 and week 3 can be compared.
+
+## Season phase
+
+| Phase | Orange | Red | Blue | Skill | Tier |
+|---|---|---|---|---|---|
+| Off-season | ×1.2 | ×1.0 | ×1.0 | ×1.25 | C |
+| Pre-season | ×1.0 | ×1.15 | ×1.15 | ×1.0 | C |
+| In-season | ×0.67 | ×0.85 | ×0.85 | ×1.0 | B for direction, C for size |
+
+In-season cuts strength *volume* and holds intensity, on the standard maintenance rationale that games are the load (tier A). Whether that suits a novice still making fast early gains is [question 8](#open-questions).
+
+Auto picks in-season when an event is within 28 days or started in the last 10, or a week has 3+ Medium-or-harder games, or there are 5+ across the surrounding three weeks. It picks pre-season when an event is 29–70 days out, and off-season otherwise.
+
+## The Foundation-to-Advanced gate
+
+General preparation comes before specific preparation, and advanced reactive work assumes a strength and landing base (tier A). The gate withholds contrast complexes, resisted and overspeed sprints, and live layout defence. **Both** time served and every test are required:
+
+| Requirement | Standard | Tier |
+|---|---|---|
+| Time served | 10 weeks at 80%+ adherence; weeks below that don't count | B |
+| Relative strength | Squat or trap-bar estimated 1RM ÷ bodyweight ≥ 1.5 | B |
+| Jump | Standing broad jump ÷ height ≥ 1.2 | B |
+| Landing | Quiet, no knee valgus, 3-second stable stick: all three | A as a construct, C as a self-assessment |
+| Conditioning | 300-yard shuttle inside a target the player sets: 68 s by default, 75 s at most | C (see below) |
+
+- The dossier rates the shuttle C in its description of the gate and B in its parameter table. The more cautious rating is used here.
+- These are rules of thumb. The dossier knew of no validation of them as readiness criteria for ultimate.
+- **The landing check is the weak point.** It is self-assessed, alone, by someone who wants to pass, on the test that most directly protects the knees. Filming it is not enough.
+- A failed test is named, not met with a generic refusal. Passing everything unlocks the tier automatically. A manual override exists and warns against itself.
+- **Advanced blocks replace Foundation blocks; they don't add to them.** That is how contrast work is normally programmed, and adding them made a speed session far too large.
+
+## Missed sessions
+
+A past day with prescribed work, nothing ticked and no day-off mark is recorded as missed. Without this the planner would assume perfect compliance forever. A missed day:
+
+- counts as half a day off toward a recovery week
+- trims volume on a rolling 14-day count: ×0.93 at 2–3 missed, ×0.85 at 4+
+- counts against the 80% adherence floor
+
+Exceptions:
+
+- A logged activity that day makes it *logged externally*, because evidence the session happened outweighs an unticked box.
+- Tournament days are never scored, since recording the hardest training of the block as missed inverts the signal.
+- Medium-or-harder games and practices count as played.
+- Only the last 13 days can be scored.
+
+**Recovery weeks.** The ratio is (days off beyond two + half of missed days) ÷ 7.
+
+| Ratio | Orange | Red | Blue | Skill |
+|---|---|---|---|---|
+| Over 0.4 | ×0.85 | ×0.75 | ×0.75 | ×0.9 |
+| Over 0.6 | ×0.7 | ×0.5 | ×0.5 | ×0.75 |
+
+## Substitutions
+
+Swapping a day's work re-places the original work elsewhere in the week where it fits. No gym on Tuesday is a reason to lift on Thursday, not a reason not to lift.
+
+## Every number, by confidence
+
+| Parameter | Current value | Tier |
+|---|---|---|
+| Deload in week 4 of 4 | Yes | A |
+| Buffer around hard games | See [Placing the week](#placing-the-week) | A for the principle; current form unrated |
+| Blue categories per session | 2 at most | A |
+| Nordic and Copenhagen as defaults | Yes | A |
+| Speed on one day a week | Yes | B |
+| Speed and strength kept apart | Preferred, not absolute | B for the original hard rule; current form unrated |
+| Gate: time | 10 weeks, 80% | B |
+| Gate: strength and jump | 1.5× bodyweight, 1.2× height | B |
+| Retest interval | Due at 5 weeks, overdue after 6 | B |
+| In-season multipliers | Orange ×0.67, Red ×0.85, Blue ×0.85 | B direction, C size |
+| Gate: shuttle | 68 s default | C |
+| Deload cut | Orange ×0.6, Red ×0.7, Blue ×0.85 | C |
+| Off-season multipliers | Orange ×1.2, Skill ×1.25 | C |
+| Pre-season multipliers | Red ×1.15, Blue ×1.15 | C |
+| Base weekly targets | Orange 6, Red 5, Blue 6, Skill 4 | C |
+| Body Battery bands | 65 / 45 / 30 | C |
+| Readiness fallback | Sleep − 0.5 × soreness | C |
+| Missed-session trim | 2 → ×0.93; 4+ → ×0.85 | C |
+| Missed session toward recovery week | 0.5 | C |
+| Recovery-week thresholds | 0.4 and 0.6 | C |
+| Daily ceiling | 7 weighted units | C |
+| Skill load weight | 0.5 | C |
+| Exercise choice, sets and reps | See the exercise bank | Provenance unknown for those inherited from version 1; not evaluated |
+
+These have no tier because they came after the dossier or were not rated in it:
+
+| Parameter | Current value |
+|---|---|
+| Weekly rest day | 1 |
+| Minimum lifts | 2 off- and pre-season, 1 in-season |
+| Placement penalties | `PLACE_PENALTY` in the code |
+| Session caps | Orange 5, Red 5, Blue 3 units |
+| Squeezed-session caps | 2 units |
+| First day back | 4 weighted units; 3 of speed or strength |
+| Days off treated as ordinary rest | 2 a week |
+| Recovery-week multipliers | See [Missed sessions](#missed-sessions) |
+| Nordic/Copenhagen frequency | 2 a week, 1 in-season |
+| Ankle and calf frequency | 2 a week |
+| Exercises a day before prehab is refused | 10, or 8 on a pickup day |
+| Short-sleep and resting-HR caps | Under 6 h; 5+ bpm; 85% |
+| "Off today" cap | 67% |
+| Readiness RPE caps | 7 at 67%, 6 at 40% |
+| Shuttle target ceiling | 75 s |
+| Wave pause threshold | Under half of lift exercises ticked |
+| Auto season thresholds | 28 and 70 days; 3 and 5 games |
+| "Easier" injury limit | About two-thirds of sets or minutes, RPE 7 |
+
+## Known limitations
+
+- **No cumulative load.** The app cannot tell a hard month from an easy one.
+- **Volume is a slot count.** Logged sets are recorded and charted but never change the plan.
+- **Multipliers compound** without a model of how they interact.
+- **Rounding.** Small whole units make some multipliers do nothing.
+- **Everything is self-reported**, and the gate rewards optimism.
+- **No outcome evidence.** The dossier recorded that no athlete had trained on the app.
+
+## Open questions
+
+The dossier's questions for a qualified reviewer, in its order of importance and with its numbering. Wording is updated where the app has changed.
+
+- **1. Deload shape.** An off- or pre-season deload cuts Orange to 4 units, normally two shorter lifts of three exercises. Frequency is kept, but sets per exercise are not reduced. Should they be?
+- **2. Units.** Is a slot count defensible, or should volume be sets × load × RPE, or session-RPE minutes? This is the most expensive change possible, so a coach should say it is necessary first.
+- **5. Readiness lever.** Low readiness now cuts both sets and RPE. Is that the right balance, and which error is worse for a poorly recovered player?
+- **4. Is skill work cheap?** The bank includes distance ladders, 12–15 full-field pulls and repeated layouts. Should throwing have its own cap? Should layouts be kept away from games, as plyometrics are?
+- **3. Speed frequency.** Would two shorter exposures beat one concentrated session, and does that change in-season?
+- **8. Maintenance for a novice.** Does two-thirds volume hold for someone still in their most productive stretch? Is a worst case of a third of base volume a problem?
+- **6. Gate standards.** Are 1.5×, 1.2×, 68 s and 10 weeks at 80% the right bars?
+- **10. Cumulative load.** Should the app track something like acute-to-chronic workload ratio? It was left out because it needs a real load measure and its validity is contested.
+- **7. Recovery work and compliance.** A free day holding only recovery work can still be scored as missed. Useful signal or noise?
+- **9. Trim or crowd?** Work that doesn't fit is trimmed, though minimum lifts and speed are now protected. Is that the right trade in a dense month?
+
+## What no longer matches the dossier
+
+### Rules that changed
+
+| Topic | Dossier | Current code |
+|---|---|---|
+| Speed near hard games | Never the day before or after | Day after an ordinary game is allowed, at 2 units at most |
+| Strength near hard games | Never the day before or after | Avoided by penalty; banned only next to tournament or tryout days |
+| Speed and strength together | Never share a day | Can share when days are scarce, 2 units each |
+| Blue base target | 6 / 4 / 2 | 6 / 4 / 2 / 1 |
+| Blue sessions | Built from units | Season templates of one or two drills |
+| Skill session | Every category at 3 units | Three categories at most, rotating |
+| Work that doesn't fit | Always dropped | Trimmed, but minimum lifts and speed are protected |
+| Low readiness | Removes exercises, RPE unchanged | Cuts sets and caps RPE; removes units only at 67% and below |
+| 85% band | Did nothing to a 3-unit session | Cuts 4 sets to 3 and holds RPE at the low end |
+| Wave pause | Also paused in weeks with many days off | Days off never pause it; a week of mostly unticked lifts does |
+| Recovery-week ratio | All days off counted | The first two each week don't |
+| Auto season phase | Next event only | Also counts Medium-or-harder games |
+| Shuttle target | Any value the player set | 75 s at most |
+| Retest interval | 4–6 weeks | Due at 5 weeks, overdue after 6 |
+| Missed-session window | 6 days | 13 days, because ticks are now saved by date, not weekday |
+| Game days | Only tournament days exempt from scoring | Medium-or-harder games also count as played |
+| Deload shape | One full session plus a one-exercise day | Normally two sessions of three exercises |
+| Prehab | Default recovery work | Scheduled weekly, with its own placement rules |
+| Advanced tier | Conditioning and skill get their own days | A preference, and skill can still share a lift day |
+
+### Added since
+
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
+
+### Claims about the app that are out of date
+
+- **Name and size.** Husky Pipeline is now Breakside. The file is about 5,800 lines, not 3,000, with six tabs, not five.
+- **Storage.** "No account, nothing transmitted" and "backup is a manual console snippet" are no longer true: there is optional cloud sync and a backup download.
+- **Audience.** The dossier describes one college-entry athlete. [vision.md](vision.md) targets adult club and college players.
+- **Testing.** The dossier's browser checks were of the September version and do not vouch for this one.
+- **Named constants.** The dossier says every tier C number is one. Several, including the base targets and readiness bands, are written inside functions.
+
+### Where the code and the plan disagree
+
+- **Depth jumps are in Foundation.** The gate withholds depth-jump *complexes*, but plain Depth Jumps are in the Foundation bank. [vision.md](vision.md) moves them to Advanced for v1.0.
+- **Strava.** The dossier's Strava rules still work in the code, but [Strava support will be removed](decisions.md#the-strava-proxy-and-strava-support-will-be-removed). An activity logged by hand has the same effect.
