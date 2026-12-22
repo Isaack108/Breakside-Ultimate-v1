@@ -10,8 +10,19 @@ import {
 import { downloadJson, exportBackup, importBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
 import {
-  allLocalKeys, corruptKeys, hasClaudeStorage, LOCAL_ONLY_PREFIX, metaGet, metaSet, safeParse, storageAPI
+  allLocalKeys, corruptKeys, hasClaudeStorage, LOCAL_ONLY_PREFIX, metaGet, metaSet, storageAPI
 } from './storage/local.js';
+import {
+  activities, checklistCache, clearProgressionMemo, clearReadiness, compliance, dateStatusCache,
+  daySubstitutions, DEFAULT_READINESS, events, freezeDay, isDayLocked, loadActivities, loadCompliance,
+  loadDateStatus, loadDayChecklist, loadDayOverrides, loadDayPlan, loadDaySubstitutions, loadEvents,
+  loadLockedDays, loadOverload, loadProgressionStart, loadReadiness, loadSettings, loadTests, lockDay,
+  lockedDayPrescriptions, migrateWeekdayChecklists, overloadLog, overridesCache, planCache, progPauseMemo,
+  progressionStart, progWeekMemo, readinessCache, resetDayCaches, RETAIN_DAYS, saveActivities, saveCompliance,
+  saveDateStatus, saveDayChecklist, saveDayOverrides, saveEvents, saveOverload, saveReadiness, saveSettings,
+  saveTests, setActivities, setDaySubstitution, setEvents, settings, setToday, tests, todayDate, todayStr,
+  unfreezeDay, unlockDay
+} from './storage/state.js';
 import {
   FIREBASE_CONFIG, parseFirebaseConfig, scheduleFlush, Sync, syncConfig, syncFail, syncInit, syncListen,
   syncSignIn, syncSignOut
@@ -151,26 +162,9 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState === 'visible' && !restTimer.done) holdScreenOn(true);
   paintRest();
 });
-
-// Both move forward when the app is left open past midnight (rollOverToNewDay).
-let todayDate = new Date();
-let todayStr = toISODate(todayDate);
 let weekAnchor = mondayOf(todayStr); // Monday of the currently displayed week — navigable
 function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
 paintTodayLabel();
-
-// ---------- state ----------
-let checklistCache = {};   // dateStr -> Set of slotKeys
-let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
-let dateStatusCache = {};  // dateStr -> {level, off} manual per-date settings, persistent
-let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength}]
-let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
-let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done}
-let planCache = {};        // dateStr -> frozen prescription {counts, prehab, rest, rows, why} or null
-let overloadLog = {};      // dateStr -> { slotKey: {exId, w, reps, rpe} }
-let tests = [];            // [{id, date, bw, oneRm, jump, height, landA, landB, landC, shuttle, shuttleTarget}]
-let activities = [];       // [{id, date, type, min, hr, kcal, source, name}]
-let progressionStart = null;
 let openDay = todayStr;
 let openSwapSlotKey = null;
 let openLoadSlotKey = null;
@@ -178,254 +172,8 @@ let openReadinessDate = null;
 let setupOpen = false;
 let calMonthAnchor = todayStr.slice(0,7) + '-01';
 let calSelectedDate = null;
-let lockedDays = {};
-let lockedDayPrescriptions = {};
-let daySubstitutions = {};
 let openSubstituteDate = null;
 let didInitialTodayScroll = false;
-
-const DEFAULT_SETTINGS = {
-  seasonPhase: 'auto',
-  tier: 'foundation',
-  tierUnlockedAt: null,
-  tierManualOverride: false,
-  foundationStart: null,
-  bodyweight: 165,
-  height: 70,
-  avgPointLength: 90,       // measured on-field stints run about two minutes; 45 s undershot
-  shuttleTarget: 68,
-  restDay: 'auto',          // 'auto' or a weekday name; a game on that day always wins
-  stravaClientId: '',
-  stravaProxy: '',
-  stravaToken: '',
-  stravaTokenExp: 0,
-  stravaRefresh: '',
-  stravaLastSync: null,
-  checklistDateKeyedSince: null
-};
-let settings = Object.assign({}, DEFAULT_SETTINGS);
-
-// Fields match the Garmin Forerunner 55. sleepScore / trainingReadiness / hrv
-// are kept only so check-ins logged before the switch still display.
-const DEFAULT_READINESS = { logged:false, sleep:7, soreness:3, feel:'ready', bodyBattery:null, restingHr:null,
-  avgStress:null, recoveryHours:null, calories:null, sessionRpe:null, note:'',
-  sleepScore:null, trainingReadiness:null, hrv:null };
-
-async function loadSettings(){
-  const r = await storageAPI.get('settings2');
-  settings = Object.assign({}, DEFAULT_SETTINGS, safeParse(r, {}, 'settings2', isObj));
-  if(!isDate(settings.foundationStart)){ settings.foundationStart = todayStr; await saveSettings(); }
-}
-async function saveSettings(){ await storageAPI.set('settings2', JSON.stringify(settings)); }
-
-async function loadDayChecklist(dateStr){
-  const res = await storageAPI.get('check:' + dateStr);
-  checklistCache[dateStr] = new Set(safeParse(res, [], 'check:' + dateStr, Array.isArray));
-}
-async function saveDayChecklist(dateStr){
-  await storageAPI.set('check:' + dateStr, JSON.stringify(Array.from(checklistCache[dateStr] || [])));
-}
-async function loadDayOverrides(dateStr){
-  const res = await storageAPI.get('swap:' + dateStr);
-  overridesCache[dateStr] = safeParse(res, {}, 'swap:' + dateStr, isObj);
-}
-async function saveDayOverrides(dateStr){
-  await storageAPI.set('swap:' + dateStr, JSON.stringify(overridesCache[dateStr] || {}));
-}
-// A day's prescription is frozen once the day is in the past, or once anything
-// on it has been ticked or logged, so later changes (a tournament added, next
-// week's games entered, the tier unlocked) re-plan only the days still ahead.
-// Before, every render rebuilt every day from current settings: finished days
-// were rewritten and scored against work nobody saw, and a workout already in
-// progress could change under you. Rows keep the default exercise, not a
-// swap, so swaps stay separate and can still be reset to Auto.
-const isPlan = p => isObj(p) && isObj(p.counts) && Array.isArray(p.rows);
-async function loadDayPlan(dateStr){
-  if(planCache[dateStr] !== undefined) return planCache[dateStr];
-  const res = await storageAPI.get('plan:' + dateStr);
-  planCache[dateStr] = safeParse(res, null, 'plan:' + dateStr, isPlan);
-  return planCache[dateStr];
-}
-async function freezeDay(d, rows, why){
-  if(!d || d.status.isOff || planCache[d.dateStr]) return;
-  const plan = { v:1, why, counts: Object.assign({}, d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
-    rows: rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color, catKey:r.catKey,
-      occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex })) };
-  planCache[d.dateStr] = plan;
-  await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
-}
-async function unfreezeDay(dateStr){
-  if(!planCache[dateStr]) return;
-  planCache[dateStr] = null;
-  await storageAPI.remove('plan:' + dateStr);
-}
-// The checklist used to be keyed by weekday name and never cleared, so last
-// Monday's ticks showed up on every Monday. One-time move onto real dates: each
-// weekday's ticks go to its most recent past occurrence (the only date they can
-// honestly describe); swaps also carry forward to the upcoming occurrence.
-async function migrateWeekdayChecklists(){
-  if(settings.checklistDateKeyedSince) return;
-  const legacy = {};
-  for(const wd of ORDERED_DAYS){
-    const p = await storageAPI.get('progress:' + wd);
-    const o = await storageAPI.get('overrides:' + wd);
-    if(!p && !o) continue;
-    legacy[wd] = { progress: p ? p.value : null, overrides: o ? o.value : null };
-    const checks = safeParse(p, [], 'progress:' + wd, Array.isArray);
-    const swaps = safeParse(o, {}, 'overrides:' + wd, isObj);
-    let past = todayStr;
-    while(dayOfWeekName(past) !== wd) past = addDays(past, -1);
-    if(checks.length) await storageAPI.set('check:' + past, JSON.stringify(checks));
-    if(Object.keys(swaps).length){
-      await storageAPI.set('swap:' + past, JSON.stringify(swaps));
-      if(past !== todayStr) await storageAPI.set('swap:' + addDays(past, 7), JSON.stringify(swaps));
-    }
-  }
-  if(!hasClaudeStorage && Object.keys(legacy).length){
-    metaSet('legacy_weekday_checklists', legacy);
-    ORDERED_DAYS.forEach(wd=>{
-      try { localStorage.removeItem('husky_progress:' + wd); localStorage.removeItem('husky_overrides:' + wd); } catch(e){}
-    });
-  }
-  settings.checklistDateKeyedSince = todayStr;
-  await saveSettings();
-}
-async function loadDateStatus(dateStr){
-  if(dateStatusCache[dateStr] !== undefined) return dateStatusCache[dateStr];
-  const res = await storageAPI.get('daystatus2:' + dateStr);
-  const val = safeParse(res, {level:0, off:false}, 'daystatus2:' + dateStr, isObj);
-  dateStatusCache[dateStr] = val;
-  return val;
-}
-async function saveDateStatus(dateStr, val){
-  const prev = dateStatusCache[dateStr] || {level:0, off:false};
-  dateStatusCache[dateStr] = val;
-  progPauseMemo = {}; progWeekMemo = {};
-  await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(val));
-  // Changing a day's own game or day-off setting is an explicit edit of that
-  // day, so its frozen plan gives way and the day is rebuilt from the new setting.
-  if((prev.level || 0) !== (val.level || 0) || !!prev.off !== !!val.off){
-    await loadDayPlan(dateStr);
-    await unfreezeDay(dateStr);
-  }
-}
-async function loadEvents(){
-  const res = await storageAPI.get('events');
-  events = safeParse(res, [], 'events', Array.isArray).filter(e => isObj(e) && isDate(e.start) && isDate(e.end));
-}
-async function saveEvents(){
-  progPauseMemo = {}; progWeekMemo = {};
-  await storageAPI.set('events', JSON.stringify(events));
-}
-// Readiness defaults are NOT treated as a log. An unlogged day returns
-// {logged:false}, which getReadinessScale reads as "no data" (full training),
-// and which keeps the check-in button showing as un-logged.
-async function loadReadiness(dateStr){
-  if(readinessCache[dateStr] !== undefined) return readinessCache[dateStr];
-  const res = await storageAPI.get('readiness:' + dateStr);
-  const stored = safeParse(res, null, 'readiness:' + dateStr, isObj);
-  const val = stored ? Object.assign({}, DEFAULT_READINESS, stored, {logged: stored.logged !== false}) : Object.assign({}, DEFAULT_READINESS);
-  readinessCache[dateStr] = val;
-  return val;
-}
-async function saveReadiness(dateStr, val){
-  const note = String(val.note || '').trim().slice(0, 1000);
-  readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS, val, {note, logged:true});
-  await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
-}
-async function clearReadiness(dateStr){
-  readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS);
-  await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
-}
-async function loadProgressionStart(){
-  const res = await storageAPI.get('progressionStart');
-  const valid = !!(res && isDate(res.value));
-  progressionStart = valid ? res.value : todayStr;
-  if(!valid) await storageAPI.set('progressionStart', progressionStart);
-  return progressionStart;
-}
-async function loadLockedDays(){
-  const res = await storageAPI.get('lockedDays');
-  lockedDays = safeParse(res, {}, 'lockedDays', isObj);
-  const res2 = await storageAPI.get('lockedDayPrescriptions');
-  lockedDayPrescriptions = safeParse(res2, {}, 'lockedDayPrescriptions', isObj);
-}
-async function saveLockedDays(){
-  await storageAPI.set('lockedDays', JSON.stringify(lockedDays));
-  await storageAPI.set('lockedDayPrescriptions', JSON.stringify(lockedDayPrescriptions));
-}
-async function loadDaySubstitutions(){
-  const res = await storageAPI.get('daySubstitutions');
-  daySubstitutions = safeParse(res, {}, 'daySubstitutions', isObj);
-}
-async function saveDaySubstitutions(){
-  await storageAPI.set('daySubstitutions', JSON.stringify(daySubstitutions));
-}
-async function setDaySubstitution(dateStr, substitution){
-  if(substitution === null) delete daySubstitutions[dateStr];
-  else daySubstitutions[dateStr] = substitution;
-  await saveDaySubstitutions();
-  await loadDayPlan(dateStr);
-  await unfreezeDay(dateStr);
-}
-// Locking stores the day's exact exercises (a frozen plan), not just its
-// counts, so a locked day keeps the same workout as well as the same size.
-async function lockDay(dateStr, dayInfo, rows){
-  lockedDays[dateStr] = true;
-  lockedDayPrescriptions[dateStr] = {
-    orange: dayInfo.counts.orange || 0,
-    red: dayInfo.counts.red || 0,
-    blue: dayInfo.counts.blue || 0,
-    skill: dayInfo.counts.skill || 0,
-    green: dayInfo.counts.green || 0
-  };
-  await saveLockedDays();
-  if(rows) await freezeDay(dayInfo, rows, 'locked');
-}
-// Unlocking releases only a plan the lock itself froze; a day that is past or
-// already started stays as it was.
-async function unlockDay(dateStr){
-  delete lockedDays[dateStr];
-  delete lockedDayPrescriptions[dateStr];
-  await saveLockedDays();
-  if(planCache[dateStr] && planCache[dateStr].why === 'locked') await unfreezeDay(dateStr);
-}
-function isDayLocked(dateStr){ return lockedDays[dateStr] === true; }
-
-// Compliance, overload, tests and activities are each ONE stored document
-// keyed by date, rather than one record per date — a 10-week adherence gate
-// needs to read the whole history at once, and 70+ storage reads on load
-// is not a reasonable way to do that.
-const RETAIN_DAYS = 400;
-function pruneByDate(obj){
-  const cutoff = addDays(todayStr, -RETAIN_DAYS);
-  Object.keys(obj).forEach(k=>{ if(k < cutoff) delete obj[k]; });
-}
-async function loadCompliance(){
-  const r = await storageAPI.get('compliance');
-  compliance = safeParse(r, {}, 'compliance', isObj);
-  Object.keys(compliance).forEach(k=>{ if(!isObj(compliance[k])) delete compliance[k]; });
-  pruneByDate(compliance);
-}
-async function saveCompliance(){ await storageAPI.set('compliance', JSON.stringify(compliance)); }
-async function loadOverload(){
-  const r = await storageAPI.get('overload');
-  overloadLog = safeParse(r, {}, 'overload', isObj);
-  Object.keys(overloadLog).forEach(k=>{ if(!isObj(overloadLog[k])) delete overloadLog[k]; });
-  pruneByDate(overloadLog);
-}
-async function saveOverload(){ await storageAPI.set('overload', JSON.stringify(overloadLog)); }
-async function loadTests(){
-  const r = await storageAPI.get('tests');
-  tests = safeParse(r, [], 'tests', Array.isArray).filter(t => isObj(t) && isDate(t.date));
-}
-async function saveTests(){ await storageAPI.set('tests', JSON.stringify(tests)); }
-async function loadActivities(){
-  const r = await storageAPI.get('activities');
-  activities = safeParse(r, [], 'activities', Array.isArray).filter(a => isObj(a) && isDate(a.date));
-  if(activities.length > 250) activities = activities.slice(-250);
-}
-async function saveActivities(){ await storageAPI.set('activities', JSON.stringify(activities)); }
 
 // ---------- tier gating (Foundation -> Advanced) ----------
 function isAdvanced(){ return settings.tier === 'advanced'; }
@@ -773,8 +521,6 @@ function missedLoadMultiplier(){
 }
 
 // ---------- progression cycle (4-week strength wave, taper-aware) ----------
-let progPauseMemo = {};
-let progWeekMemo = {};
 // The wave advances only through weeks that were real strength weeks, so the
 // strength wave and the competitive calendar do not drift apart. A week pauses
 // it when it held a taper/event/recovery window, or, once finished, when its
@@ -1994,7 +1740,7 @@ async function loadWeekData(mondayStr){
   if(compliancePendingSave || froze){
     if(compliancePendingSave){
       compliancePendingSave = false;
-      progPauseMemo = {}; progWeekMemo = {};
+      clearProgressionMemo();
       await saveCompliance();
     }
     week = computeCustomWeek(dates);
@@ -2558,7 +2304,7 @@ async function stravaSync(statusEl, opts){
       added++;
     });
     activities.sort((x,y)=> x.date.localeCompare(y.date));
-    if(activities.length > 250) activities = activities.slice(-250);
+    if(activities.length > 250) setActivities(activities.slice(-250));
     settings.stravaLastSync = todayStr;
     await saveActivities();
     await saveSettings();
@@ -2860,7 +2606,7 @@ function renderAthlete(){
   };
   $$('[data-act-del]', el).forEach(btn=>{
     btn.onclick = async ()=>{
-      activities = activities.filter(a=>a.id !== btn.dataset.actDel);
+      setActivities(activities.filter(a=>a.id !== btn.dataset.actDel));
       await saveActivities();
       renderAthlete(); renderDays();
     };
@@ -3138,7 +2884,7 @@ function renderEvents(){
           'Its taper and recovery days go back to your normal schedule. This cannot be undone.',
           [{label:'Delete', value:true, cls:'cancel'}, {label:'Keep it', value:false, cls:'save'}]);
         if(!ok) return;
-        events = events.filter(e=>e.id !== btn.dataset.id);
+        setEvents(events.filter(e=>e.id !== btn.dataset.id));
         await saveEvents();
         renderEvents(); renderCalendar(); renderDays(); renderAthlete();
       };
@@ -3900,8 +3646,8 @@ function prunePlans(){
   });
 }
 async function reloadAllState(){
-  checklistCache = {}; overridesCache = {}; dateStatusCache = {}; readinessCache = {}; planCache = {};
-  progPauseMemo = {}; progWeekMemo = {};
+  resetDayCaches();
+  clearProgressionMemo();
   await loadCoreState();
   renderFilterRow();
   renderBank();
@@ -4119,14 +3865,13 @@ function showFatal(e){
 // check-in with unsaved edits, stays where it is.
 async function rollOverToNewDay(){
   const prev = todayStr;
-  todayDate = new Date();
-  todayStr = toISODate(todayDate);
+  setToday(new Date());
   paintTodayLabel();
   if(dayViewDate === prev && !dayForm.dirty){ dayViewDate = todayStr; openSwapSlotKey = null; openLoadSlotKey = null; }
   if(weekAnchor === mondayOf(prev)) weekAnchor = mondayOf(todayStr);
   if(openDay === prev) openDay = todayStr;
   if(calMonthAnchor === prev.slice(0,7) + '-01') calMonthAnchor = todayStr.slice(0,7) + '-01';
-  progPauseMemo = {}; progWeekMemo = {};
+  clearProgressionMemo();
   for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, RHR_BASELINE_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
   await snapshotRecentWeeks();
   renderEvents();
