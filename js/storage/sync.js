@@ -1,9 +1,9 @@
 // Optional cloud sync: Google sign-in and a Firestore copy of this device's keys.
 // Everything works without it. Changes queue here and upload when they can.
 import { isObj } from '../util.js';
+import { exportBackup } from './backup.js';
 import { host } from './host.js';
 import { allLocalKeys, deviceId, hasClaudeStorage, metaGet, metaSet, stashLocalBackup } from './local.js';
-import { exportBackup } from '../app.js';
 
 // ---------- cloud sync (optional: Google sign-in + Firestore) ----------
 // Paste the firebaseConfig object from the Firebase console here to enable
