@@ -12,10 +12,10 @@ import { getProgressionWeek, getRPETargetForWeek } from '../engine/progression.j
 import { activityOnDate } from '../engine/scoring.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { $$, toast } from './dom.js';
+import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openLoadSlotKey, openSwapSlotKey, setOpenLoadSlotKey, setOpenSwapSlotKey } from './view.js';
-import { skipExerciseNamed } from '../app.js';
 
 // The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
 // which hide the bank's "what it's for" column, still see it when expanded.
