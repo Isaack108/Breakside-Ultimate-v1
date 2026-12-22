@@ -1,7 +1,7 @@
 // This device's saved data: reading and writing keys in localStorage, the
 // device-only bookkeeping kept beside them, and copies of the whole lot.
 import { host } from './host.js';
-import { markDirty } from '../app.js';
+import { markDirty } from './sync.js';
 
 // ---------- storage abstraction ----------
 export const hasClaudeStorage = (typeof window !== 'undefined' && !!window.storage);
