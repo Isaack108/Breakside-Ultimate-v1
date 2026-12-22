@@ -1,10 +1,10 @@
 // Tryouts and tournaments: the list and the form that adds one.
 import { addDays, daysBetween, esc, formatShort, isDate } from '../util.js';
 import { events, saveEvents, saveSettings, setEvents, settings } from '../storage/state.js';
+import { renderAthlete } from './athlete.js';
 import { renderCalendar } from './calendar.js';
 import { $, $$, choose, toast } from './dom.js';
 import { renderDays } from './week.js';
-import { renderAthlete } from '../app.js';
 
 // ---------- render: events manager ----------
 export function renderEvents(){
