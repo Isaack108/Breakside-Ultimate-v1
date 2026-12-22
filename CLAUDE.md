@@ -1,6 +1,16 @@
 # Breakside
 
-Ultimate frisbee training app: one HTML file, no build step, no dependencies.
+Ultimate frisbee training app: one HTML page and plain ES modules, no build step, no dependencies.
+
+## Layout
+
+`breakside.html` has the markup and styles and loads `js/app.js`. Imports only go down this list:
+
+1. `js/app.js` starts the app. Nothing imports it.
+2. `js/ui/` draws the screens and handles taps. `js/strava.js` sits here too, until it is removed.
+3. `js/engine/` plans, scores and scales training.
+4. `js/storage/` holds all state (`state.js`), saving, sync and backup. It reaches the screen only through `host.js`.
+5. `js/data.js` (exercise bank, fixed tables) and `js/util.js` (dates, escaping).
 
 ## Commands
 
@@ -10,10 +20,12 @@ Serve locally, then open <http://localhost:8080/breakside.html>:
 python3 -m http.server 8080
 ```
 
-Syntax-check the script inside the HTML (no output means it passed):
+It has to be served: modules don't load from a file opened directly.
+
+Syntax-check every module (no output means it passed):
 
 ```bash
-sed -n '/^<script>$/,/^<\/script>$/p' breakside.html | sed '1d;$d' | node --check -
+for f in js/*.js js/*/*.js; do node --input-type=module --check - < "$f" || echo "in $f"; done
 ```
 
 Run the tests (Node 22, nothing to install):
@@ -22,7 +34,7 @@ Run the tests (Node 22, nothing to install):
 npm test
 ```
 
-They record what the planner does today, bugs included. Test names starting with `LOOKS WRONG` are probable bugs: fixing one means updating its test.
+They record what the planner does today, bugs included, and check the import rule above. They don't draw the screens, so a missing import in a click handler passes: open the app and try what you changed. Test names starting with `LOOKS WRONG` are probable bugs: fixing one means updating its test.
 
 There is no deploy command yet; Firebase Hosting is chosen but not set up.
 
@@ -35,6 +47,8 @@ There is no deploy command yet; Firebase Hosting is chosen but not set up.
 - **Dates are local `YYYY-MM-DD` strings.** Never use `toISOString()` to make one: it converts to UTC and can shift the day.
 - **Exercise IDs and list order are data.** They drive saved ticks, swaps and rotation, so renaming, reordering or inserting changes what users see and what their history means.
 - **Viewing a week can write to it.** Opening a week can freeze past days' results, so a scoring change rewrites history. Test scoring changes on a throwaway browser profile.
+- **Shared state is reassigned only where it is declared.** Other modules read `todayStr` or `events` directly but change them through a setter (`setToday`, `setEvents`).
+- **A new file in `js/` needs a `modulepreload` line** in `breakside.html`, and top-level names must be unique across all modules. The tests check both.
 - **Every exercise needs a `LIMIT_TAGS` entry**, or injury limits won't remove it. Leave one out only on purpose, for work that is safe under every limit (mobility, easy bike).
 
 ## Decisions
@@ -42,7 +56,7 @@ There is no deploy command yet; Firebase Hosting is chosen but not set up.
 Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, storage, backup or Strava. In short:
 
 - Raspberry Pi is retired. Hosting is Firebase Hosting on the free Spark plan.
-- It must work offline as an installed PWA.
+- It must work offline as an installed PWA, so `sw.js` (not written yet) must cache every file in `js/`.
 - Firestore is the source of truth, with an offline cache.
 - Strava support and its proxy are being removed: don't extend them.
 - Old data doesn't need to be kept or migrated.

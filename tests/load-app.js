@@ -1,9 +1,9 @@
 'use strict';
-// Runs the real script from breakside.html inside Node, without changing the file.
+// Runs the app's real modules from js/ inside Node, without changing the files.
 //
-// The app is one closed-over function with no exports, so a line is added to an
-// in-memory copy, just before startup, that lets tests reach the names inside.
-// Everything else is the app's own code, including its startup sequence.
+// The modules only export what other modules use, so a line is added to an
+// in-memory copy of each that lets tests reach every name inside it. Everything
+// else is the app's own code, including its startup sequence.
 // Storage is a Map, the clock is set by the test, and the page is a stand-in
 // that accepts any DOM call and does nothing, so rendering is not tested here.
 
@@ -11,18 +11,42 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const HTML = path.join(__dirname, '..', 'breakside.html');
+if(!vm.SourceTextModule) throw new Error('Run the tests with "npm test": they need node --experimental-vm-modules');
+
+const JS = path.join(__dirname, '..', 'js');
+const ENTRY = path.join(JS, 'app.js');
 const STARTUP = '(async function init(){';
 
-function appScript(){
-  const html = fs.readFileSync(HTML, 'utf8');
-  const blocks = html.match(/^<script>$[\s\S]*?^<\/script>$/gm) || [];
-  if(blocks.length !== 1) throw new Error('Expected one <script> block in breakside.html, found ' + blocks.length);
-  const js = blocks[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
-  if(js.split(STARTUP).length !== 2) throw new Error('Could not find the startup function in breakside.html; update tests/load-app.js');
-  return js.replace(STARTUP, () => '__test.reach = code => eval(code); __test.started = ' + STARTUP);
+// Every module reachable from js/app.js: file path -> source with the test line added.
+const sources = new Map();
+// Top-level name -> the file that declares it. Names are unique across the app.
+const declaredIn = new Map();
+
+function readModule(file){
+  if(sources.has(file)) return;
+  let js = fs.readFileSync(file, 'utf8');
+  if(file === ENTRY){
+    if(js.split(STARTUP).length !== 2) throw new Error('Could not find the startup function in js/app.js; update tests/load-app.js');
+    js = js.replace(STARTUP, () => '__test.started = ' + STARTUP);
+  }
+  for(const m of js.matchAll(/^(?:export )?(?:async )?(?:function|const|let) (\w+)/gm)){
+    if(declaredIn.has(m[1])) throw new Error(m[1] + ' is declared in two modules; tests could reach the wrong one');
+    declaredIn.set(m[1], file);
+  }
+  // First, so it is there before anything in the module runs; on the first line, so line numbers still match.
+  sources.set(file, '__test.reach[' + JSON.stringify(file) + '] = code => eval(code); ' + js);
+  for(const m of js.matchAll(/^(?:import|\}) .*from '(\..*?)';$/gm)) readModule(path.resolve(path.dirname(file), m[1]));
 }
-const script = new vm.Script(appScript(), { filename: 'breakside.html (script)' });
+readModule(ENTRY);
+
+// Loads a fresh copy of every module into one test's context and runs them.
+async function runApp(context){
+  const modules = new Map();
+  for(const [file, source] of sources) modules.set(file, new vm.SourceTextModule(source, { context, identifier: file }));
+  const entry = modules.get(ENTRY);
+  await entry.link((specifier, from) => modules.get(path.resolve(path.dirname(from.identifier), specifier)));
+  await entry.evaluate();
+}
 
 // Any property read gives another stand-in; any property can be set.
 function fakeElement(){
@@ -65,7 +89,7 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
   Object.entries(seed).forEach(([k, v]) => storage.set('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
 
   const box = {
-    __test: {}, __clock: clock, URLSearchParams,
+    __test: { reach: {} }, __clock: clock, URLSearchParams,
     // The app catches its own errors, logs them and carries on; here that fails the test.
     console: { log(){}, warn(){}, error: e => { throw e instanceof Error ? e : new Error(String(e)); } },
     localStorage: fakeStorage(storage),
@@ -81,10 +105,14 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
   box.window = box;
   vm.createContext(box);
   vm.runInContext('Date = class extends Date { constructor(...a){ if(a.length) super(...a); else super(__clock.now); } static now(){ return __clock.now; } };', box);
-  script.runInContext(box);
+  await runApp(box);
   await box.__test.started;
 
-  const reach = box.__test.reach;
+  // Runs code inside the module that declares the first name in it, or `home`.
+  const reach = (code, home = code.match(/\w+/)[0]) => {
+    if(!declaredIn.has(home)) throw new Error('No module declares ' + home);
+    return box.__test.reach[declaredIn.get(home)](code);
+  };
   const copy = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
   const app = {
     storage,
@@ -133,7 +161,7 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
         rollOverToNewDay = () => (p = real());
         try { checkDateRollover(); } finally { rollOverToNewDay = real; }
         return p;
-      })()`);
+      })()`, 'rollOverToNewDay');
       if(rolling) await rolling;
       return !!rolling;
     },

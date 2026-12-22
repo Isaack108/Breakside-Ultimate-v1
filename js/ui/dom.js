@@ -1,0 +1,37 @@
+// Finding elements on the page, toasts and the choice dialog.
+import { esc } from '../util.js';
+
+export const root = document.getElementById('husky-root');
+export const $ = (sel, ctx) => (ctx||root).querySelector(sel);
+export const $$ = (sel, ctx) => Array.from((ctx||root).querySelectorAll(sel));
+
+// ---------- toasts & choice dialog ----------
+const recentToasts = {};
+export function toast(msg, kind, ms, onTap){
+  const text = String(msg);
+  const now = Date.now();
+  if(recentToasts[text] && now - recentToasts[text] < 3000) return;
+  recentToasts[text] = now;
+  const box = $('#hp-toasts');
+  if(!box) return;
+  const t = document.createElement('div');
+  t.className = 'hp-toast ' + (kind || 'info');
+  t.textContent = text;
+  const remove = ()=>{ if(t.parentNode) t.parentNode.removeChild(t); };
+  t.onclick = ()=>{ remove(); if(onTap) onTap(); };
+  box.appendChild(t);
+  setTimeout(remove, ms || (kind === 'error' ? 7000 : 3500));
+}
+export function choose(title, bodyHtml, options){
+  return new Promise(resolve=>{
+    const m = $('#hp-choice-modal');
+    $('#hp-choice-title').textContent = title;
+    $('#hp-choice-body').innerHTML = bodyHtml;
+    $('#hp-choice-foot').innerHTML = options.map((o,i)=>
+      '<button type="button" data-i="' + i + '" class="' + (o.cls || '') + '">' + esc(o.label) + '</button>').join('');
+    $$('#hp-choice-foot button').forEach(b=>{
+      b.onclick = ()=>{ m.classList.remove('open'); resolve(options[Number(b.dataset.i)].value); };
+    });
+    m.classList.add('open');
+  });
+}

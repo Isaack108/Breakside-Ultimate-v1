@@ -1,13 +1,15 @@
 # Breakside: Ultimate Training
 
-A single-file training app for ultimate frisbee: strength, speed, conditioning,
+A training app for ultimate frisbee: strength, speed, conditioning,
 recovery and disc-skill work that auto-generates around your actual game schedule.
 
 ## What is in this folder
 
 | File | What it is |
 |---|---|
-| `breakside.html` | The whole app. One file, no build step, no dependencies. |
+| `breakside.html` | The page: its layout and styles. It loads the code in `js/`. |
+| `js/` | The code, as plain JavaScript modules: no build step, no dependencies. `engine/` plans the training, `storage/` saves and syncs it, `ui/` draws it. |
+| `tests/` | Automated tests. Run them with `npm test`. |
 | `manifest.json` | The name, colors and icon list phones use when the app is installed. |
 | `strava-proxy-worker.js` | Unused going forward. Strava support is [being removed](#strava-being-removed). |
 | `docs/vision.md` | What v1.0 is for and what it must do. |
@@ -22,13 +24,18 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 
 ## On one computer
 
-Double-click `breakside.html`. It runs entirely in the browser. To serve it
-instead (needed for cloud sync), run this in the project folder and open
+Run this in the project folder, then open
 <http://localhost:8080/breakside.html>:
 
 ```bash
 python3 -m http.server 8080
 ```
+
+Double-clicking `breakside.html` no longer works: browsers only load the app's
+code from a web address, so the page shows a message instead. Training you
+logged in a double-clicked copy is saved under that file, not under this
+address. To bring it over, open an earlier version of the file, use **Download backup** there,
+then **Restore from file** here.
 
 ## On your phone
 
@@ -402,11 +409,10 @@ uploads when it reconnects.
    sync fails with "permission denied".
 5. **Project settings (gear) → General → Your apps → Web (`</>`)** → register an
    app → copy the `firebaseConfig` object it shows.
-6. Either paste that object into `FIREBASE_CONFIG` near the top of the script in
-   `breakside.html` (every device then picks it up), or paste
+6. Either paste that object into `FIREBASE_CONFIG` near the top of
+   `js/storage/sync.js` (every device then picks it up), or paste
    it into **Athlete → Data, Backup & Sync** on each device.
-7. Open the app from a web address. Sign-in does not work when the file is
-   opened directly (`file://`). `localhost` works by default; any other address
+7. Sign-in works from `localhost` by default. Any other address
    must use **https** and be listed under **Authentication → Settings →
    Authorized domains**. Firebase Hosting is the chosen home for the app but is
    [not set up yet](#on-your-phone).
@@ -490,25 +496,25 @@ build around. Set your games and practices first.
 
 # Tuning it
 
-Everything is plain, commented JavaScript in one file — search for these to adjust:
+Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 
-| Search for | Controls |
-|---|---|
-| `baseOrange`, `baseRed`, `baseBlue`, `baseSkill` | Weekly volume targets before any multipliers |
-| `SEASON_PHASES` | Off/pre/in-season multipliers |
-| `getProgressionMultipliers` | Deload-week volume cuts |
-| `getReadinessScale` | Body Battery bands and the sleep/soreness fallback |
-| `TEST_TARGETS`, `FOUNDATION_WEEKS_REQUIRED`, `ADHERENCE_FLOOR` | The Advanced-tier gate |
-| `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | Ceilings on how much can land on one day |
-| `PLACE_PENALTY`, `MIN_LIFTS` | How the week's rest, sprint and lifting days are chosen, and the minimum lifts per week |
-| `PREHAB_PER_WEEK` | Weekly Nordic/Copenhagen and ankle/calf frequency |
-| `EXERCISES` | The exercise bank itself — add your own |
-| `HOW_TO` | The how-to cues for each exercise, keyed by exercise id — add one for any exercise you add |
-| `EST_MIN` | Minutes per exercise (including its rest) behind each day's time estimate |
-| `restSecondsFor` | Default rest-timer lengths when a prescription does not name one |
-| `BLUE_TEMPLATES`, `SKILL_ROTATION` | Which conditioning and skill categories each session draws on, per season phase |
-| `LIMIT_AREAS`, `LIMIT_TAGS`, `EASE_SCALE` | The injury-limit areas, which areas each exercise uses (1) or loads hard (2), and how much an Easier limit leaves |
-| `GAME_LEVELS` | The intensity scale, including which levels block heavy work |
+| Search for | In `js/` | Controls |
+|---|---|---|
+| `baseOrange`, `baseRed`, `baseBlue`, `baseSkill` | `engine/planner.js` | Weekly volume targets before any multipliers |
+| `SEASON_PHASES` | `data.js` | Off/pre/in-season multipliers |
+| `getProgressionMultipliers` | `engine/progression.js` | Deload-week volume cuts |
+| `getReadinessScale` | `engine/readiness.js` | Body Battery bands and the sleep/soreness fallback |
+| `TEST_TARGETS`, `FOUNDATION_WEEKS_REQUIRED`, `ADHERENCE_FLOOR` | `engine/scoring.js` | The Advanced-tier gate |
+| `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | `engine/planner.js` | Ceilings on how much can land on one day |
+| `PLACE_PENALTY`, `MIN_LIFTS` | `engine/planner.js` | How the week's rest, sprint and lifting days are chosen, and the minimum lifts per week |
+| `PREHAB_PER_WEEK` | `engine/planner.js` | Weekly Nordic/Copenhagen and ankle/calf frequency |
+| `EXERCISES` | `data.js` | The exercise bank itself — add your own |
+| `HOW_TO` | `data.js` | The how-to cues for each exercise, keyed by exercise id — add one for any exercise you add |
+| `EST_MIN` | `data.js` | Minutes per exercise (including its rest) behind each day's time estimate |
+| `restSecondsFor` | `ui/rest-timer.js` | Default rest-timer lengths when a prescription does not name one |
+| `BLUE_TEMPLATES`, `SKILL_ROTATION` | `engine/planner.js` | Which conditioning and skill categories each session draws on, per season phase |
+| `LIMIT_AREAS`, `LIMIT_TAGS`, `EASE_SCALE` | `engine/limits.js` | The injury-limit areas, which areas each exercise uses (1) or loads hard (2), and how much an Easier limit leaves |
+| `GAME_LEVELS` | `data.js` | The intensity scale, including which levels block heavy work |
 
 After editing, reload the page. If you change a training rule or number, update
 [docs/training-principles.md](docs/training-principles.md) too.
