@@ -45,11 +45,11 @@ export function restStartHtml(ex, color){
 // switching tabs does not reset it. While it runs it keeps the screen awake
 // where the browser allows it (HTTPS or the installed app), so the countdown
 // stays in view and the end beep can play; at zero it beeps and vibrates.
-export let restTimer = null;   // { endAt, total, label, done, doneAt }
+let restTimer = null;   // { endAt, total, label, done, doneAt }
 let restTick = null;
 let wakeLock = null;
 let audioCtx = null;
-export async function holdScreenOn(on){
+async function holdScreenOn(on){
   try {
     if(on){
       if(!wakeLock && navigator.wakeLock && document.visibilityState === 'visible'){
@@ -100,7 +100,7 @@ function stopRest(){
   holdScreenOn(false);
   paintRest();
 }
-export function paintRest(){
+function paintRest(){
   const bar = $('#hp-rest-bar');
   if(!bar) return;
   if(!restTimer){ bar.classList.remove('show', 'done'); return; }
@@ -130,3 +130,9 @@ $('#hp-rest-add').onclick = ()=>{
   paintRest();
 };
 $('#hp-rest-stop').onclick = stopRest;
+// The screen lock is dropped whenever the page is hidden; take it back on return.
+document.addEventListener('visibilitychange', ()=>{
+  if(!restTimer) return;
+  if(document.visibilityState === 'visible' && !restTimer.done) holdScreenOn(true);
+  paintRest();
+});

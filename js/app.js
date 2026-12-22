@@ -42,7 +42,7 @@ import {
 import { epley1RM, readinessEffectText, volFor } from './engine/volume.js';
 import { annotateRows, loadWeekData, snapshotRecentWeeks } from './engine/week.js';
 import { $, $$, choose, root, toast } from './ui/dom.js';
-import { holdScreenOn, MAIN_LIFTS, paintRest, restTimer } from './ui/rest-timer.js';
+import { MAIN_LIFTS } from './ui/rest-timer.js';
 import { stepperHtml, wireSteppers } from './ui/steppers.js';
 import {
   calMonthAnchor, dayViewDate, openDay, openReadinessDate, openSubstituteDate, setCalMonthAnchor,
@@ -54,12 +54,6 @@ import {
   toggleDayOff, wireExerciseRows
 } from './ui/workout-rows.js';
 
-// The screen lock is dropped whenever the page is hidden; take it back on return.
-document.addEventListener('visibilitychange', ()=>{
-  if(!restTimer) return;
-  if(document.visibilityState === 'visible' && !restTimer.done) holdScreenOn(true);
-  paintRest();
-});
 function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
 paintTodayLabel();
 let setupOpen = false;
