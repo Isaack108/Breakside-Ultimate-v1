@@ -6,6 +6,20 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### The app's address is breakside-ultimate-v1.firebaseapp.com
+
+Firebase serves the same site at `.firebaseapp.com` and `.web.app`. Players should be given only the first.
+
+- **Why:** Google sign-in is set up for that address by default. On an iPhone, signing in from the other one needs a different `authDomain` and an extra redirect address in Google's settings.
+- **Hard to change later:** training data is saved per address, so a move strands it unless it is synced or carried over with a backup.
+
+### A release is named after its contents, when it is deployed
+
+`tools/build-site.mjs` copies the files listed in `sw.js` to `dist/` and writes their hashes and a release name into the published `sw.js`.
+
+- **Why:** nobody has to remember to change a version number, and the browser refuses a file from another release. Only listed files are published.
+- **Updates wait for the player:** a new version is used after they tap the message or close the app, never in the middle of a workout.
+
 ### The code is split into ES modules, with no build step
 
 The script in `breakside.html` moved to `js/`: training engine, storage and sync, and UI. `CLAUDE.md` has the layout and the import rule, and `tests/modules.test.js` checks it. It was a move only: no behavior changed, and the known issues below are all still there.
@@ -18,15 +32,15 @@ The script in `breakside.html` moved to `js/`: training engine, storage and sync
 
 The app is no longer served from a Pi, and the Pi, Tailscale and nginx instructions are gone from the README.
 
-- **Today:** the in-app *How It Works* tab and some code comments still mention the Pi.
+- **Today:** done. Nothing in the app mentions the Pi any more.
 
 ### Hosting is Firebase Hosting on the free Spark plan
 
-- **Today:** not set up. The repository has no Firebase config files.
+- **Today:** set up in the repository, for the project `breakside-ultimate-v1`. Merging to `main` deploys.
 
 ### The app must work offline as an installed PWA
 
-- **Today:** not met from this repository. The page registers `sw.js` and links to `icons/`, but neither is in the repository, so there is no offline copy and no app icon.
+- **Today:** built, and checked in Chrome with the server stopped. Not yet checked on a real iPhone or Android phone, which [vision.md](vision.md) requires.
 
 ### Firestore is the source of truth, with an offline cache
 

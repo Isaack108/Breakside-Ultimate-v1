@@ -36,7 +36,9 @@ npm test
 
 They record what the planner does today, bugs included, and check the import rule above. They don't draw the screens, so a missing import in a click handler passes: open the app and try what you changed. Test names starting with `LOOKS WRONG` are probable bugs: fixing one means updating its test.
 
-There is no deploy command yet; Firebase Hosting is chosen but not set up.
+Merging to `main` runs the tests and deploys to <https://breakside-ultimate-v1.firebaseapp.com> (`.github/workflows/deploy.yml`). `tools/build-site.mjs` first copies the files listed in `sw.js` to `dist/` and stamps the release name; the app itself still has no build step.
+
+To test offline, run `node tools/build-site.mjs`, serve `dist/` and open <http://localhost:8080/breakside.html?sw=1>. Without `?sw=1`, localhost never uses the offline copy.
 
 ## Ground rules
 
@@ -48,15 +50,17 @@ There is no deploy command yet; Firebase Hosting is chosen but not set up.
 - **Exercise IDs and list order are data.** They drive saved ticks, swaps and rotation, so renaming, reordering or inserting changes what users see and what their history means.
 - **Viewing a week can write to it.** Opening a week can freeze past days' results, so a scoring change rewrites history. Test scoring changes on a throwaway browser profile.
 - **Shared state is reassigned only where it is declared.** Other modules read `todayStr` or `events` directly but change them through a setter (`setToday`, `setEvents`).
-- **A new file in `js/` needs a `modulepreload` line** in `breakside.html`, and top-level names must be unique across all modules. The tests check both.
+- **A new file in `js/` needs a `modulepreload` line** in `breakside.html` **and a line in `FILES`** in `sw.js`, and top-level names must be unique across all modules. The tests check all three.
+- **A file that isn't in `FILES` is not published.** That goes for icons and fonts too.
+- **Nothing the app needs to start may come from another site.** It would fail offline, or hold up the page on a weak signal.
 - **Every exercise needs a `LIMIT_TAGS` entry**, or injury limits won't remove it. Leave one out only on purpose, for work that is safe under every limit (mobility, easy bike).
 
 ## Decisions
 
 Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, storage, backup or Strava. In short:
 
-- Raspberry Pi is retired. Hosting is Firebase Hosting on the free Spark plan.
-- It must work offline as an installed PWA, so `sw.js` (not written yet) must cache every file in `js/`.
+- Raspberry Pi is retired. Hosting is Firebase Hosting on the free Spark plan, and the address is `breakside-ultimate-v1.firebaseapp.com`.
+- It must work offline as an installed PWA, so `sw.js` caches the page and every file in `js/` as one versioned set.
 - Firestore is the source of truth, with an offline cache.
 - Strava support and its proxy are being removed: don't extend them.
 - Old data doesn't need to be kept or migrated.
