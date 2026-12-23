@@ -25,7 +25,7 @@ Its injury-mitigation features (game buffers, the Foundation gate, the landing c
 
 | Pillar | Quality |
 |---|---|
-| Orange | Strength and power, on the 4-week wave |
+| Orange | Strength and power. A lighter dose in Foundation, the 4-week wave in Advanced |
 | Skill | Throwing, cutting footwork, contested disc, disc-in-hand conditioning |
 | Blue | Small-sided games, tempo, bike work, aerobic base. Repeat sprints and shuttles in Advanced only |
 | Red | Acceleration, deceleration, change of direction. Top speed, 180° turns and reactive jumps in Advanced only |
@@ -47,7 +47,7 @@ Volume is counted in units. A unit is a slot, not a set, rep, minute or load, an
 
 Counts are for the Foundation tier with no injury limits. Blue ignores this table: each session follows a season template of one or two drills.
 
-So a weekly Orange target of 6 means two full sessions. Sets and reps come from the exercise bank and do not change with units. **The system cannot measure how much work was done**: it cannot tell a heavy squat session from a light one.
+So a weekly Orange target of 6 means two full sessions. Sets and reps come from the exercise bank, or from [Foundation's own dose](#foundation-lifting), and do not change with units. **The system cannot measure how much work was done**: it cannot tell a heavy squat session from a light one.
 
 ## Weekly targets
 
@@ -154,11 +154,29 @@ Low readiness reduces both volume and intensity:
 
 | Scale | Sets | Lift RPE cap | Units |
 |---|---|---|---|
-| 85% | 4 sets become 3; 3 stay at 3 | Low end of the week's range | Unchanged |
+| 85% | 4 sets become 3; 3 stay at 3 | Low end of the day's range | Unchanged |
 | 67% | About two-thirds, never below 2 | 7 | Red, Blue and Skill cut; Orange unchanged |
 | 40% | About 40% | 6 | All four cut |
 
+## Foundation lifting
+
+A beginner used to get 4x5 squats and deadlifts, at RPE 8–9 by week 3. The [research report](research/field-sports-training.md)'s novice template is 2–3 sets of 6–12, stopping 1–3 reps short of failure, with more weight once every set reaches the top of the range (section 4 [syn]).
+
+| | Sets and reps | RPE | Reps left |
+|---|---|---|---|
+| First 4 lifting sessions | 2x8 | 6–7 | 3–4 |
+| After that | 3x6-10 | 7–8 | 2–3 |
+
+- **Why effort rises:** novices need progressively heavier loading to build strength. Foundation lasts at least 10 weeks today, so 3–4 reps left the whole time would under-load it.
+- **Never to failure.** The first lift of each session says so, and how to pick the weight.
+- **A session counts** on a finished day with at least half its lifts ticked. Sessions are counted up to the Monday of the week in question, so the dose never changes partway through a week. With one lift a week in-season, the first step lasts four weeks.
+- **Med-ball throws and carries** keep their reps or distance, because throws should stay fast and a carry has no reps to count. Only their sets change.
+- **The wave still runs underneath.** It decides which lifts you get and cuts volume in week 4, but doesn't change effort.
+- **Finished and started days keep the tier they were built in,** so unlocking Advanced doesn't change them.
+
 ## The 4-week strength wave
+
+The RPE column is for Advanced. Foundation uses the table above, whatever the week.
 
 | Week | RPE | Volume |
 |---|---|---|
@@ -262,7 +280,8 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Recovery-week thresholds | 0.4 and 0.6 | C |
 | Daily ceiling | 7 weighted units | C |
 | Skill load weight | 0.5 | C |
-| Exercise choice, sets and reps | See the exercise bank | Provenance unknown for those inherited from version 1; not evaluated |
+| Foundation lifting: sets, reps, effort and the 4 sessions before the step up | See [Foundation lifting](#foundation-lifting) | C |
+| Exercise choice, and sets and reps in Advanced | See the exercise bank | Provenance unknown for those inherited from version 1; not evaluated |
 
 These have no tier because they came after the dossier or were not rated in it:
 
@@ -339,7 +358,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

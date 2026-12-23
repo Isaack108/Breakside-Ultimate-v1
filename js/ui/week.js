@@ -6,6 +6,7 @@ import {
   saveDateStatus, saveEvents, settings, todayStr
 } from '../storage/state.js';
 import { getEffectiveStatus } from '../engine/calendar.js';
+import { isAdvanced } from '../engine/limits.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
@@ -140,6 +141,13 @@ $('#hp-setup-head').onclick = ()=>{ setupOpen = !setupOpen; $('#hp-setup-card').
 $('#hp-week-prev').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, -7)); renderDays(); };
 $('#hp-week-next').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, 7)); renderDays(); };
 
+// Foundation keeps its effort in week 4 and only does less.
+function deloadBannerHtml(){
+  return '<div class="hp-info-banner"><b>Deload week (week 4/4)</b> — ' + (isAdvanced()
+    ? 'RPE drops to 6-7 <i>and</i> prescribed volume comes down (Orange &minus;40%, Red &minus;30%). Adaptation happens here, not in week 3.'
+    : 'prescribed volume comes down (Orange &minus;40%, Red &minus;30%). Keep your usual weights and effort, and just do less.') + '</div>';
+}
+
 // ---------- render: week view ----------
 export async function renderDays(){
   const el = $('#hp-days');
@@ -167,7 +175,7 @@ export async function renderDays(){
 
   let phaseBanner = '';
   if(isDeload){
-    phaseBanner += '<div class="hp-info-banner"><b>Deload week (week 4/4)</b> — RPE drops to 6-7 <i>and</i> prescribed volume comes down (Orange &minus;40%, Red &minus;30%). Adaptation happens here, not in week 3.</div>';
+    phaseBanner += deloadBannerHtml();
   }
   if(phase === 'inseason'){
     phaseBanner += '<div class="hp-info-banner"><b>In-season maintenance</b> — Orange volume is cut to about two-thirds while the RPE target stays where it is. Games carry the load; the lifts exist to hold what you built.</div>';

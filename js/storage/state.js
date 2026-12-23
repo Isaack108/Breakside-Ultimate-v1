@@ -16,7 +16,7 @@ export let dateStatusCache = {};  // dateStr -> {level, off} manual per-date set
 export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength}]
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done}
-export let planCache = {};        // dateStr -> frozen prescription {counts, prehab, rest, rows, why} or null
+export let planCache = {};        // dateStr -> frozen prescription {counts, prehab, rest, rows, why, tier} or null
 export let overloadLog = {};      // dateStr -> { slotKey: {exId, w, reps, rpe} }
 export let tests = [];            // [{id, date, bw, oneRm, jump, height, landA, landB, landC, shuttle, shuttleTarget}]
 export let activities = [];       // [{id, date, type, min, hr, kcal, source, name}]
@@ -88,7 +88,8 @@ export async function saveDayOverrides(dateStr){
 // Before, every render rebuilt every day from current settings: finished days
 // were rewritten and scored against work nobody saw, and a workout already in
 // progress could change under you. Rows keep the default exercise, not a
-// swap, so swaps stay separate and can still be reset to Auto.
+// swap, so swaps stay separate and can still be reset to Auto. The tier is kept
+// because it sets how much of each lift the day had (see engine/lifting.js).
 const isPlan = p => isObj(p) && isObj(p.counts) && Array.isArray(p.rows);
 export async function loadDayPlan(dateStr){
   if(planCache[dateStr] !== undefined) return planCache[dateStr];
@@ -100,7 +101,7 @@ export async function loadDayPlan(dateStr){
 // still on its way (see historyMode in sync.js); a real freeze replaces it.
 export async function freezeDay(d, rows, why, preview){
   if(!d || d.status.isOff || (planCache[d.dateStr] && !planCache[d.dateStr].preview)) return;
-  const plan = { v:1, why, counts: Object.assign({}, d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
+  const plan = { v:1, why, tier: settings.tier, counts: Object.assign({}, d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
     rows: rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color, catKey:r.catKey,
       occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex })) };
   planCache[d.dateStr] = plan;

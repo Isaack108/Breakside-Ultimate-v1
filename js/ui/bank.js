@@ -1,6 +1,8 @@
 // The Exercises tab: filters, search and how-tos for the whole bank.
 import { COLOR_ORDER, COLORS, EXERCISES, findExercise } from '../data.js';
 import { esc } from '../util.js';
+import { todayStr } from '../storage/state.js';
+import { doseLift } from '../engine/lifting.js';
 import { easedAreas, exerciseBlocked, isAdvanced, limits } from '../engine/limits.js';
 import { volFor } from '../engine/volume.js';
 import { $, $$, toast } from './dom.js';
@@ -13,6 +15,9 @@ let searchTerm = '';
 // Exercises whose how-to is expanded; kept across re-renders so typing in the
 // search box does not collapse what you are reading.
 const openHowIds = new Set();
+
+// The sets and reps shown for an exercise: what you would do today.
+const bankVol = ex => volFor(doseLift(ex, { dateStr: todayStr }));
 
 export function renderFilterRow(){
   const el = $('#hp-filter-row');
@@ -65,7 +70,7 @@ export function renderBank(){
                   (ex.tier === 'advanced' && !cat.tier ? ' <span class="hp-adv-badge">' + (adv?'ADV':'🔒') + '</span>' : '') +
                   (exerciseBlocked(ex) ? '<span class="hp-lim-badge skip">SKIPPED</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? '<span class="hp-lim-badge easy">LIGHTER</span>' : '') +
                 '</span></button>' +
-                '</td><td class="vol">' + esc(volFor(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +
+                '</td><td class="vol">' + esc(bankVol(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +
                 '<tr class="hp-how-row" id="hp-how-' + ex.id + '"' + (open ? '' : ' hidden') + '><td colspan="3">' + howHtml(ex, true) +
                   (limits().skipEx.indexOf(ex.id) >= 0 ? '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">Skipped: bring it back</button>'
                     : exerciseBlocked(ex) ? '<div class="hp-swap-hint">Left out while your injury limits are on.</div>'

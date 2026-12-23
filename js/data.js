@@ -16,6 +16,7 @@ export const TRAINABLE = ['orange','red','blue','skill'];
 // `tier:'advanced'` on a category or an exercise hides it until the Foundation
 // gate in the Athlete tab is passed. Everything untagged is Foundation-tier.
 export const EXERCISES = {
+  // `vol` here is what Advanced does. engine/lifting.js sets Foundation's lighter sets and reps.
   orange: [
     { key:'squat_hinge', label:'Squat / Hinge', units:2, list:[
       {id:'o1', name:'Trap Bar Deadlift', vol:'4x5', ben:'Posterior chain power out of cuts'},
@@ -225,7 +226,7 @@ export const HOW_TO = {
        'Lower slowly and finish all reps on one leg before switching.'],
   o7: ['Hold dumbbells at your sides and stand tall.',
        'Take a long step and lower until your back knee almost touches the ground, front knee over the foot.',
-       'Push through the front foot and bring the back leg through into the next step. Count 10 steps per leg.'],
+       'Push through the front foot and bring the back leg through into the next step. Count each leg separately.'],
   o8: ['Hang with your hands just outside shoulder width and pull your shoulders down, away from your ears.',
        'Pull until your chin clears the bar, then lower all the way to a straight-arm hang. No kipping or swinging.',
        'If you cannot do 6 yet, use an assistance band, or do inverted rows under a bar with your body straight.'],
@@ -503,7 +504,8 @@ const EST_MIN = {
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8,
   g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3
 };
-export const estMinutes = rows => rows.reduce((sum, r)=> sum + (EST_MIN[r.ex.id] || 8), 0);
+// `timeShare` is how much of the bank's sets a day has, for lifts with a lighter dose.
+export const estMinutes = rows => Math.round(rows.reduce((sum, r)=> sum + (EST_MIN[r.ex.id] || 8) * (r.ex.timeShare || 1), 0));
 
 // ---------- game intensity scale ----------
 // blocksHeavy is now the actual gate for classifying a day as "blocked"

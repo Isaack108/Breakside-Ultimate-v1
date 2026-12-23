@@ -206,12 +206,14 @@ test('the easy warm-up applies to a started day, and finished days keep what the
 
 test('Easier keeps light work with about two-thirds of the sets', async () => {
   const app = await openLiftDay();
+  // Four lifting sessions done: a newer player has 2 sets, which are never cut further.
+  app.set('compliance', Object.fromEntries(['02', '09', '16', '23'].map(n => ['2026-02-' + n, { p: 10, d: 10, status: 'complete', op: 6, od: 6 }])));
   await app.setLimits({ areas: { squat: 'easy' } });
   const w = await app.openWeek(MON);
   // Split squats load it hard, so a single-leg RDL replaces them. The trap bar uses it lightly and stays.
   assert.equal(idsOn(w, WED), 'g16 o1 o5 o8 o10 o12 o14 g1 g2');
   const html = app.call('exerciseRowsHtml', w.days[2], w.rowsByDate[WED]);
-  assert.match(html, /3x5 \(trimmed from 4x5\)/);
+  assert.match(html, /2x6-10 \(trimmed from 3x6-10\)/);
 });
 
 test('hurt mid-workout: what is left changes, finished days do not', async () => {
