@@ -6,6 +6,16 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### Foundation lifts lighter, and steps up after four sessions
+
+PR 3 of the [change plan](research/change-plan.md#14-beginner-lifting), built: change 14, option A. The rules are in [training-principles.md](training-principles.md#foundation-lifting).
+
+- **Effort rises to RPE 7–8 after four sessions,** as change 14's table says. The build order said RPE 7 at most. The owner chose the table: the report's novice template stops 1–3 reps short of failure and says novices need progressively heavier loading, and Foundation lasts 8 or more weeks, so 3–4 reps left the whole time would under-load it.
+- **Never to failure in Foundation.** The first lift of every session says so.
+- **It counts lifting sessions, not trained weeks.** A session is a finished day with at least half its lifts ticked. The count is taken on Monday, so the dose never changes partway through a week.
+- **A finished or started day keeps the dose of the tier it was built in.** The day's frozen plan now stores the tier. Otherwise unlocking Advanced would show old 2x8 days as 4x5.
+- **Left for later:** new beginner lifts, fewer lifts in a session and the step up to barbells (PR 17), and real deloads (PR 22). Until then week 4 still cuts exercises, at the same effort.
+
 ### Foundation has no top speed, 180° turns or repeat sprints
 
 PR 2 of the [change plan](research/change-plan.md#build-order), built: change 7, and change 4 except its flying 10s. The rules are in [training-principles.md](training-principles.md#placing-the-week).

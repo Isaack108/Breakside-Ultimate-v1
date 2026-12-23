@@ -79,6 +79,12 @@ export function foundationProgress(before){
 // Finished weeks of training before the week a date is in. What it decides cannot
 // change partway through a week, and a finished day keeps what it had.
 export const weeksTrainedBefore = dateStr => foundationProgress(mondayOf(dateStr)).adherentWeeks;
+// Lifting days before the week a date is in, counting those with at least half the
+// lifts ticked. Like the weeks above, it never changes partway through a week.
+export function liftSessionsBefore(dateStr){
+  const monday = mondayOf(dateStr);
+  return Object.keys(compliance).filter(d=>d < monday && compliance[d].op > 0 && (compliance[d].od || 0) / compliance[d].op >= 0.5).length;
+}
 export function tierGateStatus(){
   const prog = foundationProgress();
   const t = latestTest();

@@ -240,7 +240,7 @@ window after — each as long as you set. Events also pause your strength cycle
 
 | | Pillar | What it is |
 |---|---|---|
-| 🟠 | **Orange** | Strength & power. Runs on a 4-week RPE wave. |
+| 🟠 | **Orange** | Strength & power. Lighter in Foundation; a 4-week RPE wave in Advanced. |
 | 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. |
 | 🔵 | **Blue** | Conditioning — small-sided games, tempo runs, bike work, aerobic base. Repeat sprints and shuttles once you reach Advanced. |
 | 🔴 | **Red** | Acceleration, deceleration, change of direction. Top speed, 180° turns and reactive jumps once you reach Advanced. Always concentrated into one day. |
@@ -389,9 +389,25 @@ finished days keep what they had. A banner on Today and This Week shows what
 you are working around until you clear it. If pain lasts more than a week or
 two or keeps getting worse, see a physio or doctor.
 
+## Lifting in Foundation
+
+Foundation uses the same lifts as Advanced with fewer sets and no heavy week.
+
+| | Sets and reps | Effort |
+|---|---|---|
+| **First 4 lifting sessions** | 2 sets of 8 | RPE 6-7: stop with 3-4 reps left |
+| **After that** | 3 sets of 6-10 | RPE 7-8: stop with 2-3 reps left |
+
+- **Never lift to failure.** Add weight once every set reaches 10 reps.
+- **A session counts** when you tick at least half its lifts. The step up comes at
+  the start of the next week, never partway through one.
+- **Carries and med-ball throws** keep their distance and reps; only the sets change.
+- **The four-week cycle below still runs.** It changes your lifts every four weeks
+  and does less in week 4, but your effort stays the same.
+
 ## The 4-week strength wave
 
-Orange sessions cycle: weeks 1–3 step up in RPE, week 4 deloads.
+In Advanced, Orange sessions cycle: weeks 1–3 step up in RPE, week 4 deloads.
 
 | Week | Target | Volume |
 |---|---|---|
@@ -406,7 +422,7 @@ The wave **pauses** during tapers, events and recovery windows, and in weeks who
 lifts mostly didn't happen (under half the lift exercises ticked), so it stays in
 phase with your season and your actual training. Rest days don't pause it.
 
-Log your sets with **▤** so you can check the wave is real: week 3 should be
+Log your sets with **▤** so you can check the wave is real: in Advanced, week 3 should be
 heavier than week 1 at the same RPE. If it is not, the wave is not working, and
 the Athlete tab will show you that.
 

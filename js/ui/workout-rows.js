@@ -7,11 +7,11 @@ import {
   saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
+import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
 import {
   catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, trimMinutes, warmUpIsEasy
 } from '../engine/limits.js';
 import { tierLabel } from '../engine/planner.js';
-import { getProgressionWeek, getRPETargetForWeek } from '../engine/progression.js';
 import { activityOnDate } from '../engine/scoring.js';
 import { extraSwaps } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
@@ -52,7 +52,7 @@ export function dayChipsHtml(d, withTime){
     if(n <= 0) return;
     const c = COLORS[color];
     const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 ? ' (low volume, still max effort)' : '');
-    const rpeTarget = color==='orange' ? getRPETargetForWeek(getProgressionWeek(d.dateStr)) : null;
+    const rpeTarget = color==='orange' ? liftTarget(d) : null;
     html += '<div class="hp-chip" style="background:' + c.dim + '; color:' + c.hex + '">' + c.label + ' · ' + sizeText +
       (rpeTarget ? ' · ' + rpeTarget.label : '') + '</div>';
   });
@@ -100,6 +100,7 @@ export function exerciseRowsHtml(d, rows){
   // full volume back after the first tick. Injury limits apply from today on.
   const live = d.dateStr >= todayStr;
   const readinessScale = d.readinessScale ? d.readinessScale.scale : 1;
+  const logDef = liftLogDefaults(d);
   return rows.map(r=>{
     const baseVol = volFor(r.ex);
     const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
@@ -145,7 +146,7 @@ export function exerciseRowsHtml(d, rows){
           '<option value="">— Auto (rotates weekly) —</option>' +
           (live ? catsForPlan : catsFor)(r.color).filter(c=>c.key===r.catKey).reduce((acc,c)=>c.list,[]).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId))
             .concat(extras).map(ex=>
-            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(ex)) + '</option>').join('') +
+            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseLift(ex, d))) + '</option>').join('') +
         '</select>' +
         '<div class="hp-swap-hint">' + (extras.length ? 'Runs that need no group or equipment are listed too.' : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + ' Set back to Auto to let it rotate.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
@@ -156,8 +157,8 @@ export function exerciseRowsHtml(d, rows){
         '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted — verifies the wave is progressing, not just displaying a target.</div>' +
         '<div class="hp-load-grid">' +
           stepperHtml('w', logRec ? logRec.w : (prevLog ? prevLog.w : null), {step:5, min:0, max:800, def: prevLog ? prevLog.w : 95, sub:'weight'}) +
-          stepperHtml('reps', logRec ? logRec.reps : (prevLog ? prevLog.reps : 5), {step:1, min:1, max:30, def:5, sub:'reps'}) +
-          stepperHtml('rpe', logRec ? logRec.rpe : (prevLog ? prevLog.rpe : 8), {step:0.5, min:5, max:10, digits:1, def:8, sub:'RPE'}) +
+          stepperHtml('reps', logRec ? logRec.reps : (prevLog ? prevLog.reps : logDef.reps), {step:1, min:1, max:30, def:logDef.reps, sub:'reps'}) +
+          stepperHtml('rpe', logRec ? logRec.rpe : (prevLog ? prevLog.rpe : logDef.rpe), {step:0.5, min:5, max:10, digits:1, def:logDef.rpe, sub:'RPE'}) +
         '</div>' +
         '<div class="hp-btn-row"><button class="hp-btn primary" data-role="load-save">Save set</button>' +
           (logRec ? '<button class="hp-btn danger" data-role="load-clear">Delete</button>' : '') + '</div>' +
@@ -228,10 +229,11 @@ export function wireExerciseRows(container, d, rows, rerender){
     const exId = row ? row.dataset.exid : null;
     const existing = (overloadLog[dateStr] || {})[slotKey];
     const prev = lastLoadFor(exId, dateStr);
+    const logDef = liftLogDefaults(d);
     const state = {
       w: existing ? existing.w : (prev ? prev.w : null),
-      reps: existing ? existing.reps : (prev ? prev.reps : 5),
-      rpe: existing ? existing.rpe : (prev ? prev.rpe : 8)
+      reps: existing ? existing.reps : (prev ? prev.reps : logDef.reps),
+      rpe: existing ? existing.rpe : (prev ? prev.rpe : logDef.rpe)
     };
     panel.onclick = (ev)=> ev.stopPropagation();
     wireSteppers(panel, state);
@@ -239,10 +241,10 @@ export function wireExerciseRows(container, d, rows, rerender){
     if(saveBtn) saveBtn.onclick = async (ev)=>{
       ev.stopPropagation();
       if(state.w == null){ toast('Enter the weight you used first (tap + or −).', 'warn'); return; }
-      if(state.reps == null) state.reps = 5;
+      if(state.reps == null) state.reps = logDef.reps;
       await markStarted();
       if(!overloadLog[dateStr]) overloadLog[dateStr] = {};
-      overloadLog[dateStr][slotKey] = { exId, w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? 8 : state.rpe) };
+      overloadLog[dateStr][slotKey] = { exId, w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? logDef.rpe : state.rpe) };
       await saveOverload();
       setOpenLoadSlotKey(null);
       toast('Set logged.', 'success');

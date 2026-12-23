@@ -9,12 +9,13 @@ import {
 import { historyMode } from '../storage/sync.js';
 import { SEASON_GAME_WINDOW } from './calendar.js';
 import { doseLanding, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
+import { doseLifts, liftTarget } from './lifting.js';
 import { catsForPlan, exerciseBlocked } from './limits.js';
 import {
   blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, getOrderNote, pickExercise,
   PLACED_CATS, SKILL_ROTATION, withOccurrence
 } from './planner.js';
-import { getProgressionWeek, getRPETargetForWeek, progressionCycle } from './progression.js';
+import { getProgressionWeek, progressionCycle } from './progression.js';
 import { RHR_BASELINE_DAYS } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
@@ -85,7 +86,7 @@ function buildWeekRows(days){
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
       if(d.plan.rows.some(p=>p.color === 'skill')) skillSession++;
       if(d.landing) landingTurn++;
-      out[d.dateStr] = doseSpeed(doseLanding(rows, d), d);
+      out[d.dateStr] = doseLifts(doseSpeed(doseLanding(rows, d), d), d);
       return;
     }
     COLOR_ORDER.forEach(color=>{
@@ -193,7 +194,7 @@ function buildWeekRows(days){
       const exercise = overrideId ? (warmOk.find(x=>x.id===overrideId) || base) : base;
       rows.unshift(makeRow('green', warm, exercise, base, slotKey, 0, -1, null));
     }
-    out[d.dateStr] = doseSpeed(doseLanding(rows, d), d);
+    out[d.dateStr] = doseLifts(doseSpeed(doseLanding(rows, d), d), d);
   });
   return out;
 }
@@ -278,7 +279,7 @@ export function annotateRows(d, rows){
     r.checked = checked.has(r.slotKey);
     if(r.checked) done++;
     r.progWeek = r.color==='orange' ? getProgressionWeek(d.dateStr) : null;
-    r.rpeTarget = r.progWeek ? getRPETargetForWeek(r.progWeek) : null;
+    r.rpeTarget = r.progWeek ? liftTarget(d, r.ex) : null;
   });
   return { total: rows.length, done };
 }

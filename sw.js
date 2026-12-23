@@ -29,6 +29,7 @@ const FILES = [
   'js/data.js',
   'js/engine/calendar.js',
   'js/engine/landing.js',
+  'js/engine/lifting.js',
   'js/engine/limits.js',
   'js/engine/planner.js',
   'js/engine/progression.js',
