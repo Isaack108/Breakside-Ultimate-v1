@@ -83,7 +83,7 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 
 - **Accelerations, stops and planned cuts.** Stops and 45° or 90° cuts are at moderate speed, where the [research report](research/field-sports-training.md) starts beginners (section 2).
 - **No top speed.** All-out sprinting in week 1 is a hamstring risk, and the report adds flying sprints only after 4–6 weeks. Relaxed flying 10s come later ([change plan](research/change-plan.md#4-building-up-to-top-speed)). Until then the acceleration card says that practice supplies the fast running.
-- **Skipping *Top-speed sprinting* removes the accelerations and falling starts too,** and in Advanced the sled sprints and the depth jumps that end in a sprint. Easier trims them. A player with a pulled hamstring expects that limit to cover every sprint. Stops and cuts stay unless *Short sprints & cutting* is skipped.
+- **Skipping *Top-speed sprinting* removes the accelerations and falling starts too,** the sprints inside skill drills (cut-timing reads, ladder exits, throw-and-chase), and in Advanced the sled sprints and the depth jumps that end in a sprint. Easier trims them. A player with a pulled hamstring expects that limit to cover every sprint. Stops and cuts stay unless *Short sprints & cutting* is skipped.
 - **The field warm-up slows down with that limit, in both tiers.** While *Top-speed sprinting* is skipped, its build-up runs to 80–90% become easy runs under 70%, so it still warms the player up without fast running.
 - **No 5-10-5s.** The report brings in 135–180° turns after the first 8–12 weeks.
 - **Six accelerations, growing with trained weeks:** 10 m in weeks 1–2, 15 m in week 3, 20 m from week 4. Falling starts stay at 10 m. The distance is the same in both tiers, so unlocking Advanced never changes a finished day.
@@ -135,6 +135,18 @@ Landing practice is among the best-supported ways to protect the knee ([research
 - Nordic curls and Copenhagen planks are defaults (tier A): twice a week, once in-season.
 - They never go on the rest day, a hard day, the day before one, a day scaled to 67% or less, or within two days of a tournament, because of the soreness they cause.
 - Ankle and calf work is twice a week in every phase.
+
+## Injury limits
+
+The report leaves training around an injury to clinicians, so all of this is our judgement (tier C). **A clinician should review the groin limit before v1.0.**
+
+- **Every exercise belongs to the areas it uses,** lightly or hard. Skip removes both. Easier removes what loads the area hard and trims the rest to about two-thirds. The only exercises in no area are safe under every limit: mobility, bird dogs, breathing, balance, easy bike, and the gym warm-up without whatever hurts.
+- **Groin & inner thigh, loaded hard:** Copenhagen planks, sideways bounds, and hard cuts and turns, which include small-sided games.
+- **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, repeat sprints and shuttles, and layouts.
+- **What a groin Skip keeps:** tempo and easy running, moderate-speed stops, bike work, lifts, throwing, and two-foot and forward landings.
+- **The field warm-up under a groin Skip** is straight ahead only, with easy runs under 70% instead of build-ups.
+- **All-out bike and rower work uses *Squats & lunges* lightly.** With that skipped, conditioning is running or easy aerobic work.
+- **Layouts load *Jumping & landing* hard, and calf raises use it lightly.**
 
 ## Readiness
 
@@ -305,6 +317,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | Wave pause threshold | Under half of lift exercises ticked |
 | Auto season thresholds | 28 and 70 days; 3 and 5 games |
 | "Easier" injury limit | About two-thirds of sets or minutes, RPE 7 |
+| What each injury limit covers | `LIMIT_TAGS` in the code; see [Injury limits](#injury-limits) |
 
 ## Known limitations
 

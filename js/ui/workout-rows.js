@@ -9,9 +9,9 @@ import {
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
 import {
-  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, trimMinutes, warmUpIsEasy
+  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, trimMinutes, warmUpNote
 } from '../engine/limits.js';
-import { tierLabel } from '../engine/planner.js';
+import { isStopOrCut, tierLabel } from '../engine/planner.js';
 import { activityOnDate } from '../engine/scoring.js';
 import { extraSwaps } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
@@ -51,7 +51,7 @@ export function dayChipsHtml(d, withTime){
     const n = pillarCount(d, color);
     if(n <= 0) return;
     const c = COLORS[color];
-    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 ? ' (low volume, still max effort)' : '');
+    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !(d.rows && d.rows.some(r=>r.color === 'red' && isStopOrCut(r.catKey))) ? ' (low volume, still max effort)' : '');
     const rpeTarget = color==='orange' ? liftTarget(d) : null;
     html += '<div class="hp-chip" style="background:' + c.dim + '; color:' + c.hex + '">' + c.label + ' · ' + sizeText +
       (rpeTarget ? ' · ' + rpeTarget.label : '') + '</div>';
@@ -126,7 +126,7 @@ export function exerciseRowsHtml(d, rows){
           '<div class="hp-ex-meta">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + ' · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? '<div class="hp-ex-order-note">' + r.orderNote + '</div>' : '') +
           (eased.length ? '<div class="hp-ex-limit">Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', ')) + '</div>' : '') +
-          (live && warmUpIsEasy(r.ex) ? '<div class="hp-ex-limit">For your limit: easy running under 70%, no build-ups</div>' : '') +
+          (live && warmUpNote(r.ex) ? '<div class="hp-ex-limit">' + warmUpNote(r.ex) + '</div>' : '') +
           (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>Week ' + r.progWeek + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
             (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '') + '</div>' : '') +
           (logRec ? '<div class="hp-load-prev">Logged: ' + logRec.w + ' x ' + logRec.reps + ' @ RPE ' + logRec.rpe +
