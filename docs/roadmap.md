@@ -52,6 +52,7 @@ The landing block should show as one grouped item ([why](decisions.md#foundation
 ## Phase 5: timer alerts and release
 
 1. Timer alerts
-2. Audit the app against [vision.md](vision.md)
-3. Use it for a real week
-4. Tag v1.0
+2. Clinician review of the injury and illness advice and of what the groin limit covers ([why](research/change-plan.md#still-open))
+3. Audit the app against [vision.md](vision.md)
+4. Use it for a real week
+5. Tag v1.0

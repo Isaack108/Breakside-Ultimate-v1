@@ -1,5 +1,5 @@
 // Which exercises you can be given: your tier, and what an injury or limit rules out.
-import { EASY_WARM_UP_STEP, EXERCISES, findExercise, HOW_TO } from '../data.js';
+import { EASY_WARM_UP_STEP, EXERCISES, findExercise, HOW_TO, STRAIGHT_WARM_UP_STEP } from '../data.js';
 import { isDate, isObj } from '../util.js';
 import { settings } from '../storage/state.js';
 
@@ -38,12 +38,13 @@ export function catsFor(color){
 // hardest and trims sets and minutes on the rest; Skip drops everything that
 // uses it. Single exercises can also be skipped by name ("this hurts").
 export const LIMIT_AREAS = [
-  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'flying sprints, accelerations and sled sprints',
-    foundationHint:'accelerations and falling starts, the fastest running in Foundation' },
+  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'flying sprints, accelerations, sled sprints and the sprints in disc drills',
+    foundationHint:'accelerations, falling starts and the sprints in disc drills' },
   { key:'cutting',  group:'Running & jumping', label:'Short sprints & cutting', hint:'acceleration, cuts, stops, agility' },
-  { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'landing drills, bounds, skying for the disc' },
+  { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'landing drills, bounds, skying for the disc, layouts, calf raises' },
   { key:'running',  group:'Running & jumping', label:'Running conditioning',    hint:'tempo, shuttles, repeat sprints, long runs' },
-  { key:'squat',    group:'Lifting',           label:'Squats & lunges',         hint:'knee-dominant leg lifts' },
+  { key:'groin',    group:'Running & jumping', label:'Groin & inner thigh',     hint:'Copenhagen planks, cuts and sideways moves, all-out sprints, layouts' },
+  { key:'squat',    group:'Lifting',           label:'Squats & lunges',         hint:'knee-dominant leg lifts, all-out bike work' },
   { key:'hinge',    group:'Lifting',           label:'Deadlifts & hamstrings',  hint:'hinges, RDLs, Nordics, lower back' },
   { key:'push',     group:'Lifting',           label:'Pushing',                 hint:'presses: chest and shoulders' },
   { key:'pull',     group:'Lifting',           label:'Pulling & grip',          hint:'rows, pull-ups, carries: back, arms, hands' },
@@ -53,24 +54,27 @@ export const LIMIT_AREAS = [
 ];
 export const LIMIT_LEVELS = [{ key:'full', label:'Full' }, { key:'easy', label:'Easier' }, { key:'skip', label:'Skip' }];
 // What each exercise asks of those areas: 1 uses it, 2 loads it hard.
-// Exercises not listed (mobility, breathing, most prehab) ask nothing of them.
+// Exercises not listed (mobility, breathing, balance, easy bike) are safe under every limit.
+// The gym warm-up is one of them: its how-to says to leave out whatever hurts.
 // Accelerations count as speed too: a player with a pulled hamstring picks "Top-speed
-// sprinting", so it has to take out every sprint.
+// sprinting", so it has to take out every sprint, including those inside skill drills.
+// The groin covers whatever cuts, turns, shuffles, sprints or dives. Two are left out on
+// purpose: stops at moderate speed (r7), and the field warm-up (g15), which eases instead.
 const LIMIT_TAGS = {
   o1:{hinge:2, squat:1, pull:1}, o2:{squat:2}, o3:{squat:2, hinge:1}, o4:{squat:2}, o5:{hinge:1}, o6:{squat:1}, o7:{squat:2},
   o8:{pull:2}, o9:{pull:1}, o10:{push:2}, o11:{push:1}, o12:{core:1}, o13:{core:2}, o16:{core:2}, o14:{pull:2, core:1}, o15:{pull:1, core:1},
   o20:{squat:2, jumping:2}, o21:{hinge:2, jumping:2, pull:1}, o22:{squat:2, jumping:2},
-  r15:{cutting:1, speed:1}, r16:{cutting:1, speed:1}, r1:{speed:2}, r2:{speed:2}, r11:{cutting:1, speed:1}, r12:{speed:2},
-  r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1}, r9:{cutting:2}, r10:{cutting:2},
-  r20:{jumping:2, cutting:1, speed:1}, r21:{cutting:1, squat:1, speed:1}, r22:{jumping:2, speed:2}, r13:{jumping:2}, r14:{jumping:2},
-  b1:{running:2, cutting:1}, b8:{running:2, cutting:2}, b2:{running:2, cutting:1}, b9:{running:2, cutting:1}, b4:{running:1}, b3:{running:1},
-  b6:{pull:1}, b7:{running:2, cutting:2, throwing:1, catching:1}, b23:{running:2, cutting:1}, b20:{running:2, cutting:1}, b21:{running:2, cutting:2}, b22:{running:2, cutting:1},
+  r15:{cutting:1, speed:1, groin:1}, r16:{cutting:1, speed:1, groin:1}, r1:{speed:2, groin:1}, r2:{speed:2, groin:1}, r11:{cutting:1, speed:1, groin:1}, r12:{speed:2, groin:1},
+  r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1, groin:2}, r9:{cutting:2, groin:2}, r10:{cutting:2, groin:2},
+  r20:{jumping:2, cutting:1, speed:1, groin:1}, r21:{cutting:1, squat:1, speed:1, groin:1}, r22:{jumping:2, speed:2, groin:1}, r13:{jumping:2}, r14:{jumping:2},
+  b1:{running:2, cutting:1, groin:1}, b8:{running:2, cutting:2, groin:2}, b2:{running:2, cutting:1, groin:1}, b9:{running:2, cutting:1, groin:1}, b4:{running:1}, b3:{running:1},
+  b5:{squat:1}, b6:{pull:1, squat:1}, b7:{running:2, cutting:2, throwing:1, catching:1, groin:2}, b23:{running:2, cutting:1, groin:1}, b20:{running:2, cutting:1, groin:1}, b21:{running:2, cutting:2, groin:2}, b22:{running:2, cutting:1, groin:1},
   s1:{throwing:2}, s2:{throwing:2}, s3:{throwing:1}, s4:{throwing:1}, s5:{throwing:2}, s16:{throwing:2},
-  s6:{cutting:1, catching:1}, s7:{cutting:2}, s8:{cutting:1}, s9:{cutting:1}, s17:{cutting:2, catching:1},
-  s10:{catching:2}, s11:{jumping:2, catching:1}, s12:{catching:1}, s13:{catching:1}, s18:{catching:2, cutting:1},
-  s14:{running:1, throwing:1, catching:1}, s15:{cutting:1},
-  g1:{hinge:2}, g9:{core:1}, g15:{running:1, cutting:1},
-  g17:{jumping:1}, g18:{jumping:1}, g19:{jumping:2}, g20:{jumping:2, cutting:1}, g21:{jumping:1}, g22:{jumping:1}
+  s6:{cutting:1, catching:1, speed:1, groin:1}, s7:{cutting:2, groin:2}, s8:{cutting:1, speed:1, groin:1}, s9:{cutting:1, groin:1}, s17:{cutting:2, catching:1, groin:2},
+  s10:{catching:2, jumping:2, groin:1}, s11:{jumping:2, catching:1}, s12:{catching:1}, s13:{catching:1}, s18:{catching:2, cutting:1, jumping:2, groin:1},
+  s14:{running:1, throwing:1, catching:1, speed:1, groin:1}, s15:{cutting:1, groin:1},
+  g1:{hinge:2}, g2:{groin:2}, g9:{core:1}, g14:{jumping:1}, g15:{running:1, cutting:1},
+  g17:{jumping:1}, g18:{jumping:1}, g19:{jumping:2}, g20:{jumping:2, cutting:1, groin:1}, g21:{jumping:1}, g22:{jumping:1}
 };
 // What the editor says an area covers, at your tier.
 export const limitHint = area => (!isAdvanced() && area.foundationHint) || area.hint;
@@ -108,14 +112,22 @@ export function easedAreas(ex, L){
   if(!tags) return [];
   return LIMIT_AREAS.filter(a=> tags[a.key] === 1 && limitLevel(a.key, L) === 'easy');
 }
-// With top speed skipped, at either tier, the field warm-up ends in easy runs instead
-// of build-ups to 80-90%, so it still warms you up.
+// With top speed or the groin skipped, at either tier, the field warm-up ends in easy
+// runs instead of build-ups to 80-90%, so it still warms you up. With the groin skipped
+// it also leaves out the sideways running.
 const FIELD_WARM_UP = 'g15';
-export const warmUpIsEasy = ex => ex.id === FIELD_WARM_UP && limitLevel('speed') === 'skip';
+const isSkipped = area => limitLevel(area) === 'skip';
+const warmUpIsEasy = ex => ex.id === FIELD_WARM_UP && (isSkipped('speed') || isSkipped('groin'));
+// The same in a few words, for the card: a player who knows the warm-up won't open its how-to.
+export function warmUpNote(ex){
+  if(!warmUpIsEasy(ex)) return '';
+  return 'For your limit: easy running under 70%, no build-ups' + (isSkipped('groin') ? ' and nothing sideways' : '');
+}
 // How to do an exercise. `live` is false for past days, which keep what they had.
 export function howToSteps(ex, live){
   const steps = HOW_TO[ex.id] || [];
-  return live && warmUpIsEasy(ex) ? steps.slice(0, -1).concat(EASY_WARM_UP_STEP) : steps;
+  if(!live || !warmUpIsEasy(ex)) return steps;
+  return [isSkipped('groin') ? STRAIGHT_WARM_UP_STEP : steps[0]].concat(steps.slice(1, -1), EASY_WARM_UP_STEP);
 }
 // The bank as the planner sees it: your limits applied, empty categories gone.
 export function catsForPlan(color){

@@ -357,11 +357,12 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
 | Area | Covers |
 |---|---|
-| Top-speed sprinting | every sprint: accelerations and falling starts, plus flying and sled sprints in Advanced |
+| Top-speed sprinting | every sprint: accelerations, falling starts and the sprints in disc drills, plus flying and sled sprints in Advanced |
 | Short sprints & cutting | acceleration, cuts, stops, agility |
-| Jumping & landing | landing drills, bounds, skying for the disc |
+| Jumping & landing | landing drills, bounds, skying for the disc, layouts, calf raises |
 | Running conditioning | tempo, shuttles, repeat sprints, long runs |
-| Squats & lunges | knee-dominant leg lifts |
+| Groin & inner thigh | Copenhagen planks, cuts and sideways moves, all-out sprints, layouts |
+| Squats & lunges | knee-dominant leg lifts, all-out bike work |
 | Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back |
 | Pushing | presses: chest and shoulders |
 | Pulling & grip | rows, pull-ups, carries: back, arms, hands |
@@ -375,13 +376,15 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
   planned at all (skip all running and jumping and there is no speed day); a
   pillar left partly empty just gets a shorter session. With top-speed sprinting
   skipped, the field warm-up ends in easy runs under 70% instead of build-up runs.
+  With the groin skipped it also leaves out everything sideways.
 - **One exercise:** tap it in a workout and choose **This hurts**. Undo from
   the toast, or bring it back in the editor or the Exercise Bank.
 
 Some starting points: a sore heel or plantar fasciitis, running, jumping and
 top speed on Easier. A pulled hamstring, top speed and short sprints & cutting on
 Skip, and deadlifts & hamstrings on Easier. (Top speed takes out the sprints; short
-sprints & cutting also takes out the stops and cuts.) A jammed finger, throwing, catching and pulling & grip
+sprints & cutting also takes out the stops and cuts.) A groin strain, groin & inner
+thigh on Skip: easy straight running, moderate stops and lifts stay. A jammed finger, throwing, catching and pulling & grip
 on Skip.
 
 Limits apply from today on, including a workout you have already started;

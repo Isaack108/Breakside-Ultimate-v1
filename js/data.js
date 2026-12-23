@@ -201,9 +201,11 @@ export const EXERCISES = {
 // point), shown when you tap an exercise in the Exercise Bank and in the panel
 // that opens when you tap an exercise in a workout. Keyed by exercise id; an
 // exercise without an entry just shows no cues.
-// The field warm-up's last step while top-speed sprinting is skipped (see howToSteps
-// in engine/limits.js): its build-up runs would be the fastest running of the day.
-export const EASY_WARM_UP_STEP = 'Activation, then easy running: 10 glute bridges and 10 lateral band steps each way, then 3–4 easy runs at under 70%, relaxed and pain-free. These replace the build-up runs while you skip top-speed sprinting.';
+// The field warm-up's last step while top-speed sprinting or the groin is skipped (see
+// howToSteps in engine/limits.js): its build-up runs would be the fastest running of the day.
+export const EASY_WARM_UP_STEP = 'Activation, then easy running: 10 glute bridges and, if they don\'t hurt, 10 lateral band steps each way, then 3–4 easy runs at under 70%, relaxed and pain-free. These replace the build-up runs while your injury limit is on.';
+// Its first step while the groin is skipped: nothing sideways.
+export const STRAIGHT_WARM_UP_STEP = 'Jog easily for 2–3 minutes, then do easy skips and backpedals across about 20 m, straight ahead only. Leave out side shuffles, carioca and any other sideways running while your injury limit is on.';
 export const HOW_TO = {
   // Orange — strength & power
   o1: ['Stand in the middle of the bar, feet hip-width. Push your hips back and bend your knees to grip the handles, chest up and back flat.',
@@ -471,7 +473,7 @@ export const HOW_TO = {
         'Activation, then ramp up: 10 glute bridges and 10 lateral band steps each way, then 3–4 build-up runs to 80–90% before any sprinting or cutting.'],
   g16: ['Row, bike or jog easily for 3–5 minutes.',
         'Mobility, about 5 each side: 90/90 hip switches, ankle rocks and thoracic rotations.',
-        'Ramp into your first lift with 2–3 lighter warm-up sets, adding weight each set.'],
+        'Ramp into your first lift with 2–3 lighter warm-up sets, adding weight each set. Leave out any warm-up set or movement that hurts.'],
   g17: ['Stand tall on your toes with your arms overhead.',
         'Drop fast into a quarter squat, swinging your arms down, and land flat-footed with your hips back and knees over your toes.',
         'Freeze for 2 seconds. It should be quiet and still before the next rep. Do it on grass or turf.'],

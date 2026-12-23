@@ -6,6 +6,18 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### Injury limits cover every exercise, and there is one for the groin
+
+PR 4 of the [change plan](research/change-plan.md#8-injury-limits), built: change 8. The rules are in [training-principles.md](training-principles.md#injury-limits).
+
+- **A groin limit covers more than Copenhagen Planks,** which is all the audit listed. A player with a groin strain picks that limit, so it also has to cover what loads the groin: cuts, turns, shuffles, sideways hops, layouts and all-out sprints. Easy straight running, moderate-speed stops and lifts stay.
+- **Skipping the groin also changes the field warm-up:** easy runs under 70% instead of build-ups, and nothing sideways.
+- **A clinician should check what the groin limit covers before v1.0.** It is our judgement, not the report's.
+- **The *Top-speed sprinting* limit now covers sprints inside skill drills:** cut-timing reads, ladder exits, and throw-and-chase.
+- **All-out bike work counts as *Squats & lunges*, used lightly:** Assault Bike / Row Tabata as well as the Bike Sprint Intervals the audit listed. Otherwise a player skipping squats for a sore knee would always get the Tabata.
+- **Layouts load *Jumping & landing* hard,** so Easier takes them out too. Calf raises use it lightly.
+- **Untagged on purpose:** mobility, bird dogs, breathing, balance, easy bike, and the Gym Warm-Up, whose how-to says to leave out whatever hurts.
+
 ### Foundation lifts lighter, and steps up after four sessions
 
 PR 3 of the [change plan](research/change-plan.md#14-beginner-lifting), built: change 14, option A. The rules are in [training-principles.md](training-principles.md#foundation-lifting).
@@ -193,7 +205,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 1 (logic audit) | Rules and scoring | 11 |
+| Phase 1 (logic audit) | Rules and scoring | 10 |
 | Phase 3 (day controls) | Locks and the state of a day | 6 |
 
 ### Phase 1: logic audit
@@ -215,7 +227,6 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 **Exercise choice**
 
-- **[Phase 1] Some exercises survive every injury limit.** With all areas skipped, the plan still has Bike Sprint Intervals (`b5`) and Copenhagen Planks (`g2`), which have no `LIMIT_TAGS` entry. Single-Leg Calf Raise (`g14`) and Gym Warm-Up (`g16`) have none either and need a decision. (`limits.test.js`)
 - **[Phase 1] In New Zealand the clock change disrupts the conditioning rotation.** The week number is rounded from milliseconds, and a local Monday rounds the other way in summer time. One step repeats in September and one is skipped in April; only September has a test. (`midnight.test.js`)
 
 ### Phase 3: day controls

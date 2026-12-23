@@ -38,27 +38,23 @@ test('exercises with no limit tag, which no area limit can remove', async () => 
   const app = await openMonday();
   const tags = app.get('LIMIT_TAGS');
   const untagged = Object.values(app.get('EXERCISES')).flat().flatMap(c => c.list).filter(ex => !tags[ex.id]).map(ex => ex.id).sort();
-  // CLAUDE.md allows this only for work that is safe under every limit. Mobility,
-  // breathing and easy bike are. These look like they need a tag or a decision:
-  //   b5  Bike Sprint Intervals (not easy bike)    g2  Copenhagen Plank (groin)
-  //   g14 Single-Leg Calf Raise                    g16 Gym Warm-Up (ramp-up sets)
-  assert.deepEqual(untagged, ['b10', 'b5', 'g10', 'g11', 'g12', 'g13', 'g14', 'g16', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8']);
+  // CLAUDE.md allows this only for work that is safe under every limit: easy bike or
+  // swim (b10), mobility, bird dogs, breathing, balance (g13), and the gym warm-up (g16),
+  // whose how-to says to leave out whatever hurts. A new exercise that lands here needs a tag.
+  assert.deepEqual(untagged, ['b10', 'g10', 'g11', 'g12', 'g13', 'g16', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8']);
 });
 
-test('LOOKS WRONG: with every area skipped, the week still has bike sprints and Copenhagen planks', async () => {
-  const app = await openMonday();
-  await app.setLimits({ areas: Object.fromEntries(app.get('LIMIT_AREAS').map(a => [a.key, 'skip'])) });
-  const w = await app.openWeek(MON);
-  assert.deepEqual(summarize(w), [
-    'Mon rest: -',
-    'Tue open: blue 3 +hamstring',
-    'Wed open: green 1 +ankle',
-    'Thu open: blue 3 +hamstring',
-    'Fri open: green 1 +ankle',
-    'Sat open: green 1',
-    'Sun open: green 1'
-  ]);
-  assert.equal(idsOn(w, '2026-03-05'), 'g16 b5 g2');
+test('with every area skipped, only untagged work is left: easy bike, balance and mobility', async () => {
+  for(const tier of ['foundation', 'advanced']){
+    const app = await openMonday();
+    app.set('settings.tier', tier);
+    await app.setLimits({ areas: Object.fromEntries(app.get('LIMIT_AREAS').map(a => [a.key, 'skip'])) });
+    const { planned, offered } = await plannedAndOffered(app), tags = app.get('LIMIT_TAGS');
+    assert.deepEqual([...planned, ...offered].filter(id => tags[id]), [], tier);
+    const w = await app.openWeek(MON);
+    assert.deepEqual(w.days.flatMap(d => w.rowsByDate[d.dateStr]).filter(r => r.color !== 'green').map(r => r.ex.id), ['b10', 'b10'], tier);
+    assert.equal(idsOn(w, '2026-03-05'), 'g16 b10 g13', tier);
+  }
 });
 
 test('a sore hamstring: sprints go, hinges are swapped within their category and the week keeps its shape', async () => {
@@ -77,6 +73,18 @@ test('a sore hamstring: sprints go, hinges are swapped within their category and
 // A player with a pulled hamstring picks this limit, so it takes out accelerations
 // too. In Foundation those are the fastest running there is.
 const SPRINTS = ['r15', 'r16'], FLYING = ['r1', 'r2', 'r12', 'r22'], SLEDS = ['r11', 'r21'], DEPTH_JUMP_SPRINT = 'r20';
+const PHASES = ['offseason', 'preseason', 'inseason'];
+// The card of the first planned day in eight weeks that has this exercise.
+async function cardOf(app, id){
+  for(let m = MON, i = 0; i < 8; i++, m = app.call('addDays', m, 7)){
+    const w = await app.openWeek(m);
+    for(const d of w.days){
+      const row = w.rowsByDate[d.dateStr].find(r => r.ex.id === id);
+      if(row) return app.call('exerciseRowsHtml', d, [row]);
+    }
+  }
+  assert.fail(id + ' was never planned');
+}
 // Everything planned over four weeks, and everything its swap menus offer.
 async function plannedAndOffered(app){
   const planned = [], offered = [];
@@ -152,13 +160,150 @@ test('the top-speed limit says what it covers in each tier', async () => {
     app.set('settings.tier', tier);
     return app.call('limitHint', app.get('LIMIT_AREAS').find(a => a.key === 'speed'));
   };
-  assert.match(shown('foundation'), /accelerations and falling starts/);
-  assert.equal(shown('advanced'), 'flying sprints, accelerations and sled sprints');
+  assert.match(shown('foundation'), /accelerations, falling starts and the sprints in disc drills/);
+  assert.equal(shown('advanced'), 'flying sprints, accelerations, sled sprints and the sprints in disc drills');
   app.set('settings.tier', 'foundation');
-  assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(2\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts/);
+  assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(5\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts to 10m, Cut-Timing Cone Reads, Ladder Footwork to Cut Exit, Throw-and-Chase Continuous</);
 });
 
-// ---------- the warm-up while top speed is skipped ----------
+// The sprints inside skill drills: cut-timing reads, ladder exits, throw-and-chase.
+const DISC_SPRINTS = ['s6', 's8', 's14'];
+test('skipping top-speed sprinting takes out skill drills with a sprint in them; Easier trims them', async () => {
+  for(const tier of ['foundation', 'advanced']) for(const seasonPhase of PHASES){
+    const app = await openMonday(), about = tier + ', ' + seasonPhase + ': ';
+    app.set('settings.tier', tier);
+    app.set('settings.seasonPhase', seasonPhase);
+    const has = async () => { const { planned, offered } = await plannedAndOffered(app); return DISC_SPRINTS.filter(id => planned.has(id) || offered.has(id)); };
+    assert.deepEqual(await has(), DISC_SPRINTS, about + 'there with no limits');
+    await app.setLimits({ areas: { speed: 'skip' } });
+    assert.deepEqual(await has(), [], about + 'Skip');
+    await app.setLimits({ areas: { speed: 'easy' } });
+    assert.deepEqual(await has(), DISC_SPRINTS, about + 'Easier');
+  }
+  const app = await openMonday();
+  await app.setLimits({ areas: { speed: 'easy' } });
+  assert.match(await cardOf(app, 's6'), /5-7 reps[^·]*\(trimmed from 8-10 reps/);
+  assert.match(await cardOf(app, 's8'), /3x through[^·]*\(trimmed from 4x/);
+  assert.match(await cardOf(app, 's14'), /4x60s[^·]*\(trimmed from 6x60s/);
+});
+
+// ---------- groin and inner thigh ----------
+// Skip takes out Copenhagens, everything that cuts, turns or shuffles, layouts and
+// all-out sprints. Easy straight running, moderate stops and lifts stay.
+const GROIN_HARD = ['g2', 'r8', 'r9', 'r10', 'b7', 'b8', 'b21', 's7', 's17'];
+const GROIN_LIGHT = ['g20', 'b1', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
+
+test('groin: every cut, turn, shuffle, sprint and layout is tagged; moderate stops are not', async () => {
+  const app = await openMonday(), tags = app.get('LIMIT_TAGS');
+  const at = n => Object.keys(tags).filter(id => tags[id].groin === n).sort();
+  assert.deepEqual(at(2), [...GROIN_HARD].sort());
+  assert.deepEqual(at(1), [...GROIN_LIGHT].sort());
+  // A new cut or sprint needs a groin tag too. Stops (r7) and the warm-up (g15) are the exceptions.
+  assert.deepEqual(Object.keys(tags).filter(id => (tags[id].cutting || tags[id].speed) && !tags[id].groin).sort(), ['g15', 'r7']);
+});
+
+test('skipping the groin takes out planks, sideways work, sprints and layouts, and keeps the rest', async () => {
+  for(const tier of ['foundation', 'advanced']) for(const seasonPhase of PHASES){
+    const app = await openMonday(), about = tier + ', ' + seasonPhase;
+    app.set('settings.tier', tier);
+    app.set('settings.seasonPhase', seasonPhase);
+    const before = await plannedAndOffered(app);
+    ['g2', 'r10', 'r15', 's10'].forEach(id => assert.ok(before.planned.has(id) || before.offered.has(id), about + ': ' + id + ' is there with no limits'));
+    await app.setLimits({ areas: { groin: 'skip' } });
+    const { planned, offered } = await plannedAndOffered(app);
+    assert.deepEqual([...GROIN_HARD, ...GROIN_LIGHT].filter(id => planned.has(id) || offered.has(id)), [], about);
+    // Moderate stops, tempo runs, a squat, a hinge and Nordics.
+    ['r7', 'b3', 'g1'].forEach(id => assert.ok(planned.has(id), about + ': ' + id + ' stays'));
+    assert.ok(tier === 'advanced' ? ['o20', 'o21', 'o22'].some(id => planned.has(id)) : ['o1', 'o2', 'o3'].some(id => planned.has(id)), about + ': main lifts stay');
+  }
+});
+
+test('Easier on the groin drops planks and hard cuts, and trims sprints and layouts', async () => {
+  const app = await openMonday();
+  await app.setLimits({ areas: { groin: 'easy' } });
+  const { planned, offered } = await plannedAndOffered(app);
+  assert.deepEqual(GROIN_HARD.filter(id => planned.has(id) || offered.has(id)), []);
+  assert.match(await cardOf(app, 'r15'), /4x10m[^·]*\(trimmed from 6x10m/);
+  assert.match(await cardOf(app, 's10'), /7-8 reps\/side \(trimmed from 10-12 reps\/side\)/);
+  assert.match(await cardOf(app, 's10'), /Lighter for your limit: groin &amp; inner thigh/);
+});
+
+test('a groin hurt partway through a day changes what is left, and finished days keep what they had', async () => {
+  const app = await openMonday();
+  await app.tick(MON, r => r.ex.id === 'r7');
+  await app.setLimits({ areas: { groin: 'skip' } });
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g19 g22 r7 s3 g13 g14');
+
+  const later = await openLiftDay();
+  const monday = idsOn(await later.openWeek(MON), MON);
+  await later.tick(WED, r => r.ex.id === 'o4');
+  await later.setLimits({ areas: { groin: 'skip' } });
+  assert.equal(await wednesday(later), 'g16 o1 o4 o8 o10 o12 o14 g1');
+  assert.equal(idsOn(await later.openWeek(MON), MON), monday);
+});
+
+test('a speed day left with only moderate stops or cuts is not called max effort', async () => {
+  // Groin skipped leaves the stops; top speed and the stops skipped leaves the planned cuts.
+  for(const [limit, left] of [[{ areas: { groin: 'skip' } }, 'r7'], [{ areas: { speed: 'skip' }, skipEx: ['r7'] }, 'r10']]){
+    const app = await openMonday();
+    await app.setLimits(limit);
+    const w = await app.openWeek(MON), rows = w.rowsByDate[MON], d = { ...w.days[0], rows };
+    assert.deepEqual(rows.filter(r => r.color === 'red').map(r => r.ex.id), [left]);
+    assert.match(app.call('dayChipsHtml', d, true), /Red · 1 exercise/);
+    assert.doesNotMatch(app.call('dayChipsHtml', d, true), /max effort/);
+    assert.match(app.call('exerciseRowsHtml', d, rows), /Do first \(while fresh\)/);
+    assert.doesNotMatch(app.call('exerciseRowsHtml', d, rows), /max CNS/);
+  }
+});
+
+test('the editor has a groin row that says what it covers', async () => {
+  const app = await openMonday();
+  const area = app.get('LIMIT_AREAS').find(a => a.key === 'groin');
+  assert.equal(area.label, 'Groin & inner thigh');
+  assert.equal(app.call('limitHint', area), 'Copenhagen planks, cuts and sideways moves, all-out sprints, layouts');
+  const html = app.call('limitsEffectHtml', { areas: { groin: 'skip' }, skipEx: [] });
+  ['Copenhagen Plank', 'Cutting Drill vs. Cone', 'Acceleration Sprints', 'Layout Practice'].forEach(name => assert.match(html.split('Lighter')[0], new RegExp(name)));
+  assert.doesNotMatch(html, /Deceleration Sprints|Tempo Runs|is planned while this is set/);
+});
+
+// ---------- the other gaps ----------
+test('skipping squats takes out all-out bike work, and conditioning is still planned', async () => {
+  for(const tier of ['foundation', 'advanced']) for(const seasonPhase of PHASES){
+    const app = await openMonday(), about = tier + ', ' + seasonPhase;
+    app.set('settings.tier', tier);
+    app.set('settings.seasonPhase', seasonPhase);
+    await app.setLimits({ areas: { squat: 'skip' } });
+    const { planned, offered } = await plannedAndOffered(app);
+    assert.deepEqual(['b5', 'b6'].filter(id => planned.has(id) || offered.has(id)), [], about);
+    assert.ok([...planned].some(id => id.startsWith('b')), about + ': conditioning is left');
+  }
+  const app = await openMonday();
+  app.set('settings.seasonPhase', 'inseason');
+  await app.setLimits({ areas: { squat: 'easy' } });
+  assert.match(await cardOf(app, 'b5'), /5x15s[^·]*\(trimmed from 8x15s/);
+});
+
+test('jumping and landing covers layouts and calf raises', async () => {
+  const app = await openMonday();
+  app.set('settings.tier', 'advanced');
+  const before = await plannedAndOffered(app);
+  ['s10', 's18', 'g14'].forEach(id => assert.ok(before.planned.has(id) || before.offered.has(id), id));
+  await app.setLimits({ areas: { jumping: 'skip' } });
+  const skip = await plannedAndOffered(app);
+  assert.deepEqual(['s10', 's18', 'g14'].filter(id => skip.planned.has(id) || skip.offered.has(id)), []);
+  assert.ok(skip.planned.has('g13'), 'the balance reach stays');
+  await app.setLimits({ areas: { jumping: 'easy' } });
+  const easy = await plannedAndOffered(app);
+  assert.deepEqual(['s10', 's18'].filter(id => easy.planned.has(id) || easy.offered.has(id)), []);
+  assert.ok(easy.planned.has('g14'), 'calf raises stay on Easier');
+});
+
+test('the gym warm-up says to leave out what hurts', async () => {
+  const app = await openMonday();
+  assert.match(app.call('howHtml', { id: 'g16' }, true), /Leave out any warm-up set or movement that hurts/);
+});
+
+// ---------- the warm-up while top speed or the groin is skipped ----------
 const FAST = /build-up runs to 80–90%/, EASY = /easy runs at under 70%/;
 // The warm-up's card and how-to on a day, as the screen shows them.
 async function fieldWarmUp(app, date){
@@ -191,6 +336,28 @@ test('skipping top-speed sprinting turns the warm-up\'s build-up runs into easy 
     assert.match((await fieldWarmUp(app, MON)).split('data-swap-panel')[0], /under 70%/, tier);
     await app.setLimits({ areas: {} });
     assert.match(await fieldWarmUp(app, MON), FAST, tier + ': back once the limit is cleared');
+  }
+});
+
+test('skipping the groin eases the warm-up\'s running and keeps it straight ahead, in both tiers', async () => {
+  const SIDEWAYS = /skips, side shuffles, carioca/;
+  for(const tier of ['foundation', 'advanced']){
+    const app = await openMonday();
+    app.set('settings.tier', tier);
+    const bank = () => app.call('howHtml', { id: 'g15' }, true);
+    for(const areas of [{}, { groin: 'easy' }, { speed: 'skip' }]){
+      await app.setLimits({ areas });
+      for(const html of [await fieldWarmUp(app, MON), bank()]) assert.match(html, SIDEWAYS, tier + ' ' + JSON.stringify(areas));
+    }
+    await app.setLimits({ areas: { groin: 'skip' } });
+    for(const html of [await fieldWarmUp(app, MON), bank()]){
+      assert.match(html, EASY, tier);
+      assert.doesNotMatch(html, FAST, tier);
+      assert.doesNotMatch(html, SIDEWAYS, tier);
+      assert.match(html, /straight ahead.*Dynamic mobility.*glute bridges/s, tier);
+      assert.doesNotMatch(html, /while you skip top-speed sprinting/, tier + ': that is not the limit that is set');
+    }
+    assert.match((await fieldWarmUp(app, MON)).split('data-swap-panel')[0], /under 70%, no build-ups and nothing sideways/, tier);
   }
 });
 
