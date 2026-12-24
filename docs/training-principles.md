@@ -25,10 +25,10 @@ Its injury-mitigation features (game buffers, the Foundation gate, the landing c
 
 | Pillar | Quality |
 |---|---|
-| Orange | Strength and power. A lighter dose in Foundation, the 4-week wave in Advanced |
+| Orange | Strength and power. A lighter dose in Foundation and Build, the 4-week wave in Advanced |
 | Skill | Throwing, cutting footwork, contested disc, disc-in-hand conditioning |
 | Blue | Small-sided games, tempo, bike work, aerobic base. Repeat sprints and shuttles in Advanced only |
-| Red | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. All-out sprints, 180° turns and reactive jumps in Advanced only |
+| Red | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. Harder jumps, faster flying sprints, full-speed cuts and 180° turns in [Build](#the-build-stage). All-out sprints and depth jumps in Advanced only |
 | Prevention | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work |
 | Recovery | Mobility, foam rolling, light core work, breathing |
 
@@ -102,7 +102,7 @@ A hard day is a Medium-or-harder game or practice, or any day in a tournament's 
 - **Skipping *Top-speed sprinting* removes the accelerations and falling starts too,** the sprints inside skill drills (cut-timing reads, ladder exits, throw-and-chase), and in Advanced the sled sprints and the depth jumps that end in a sprint. Easier trims them. A player with a pulled hamstring expects that limit to cover every sprint. Stops and cuts stay unless *Short sprints & cutting* is skipped.
 - **The field warm-up slows down with that limit, in both tiers.** While *Top-speed sprinting* is skipped, its build-up runs to 80–90% become easy runs under 70%, so it still warms the player up without fast running.
 - **No 5-10-5s.** The report brings in 135–180° turns after the first 8–12 weeks.
-- **Six accelerations, growing with trained weeks:** 10 m in weeks 1–2, 15 m in week 3, 20 m from week 4. Falling starts stay at 10 m. The distance is the same in both tiers, so unlocking Advanced never changes a finished day.
+- **Six accelerations, growing with trained weeks:** 10 m in weeks 1–2, 15 m in week 3, 20 m from week 4. Falling starts stay at 10 m. The distance is the same at every stage, so moving up never changes a finished day.
 - **Rest** is 90–120 seconds after accelerations and about 4 minutes after top-speed sprints, in both tiers.
 
 **Relaxed flying 10s (Foundation)**
@@ -158,7 +158,7 @@ Landing practice is among the best-supported ways to protect the knee ([research
 
 - **[Trained weeks](#trained-weeks)** are counted up to the Monday of the week in question. The dose never changes partway through a week, and a started, locked or finished day keeps the one it had.
 - **Skill work isn't counted.** Jumping for the disc and layouts add landings on top.
-- **Advanced has no landing block yet.** Its doses come with the Build stage ([change plan](research/change-plan.md#2-reactive-jumps-out-of-foundation)).
+- **Advanced does two of the four drills,** jump and stick and the one-leg landing, 26 contacts on two or three days a week. The report's evidence is for landing practice that carries on through the season [A]; the dose is ours (tier C). [Build](#the-build-stage) does the same two before its jumps, and Foundation's small block on its other landing day.
 
 **Practice and game warm-ups**
 
@@ -278,11 +278,11 @@ The app asks "What kept you away?" after five empty days, and eases the player b
 | 5–13 | One Lighter day |
 | 14–27 | Two weeks, at 50% and 70% of the sets |
 | 28 or more | Four weeks, at 50, 70, 80 and 90% |
-| 56 or more | The same. In Advanced, reactive jumps also wait for a clean landing check, box drills included, three weeks or more after coming back |
+| 56 or more | The same. Build's jumps and Advanced's reactive jumps also wait for a clean landing check, three weeks or more after coming back. Advanced's includes the box drills |
 
 **In a return of two or four weeks**
 
-- **Hard work waits:** hard cuts and turns, reactive jumps, layouts and hard intervals until the fourth week of four, or until a two-week return is over. Maximal sprints wait until any return is over.
+- **Hard work waits:** hard cuts and turns, reactive jumps, layouts and hard intervals until the fourth week of four, or until a two-week return is over. Maximal sprints and [Build's jumps](#the-build-stage) wait until any return is over, and faster flying sprints turn relaxed until then.
 - **Accelerations stay,** at 10 m and then 15 m. Relaxed flying 10s can return in the second week of two or the third of four, in both tiers. Until then warm-ups end in easy runs.
 - **Landing drills go back to their first dose,** and Advanced gets them too. Nordics and Copenhagens go back to one set and gain one a week.
 - **Lifts stop at the low end of the week's effort,** at RPE 7 at most for two weeks and 8 after that.
@@ -351,15 +351,52 @@ In-season cuts strength *volume* and holds intensity, on the standard maintenanc
 
 Auto picks in-season when an event is within 28 days or started in the last 10, or a week has 3+ Medium-or-harder games, or there are 5+ across the surrounding three weeks. It picks pre-season when an event is 29–70 days out, and off-season otherwise.
 
-## The Foundation-to-Advanced gate
+## The Build stage
 
-General preparation comes before specific preparation, and advanced reactive work needs a base of training and clean landings (tier A). The gate withholds top-speed sprints, 5-10-5s, shuttles, repeat sprints, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, contrast complexes, resisted and overspeed sprints, and live layout defence. **All three** are required:
+Build sits between Foundation and Advanced. The report brings in harder jumps after about 6–8 weeks of clean landings ([section 3](research/field-sports-training.md) [B/C]): "continuous low hurdle hops; single-leg hops with a stick; lateral bounds with a quick reverse; approach jumps". Faster sprints and sharper turns come from [section 2](research/field-sports-training.md). The order and most numbers are the coach's or ours (tier C).
 
-| Requirement | Standard | Tier |
+| Trained weeks finished in Build | New work |
+|---|---|
+| 0 | Two-foot jumps: low hurdle hops, or two-step approach jumps |
+| 1 | One-leg jumps: hop over a line and stick it, or a short side bound and back |
+| 2, with two flying sessions in the last six weeks | Fast flying 10s: three, then four after two sessions. Then 3 of 20 m after four sessions |
+| 3 | 90° cuts at full speed, in place of the moderate ones |
+| 4 | 5-10-5s, 2–3 a session, so 4–6 turns of 180° |
+
+**Steps**
+
+- **At most one kind is new in any week,** once those before it have been done, so jumps, sprints and turns never all get harder together. One that injury limits rule out is passed over.
+- **Work not done for six weeks is new again.** After a long break the steps start over, one a week.
+- **Nothing new starts in the five days before a tournament,** as with the first flying 10s. Work already started carries on.
+- **The landing check comes first,** and four landing sessions, which only the override gets here without.
+- **Fast flying sprints follow every rule the relaxed ones do.**
+
+**Jumps**
+
+| Foot contacts in a session, landing drills included | Off-season and pre-season | In-season, or week 4 of the strength wave |
 |---|---|---|
-| Time | 16 [trained weeks](#trained-weeks), each with an acceleration and a landing session | C: longer than the report's 6–8 weeks, and our number |
-| Landing practice | 12 landing sessions | C |
-| Landing check | Five drills and two low box drills, three clean landings in a row on each | A for landing practice and feedback, C for the exact check |
+| Until one-leg jumps open, or after four weeks without jumps | 35 | 35 |
+| After that | 64 | 50 |
+| With jumps in four of the last six weeks | 74 | 50 |
+
+- **Below the report's 80–100 for beginners** [B], because practices add jumps nobody counts. A two-foot landing counts as one.
+- **Two days a week at most, 48 hours apart,** across weeks too [B]. They are the speed day and one field day without a lift, on open days clear of a hard day on either side. With two jump days there is no third landing day.
+- **After two landing drills and before the sprints, while fresh.** The report says no jumps when tired or as conditioning, and 10 or fewer in a set [B].
+- **A Lighter, Easy or sore-spot day takes them out,** and so does a hard day next to them, or any *Jumping & landing* limit. They aren't owed later.
+- **They wait until easing back from time away is over,** and after illness, pain or injury until hard work returns.
+- **They count in the day's score, but not toward a trained week,** so the previous version scores a day the same.
+
+**The rest of the week is Foundation's:** lifting, conditioning, throwing and how days are placed. Repeat sprints and shuttles stay in Advanced until their rests and turns are fixed (PR 23): three shuttle ladders have about 21 turns, against 4–6 here.
+
+## The gates to Build and Advanced
+
+General preparation comes before specific preparation, and advanced reactive work needs a base of training and clean landings (tier A). Until Build, the plan has no fast flying sprints, 5-10-5s, full-speed cuts or jumps harder than landing drills. The gate to Advanced withholds all-out sprints, shuttles, repeat sprints, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, jump-timing reps, contrast complexes, resisted and overspeed sprints, and live layout defence. **All three** are required:
+
+| Requirement | Build | Advanced | Tier |
+|---|---|---|---|
+| Time: [trained weeks](#trained-weeks), each with an acceleration and a landing session | 8 | 16, at least 8 of them in Build | C: 8 is the top of the report's 6–8 weeks, and 16 is our number |
+| Landing practice: sessions | 12 | 12 | C |
+| Landing check: three clean landings in a row on each drill | Five drills | Those and two low box drills | A for landing practice and feedback, C for the exact check |
 
 No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyweight rule coach lore ([section 3](research/field-sports-training.md)).
 
@@ -367,18 +404,20 @@ No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyw
 
 - **Five drills:** snap-down, broad jump, one-leg hop, sideways bound and three-step stop, on each leg for the one-leg drills. Clean is quiet, knees over the toes and held for 3 seconds.
 - **Someone else judges, or slow-motion video does,** filmed from the front and the side. Feedback from others lowers knee-injury risk (section 3). Judging your own video is allowed, so that a player with no partner isn't stuck, but it is the weak point.
-- **Two box drills,** no higher than 30 cm onto two feet and 15 cm onto one, because the five drills don't resemble a depth jump. They are drops, which beginners shouldn't do, so they open only after the weeks, the sessions and five clean drills.
-- **Advanced starts the next day,** so a result never replaces the workout under way.
+- **Two box drills,** no higher than 30 cm onto two feet and 15 cm onto one, because the five drills don't resemble a depth jump. They are drops, which beginners shouldn't do, so they open only after 16 weeks, the sessions and five clean drills.
+- **8 of the 16 weeks are in Build.** A player whose landings are first checked at week 15 would otherwise have one week between small hops and depth jumps. Weeks in Advanced count as Build weeks.
+- **A stage starts the next day,** so a result never replaces the workout under way.
 
-**A check that isn't clean** changes the plan at both tiers:
+**A check that isn't clean** changes the plan at every stage:
 
 - For two weeks and two landing sessions, landings are two-foot only. They stay at the smallest dose, twice a week, until a check is clean. Advanced gets this landing block too.
-- Reactive jumps, broad jumps, bounds, box-outs, jump catches and layouts wait for a clean check. They return the day after it, so a pass never adds work to the day it was logged on.
-- Nobody loses Advanced.
+- Reactive jumps, Build's jumps, broad jumps, bounds, box-outs, jump catches and layouts wait for a clean check. They return the day after it, so a pass never adds work to the day it was logged on.
+- Nobody loses their stage.
 
 **Other rules**
 
-- A manual override exists and warns against itself. *Return to Foundation* holds until a new clean check.
+- **The override goes to Build, never to Advanced.** It skips the weeks and the 12 sessions, not the check. A player whom the old override put in Advanced without meeting this gate moves to Build and is told so.
+- **Going back** to Build or Foundation holds until a new clean check. Trained weeks still count.
 - **Advanced blocks replace Foundation blocks; they don't add to them.** The exceptions are top speed, shuttles and reactive jumps, which Foundation no longer has. Reactive jumps are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
 
 ## Fitness tests
@@ -409,11 +448,11 @@ A week counts when it is over and:
 | Throwing, solo runs, the start of flying 10s | Trained weeks |
 | Acceleration distance | Trained weeks with an acceleration session |
 | Landing dose and days | Trained weeks with a landing session |
-| The gate and the first tests | Trained weeks with both |
+| The gates and the first tests | Trained weeks with both |
 | Nordic sets, and Copenhagen sets | How many of the last 8 weeks had that exercise ticked, and never more than the trained weeks allow |
 
 - **A week with no sprints planned still counts as having them** if it had a tournament or four practices or games. So does one whose sprints fell to an Easy or sore-spot day, if the week before had a session. Landings are excused the same way after a tournament or a low day.
-- **Weeks in Advanced don't need landing drills,** because it has none.
+- **Weeks in Advanced don't need landing drills,** because it had none before PR 16.
 
 **What isn't owed**
 
@@ -469,7 +508,7 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Nordic and Copenhagen sets, by weeks that had them | 1, 2, 2, then 3 | C |
 | Speed on one day a week | Yes | B |
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
-| Reactive jumps kept out of Foundation | Yes | B |
+| Depth jumps and long bounds kept out of Foundation and Build | Yes | B |
 | All-out sprints, 180° turns and repeat sprints kept out of Foundation | Yes | B |
 | Relaxed flying 10s: distance, rest and number | 20 m run-in and 10 m; 4 min; 2 to 4 | B |
 | What stays off the days next to a hard day | See [Next to a hard day](#next-to-a-hard-day) | B for jumps, B/C for sprints, C for layouts |
@@ -481,7 +520,12 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Foundation conditioning: the bike in-season | Yes | C |
 | Landing contacts, days a week, and the trained weeks for each step | See [Placing the week](#placing-the-week) | C |
 | Speed and strength kept apart | Preferred, not absolute | B for the original hard rule; current form unrated |
-| Gate: time and landing practice | 16 trained weeks with both sessions; 12 landing sessions | C |
+| Gates: time and landing practice | 8 trained weeks with both sessions for Build; 16, 8 of them in Build, for Advanced; 12 landing sessions | C |
+| What Build adds | See [The Build stage](#the-build-stage) | B/C for the kinds of work, C for the order and weeks |
+| Build's jumps: contacts and days | 35, 64, 74, 50; two days, 48 hours apart | C for contacts, B for the spacing |
+| Fast flying sprints | 3–4 of 10 m, then 3 of 20 m; about 4 min | B for the range, C for when |
+| 180° turns in Build | 4–6 a session | C |
+| Landing drills in Advanced | 26 contacts, 2–3 days | A for keeping them, C for the dose |
 | Hard throwing: days a week, days between, and the build-up | 1; 4; see [Throwing and arm care](#throwing-and-arm-care) | C |
 | Throwing after an arm problem | 1, 3 and 5 throwing days for each step | C |
 | Arm care | Twice a week, 2 sets each | C |

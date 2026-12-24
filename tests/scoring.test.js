@@ -267,10 +267,14 @@ test('a player already in Advanced stays there', async () => {
   assert.equal(app.get('settings.tier'), 'advanced');
 });
 
-test('no screen still says the gate is 10 weeks', () => {
+test('every guide gives the weeks for Build and Advanced', () => {
   const fs = require('node:fs'), path = require('node:path');
   const root = path.join(__dirname, '..');
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   for(const f of ['js/ui/athlete.js', 'js/ui/how-it-works.js', 'README.md']) assert.doesNotMatch(read(f), /(?<!4–)\b10[ -]weeks?\b/, f);
-  for(const f of ['js/ui/how-it-works.js', 'README.md']) assert.match(read(f), /Time served:\*?\*?(<\/b>)? 16 weeks/, f);
+  for(const f of ['js/ui/how-it-works.js', 'README.md']){
+    const text = read(f).replace(/<[^>]+>|\*\*/g, '');
+    assert.match(text, /Build(:| \|) 8\b/, f);
+    assert.match(text, /Advanced(:| \|) 16\b[^|<]{0,20}, at least 8 of them in Build/, f);
+  }
 });

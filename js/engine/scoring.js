@@ -53,7 +53,7 @@ function landedOn(d){
   return !!compliance[d] && !!compliance[d].land && (!ticks.length || ticks.some(k=>k.endsWith(ONE_LEG_SLOT)) || oneLegLandingsOff(d));
 }
 const acceleratedOn = d => !!compliance[d] && !!compliance[d].acc;
-// Advanced has no landing drills to do. A week keeps the tier it was trained in, whatever
+// Weeks in Advanced don't need landings: it had no landing drills before Build existed. A week keeps the tier it was trained in, whatever
 // the tier is now.
 const advancedSpells = () => (settings.advancedBefore || []).concat(isAdvanced() && settings.tierUnlockedAt ? { from: settings.tierUnlockedAt } : []);
 const during = (spells, d) => spells.some(x=>d >= x.from && (!x.to || d < x.to));
