@@ -4,7 +4,7 @@
 // docs/training-principles.md ("The lifting steps").
 import { EXERCISES, findCategory, findExercise } from '../data.js';
 import { addDays, isDate, mondayOf, weekDates } from '../util.js';
-import { checklistCache, compliance, events, overridesCache, planCache, planIsOpen, saveSettings, settings, todayStr } from '../storage/state.js';
+import { checklistCache, compliance, events, overridesCache, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { activeSeasonPhase, getEventPhase } from './calendar.js';
 import { exerciseBlocked, isAdvanced, legsLimited } from './limits.js';
@@ -82,8 +82,10 @@ const standsIn = (kind, id) => (kind === SQUAT || kind === HINGE) && isFirstLift
 export const liftSlot = (day, kind, id, step) => day + ':orange:' + kind + ':0' + (onBarbells(step) && !standsIn(kind, id) ? '' : FIRST_SLOT);
 // What was swapped in counts, not what was planned.
 const barbellsTicked = date => Array.from(checklistCache[date] || []).some(k=>{
-  const swap = (overridesCache[date] || {})[k];
-  return LEG_SLOT.test(k) && (swap ? !standsIn(liftKindOf(swap) || SQUAT, swap) : !k.endsWith(FIRST_SLOT));
+  const swap = (overridesCache[date] || {})[k], first = k.endsWith(FIRST_SLOT);
+  if(!LEG_SLOT.test(k)) return false;
+  // The trap bar is a first lift too, so in a first lift's slot it says nothing about barbells.
+  return !swap ? !first : first ? !isFirstLift(swap) : !standsIn(liftKindOf(swap) || SQUAT, swap);
 });
 // A day with at least half its lifts done, a barbell squat or hinge among them. Without the
 // day's ticks the score is all there is.
@@ -130,14 +132,14 @@ export const storedStep = (plan, dateStr) => plan.lifts || (!plan.tier ? lifting
   : liftSessionsBefore(dateStr) < FIRST_LIFT_SESSIONS ? 'first' : 'later');
 // Whether a started or locked day still has harder lifts to do than its player is on now.
 export function liftsTooHard(plan, dateStr){
-  if(!planIsOpen(plan) || levelOf(storedStep(plan, dateStr)) <= levelOf(liftingStep(dateStr))) return false;
+  if(dateStr < todayStr || levelOf(storedStep(plan, dateStr)) <= levelOf(liftingStep(dateStr))) return false;
   const ticked = checklistCache[dateStr] || new Set();
   return plan.rows.some(r=>r.color === 'orange' && !ticked.has(r.slotKey));
 }
 // The step for a stored day's doses: easier than when it was locked, if the wave has slipped since.
 const EFFORT = { learn:0, light:0, steady:1, heavy:2 };
 export function stepForStored(plan, dateStr){
-  const was = storedStep(plan, dateStr), now = planIsOpen(plan) ? liftingStep(dateStr) : was;
+  const was = storedStep(plan, dateStr), now = dateStr < todayStr ? was : liftingStep(dateStr);
   return EFFORT[now] < EFFORT[was] ? now : was;
 }
 const stepOn = d => d.lifts || liftingStep(d.dateStr);

@@ -124,8 +124,6 @@ export async function finishDay(d, rows){
   if(!plan || plan.preview || !planIsOpen(plan)) return;
   Object.assign(plan, finished(d, rows));
   if(plan.flying && d.flying) plan.flying = d.flying;   // may be fewer than when it was locked
-  if(plan.lifts && d.lifts) plan.lifts = d.lifts;       // may be easier
-  if(d.newLifts) plan.rows = storedRows(d.fullRows || rows);
   if(d.landingSmall) plan.landingSmall = true;
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
@@ -133,7 +131,16 @@ export async function finishDay(d, rows){
 // `preview` keeps the plan in memory only, while the player's newest history is
 // still on its way (see historyMode in sync.js); a real freeze replaces it.
 export async function freezeDay(d, rows, why, preview){
-  if(!d || d.status.isOff || (planCache[d.dateStr] && !planCache[d.dateStr].preview)) return;
+  if(!d || d.status.isOff) return;
+  const stored = planCache[d.dateStr];
+  if(stored && !stored.preview){
+    // A day stored with harder lifts, or a heavier week, than it shows: what is ticked was the easier one.
+    if(why !== 'started' || !stored.lifts && !d.newLifts || stored.lifts === d.lifts) return;
+    if(d.newLifts) stored.rows = storedRows(d.fullRows || rows);
+    stored.lifts = d.lifts;
+    await storageAPI.set('plan:' + d.dateStr, JSON.stringify(stored));
+    return;
+  }
   const plan = { v:2, why, tier: settings.tier, counts: Object.assign({}, d.planned || d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
     rows: storedRows(d.fullRows || rows) };
   // The trained weeks its doses came from, its lifting step, what the warm-up is for, how many Nordics,

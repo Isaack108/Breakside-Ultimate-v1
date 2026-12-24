@@ -265,6 +265,7 @@ test('sessions done with goblet squats and dumbbells swapped in are not barbell 
   assert.equal(await weeks([S, H], { [S]: 'o23', [H]: 'o25' }), 0);
   assert.equal(await weeks([S, H], { [S]: 'o23', [H]: 'o1' }), 1, 'the trap bar is one');
   assert.equal(await weeks([S + ':first'], { [S + ':first']: 'o2' }), 1);
+  assert.equal(await weeks([H + ':first'], { [H + ':first']: 'o1' }), 0, 'but not during the first lifts, which have it too');
 });
 
 test('a day locked for the heavy week gets easier if the wave slips before it comes', async () => {
@@ -282,6 +283,36 @@ test('a day locked for the heavy week gets easier if the wave slips before it co
   await app.noticeNewDay();
   await app.openWeek(heavy);
   assert.equal(app.stored('plan:' + date).lifts, 'light', 'and is kept as it was done');
+});
+
+test('ticking a locked day keeps what it shows, whatever happens to the plan after', async () => {
+  const app = await openWith(weeksBefore(12), { barbellsFrom: MON, seasonPhase: 'offseason' });
+  app.setClock(WED + 'T09:00');
+  await app.noticeNewDay();
+  let w = await app.openWeek(MON);
+  await app.call('lockDay', WED, w.days[2], w.rowsByDate[WED]);
+  assert.deepEqual(ids(w, WED), BARBELL[0]);
+  await app.addEvent({ start: '2026-03-14', end: '2026-03-15' });
+  assert.deepEqual(ids(await app.openWeek(MON), WED), FIRST[0]);
+  await app.tick(WED, r => r.color === 'orange');
+  app.set('events', []);
+  w = await app.openWeek(MON);
+  assert.deepEqual(ids(w, WED), FIRST[0]);
+  assert.ok(liftRows(w, WED).every(r => app.stored('check:' + WED).includes(r.slotKey)));
+  assert.deepEqual(ids(w, FRI), FIRST[1], 'and barbells wait for Monday');
+});
+
+test('going back never changes a past day, even one that is not settled yet', async () => {
+  const app = await onBarbells(10, { seasonPhase: 'offseason' });
+  app.setClock(WED + 'T18:00');
+  await app.noticeNewDay();
+  await app.tick(WED, r => ['o2', 'o31'].includes(r.ex.id));
+  const before = doses(await app.openWeek(MON), WED), label = effort(app, await app.openWeek(MON), WED);
+  app.setClock('2026-03-05T09:00');
+  app.call('setToday', new Date('2026-03-05T09:00'));
+  await app.call('answerBarbells', 'back');
+  const w = await app.openWeek(MON);
+  assert.deepEqual([doses(w, WED), effort(app, w, WED)], [before, label]);
 });
 
 // ---------- limits ----------
