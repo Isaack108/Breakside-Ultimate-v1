@@ -308,11 +308,14 @@ test('a moved lift is never the day before a hard day, on a rest or speed day, o
 });
 
 // ---------- always a bit sore ----------
+const stayActive = async (app, date) => { await goTo(app, date); await app.tick(date, r => r.color === 'prevention'); };
 // Lives the first `weeks` weeks, checking in at `level` on each speed day.
 async function speedDaysAt(...levels){
   const app = await open();
   let date = MON;
   for(const level of levels){
+    // Something midweek, so that the days in between don't count as time away.
+    if(date !== MON) await stayActive(app, app.call('addDays', date, -4));
     await goTo(app, date);
     assert.ok(day(await app.openWeek(date), date).counts.red > 0, date + ' is the speed day');
     await app.checkIn(date, level);
@@ -352,6 +355,7 @@ test('build-ups wait into the next week, and a full speed day makes them unneces
     const date = app.call('addDays', NEXT_MON, i);
     await goTo(app, date);
     await app.checkIn(date, LIGHTER);
+    if(i === 6) await app.tick(date, r => r.color === 'prevention');
   }
   assert.deepEqual(buildUpDays(await app.openWeek(NEXT_MON)), []);
   await goTo(app, '2026-03-16');

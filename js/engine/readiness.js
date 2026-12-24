@@ -25,11 +25,17 @@ export const isTrimmed = d => d.readinessScale.scale <= LIGHTER;
 export const hasSoreSpot = d => !!d.readinessScale.spot;
 // Whether the check-in changes the day at all, and whether it takes sprints out of it.
 export const changesDay = d => isTrimmed(d) || hasSoreSpot(d);
+// The first days back after time away or illness are Lighter or Easy, unless the check-in
+// already makes them lower (see time-away.js).
+export function lowerBand(band, level){
+  const scale = level === 'easy' ? EASY : LIGHTER;
+  return band.scale <= scale ? band : Object.assign(bandAt(scale, band.spot), { source:'back', note:'' });
+}
 // A day that is over keeps the level it had, whatever its check-in says now.
 export function settledScale(plan, band){
   const spot = !!plan.spot;
   return band.scale === plan.scale && band.spot === spot ? band
-    : Object.assign(bandAt(plan.scale, spot), { source:'settled', note:'This day is over, so it keeps the plan it had.' });
+    : Object.assign(bandAt(plan.scale, spot), plan.back && plan.back.level && plan.scale < band.scale ? { source:'back', note:'' } : { source:'settled', note:'This day is over, so it keeps the plan it had.' });
 }
 // An answer from 1 to 5, or null. Check-ins from before the two-tap form have words here.
 export const rating = v => typeof v === 'number' && v >= 1 && v <= 5 ? v : null;
@@ -56,7 +62,9 @@ export const followUps = r => ({ soreWhere: asksWhere(r), cause: asksCause(r) })
 // One sore spot or pain may last longer than today, which is what injury limits are for.
 export const opensLimits = r => (asksWhere(r) && (r.soreWhere === 'leg' || r.soreWhere === 'upper')) || (asksCause(r) && r.cause === 'pain');
 // Answers after which fast running waits until accelerations have gone well again.
-export const holdsBackSprints = r => (asksWhere(r) && r.soreWhere === 'leg') || (asksCause(r) && (r.cause === 'pain' || r.cause === 'ill'));
+export const saidPain = r => !!r && asksCause(r) && r.cause === 'pain';
+export const saidIll = r => !!r && asksCause(r) && r.cause === 'ill';
+export const holdsBackSprints = r => (asksWhere(r) && r.soreWhere === 'leg') || saidPain(r) || saidIll(r);
 // What to do about pain or illness, from change 5 of the change plan. A clinician has to
 // check this wording before v1.0.
 const PAIN_ADVICE = [
@@ -67,7 +75,8 @@ const ILL_ADVICE = [
   'Fever: no training until it is gone, not even the easy work here.',
   'Chest pain, or unusually breathless? No training until a clinician has cleared you.'
 ];
-export const checkInAdvice = r => !asksCause(r) ? [] : r.cause === 'pain' ? PAIN_ADVICE.concat(ILL_ADVICE[1]) : r.cause === 'ill' ? ILL_ADVICE : [];
+export const adviceFor = cause => cause === 'pain' ? PAIN_ADVICE.concat(ILL_ADVICE[1]) : cause === 'ill' ? ILL_ADVICE : [];
+export const checkInAdvice = r => asksCause(r) ? adviceFor(r.cause) : [];
 
 // ---------- someone who is always a bit sore ----------
 // Four weeks back from any Monday: what lowWeeksBefore reads and the Athlete tab charts.

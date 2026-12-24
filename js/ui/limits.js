@@ -4,10 +4,11 @@ import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort, mondayOf } from '../util.js';
 import { freezeDay, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import {
-  catsFor, easedAreas, exerciseBlocked, hasAnyLimit, isAdvanced, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
+  catsFor, easedAreas, exerciseBlocked, givesLegsBack, hasAnyLimit, isAdvanced, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
   limitsActive, normalizeLimits
 } from '../engine/limits.js';
-import { FLYING, sprintsLimited } from '../engine/speed.js';
+import { acceleratedToday } from '../engine/time-away.js';
+import { FLYING } from '../engine/speed.js';
 import { loadWeekData } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
@@ -40,13 +41,16 @@ async function refreezeLiveDays(){
   }
 }
 export async function saveLimits(next){
-  const wasActive = limitsActive(), sprintsWereLimited = sprintsLimited(), since = limits().since;
+  const wasActive = limitsActive(), before = limits();
   const clean = normalizeLimits(next);
   if(!hasAnyLimit(clean)){ delete clean.since; clean.note = ''; }
   else if(!wasActive || !clean.since) clean.since = todayStr;
   settings.limits = clean;
-  // Accelerations come back before flying 10s do. A limit undone the day it was set was a mis-tap.
-  if(sprintsWereLimited && !sprintsLimited() && since !== todayStr) settings.sprintsBackOn = todayStr;
+  // Accelerations come back before any other hard work on the legs does (see time-away.js). A limit undone the day it was set was a mis-tap.
+  if(givesLegsBack(before, clean) && before.since !== todayStr) {
+    settings.sprintsBackOn = todayStr;
+    settings.sprintsBackLate = acceleratedToday();   // ticked before this, so they don't count
+  }
   await saveSettings();
   await refreezeLiveDays();
   renderBank();

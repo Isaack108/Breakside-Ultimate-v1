@@ -91,6 +91,14 @@ export function normalizeLimits(raw){
   if(isDate(L.since)) out.since = L.since;
   return out;
 }
+// Whether a change gives back work for the legs: an area is limited less, or an exercise
+// is no longer skipped.
+const LEG_AREAS = ['speed', 'cutting', 'jumping', 'running', 'groin', 'squat', 'hinge'];
+export function givesLegsBack(before, after){
+  const rank = L => a => ({ skip:2, easy:1 })[L.areas[a]] || 0;
+  return LEG_AREAS.some(a=>rank(after)(a) < rank(before)(a)) ||
+    before.skipEx.some(id=>after.skipEx.indexOf(id) < 0 && LEG_AREAS.some(a=>(LIMIT_TAGS[id] || {})[a]));
+}
 let limitsMemo = null;
 export function limits(){
   if(!limitsMemo || limitsMemo.src !== settings.limits) limitsMemo = { src: settings.limits, val: normalizeLimits(settings.limits) };
@@ -128,17 +136,18 @@ export function easedAreas(ex, L){
 // up. With the groin skipped, or a sore spot, it also leaves out the sideways running.
 export const FIELD_WARM_UP = 'g15';
 const isSkipped = area => limitLevel(area) === 'skip';
-const warmUpIsEasy = (ex, soreSpot) => ex.id === FIELD_WARM_UP && (soreSpot || isSkipped('speed') || isSkipped('groin'));
+const warmUpIsEasy = (ex, soreSpot, back) => ex.id === FIELD_WARM_UP && (soreSpot || isSkipped('speed') || isSkipped('groin') || (!!back && !back.flying));
+const nothingSideways = (soreSpot, back) => soreSpot || isSkipped('groin') || (!!back && back.hurt);
 // The same in a few words, for the card: a player who knows the warm-up won't open its how-to.
-export function warmUpNote(ex, soreSpot){
-  if(!warmUpIsEasy(ex, soreSpot)) return '';
-  return 'For your ' + (soreSpot ? 'sore spot' : 'limit') + ': easy running under 70%, no build-ups' + (soreSpot || isSkipped('groin') ? ' and nothing sideways' : '');
+export function warmUpNote(ex, soreSpot, back){
+  if(!warmUpIsEasy(ex, soreSpot, back)) return '';
+  return (soreSpot ? 'For your sore spot' : warmUpIsEasy(ex) ? 'For your limit' : 'While you ease back') + ': easy running under 70%, no build-ups' + (nothingSideways(soreSpot, back) ? ' and nothing sideways' : '');
 }
 // How to do an exercise. `live` is false for past days, which keep what they had.
-export function howToSteps(ex, live, soreSpot){
+export function howToSteps(ex, live, soreSpot, back){
   const steps = HOW_TO[ex.id] || [];
-  if(!live || !warmUpIsEasy(ex, soreSpot)) return steps;
-  return [soreSpot || isSkipped('groin') ? STRAIGHT_WARM_UP_STEP : steps[0]].concat(steps.slice(1, -1), EASY_WARM_UP_STEP);
+  if(!live || !warmUpIsEasy(ex, soreSpot, back)) return steps;
+  return [nothingSideways(soreSpot, back) ? STRAIGHT_WARM_UP_STEP : steps[0]].concat(steps.slice(1, -1), EASY_WARM_UP_STEP);
 }
 // The bank as the planner sees it: your limits applied, empty categories gone.
 export function catsForPlan(color){

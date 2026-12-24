@@ -22,7 +22,8 @@ const LANDING_DOSES = {
 // Finished weeks of training needed for the 40-contact speed day, then the 50.
 const LANDING_STEPS = [2, 4];
 
-export function landingDaysPerWeek(dateStr){ return weeksTrainedBefore(dateStr) >= LANDING_STEPS[1] ? 3 : 2; }
+// Two days a week at first, and for a player easing back.
+export function landingDaysPerWeek(dateStr, back){ return !back && weeksTrainedBefore(dateStr) >= LANDING_STEPS[1] ? 3 : 2; }
 export const hasLanding = plan => !!plan && plan.rows.some(r=>r.catKey === LANDING_CAT);
 export const sameLandingSlot = (a, b) => LANDING_SLOTS.some(s=>s.indexOf(a) >= 0 && s.indexOf(b) >= 0);
 // Whole weeks since a Monday, counted in calendar days so clock changes don't matter.
@@ -43,7 +44,7 @@ export function doseLanding(rows, d){
   const first = rows.find(r=>r.catKey === LANDING_CAT);
   if(!first) return rows;
   const weeks = d.weeks;
-  const step = weeks < LANDING_STEPS[0] ? 'start' : !(d.counts.red > 0) ? 'small' : weeks < LANDING_STEPS[1] ? 'build' : 'full';
+  const step = weeks < LANDING_STEPS[0] || (d.back && d.back.weeks) ? 'start' : !(d.counts.red > 0) ? 'small' : weeks < LANDING_STEPS[1] ? 'build' : 'full';
   return rows.map(r=>{
     const slot = r.catKey === LANDING_CAT ? LANDING_SLOTS.findIndex(ids=>ids.indexOf(r.ex.id) >= 0) : -1;
     if(slot < 0) return r;

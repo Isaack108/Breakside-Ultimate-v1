@@ -9,6 +9,7 @@ import {
 import { practiceAdvice } from '../engine/check-in.js';
 import { limitsActive } from '../engine/limits.js';
 import { changesDay, lowWeeksNote } from '../engine/readiness.js';
+import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, toast } from './dom.js';
@@ -16,6 +17,7 @@ import { limitsBannerHtml } from './limits.js';
 import { updateTabBadge } from './panels.js';
 import { adviceHtml, answerText, readinessFormHtml, readinessState, saveCheckIn, wireReadinessForm } from './readiness.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
+import { timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
 import { renderSubstituteModal } from './substitute.js';
 import { dayViewDate, setDayViewDate, setOpenLoadSlotKey, setOpenSubstituteDate, setOpenSwapSlotKey } from './view.js';
 import {
@@ -104,7 +106,7 @@ export async function renderDay(){
     feelHtml = readinessSummaryHtml(stored) +
       '<div class="hp-sub">' + (changesDay(d)
         ? '<b style="color:' + d.readinessScale.color + '">This is ' + readinessEffectText(d.readinessScale) + '.</b> ' + esc(d.readinessScale.note)
-        : 'Full session. ' + esc(d.readinessScale.note)) + '</div>' + (isToday ? adviceHtml(stored) : '');
+        : (d.back ? '' : 'Full session. ') + esc(d.readinessScale.note)) + '</div>' + (isToday ? adviceHtml(stored) : '');
   } else {
     feelHtml = '<div class="hp-sub" style="margin-top:0">No check-in was logged for this day.</div>' +
       '<div class="hp-dv-actions"><button class="hp-btn primary" id="hp-dv-log">Log check-in</button></div>';
@@ -121,6 +123,7 @@ export async function renderDay(){
       (isToday ? '' : '<button class="hp-preset-btn" id="hp-dv-today">Back to today</button>') +
       '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date">' +
     '</div>' +
+    (isToday ? timeAwayCardHtml() : '') +
     (dateStr >= todayStr ? limitsBannerHtml() : '') +
     (dateStr >= todayStr && data.week.lowWeeks ? '<div class="hp-warning-banner">' + lowWeeksNote(data.week.lowWeeks) + '</div>' : '') +
 
@@ -135,14 +138,16 @@ export async function renderDay(){
       (note ? '<div class="hp-day-note" style="padding:10px 0 0">' + esc(note) + '</div>' : '') +
       (isToday && !stored.logged && hasTraining ? '<button class="hp-link-btn" id="hp-dv-log-top">Log today\'s check-in ›</button>' : '') +
       (limitsActive() ? '' : '<button class="hp-link-btn" style="display:block" data-open-limits>Injured or sore? Set limits ›</button>') +
+      (isToday ? timeAwayLinkHtml() : '') +
     '</div>' +
 
     '<div class="hp-ref-card">' +
       '<div class="hp-card-head"><h3>Workout</h3>' +
         (tally.total ? '<div class="hp-day-pct" style="font-size:13px">' + tally.done + '/' + tally.total + ' · ' + pct + '%</div>' : '') + '</div>' +
       (tally.total ? '<div class="hp-bar" style="margin-top:0"><div class="hp-bar-fill" style="width:' + pct + '%"></div></div>' : '') +
-      (changesDay(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ' +
+      (changesDay(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">' + (d.readinessScale.source === 'back' ? 'Eased, so you get ' : 'Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ') +
         readinessEffectText(d.readinessScale) + '.</div>' : '') +
+      (isToday ? '' : returnNotes(d.back).map(n=>'<div class="hp-day-note">' + esc(n) + '</div>').join('')) +
       (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
       '<div id="hp-dv-rows">' + exerciseRowsHtml(d, rows) + '</div>' +
       (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
@@ -177,6 +182,7 @@ export async function renderDay(){
   if(todayBtn) todayBtn.onclick = ()=> goDay(todayStr);
   $('#hp-dv-pick', el).onchange = (e)=>{ if(isDate(e.target.value)) goDay(e.target.value); };
 
+  if(isToday) wireTimeAway(el, renderDay);
   $('[data-role="mark-off"]', el).onclick = async ()=>{ await toggleDayOff(dateStr); renderDay(); };
   $('[data-role="lock-day"]', el).onclick = async ()=>{ await toggleDayLock(d, rows); renderDay(); };
   $('[data-role="substitute-day"]', el).onclick = ()=>{ setOpenSubstituteDate(dateStr); renderSubstituteModal(d); };

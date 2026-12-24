@@ -17,10 +17,11 @@ export function volFor(ex){
 // was not taken to failure, which is almost all of them at RPE 6-8.
 // On a day trimmed by the check-in, the leading set or rep count comes down:
 // "4x5" at 67% shows as "3x5", "4-6x" as "3-4x". Times and distances
-// are left alone, and nothing drops below two sets except on an Easy day.
+// are left alone, and nothing drops below two sets except on an Easy day or in the first
+// week back after time away.
 export function adjustVolForReadiness(vol, scale){
   if(!vol || !(scale < 1)) return vol;
-  const cut = n => Math.max(scale <= 0.4 ? 1 : 2, Math.round(n * scale));
+  const cut = n => Math.max(scale <= 0.5 ? 1 : 2, Math.round(n * scale));
   return String(vol).replace(/^(\d+)(?:-(\d+))?(x|\s*reps\b|\s*pulls\b)/, (m, a, b, sep)=>{
     const lo = Number(a), hi = b != null ? Number(b) : null;
     if(lo < 2) return m;
@@ -30,10 +31,10 @@ export function adjustVolForReadiness(vol, scale){
   });
 }
 // The heaviest RPE to work up to on a trimmed day: the low end of this week's range, no
-// more than 7, and 6 for a lift already ticked on an Easy day.
+// more than 7 (8 in the last weeks of easing back), and 6 for a lift already ticked on an Easy day.
 export function readinessRpeCap(rpeLabel, scale){
   const low = Number((String(rpeLabel).match(/RPE (\d+)/) || [])[1]) || 7;
-  return 'RPE ' + (scale <= 0.4 ? 6 : Math.min(low, 7));
+  return 'RPE ' + (scale <= 0.4 ? 6 : Math.min(low, scale > 0.7 ? 8 : 7));
 }
 // What the check-in did to a day, from getReadinessScale's result.
 export function readinessEffectText({ scale, spot }){

@@ -11,11 +11,12 @@ import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { HAMSTRING_CAT, nordicSetsFor } from './practice.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
 import {
-  BUILD_UPS, changesDay, getReadinessScale, isEasyScale, isTrimmed, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
+  BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, isEasyScale, isTrimmed, lowerBand, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
   speedDaysLostBefore
 } from './readiness.js';
 import { canSnapshot, missedLoadMultiplier, scoreOn, weeksTrainedBefore } from './scoring.js';
 import { FLYING, flyingFor } from './speed.js';
+import { assumeDone, firstRuns, isExplained, returnOn, standings } from './time-away.js';
 
 // ---------- session-building engine ----------
 // Blue's categories are NOT complementary — RSA, aerobic tempo and
@@ -297,7 +298,7 @@ export function computeCustomWeek(dates){
     // What a low check-in had already taken out of a day before it was swapped or marked
     // off is not owed, though. A locked day's work came off the targets above.
     const removed = subst ? subst.removed : d.status.isOff && !d.fixed ? dateStatusCache[d.dateStr].removed : null;
-    if(removed && changesDay(d)){
+    if(removed && (changesDay(d) || removed.back)){
       redTarget = Math.max(0, redTarget - (removed.red || 0));
       orangeTarget = Math.max(0, orangeTarget - (removed.orange || 0));
       blueTarget = Math.max(0, blueTarget - (removed.blue || 0));
@@ -579,6 +580,31 @@ export function computeCustomWeek(dates){
     }
   });
 
+  // Easing back after time away, illness or injury: what each day may hold, given the days
+  // before it. A day that is over keeps what it had, one that was never started is left as it
+  // was planned, and days still to come are planned as if training goes on.
+  function placeReturn(){
+    const planned = d => d.plan ? d.plan.rows.some(r=>r.catKey === 'acceleration' && r.exId !== BUILD_UPS)
+      : d.counts.red > 0 && catsForPlan('red').some(c=>c.key === 'acceleration');
+    const accelerates = d => !!d.firstRuns || (planned(d) && !d.status.isOff && !isEasyScale(d.readinessScale.scale) && !hasSoreSpot(d));
+    const known = standings(dates), st = known[todayStr];
+    for(let date = todayStr; date < dates[0]; date = addDays(date, 1)) assumeDone(st, date, { trains:true, accelerates:true });
+    info.forEach(d=>{
+      const over = d.dateStr < todayStr;
+      if(d.plan && !planIsOpen(d.plan)) d.back = d.plan.back || null;
+      else if(d.status.isOff || d.isRest || (over && !d.plan && !(known[d.dateStr] && isExplained(known[d.dateStr])))) d.back = null;
+      else d.back = returnOn(over ? known[d.dateStr] || st : st, d.dateStr, d.session !== null);
+      if(d.back && d.back.level && planIsOpen(d.plan)) d.readinessScale = lowerBand(d.readinessScale, d.back.level);
+      if(d.back && d.back.weeks) d.nordicSets = Math.min(d.nordicSets, d.back.week + 1);
+      // A week whose practices leave no room for speed work still gets a few short
+      // accelerations, or the wait for them could never end.
+      if(!over && d.back && d.back.needsRuns && firstRuns() && !d.plan && !info.some(x=>x.idx >= d.idx && accelerates(x)) &&
+        !isEasyScale(d.readinessScale.scale) && !hasSoreSpot(d) && ['event', 'recovery'].indexOf(d.status.source) < 0) d.firstRuns = true;
+      if(!over) assumeDone(st, d.dateStr, { trains: !d.status.isOff && !d.isRest && (d.session !== null || totalLoad(d) > 0 || !!d.firstRuns), accelerates: accelerates(d) });
+    });
+  }
+  placeReturn();
+
   // An Easy day has no lifting. If that was the week's only lift, it goes to a later open
   // day that is safe for it, or is dropped if there is none. Everything else a low
   // check-in takes out is gone: see engine/check-in.js.
@@ -633,12 +659,14 @@ export function computeCustomWeek(dates){
   // tournament, or the week's first or last day, where they could end up next to the
   // neighbouring week's.
   function placeLanding(){
-    if(isAdvanced() || !landingDrills(0).length) return;
+    // Advanced only has it while easing back.
+    const wanted = d => !isAdvanced() || (!!d.back && d.back.weeks > 0);
+    if(!info.some(wanted) || !landingDrills(0).length) return;
     const taken = info.filter(d=>d.landing).map(d=>d.dateStr);
-    let room = landingDaysPerWeek(dates[0]) - taken.length;
+    let room = landingDaysPerWeek(dates[0], info.some(d=>d.back && d.back.weeks)) - taken.length;
     const nextDoor = [addDays(dates[0], -1), addDays(dates[6], 1)].filter(ds=>hasLanding(planCache[ds]));
     const add = days => days.forEach(d=>{
-      if(room <= 0 || unavailable(d) || taken.concat(nextDoor).some(t=>Math.abs(daysBetween(t, d.dateStr)) < 2)) return;
+      if(room <= 0 || !wanted(d) || unavailable(d) || taken.concat(nextDoor).some(t=>Math.abs(daysBetween(t, d.dateStr)) < 2)) return;
       d.landing = true;
       taken.push(d.dateStr);
       room--;
@@ -711,7 +739,7 @@ export function computeCustomWeek(dates){
     const allowed = !exerciseBlocked(findExercise(BUILD_UPS));
     info.forEach(d=>{
       if(d.status.isOff) return;
-      if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !changesDay(d) && d.cls === 'open' && !d.isRest && !unavailable(d) &&
+      if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !changesDay(d) && !(d.back && !d.back.top) && d.cls === 'open' && !d.isRest && !unavailable(d) &&
         !hard(d.next) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0)){
         d.buildUps = true;
         lost = 0;

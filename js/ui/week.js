@@ -10,6 +10,7 @@ import { practiceAdvice } from '../engine/check-in.js';
 import { isAdvanced } from '../engine/limits.js';
 import { changesDay, lowWeeksNote } from '../engine/readiness.js';
 import { scoreOn } from '../engine/scoring.js';
+import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
@@ -258,8 +259,9 @@ export async function renderDays(){
       '</div>' +
       '<div class="hp-day-body">' +
         (note ? '<div class="hp-day-note">' + esc(note) + '</div>' : '') +
-        (changesDay(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">The check-in made this ' +
+        (changesDay(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">' + (d.readinessScale.source === 'back' ? 'This is ' : 'The check-in made this ') +
           readinessEffectText(d.readinessScale) + '. ' + esc(d.readinessScale.note) + '</div>' : '') +
+        returnNotes(d.back).map(n=>'<div class="hp-day-note">' + esc(n) + '</div>').join('') +
         (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
         exerciseRowsHtml(d, rows) +
         '<button class="hp-link-btn" data-role="open-day">Open in Today view ›</button>' +

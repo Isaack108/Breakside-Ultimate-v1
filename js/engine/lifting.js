@@ -4,6 +4,7 @@ import { EXERCISES } from '../data.js';
 import { isAdvanced } from './limits.js';
 import { getProgressionWeek, getRPETargetForWeek } from './progression.js';
 import { liftSessionsBefore } from './scoring.js';
+import { readinessRpeCap } from './volume.js';
 
 // Finished lifting sessions before the step up from 2 sets to 3.
 const FIRST_LIFT_SESSIONS = 4;
@@ -34,12 +35,15 @@ export function doseLift(ex, d){
     timeShare: step.sets / Number(bankSets)
   });
 }
+// While easing back after time away, in place of the note about adding weight.
+const returnLiftNote = d => !d.back || !d.back.weeks ? '' :
+  'Easing back: lift less than last time, stop with at least ' + (10 - Number(readinessRpeCap(liftStep(d).label, d.back.share).slice(4))) + ' reps left, and add no weight this week.';
 // Puts the day's dose on its lifts, and says on the first one how to pick the weight.
 export function doseLifts(rows, d){
   if(liftsAdvanced(d)) return rows;
   const dosed = r => r.color === 'orange' && FOUNDATION_LIFTS.indexOf(r.ex.id) >= 0;
   const first = rows.find(r=>dosed(r) && FIXED_AMOUNT.indexOf(r.ex.id) < 0);
-  return rows.map(r=>dosed(r) ? Object.assign({}, r, { ex: doseLift(r.ex, d), orderNote: r === first ? liftStep(d).note : r.orderNote }) : r);
+  return rows.map(r=>dosed(r) ? Object.assign({}, r, { ex: doseLift(r.ex, d), orderNote: r === first ? returnLiftNote(d) || liftStep(d).note : r.orderNote }) : r);
 }
 // The effort to aim for on a day's lifts, or on one of them.
 export function liftTarget(d, ex){

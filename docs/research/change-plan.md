@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 11 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 12 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -456,10 +456,10 @@ Each row is one small pull request. Safety comes first.
 | 9 (built) | Practice and game-day warm-ups, with Nordics after practice | 1 | Medium | 1, 8 |
 | 10 (built) | Trained weeks and sessions counted fairly | 20 (part), 21 | Medium | 8 |
 | 11 (built) | Relaxed flying 10s after 4 trained weeks. Tempo runs eased to under 70% ([audit](engine-audit.md#conditioning-skill-and-prehab)) | 4 | Small | 2, 10 |
-| 12 | Easing back after time away, illness or injury | 5 | Medium | 7, 11 |
+| 12 (built) | Easing back after time away, illness or injury | 5 | Medium | 7, 11 |
 | 13 | Hard work kept clear of hard days | 10 | Medium | |
 | 14 | Arm care and hard-throwing limit | 9 | Small | 8 |
-| 15 | New tests, landing check and gate | 20 | Medium | 10 |
+| 15 | New tests, landing check and gate. Also trained weeks that grow while a limit removes sprints or jumps, and weeks judged only on the days scored | 20 | Medium | 10 |
 | 16 | The Build stage; the override stops there | Middle stage | Medium | 11, 15 |
 | 17 | Beginner lifts, and the step up to barbells | 14 | Medium | 3, 10 |
 | 18 | Season dates in setup | 13 | Medium | |

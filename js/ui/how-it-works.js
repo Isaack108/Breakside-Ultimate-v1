@@ -53,6 +53,13 @@ export function renderHowItWorks(){
       <p><b style="color:var(--ink)">Often a bit sore?</b> After two speed days in a row that were Lighter, Easy or lost to a sore spot, your next full training day gets three build-up runs, so you still run fast sometimes. If at least half of the 14 days before Monday were Lighter or Easy, that week's conditioning is halved.</p>
     </div>
     <div class="hp-ref-card">
+      <h3>Coming Back After Time Away</h3>
+      <p>After five days with nothing ticked, Today asks <b style="color:var(--ink)">What kept you away?</b> You can open it yourself with <i>Been away, ill or hurt?</i> If you kept sprinting and lifting heavy every week, you carry on. Otherwise you ease back by how long you were away: one Lighter day after 5–13 days, a week at 50% of the sets and one at 70% after 2–3 weeks, and four weeks at 50, 70, 80 and 90% after longer. Not answering eases you back too.</p>
+      <p><b style="color:var(--ink)">Hard work comes back last.</b> Hard cuts, jumps and hard intervals return in week 4 of four, or after a two-week return, and all-out sprints when it is over. After 8 weeks or more in Advanced, reactive jumps also wait for a landing check passed at least three weeks after coming back.</p>
+      <p><b style="color:var(--ink)">Ill</b> means one Easy day, then one Lighter day. <b style="color:var(--ink)">Injured,</b> a pain check-in, or clearing a limit on your legs means hard cuts, jumps and all-out sprints wait until your accelerations are pain-free and ticked.</p>
+      <p>A week counts once you have trained on two days, so tick what you do. Practices you don't tick can't end two weeks away or an illness: tick your warm-up. Tapped the wrong answer? <i>Change what kept you away</i> corrects it.</p>
+    </div>
+    <div class="hp-ref-card">
       <h3>Strength Progression (4-Week Wave)</h3>
       <p><b style="color:var(--ink)">Foundation lifts lighter.</b> Your first four lifting sessions are 2 sets of 8 at RPE 6-7, stopping with 3-4 reps left. After that it is 3 sets of 6-10 at RPE 7-8, with 2-3 left. Add weight once every set reaches 10 reps, and never lift to failure. A session counts when you tick at least half its lifts, and the change comes at the start of a week. There is no heavy third week; the cycle below still changes your lifts and eases week 4.</p>
       <p>In Advanced, Orange sessions run a 4-week cycle: weeks 1–3 step up in RPE, week 4 deloads. <b style="color:var(--ink)">Week 4 cuts prescribed volume too</b> — Orange down 40%, Red down 30% in both tiers — not just the RPE label. A deload that keeps the same number of session-blocks and only relabels the target intensity is not a deload.</p>
