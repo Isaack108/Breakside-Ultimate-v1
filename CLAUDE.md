@@ -55,9 +55,24 @@ Follow this for every pull request in the [build order](docs/research/change-pla
 1. **Plan.** Read `docs/research/change-plan.md`, `docs/decisions.md` and `docs/owner-preferences.md`. Write the plan to `docs/plans/pr-N.md`: what changes for the player, the research sections that apply, and which tests and plans you expect to change.
 2. **Review the plan.** Start a fresh subagent and have it check the plan against `docs/REVIEW.md`. Revise the plan.
 3. **Decide minor choices yourself** from `docs/owner-preferences.md`, and record them in `docs/decisions.md`. Stop and ask the owner only when a choice changes what a player is told to do for safety, changes `docs/vision.md`, or needs the owner's accounts or money.
-4. **Build test-first.** Compare plans before and after over many schedules, check the app in a phone-size browser, and run `npm test` and `npm run test:firebase`.
+4. **Build test-first,** and check only what the change can affect (see [What to run](#what-to-run)).
 5. **Review the change.** Have a fresh subagent check the finished change against `docs/REVIEW.md`, and fix anything that affects players. Update the docs that need it: decisions, change plan, roadmap, training principles, README and the in-app guide.
-6. **Open the pull request** with a table of changed tests and why, and any judgment calls. Then turn on auto-merge. Watch it until it merges, fix failing checks, and confirm that the deploy worked.
+6. **Open the pull request** after one full `npm test`, with a table of changed tests and why, and any judgment calls. Then turn on auto-merge. Watch it until it merges, fix failing checks, and confirm that the deploy worked.
+
+### What to run
+
+GitHub runs the full app tests and the Firebase tests on every pull request, and nothing merges until both pass. In the session:
+
+| Check | When |
+|---|---|
+| The test files related to the change: `npm test tests/<name>.test.js` | While building |
+| The full `npm test` | Once, before opening the pull request |
+| `npm run test:firebase`, installing Java 25 if it's missing | Only when the change touches sync or saved data |
+| Random player histories, and plans compared before and after over many schedules | Only when the planner or scoring changes |
+| Smoke check: run `node tools/build-site.mjs`, serve `dist/`, open every tab at phone size and confirm there are no console errors | Always, except when only `.md` files change |
+| Full click-through of the changed screens at phone size | Only when what's on screen changes |
+
+**Keep both reviewer passes,** on the plan and on the finished change. They find the most.
 
 **Keep the reviewer lean.** Skip it when a pull request changes only `.md` files. Give it the plan, the diff and the names of the research sections that apply, not the whole report.
 

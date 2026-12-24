@@ -9,6 +9,7 @@ import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from '
 import { activeSeasonPhase, dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
 import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, speedLostToHardDay } from './hard-days.js';
 import { hasLanding, landingDaysPerWeek, landingDrills, landsSmall } from './landing.js';
+import { liftCount, liftingStep, liftsTooHard, stepForStored } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { HAMSTRING_CAT, nordicSetsFor } from './practice.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
@@ -245,7 +246,8 @@ export function computeCustomWeek(dates){
   const progWeek = getProgressionWeek(dates[0]);
   const progMult = getProgressionMultipliers(progWeek);
   const steps = openStepsOn(dates);
-  info.forEach((d, i)=>{ d.phase = phase; d.openSteps = steps[i]; });
+  const lifts = liftingStep(dates[0]);
+  info.forEach((d, i)=>{ d.phase = phase; d.openSteps = steps[i]; d.lifts = lifts; });
   const missedInfo = missedLoadMultiplier();
 
   const baseRed = highIntensityCount>=2 ? 3 : (highIntensityCount===1 ? 4 : 5);
@@ -267,7 +269,7 @@ export function computeCustomWeek(dates){
   // A pillar your injury limits leave empty (every exercise in it skipped)
   // gets no target, so the week is not planned around a session with nothing in it.
   if(!catsForPlan('red').length) redTarget = 0;
-  if(!catsForPlan('orange').length) orangeTarget = 0;
+  if(!catsForPlan('orange', undefined, lifts).length) orangeTarget = 0;
   if(!catsForPlan('blue').length) blueTarget = 0;
   if(!catsForPlan('skill').length) skillTarget = 0;
   // Someone whose check-ins are low half the time gets half the extra conditioning.
@@ -289,7 +291,7 @@ export function computeCustomWeek(dates){
       const p = plan ? plan.counts : (lockedDayPrescriptions[d.dateStr] || {});
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
-      if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
+      if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
         d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
         // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
         if(plan.weeks !== undefined){
@@ -674,8 +676,10 @@ export function computeCustomWeek(dates){
   // opens with a warm-up. The landing block and the parts of a practice warm-up are left
   // out: they are a few short drills, and counting them pushed Nordics out of busy weeks.
   const prehabSize = k => (catsForPlan('prevention').find(c=>c.key === k) || {list:[]}).list.length;
+  const onlyLift = d => !info.some(x=>x !== d && x.counts.orange > 0 && !x.liftMoved);
   const plannedExercises = d => Object.keys(d.counts).reduce((sum, c)=> sum + (d.counts[c] <= 0 ? 0
       : c === 'blue' ? Math.min(2, d.counts.blue)
+      : c === 'orange' && d.lifts !== 'advanced' ? liftCount(d.counts.orange, onlyLift(d), catsForPlan(c, undefined, d.lifts).length)
       : buildQueue(d.counts[c], catsForPlan(c), c).length), 0) +
     d.prehab.reduce((sum, k)=> sum + prehabSize(k), 0) +
     (TRAINABLE.some(k=>d.counts[k] > 0) || d.cls === 'semi' ? 1 : 0);

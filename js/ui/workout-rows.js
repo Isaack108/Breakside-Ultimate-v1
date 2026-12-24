@@ -11,7 +11,7 @@ import { sessionOn } from '../engine/calendar.js';
 import { noHardThrows, removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
 import { isHardWork, isNearHardDay } from '../engine/hard-days.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
-import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
+import { doseLift, LIFT_KINDS, liftLogDefaults, liftTarget, startWeight } from '../engine/lifting.js';
 import {
   catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, sprintNote, stageOf, trimMinutes, warmUpNote
 } from '../engine/limits.js';
@@ -109,16 +109,17 @@ export function daySummaryText(d){
   return parts.join(' · ') || 'Rest';
 }
 
-// The other exercises of a row's kind. A plain lift standing in for an Advanced
-// lift-and-jump pair is of a kind Advanced no longer plans, so it comes from the bank.
+// The other exercises of a row's kind. A plain lift standing in for an Advanced lift-and-jump
+// pair, or a lift from before the lifting steps, is of a kind no longer planned, so it comes from the bank.
 function swapList(d, r, live){
-  const cat = (live ? catsForPlan : catsFor)(r.color, d.openSteps).find(c=>c.key === r.catKey);
+  const cat = (live ? catsForPlan : catsFor)(r.color, d.openSteps, d.lifts).find(c=>c.key === r.catKey);
   if(r.catKey === ARM_CARE) return [];   // all three are on the day already
   if(cat) return cat.list.concat(cat.replaced.filter(ex=>!live || !exerciseBlocked(ex)));
   const bank = findCategory(r.color, r.catKey);
   if(isJump(r)) return bank.list.filter(ex=>sameJumpSlot(ex.id, r.baseExId) && (!live || !exerciseBlocked(ex)));
-  return bank && !bank.tier && r.catKey === 'squat_hinge' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
+  return bank && !bank.tier && r.color === 'orange' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
 }
+const isStepLift = r => LIFT_KINDS.indexOf(r.catKey) >= 0;
 export function exerciseRowsHtml(d, rows){
   const overrides = overridesCache[d.dateStr] || {};
   // The check-in trims sets on any day, frozen or not: a frozen plan stores
@@ -176,13 +177,13 @@ export function exerciseRowsHtml(d, rows){
         restStartHtml(r.ex, r.color) +
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
-          '<option value="">— Auto (rotates weekly) —</option>' +
+          '<option value="">— Auto' + (isStepLift(r) ? '' : ' (rotates weekly)') + ' —</option>' +
           swapList(d, r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey === LANDING_CAT ? sameLandingSlot(ex.id, r.baseExId) : r.catKey !== SESSION_WARM_UP || samePart(ex.id, r.baseExId))
             .concat(extras).map(ex=>
             '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(isJump(r) ? r.ex.vol : volFor(doseTurns(doseThrow(doseNordic(doseLift(ex, d), d), d.throwStep), stageOf(d)))) + '</option>').join('') +
         '</select>' +
         '<div class="hp-swap-hint">' + (extras.length ? (r.catKey === ARM_CARE ? 'One that needs no band is listed too.' : 'Runs that need no group or equipment are listed too.') : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') +
-          (live && r.catKey === THROWING_CAT && (!d.hardThrows || noHardThrows(d)) ? ' Hard throwing isn\'t offered today.' : '') + ' Set back to Auto to let it rotate.</div>' +
+          (live && r.catKey === THROWING_CAT && (!d.hardThrows || noHardThrows(d)) ? ' Hard throwing isn\'t offered today.' : '') + ' Set back to Auto ' + (isStepLift(r) ? 'for the planned lift' : 'to let it rotate') + '.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
           '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
           '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits ›</button></div>' : '') +
@@ -190,7 +191,7 @@ export function exerciseRowsHtml(d, rows){
       (loggable ? '<div class="hp-load-panel" data-load-panel="' + r.slotKey + '" style="display:' + (openLoadSlotKey===r.slotKey ? 'block':'none') + '">' +
         '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted — verifies the wave is progressing, not just displaying a target.</div>' +
         '<div class="hp-load-grid">' +
-          stepperHtml('w', logRec ? logRec.w : (prevLog ? prevLog.w : null), {step:5, min:0, max:800, def: prevLog ? prevLog.w : 95, sub:'weight'}) +
+          stepperHtml('w', logRec ? logRec.w : (prevLog ? prevLog.w : null), {step:5, min:0, max:800, def: prevLog ? prevLog.w : startWeight(r.ex.id), sub:'weight'}) +
           stepperHtml('reps', logRec ? logRec.reps : (prevLog ? prevLog.reps : logDef.reps), {step:1, min:1, max:30, def:logDef.reps, sub:'reps'}) +
           stepperHtml('rpe', logRec ? logRec.rpe : (prevLog ? prevLog.rpe : logDef.rpe), {step:0.5, min:5, max:10, digits:1, def:logDef.rpe, sub:'RPE'}) +
         '</div>' +

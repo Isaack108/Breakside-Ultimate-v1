@@ -8,7 +8,7 @@ import {
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { tookHardNote } from '../engine/hard-days.js';
-import { isAdvanced } from '../engine/limits.js';
+import { effortDrops } from '../engine/lifting.js';
 import { changesDay, hasUpperSpot, lowWeeksNote } from '../engine/readiness.js';
 import { scoreOn } from '../engine/scoring.js';
 import { tookThrowsNote } from '../engine/throwing.js';
@@ -150,7 +150,7 @@ $('#hp-week-next').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, 7)); render
 
 // Foundation keeps its effort in week 4 and only does less.
 function deloadBannerHtml(){
-  return '<div class="hp-info-banner"><b>Deload week (week 4/4)</b> — ' + (isAdvanced()
+  return '<div class="hp-info-banner"><b>Deload week (week 4/4)</b> — ' + (effortDrops(weekAnchor)
     ? 'RPE drops to 6-7 <i>and</i> prescribed volume comes down (Orange &minus;40%, Red &minus;30%). Adaptation happens here, not in week 3.'
     : 'prescribed volume comes down (Orange &minus;40%, Red &minus;30%). Keep your usual weights and effort, and just do less.') + '</div>';
 }

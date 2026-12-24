@@ -59,6 +59,7 @@ const FILES = [
   'js/ui/dom.js',
   'js/ui/events.js',
   'js/ui/how-it-works.js',
+  'js/ui/lifting.js',
   'js/ui/limits.js',
   'js/ui/panels.js',
   'js/ui/readiness.js',

@@ -20,7 +20,7 @@ export const TRAINABLE = ['orange','red','blue','skill'];
 // the step it also waits for (see engine/build.js), and `replaces` is the exercise it then
 // takes over from. A `placed` category goes on days by rules of its own.
 export const EXERCISES = {
-  // `vol` here is what Advanced does. engine/lifting.js sets Foundation's lighter sets and reps.
+  // `vol` here is what Advanced does. engine/lifting.js sets the doses of the lifting steps.
   orange: [
     { key:'squat_hinge', label:'Squat / Hinge', units:2, list:[
       {id:'o1', name:'Trap Bar Deadlift', vol:'4x5', ben:'Posterior chain power out of cuts'},
@@ -54,6 +54,25 @@ export const EXERCISES = {
       {id:'o20', name:'Heavy Squat to Broad Jump Contrast', vol:'4x(3 squat @85% + 3 jumps)', ben:'Post-activation potentiation — strength expressed as speed'},
       {id:'o21', name:'Trap Bar Pull to Vertical Jump Contrast', vol:'4x(3 pull + 4 jumps)', ben:'Converts max pulling strength into jump-ball height'},
       {id:'o22', name:'Split Squat to Split Jump Contrast', vol:'3x(5/side + 5/side)', ben:'Unilateral contrast — the actual cutting expression'}
+    ]},
+    // Foundation's and Build's lifts, easiest first. engine/lifting.js picks one of each kind
+    // for a session, and SHARED_LIFTS below adds the lifts Advanced has too.
+    { key:'lift_squat', label:'Squat', units:1, placed:true, list:[
+      {id:'o23', name:'Goblet Squat', vol:'3x8', ben:'Teaches a deep, upright squat with a light weight'},
+      {id:'o24', name:'Split Squat', vol:'3x8/side', ben:'Single-leg strength for cuts and stops, with or without weights'}
+    ]},
+    { key:'lift_hinge', label:'Hinge', units:1, placed:true, list:[
+      {id:'o26', name:'Single-Leg Glute Bridge', vol:'3x8/side', ben:'Hip strength with no equipment and little load on your back'},
+      {id:'o25', name:'Dumbbell Romanian Deadlift', vol:'3x8', ben:'Teaches the hip hinge and strengthens your hamstrings'},
+      {id:'o31', name:'Barbell Romanian Deadlift', vol:'3x6', ben:'Heavier hamstring and hip strength for sprinting'}
+    ]},
+    { key:'lift_push', label:'Push', units:1, placed:true, list:[
+      {id:'o27', name:'Push-Up', vol:'3x8', ben:'Pushing and trunk strength with no equipment'},
+      {id:'o28', name:'Dumbbell Overhead Press', vol:'3x8', ben:'Shoulder strength for throwing and reaching high'}
+    ]},
+    { key:'lift_pull', label:'Pull', units:1, placed:true, list:[
+      {id:'o30', name:'Backpack Row', vol:'3x8/side', ben:'Back and arm strength with no gym'},
+      {id:'o29', name:'Lat Pulldown', vol:'3x8', ben:'Builds up to pull-ups'}
     ]}
   ],
   red: [
@@ -239,6 +258,12 @@ export const EXERCISES = {
     ]}
   ]
 };
+// Lifts Foundation, Build and Advanced share, in their places in the lists above.
+const SHARED_LIFTS = { lift_squat:['o4', 'o2', 'o3', 'o6', 'o7'], lift_hinge:['o1', 'o31', 'o5'], lift_push:['o10', 'o11'], lift_pull:['o9', 'o29', 'o8'] };
+Object.entries(SHARED_LIFTS).forEach(([key, ids])=>{
+  const cat = findCategory('orange', key);
+  cat.list = cat.list.filter(ex=>ids.indexOf(ex.id) < 0).concat(ids.map(findExercise));
+});
 
 // How to do each exercise: short cues (setup, the movement, the key safety
 // point), shown when you tap an exercise in the Exercise Bank and in the panel
@@ -256,7 +281,8 @@ export const HOW_TO = {
        'Lower by pushing your hips back first, and reset your brace every rep. Never let your lower back round.'],
   o2: ['Rest the bar on the front of your shoulders with your fingertips under it (or arms crossed), elbows high and pointing forward.',
        'Brace, then sit straight down between your heels with your chest up and knees tracking over your toes.',
-       'Go as deep as you can while your back stays flat and your elbows stay up, then drive up through the whole foot.'],
+       'Go as deep as you can while your back stays flat and your elbows stay up, then drive up through the whole foot.',
+       'Set safety pins just below your lowest point. If a rep fails without them, let the bar roll forward off your shoulders and step back.'],
   o3: ['Set the bar on your upper back, not your neck. Feet about shoulder-width, toes turned out slightly. Use safety pins or a spotter.',
        'Breathe in and brace, then sit down and back, knees following your toes.',
        'Reach at least parallel with a flat back, then stand up by driving the floor away.'],
@@ -299,6 +325,33 @@ export const HOW_TO = {
   o15: ['Hold one heavy dumbbell or kettlebell in one hand only.',
         'Walk tall without leaning toward or away from the weight. Your trunk is working to stay straight.',
         'Switch hands for the other side.'],
+  o23: ['Hold one dumbbell or kettlebell upright against your chest with both hands, feet about shoulder-width.',
+        'Sit down between your heels, chest up and knees following your toes. Go as deep as you can with a flat back.',
+        'Push the floor away to stand. No weight? Hold a loaded backpack to your chest.'],
+  o24: ['Step one foot well forward and keep it there. Stay up on the ball of the back foot.',
+        'Lower straight down until your back knee nearly touches the floor, with the front knee over the middle of the foot.',
+        'Push up through the front foot. Start with no weight, and hold dumbbells once your reps feel easy.'],
+  o25: ['Stand tall with a dumbbell in each hand in front of your thighs, knees slightly bent.',
+        'Push your hips straight back and slide the weights down your legs, back flat, until you feel your hamstrings stretch. That is usually just below the knee.',
+        'Drive your hips forward to stand. If your lower back rounds, don\'t go as low.'],
+  o26: ['Lie on your back with one foot flat on the floor and the other leg lifted.',
+        'Push through the heel and lift your hips until your body is straight from shoulder to knee. Hold for a second.',
+        'Lower slowly. Too hard? Use both feet. Too easy? Put your shoulders on a bench or sofa.'],
+  o27: ['Put your hands just wider than your shoulders, body straight from head to heels, stomach tight.',
+        'Lower until your chest is just above the floor, elbows about 45° from your body, then push back up.',
+        'Pick a height you could do 11 or 12 from: hands on a bench or table is easier, feet raised or a loaded backpack is harder.'],
+  o28: ['Stand or sit tall with a dumbbell at each shoulder, stomach tight.',
+        'Press both straight up until your arms are straight beside your ears. Don\'t lean back.',
+        'Lower slowly to your shoulders. If it pinches, turn your palms to face each other or press less far.'],
+  o29: ['Sit with your thighs under the pads and hold the bar just wider than your shoulders.',
+        'Pull your shoulders down, then bring the bar to the top of your chest, elbows pointing down. Don\'t swing back.',
+        'Let it up slowly until your arms are straight.'],
+  o30: ['Load a backpack with books or bottles. Put one hand on a chair or table and hinge forward with a flat back.',
+        'Pull the bag toward your hip, keeping your elbow close, and squeeze your shoulder blade back.',
+        'Lower to a full stretch without twisting. Add weight to the bag when it gets easy.'],
+  o31: ['Stand tall holding a barbell just outside your thighs, knees slightly bent. Take it from a rack or lift it with a flat back.',
+        'Push your hips straight back, keeping the bar against your legs and your back flat, until you feel your hamstrings stretch.',
+        'Drive your hips forward to stand. Stop the set if your lower back starts to round.'],
   o20: ['Do 3 squats at about 85% of your max: heavy, but every rep crisp.',
         'Rack the bar and go straight into 3 max-effort broad jumps, swinging your arms and sticking each landing.',
         'Rest 3–4 minutes between rounds. If the jumps get shorter, end the set.'],
@@ -607,6 +660,7 @@ export const HOW_TO = {
 // day. Anything missing counts as 8 minutes.
 const EST_MIN = {
   o1:14, o2:14, o3:14, o4:12, o5:8, o6:8, o7:7, o8:9, o9:7, o10:9, o11:7, o12:5, o13:5, o16:6, o14:4, o15:5, o20:16, o21:16, o22:12,
+  o23:8, o24:8, o25:8, o26:6, o27:6, o28:8, o29:8, o30:7, o31:11,
   r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r24:14, r25:17, r26:20, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16, r27:5, r28:5, r29:5, r30:5, r31:12,
   b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8, s19:12,
