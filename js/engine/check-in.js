@@ -12,7 +12,7 @@ import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, loadsAny, load
 import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
-import { findSwap } from './speed.js';
+import { findSwap, FLYING } from './speed.js';
 
 // Top speed, hard cuts and turns, reactive jumps, layouts.
 const HARD_AREAS = ['speed', 'cutting', 'jumping'];
@@ -103,10 +103,10 @@ export function applyCheckIn(d, rows){
   const first = r => (easy || emptied) && r.catKey === MOBILITY_CAT && !ticked.has(r.slotKey) ? 0 : 1;
   return out.concat(offered).sort((a, b)=> first(a) - first(b));
 }
-// How many units the exercises left on a day stand for. Prevention has none.
+// How many units the exercises left on a day stand for. Prevention and flying 10s have none.
 export function countsLeft(d, rows){
   if(rows === d.fullRows) return d.planned;
-  const count = (list, c) => list.filter(r=>r.color === c).length;
+  const count = (list, c) => list.filter(r=>r.color === c && r.baseExId !== FLYING).length;
   const left = {};
   Object.keys(d.planned).forEach(c=>{
     const n = count(rows, c);

@@ -18,11 +18,11 @@ import {
 } from './planner.js';
 import { BALANCE_PART, doseSession, HAMSTRING_CAT, isBeforeLandings, samePart, SESSION_WARM_UP, warmUpParts } from './practice.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
-import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale, SPEED_LOOKBACK_DAYS } from './readiness.js';
+import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
-import { doseSpeed, findSwap } from './speed.js';
+import { checkFlying, doseSpeed, findSwap, FLYING, FLYING_HISTORY_DAYS } from './speed.js';
 
 // A stored row's color: Prevention is stored as green (see storedRows in state.js).
 const storedColor = p => colorOfCategory(p.catKey) || p.color;
@@ -60,7 +60,7 @@ function buildWeekRows(days){
   const finishRows = (d, rows)=>{
     d.fullRows = doseLifts(doseSpeed(doseSession(doseLanding(rows, d), d), d), d);
     d.planned = d.counts;
-    out[d.dateStr] = applyCheckIn(d, d.fullRows);
+    out[d.dateStr] = checkFlying(d, applyCheckIn(d, d.fullRows));
     d.counts = countsLeft(d, out[d.dateStr]);
   };
   days.forEach(d=>{
@@ -86,8 +86,9 @@ function buildWeekRows(days){
         if(live && exerciseBlocked(exercise)){
           const fits = catsForPlan(color).find(c=>c.key === p.catKey);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
-          // A landing drill or a warm-up part only gives way to the other one in its slot.
-          const alt = fits ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+          // A landing drill or a warm-up part only gives way to the other one in its slot, and
+          // flying 10s to nothing: the rest of their category is all-out sprints.
+          const alt = fits && p.exId !== FLYING ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
             : p.catKey === SESSION_WARM_UP ? samePart(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;
           // The swap becomes the day's planned exercise, so it is what the day
@@ -173,7 +174,8 @@ function buildWeekRows(days){
         const picked = rotation.map(k=>categories.find(c=>c.key === k)).filter(Boolean);
         categories = lead.concat(picked, categories.filter(c=>lead.indexOf(c) < 0 && picked.indexOf(c) < 0));
       }
-      const orderKeys = getExerciseOrderForSession(color, categories);
+      const topSpeed = color === 'red' && d.flying ? findCategory('red', 'top_speed') : null;
+      const orderKeys = getExerciseOrderForSession(color, topSpeed ? categories.concat(topSpeed) : categories);
       if(categories.length){
         // One exercise per category. With injury limits a pillar can lose
         // categories, and topping the session back up from what is left gave
@@ -189,6 +191,11 @@ function buildWeekRows(days){
           built.push(makeRow(color, item.cat, pick.exercise, pick.defaultEx, slotKey, item.occurrence,
             catOrder < 0 ? 99 : catOrder, catOrder >= 0 ? catOrder + 1 : null));
         });
+      }
+      if(topSpeed){
+        // A slot of its own, so a swap saved while in Advanced can't take it.
+        const ex = findExercise(FLYING), order = orderKeys.indexOf('top_speed');
+        built.push(makeRow('red', topSpeed, ex, ex, wd + ':red:top_speed:flying', 0, order, order + 1));
       }
       built.sort((a,b)=> a.orderRank - b.orderRank || a.occurrence - b.occurrence);
       built.forEach(r=>rows.push(r));
@@ -282,8 +289,13 @@ export async function loadWeekData(mondayStr){
   // The days either side: a landing block on one keeps landings off its neighbour.
   await loadDayPlan(toPreload[0]);
   await loadDayPlan(toPreload[8]);
-  // Three weeks of earlier plans show whether recent speed days were trimmed.
-  for(let i = 2; i <= SPEED_LOOKBACK_DAYS; i++) await loadDayPlan(addDays(dates[0], -i));
+  // Six weeks of earlier plans and ticks show whether recent speed days were trimmed, and how
+  // many flying sprint sessions were done.
+  for(let i = 1; i <= FLYING_HISTORY_DAYS; i++){
+    const date = addDays(dates[0], -i);
+    await loadDayPlan(date);
+    if(!checklistCache[date]) await loadDayChecklist(date);
+  }
   let week = computeCustomWeek(dates);
   let rowsByDate = buildWeekRows(week.days);
   const mode = historyMode();

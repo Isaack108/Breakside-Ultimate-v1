@@ -4,9 +4,10 @@ import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort, mondayOf } from '../util.js';
 import { freezeDay, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import {
-  catsFor, easedAreas, exerciseBlocked, hasAnyLimit, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
+  catsFor, easedAreas, exerciseBlocked, hasAnyLimit, isAdvanced, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
   limitsActive, normalizeLimits
 } from '../engine/limits.js';
+import { FLYING, sprintsLimited } from '../engine/speed.js';
 import { loadWeekData } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
@@ -39,11 +40,13 @@ async function refreezeLiveDays(){
   }
 }
 export async function saveLimits(next){
-  const wasActive = limitsActive();
+  const wasActive = limitsActive(), sprintsWereLimited = sprintsLimited(), since = limits().since;
   const clean = normalizeLimits(next);
   if(!hasAnyLimit(clean)){ delete clean.since; clean.note = ''; }
   else if(!wasActive || !clean.since) clean.since = todayStr;
   settings.limits = clean;
+  // Accelerations come back before flying 10s do. A limit undone the day it was set was a mis-tap.
+  if(sprintsWereLimited && !sprintsLimited() && since !== todayStr) settings.sprintsBackOn = todayStr;
   await saveSettings();
   await refreezeLiveDays();
   renderBank();
@@ -67,6 +70,9 @@ function limitsEffectHtml(L){
     if(exerciseBlocked(ex, L)) skipped.push(ex.name);
     else if(cat.key !== 'warm_up' && easedAreas(ex, L).length){ lighter.push(ex.name); if(c === 'orange') lighterLift = true; }
   })));
+  // Not in a rotation, so the list above misses them.
+  const flying = findExercise(FLYING);
+  if(!isAdvanced() && exerciseBlocked(flying, L)) skipped.push(flying.name);
   if(!skipped.length && !lighter.length) return 'Nothing is limited: you get the full plan.';
   const gone = TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>exerciseBlocked(ex, L))));
   return (gone.length ? '<div class="gone"><b class="gone">No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.</div>' : '') +

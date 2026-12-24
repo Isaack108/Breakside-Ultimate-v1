@@ -13,7 +13,7 @@ const FULL = 'full', LIGHTER = 'lighter', EASY = 'easy';   // see ANSWERS in loa
 const BUILD_UPS = 'r23', EASY_THROWING = 's19', BALANCE = 'g13', CALF = 'g14';
 const NORDICS = ['g1', 'g2'];
 // Exercises that load jumping, cutting or top speed hard.
-const HARD = ['r1', 'r2', 'r12', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r20', 'r22', 'r13', 'r14',
+const HARD = ['r1', 'r2', 'r12', 'r24', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r20', 'r22', 'r13', 'r14',
   'o20', 'o21', 'o22', 'b7', 'b8', 'b21', 's7', 's17', 's10', 's11', 's18'];
 
 const open = (settings2, now = MON) => openApp({ now: now + 'T09:00', seed: settings2 ? { settings2 } : {} });

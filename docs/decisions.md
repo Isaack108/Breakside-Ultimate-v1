@@ -14,7 +14,22 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Pull requests merge themselves once their tests pass,** and merging deploys. The exceptions are a change to `firestore.rules`, a step the owner must do, and an open safety question.
 - **An Easy day's only lift may still move to a later day.** The owner kept this as the one exception to the rule that nothing a low check-in removes comes back.
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
-- **Today:** the tests run on every pull request. Auto-merge starts once the owner has changed the GitHub settings. PR 10 is the first to use the routine.
+- **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
+
+### Relaxed flying 10s wait for fresh legs and recent accelerations
+
+PR 11 of the [change plan](research/change-plan.md#4-building-up-to-top-speed), built: the rest of change 4. The rules are in [training-principles.md](training-principles.md#placing-the-week), and the reasons in [the plan](plans/pr-11.md). The change plan asked only for 4 trained weeks and 4 acceleration sessions. The rest was decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **None the day after a hard session.** PR 13 will apply that to all hard work, but a new sprint shouldn't wait for it. A player with three hard sessions a week therefore never gets them.
+- **Accelerations come back first** after a break, five quiet days, pain, illness, a sore spot in the leg or clearing a limit on sprints. Clearing one saves its date in the settings (`sprintsBackOn`), which the previous version keeps and ignores. PR 12 can replace these checks with real easing back.
+- **They grow with the sessions done, not with trained weeks.** Skipping them never makes them longer.
+- **They can't start within five days before a tournament.** The change plan's week would have meant never for players with two practices a week and a tournament every second weekend.
+- **They add no units,** so they never push out a lift, conditioning or Nordics. A speed day gets 5–15 minutes longer.
+- **They are never offered as a swap,** so nobody can bring them forward.
+- **Any *Deadlifts & hamstrings* limit takes them out,** because a player with a sore hamstring may pick only that. The other sprints stay under it for now: whether they should too is open, for all of them together (Phase 3).
+- **Sessions are counted from saved plans and ticks.** The live version compares every field of a day's score and rewrites it if there is an extra one, so a new field there would make two devices on different versions overwrite each other without end.
+- **On the previous version, such a day shows "Exercise no longer in the bank" for that row.** Nothing is rewritten.
+- **Tempo runs are under 70%,** as decided in PR 2.
 
 ### A trained week counts lifts, speed and Prevention
 
@@ -134,7 +149,7 @@ PR 2 of the [change plan](research/change-plan.md#build-order), built: change 7,
 - **A bike session always offers a run in its swap menu.** Players without a bike are part of v1.0, and swaps by equipment come only in Phase 3. The exception is when running is skipped as an injury limit.
 - **The *Top-speed sprinting* limit covers every sprint, in both tiers:** accelerations, falling starts, sled sprints and the depth jump to sprint, as well as flying sprints. A player with a pulled hamstring picks that limit. 5-10-5s stay under *Short sprints & cutting*, and shuttles and point-length repeats under *Running conditioning*.
 - **Skipping that limit also slows the field warm-up, in both tiers:** easy runs under 70% replace its build-ups to 80–90%.
-- **Tempo runs at an easy pace, under 70%,** are the audit's suggestion that the change plan had missed. They are now part of PR 11.
+- **Tempo runs at an easy pace, under 70%,** are the audit's suggestion that the change plan had missed. PR 11 built this.
 
 ### Foundation gets landing drills instead of reactive jumps
 
@@ -303,7 +318,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 | Fixed in | Covers | Issues |
 |---|---|---|
 | Phase 1 (logic audit) | Rules and scoring | 4 |
-| Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 9 |
+| Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 10 |
 
 ### Phase 1: logic audit
 
@@ -326,5 +341,6 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 - **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Trap Bar Deadlift, say it hurts, and Front Squat shows as done. (`limits.test.js`)
 - **[Phase 3] Undoing a limit does not restore a day you have started.** Exercises that were swapped or dropped stay that way. (`limits.test.js`)
 - **[Phase 3] Skipping an exercise you swapped in can drop its slot.** On a day you have started, the original exercise does not come back. (`limits.test.js`)
+- **[Phase 3] A swap saved in Advanced comes back in Foundation.** Swap an exercise for an Advanced one, return to Foundation and start that day, and the Advanced exercise is there. Stored days look swaps up without checking the tier. (`flying.test.js`)
 - **[Phase 3] A regular league game gets the practice warm-up.** Only calendar events count as games. The day controls should let the player mark a day as practice or game. (`practice.test.js`)
 - **[Phase 3] The level names are confusing.** Medium and High are labelled "Game", and Max is labelled "Practice", though any of them can be either. This is only wording, so it has no test.

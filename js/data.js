@@ -64,12 +64,14 @@ export const EXERCISES = {
       // `swapOnly` keeps it out of the rotation: engine/check-in.js adds it after two trimmed speed days.
       {id:'r23', name:'Build-Up Runs', vol:'3x30-40m, walk-back rest', swapOnly:true, ben:'Keeps some fast running in when low check-ins have cost you two speed days'}
     ]},
-    // Advanced only until relaxed flying 10s are added for Foundation.
-    { key:'top_speed', label:'Top-End Speed', units:2, tier:'advanced', list:[
-      {id:'r1', name:'Max Velocity Sprints', vol:'4-6x, 3-5min rest', ben:'Top-end speed — separating deep for hucks'},
-      {id:'r2', name:'Flying 30s', vol:'4x30m fly, 4 min rest', ben:'Maximal velocity exposure with a run-in'},
+    // The maximal sprints are Advanced. Foundation gets only the relaxed flying 10s, which
+    // engine/speed.js adds and doses, so `swapOnly` keeps them out of the rotation.
+    { key:'top_speed', label:'Top-End Speed', units:2, list:[
+      {id:'r1', name:'Max Velocity Sprints', vol:'4-6x, 3-5min rest', tier:'advanced', ben:'Top-end speed — separating deep for hucks'},
+      {id:'r2', name:'Flying 30s', vol:'4x30m fly, 4 min rest', tier:'advanced', ben:'Maximal velocity exposure with a run-in'},
       {id:'r11', name:'Resisted Sled Sprints (10% BW)', vol:'5x20m, full rest', tier:'advanced', ben:'Horizontal force production for the first three steps'},
-      {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, 4 min rest', tier:'advanced', ben:'Supramaximal stride rate — raises the speed ceiling'}
+      {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, 4 min rest', tier:'advanced', ben:'Supramaximal stride rate — raises the speed ceiling'},
+      {id:'r24', name:'Relaxed Flying 10s', vol:'2-4x10m fly, 4 min rest', swapOnly:true, ben:'Your first fast running, kept relaxed and built up slowly'}
     ]},
     // The two maximal jumps here are Advanced: Foundation gets easier versions in
     // the landing block (under prevention).
@@ -112,7 +114,7 @@ export const EXERCISES = {
       {id:'b10', name:'Easy Bike or Swim (Z2)', vol:'30-40 min Z2', ben:'Aerobic base with no impact, easy on legs sore from practice'}
     ]},
     { key:'tempo', label:'Tempo Runs', units:1, list:[
-      {id:'b3', name:'Tempo Runs (70%)', vol:'10x100m, 30s rest', ben:'Aerobic base without excess CNS cost'}
+      {id:'b3', name:'Tempo Runs (under 70%)', vol:'10x100m, 30s rest', ben:'Aerobic base without excess CNS cost'}
     ]},
     { key:'alt_modality', label:'Low-Impact Alternative', units:1, list:[
       {id:'b5', name:'Bike Sprint Intervals', vol:'8x15s, 45s rest', ben:'RSA stimulus, zero eccentric loading'},
@@ -303,6 +305,10 @@ export const HOW_TO = {
   r2: ['Set cones for a 20–30 m run-in, then a 30 m sprint zone.',
        'Build speed through the run-in so you reach the first cone near full speed, then sprint all-out through the zone.',
        'Slow down gradually after the last cone. Rest about 4 minutes between reps.'],
+  r24: ['On flat grass or turf, mark a 20 m run-in and then a 10 m zone. Shoes will do. Leave at least 20 m clear after it.',
+        'Build speed smoothly over the 20 m, then run the 10 m fast but relaxed: tall, loose jaw and shoulders, quick light steps. Never strain or chase your fastest time.',
+        'Slow down gradually over at least 20 m. Never brake hard.',
+        'Walk back and rest about 4 minutes. It feels long, but the next run needs fresh legs. Finish early if a run feels slower or tighter.'],
   r11: ['Load the sled to about 10% of your bodyweight so it still looks like sprinting, not a grind. Attach it at your waist.',
         'From a staggered start, lean forward and drive the ground back with powerful steps for 20 m.',
         'Walk back and rest fully between reps.'],
@@ -362,7 +368,7 @@ export const HOW_TO = {
   b9: ['Mark two lines 25 yd apart.',
        'Sprint there and back 6 times (12 lengths, 300 yd) as fast as you can, touching each line.',
        'Write down each time and rest 3 minutes. It is the same run as the conditioning test in the Athlete tab.'],
-  b3: ['Run 100 m at about 70% of top speed: smooth and relaxed, not a sprint.',
+  b3: ['Run 100 m at under 70% of top speed: easy, smooth and relaxed, never a sprint.',
        'Walk or jog easily for about 30 seconds, then go again.',
        'Run on grass if you can. You should finish feeling like you could do more.'],
   b4: ['Run or bike continuously for 30–40 minutes at an easy, steady pace.',
@@ -546,7 +552,7 @@ export const HOW_TO = {
 // day. Anything missing counts as 8 minutes.
 const EST_MIN = {
   o1:14, o2:14, o3:14, o4:12, o5:8, o6:8, o7:7, o8:9, o9:7, o10:9, o11:7, o12:5, o13:5, o16:6, o14:4, o15:5, o20:16, o21:16, o22:12,
-  r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16,
+  r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r24:14, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16,
   b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8, s19:12,
   g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3, g23:3, g24:3, g25:1, g26:2, g27:3, g28:3

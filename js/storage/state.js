@@ -120,6 +120,7 @@ export async function finishDay(d, rows){
   const plan = planCache[d.dateStr];
   if(!plan || plan.preview || !planIsOpen(plan)) return;
   Object.assign(plan, finished(d, rows));
+  if(plan.flying && d.flying) plan.flying = d.flying;   // may be fewer than when it was locked
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
 }
 // `preview` keeps the plan in memory only, while the player's newest history is
@@ -128,12 +129,13 @@ export async function freezeDay(d, rows, why, preview){
   if(!d || d.status.isOff || (planCache[d.dateStr] && !planCache[d.dateStr].preview)) return;
   const plan = { v:2, why, tier: settings.tier, counts: Object.assign({}, d.planned || d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
     rows: storedRows(d.fullRows || rows) };
-  // The trained weeks its doses came from, what the warm-up is for and how many Nordics, so
-  // nothing later rewords the day.
+  // The trained weeks its doses came from, what the warm-up is for and how many Nordics and
+  // flying sprints, so nothing later rewords the day.
   if(d.weeks !== undefined) plan.weeks = d.weeks;
   if(d.session) plan.session = d.session;
   if(d.nordicSets) plan.nordicSets = d.nordicSets;
   if(d.nordicShort) plan.nordicShort = true;
+  if(d.flying) plan.flying = d.flying;
   if(why === 'past') Object.assign(plan, finished(d, rows));
   planCache[d.dateStr] = plan;
   if(preview){ plan.preview = true; return; }

@@ -11,7 +11,7 @@ const MON = '2026-03-02';
 const TOP_SPEED = ['r1', 'r2'], TURNS = ['r9', 'b2', 'b8', 'b9'], REPEAT_SPRINTS = ['b1', 'b8'];
 const GONE = [...new Set([...TOP_SPEED, ...TURNS, ...REPEAT_SPRINTS])];
 const TEMPO = 'b3', EASY_RUN = 'b4', GAMES = 'b7', SOLO = 'b23', BIKES = ['b5', 'b6'];
-const NOTE = /Accelerations only for now\. Practice supplies your fast running\./;
+const NOTE = /Accelerations only for now\. Relaxed flying sprints come after 4 trained weeks and 4 acceleration sessions/;
 const PHASES = ['offseason', 'preseason', 'inseason'];
 
 // The app on Monday 2 March 2026 with `n` finished weeks of training behind it.

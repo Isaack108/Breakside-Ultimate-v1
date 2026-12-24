@@ -249,8 +249,8 @@ window after — each as long as you set. Events also pause your strength cycle
 |---|---|---|
 | 🟠 | **Orange** | Strength & power. Lighter in Foundation; a 4-week RPE wave in Advanced. |
 | 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. |
-| 🔵 | **Blue** | Conditioning — small-sided games, tempo runs, bike work, aerobic base. Repeat sprints and shuttles once you reach Advanced. |
-| 🔴 | **Red** | Acceleration, deceleration, change of direction. Top speed, 180° turns and reactive jumps once you reach Advanced. Always concentrated into one day. |
+| 🔵 | **Blue** | Conditioning — small-sided games, easy tempo runs, bike work, aerobic base. Repeat sprints and shuttles once you reach Advanced. |
+| 🔴 | **Red** | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. All-out sprints, 180° turns and reactive jumps once you reach Advanced. Always concentrated into one day. |
 | 🟡 | **Prevention** | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work. The best-proven way to avoid injuries, so it's part of the workout. |
 | 🟢 | **Recovery** | Mobility, foam rolling, light core work and breathing. Optional on game and practice days. |
 
@@ -259,9 +259,17 @@ Red → Skill → Orange → Blue → Prevention → Recovery. The warm-up and l
 Prevention too, but come first. Do the numbered work in order: if you are
 cooked after ①, you know to scale the rest rather than finding out halfway in.
 
-**Foundation speed days have no top-speed sprints.** You get six accelerations (10 m
+**Foundation speed days have no all-out sprints.** You get six accelerations (10 m
 at first, 20 m from your fourth trained week), stops, and planned cuts at moderate
-speed. Practice supplies your fast running for now.
+speed.
+
+**Relaxed flying 10s join them after four trained weeks and four acceleration
+sessions:** a 20 m run-in, then 10 m fast but relaxed, with about 4 minutes between
+runs. You start with two and build to four as you do them. They are left out when your
+legs may not be fresh or ready, and the acceleration card says why: next to a hard day,
+on a pickup day, or until you have done accelerations again after a break, pain,
+illness, a sore spot in the leg or clearing a limit on sprints. They never start in the five days before a
+tournament.
 
 **No group, or no bike?** Tap the exercise and look under *Swap exercise*. A bike
 session always offers a run instead, unless you have skipped *Running conditioning*.
@@ -396,13 +404,13 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
 | Area | Covers |
 |---|---|
-| Top-speed sprinting | every sprint: accelerations, falling starts and the sprints in disc drills, plus flying and sled sprints in Advanced |
+| Top-speed sprinting | every sprint: accelerations, falling starts, relaxed flying sprints and the sprints in disc drills, plus all-out and sled sprints in Advanced |
 | Short sprints & cutting | acceleration, cuts, stops, agility |
 | Jumping & landing | landing drills, bounds, skying for the disc, layouts, calf raises |
 | Running conditioning | tempo, shuttles, repeat sprints, long runs |
 | Groin & inner thigh | Copenhagen planks, cuts and sideways moves, all-out sprints, layouts |
 | Squats & lunges | knee-dominant leg lifts, all-out bike work |
-| Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back |
+| Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back, relaxed flying sprints |
 | Pushing | presses: chest and shoulders |
 | Pulling & grip | rows, pull-ups, carries: back, arms, hands |
 | Core & rotation | chops, rotational throws, anti-rotation |

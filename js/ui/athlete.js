@@ -12,6 +12,7 @@ import {
   adherenceInWindow, evaluateTest, FOUNDATION_WEEKS_REQUIRED, latestTest, maybeAutoUnlockTier, missedInWindow,
   scoreOn, sessionsDone, TEST_TARGETS, tierGateStatus, TRAINED_WEEK
 } from '../engine/scoring.js';
+import { FLYING_NEEDS } from '../engine/speed.js';
 import { epley1RM } from '../engine/volume.js';
 import { snapshotRecentWeeks } from '../engine/week.js';
 import { renderBank } from './bank.js';
@@ -107,7 +108,9 @@ export function renderAthlete(){
       '<div style="font-family:\'JetBrains Mono\'; font-size:12px; color:var(--ink-dim);">Trained weeks: <b style="color:var(--ink)">' +
         prog.adherentWeeks + ' / ' + FOUNDATION_WEEKS_REQUIRED + '</b>' +
         (prog.weeksLogged > prog.adherentWeeks ? ' (' + (prog.weeksLogged - prog.adherentWeeks) + ' finished week(s) did not count)' : '') +
-        '<br>Sessions done: <b style="color:var(--ink)">' + sessions.accelerations + '</b> acceleration, <b style="color:var(--ink)">' + sessions.landings + '</b> landing</div>' +
+        '<br>Sessions done: <b style="color:var(--ink)">' + sessions.accelerations + '</b> acceleration, <b style="color:var(--ink)">' + sessions.landings + '</b> landing' +
+        (!isAdvanced() && (prog.adherentWeeks < FLYING_NEEDS.weeks || sessions.accelerations < FLYING_NEEDS.sessions)
+          ? '<br>Relaxed flying sprints come after ' + FLYING_NEEDS.weeks + ' trained weeks and ' + FLYING_NEEDS.sessions + ' acceleration sessions' : '') + '</div>' +
       '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%; background:' + (prog.timeMet ? 'var(--green)' : 'var(--orange)') + '"></div></div>' +
       '<div class="hp-sub">A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Recovery, throwing and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
       '<div style="margin-top:14px;">' + ['relStrength','jump','landing','conditioning'].map(testRow).join('') + '</div>' +

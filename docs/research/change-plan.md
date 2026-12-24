@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 10 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 11 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -159,6 +159,8 @@ On an Easy day the app offers mobility, balance and easy throwing. On a Lighter 
 - **After that, once at least 4 acceleration sessions are done:** add 2 relaxed flying 10s, growing to 4, resting about 4 minutes.
 - **Why count sessions too:** with practice on Tuesday and Thursday and a tournament every second weekend, only every other week has a speed day. Four trained weeks can hold just two sprint sessions.
 - In weeks with no speed day, the practice build-ups at up to 90% keep some fast running in.
+
+PR 11 built this and [added conditions](../decisions.md#relaxed-flying-10s-wait-for-fresh-legs-and-recent-accelerations) for fresh legs, breaks, pain and tournaments.
 
 ### 5. Coming back after time away
 
@@ -453,7 +455,7 @@ Each row is one small pull request. Safety comes first.
 | 8 (built) | Green becomes Prevention and Recovery | Decision 4 | Medium | |
 | 9 (built) | Practice and game-day warm-ups, with Nordics after practice | 1 | Medium | 1, 8 |
 | 10 (built) | Trained weeks and sessions counted fairly | 20 (part), 21 | Medium | 8 |
-| 11 | Relaxed flying 10s after 4 trained weeks. Tempo runs eased to under 70% ([audit](engine-audit.md#conditioning-skill-and-prehab)) | 4 | Small | 2, 10 |
+| 11 (built) | Relaxed flying 10s after 4 trained weeks. Tempo runs eased to under 70% ([audit](engine-audit.md#conditioning-skill-and-prehab)) | 4 | Small | 2, 10 |
 | 12 | Easing back after time away, illness or injury | 5 | Medium | 7, 11 |
 | 13 | Hard work kept clear of hard days | 10 | Medium | |
 | 14 | Arm care and hard-throwing limit | 9 | Small | 8 |
@@ -476,7 +478,7 @@ All 11 Phase 1 issues are covered: two in PR 5, one each in PRs 4, 6 and 22, thr
 
 - **PR 6 raises the gate to 16 weeks and keeps the strength test.** PR 15 then drops the test. The other way round, depth jumps get easier to reach.
 - **PR 20 must shrink sessions before it lengthens tapers.** Longer tapers under today's rules mean more days with no training.
-- **PR 2 leaves Foundation without top speed until PR 11.** Until then the app says: "Accelerations only for now. Practice supplies your fast running."
+- **PR 2 leaves Foundation without top speed until PR 11.** Until then the app said: "Accelerations only for now. Practice supplies your fast running."
 - **PR 16 should follow PR 15 closely.** Between them, Advanced is still one large step.
 
 **Every pull request also:**
