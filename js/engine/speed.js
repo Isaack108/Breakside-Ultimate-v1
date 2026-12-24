@@ -8,10 +8,12 @@ import { getEventPhase } from './calendar.js';
 import { exerciseBlocked, isAdvanced } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
+import { TEST_SLOT } from './time-away.js';
 
 // Metres per acceleration sprint after 0, 1, 2 and 3 or more finished weeks of training.
 const ACCEL_METRES = [10, 10, 15, 20];
 const ACCEL_SPRINTS = 'r15';
+const FIRST_RUNS_NOTE = 'Straight after the warm-up. Hard work comes back once these are pain-free: if anything hurts, stop and leave them unticked';
 const BUILD_UPS_NOTE = 'In place of the warm-up\'s build-up runs. Your last two speed days were cut short.';
 
 // Puts the day's distance on its acceleration sprints and its number of flying 10s on
@@ -28,6 +30,7 @@ export function doseSpeed(rows, d){
       return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: reps + 'x10m fly, 4 min rest', timeShare: reps / FLYING_REPS.most }) });
     }
     if(r !== first) return r;
+    if(r.slotKey.endsWith(TEST_SLOT)) return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: '3x10m, 90-120s rest', timeShare: 0.5 }), orderNote: FIRST_RUNS_NOTE });
     return Object.assign({}, r, {
       ex: r.ex.id === ACCEL_SPRINTS ? Object.assign({}, r.ex, { vol: '6x' + metres + 'm, 90-120s rest' }) : r.ex,
       orderNote: [r.orderNote, d.flyingNote].filter(Boolean).join('. ') || null
@@ -79,7 +82,7 @@ function mustEaseBack(dateStr, monday){
   if(RECENT_SESSIONS.some(n=>accelerationDays(addDays(monday, -n.days), monday).length < n.sessions)) return true;
   const end = dateStr < todayStr ? dateStr : todayStr, last = accelerationDays(addDays(monday, -FLYING_HISTORY_DAYS), end).pop();
   const cleared = settings.sprintsBackOn;   // set by saveLimits
-  if(cleared && cleared <= dateStr && !(last >= cleared)) return true;
+  if(cleared && cleared <= dateStr && !(settings.sprintsBackLate ? last > cleared : last >= cleared)) return true;
   let quiet = 0;
   for(let date = last; date < dateStr; date = addDays(date, 1)){
     if(readinessCache[date] && holdsBackSprints(readinessCache[date])) return true;

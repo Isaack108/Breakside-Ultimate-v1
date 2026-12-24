@@ -22,6 +22,7 @@ import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { activePanel, rerenderActive, showPanel, updateTabBadge } from './ui/panels.js';
+import { loadReturnHistory } from './engine/time-away.js';
 import { paintSyncState } from './ui/sync-card.js';
 import { dayForm, renderDay } from './ui/today.js';
 import {
@@ -48,6 +49,7 @@ async function loadCoreState(){
   prunePlans();
   // Four weeks of check-ins, for the Athlete tab's chart and the scoring window.
   for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, CHECK_IN_HISTORY_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
+  await loadReturnHistory();
   // The Athlete tab shows this week's season phase, which reads nearby games.
   const thisMonday = mondayOf(todayStr);
   for(let i = -SEASON_GAME_WINDOW.before; i <= SEASON_GAME_WINDOW.after; i++) await loadDateStatus(addDays(thisMonday, i));

@@ -23,10 +23,12 @@ PR 12 of the [change plan](research/change-plan.md#5-coming-back-after-time-away
 - **One question with five answers.** The change plan asks players who kept training a second one. Both of its answers are in the first list.
 - **Practices nobody ticked can't end two weeks away,** because a repeating schedule goes on while its player is ill.
 - **An "I'm ill" check-in brings an Easy and a Lighter day,** even if the player feels fine the next morning. The change plan says this about fever, and the app can't tell a fever from a cold.
-- **Hard work waits for one acceleration session after pain, injury, clearing a limit on the legs or two weeks away.** PR 11 did this for flying 10s only, so an Advanced player could sprint flat out the day a limit was cleared. The wait has no time limit.
+- **Hard work waits for one acceleration session after pain, injury, clearing a limit on the legs or two weeks away.** PR 11 did this for flying 10s only, so an Advanced player could sprint flat out the day a limit was cleared. The wait has no time limit, so weeks with no room for speed work get three short accelerations after a warm-up.
 - **A check-in and easing back don't multiply.** The lower one holds. The trim after missed sessions stays on top, up to 15% less.
 - **"I kept training" lasts 14 days without a tick.** It doesn't stop the wave from restarting.
 - **It is applied on top of the week, like a check-in,** so answering changes the day at once. A finished day keeps its share in its plan (`back`), and answers are in the settings (`timeAway`). Day scores gain no field, for the reason below.
+- **All the check-ins, ticks and game settings kept (400 days) load at startup.** Otherwise a hold from an old check-in would depend on which weeks had been looked at.
+- **After an "I'm ill" answer, a player who ticks nothing stays on Easy** until they tick something or change the answer. Guessing that they went to practice would treat silence as healthy.
 - **A device on the previous version shows the full day** until it updates. Nothing is overwritten in a loop.
 - **A clinician should check the injury and illness rules before v1.0.**
 

@@ -251,12 +251,15 @@ The app asks "What kept you away?" after five empty days, and eases the player b
 **Illness, pain and injury**
 
 - **After illness,** the next training day is Easy and the one after is Lighter, whether it came from the question or a check-in.
-- **After an injury, a pain check-in or clearing a limit on the legs,** there are no jumps, landings, hard cuts or all-out sprints until one acceleration session is done. This never expires.
+- **After an injury, a pain check-in or clearing a limit on the legs,** there are no jumps, landings, hard cuts or all-out sprints until one acceleration session is done. This never expires. Accelerations ticked before the answer or the cleared limit don't count.
+- **A week whose practices leave no room for speed work gets three 10 m accelerations** after a warm-up, or the wait could never end. While limits rule accelerations out, hard work keeps waiting and the card says why.
 - **Skipping the question never counts as healthy.** The player is eased by the time away.
 
 **What counts as time away**
 
 - **Anything ticked, an activity or a logged set ends a gap.** An unticked practice keeps one from reaching two weeks, but can't end a longer one, because a repeating schedule goes on while its player is ill. After 14 days with only unticked practices, the app asks but changes nothing by itself.
+- **An answer can be corrected later.** Saying rest, travel or life replaces an earlier answer. Illness and injury only add to one, so neither is lost by a wrong tap.
+- **A past day nobody started stays as it was eased,** unless it sits in a gap nobody has explained. Those keep the full day, for players who tick late.
 - **Taper and recovery days don't start a gap,** because rest is the plan then.
 - **A short gap leaves a practice or game alone.** Otherwise players with one league night a week would be told to sit out every week.
 

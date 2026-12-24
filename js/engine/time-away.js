@@ -2,13 +2,15 @@
 // of the return they are in, and what hard work is still waiting. The rules are in
 // docs/training-principles.md ("Coming back"). Applied on top of the planned week, like a
 // check-in: see placeReturn in planner.js and applyCheckIn in check-in.js.
+import { findCategory } from '../data.js';
 import { addDays, formatShort } from '../util.js';
 import {
-  activities, checklistCache, compliance, overloadLog, progressionStart, readinessCache, RETAIN_DAYS, settings, tests, todayStr
+  activities, checklistCache, compliance, loadDateStatus, loadDayChecklist, loadReadiness, overloadLog, progressionStart, readinessCache,
+  RETAIN_DAYS, settings, tests, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, sessionOn } from './calendar.js';
-import { isAdvanced } from './limits.js';
+import { exerciseBlocked, isAdvanced } from './limits.js';
 import { saidIll, saidPain } from './readiness.js';
 import { evaluateTest } from './scoring.js';
 
@@ -23,33 +25,47 @@ const WEEK_NEEDS = 2;             // days trained for a week of the return to co
 const TRAINED_LASTS = 14;         // days "I kept training" holds without a tick
 const NOTHING_LOGGED = 14;        // days with only unticked practices before the app asks
 
-const start = () => ({ started:false, idle:0, resting:0, unlogged:0, answered:false, ret:null, ill:0, hurt:null, accelerate:false, jumpsFrom:null });
+const start = () => ({ started:false, idle:0, resting:0, unlogged:0, answered:false, ret:null, ill:0, hurt:null, answeredOn:null, accelerate:false, jumpsFrom:null });
 const awayDays = st => st.idle >= GAP ? st.idle : 0;
 const longer = (ret, days) => Math.max(ret ? ret.weeks : 0, days >= LONGER_GAP ? 4 : 2);
 // The return a player is in, counting one that starts today.
 const returnNow = st => awayDays(st) >= LONG_GAP ? { weeks: longer(st.ret, st.idle), week: 0 } : st.ret;
 
 // ---------- the walk through the days on record ----------
-// What a past day held. `logged` is anything ticked, an activity or a set (around a practice,
-// its warm-up, Prevention or lifts); `session` is a practice, game or tournament on the calendar, ticked or not.
+// Everything the walk reads, however long ago: without it, a hold from an old pain check-in
+// would depend on which weeks have been looked at.
+export async function loadReturnHistory(){
+  for(let date = firstDay(); date <= todayStr; date = addDays(date, 1)){
+    await loadReadiness(date);
+    await loadDateStatus(date);
+    if(!checklistCache[date]) await loadDayChecklist(date);
+  }
+}
+const oldestDay = () => addDays(todayStr, -RETAIN_DAYS);
+const firstDay = () => progressionStart > oldestDay() ? progressionStart : oldestDay();
+// What a past day held. `logged` is anything ticked, an activity or a set; `session` is a practice, game or tournament on the calendar, ticked or not.
+const hasTicks = date => (checklistCache[date] || new Set()).size > 0;
 function pastDay(date, active){
   const c = compliance[date], phase = getEventPhase(date);
-  const ticked = !c ? (checklistCache[date] || new Set()).size > 0 : (c.od || 0) + (c.sd || 0) + (c.vd || 0) > 0;
+  const ticked = hasTicks(date) || (!!c && (c.od || 0) + (c.sd || 0) + (c.vd || 0) > 0);
   const isEvent = !!phase && phase.phase === 'event';
   return { logged: ticked || active.has(date) || (!!c && (c.status === 'external' || (c.status !== 'played' && c.d > 0))),
     session: isEvent || (c ? c.status === 'played' : sessionOn(date) === 'practice'), rest: !!phase && !isEvent, accelerated: !!c && !!c.acc };
 }
-// What was said before training that day: an answer to "What kept you away?", and a limit
-// on the legs cleared.
+// What was said that day: an answer to "What kept you away?", and a limit on the legs
+// cleared. The day itself is eased by it too. An answer keeps the length the player gave,
+// or takes it from the days on record, which can still change when another device's arrive.
 function noteAnswers(st, date){
   const answer = (settings.timeAway || {})[date];
   if(answer && answer.why === 'trained'){
     Object.assign(st, start(), { started:true, idle: GAP - TRAINED_LASTS, hurt: st.hurt === 'answer' ? null : st.hurt });
   } else if(answer){
-    if(answer.days >= GAP) st.idle = Math.max(st.idle, answer.days);
+    if(answer.asked && answer.days >= GAP) st.idle = Math.max(st.idle, answer.days);
+    else if(!awayDays(st) && st.unlogged >= NOTHING_LOGGED) st.idle = st.unlogged;
     if(answer.why === 'ill') st.ill = 2;
     if(answer.why === 'injured') st.hurt = 'answer';
     st.answered = st.started = true;
+    st.answeredOn = date;
     st.unlogged = 0;
   }
   if(settings.sprintsBackOn === date) st.hurt = 'limit';
@@ -78,6 +94,8 @@ function closeDay(st, date, day){
   }
   if(day.accelerated){ st.hurt = null; st.accelerate = false; }
   noteCheckIn(st, date);
+  noteLateAnswers(st, date);
+  if(day.logged && !st.ret && !st.ill && st.hurt !== 'answer') st.answeredOn = null;
   if(st.ret && !awayDays(st)){
     if(day.logged || day.session) st.ret.days++;
     if(day.logged) st.ret.loggedDays++;
@@ -92,6 +110,16 @@ function noteCheckIn(st, date){
   if(saidIll(r)) st.ill = 2;
   if(saidPain(r) || saidIll(r)) st.answered = true;
 }
+// What was ticked before an answer came doesn't count against it: `ticked` is that anything
+// was, `accelerated` that the accelerations were.
+function noteLateAnswers(st, date){
+  const answer = (settings.timeAway || {})[date];
+  if(answer && answer.why === 'ill' && answer.ticked) st.ill = 2;
+  if(answer && answer.why === 'injured' && answer.accelerated) st.hurt = 'answer';
+  if(settings.sprintsBackOn === date && settings.sprintsBackLate) st.hurt = 'limit';
+}
+export const tickedToday = () => Object.assign({}, hasTicks(todayStr) ? { ticked: true } : {}, acceleratedToday() ? { accelerated: true } : {});
+export const acceleratedToday = () => Array.from(checklistCache[todayStr] || []).some(k=>k.indexOf(':acceleration:') >= 0);
 function endWeek(st, date){
   if(st.ret && date >= addDays(st.ret.from, 6)){
     const counts = st.ret.days >= WEEK_NEEDS && st.ret.loggedDays > 0, week = st.ret.week + (counts ? 1 : 0);
@@ -101,7 +129,7 @@ function endWeek(st, date){
 const copyOf = st => Object.assign({}, st, { ret: st.ret && Object.assign({}, st.ret) });
 // Where the player stands at the start of each of these days, up to today.
 export function standings(dates){
-  const oldest = addDays(todayStr, -RETAIN_DAYS), first = progressionStart && progressionStart > oldest ? progressionStart : oldest;
+  const oldest = oldestDay(), first = firstDay();
   const active = new Set(activities.map(a=>a.date).concat(Object.keys(overloadLog).filter(d=>Object.keys(overloadLog[d] || {}).length)));
   const wanted = new Set(dates), out = {}, st = start();
   if(!progressionStart) return { [todayStr]: st };
@@ -127,6 +155,13 @@ export function assumeDone(st, date, { trains, accelerates }){
 }
 
 // ---------- what it means for a day ----------
+// Whether the app was told, or saw training start again. A past day in a gap nobody has
+// explained is left at full size, for players who tick late.
+export const isExplained = st => !!(st.hurt || st.ill || st.ret || st.answered);
+// The short accelerations for a week that has none of its own, so that a wait for them can
+// end. Null when limits leave them all out.
+export const TEST_SLOT = ':acceleration:first-runs';
+export const firstRuns = () => findCategory('red', 'acceleration').list.find(ex=>!ex.tier && !ex.swapOnly && !exerciseBlocked(ex)) || null;
 const landingChecked = (from, date) => tests.some(t=>t.date >= addDays(from, LANDING_CHECK_AFTER) && t.date <= date && evaluateTest(t).landing.pass);
 // How a day is eased, or null. `level` makes it an Easy or Lighter day; `share` is how much
 // of the sets it keeps; `hard` and `top` are whether hard work and maximal sprints are back.
@@ -138,12 +173,13 @@ export function returnOn(st, date, isSessionDay){
   if(!level && !ret && !hurt && !wait && !noJumps) return null;
   const flying = !hurt && (!ret || ret.week >= FLYING_FROM[ret.weeks]);
   return { level, ill: st.ill > 0, weeks: ret ? ret.weeks : 0, week: ret ? ret.week : 0, share: ret ? SHARES[ret.weeks][ret.week] : 1,
-    hard: !hurt && !wait && (!ret || ret.week >= HARD_FROM[ret.weeks]), top: !hurt && !wait && !ret, flying, hurt, wait, noJumps, checkFrom: noJumps ? addDays(st.jumpsFrom, LANDING_CHECK_AFTER) : null };
+    hard: !hurt && !wait && (!ret || ret.week >= HARD_FROM[ret.weeks]), top: !hurt && !wait && !ret, flying, hurt, wait, needsRuns: hurt || st.accelerate || away >= LONG_GAP, noJumps, checkFrom: noJumps ? addDays(st.jumpsFrom, LANDING_CHECK_AFTER) : null };
 }
 // What Today's card needs: whether to ask, and how long the player has been away.
 export function timeAwayToday(){
   const st = standings([])[todayStr], away = awayDays(st), r = readinessCache[todayStr], answered = st.answered || saidPain(r) || saidIll(r), onlyPractices = !away && st.unlogged >= NOTHING_LOGGED;
   return { ask: historyMode() !== 'wait' && !answered && (away > 0 || onlyPractices), away: away || (onlyPractices ? st.unlogged : 0),
+    loading: historyMode() === 'wait', answeredOn: st.answeredOn,
     back: returnOn(st, todayStr, sessionOn(todayStr) !== null) };
 }
 
@@ -153,11 +189,13 @@ const percentOf = share => Math.round(share * 100) + '%';
 export function returnNotes(back){
   if(!back) return [];
   const out = [];
-  if(back.level) out.push(back.ill ? (back.level === 'easy' ? 'First day back after being ill: Easy.' : 'Second day back after being ill: Lighter.') : 'First day back: Lighter.');
+  const noRuns = !firstRuns();
+  if(back.level) out.push(back.ill ? (back.level === 'easy' ? 'First day back after being ill: Easy.' : 'Second day back after being ill: Lighter.') + ' Tick something each day you train, practices included, so the plan moves on.' : 'First day back: Lighter.');
   if(back.weeks) out.push('Easing back, week ' + (back.week + 1) + ' of ' + back.weeks + ': about ' + percentOf(back.share) + ' of the sets, with lighter weights than last time.' +
     ' Tick what you do: a week counts once you have trained on two days.' +
     (back.hard ? ' All-out sprints come after this week.' : ' Hard work waits' + (back.week + 1 < HARD_FROM[back.weeks] ? '.' : ' until next week.')));
-  if(back.hurt) out.push('Hard cuts, jumps and all-out sprints wait until walking, jogging and then your accelerations are pain-free. Tick the accelerations once they are.');
+  if((back.hurt || back.wait) && noRuns) out.push('Hard cuts, jumps and all-out sprints wait for accelerations, which your limits leave out for now.');
+  else if(back.hurt) out.push('Hard cuts, jumps and all-out sprints wait until walking, jogging and then your accelerations are pain-free. Tick the accelerations once they are.');
   else if(back.wait) out.push('Do one acceleration session first. Then hard cuts, jumps and all-out sprints return.');
   if(back.noJumps && !back.weeks) out.push('Reactive jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it on the Athlete tab.');
   return out;

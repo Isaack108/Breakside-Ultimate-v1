@@ -421,7 +421,8 @@ If you don't answer, you ease back by how long you were away.
 - **After 8 weeks or more in Advanced,** reactive jumps also wait for a landing check
   you pass at least three weeks after coming back. Log it on the Athlete tab.
 - **A week counts once you have trained on two days.** Tick what you do, or it repeats.
-- **Practices you don't tick can't end two weeks away.** Tick your warm-up.
+- **Practices you don't tick can't end two weeks away or an illness.** Tick your warm-up.
+- **Tapped the wrong answer?** **Change what kept you away** corrects it.
 - **An "I'm ill" or pain check-in, or clearing a limit on your legs,** eases the next
   days the same way.
 

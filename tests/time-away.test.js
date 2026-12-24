@@ -32,7 +32,7 @@ async function after(away, { settings = {}, seed = {}, before } = {}){
   app.call('clearProgressionMemo');
   return app;
 }
-const answer = (app, why, days = 0, date = MON) => { app.set('settings.timeAway', { ...(app.get('settings.timeAway') || {}), [date]: { why, days } }); };
+const answer = (app, why, days = 0, date = MON) => { app.set('settings.timeAway', { ...(app.get('settings.timeAway') || {}), [date]: days ? { why, days, asked: true } : { why } }); };
 const hardIn = (app, w, dates) => dates.flatMap(d => rows(w, d)).filter(r => ['red', 'orange', 'blue', 'skill'].includes(r.color) &&
   HARD_AREAS.some(a => ((app.get('LIMIT_TAGS')[r.ex.id] || {})[a]) === 2) && r.catKey !== 'acceleration' && r.ex.id !== FLYING);
 
@@ -310,6 +310,108 @@ test('after two weeks away, hard work also waits for one acceleration session', 
   await goTo(app, add(MON, 21));
   const back = app.call('timeAwayToday').back;
   assert.deepEqual([back.weeks, back.wait, back.hard, back.top], [0, true, false, false]);
+});
+
+// Answers as the card's buttons save them.
+const tap = async (app, why, days = null) => { await app.call('answerTimeAway', why, days); };
+
+test('an answer given after the accelerations were ticked still holds the next day', async () => {
+  for(const how of ['answer', 'limit']){
+    const app = await after(0, { settings: { tier: 'advanced' } });
+    const at = (await app.openWeek(MON)).days.find(d => d.counts.red).dateStr;
+    if(how === 'limit') await app.setLimits({ areas: { groin: 'easy' } });
+    await goTo(app, add(at, 7));
+    await app.tick(add(at, 7), r => r.catKey === 'acceleration' || r.catKey === 'warm_up');
+    if(how === 'answer') await tap(app, 'injured', 0);
+    else await app.setLimits({ areas: {} });
+    assert.equal(app.call('timeAwayToday').back.hurt, true, how);
+    await goTo(app, add(at, 8));
+    assert.equal(app.call('timeAwayToday').back.hurt, true, how + ', next day');
+  }
+  const app = await after(0);
+  await app.tick(MON);
+  await tap(app, 'ill', 0);
+  await goTo(app, add(MON, 1));
+  assert.equal(app.call('timeAwayToday').back.level, 'easy', 'the session already done is not the Easy day');
+});
+
+test('a hold is still there after weeks, however the app is opened', async () => {
+  const app = await after(0, { settings: { tier: 'advanced' } });
+  await app.checkIn(MON, { feel: 1, freshness: 5, cause: 'pain' });
+  await app.liveThrough(MON, add(MON, 69), r => r.catKey !== 'acceleration');
+  const again = await openApp({ now: add(MON, 70) + 'T09:00', storage: app.storage });
+  assert.equal(again.call('timeAwayToday').back.hurt, true);
+});
+
+test('a week with no room for speed work still has accelerations to end the wait', async () => {
+  const schedules = { 'four practices': [1, 3, 5, 6], 'every day but two': [0, 1, 3, 4, 6] };
+  for(const tier of ['foundation', 'advanced']) for(const [name, games] of Object.entries(schedules)) for(const how of ['pain', 'gap']){
+    const app = await after(how === 'gap' ? 20 : 0, { settings: { tier } });
+    for(let w = 0; w < 6; w++) for(const i of games) await app.setGame(add(MON, 7 * w + i), MEDIUM);
+    if(how === 'pain') await app.checkIn(MON, { feel: 1, freshness: 5, cause: 'pain' });
+    const about = [tier, name, how].join(', '), w = await app.openWeek(MON);
+    const runs = allRows(w).filter(r => r.catKey === 'acceleration' && r.ex.id !== 'r23');
+    assert.ok(runs.length, about);
+    if(runs[0].slotKey.endsWith('first-runs')) assert.equal(runs[0].ex.vol, '3x10m, 90-120s rest');
+    await app.liveThrough(add(MON, 1), add(MON, 27));
+    await goTo(app, add(MON, 28));
+    const back = app.call('timeAwayToday').back;
+    assert.ok(!back || (!back.hurt && !back.wait), about + ': the wait ends');
+  }
+});
+
+test('the first runs are left out while limits rule them out, and the card says so', async () => {
+  const app = await after(0);
+  await app.setLimits({ areas: { cutting: 'skip' } });
+  answer(app, 'injured');
+  assert.ok(!allRows(await app.openWeek(MON)).some(r => r.catKey === 'acceleration'));
+  assert.match(app.call('returnNotes', app.call('timeAwayToday').back).join(' '), /wait for accelerations, which your limits leave out/);
+});
+
+test('a ticked Easy practice counts as a day back after illness', async () => {
+  const app = await after(0);
+  await app.setGame(add(MON, 1), MEDIUM);
+  await app.setGame(add(MON, 3), MEDIUM);
+  await app.checkIn(MON, { feel: 1, freshness: 5, cause: 'ill' });
+  await goTo(app, add(MON, 1));
+  assert.equal(app.call('timeAwayToday').back.level, 'easy');
+  await app.tick(add(MON, 1));
+  await goTo(app, add(MON, 2));
+  assert.equal(app.call('timeAwayToday').back.level, 'lighter');
+});
+
+test('an eased day nobody started stays eased once it is over', async () => {
+  const app = await after(0);
+  answer(app, 'ill');
+  const before = rows(await app.openWeek(MON), MON).map(r => r.ex.id);
+  await goTo(app, add(MON, 1));
+  assert.deepEqual(rows(await app.openWeek(MON), MON).map(r => r.ex.id), before);
+  assert.equal(app.get('compliance')[MON].status, 'none', 'resting when ill is not a missed session');
+});
+
+test('a wrong answer can be corrected on a later day', async () => {
+  const app = await after(0);
+  await tap(app, 'injured', 56);
+  await goTo(app, add(MON, 1));
+  assert.equal(app.call('timeAwayToday').answeredOn, MON);
+  await tap(app, 'rested', 5);
+  assert.deepEqual(Object.keys(app.get('settings.timeAway')), [MON]);
+  const back = app.call('timeAwayToday').back;
+  assert.deepEqual([back.level, back.weeks, back.hurt], ['lighter', 0, false]);
+  // Illness or injury only ever adds, so an earlier one is never lost.
+  await tap(app, 'injured', 0);
+  await goTo(app, add(MON, 2));
+  await tap(app, 'ill', 0);
+  assert.equal(app.call('timeAwayToday').back.hurt, true);
+});
+
+test('a length taken from the days on record follows them when they change', async () => {
+  const app = await after(20);
+  await tap(app, 'rested');
+  assert.equal(app.call('timeAwayToday').back.weeks, 2);
+  // Another device's training arrives.
+  app.set('compliance', { ...app.get('compliance'), ...Object.fromEntries(Array.from({ length: 20 }, (_, i) => i + 1).map(i => [add(MON, -i), done()])) });
+  assert.equal(app.call('timeAwayToday').back, null);
 });
 
 // ---------- with the rest of the app ----------

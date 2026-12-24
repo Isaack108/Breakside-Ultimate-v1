@@ -95,8 +95,8 @@ export async function saveDayOverrides(dateStr){
 // week always counts the whole day as used and nothing taken out is owed again. The
 // check-in is applied on top (see engine/check-in.js) for as long as the day lasts.
 // Once it is over, `scale` keeps the check-in's level, `spot` that a sore spot was
-// logged, `back` how it was eased after time away (see time-away.js), and `shown` the exercises left, if any went, so editing that check-in later
-// changes nothing.
+// logged, `back` how it was eased after time away (see time-away.js), and `shown` the
+// exercises left, if any went, so editing that check-in later changes nothing.
 // Version 1 plans hold what was left after the check-in, and are shown as they are.
 const isPlan = p => isObj(p) && isObj(p.counts) && Array.isArray(p.rows);
 export async function loadDayPlan(dateStr){

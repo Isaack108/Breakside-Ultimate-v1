@@ -3,7 +3,7 @@ import { esc } from '../util.js';
 import { saveSettings, settings, todayStr } from '../storage/state.js';
 import { isAdvanced, limitsActive } from '../engine/limits.js';
 import { adviceFor } from '../engine/readiness.js';
-import { returnNotes, timeAwayToday } from '../engine/time-away.js';
+import { returnNotes, tickedToday, timeAwayToday } from '../engine/time-away.js';
 import { $, $$ } from './dom.js';
 import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
@@ -23,9 +23,17 @@ const ANSWERS_KEPT = 20;
 let asking = null, askingOn = null;
 const openQuestion = value => { asking = value; askingOn = todayStr; };
 
+// The earlier answer that a new one corrects: it still eases the plan, and no new gap has started.
+const earlierAnswer = ({ ask, answeredOn }) => !ask && answeredOn && answeredOn < todayStr ? answeredOn : null;
+// `days` is the time away the player gave, or null when it is on record. Saying rest corrects
+// an earlier answer in place; illness and injury add to it, so neither can be lost.
 async function answerTimeAway(why, days){
-  const kept = Object.entries(settings.timeAway || {}).filter(([date])=>date !== todayStr).sort().slice(-ANSWERS_KEPT);
-  settings.timeAway = Object.assign(Object.fromEntries(kept), { [todayStr]: { why, days } });
+  const earlier = why === 'rested' || why === 'partly' ? earlierAnswer(timeAwayToday()) : null, all = settings.timeAway || {};
+  const kept = Object.fromEntries(Object.entries(all).filter(([date])=>date !== todayStr).sort().slice(-ANSWERS_KEPT));
+  const length = days === null ? {} : { days, asked: true };
+  if(earlier) kept[earlier] = Object.assign({}, all[earlier], { why }, length);
+  else kept[todayStr] = Object.assign({ why }, length, tickedToday());
+  settings.timeAway = kept;
   await saveSettings();
   openQuestion(null);
   await rerenderActive();
@@ -38,12 +46,14 @@ const buttons = (list, key) => '<div class="hp-readiness-buttons stack" role="gr
 const adviceList = why => { const list = adviceFor(why === 'injured' ? 'pain' : why); return list.length ? '<ul class="hp-advice">' + list.map(a=>'<li>' + esc(a) + '</li>').join('') + '</ul>' : ''; };
 
 export function timeAwayCardHtml(){
-  const { ask, away, back } = timeAwayToday(), notes = returnNotes(back), today = (settings.timeAway || {})[todayStr];
+  const { ask, away, back, loading } = timeAwayToday();
+  if(loading) return '';
+  const notes = returnNotes(back), today = (settings.timeAway || {})[todayStr];
   if(askingOn !== todayStr) asking = null;
   const cancel = '<button type="button" class="hp-link-btn" data-away-cancel>Cancel</button>';
   if(asking && asking !== 'why') return '<div class="hp-ref-card" id="hp-away-card"><h3>How long were you away?</h3>' + buttons(LENGTHS, 'away-days') + cancel + '</div>';
   if(ask || asking) return '<div class="hp-ref-card" id="hp-away-card"><h3>What kept you away?</h3>' +
-    '<div class="hp-sub" style="margin-top:0">' + (away ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back. Tick what you do and this won\'t ask.' +
+    '<div class="hp-sub" style="margin-top:0">' + (away && !(today && today.asked) ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back. Tick what you do and this won\'t ask.' +
       (away >= 14 && isAdvanced() ? ' Whatever you answer, the lifting wave starts again at week 1.' : '') +
       '</div>' + (notes.length ? '<div class="hp-sub">Until you answer: ' + esc(notes.join(' ')) + '</div>' : '') +
     buttons(REASONS, 'away-why') + (ask ? '' : cancel) + '</div>';
@@ -52,14 +62,15 @@ export function timeAwayCardHtml(){
     (today ? adviceList(today.why) : '') + '<button type="button" class="hp-link-btn" data-away-open>Change what kept you away ›</button></div>';
 }
 // The link that opens the question at any time, unless the card is already there.
-export const timeAwayLinkHtml = () => timeAwayCardHtml() ? '' : '<button type="button" class="hp-link-btn" style="display:block" data-away-open>Been away, ill or hurt? ›</button>';
+export const timeAwayLinkHtml = () => timeAwayCardHtml() || timeAwayToday().loading ? '' : '<button type="button" class="hp-link-btn" style="display:block" data-away-open>Been away, ill or hurt? ›</button>';
 export function wireTimeAway(el, redraw){
   $$('[data-away-open]', el).forEach(b=>{ b.onclick = ()=>{ openQuestion('why'); redraw(); }; });
   $$('[data-away-why]', el).forEach(b=>{ b.onclick = async ()=>{
-    const why = b.dataset.awayWhy, { away, back } = timeAwayToday();
-    // Known already: a gap, or a return whose cause is only now being given.
-    if(why === 'trained') await answerTimeAway(why, 0);
-    else if(away || (back && back.weeks)) await answerTimeAway(why, away);
+    const why = b.dataset.awayWhy, now = timeAwayToday(), all = settings.timeAway || {};
+    // Known already: a gap, or a return whose cause is only now being given. A length the
+    // player gave is asked again, in case that is what was wrong.
+    const gave = (all[todayStr] || {}).asked || ((why === 'rested' || why === 'partly') && (all[earlierAnswer(now)] || {}).asked);
+    if(why === 'trained' || (!gave && (now.away || (now.back && now.back.weeks)))) await answerTimeAway(why, null);
     else { openQuestion(why); redraw(); }
   }; });
   $$('[data-away-days]', el).forEach(b=>{ b.onclick = ()=> answerTimeAway(asking, Number(b.dataset.awayDays)); });

@@ -23,6 +23,7 @@ import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
 import { checkFlying, doseSpeed, findSwap, FLYING, FLYING_HISTORY_DAYS } from './speed.js';
+import { firstRuns, TEST_SLOT } from './time-away.js';
 
 // A stored row's color: Prevention is stored as green (see storedRows in state.js).
 const storedColor = p => colorOfCategory(p.catKey) || p.color;
@@ -207,6 +208,10 @@ function buildWeekRows(days){
     if(d.buildUps){
       const cat = findCategory('red', 'acceleration'), ex = findExercise(BUILD_UPS);
       rows.unshift(makeRow('red', cat, ex, ex, wd + ':red:acceleration:build-ups', 0, -1, null));
+    }
+    if(d.firstRuns){
+      const cat = findCategory('red', 'acceleration'), ex = firstRuns();
+      rows.unshift(makeRow('red', cat, ex, ex, wd + ':red' + TEST_SLOT, 0, -1, null));
     }
     // The landing block comes before everything but the warm-up, while legs are fresh.
     let landings = [];

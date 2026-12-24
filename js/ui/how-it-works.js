@@ -57,7 +57,7 @@ export function renderHowItWorks(){
       <p>After five days with nothing ticked, Today asks <b style="color:var(--ink)">What kept you away?</b> You can open it yourself with <i>Been away, ill or hurt?</i> If you kept sprinting and lifting heavy every week, you carry on. Otherwise you ease back by how long you were away: one Lighter day after 5–13 days, a week at 50% of the sets and one at 70% after 2–3 weeks, and four weeks at 50, 70, 80 and 90% after longer. Not answering eases you back too.</p>
       <p><b style="color:var(--ink)">Hard work comes back last.</b> Hard cuts, jumps and hard intervals return in week 4 of four, or after a two-week return, and all-out sprints when it is over. After 8 weeks or more in Advanced, reactive jumps also wait for a landing check passed at least three weeks after coming back.</p>
       <p><b style="color:var(--ink)">Ill</b> means one Easy day, then one Lighter day. <b style="color:var(--ink)">Injured,</b> a pain check-in, or clearing a limit on your legs means hard cuts, jumps and all-out sprints wait until your accelerations are pain-free and ticked.</p>
-      <p>A week counts once you have trained on two days, so tick what you do. Practices you don't tick can't end two weeks away: tick your warm-up.</p>
+      <p>A week counts once you have trained on two days, so tick what you do. Practices you don't tick can't end two weeks away or an illness: tick your warm-up. Tapped the wrong answer? <i>Change what kept you away</i> corrects it.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Strength Progression (4-Week Wave)</h3>

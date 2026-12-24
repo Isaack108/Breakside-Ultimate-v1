@@ -7,6 +7,7 @@ import {
   catsFor, easedAreas, exerciseBlocked, givesLegsBack, hasAnyLimit, isAdvanced, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
   limitsActive, normalizeLimits
 } from '../engine/limits.js';
+import { acceleratedToday } from '../engine/time-away.js';
 import { FLYING } from '../engine/speed.js';
 import { loadWeekData } from '../engine/week.js';
 import { renderBank } from './bank.js';
@@ -46,7 +47,10 @@ export async function saveLimits(next){
   else if(!wasActive || !clean.since) clean.since = todayStr;
   settings.limits = clean;
   // Accelerations come back before any other hard work on the legs does (see time-away.js). A limit undone the day it was set was a mis-tap.
-  if(givesLegsBack(before, clean) && before.since !== todayStr) settings.sprintsBackOn = todayStr;
+  if(givesLegsBack(before, clean) && before.since !== todayStr) {
+    settings.sprintsBackOn = todayStr;
+    settings.sprintsBackLate = acceleratedToday();   // ticked before this, so they don't count
+  }
   await saveSettings();
   await refreezeLiveDays();
   renderBank();
