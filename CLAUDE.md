@@ -44,9 +44,30 @@ To use sync by hand, run `npx firebase emulators:start --project demo-breakside`
 
 `npm test` records what the planner does today, bugs included, and checks the import rule above. It doesn't draw the screens, so a missing import in a click handler passes: open the app and try what you changed. Test names starting with `LOOKS WRONG` are probable bugs: fixing one means updating its test.
 
-Merging to `main` runs both sets of tests and deploys to <https://breakside-ultimate-v1.firebaseapp.com> (`.github/workflows/deploy.yml`). `tools/build-site.mjs` first copies the files listed in `sw.js` to `dist/` and stamps the release name; the app itself still has no build step.
+Every pull request runs both sets of tests (`.github/workflows/test.yml`). Merging to `main` runs them again and deploys to <https://breakside-ultimate-v1.firebaseapp.com> (`.github/workflows/deploy.yml`). `tools/build-site.mjs` first copies the files listed in `sw.js` to `dist/` and stamps the release name; the app itself still has no build step.
 
 To test offline, run `node tools/build-site.mjs`, serve `dist/` and open <http://localhost:8080/breakside.html?sw=1>. Without `?sw=1`, localhost never uses the offline copy.
+
+## Build routine
+
+Follow this for every pull request in the [build order](docs/research/change-plan.md#build-order), without waiting for the owner except where it says so.
+
+1. **Plan.** Read `docs/research/change-plan.md`, `docs/decisions.md` and `docs/owner-preferences.md`. Write the plan to `docs/plans/pr-N.md`: what changes for the player, the research sections that apply, and which tests and plans you expect to change.
+2. **Review the plan.** Start a fresh subagent and have it check the plan against `docs/REVIEW.md`. Revise the plan.
+3. **Decide minor choices yourself** from `docs/owner-preferences.md`, and record them in `docs/decisions.md`. Stop and ask the owner only when a choice changes what a player is told to do for safety, changes `docs/vision.md`, or needs the owner's accounts or money.
+4. **Build test-first.** Compare plans before and after over many schedules, check the app in a phone-size browser, and run `npm test` and `npm run test:firebase`.
+5. **Review the change.** Have a fresh subagent check the finished change against `docs/REVIEW.md`, and fix anything that affects players. Update the docs that need it: decisions, change plan, roadmap, training principles, README and the in-app guide.
+6. **Open the pull request** with a table of changed tests and why, and any judgment calls. Then turn on auto-merge. Watch it until it merges, fix failing checks, and confirm that the deploy worked.
+
+**Keep the reviewer lean.** Skip it when a pull request changes only `.md` files. Give it the plan, the diff and the names of the research sections that apply, not the whole report.
+
+**Auto-merge** goes on for every pull request, build order or not, unless it:
+
+- changes `firestore.rules`
+- needs a step from the owner in a console or in settings
+- has an open safety question, including a reviewer finding that affects players and isn't fixed
+
+Leave those for the owner, and say why in the pull request.
 
 ## Ground rules
 
@@ -86,6 +107,9 @@ Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, stora
 ## Where things are written down
 
 - [docs/vision.md](docs/vision.md): v1.0 scope and release criteria.
+- [docs/owner-preferences.md](docs/owner-preferences.md): what the owner wants, for deciding as they would. Change it only when they say so.
+- [docs/REVIEW.md](docs/REVIEW.md): what the reviewer subagent checks.
+- `docs/plans/`: the plan for each build-order pull request, from PR 10 on.
 - [docs/roadmap.md](docs/roadmap.md): the phases that lead to v1.0, and which are done. Update it when a phase starts or finishes.
 - [docs/training-principles.md](docs/training-principles.md): why each training rule exists and how sure we are of it. Update it whenever a rule or number changes.
 - [README.md](README.md): user guide. Keep it matching the app.

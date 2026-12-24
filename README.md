@@ -20,6 +20,8 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | `docs/vision.md` | What v1.0 is for and what it must do. |
 | `docs/training-principles.md` | Why each training rule exists, its current numbers, and how much evidence is behind each one. |
 | `docs/decisions.md` | Decisions made so far, and known issues to fix. |
+| `docs/owner-preferences.md` | What the owner wants, used to decide small choices. |
+| `docs/REVIEW.md` | The checklist every build-order change is reviewed against. |
 | `CLAUDE.md` | Working notes for Claude Code. |
 | `README.md` | This file. |
 
@@ -70,7 +72,8 @@ the phone. Use one, or sign in with the same Google account on both.
 ## Publishing changes
 
 **Merging to `main` publishes the app, but not `firestore.rules`**
-([below](#publishing-the-security-rules)). GitHub runs the tests, then deploys
+([below](#publishing-the-security-rules)). Every pull request runs the tests
+(`.github/workflows/test.yml`). After a merge, GitHub runs them again, then deploys
 (`.github/workflows/deploy.yml`). If a test fails, nothing is published. Progress
 is in the repository's **Actions** tab, where **Run workflow** deploys again.
 

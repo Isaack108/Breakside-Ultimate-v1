@@ -1,0 +1,44 @@
+# Runs every test on each pull request, and for deploy.yml before it publishes.
+# main's ruleset requires these two jobs by name, so renaming one blocks every merge
+# until the ruleset is changed too.
+name: Tests
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: App tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm test
+
+  firebase:
+    name: Firebase tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # The Firebase emulators need Java 25. GitHub's machines usually have it.
+      - name: Test sync and the security rules
+        run: |
+          if [ -z "$JAVA_HOME_25_X64" ]; then
+            sudo apt-get update -q && sudo apt-get install -y -q openjdk-25-jre-headless
+            JAVA_HOME_25_X64=/usr/lib/jvm/java-25-openjdk-amd64
+          fi
+          export JAVA_HOME="$JAVA_HOME_25_X64" PATH="$JAVA_HOME_25_X64/bin:$PATH"
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:firebase

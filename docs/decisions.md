@@ -6,6 +6,16 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### Build-order pull requests are built and merged without waiting for the owner
+
+Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), what the owner wants is in [owner-preferences.md](owner-preferences.md), and the reviewer's checklist is [REVIEW.md](REVIEW.md).
+
+- **The owner is asked only** when a choice changes what a player is told to do for safety, changes the vision, or needs their accounts or money.
+- **Pull requests merge themselves once their tests pass,** and merging deploys. The exceptions are a change to `firestore.rules`, a step the owner must do, and an open safety question.
+- **An Easy day's only lift may still move to a later day.** The owner kept this as the one exception to the rule that nothing a low check-in removes comes back.
+- **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
+- **Today:** the tests run on every pull request. Auto-merge starts once the owner has changed the GitHub settings. PR 10 is the first to use the routine.
+
 ### Practices and games start with a warm-up, and Nordics follow practice
 
 PR 9 of the [change plan](research/change-plan.md#1-prevention-warm-up-on-practice-days), built: change 1, option B. The rules are in [training-principles.md](training-principles.md#placing-the-week). The plan left these open:
