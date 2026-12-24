@@ -15,27 +15,29 @@ const DAY_BANDS = [
   { scale:EASY, label:'Easy', color:'#C6413E' }
 ];
 // A sore spot on an otherwise full day takes Lighter's colour.
-function bandAt(scale, spot){
+function bandAt(scale, spot, upper = false){
   const band = DAY_BANDS.find(b=>b.scale === scale) || DAY_BANDS[0];
-  return Object.assign({}, band, { spot, color: (spot && band === DAY_BANDS[0] ? DAY_BANDS[1] : band).color });
+  return Object.assign({}, band, { spot, upper, color: ((spot || upper) && band === DAY_BANDS[0] ? DAY_BANDS[1] : band).color });
 }
 export const isLighterScale = scale => scale <= LIGHTER && scale > EASY;
 export const isEasyScale = scale => scale <= EASY;
 export const isTrimmed = d => d.readinessScale.scale <= LIGHTER;
 export const hasSoreSpot = d => !!d.readinessScale.spot;
+// One sore spot above the hip, which could be the throwing arm: no hard throwing or arm care.
+export const hasUpperSpot = d => !!d.readinessScale.upper;
 // Whether the check-in changes the day at all, and whether it takes sprints out of it.
 export const changesDay = d => isTrimmed(d) || hasSoreSpot(d);
 // The first days back after time away or illness are Lighter or Easy, unless the check-in
 // already makes them lower (see time-away.js).
 export function lowerBand(band, level){
   const scale = level === 'easy' ? EASY : LIGHTER;
-  return band.scale <= scale ? band : Object.assign(bandAt(scale, band.spot), { source:'back', note:'' });
+  return band.scale <= scale ? band : Object.assign(bandAt(scale, band.spot, band.upper), { source:'back', note:'' });
 }
 // A day that is over keeps the level it had, whatever its check-in says now.
 export function settledScale(plan, band){
-  const spot = !!plan.spot;
-  return band.scale === plan.scale && band.spot === spot ? band
-    : Object.assign(bandAt(plan.scale, spot), plan.back && plan.back.level && plan.scale < band.scale ? { source:'back', note:'' } : { source:'settled', note:'This day is over, so it keeps the plan it had.' });
+  const spot = !!plan.spot, upper = !!plan.upper;
+  return band.scale === plan.scale && band.spot === spot && band.upper === upper ? band
+    : Object.assign(bandAt(plan.scale, spot, upper), plan.back && plan.back.level && plan.scale < band.scale ? { source:'back', note:'' } : { source:'settled', note:'This day is over, so it keeps the plan it had.' });
 }
 // An answer from 1 to 5, or null. Check-ins from before the two-tap form have words here.
 export const rating = v => typeof v === 'number' && v >= 1 && v <= 5 ? v : null;
@@ -48,7 +50,8 @@ export function getReadinessScale(readiness){
   const { feel, freshness } = answers(r);
   const easy = feel === 1 || freshness === 1 || (feel === 2 && freshness === 2), lighter = feel === 2 || freshness === 2;
   const said = [feel === null ? '' : 'how you feel ' + feel + ' of 5', freshness === null ? '' : 'how sore you are ' + freshness + ' of 5'].filter(Boolean);
-  return Object.assign(bandAt(easy ? EASY : lighter ? LIGHTER : 1.0, asksWhere(r) && r.soreWhere === 'leg'), {
+  const spotIn = where => asksWhere(r) && r.soreWhere === where;
+  return Object.assign(bandAt(easy ? EASY : lighter ? LIGHTER : 1.0, spotIn('leg'), spotIn('upper')), {
     source:'answers',
     note: said.length ? 'You rated ' + said.join(' and ') + ' (5 is best).' : 'No answers logged — full session as prescribed.'
   });

@@ -16,6 +16,20 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### One hard throwing day a week, and arm care twice
+
+PR 14 of the [change plan](research/change-plan.md#9-arm-care-and-hard-throwing), built: change 9, option A. The rules are in [training-principles.md](training-principles.md#throwing-and-arm-care), and the reasons in [the plan](plans/pr-14.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **An arm problem holds hard throwing back by itself.** Before the plan review, ticking accelerations would have released it, whatever the injury. It now waits for ticked throwing days. The date a limit on the arm was eased or cleared is in the settings (`armBackOn`), which the previous version keeps and ignores.
+- **"I was injured" doesn't say where,** so it holds throwing back too. For a leg injury that costs a few easier throwing days.
+- ***Pushing* and *Pulling & grip* limits take out hard throwing,** because there is no shoulder area. Whether to add one is for the clinician's review, with two more questions: whether upper-body lifts should stay on a day with a sore spot there, and whether arm care and easy throwing should stop after arm pain. For now they carry on unless a limit is set, and each card says to stop if it hurts.
+- **The easier drill for a sore or tired arm is Easy Throwing,** not break-mark or off-hand throws. Those are easier but have more throws.
+- **Break-mark throws build up too.** The change plan's table leaves them out, but a new player would have had 80.
+- **Arm care doesn't count toward a trained week.** It is unproven. The previous version also couldn't count it, and two devices that disagree on a score would keep overwriting each other.
+- **Hard throwing has a slot of its own (`:hard`),** so once ticked it is the week's turn even if the day is planned again.
+- **A stored plan keeps its throwing step** (`throwStep`). A finished day without one shows the full doses, as it did.
+- **On the previous version,** a started day's arm care says "Exercise no longer in the bank". Nothing is overwritten in a loop.
+
 ### Hard work stays off the days next to a hard day
 
 PR 13 of the [change plan](research/change-plan.md#10-hard-work-next-to-hard-days), built: change 10, option B. The rules are in [training-principles.md](training-principles.md#next-to-a-hard-day), and the reasons in [the plan](plans/pr-13.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:

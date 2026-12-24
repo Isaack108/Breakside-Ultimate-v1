@@ -179,6 +179,33 @@ Structured warm-ups and Nordics are the best-proven protection in the [research 
 - **Sets build up:** 1 in the first week, 2 after one or two trained weeks, then 3.
 - Ankle and calf work is twice a week in every phase.
 
+### Throwing and arm care
+
+Shoulder and elbow injuries in ultimate mostly come on gradually: 93% did in one elite sample ([section 6](research/field-sports-training.md) [A], thin). No safe amount of throwing is known, so the report's advice is general (tier C): build up gradually after a layoff, break up long hard sessions, and cut volume when a shoulder or elbow gets worse. The numbers below are ours or the [change plan](research/change-plan.md#9-arm-care-and-hard-throwing)'s.
+
+**Hard throwing** is the two distance ladders, pulls and, in Advanced, huck reads.
+
+- **One day a week,** Monday to Sunday, at least 4 days from the last one. Other skill days have break-mark or off-hand throws. It prefers a day away from pickups, practices and games, where players throw hard anyway.
+- **None near a tournament:** not in its week, the taper, or fewer than 4 days either side. The tournament is that week's hard throwing.
+- **A missed one isn't moved,** and neither is one a check-in took out.
+- **The card says** to swap it for break-mark throws after a practice with a lot of hucking. The app can't see that.
+
+| Trained weeks | Ladders | Pulls | Huck reads | Off-hand, each shape | Break-mark, each side |
+|---|---|---|---|---|---|
+| 0–3 | 4 x 6, 10 to 25 yd | None | None | 3 x 5 | 3 x 5 |
+| 4–7 | 5 x 6, 15 to 35 yd | 6–8 | 10 | 3 x 10 | 3 x 8 |
+| 8 onward | 5 x 6, 20 to 45 yd backhand, 15 to 40 yd forehand | 12–15 | 20 | 3 x 15 | 4 x 10 |
+
+- **After two weeks or more away,** the first row applies until hard work returns, then the second for about a week. A taper never goes past the second.
+- **After an arm problem, hard throwing waits for one ticked day of easy throwing.** The second row returns after 3 throwing days and the third after 5. This follows "I was injured", a pain check-in unless the pain is in the hip, leg or foot, and easing or clearing a *Throwing*, *Pushing* or *Pulling & grip* limit. After one sore spot above the hip, one easy day brings everything back. For a check-in it must be a later day.
+- **Every throwing and arm-care card says** "Stop if your shoulder or elbow hurts."
+
+**Arm care** is band external rotation, prone Y/T raises and a towel squeeze: 2 sets each, about 6 minutes, twice a week and two days apart. The exercises and the frequency are from section 6 [C], which calls them reasonable but unproven.
+
+- **After practice, never before,** and last on other days, so a tired shoulder never comes before throwing. It prefers short days, and stays off the day before more throwing when another day will do.
+- **It is placed last,** so it never moves other work. A day may go two or three exercises over the usual limit for it.
+- **It doesn't count toward a [trained week](#trained-weeks),** because it is unproven.
+
 ## Injury limits
 
 The report leaves training around an injury to clinicians, so all of this is our judgement (tier C). **A clinician should review the groin limit before v1.0.**
@@ -186,6 +213,7 @@ The report leaves training around an injury to clinicians, so all of this is our
 - **Every exercise belongs to the areas it uses,** lightly or hard. Skip removes both. Easier removes what loads the area hard and trims the rest to about two-thirds. The only exercises in no area are safe under every limit: mobility, bird dogs, breathing, balance, easy bike, and the gym warm-up without whatever hurts.
 - **Groin & inner thigh, loaded hard:** Copenhagen planks, sideways bounds, and hard cuts and turns, which include small-sided games.
 - **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, repeat sprints and shuttles, and layouts.
+- **There is no shoulder area,** so *Pushing* and *Pulling & grip* also take out hard throwing and arm care, on Easier as well as Skip for hard throwing. *Pushing* leaves the grip exercise. On Easier, arm care stays. Saying that one hard throw hurts takes out all of them.
 - **What a groin Skip keeps:** tempo and easy running, moderate-speed stops, bike work, lifts, throwing, and two-foot and forward landings.
 - **The field warm-up under a groin Skip** is straight ahead only, with easy runs under 70% instead of build-ups.
 - **All-out bike and rower work uses *Squats & lunges* lightly.** With that skipped, conditioning is running or easy aerobic work.
@@ -211,8 +239,9 @@ A low check-in takes out the most intense work first, because that is what carri
 |---|---|---|
 | **Speed and jumps** | Accelerations only, about two-thirds of the sets, plus the landing drills | None, landing drills included |
 | **Lifts** | About two-thirds of the sets, never below 2; RPE 7 at most. Advanced's lift-and-jump pairs become a plain squat or hinge | None |
-| **Conditioning and skill** | About two-thirds of the sets, minutes or throws. Hard cuts, jumps and layouts give way to easier work of the same kind; small-sided games give way to tempo or easy aerobic work | Easy throwing only |
+| **Conditioning and skill** | About two-thirds of the sets, minutes or throws. Hard cuts, jumps and layouts give way to easier work of the same kind; hard throwing gives way to easy throwing, and small-sided games to tempo or easy aerobic work | Easy throwing only |
 | **Nordics and Copenhagens** | None | None |
+| **Arm care** | Stays | None |
 | **Practice warm-up** | All of it, with landing sets trimmed | Balance only |
 | **Offered instead** | – | Mobility, balance, easy throwing |
 | **Practice or game** | "Warm up fully, tell your captain, sit out about a third, no layouts" | "Throw and walk through only, or stay home" |
@@ -222,7 +251,7 @@ A low check-in takes out the most intense work first, because that is what carri
 - **Hip, leg or foot:** nothing that sprints, jumps, lands or cuts, however easy. That includes calf raises, and Nordics and Copenhagens go too. The field warm-up becomes easy running with nothing sideways. A practice warm-up keeps only the jog, mobility and balance.
 - **What stays:** lifts, throwing, easy running and bike work, at the size the two answers give. Hard conditioning and skill work give way to easier work of the same kind. If no training is left, the day offers mobility, balance and easy throwing.
 - **At a practice or game:** "tell your captain, and throw and walk through only. No sprinting, jumping or cutting on a sore spot."
-- **Back or upper body:** the plan stays as it is.
+- **Back or upper body:** only easy throwing and no arm care, with throw-and-chase out too, because it could be the throwing arm. Upper-body lifts stay. At a practice or game: no hucks or pulls. Hard throwing then waits for one easy throwing day.
 - **Either spot, or pain, opens the injury limits** after today's check-in is saved, unless some are already set. The sore-spot rule lasts one day; limits last until they are cleared.
 - **Every sprint card says** "Stop at any grab or tightness. Don't test it."
 
@@ -346,7 +375,7 @@ Doses that grow, and the gate above, count trained weeks. The report calls compl
 
 A week counts when it is over and:
 
-- **at least 75% of its lifts, speed and Prevention exercises were ticked.** Throwing, conditioning and Recovery don't matter either way.
+- **at least 75% of its lifts, speed and Prevention exercises were ticked.** Throwing, arm care, conditioning and Recovery don't matter either way.
 - **at least half of each of the three it had was ticked.** Prevention is most of the exercises, so 75% alone would let a player skip every sprint or every lift.
 - **that work was ticked on at least two days, with a lift or speed exercise among it.** Otherwise a week of tournaments, illness or one good Monday could count. A tournament week with one training day doesn't: a tournament gives no landing or Nordic practice.
 
@@ -417,6 +446,9 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Landing contacts, days a week, and the trained weeks for each step | See [Placing the week](#placing-the-week) | C |
 | Speed and strength kept apart | Preferred, not absolute | B for the original hard rule; current form unrated |
 | Gate: time | 16 trained weeks | C |
+| Hard throwing: days a week, days between, and the build-up | 1; 4; see [Throwing and arm care](#throwing-and-arm-care) | C |
+| Throwing after an arm problem | 1, 3 and 5 throwing days for each step | C |
+| Arm care | Twice a week, 2 sets each | C |
 | Trained week | 75% of lifts, speed and Prevention, half of each, two days | C |
 | Strength wave restart | 14 days with no training, or 2 full weeks with no lifting | C |
 | Gate: strength and jump | 1.5× bodyweight, 1.2× height | B |
@@ -454,7 +486,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | Recovery-week multipliers | See [Missed sessions](#missed-sessions) |
 | Nordic/Copenhagen frequency | 2 a week; 1 in an in-season week with 2 or more practices, games or tournament days |
 | Ankle and calf frequency | 2 a week |
-| Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day |
+| Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day; arm care may go 2 or 3 over |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Shuttle target ceiling | 75 s |
 | Easing back | See [Coming back](#coming-back) |
@@ -479,7 +511,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 - **1. Deload shape.** An off- or pre-season deload cuts Orange to 4 units, normally two shorter lifts of three exercises. Frequency is kept, but sets per exercise are not reduced. Should they be?
 - **2. Units.** Is a slot count defensible, or should volume be sets × load × RPE, or session-RPE minutes? This is the most expensive change possible, so a coach should say it is necessary first.
 - **5. Readiness lever.** Low readiness now cuts sets and RPE, and takes the hardest exercises out. Is that the right balance, and which error is worse for a poorly recovered player?
-- **4. Is skill work cheap?** The bank includes distance ladders, 12–15 full-field pulls and repeated layouts. Should throwing have its own cap? Should layouts be kept away from games, as plyometrics are?
+- **4. Is skill work cheap?** Hard throwing now has a cap of one day a week, and layouts are kept away from hard days. Are the cap and the throwing build-up the right size?
 - **3. Speed frequency.** Would two shorter exposures beat one concentrated session, and does that change in-season?
 - **8. Maintenance for a novice.** Does two-thirds volume hold for someone still in their most productive stretch? Is a worst case of a third of base volume a problem?
 - **6. Gate standards.** Are 1.5×, 1.2×, 68 s and 16 trained weeks the right bars?
@@ -517,7 +549,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, easing back after time away, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, arm care, one hard throwing day a week, a throwing build-up, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, easing back after time away, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

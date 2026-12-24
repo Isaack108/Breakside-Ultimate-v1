@@ -94,8 +94,8 @@ export async function saveDayOverrides(dateStr){
 // `counts` and `rows` are the day at full size, whatever the check-in said, so the
 // week always counts the whole day as used and nothing taken out is owed again. The
 // check-in is applied on top (see engine/check-in.js) for as long as the day lasts.
-// Once it is over, `scale` keeps the check-in's level, `spot` that a sore spot was
-// logged, `back` how it was eased after time away (see time-away.js), and `shown` the
+// Once it is over, `scale` keeps the check-in's level, `spot` or `upper` that
+// a sore spot was logged (below or above the hip), `back` how it was eased after time away (see time-away.js), and `shown` the
 // exercises left, if any went, so editing that check-in later changes nothing.
 // Version 1 plans hold what was left after the check-in, and are shown as they are.
 const isPlan = p => isObj(p) && isObj(p.counts) && Array.isArray(p.rows);
@@ -111,10 +111,12 @@ export async function loadDayPlan(dateStr){
 const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color === 'prevention' ? 'green' : r.color, catKey:r.catKey,
   occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex }));
 const finished = (d, rows) => Object.assign({ scale: d.readinessScale ? d.readinessScale.scale : 1 },
-  d.readinessScale && d.readinessScale.spot ? { spot: true } : {},
+  d.readinessScale && d.readinessScale.spot ? { spot: true } : {}, d.readinessScale && d.readinessScale.upper ? { upper: true } : {},
   d.back ? { back: d.back } : {}, d.fullRows && d.fullRows !== rows ? { shown: storedRows(rows) } : {});
 // Whether the check-in still applies to a day, rather than being settled.
 export const planIsOpen = plan => !plan || (plan.v >= 2 && plan.scale === undefined);
+// How far throwing had built up is kept only for a day that has some.
+const throwsOn = plan => plan.rows.some(r=>r.catKey === 'throwing_power');
 // Settles a day that was started or locked, once it is over.
 export async function finishDay(d, rows){
   const plan = planCache[d.dateStr];
@@ -122,6 +124,7 @@ export async function finishDay(d, rows){
   Object.assign(plan, finished(d, rows));
   if(plan.flying && d.flying) plan.flying = d.flying;   // may be fewer than when it was locked
   if(d.landingSmall) plan.landingSmall = true;
+  if(throwsOn(plan)) plan.throwStep = d.throwStep;
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
 }
 // `preview` keeps the plan in memory only, while the player's newest history is
@@ -138,6 +141,7 @@ export async function freezeDay(d, rows, why, preview){
   if(d.nordicShort) plan.nordicShort = true;
   if(d.flying) plan.flying = d.flying;
   if(d.landingSmall) plan.landingSmall = true;
+  if(throwsOn(plan)) plan.throwStep = d.throwStep;
   if(why === 'past') Object.assign(plan, finished(d, rows));
   planCache[d.dateStr] = plan;
   if(preview){ plan.preview = true; return; }

@@ -9,6 +9,7 @@ import { afterHardNote } from './hard-days.js';
 import { exerciseBlocked, isAdvanced } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
+import { ARM_CARE } from './throwing.js';
 import { TEST_SLOT } from './time-away.js';
 
 // Metres per acceleration sprint after 0, 1, 2 and 3 or more finished weeks of training.
@@ -115,9 +116,11 @@ export function checkFlying(d, rows){
   return d.flyingOff || !rows.some(isAcceleration) ? rows.filter(r=>r !== row) : rows;
 }
 
-// Swaps the planner never makes by itself, by the category they stand in for: solo
-// runs when there is nobody to play small-sided games with, and runs when there is no bike.
-const EXTRA_SWAPS = { game_specific: ['b23'], alt_modality: ['b3', 'b4'] };
+// Swaps the planner never makes by itself, by the category they stand in for: solo runs
+// when there is nobody to play small-sided games with, runs when there is no bike, and arm
+// care that needs no band.
+const EXTRA_SWAPS = { game_specific: ['b23'], alt_modality: ['b3', 'b4'], [ARM_CARE]: ['g32'] };
+const BAND_ROTATION = 'g29';
 const SOLO_RUNS_AFTER_WEEKS = 4;
 
 // The exercise a saved swap names, if it belongs in that category or stands in for it.
@@ -128,5 +131,6 @@ export function findSwap(cat, id){
 // The extra swaps to offer for one of a day's rows, leaving out what the day already has.
 export function extraSwaps(row, rows, dateStr){
   if(row.catKey === 'game_specific' && weeksTrainedBefore(dateStr) < SOLO_RUNS_AFTER_WEEKS) return [];
+  if(row.catKey === ARM_CARE && row.baseExId !== BAND_ROTATION) return [];
   return (EXTRA_SWAPS[row.catKey] || []).filter(id=>!rows.some(r=>r.slotKey !== row.slotKey && r.ex.id === id)).map(findExercise);
 }

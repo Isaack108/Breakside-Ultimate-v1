@@ -6,7 +6,7 @@ export const COLORS = {
   skill:  { label:'Skill',  hex:'#8A6FD1', dim:'rgba(138,111,209,0.16)', desc:'Throwing, Footwork & Contested Disc' },
   blue:   { label:'Blue',   hex:'#3E7CB8', dim:'rgba(62,124,184,0.16)', desc:'Aerobic & Anaerobic Capacity' },
   red:    { label:'Red',    hex:'#C6413E', dim:'rgba(198,65,62,0.16)', desc:'Max CNS / Plyo / Speed' },
-  prevention: { label:'Prevention', hex:'#D8C24A', dim:'rgba(216,194,74,0.16)', desc:'Warm-Ups, Landing, Hamstrings, Groin & Ankles' },
+  prevention: { label:'Prevention', hex:'#D8C24A', dim:'rgba(216,194,74,0.16)', desc:'Warm-Ups, Landing, Hamstrings, Groin, Ankles & Arm Care' },
   green:  { label:'Recovery', hex:'#4C9A6A', dim:'rgba(76,154,106,0.16)', desc:'Mobility, Tissue Work, Core & Breathing' }
 };
 // Intra-day sequencing: max-CNS work first, then skill quality while fresh,
@@ -195,6 +195,13 @@ export const EXERCISES = {
       {id:'g26', name:'Planned Cuts', vol:'3 each way', ben:'Rehearses stopping and turning before a defender makes you do it'},
       {id:'g27', name:'Warm-Up Build-Ups', vol:'3x30-40m, walk-back rest', ben:'Takes you close to top speed in steps, so the first sprint of the session is not a shock'},
       {id:'g28', name:'Easy Warm-Up Runs', vol:'3x30-40m, walk-back rest', ben:'Warms you up when sprinting is off the table'}
+    ]},
+    { key:'arm_care', label:'Arm Care', units:1, list:[
+      {id:'g29', name:'Band External Rotation', vol:'2x12/side', ben:'Strengthens the small shoulder muscles that slow your arm after a throw'},
+      {id:'g30', name:'Prone Y/T Raises', vol:'2x8 each shape', ben:'Shoulder-blade control for hucks, pulls and overhead catches'},
+      {id:'g31', name:'Towel Squeeze', vol:'2x10/side, 3s hold', ben:'Grip and forearm strength for forehands'},
+      // Offered in place of the band work (see extraSwaps in engine/speed.js).
+      {id:'g32', name:'Lying External Rotation (no band)', vol:'2x12/side', swapOnly:true, ben:'The same shoulder work without a band'}
     ]}
   ],
   // Recovery. Its key is still the color it had with Prevention, because saved days hold it.
@@ -403,27 +410,27 @@ export const HOW_TO = {
         'Move like a real point: cuts, deep sprints and clears.'],
 
   // Skill — throwing, footwork, contested disc
-  s1: ['With a partner or a target, throw 6 backhands from 20 yd, then move back 5 yd each set, up to 45 yd.',
+  s1: ['With a partner or a target, throw 6 backhands from the shortest distance on the card, then move back 5 yd each set, up to the longest.',
        'Power comes from your legs and hips: step out, turn the hips, then pull the arm through and snap the wrist.',
-       'Only move back while the throws stay flat and accurate.'],
-  s2: ['Same ladder with forehands, from 15 yd up to 40 yd.',
+       'Only move back while the throws stay flat and accurate. Stop if your shoulder or elbow hurts.'],
+  s2: ['With a partner or a target, throw 6 forehands from the shortest distance on the card, then move back 5 yd each set, up to the longest.',
        'Use a two-finger grip, step out, lead with the elbow and snap the wrist. Power comes from the hips and wrist, not a big arm swing.',
-       'Keep the outside edge slightly down so the disc does not flutter.'],
+       'Keep the outside edge slightly down so the disc does not flutter. Stop if your shoulder or elbow hurts.'],
   s3: ['A partner marks you at arm length, forcing one way.',
        'Fake, then pivot wide and low to throw inside-out and around breaks, releasing past the marker.',
-       'Throw 10 to each side per set, and switch the force between sets.'],
+       'Throw to both sides in every set, as many as the card says, and switch the force between sets. Stop if your shoulder or elbow hurts.'],
   s4: ['From 10–15 yd, throw with your non-throwing hand, backhand and forehand.',
-       'Do 15 of each shape per set (flat, inside-out, outside-in) with a clean release and lots of spin.',
-       'Accuracy matters more than distance.'],
+       'Do each shape in every set (flat, inside-out, outside-in), as many times as the card says, with a clean release and lots of spin.',
+       'Accuracy matters more than distance. Stop if your shoulder or elbow hurts.'],
   s5: ['Warm up your shoulder first. Start at the goal line with a 3-step approach.',
        'Turn your hips and throw for height and distance, with a slight angle so the disc hangs and lands in the field.',
-       'Rest fully between pulls and stop when your distance drops.'],
+       'Rest fully between pulls. Stop when your distance drops, or if your shoulder or elbow hurts.'],
   s19: ['Stand 10–20 yd from a partner, or throw into a net or an open field.',
         'Throw relaxed backhands and forehands at about half effort. Walk to pick up the disc: no running, jumping or diving.',
         'Stop if your shoulder or elbow hurts, or when you have had enough.'],
   s16: ['A partner runs deep cuts while you throw hucks with two different shapes, such as inside-out and outside-in.',
         'Release early as the cutter commits, and aim at space ahead of them, not at them.',
-        'Needs a partner and a reliable long throw.'],
+        'Needs a partner and a reliable long throw. Stop if your shoulder or elbow hurts.'],
   s6: ['Place a cone as your defender, with a thrower holding the disc.',
        'Start your cut when the thrower is ready to throw (pivot set, eyes up), not before. Sprint out, catch and turn upfield.',
        'Walk back between reps. Mix under cuts and deep cuts.'],
@@ -543,6 +550,18 @@ export const HOW_TO = {
   g28: ['Run 30–40 m at under 70%, relaxed and straight ahead.',
         'Walk back and repeat until you have done 3.',
         'It should feel easy and pain-free. Stop if it does not.'],
+  g29: ['Fix a light band at elbow height and stand side-on to it, with a rolled towel between your elbow and your ribs and your elbow bent to 90°.',
+        'Turn your forearm slowly away from your body, pause, then take 3 seconds to come back. Your elbow stays on the towel.',
+        'Do all 12 on one side, then the other. It should feel like easy work at the back of the shoulder. Stop if your shoulder or elbow hurts.'],
+  g30: ['Lie face down with your forehead on a towel and your thumbs pointing up. No weight at first.',
+        'Y: raise your arms overhead in a Y, squeezing your shoulder blades down and back, pause, then lower slowly. Do 8.',
+        'T: do 8 more with your arms straight out to the sides. Keep your neck relaxed, and stop if your shoulder or elbow hurts.'],
+  g31: ['Roll up a small towel and hold it in one hand with your arm by your side.',
+        'Squeeze firmly for 3 seconds, then open your hand and spread your fingers wide. That is one rep.',
+        'Do 10 on one side, then the other. Stop if your wrist, elbow or shoulder hurts.'],
+  g32: ['Lie on your side with your bottom arm under your head and your top elbow resting on a rolled towel against your ribs, bent to 90°.',
+        'Raise your forearm slowly toward the ceiling, pause, then take 3 seconds to lower it. Your elbow stays on the towel.',
+        'Do all 12 on one side, then the other. Hold a full water bottle once 12 feels easy. Stop if your shoulder or elbow hurts.'],
   g12: ['Lie on your back with your hips close to a wall and your legs resting straight up it.',
         'Breathe slowly: about 4 seconds in through the nose and 6–8 seconds out.',
         'Stay for 8–10 minutes, then get up slowly.']
@@ -555,7 +574,7 @@ const EST_MIN = {
   r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r24:14, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16,
   b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8, s19:12,
-  g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3, g23:3, g24:3, g25:1, g26:2, g27:3, g28:3
+  g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3, g23:3, g24:3, g25:1, g26:2, g27:3, g28:3, g29:2, g30:2, g31:2, g32:2
 };
 // `timeShare` is how much of the bank's sets a day has, for lifts with a lighter dose.
 export const estMinutes = rows => Math.round(rows.reduce((sum, r)=> sum + (EST_MIN[r.ex.id] || 8) * (r.ex.timeShare || 1), 0));

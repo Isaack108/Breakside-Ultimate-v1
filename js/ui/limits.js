@@ -4,9 +4,10 @@ import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort, mondayOf } from '../util.js';
 import { freezeDay, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import {
-  catsFor, easedAreas, exerciseBlocked, givesLegsBack, hasAnyLimit, isAdvanced, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
+  catsFor, easedAreas, exerciseBlocked, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
   limitsActive, normalizeLimits
 } from '../engine/limits.js';
+import { hasThrown } from '../engine/throwing.js';
 import { acceleratedToday } from '../engine/time-away.js';
 import { FLYING } from '../engine/speed.js';
 import { loadWeekData } from '../engine/week.js';
@@ -50,6 +51,11 @@ export async function saveLimits(next){
   if(givesLegsBack(before, clean) && before.since !== todayStr) {
     settings.sprintsBackOn = todayStr;
     settings.sprintsBackLate = acceleratedToday();   // ticked before this, so they don't count
+  }
+  // Hard throwing waits for easy throwing in the same way (see throwing.js).
+  if(givesArmBack(before, clean) && before.since !== todayStr){
+    settings.armBackOn = todayStr;
+    settings.armBackLate = hasThrown(todayStr);
   }
   await saveSettings();
   await refreezeLiveDays();

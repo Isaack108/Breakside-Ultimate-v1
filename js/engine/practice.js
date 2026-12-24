@@ -3,6 +3,7 @@
 // the week, in planner.js.
 import { findExercise } from '../data.js';
 import { exerciseBlocked } from './limits.js';
+import { ARM_CARE } from './throwing.js';
 
 export const SESSION_WARM_UP = 'session_warm_up', HAMSTRING_CAT = 'posterior_chain_prehab';
 export const BALANCE_PART = 'g25';
@@ -41,12 +42,14 @@ const laterGames = runs => 'Before each later game: 4–5 minutes of jogging and
 export function doseSession(rows, d){
   const parts = rows.filter(r=>r.catKey === SESSION_WARM_UP), first = parts[0], last = parts[parts.length - 1];
   const landing = parts.length && rows.find(r=>r.catKey === 'landing');
+  const armCare = rows.find(r=>r.catKey === ARM_CARE);
   const noteFor = r => {
     if(r === last && d.session === 'game') return (r === first ? 'Before your first game. ' : '') + laterGames(r.ex.id === EASY_RUNS ? 'easy runs' : 'build-ups');
     if(r === first) return d.session === 'game' ? 'Before your first game' : 'Before practice.' + (landing || parts.some(p=>p.ex.id === BALANCE_PART) ? TEAM_WARM_UP : '');
     if(r === landing) return 'Before the cuts, while fresh';
     if(d.session !== 'practice') return r.orderNote;
     if(r.catKey === 'warm_up') return 'After practice, before you lift';
+    if(r.catKey === ARM_CARE) return r === armCare ? 'After practice, not before' : r.orderNote;
     if(r.catKey === HAMSTRING_CAT) return d.nordicShort ? 'After practice. One short set, because your next session is close' : 'After practice, not before';
     return r.orderNote;
   };

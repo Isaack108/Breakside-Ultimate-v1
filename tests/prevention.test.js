@@ -9,7 +9,7 @@ const { openApp, summarize, idsOn } = require('./load-app.js');
 const MON = '2026-03-02', TUE = '2026-03-03', WED = '2026-03-04', SUN = '2026-03-08', NEXT_MON = '2026-03-09';
 // Recovery kept the key Green had, because saved days hold it.
 const PREVENTION = 'prevention', RECOVERY = 'green';
-const PREVENTION_CATS = ['warm_up', 'landing', 'posterior_chain_prehab', 'ankle_calf', 'session_warm_up'];
+const PREVENTION_CATS = ['warm_up', 'landing', 'posterior_chain_prehab', 'ankle_calf', 'session_warm_up', 'arm_care'];
 const RECOVERY_CATS = ['mobility_joint', 'tissue_prep', 'core_stability_iso', 'downshift'];
 const BALANCE = 'g13';
 
@@ -25,7 +25,7 @@ test('Prevention holds the work that prevents injuries, and Recovery the rest of
   assert.deepEqual(bank[PREVENTION].map(c => c.key), PREVENTION_CATS);
   assert.deepEqual(bank[RECOVERY].map(c => c.key), RECOVERY_CATS);
   assert.deepEqual(bank[PREVENTION].flatMap(c => c.list.map(ex => ex.id)).sort(),
-    ['g1', 'g13', 'g14', 'g15', 'g16', 'g17', 'g18', 'g19', 'g2', 'g20', 'g21', 'g22', 'g23', 'g24', 'g25', 'g26', 'g27', 'g28']);
+    ['g1', 'g13', 'g14', 'g15', 'g16', 'g17', 'g18', 'g19', 'g2', 'g20', 'g21', 'g22', 'g23', 'g24', 'g25', 'g26', 'g27', 'g28', 'g29', 'g30', 'g31', 'g32']);
   assert.deepEqual(bank[RECOVERY].flatMap(c => c.list.map(ex => ex.id)).sort(),
     ['g10', 'g11', 'g12', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9']);
 });
@@ -63,16 +63,16 @@ test('every planned exercise is in the pillar its category belongs to, in any ti
 });
 
 // ---------- the plan itself is the same ----------
-test('the split changes no exercise, and Nordics still come after the lifts', async () => {
+test('a normal week, exercise by exercise, with Nordics after the lifts and arm care last', async () => {
   const app = await open(), w = await app.openWeek(MON);
   assert.deepEqual(app.call('weekDates', MON).map(date => idsOn(w, date)), [
-    'g15 g17 g18 g20 g22 r15 r7 r10 s3 g13 g14',
+    'g15 g17 g18 g20 g22 r15 r7 r10 s2 g13 g14',
     '',
     'g16 o1 o4 o8 o10 o12 o14 g1 g2',
     'g15 g17 g18 g19 g21 s4 s12 s14 b4 g13 g14',
-    'g16 o2 o5 o9 o11 o13 o15 g1 g2',
+    'g16 o2 o5 o9 o11 o13 o15 g1 g2 g29 g30 g31',
     'g15 b7 b3',
-    'g15 s5 s8 s15'
+    'g15 s3 s8 s15 g29 g30 g31'
   ]);
   const wed = colorsOn(w, WED);
   assert.deepEqual([wed.g16, wed.o1, wed.g1, wed.g2], [PREVENTION, 'orange', PREVENTION, PREVENTION]);

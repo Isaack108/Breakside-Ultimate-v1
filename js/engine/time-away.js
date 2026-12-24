@@ -3,7 +3,7 @@
 // docs/training-principles.md ("Coming back"). Applied on top of the planned week, like a
 // check-in: see placeReturn in planner.js and applyCheckIn in check-in.js.
 import { findCategory } from '../data.js';
-import { addDays, formatShort } from '../util.js';
+import { addDays, daysBetween, formatShort } from '../util.js';
 import {
   activities, checklistCache, compliance, loadDateStatus, loadDayChecklist, loadReadiness, overloadLog, progressionStart, readinessCache,
   RETAIN_DAYS, settings, tests, todayStr
@@ -13,6 +13,7 @@ import { getEventPhase, sessionOn } from './calendar.js';
 import { exerciseBlocked, isAdvanced } from './limits.js';
 import { saidIll, saidPain } from './readiness.js';
 import { evaluateTest } from './scoring.js';
+import { hasThrown } from './throwing.js';
 
 // Empty days before the app asks, before a two-week return, a four-week one, and before
 // Advanced's reactive jumps also wait for a landing check.
@@ -21,11 +22,12 @@ const LANDING_CHECK_AFTER = 21;   // days back before that check counts
 // The share of the sets each week, by how many weeks the return takes.
 const SHARES = { 2: [0.5, 0.7], 4: [0.5, 0.7, 0.8, 0.9] };
 const FLYING_FROM = { 2: 1, 4: 2 }, HARD_FROM = { 2: 2, 4: 3 };
+const JUST_BACK = 7;              // days after a two-week return with throwing still short
 const WEEK_NEEDS = 2;             // days trained for a week of the return to count
 const TRAINED_LASTS = 14;         // days "I kept training" holds without a tick
 const NOTHING_LOGGED = 14;        // days with only unticked practices before the app asks
 
-const start = () => ({ started:false, idle:0, resting:0, unlogged:0, answered:false, ret:null, ill:0, hurt:null, answeredOn:null, accelerate:false, jumpsFrom:null });
+const start = () => ({ started:false, idle:0, resting:0, unlogged:0, answered:false, ret:null, ill:0, hurt:null, answeredOn:null, accelerate:false, jumpsFrom:null, shortEnd:null });
 const awayDays = st => st.idle >= GAP ? st.idle : 0;
 const longer = (ret, days) => Math.max(ret ? ret.weeks : 0, days >= LONGER_GAP ? 4 : 2);
 // The return a player is in, counting one that starts today.
@@ -118,11 +120,12 @@ function noteLateAnswers(st, date){
   if(answer && answer.why === 'injured' && answer.accelerated) st.hurt = 'answer';
   if(settings.sprintsBackOn === date && settings.sprintsBackLate) st.hurt = 'limit';
 }
-export const tickedToday = () => Object.assign({}, hasTicks(todayStr) ? { ticked: true } : {}, acceleratedToday() ? { accelerated: true } : {});
+export const tickedToday = () => Object.assign({}, hasTicks(todayStr) ? { ticked: true } : {}, acceleratedToday() ? { accelerated: true } : {}, hasThrown(todayStr) ? { threw: true } : {});
 export const acceleratedToday = () => Array.from(checklistCache[todayStr] || []).some(k=>k.indexOf(':acceleration:') >= 0);
 function endWeek(st, date){
   if(st.ret && date >= addDays(st.ret.from, 6)){
     const counts = st.ret.days >= WEEK_NEEDS && st.ret.loggedDays > 0, week = st.ret.week + (counts ? 1 : 0);
+    if(week >= st.ret.weeks && st.ret.weeks === 2) st.shortEnd = addDays(date, 1);
     st.ret = week >= st.ret.weeks ? null : Object.assign({}, st.ret, { week, from: addDays(date, 1), days: 0, loggedDays: 0 });
   }
 }
@@ -163,6 +166,7 @@ export const isExplained = st => !!(st.hurt || st.ill || st.ret || st.answered);
 export const TEST_SLOT = ':acceleration:first-runs';
 export const firstRuns = () => findCategory('red', 'acceleration').list.find(ex=>!ex.tier && !ex.swapOnly && !exerciseBlocked(ex)) || null;
 const landingChecked = (from, date) => tests.some(t=>t.date >= addDays(from, LANDING_CHECK_AFTER) && t.date <= date && evaluateTest(t).landing.pass);
+export const isJustBack = (st, date) => !!st.shortEnd && daysBetween(st.shortEnd, date) < JUST_BACK;
 // How a day is eased, or null. `level` makes it an Easy or Lighter day; `share` is how much
 // of the sets it keeps; `hard` and `top` are whether hard work and maximal sprints are back.
 export function returnOn(st, date, isSessionDay){

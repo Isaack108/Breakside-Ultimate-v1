@@ -65,9 +65,9 @@ test('a sore hamstring: sprints go, hinges are swapped within their category and
   const after = await app.openWeek(MON);
   assert.deepEqual(summarize(after), summarize(before));
   assert.deepEqual([MON, WED, FRI].map(d => idsOn(before, d)),
-    ['g15 g17 g18 g20 g22 r15 r7 r10 s3 g13 g14', 'g16 o1 o4 o8 o10 o12 o14 g1 g2', 'g16 o2 o5 o9 o11 o13 o15 g1 g2']);
+    ['g15 g17 g18 g20 g22 r15 r7 r10 s2 g13 g14', 'g16 o1 o4 o8 o10 o12 o14 g1 g2', 'g16 o2 o5 o9 o11 o13 o15 g1 g2 g29 g30 g31']);
   assert.deepEqual([MON, WED, FRI].map(d => idsOn(after, d)),
-    ['g15 g17 g18 g20 g22 r7 r10 s3 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2', 'g16 o2 o6 o9 o11 o13 o15 g2']);
+    ['g15 g17 g18 g20 g22 r7 r10 s2 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2', 'g16 o2 o6 o9 o11 o13 o15 g2 g29 g30 g31']);
 });
 
 // ---------- the top-speed limit covers every sprint ----------
@@ -125,7 +125,7 @@ test('Foundation: skipping top-speed sprinting partway through a speed day takes
   await app.tick(MON, r => r.ex.id === 'r7');
   assert.match(idsOn(await app.openWeek(MON), MON), /r15 r7 r10/);
   await app.setLimits({ areas: { speed: 'skip' } });
-  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r7 r10 s3 g13 g14');
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r7 r10 s2 g13 g14');
 });
 
 test('Advanced: skipping top-speed sprinting takes out every sprint: flying, accelerations and sleds', async () => {
@@ -234,7 +234,7 @@ test('a groin hurt partway through a day changes what is left, and finished days
   const app = await openMonday();
   await app.tick(MON, r => r.ex.id === 'r7');
   await app.setLimits({ areas: { groin: 'skip' } });
-  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g19 g22 r7 s3 g13 g14');
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g19 g22 r7 s2 g13 g14');
 
   const later = await openLiftDay();
   const monday = idsOn(await later.openWeek(MON), MON);

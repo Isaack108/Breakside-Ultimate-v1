@@ -255,10 +255,10 @@ window after — each as long as you set. Events also pause your strength cycle
 | | Pillar | What it is |
 |---|---|---|
 | 🟠 | **Orange** | Strength & power. Lighter in Foundation; a 4-week RPE wave in Advanced. |
-| 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. |
+| 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. Hard throwing is one day a week. |
 | 🔵 | **Blue** | Conditioning — small-sided games, easy tempo runs, bike work, aerobic base. Repeat sprints and shuttles once you reach Advanced. |
 | 🔴 | **Red** | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. All-out sprints, 180° turns and reactive jumps once you reach Advanced. Always concentrated into one day. |
-| 🟡 | **Prevention** | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work. The best-proven way to avoid injuries, so it's part of the workout. |
+| 🟡 | **Prevention** | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work, arm care. Mostly the best-proven way to avoid injuries, so it's part of the workout. |
 | 🟢 | **Recovery** | Mobility, foam rolling, light core work and breathing. Optional on game and practice days. |
 
 Exercises are **numbered in the order you should do them**, and the day runs
@@ -296,7 +296,7 @@ turf at 70–80% effort, aiming for a quiet, still landing.
 
 **A trained week** is a finished one where you ticked at least 75% of its lifts, speed and
 Prevention, and at least half of each, over two days or more with a lift or speed exercise
-among them. Recovery, throwing and conditioning don't affect it.
+among them. Recovery, throwing, arm care and conditioning don't affect it.
 Practices between Tuesday and Saturday can be landing days too. Pickups and lift-only
 days never are.
 
@@ -322,8 +322,23 @@ with the ordinary field warm-up.
   cause. If no day is clear, one short set follows the week's last practice. You start
   with one set and reach three in your fourth trained week.
 - **Ankle & calf** (balance reach and calf raises): twice a week on other days.
+- **Arm care** (band external rotation, Y/T raises and a towel squeeze): about six minutes
+  twice a week, at least two days apart. After practice, never before. No band? The swap
+  menu has a lying version. It's sensible but less proven than the rest, so skipping it
+  doesn't stop a week from counting.
 
-Either block is only added to a day with room for it.
+A block is only added to a day with room for it.
+
+**One day a week has hard throwing:** the distance ladders and pulls, and huck reads in
+Advanced. It is at least four days from the last one and from a tournament, and there is
+none in a tournament's week. Other days have break-mark and off-hand throws. If you hucked
+a lot at practice, swap it for break-mark throws: the app can't see that.
+
+| Trained weeks | Ladders | Pulls | Huck reads | Off-hand, each shape | Break-mark, each side |
+|---|---|---|---|---|---|
+| 0–3 | 4 sets of 6, 10 to 25 yd | None | None | 3 sets of 5 | 3 sets of 5 |
+| 4–7 | 5 sets of 6, 15 to 35 yd | 6–8 | 10 | 3 sets of 10 | 3 sets of 8 |
+| 8 onward | 5 sets of 6, up to 40 or 45 yd | 12–15 | 20 | 3 sets of 15 | 4 sets of 10 |
 
 ## Day controls
 
@@ -365,7 +380,8 @@ Some answers bring one more question:
 - **Soreness of 3 or lower asks "All over, or one spot?"** One spot in the hip, leg or
   foot takes out every sprint, jump and cut today, plus landing drills, calf raises,
   Nordics and Copenhagens. The warm-up becomes easy running; lifts, throwing and easy
-  running stay. One spot in the back or upper body leaves the plan as it is.
+  running stay. One spot in the back or upper body leaves only easy throwing and no arm
+  care, and hard throwing waits until you have ticked easy throwing on a later day.
 - **An answer of 1 asks "Is it pain or illness?"** and shows when to stop and see a
   clinician.
 
@@ -379,7 +395,7 @@ charts the last four weeks of your check-ins. These numbers never change the pla
 
 What each level does:
 
-- **Lighter:** no top speed, hard jumps, hard cuts or layouts, and fewer
+- **Lighter:** no top speed, hard jumps, hard cuts, layouts or hard throwing, and fewer
   accelerations. Landing drills stay. Lifts lose about a set and stop at RPE 7.
   Conditioning and skill work drop to about two-thirds.
 - **Easy:** no speed, jumps, lifts or conditioning. You get mobility, balance and
@@ -430,6 +446,10 @@ If you don't answer, you ease back by how long you were away.
 - **A week counts once you have trained on two days.** Tick what you do, or it repeats.
 - **Practices you don't tick can't end two weeks away or an illness.** Tick your warm-up.
 - **Tapped the wrong answer?** **Change what kept you away** corrects it.
+- **Throwing builds up again too.** It starts short after two weeks or more away. After an
+  injury, pain anywhere but the hip, leg or foot, or clearing a limit on throwing, pushing or
+  pulling, hard throwing waits for one easy throwing day, after the day of a pain check-in. The middle amounts come back after
+  three throwing days and the full ones after five. Tick them, or it keeps waiting.
 - **An "I'm ill" or pain check-in, or clearing a limit on your legs,** eases the next
   days the same way.
 
@@ -448,10 +468,10 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 | Groin & inner thigh | Copenhagen planks, cuts and sideways moves, all-out sprints, layouts |
 | Squats & lunges | knee-dominant leg lifts, all-out bike work |
 | Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back, relaxed flying sprints |
-| Pushing | presses: chest and shoulders |
-| Pulling & grip | rows, pull-ups, carries: back, arms, hands |
+| Pushing | presses, hard throwing, arm care: chest and shoulders |
+| Pulling & grip | rows, pull-ups, carries, hard throwing, arm care: back, arms, hands |
 | Core & rotation | chops, rotational throws, anti-rotation |
-| Throwing | every throwing drill |
+| Throwing | every throwing drill, and arm care |
 | Catching & layouts | catching, contested disc, diving |
 
 - **Easier** drops the exercises that load the area hardest and keeps the rest
@@ -461,8 +481,8 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
   pillar left partly empty just gets a shorter session. With top-speed sprinting
   skipped, warm-ups end in easy runs under 70% instead of build-up runs.
   With the groin skipped it also leaves out everything sideways.
-- **One exercise:** tap it in a workout and choose **This hurts**. Undo from
-  the toast, or bring it back in the editor or the Exercise Bank.
+- **One exercise:** tap it in a workout and choose **This hurts**. For a hard throw
+  that takes out all of them. Undo from the toast, or bring it back in the editor or the Exercise Bank.
 
 Some starting points: a sore heel or plantar fasciitis, running, jumping and
 top speed on Easier. A pulled hamstring, top speed and short sprints & cutting on
@@ -569,7 +589,7 @@ of these, not either:
 
 **Time served:** 16 weeks trained. A finished week counts when you tick at least 75% of its
 lifts, speed and Prevention, and at least half of each, over two days or more with a lift or
-speed exercise among them. Practices count as played without a tick, but their warm-up,
+speed exercise among them. Arm care doesn't affect it. Practices count as played without a tick, but their warm-up,
 landings and Nordics count toward the week only when ticked. The Athlete tab shows your
 trained weeks, and how many acceleration and landing sessions you have done.
 

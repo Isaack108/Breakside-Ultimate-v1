@@ -68,8 +68,8 @@ test('a Lighter speed day keeps the accelerations and landing drills, and drops 
   const full = await app.openWeek(MON);
   await app.checkIn(MON, LIGHTER);
   const w = await app.openWeek(MON);
-  assert.equal(idsOn(full, MON), 'g15 g17 g18 g20 g22 r15 r7 r10 s3 g13 g14');
-  assert.equal(idsOn(w, MON), 'g15 g17 g18 g20 g22 r15 s3 g13 g14');
+  assert.equal(idsOn(full, MON), 'g15 g17 g18 g20 g22 r15 r7 r10 s2 g13 g14');
+  assert.equal(idsOn(w, MON), 'g15 g17 g18 g20 g22 r15 s19 g13 g14');
   assert.match(html(app, w, MON), /4x10m[^·]*trimmed from 6x10m/, 'fewer accelerations');
   assert.equal(day(w, MON).counts.red, 1);
 });
@@ -406,7 +406,7 @@ test('a check-in after the first tick takes out hard work, keeps what is ticked,
   await app.tick(MON, r => ['g15', 'r7'].includes(r.ex.id));
   const started = idsOn(await app.openWeek(MON), MON);
   await app.checkIn(MON, LIGHTER);
-  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r15 r7 s3 g13 g14');
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r15 r7 s19 g13 g14');
   await app.checkIn(MON, EASY);
   assert.deepEqual(ids(await app.openWeek(MON), MON).sort(), ['g13', 'g15', 'g3', 'r7', 's19']);
   await app.checkIn(MON, FULL);

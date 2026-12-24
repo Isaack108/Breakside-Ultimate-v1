@@ -47,10 +47,10 @@ export const LIMIT_AREAS = [
   { key:'squat',    group:'Lifting',           label:'Squats & lunges',         hint:'knee-dominant leg lifts, all-out bike work' },
   { key:'hinge',    group:'Lifting',           label:'Deadlifts & hamstrings',  hint:'hinges, RDLs, Nordics, lower back',
     foundationHint:'hinges, RDLs, Nordics, lower back, relaxed flying sprints' },
-  { key:'push',     group:'Lifting',           label:'Pushing',                 hint:'presses: chest and shoulders' },
-  { key:'pull',     group:'Lifting',           label:'Pulling & grip',          hint:'rows, pull-ups, carries: back, arms, hands' },
+  { key:'push',     group:'Lifting',           label:'Pushing',                 hint:'presses, hard throwing, arm care: chest and shoulders' },
+  { key:'pull',     group:'Lifting',           label:'Pulling & grip',          hint:'rows, pull-ups, carries, hard throwing, arm care: back, arms, hands' },
   { key:'core',     group:'Lifting',           label:'Core & rotation',         hint:'chops, rotational throws, anti-rotation' },
-  { key:'throwing', group:'Disc',              label:'Throwing',                hint:'every throwing drill' },
+  { key:'throwing', group:'Disc',              label:'Throwing',                hint:'every throwing drill, and arm care' },
   { key:'catching', group:'Disc',              label:'Catching & layouts',      hint:'catching, contested disc, diving' }
 ];
 export const LIMIT_LEVELS = [{ key:'full', label:'Full' }, { key:'easy', label:'Easier' }, { key:'skip', label:'Skip' }];
@@ -61,6 +61,7 @@ export const LIMIT_LEVELS = [{ key:'full', label:'Full' }, { key:'easy', label:'
 // sprinting", so it has to take out every sprint, including those inside skill drills.
 // The groin covers whatever cuts, turns, shuffles, sprints or dives. Two are left out on
 // purpose: stops at moderate speed (r7), and the field warm-up (g15), which eases instead.
+// There is no shoulder area, so hard throwing and arm care count as pushing and pulling too.
 const LIMIT_TAGS = {
   o1:{hinge:2, squat:1, pull:1}, o2:{squat:2}, o3:{squat:2, hinge:1}, o4:{squat:2}, o5:{hinge:1}, o6:{squat:1}, o7:{squat:2},
   o8:{pull:2}, o9:{pull:1}, o10:{push:2}, o11:{push:1}, o12:{core:1}, o13:{core:2}, o16:{core:2}, o14:{pull:2, core:1}, o15:{pull:1, core:1},
@@ -70,12 +71,13 @@ const LIMIT_TAGS = {
   r20:{jumping:2, cutting:1, speed:1, groin:1}, r21:{cutting:1, squat:1, speed:1, groin:1}, r22:{jumping:2, speed:2, groin:1}, r13:{jumping:2}, r14:{jumping:2},
   b1:{running:2, cutting:1, groin:1}, b8:{running:2, cutting:2, groin:2}, b2:{running:2, cutting:1, groin:1}, b9:{running:2, cutting:1, groin:1}, b4:{running:1}, b3:{running:1},
   b5:{squat:1}, b6:{pull:1, squat:1}, b7:{running:2, cutting:2, throwing:1, catching:1, groin:2}, b23:{running:2, cutting:1, groin:1}, b20:{running:2, cutting:1, groin:1}, b21:{running:2, cutting:2, groin:2}, b22:{running:2, cutting:1, groin:1},
-  s1:{throwing:2}, s2:{throwing:2}, s3:{throwing:1}, s4:{throwing:1}, s5:{throwing:2}, s16:{throwing:2}, s19:{throwing:1},
+  s1:{throwing:2, push:2, pull:2}, s2:{throwing:2, push:2, pull:2}, s3:{throwing:1}, s4:{throwing:1}, s5:{throwing:2, push:2, pull:2}, s16:{throwing:2, push:2, pull:2}, s19:{throwing:1},
   s6:{cutting:1, catching:1, speed:1, groin:1}, s7:{cutting:2, groin:2}, s8:{cutting:1, speed:1, groin:1}, s9:{cutting:1, groin:1}, s17:{cutting:2, catching:1, groin:2},
   s10:{catching:2, jumping:2, groin:1}, s11:{jumping:2, catching:1}, s12:{catching:1}, s13:{catching:1}, s18:{catching:2, cutting:1, jumping:2, groin:1},
   s14:{running:1, throwing:1, catching:1, speed:1, groin:1}, s15:{cutting:1, groin:1},
   g1:{hinge:2}, g2:{groin:2}, g9:{core:1}, g14:{jumping:1}, g15:{running:1, cutting:1},
   g17:{jumping:1}, g18:{jumping:1}, g19:{jumping:2}, g20:{jumping:2, cutting:1, groin:1}, g21:{jumping:1}, g22:{jumping:1},
+  g29:{push:1, pull:1, throwing:1}, g30:{push:1, pull:1, throwing:1}, g31:{pull:1, throwing:1}, g32:{push:1, pull:1, throwing:1},
   g23:{running:1}, g26:{cutting:1, groin:1}, g27:{speed:1, running:1, groin:1}, g28:{running:1}
 };
 // What the editor says an area covers, at your tier.
@@ -93,12 +95,16 @@ export function normalizeLimits(raw){
 }
 // Whether a change gives back work for the legs: an area is limited less, or an exercise
 // is no longer skipped.
+const ARM_AREAS = ['throwing', 'push', 'pull'];
 const LEG_AREAS = ['speed', 'cutting', 'jumping', 'running', 'groin', 'squat', 'hinge'];
-export function givesLegsBack(before, after){
+function givesBack(before, after, areas, exAreas){
   const rank = L => a => ({ skip:2, easy:1 })[L.areas[a]] || 0;
-  return LEG_AREAS.some(a=>rank(after)(a) < rank(before)(a)) ||
-    before.skipEx.some(id=>after.skipEx.indexOf(id) < 0 && LEG_AREAS.some(a=>(LIMIT_TAGS[id] || {})[a]));
+  return areas.some(a=>rank(after)(a) < rank(before)(a)) ||
+    before.skipEx.some(id=>after.skipEx.indexOf(id) < 0 && loadsAny({ id }, exAreas));
 }
+export const givesLegsBack = (before, after) => givesBack(before, after, LEG_AREAS, LEG_AREAS);
+// The same for the throwing arm.
+export const givesArmBack = (before, after) => givesBack(before, after, ARM_AREAS, ['throwing']);
 let limitsMemo = null;
 export function limits(){
   if(!limitsMemo || limitsMemo.src !== settings.limits) limitsMemo = { src: settings.limits, val: normalizeLimits(settings.limits) };
@@ -112,6 +118,8 @@ export function exerciseBlocked(ex, L){
   if(!ex) return false;
   L = L || limits();
   if(L.skipEx.indexOf(ex.id) >= 0) return true;
+  // One hard throw that hurts takes out all of them.
+  if(loadsHard(ex, ['throwing']) && L.skipEx.some(id=>loadsHard({ id }, ['throwing']))) return true;
   const tags = LIMIT_TAGS[ex.id];
   if(!tags) return false;
   return Object.keys(tags).some(a=>{ const lv = limitLevel(a, L); return lv === 'skip' || (lv === 'easy' && tags[a] >= 2); });

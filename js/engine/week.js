@@ -24,6 +24,7 @@ import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
 import { checkFlying, doseSpeed, findSwap, FLYING, FLYING_HISTORY_DAYS } from './speed.js';
+import { ARM_CARE, doseThrowing, HARD_SLOT, HARD_THROW_GAP, isHardThrow, pickThrow, THROWING_CAT } from './throwing.js';
 import { firstRuns, TEST_SLOT } from './time-away.js';
 
 // A stored row's color: Prevention is stored as green (see storedRows in state.js).
@@ -62,16 +63,20 @@ function buildWeekRows(days){
   let blueSession = weekNo, skillSession = weekNo;
   // One step along per landing day, starting one further each week.
   let landingTurn = weekIndex(seedMonday);
+  // Days with easier throwing so far, which take turns.
+  let easyThrows = 0;
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
-    const dose = list => easeTimes(doseLifts(doseSpeed(doseSession(doseLanding(list, d), d), d), d), d);
+    const dose = list => easeTimes(doseLifts(doseSpeed(doseThrowing(doseSession(doseLanding(list, d), d), d), d), d), d);
     // Hard work next to a hard day never joins a new plan. A day that was already started or
     // locked keeps its plan, and what no longer fits is taken out on top of it.
     const clear = clearOfHardDays(d, rows);
     d.fullRows = dose(d.plan ? rows : clear);
-    d.tookHard = !!d.plan && clear !== rows;
+    const cleared = !!d.plan && clear !== rows, gone = cleared ? rows.filter(r=>clear.indexOf(r) < 0) : [];
+    d.tookThrows = gone.some(r=>isHardThrow(r.ex));
+    d.tookHard = gone.some(r=>!isHardThrow(r.ex));
     d.planned = d.counts;
-    out[d.dateStr] = checkFlying(d, applyCheckIn(d, d.tookHard ? dose(clear) : d.fullRows));
+    out[d.dateStr] = checkFlying(d, applyCheckIn(d, cleared ? dose(clear) : d.fullRows));
     d.counts = countsLeft(d, out[d.dateStr]);
   };
   days.forEach(d=>{
@@ -79,7 +84,7 @@ function buildWeekRows(days){
     const overrides = overridesCache[d.dateStr] || {};
     const rows = [];
     const choose = (cat, slotKey, usageIndex, seed)=>{
-      const defaultEx = pickExercise(cat, usageIndex, seed);
+      const defaultEx = cat.key === THROWING_CAT ? pickThrow(d, cat, weekIndex(seedMonday), easyThrows) : pickExercise(cat, usageIndex, seed);
       const swapped = findSwap(cat, overrides[slotKey]);
       return { defaultEx, exercise: swapped && !exerciseBlocked(swapped) ? swapped : defaultEx };
     };
@@ -108,6 +113,7 @@ function buildWeekRows(days){
           exercise = alt; planned = alt;
         }
         countUse(d, color, p.catKey);
+        if(p.catKey === THROWING_CAT && !isHardThrow(planned)) easyThrows++;
         rows.push(makeRow(color, cat, exercise, planned, p.slotKey, p.occurrence, p.orderRank, p.orderIndex));
       });
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
@@ -139,7 +145,7 @@ function buildWeekRows(days){
             // drops one exercise does not move the other's tick onto it.
             const i = full.list.indexOf(ex);
             const slotKey = wd + ':' + color + ':' + cat.key + ':' + i;
-            const exercise = cat.list.find(x=>x.id === overrides[slotKey]) || ex;
+            const swap = findSwap(cat, overrides[slotKey]), exercise = swap && !exerciseBlocked(swap) ? swap : ex;
             rows.push(makeRow(color, cat, exercise, ex, slotKey, i, order, order + 1));
           });
         });
@@ -194,11 +200,13 @@ function buildWeekRows(days){
         // doubles like Back Squat and Front Squat on one day; a shorter session
         // is the point. (Without limits no plan repeats a category anyway.)
         withOccurrence(buildQueue(n, categories, color)).filter(item=> item.occurrence === 0).forEach(item=>{
-          const slotKey = wd + ':' + color + ':' + item.cat.key + ':' + item.occurrence;
+          const slotKey = wd + ':' + color + ':' + item.cat.key + ':' + item.occurrence + (item.cat.key === THROWING_CAT && d.hardThrows ? HARD_SLOT : '');
           const usageKey = color + ':' + item.cat.key;
           const usageIndex = categoryUsage[usageKey] || 0;
           countUse(d, color, item.cat.key);
           const pick = choose(item.cat, slotKey, usageIndex, color === 'orange' ? liftSeed : weekSeed);
+          if(!pick.defaultEx) return;
+          if(item.cat.key === THROWING_CAT && !isHardThrow(pick.defaultEx)) easyThrows++;
           const catOrder = orderKeys.indexOf(item.cat.key);
           built.push(makeRow(color, item.cat, pick.exercise, pick.defaultEx, slotKey, item.occurrence,
             catOrder < 0 ? 99 : catOrder, catOrder >= 0 ? catOrder + 1 : null));
@@ -302,9 +310,13 @@ export async function loadWeekData(mondayStr){
     if(!overridesCache[dateStr]) await loadDayOverrides(dateStr);
     await loadDayPlan(dateStr);
   }
-  // The days either side: a landing block on one keeps landings off its neighbour.
-  await loadDayPlan(toPreload[0]);
-  await loadDayPlan(toPreload[8]);
+  // The days either side: a landing block on one keeps landings off its neighbour, and hard
+  // throwing keeps it off the next few days.
+  for(let i = 1; i < HARD_THROW_GAP; i++) for(const date of [addDays(dates[0], -i), addDays(dates[6], i)]){
+    await loadDayPlan(date);
+    if(!overridesCache[date]) await loadDayOverrides(date);
+    if(!checklistCache[date]) await loadDayChecklist(date);
+  }
   // Six weeks of earlier plans and ticks show whether recent speed days were trimmed, and how
   // many flying sprint sessions were done.
   for(let i = 1; i <= FLYING_HISTORY_DAYS; i++){
@@ -322,7 +334,9 @@ export async function loadWeekData(mondayStr){
     const all = rowsByDate[d.dateStr] || [], rows = all.filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
     const easy = isEasyScale(d.readinessScale.scale), isDone = r=>(checklistCache[d.dateStr] || new Set()).has(r.slotKey);
     // The Prevention an Easy day offers is only there to keep you moving, so it counts neither way.
-    const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red'), prevention = easy ? [] : all.filter(r=>r.color === 'prevention');
+    // Nor does arm care, which is unproven. The version before it can't count it, and two signed-in
+    // devices that disagree on a score would keep overwriting each other.
+    const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red'), prevention = easy ? [] : all.filter(r=>r.color === 'prevention' && r.catKey !== ARM_CARE);
     snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, d.status.source,
       { played, easy, op: lifts.length, od: countDone(d.dateStr, lifts), sp: speed.length, sd: countDone(d.dateStr, speed),
         vp: prevention.length, vd: countDone(d.dateStr, prevention),
