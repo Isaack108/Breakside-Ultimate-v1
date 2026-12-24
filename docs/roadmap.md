@@ -50,7 +50,7 @@ Not built yet (checked 2026-12-24): a new player lands straight on Today. Setup 
 
 - confirmation that the player is 18 or older
 - their schedule of games and practices
-- season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). PR 18 of the [build order](research/change-plan.md#build-order) covers how the plan uses them.
+- season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). The plan uses them already, and a card on Today asks for them until setup exists. Setup can reuse `js/ui/season.js`.
 - their watch
 - their equipment: full gym, dumbbells only or no gym
 

@@ -1,10 +1,9 @@
 // The Athlete tab: season, tier gate, tests, limits, load history and activities.
-import { EXERCISES, ORDERED_DAYS, SEASON_PHASES } from '../data.js';
+import { EXERCISES, ORDERED_DAYS } from '../data.js';
 import { esc, formatShort, isDate } from '../util.js';
 import {
   activities, compliance, overloadLog, saveActivities, saveSettings, setActivities, settings, todayStr
 } from '../storage/state.js';
-import { activeSeasonPhase, IN_SEASON_WEEK_GAMES, IN_SEASON_WINDOW_GAMES } from '../engine/calendar.js';
 import { goBackTo, overrideToBuild, tierGateStatus } from '../engine/fitness-tests.js';
 import { isAdvanced, isBuild, limitsActive } from '../engine/limits.js';
 import {
@@ -20,6 +19,7 @@ import { barbellsAgreed } from '../engine/lifting.js';
 import { liftingStepsHtml, wireBarbells } from './lifting.js';
 import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
+import { seasonSectionHtml, wireSeasonSection } from './season.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { renderSyncCard } from './sync-card.js';
 import { buildStepsHtml, gateNote, gateRowsHtml, openTests, showTestsWhen, testsTableHtml } from './tests.js';
@@ -29,7 +29,6 @@ import { stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '..
 // ---------- render: athlete panel ----------
 export function renderAthlete(){
   const el = $('#panel-athlete');
-  const phase = activeSeasonPhase();
   const gate = tierGateStatus();
   const prog = gate.prog;
   const adherence14 = adherenceInWindow(14);
@@ -65,19 +64,7 @@ export function renderAthlete(){
   const recentActivities = activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
 
   el.innerHTML =
-    '<div class="hp-ref-card">' +
-      '<h3>Season Phase</h3>' +
-      '<p>Off-season carries the highest strength and skill volume; in-season drops strength <i>volume</i> while holding intensity, because the games are the load. Auto-detect switches to in-season when a tournament or tryout is within four weeks, or when a week has ' + IN_SEASON_WEEK_GAMES + '+ Medium-or-harder games (or ' + IN_SEASON_WINDOW_GAMES + '+ across the surrounding three weeks); an event 4–10 weeks out means pre-season.</p>' +
-      '<div class="hp-seg" id="hp-season-seg">' +
-        ['auto','offseason','preseason','inseason'].map(k=>
-          '<button class="hp-seg-btn' + (settings.seasonPhase===k?' on':'') + '" data-phase="' + k + '">' +
-          (k==='auto'?'Auto':SEASON_PHASES[k].label) + '</button>').join('') +
-      '</div>' +
-      '<div class="hp-sub">Currently applying <b style="color:var(--ink)">' + SEASON_PHASES[phase].label + '</b>' +
-        (settings.seasonPhase==='auto' ? ' this week (auto-detected from your events and games)' : '') + ' — ' + SEASON_PHASES[phase].desc +
-        '<br>Multipliers: Orange &times;' + SEASON_PHASES[phase].mult.orange + ' · Red &times;' + SEASON_PHASES[phase].mult.red +
-        ' · Blue &times;' + SEASON_PHASES[phase].mult.blue + ' · Skill &times;' + SEASON_PHASES[phase].mult.skill + '</div>' +
-    '</div>' +
+    seasonSectionHtml() +
 
     '<div class="hp-ref-card">' +
       '<h3>Weekly Rest Day</h3>' +
@@ -214,15 +201,7 @@ export function renderAthlete(){
     '</div>';
   renderSyncCard();
 
-  // season phase
-  $$('#hp-season-seg .hp-seg-btn', el).forEach(btn=>{
-    btn.onclick = async ()=>{
-      settings.seasonPhase = btn.dataset.phase;
-      await saveSettings();
-      renderAthlete();
-      renderDays();
-    };
-  });
+  wireSeasonSection(el, ()=>{ renderAthlete(); renderDays(); });
   $('#hp-rest-day', el).onchange = async (e)=>{
     settings.restDay = e.target.value;
     await saveSettings();

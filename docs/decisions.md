@@ -16,6 +16,20 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Season dates decide the phase, and events refine them
+
+PR 18 of the [change plan](research/change-plan.md#13-defining-the-season), built: change 13, option B. The rules are in [training-principles.md](training-principles.md#which-phase-a-week-is-in), and the reasons in [the plan](plans/pr-18.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
+
+- **Two weeks at in-season amounts after each season.** Otherwise the week after nationals would have the most strength work of the year. PR 19 replaces them with post-season weeks, and also adds the easy days between close seasons.
+- **Weeks around an event outside a season stay light,** though it doesn't change the season. The review found that a player who lists next spring's season would otherwise get two lifts in the week of a fall tournament, where they had one.
+- **Once the last season is over, events decide again,** so last year's dates can't hide this year's tournaments. The app asks for the next season then.
+- **The app never starts a harder phase midweek.** That covers new dates, going back to Auto, and the week this version arrives. Only a phase the player picks by hand starts at once. The review found that tapping Auto still added a lift on the same Friday.
+- **A phase set by hand is kept unless the player chooses the dates.**
+- **All calendar events count,** not only tournaments, as before.
+- **If two offline devices each add a season, the later save wins.** The list shows which is missing.
+- **A season can be removed and added again, not edited.** The setup screens in Phase 4 can do better.
+- **On the previous version** the dates are kept but ignored, so days not started can differ between two devices until both update.
+
 ### Beginners lift dumbbells first, and choose when to start barbells
 
 PR 17 of the [change plan](research/change-plan.md#14-beginner-lifting), built: change 14, option B. The rules are in [training-principles.md](training-principles.md#the-lifting-steps), and the reasons in [the plan](plans/pr-17.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
@@ -313,7 +327,7 @@ Prevention covers warm-ups, landing work, Nordics, Copenhagens, and ankle and ca
 Events refine them. Practices no longer decide the season.
 
 - **Why:** two Medium practices a week put the app in-season all year, which cuts lifting to once a week.
-- **Today:** not built. Auto guesses from events, games and practices.
+- **Built** in [PR 18](#season-dates-decide-the-phase-and-events-refine-them), as a card on Today and a section on the Athlete tab until setup exists.
 
 ### Firestore holds a signed-in player's history
 

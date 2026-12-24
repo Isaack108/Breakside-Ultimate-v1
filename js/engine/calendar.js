@@ -1,40 +1,8 @@
-// What the calendar says about a day or week: season phase, taper and recovery
-// around events, and whether a day is a game, off or open.
+// What the calendar says about a day: taper and recovery around events, and whether it
+// is a game, off or open. The season phase is in season.js.
 import { GAME_LEVELS } from '../data.js';
-import { addDays, daysBetween, mondayOf } from '../util.js';
-import { dateStatusCache, events, settings, todayStr } from '../storage/state.js';
-
-// ---------- season phase ----------
-// Inferred per week, not from today, so a week months out reflects its own
-// calendar. Regular competitive games count as well as tournaments: three or
-// more Medium-or-harder games across the surrounding three weeks is a season
-// in progress, and the games are already carrying the load.
-// A once-a-week summer-league game should not cut a summer strength block, so
-// the bar is a game-heavy week or a sustained two-a-week schedule.
-export const SEASON_GAME_WINDOW = { before: 7, after: 13 };
-export const IN_SEASON_WEEK_GAMES = 3;
-export const IN_SEASON_WINDOW_GAMES = 5;
-function competitiveGames(mondayStr, from, to){
-  let n = 0;
-  for(let i = from; i <= to; i++){
-    const s = dateStatusCache[addDays(mondayStr, i)];
-    if(s && !s.off && s.level >= 3) n++;
-  }
-  return n;
-}
-function inferSeasonPhase(refDate){
-  const ref = mondayOf(refDate || todayStr);
-  const soon = events.some(ev => ev.start >= addDays(ref, -10) && ev.start <= addDays(ref, 28));
-  const gameHeavy = competitiveGames(ref, 0, 6) >= IN_SEASON_WEEK_GAMES ||
-    competitiveGames(ref, -SEASON_GAME_WINDOW.before, SEASON_GAME_WINDOW.after) >= IN_SEASON_WINDOW_GAMES;
-  if(soon || gameHeavy) return 'inseason';
-  const mid = events.some(ev => ev.start > addDays(ref, 28) && ev.start <= addDays(ref, 70));
-  if(mid) return 'preseason';
-  return 'offseason';
-}
-export function activeSeasonPhase(refDate){
-  return settings.seasonPhase === 'auto' ? inferSeasonPhase(refDate) : settings.seasonPhase;
-}
+import { addDays, daysBetween } from '../util.js';
+import { dateStatusCache, events } from '../storage/state.js';
 
 // ---------- event-phase resolution ----------
 export function getEventPhase(dateStr){

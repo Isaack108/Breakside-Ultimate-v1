@@ -11,8 +11,8 @@ import {
   planCache, resetDayCaches, RETAIN_DAYS, saveDateStatus, saveDayChecklist, saveDayOverrides, saveSettings,
   settings, setToday, todayDate, todayStr, unfreezeDay
 } from './storage/state.js';
-import { recheckHistory, syncInit, syncLinked } from './storage/sync.js';
-import { SEASON_GAME_WINDOW } from './engine/calendar.js';
+import { historyMode, recheckHistory, syncInit, syncLinked } from './storage/sync.js';
+import { GAMES_AROUND } from './engine/season.js';
 import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { SNAPSHOT_WINDOW } from './engine/scoring.js';
@@ -24,6 +24,7 @@ import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { activePanel, rerenderActive, showPanel, updateTabBadge } from './ui/panels.js';
 import { loadReturnHistory } from './engine/time-away.js';
+import { seasonCardWaiting } from './ui/season.js';
 import { paintSyncState } from './ui/sync-card.js';
 import { dayForm, renderDay } from './ui/today.js';
 import {
@@ -53,7 +54,7 @@ async function loadCoreState(){
   await loadReturnHistory();
   // The Athlete tab shows this week's season phase, which reads nearby games.
   const thisMonday = mondayOf(todayStr);
-  for(let i = -SEASON_GAME_WINDOW.before; i <= SEASON_GAME_WINDOW.after; i++) await loadDateStatus(addDays(thisMonday, i));
+  for(let i = -GAMES_AROUND.before; i <= GAMES_AROUND.after; i++) await loadDateStatus(addDays(thisMonday, i));
 }
 // Frozen plans are kept as long as the rest of the history, then dropped.
 function prunePlans(){
@@ -69,6 +70,8 @@ const STAGE_NEWS = {
   'build-instead': 'You are now in Build, the new stage before Advanced. Skipping the landing check no longer opens Advanced. The Athlete tab shows the way back.'
 };
 async function scorePastDays(){
+  // Practices stop deciding the season phase after this week. Another device may have set the date already.
+  if(historyMode() === 'save' && !isDate(settings.seasonsSince)){ settings.seasonsSince = todayStr; await saveSettings(); }
   await snapshotRecentWeeks();
   const started = await maybeAutoUnlockTier();
   if(started) toast(STAGE_NEWS[started], 'success', 9000);
@@ -88,12 +91,12 @@ async function reloadAllState(){
 }
 
 // Used when the player's history has loaded, or the server has confirmed it, and
-// nothing in it was new. Redraws only if a score changed, so a signal that comes
+// nothing in it was new. Redraws only if a score changed or the season question was waiting, so a signal that comes
 // and goes doesn't clear a weight you are typing.
 async function scoreLoadedHistory(){
   const shown = JSON.stringify(compliance);
   await dropPreviews();
-  if(await scorePastDays() || JSON.stringify(compliance) !== shown) await rerenderActive();
+  if(await scorePastDays() || JSON.stringify(compliance) !== shown || (activePanel() === 'day' && dayViewDate === todayStr && seasonCardWaiting())) await rerenderActive();
 }
 
 // ---------- tabs ----------

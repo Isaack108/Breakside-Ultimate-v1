@@ -79,6 +79,7 @@ test('LOOKS WRONG: a tournament week reports more trimmed skill work than it tri
 
 test('an in-season week: two practices and a Sunday game, every week', async () => {
   const app = await openMonday();
+  app.set('settings.seasons', [{ start: MON, end: '2026-05-31' }]);
   for(const week of [-7, 0, 7, 14]){
     await app.setGame(app.call('addDays', '2026-03-10', week), 3);
     await app.setGame(app.call('addDays', '2026-03-12', week), 3);
@@ -99,23 +100,6 @@ test('an in-season week: two practices and a Sunday game, every week', async () 
   assert.deepEqual(targets(w), [3, 4, 1, 4]);
   assert.deepEqual(w.unplaced, { orange: 2, red: 2, blue: 1, skill: 0 });
   assert.equal(idsOn(w, '2026-03-13'), 'g15 g17 g18 g20 g22 r16 o23 o25 o27 o9', 'sprints come before the lift');
-});
-
-test('season phase from the calendar: event distance and number of games', async () => {
-  const app = await openMonday();
-  const phaseWithEventOn = start => { app.set('events', [{ start, end: start }]); return app.call('inferSeasonPhase', MON); };
-  assert.equal(phaseWithEventOn('2026-02-19'), 'offseason');     // 11 days ago
-  assert.equal(phaseWithEventOn('2026-02-20'), 'inseason');      // 10 days ago
-  assert.equal(phaseWithEventOn('2026-03-30'), 'inseason');      // 28 days out
-  assert.equal(phaseWithEventOn('2026-03-31'), 'preseason');     // 29 days out
-  assert.equal(phaseWithEventOn('2026-05-11'), 'preseason');     // 70 days out
-  assert.equal(phaseWithEventOn('2026-05-12'), 'offseason');     // 71 days out
-  app.set('events', []);
-  await app.setGame('2026-03-03', 3);
-  await app.setGame('2026-03-05', 3);
-  assert.equal(app.call('inferSeasonPhase', MON), 'offseason');  // two games this week
-  await app.setGame('2026-03-08', 3);
-  assert.equal(app.call('inferSeasonPhase', MON), 'inseason');   // three
 });
 
 test('a deload week cuts strength most, and keeps two lifts', async () => {

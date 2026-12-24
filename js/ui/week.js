@@ -3,7 +3,7 @@ import { COLOR_ORDER, COLORS, GAME_LEVELS, SEASON_PHASES } from '../data.js';
 import { addDays, dayOfWeekName, esc, formatShort, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
   dateStatusCache, daySubstitutions, events, isDayLocked, loadDateStatus, readinessCache,
-  saveDateStatus, saveEvents, settings, todayStr
+  saveDateStatus, saveEvents, todayStr
 } from '../storage/state.js';
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
@@ -11,6 +11,7 @@ import { tookHardNote } from '../engine/hard-days.js';
 import { effortDrops } from '../engine/lifting.js';
 import { changesDay, hasUpperSpot, lowWeeksNote } from '../engine/readiness.js';
 import { scoreOn } from '../engine/scoring.js';
+import { seasonNow } from '../engine/season.js';
 import { tookThrowsNote } from '../engine/throwing.js';
 import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
@@ -19,6 +20,7 @@ import { $, $$, choose, root, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { showPanel } from './panels.js';
 import { renderReadinessModal } from './readiness.js';
+import { inSeasonNote, seasonSource } from './season.js';
 import { renderSubstituteModal } from './substitute.js';
 import {
   openDay, setDayViewDate, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate, setOpenSubstituteDate,
@@ -167,7 +169,7 @@ export async function renderDays(){
 
   const isRecoveryWeek = offDayRatio > 0.4;
   const phaseLabel = SEASON_PHASES[phase].label;
-  const seasonSrc = settings.seasonPhase === 'auto' ? ' (auto)' : '';
+  const season = seasonNow(weekAnchor), seasonSrc = seasonSource(season.why);
 
   $('#hp-week-explain').innerHTML =
     '<b>' + phaseLabel + seasonSrc + ' · progression week ' + progWeek + '/4' + (isDeload ? ' (deload)' : '') + '</b><br>' +
@@ -185,7 +187,7 @@ export async function renderDays(){
     phaseBanner += deloadBannerHtml();
   }
   if(phase === 'inseason'){
-    phaseBanner += '<div class="hp-info-banner"><b>In-season maintenance</b> — Orange volume is cut to about two-thirds while the RPE target stays where it is. Games carry the load; the lifts exist to hold what you built.</div>';
+    phaseBanner += '<div class="hp-info-banner">' + inSeasonNote(season) + '</div>';
   }
   if(missedInfo.missed >= 2){
     phaseBanner += '<div class="hp-warning-banner"><b>' + missedInfo.missed + ' missed session' + (missedInfo.missed===1?'':'s') +
