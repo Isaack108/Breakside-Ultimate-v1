@@ -1,16 +1,17 @@
 // Injuries and limits on screen: the banner, the editor, and saving a change (which
 // also updates plans already frozen for today and later).
 import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
-import { esc, formatShort, mondayOf } from '../util.js';
-import { freezeDay, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
+import { esc, formatShort } from '../util.js';
+import { saveSettings, settings, todayStr } from '../storage/state.js';
+import { BUILD_STEPS, isJumpId } from '../engine/build.js';
 import {
-  catsFor, easedAreas, exerciseBlocked, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
+  catsFor, easedAreas, exerciseBlocked, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, isBuild, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
   limitsActive, normalizeLimits
 } from '../engine/limits.js';
 import { hasThrown } from '../engine/throwing.js';
 import { acceleratedToday } from '../engine/time-away.js';
-import { FLYING } from '../engine/speed.js';
-import { loadWeekData } from '../engine/week.js';
+import { FLYING, isFlying } from '../engine/speed.js';
+import { refreezeLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
 import { rerenderActive } from './panels.js';
@@ -25,28 +26,13 @@ export function limitsBannerHtml(){
     (L.since ? ' <span style="color:var(--ink-dim)">since ' + formatShort(L.since) + '</span>' : '') + '<br>' + esc(parts.join(' · ')) + '</div>' +
     '<button type="button" class="hp-btn" data-open-limits>Edit</button></div>';
 }
-// Started and locked days from today on take new limits into their stored
-// plan too (skipped exercises swapped within their category, or dropped), so
-// once such a day is over it keeps what you could actually do.
-async function refreezeLiveDays(){
-  const mondays = Object.keys(planCache).filter(ds=> ds >= todayStr && planCache[ds]).map(mondayOf)
-    .filter((m, i, arr)=> arr.indexOf(m) === i).sort();
-  for(const m of mondays){
-    const data = await loadWeekData(m);
-    for(const d of data.week.days){
-      const plan = planCache[d.dateStr];
-      if(!plan || d.dateStr < todayStr) continue;
-      planCache[d.dateStr] = null;   // freezeDay only writes a day that is not already frozen
-      await freezeDay(d, data.rowsByDate[d.dateStr] || [], plan.why);
-    }
-  }
-}
 export async function saveLimits(next){
   const wasActive = limitsActive(), before = limits();
   const clean = normalizeLimits(next);
   if(!hasAnyLimit(clean)){ delete clean.since; clean.note = ''; }
   else if(!wasActive || !clean.since) clean.since = todayStr;
   settings.limits = clean;
+  if(givesLegsBack(before, clean) || givesLegsBack(clean, before)) settings.legLimitsOn = todayStr;   // see openStepsOn in build.js
   // Accelerations come back before any other hard work on the legs does (see time-away.js). A limit undone the day it was set was a mis-tap.
   if(givesLegsBack(before, clean) && before.since !== todayStr) {
     settings.sprintsBackOn = todayStr;
@@ -81,8 +67,8 @@ function limitsEffectHtml(L){
     else if(cat.key !== 'warm_up' && easedAreas(ex, L).length){ lighter.push(ex.name); if(c === 'orange') lighterLift = true; }
   })));
   // Not in a rotation, so the list above misses them.
-  const flying = findExercise(FLYING);
-  if(!isAdvanced() && exerciseBlocked(flying, L)) skipped.push(flying.name);
+  const added = isAdvanced() ? [] : [FLYING].concat(isBuild() ? BUILD_STEPS.reduce((all, s)=>all.concat(s.ids), []).filter(id=>isJumpId(id) || isFlying(id)) : []);
+  added.map(findExercise).forEach(ex=>{ if(exerciseBlocked(ex, L)) skipped.push(ex.name); });
   if(!skipped.length && !lighter.length) return 'Nothing is limited: you get the full plan.';
   const gone = TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>exerciseBlocked(ex, L))));
   return (gone.length ? '<div class="gone"><b class="gone">No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.</div>' : '') +

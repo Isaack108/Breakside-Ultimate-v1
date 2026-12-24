@@ -139,8 +139,9 @@ test('Advanced: skipping top-speed sprinting takes out every sprint: flying, acc
     await app.setLimits({ areas: { speed: 'skip' } });
     const { planned, offered } = await plannedAndOffered(app);
     assert.deepEqual(all.filter(id => planned.has(id) || offered.has(id)), [], seasonPhase);
-    // Stops, turns and jumps have limits of their own, so the speed day is not empty.
-    ['r7', 'r9'].forEach(id => assert.ok(planned.has(id), seasonPhase + ': ' + id + ' stays'));
+    // Stops and moderate cuts have a limit of their own, so the speed day is not empty. Full-speed cuts and turns go.
+    ['r7', 'r10'].forEach(id => assert.ok(planned.has(id), seasonPhase + ': ' + id + ' stays'));
+    ['r31', 'r9'].forEach(id => assert.ok(!planned.has(id) && !offered.has(id), seasonPhase + ': ' + id));
   }
 });
 
@@ -161,8 +162,8 @@ test('the top-speed limit says what it covers in each tier', async () => {
     app.set('settings.tier', tier);
     return app.call('limitHint', app.get('LIMIT_AREAS').find(a => a.key === 'speed'));
   };
-  assert.match(shown('foundation'), /accelerations, falling starts, relaxed flying sprints and the sprints in disc drills/);
-  assert.equal(shown('advanced'), 'flying sprints, accelerations, sled sprints and the sprints in disc drills');
+  assert.match(shown('foundation'), /accelerations, falling starts, flying sprints and the sprints in disc drills/);
+  assert.equal(shown('advanced'), 'flying sprints, accelerations, sled sprints, full-speed cuts, 5-10-5s and the sprints in disc drills');
   app.set('settings.tier', 'foundation');
   assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(7\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts to 10m, Cut-Timing Cone Reads, Ladder Footwork to Cut Exit, Throw-and-Chase Continuous, Warm-Up Build-Ups, Relaxed Flying 10s</);
 });
@@ -192,8 +193,8 @@ test('skipping top-speed sprinting takes out skill drills with a sprint in them;
 // Skip takes out Copenhagens, everything that cuts, turns or shuffles, layouts and
 // all-out sprints. Easy straight running, moderate stops and lifts stay.
 const BUILD_UPS = 'r23';
-const GROIN_HARD = ['g2', 'r8', 'r9', 'r10', 'b7', 'b8', 'b21', 's7', 's17'];
-const GROIN_LIGHT = ['r24', 'g20', 'g26', 'g27', 'b1', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', BUILD_UPS, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
+const GROIN_HARD = ['g2', 'r8', 'r9', 'r10', 'r30', 'r31', 'b7', 'b8', 'b21', 's7', 's17'];
+const GROIN_LIGHT = ['r24', 'r25', 'r26', 'g20', 'g26', 'g27', 'b1', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', BUILD_UPS, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
 
 test('groin: every cut, turn, shuffle, sprint and layout is tagged; moderate stops are not', async () => {
   const app = await openMonday(), tags = app.get('LIMIT_TAGS');
@@ -427,4 +428,13 @@ test('LOOKS WRONG: skipping an exercise you swapped in drops the slot instead of
   };
   assert.equal(await afterSkip(false), 'g16 o1 o4 o8 o10 o12 o14 g1 g2');
   assert.equal(await afterSkip(true), 'g16 o1 o4 o10 o12 o14 g1 g2', 'no pulling exercise at all');
+});
+
+test('in Advanced, a landing drill that hurts takes out every jump, long ones and box-outs included', async () => {
+  const app = await openMonday();
+  app.set('settings.tier', 'advanced');
+  await app.setLimits({ areas: {}, skipEx: ['g18'] });
+  const { planned, offered } = await plannedAndOffered(app);
+  assert.deepEqual(['r3', 'r4', 'r5', 'r6', 'r8', 'r13', 'r14', 'o20', 'o21', 'o22', 's10', 's11', 's12', 's18'].filter(id => planned.has(id) || offered.has(id)), []);
+  assert.ok(['o1', 'o2', 'o3', 'o4'].some(id => planned.has(id)), 'the plain lift stays');
 });

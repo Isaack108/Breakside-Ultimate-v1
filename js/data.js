@@ -15,8 +15,10 @@ export const COLORS = {
 export const COLOR_ORDER = ['red','skill','orange','blue','prevention','green'];
 export const TRAINABLE = ['orange','red','blue','skill'];
 
-// `tier:'advanced'` on a category or an exercise hides it until the Foundation
-// gate in the Athlete tab is passed. Everything untagged is Foundation-tier.
+// `tier` on a category or an exercise hides it until that stage: 'build' or 'advanced', whose
+// gates are in the Athlete tab. Everything untagged is Foundation's. In Build, `step` names
+// the step it also waits for (see engine/build.js), and `replaces` is the exercise it then
+// takes over from. A `placed` category goes on days by rules of its own.
 export const EXERCISES = {
   // `vol` here is what Advanced does. engine/lifting.js sets Foundation's lighter sets and reps.
   orange: [
@@ -71,7 +73,9 @@ export const EXERCISES = {
       {id:'r2', name:'Flying 30s', vol:'4x30m fly, 4 min rest', tier:'advanced', ben:'Maximal velocity exposure with a run-in'},
       {id:'r11', name:'Resisted Sled Sprints (10% BW)', vol:'5x20m, full rest', tier:'advanced', ben:'Horizontal force production for the first three steps'},
       {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, 4 min rest', tier:'advanced', ben:'Supramaximal stride rate — raises the speed ceiling'},
-      {id:'r24', name:'Relaxed Flying 10s', vol:'2-4x10m fly, 4 min rest', swapOnly:true, ben:'Your first fast running, kept relaxed and built up slowly'}
+      {id:'r24', name:'Relaxed Flying 10s', vol:'2-4x10m fly, 4 min rest', swapOnly:true, ben:'Your first fast running, kept relaxed and built up slowly'},
+      {id:'r25', name:'Fast Flying 10s', vol:'3-4x10m fly, 4-5 min rest', tier:'build', swapOnly:true, ben:'Close to top speed for a moment at a time, once relaxed runs are routine'},
+      {id:'r26', name:'Fast Flying 20s', vol:'3-4x20m fly, 5 min rest', tier:'build', swapOnly:true, ben:'Holds near-top speed for longer, for deep cuts and deep defense'}
     ]},
     // The two maximal jumps here are Advanced: Foundation gets easier versions in
     // the landing block (under prevention).
@@ -81,8 +85,9 @@ export const EXERCISES = {
       {id:'r8', name:'Lateral Bound to Stick', vol:'3x4/side', tier:'advanced', ben:'Single-leg absorption, ankle/knee resilience'}
     ]},
     { key:'multidirectional_cod', label:'Multi-Directional COD', units:1, list:[
-      {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', tier:'advanced', ben:'Multi-directional COD under game angles'},
-      {id:'r10', name:'Cutting Drill vs. Cone', vol:'6-8 reps', ben:'Planned cuts with a clean plant, before any at full speed'}
+      {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', tier:'build', step:'turns', ben:'Multi-directional COD under game angles'},
+      {id:'r10', name:'Cutting Drill vs. Cone', vol:'6-8 reps', ben:'Planned cuts with a clean plant, before any at full speed'},
+      {id:'r31', name:'Full-Speed 90° Cuts', vol:'6-8 reps, 90s rest', tier:'build', step:'cuts', replaces:'r10', ben:'The cut you use in games, planned, at the speed you use it'}
     ]},
     // Every reactive jump is Advanced. Listed last, so a speed session cut to two
     // units keeps the stopping and landing work and drops this.
@@ -95,12 +100,20 @@ export const EXERCISES = {
       {id:'r3', name:'Depth Jumps', vol:'3x5, <0.2s contact', ben:'Reactive strength — explosive first-step cuts'},
       {id:'r4', name:'Drop Catch / Reactive Bound', vol:'3x5', ben:'Elastic tendon stiffness, quick re-accel'},
       {id:'r5', name:'Single-Leg Bound', vol:'3x4/side', ben:'Explosive power, layout push-off strength'}
+    ]},
+    // Build's harder jumps, two feet before one. Which days get them, and how many, is in
+    // engine/build.js; `vol` here is only the range the bank shows.
+    { key:'build_jumps', label:'Jumps', units:1, tier:'build', placed:true, list:[
+      {id:'r27', name:'Low Hurdle Hops', vol:'3-4x4-6', ben:'Quick two-foot rebounds, the first step up from landing drills'},
+      {id:'r28', name:'Two-Step Approach Jumps', vol:'3-4x4-6', ben:'Turns a short run into height, for discs in the air'},
+      {id:'r29', name:'One-Leg Hop Over and Stick', vol:'2-3x3-4/side', ben:'One-leg landing control from a bigger hop than the landing drills'},
+      {id:'r30', name:'Side Bound and Back', vol:'2-3x3-4/side', ben:'A quick change of direction off one leg, at a short distance'}
     ]}
   ],
   blue: [
     // Repeat sprints and shuttles are Advanced: 180° turns while tired come later.
-    // Advanced's point-length intervals take the place of the first block, so nobody
-    // is given it until the Build stage exists.
+    // Advanced's point-length intervals take the place of the first block, so nobody is
+    // given it until repeat sprints get a longer rest (PR 23 in docs/research/change-plan.md).
     { key:'rsa', label:'Repeat Sprint Ability', units:2, tier:'advanced', list:[
       {id:'b1', name:'RSA Sets', vol:'10x20m, 20s rest', ben:'Trains PCr resynthesis — mirrors point demand'},
       {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', ben:'RSA with progressive distance — mirrors variable cut lengths'}
@@ -151,7 +164,7 @@ export const EXERCISES = {
     ]},
     { key:'contested_disc', label:'Catching & Contested Disc', units:1, list:[
       {id:'s10', name:'Layout Practice (soft surface)', vol:'10-12 reps/side', ben:'Layout mechanics and safe landing, learned off hard ground'},
-      {id:'s11', name:'Sky / Jump-Timing Reps', vol:'8-10 jump catches', ben:'Reads the disc at height and times the takeoff'},
+      {id:'s11', name:'Sky / Jump-Timing Reps', vol:'8-10 jump catches', tier:'advanced', ben:'Reads the disc at height and times the takeoff'},
       {id:'s12', name:'Box-Out & Body Position', vol:'6x2/side', ben:'Wins the space before the disc arrives'},
       {id:'s13', name:'One-Hand / Off-Balance Catches', vol:'3x15', ben:'Catch reliability when two hands are not an option'},
       {id:'s18', name:'Layout D Timing (live thrower)', vol:'10-12 reps', tier:'advanced', ben:'Bid timing at full speed — high-impact, needs a landing base'}
@@ -352,6 +365,29 @@ export const HOW_TO = {
   r10: ['Run at a cone at a moderate speed, not a sprint. Plant on your outside foot and cut away at 45° or 90°.',
         'Drop your hips before the cut and keep your knee over your foot, not caving inward.',
         'Decide the direction and angle before you start, and do both sides. Walk back and recover fully.'],
+  r31: ['Mark a cone 10 m away. Run at it at full speed, plant on your outside foot and cut away at 90°.',
+        'Shorten your last two steps, drop your hips and keep your knee over your foot. Sprint 5 m out of the cut.',
+        'Know the direction before you start, and do both sides. Walk back and rest 90 seconds. Stop when a plant slips or feels slow.'],
+  r25: ['On flat grass or turf, mark a 20 m run-in and then a 10 m zone. Leave at least 20 m clear after it.',
+        'Build speed over the run-in, then run the zone close to your top speed: tall, quick feet landing under your hips, face and shoulders loose. Fast, but never straining.',
+        'Slow down gradually over at least 20 m. Never brake hard.',
+        'Walk back and rest 4–5 minutes. Finish early if a run feels slower or tighter.'],
+  r26: ['On flat grass or turf, mark a 20 m run-in and then a 20 m zone. Leave at least 20 m clear after it.',
+        'Build speed over the run-in, then hold it close to your top speed through the zone: tall, quick feet landing under your hips, face and shoulders loose.',
+        'Slow down gradually over at least 20 m. Never brake hard.',
+        'Walk back and rest about 5 minutes. Finish early if a run feels slower or tighter.'],
+  r27: ['Set 4–6 low hurdles, cones or rolled towels in a line, about 60–90 cm apart and no higher than 15 cm. Lines on the ground work too. Use grass or turf.',
+        'Hop over them on both feet without stopping, at 70–80% effort. Land quietly on the balls of your feet with your knees over your toes, and bounce straight into the next.',
+        'Stick the last landing for 2 seconds, then walk back and rest about a minute. Stop the set if your landings get loud or your knees cave in.'],
+  r28: ['Take two or three quick steps, jump straight up off both feet and reach high with one hand, at 70–80% effort. No disc needed. Use grass or turf.',
+        'Land quietly on both feet, hips back and knees over your toes, and hold for 2 seconds.',
+        'Walk back between jumps and rest about a minute between sets. Lower the jump if a landing is loud or wobbly.'],
+  r29: ['Stand on one leg behind a line, a rolled towel or a cone no higher than 15 cm. Use grass or turf.',
+        'Hop forward over it at 70–80% effort and land on the same leg, quietly, with your knee over your toes and not caving inward. This is not for distance.',
+        'Hold every landing for 2 seconds, then reset. Finish one leg before switching, and rest about a minute between sets. Use a line on the ground if you wobble.'],
+  r30: ['Stand on one leg and push off sideways, about a metre, onto the other. Use grass or turf.',
+        'As soon as you land, push straight back to where you started and stick that landing for 2 seconds. Keep your knee over your toes and your hips low.',
+        'One landing on each leg is one rep a side. Start on the other leg next set, and rest about a minute between sets. Shorten the bound if you wobble.'],
   r20: ['Do 3 quality depth jumps from a low box.',
         'Walk to your start line and sprint 20 m all-out from a staggered start.',
         'Rest 3–4 minutes between rounds.'],
@@ -374,7 +410,7 @@ export const HOW_TO = {
        'Turn low and under control every time. Rest 90 seconds between ladders.'],
   b9: ['Mark two lines 25 yd apart.',
        'Sprint there and back 6 times (12 lengths, 300 yd) as fast as you can, touching each line.',
-       'Write down each time and rest 3 minutes. It is the same run as the conditioning test in the Athlete tab.'],
+       'Write down each time and rest 3 minutes.'],
   b3: ['Run 100 m at under 70% of top speed: easy, smooth and relaxed, never a sprint.',
        'Walk or jog easily for about 30 seconds, then go again.',
        'Run on grass if you can. You should finish feeling like you could do more.'],
@@ -571,7 +607,7 @@ export const HOW_TO = {
 // day. Anything missing counts as 8 minutes.
 const EST_MIN = {
   o1:14, o2:14, o3:14, o4:12, o5:8, o6:8, o7:7, o8:9, o9:7, o10:9, o11:7, o12:5, o13:5, o16:6, o14:4, o15:5, o20:16, o21:16, o22:12,
-  r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r24:14, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16,
+  r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r24:14, r25:17, r26:20, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16, r27:5, r28:5, r29:5, r30:5, r31:12,
   b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8, s19:12,
   g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3, g23:3, g24:3, g25:1, g26:2, g27:3, g28:3, g29:2, g30:2, g31:2, g32:2

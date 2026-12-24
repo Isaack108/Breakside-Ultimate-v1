@@ -31,9 +31,11 @@ function workOn(d, c){
   return { lifts: c.lift ? [0, 0] : pair(c.od, c.op), speed: pair(c.sd, c.sp), prevention: pair(c.vd, c.vp) };
 }
 const sumPairs = pairs => pairs.reduce((s, [a, b])=> [s[0] + a, s[1] + b], [0, 0]);
+// Weeks before Build, and before Advanced: 16 in all, with at least 8 of them in Build.
+export const BUILD_WEEKS_REQUIRED = 8;
+export const ADVANCED_WEEKS_REQUIRED = 16;
 // Time only counts when it was trained: 75% of the week's lifts, speed and Prevention, at
 // least half of each, on two days or more, with a lift or speed exercise among them.
-export const FOUNDATION_WEEKS_REQUIRED = 16;
 export const TRAINED_WEEK = { share: 0.75, shareOfEach: 0.5, days: 2, onRecord: 6 };
 // A day nobody scored can't count as trained. Tournament days never have a score, and `win`
 // beside one shows it was there, even if it has been deleted since.
@@ -51,10 +53,13 @@ function landedOn(d){
   return !!compliance[d] && !!compliance[d].land && (!ticks.length || ticks.some(k=>k.endsWith(ONE_LEG_SLOT)) || oneLegLandingsOff(d));
 }
 const acceleratedOn = d => !!compliance[d] && !!compliance[d].acc;
-// Advanced has no landing drills to do. A week keeps the tier it was trained in, whatever
+// Weeks in Advanced don't need landings: it had no landing drills before Build existed. A week keeps the tier it was trained in, whatever
 // the tier is now.
 const advancedSpells = () => (settings.advancedBefore || []).concat(isAdvanced() && settings.tierUnlockedAt ? { from: settings.tierUnlockedAt } : []);
-const wasAdvanced = d => advancedSpells().some(x=>d >= x.from && (!x.to || d < x.to));
+const during = (spells, d) => spells.some(x=>d >= x.from && (!x.to || d < x.to));
+const wasAdvanced = d => during(advancedSpells(), d);
+// Weeks in Advanced count as weeks in Build: they are harder.
+const buildSpells = () => advancedSpells().concat(settings.buildBefore || [], settings.buildSince && settings.tier !== 'foundation' ? { from: settings.buildSince } : []);
 // Whether a trained week had an acceleration session, or no room for one: none planned, in a
 // week with a tournament or this many practices and games. A speed day lost to an Easy or
 // sore-spot day is excused once, or an honest check-in would cost the whole week.
@@ -97,9 +102,10 @@ function judgeWeek(mondayStr){
 export function foundationProgress(before){
   const first = mondayOf(settings.foundationStart), end = before && before < mondayOf(todayStr) ? before : mondayOf(todayStr);
   const mondays = Array.from(new Set(Object.keys(compliance).map(mondayOf))).filter(m => m >= first && m < end);
-  const weeks = mondays.map(judgeWeek).filter(v => v !== null), count = test => weeks.filter(test).length, gateWeeks = count(w=>w.sprints && w.landings);
+  const spells = buildSpells(), weeks = mondays.map(m=>{ const w = judgeWeek(m); return w && Object.assign(w, { gate: w.sprints && w.landings, build: during(spells, m) }); }).filter(v => v !== null);
+  const count = test => weeks.filter(test).length;
   return { weeksLogged: weeks.length, adherentWeeks: count(w=>w.trained), sprintWeeks: count(w=>w.sprints), landingWeeks: count(w=>w.landings),
-    gateWeeks, timeMet: gateWeeks >= FOUNDATION_WEEKS_REQUIRED };
+    gateWeeks: count(w=>w.gate), buildWeeks: count(w=>w.gate && w.build) };
 }
 // Finished weeks of training before the week a date is in, so what it decides cannot change
 // partway through a week. A started or finished day keeps the numbers it had (see its plan).

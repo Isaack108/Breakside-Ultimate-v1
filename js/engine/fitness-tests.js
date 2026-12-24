@@ -1,15 +1,17 @@
-// The fitness tests, the landing check and the gate to Advanced: what a result means, when
+// The fitness tests, the landing check and the gates to Build and Advanced: what a result means, when
 // the next one is due, and when it is safe to take. The rules are in
-// docs/training-principles.md ("The Foundation-to-Advanced gate" and "Fitness tests").
+// docs/training-principles.md ("The gates to Build and Advanced" and "Fitness tests").
 import { addDays, daysBetween, formatShort } from '../util.js';
 import { compliance, events, saveSettings, settings, tests, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
+import { checkedSinceLeaving, JUMP_SESSIONS_REQUIRED, jumpSessions } from './build.js';
 import { activeSeasonPhase, getEffectiveStatus, getEventPhase } from './calendar.js';
 import { isHardDay, isNearHardDay } from './hard-days.js';
-import { isAdvanced, legsLimited } from './limits.js';
+import { isAdvanced, isBuild, legsLimited } from './limits.js';
 import { changesDay, hasUpperSpot } from './readiness.js';
-import { foundationProgress, sessionsDone } from './scoring.js';
+import { ADVANCED_WEEKS_REQUIRED, BUILD_WEEKS_REQUIRED, foundationProgress, sessionsDone } from './scoring.js';
 import { timeAwayToday } from './time-away.js';
+import { refreezeLiveDays } from './week.js';
 
 // ---------- the landing check ----------
 // `legs` marks a drill done on each leg.
@@ -20,7 +22,7 @@ export const CHECK_DRILLS = [
   { key:'bound', name:'Sideways bound', legs:true, how:'Push off one leg and land about half a metre to the side on the other.' },
   { key:'stop', name:'Three-step stop', how:'Run in at moderate speed and stop within three steps, hips low.' }
 ];
-// Only for the step to Advanced, and only after five clean drills: Foundation has no drops.
+// Only for the step to Advanced, and only after five clean drills: nothing before it has drops.
 export const BOX_DRILLS = [
   { key:'box2', name:'Step off 30 cm', how:'Step off, without jumping up, and land on both feet. No higher than 30 cm.' },
   { key:'box1', name:'Step off 15 cm', legs:true, how:'Step off and land on one leg. No higher than 15 cm.' }
@@ -68,35 +70,68 @@ export function oneLegLandingsOff(date){
 }
 // Whether the box drills were clean since a date and before another. A check from before they existed was judged
 // on three points, and only a clean one set all three.
+export const checkCleanSince = (from, before) => tests.some(t=>t.date >= from && t.date < before && landingResult(t).check === 'clean');
 export const boxCleanSince = (from, before) => tests.some(t=>t.date >= from && t.date < before && t.landA && t.landB && t.landC);
 
-// ---------- the gate to Advanced ----------
+// ---------- the gates to Build and Advanced ----------
 export const LANDING_SESSIONS_REQUIRED = 12;
-export function tierGateStatus(){
-  const prog = foundationProgress(), landings = sessionsDone().landings, sessionsMet = landings >= LANDING_SESSIONS_REQUIRED;
-  const last = lastCheck(todayStr), result = landingResult(last), left = (settings.advancedBefore || []).map(x=>x.to).sort().pop();
-  // Going back to Foundation asks for a new check, or opening the app again would undo it.
-  const checkMet = result.check === 'clean' && result.box === 'clean' && !(left && last.date <= left);
-  return { prog, landings, sessionsMet, last, checkMet, boxOpen: isAdvanced() || (prog.timeMet && sessionsMet), eligible: prog.timeMet && sessionsMet && checkMet };
+const latest = spells => spells.map(x=>x.to).sort().pop();
+// What a stage asks for and how far that has got. Going back a stage asks for a new check,
+// or opening the app again would undo it.
+export function gateTo(stage){
+  const advanced = stage === 'advanced', prog = foundationProgress(), landings = sessionsDone().landings;
+  const weeksNeeded = advanced ? ADVANCED_WEEKS_REQUIRED : BUILD_WEEKS_REQUIRED, sessionsMet = landings >= LANDING_SESSIONS_REQUIRED;
+  const weeksMet = prog.gateWeeks >= weeksNeeded && (!advanced || prog.buildWeeks >= BUILD_WEEKS_REQUIRED);
+  const last = lastCheck(todayStr), result = landingResult(last), left = latest((settings.advancedBefore || []).concat(advanced ? [] : settings.buildBefore || []));
+  const clean = result.check === 'clean' && (!advanced || result.box === 'clean');
+  const jumps = jumpSessions();
+  return { stage, prog, weeksNeeded, weeksMet, landings, sessionsMet, jumps, jumpsMet: !advanced || jumps >= JUMP_SESSIONS_REQUIRED, last, clean, checkMet: clean && !(left && last.date <= left) };
 }
-// The day after the check, so passing never replaces the workout under way and a mistake
-// can still be corrected.
+// Weeks in Build may have had none of its jumps, so Advanced asks for some.
+export const ready = gate => gate.weeksMet && gate.sessionsMet && gate.jumpsMet;
+// The way to the next stage. In Advanced, the one just passed.
+export const tierGateStatus = () => gateTo(isAdvanced() || isBuild() ? 'advanced' : 'build');
+// The box drills are open only to someone the weeks and sessions have made ready for them.
+export const boxOpen = () => isAdvanced() || (isBuild() && ready(tierGateStatus()));
+
+// Starts the next stage the day after the check, so passing never replaces the workout under
+// way and a mistake can still be corrected. The override used to give Advanced; whoever used
+// it and hasn't met the gate since moves to Build. Gives the stage that started, or false.
 export async function maybeAutoUnlockTier(){
-  if(isAdvanced() || historyMode() !== 'save') return false;
+  if(historyMode() !== 'save') return false;
+  if(isAdvanced()){
+    if(!settings.tierManualOverride) return false;
+    const gate = gateTo('advanced');
+    if(gate.weeksMet && gate.sessionsMet && gate.clean){ settings.tierManualOverride = false; await saveSettings(); return false; }
+    await goBackTo('build');
+    return 'build-instead';
+  }
   const gate = tierGateStatus();
-  if(!gate.eligible || gate.last.date >= todayStr) return false;
-  settings.tier = 'advanced';
-  settings.tierUnlockedAt = todayStr;
+  if(!ready(gate) || !gate.checkMet || gate.last.date >= todayStr) return false;
+  if(gate.stage === 'advanced') settings.tierUnlockedAt = todayStr;
+  else settings.buildSince = todayStr;
+  settings.tier = gate.stage;
   settings.tierManualOverride = false;
   await saveSettings();
-  return true;
+  return gate.stage;
 }
-export async function leaveAdvanced(){
-  const spell = { from: settings.tierUnlockedAt || todayStr, to: todayStr };
-  settings.advancedBefore = (settings.advancedBefore || []).concat(spell);
-  settings.tier = 'foundation';
+// Skips the weeks and sessions, not the landing check: see stepsWait in build.js.
+export async function overrideToBuild(){
+  settings.tier = 'build';
+  settings.buildSince = todayStr;
+  settings.tierManualOverride = true;
+  await saveSettings();
+}
+export async function goBackTo(stage){
+  const from = settings.tierUnlockedAt || todayStr;
+  if(isAdvanced()) settings.advancedBefore = (settings.advancedBefore || []).concat({ from, to: todayStr });
+  const since = settings.buildSince || (isAdvanced() ? from : todayStr);
+  if(stage === 'foundation') settings.buildBefore = (settings.buildBefore || []).concat({ from: since, to: todayStr });
+  settings.buildSince = stage === 'foundation' ? null : since;
+  settings.tier = stage;
   settings.tierManualOverride = false;
   await saveSettings();
+  await refreezeLiveDays();
 }
 
 // ---------- results ----------
@@ -114,7 +149,7 @@ export function makeResult(old, { sprint, jump, landing }){
 // ---------- when ----------
 export const FIRST_TEST_WEEKS = 4;
 const NEW_SEASON_DAYS = 56, LONGEST_GAP_DAYS = 112, EVENT_CLEAR_DAYS = 7, CLEAR_DAY_SEARCH = 14;
-const earlyWeeks = () => isAdvanced() ? null : foundationProgress().gateWeeks;
+const earlyWeeks = () => isAdvanced() || isBuild() ? null : foundationProgress().gateWeeks;
 const isEarly = () => !lastCheck(todayStr) && earlyWeeks() !== null && earlyWeeks() < FIRST_TEST_WEEKS;
 const waitsToReturn = back => !!back && (!!back.level || back.weeks > 0 || back.hurt || back.wait || (back.noJumps && todayStr < back.checkFrom && (lastCheck(todayStr) || {}).date !== todayStr));
 const nearEvent = date => !!getEventPhase(date) || events.some(ev=>ev.start > date && daysBetween(date, ev.start) <= EVENT_CLEAR_DAYS);
@@ -144,7 +179,7 @@ export function testsClosed(d){
   }
   return '';
 }
-// What is due, or null: 'retest', 'box', 'back', 'first' or 'season'.
+// What is due, or null: 'retest', 'build', 'box', 'back', 'first' or 'season'.
 export function testsDue(){
   if(isEarly()) return null;
   const back = timeAwayToday().back;
@@ -152,7 +187,10 @@ export function testsDue(){
   if(uncleanCheck(todayStr)) return todayStr >= retestOn(check) ? 'retest' : null;
   if(back && back.noJumps && !back.passed) return todayStr >= back.checkFrom ? 'back' : null;
   const gate = tierGateStatus();
-  if(!isAdvanced() && gate.boxOpen && !gate.checkMet && (!check || since(check) >= RETEST_DAYS)) return 'box';
+  if(!isAdvanced() && !gate.checkMet && (!check || since(check) >= RETEST_DAYS)){
+    if(ready(gate)) return gate.stage === 'advanced' ? 'box' : 'build';
+    if(isBuild() && !checkedSinceLeaving(addDays(todayStr, 1))) return 'build';
+  }
   const last = newResults().pop();
   if(!last || !check) return 'first';
   return since(last) >= LONGEST_GAP_DAYS || (since(last) >= NEW_SEASON_DAYS && last.season && last.season !== activeSeasonPhase(todayStr)) ? 'season' : null;
@@ -161,8 +199,9 @@ const DUE_NOTES = {
   first: 'Your first landing check and tests are due.',
   season: 'It is time to repeat your landing check and tests.',
   retest: 'Your landing retest is due.',
-  box: 'You have the weeks and landing sessions for Advanced. The landing check, box drills included, is what is left.',
-  back: 'The landing check that brings back reactive jumps is due.'
+  build: 'A clean landing check is what is left before Build\'s harder work.',
+  box: 'You have the weeks and sessions for Advanced. The landing check, box drills included, is what is left.',
+  back: 'The landing check that brings back harder jumps is due.'
 };
 export const dueNote = due => DUE_NOTES[due] || '';
 // Whether today is the day to take what is due: a speed day at full size.

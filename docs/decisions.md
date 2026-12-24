@@ -16,9 +16,30 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Build opens one kind of work at a time, and the override stops there
+
+PR 16 of the [change plan](research/change-plan.md#the-middle-stage), built: the middle stage, option B. The rules are in [training-principles.md](training-principles.md#the-build-stage), and the reasons in [the plan](plans/pr-16.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **Advanced needs 8 of its 16 weeks in Build.** Otherwise a landing check at week 15 would lead from small hops to depth jumps in a week.
+- **Advanced also needs four days with one-leg jumps in six weeks.** The review found that a player with three hard sessions a week could spend 8 weeks in Build without a single jump and then get depth jumps. That player now has to skip about four practices in six weeks, or stay in Build. **For the owner to know:** the vision is to plan around practices, so this is a trade for safety.
+- **The override skips the weeks, not the landing check,** and nothing new starts before four landing sessions.
+- **Players whom the old override put in Advanced move to Build,** unless they now meet the gate. They are told, and their weeks count.
+- **At most one kind of work is new in any week,** and again after six weeks without it. Weeks alone would have started three at once after a run of tournaments.
+- **Repeat sprints and shuttles stay in Advanced until PR 23,** though the change plan puts them last in Build. Three shuttle ladders have about 21 turns when tired, and the repeat sprints rest too little.
+- **Jump-timing reps moved from Foundation to Advanced.** They are approach jumps with no set dose. Build has a dosed version.
+- **Jumps wait until easing back is completely over,** not only until hard work returns. The easier rule would have put them beside the return's own landing drills.
+- **Jumps shrink to 50 contacts in week 4 of the strength wave,** like the rest of that week.
+- **Skipping *Top-speed sprinting* takes out full-speed cuts and 5-10-5s,** in Advanced too, and the moderate cuts come back. Before, 5-10-5s stayed.
+- **"This hurts" on a landing drill takes out every hard jump,** and on one top-speed sprint or Build jump all of its kind. An acceleration that hurts takes out full-speed cuts and turns too. In Advanced the plain lift then replaces a lift-and-jump pair. A jumping limit used to take the squat or hinge out with it.
+- **Going back a stage also clears started and locked days** of harder work that isn't ticked. The stored day changes too, and what stands in has a slot of its own (`:stage`), so ticking it never counts as the harder exercise. This fixed a known issue: a swap saved in Advanced no longer comes back in Foundation.
+- **Foundation gets more layouts and box-outs,** about one more of each every ten weeks, because jump-timing reps' turns go to the drills beside them. It has fewer hard jumps for the disc in all.
+- **Advanced now has two landing drills,** and its cuts are at full speed.
+- **Jumps don't count toward a trained week, and nothing about them is saved in a day's score,** so devices on two versions agree.
+- **On the previous version** a player in Build is in Foundation, and a started day's jumps say "Exercise no longer in the bank". Its check-in, limits and hard days don't take those jumps off a day already started. It still has the old override, which this version undoes when it next opens.
+
 ### Clean landings and trained weeks unlock Advanced, and the tests unlock nothing
 
-PR 15 of the [change plan](research/change-plan.md#20-tests-and-the-gate), built: the rest of change 20, option B for both choices. The rules are in [training-principles.md](training-principles.md#the-foundation-to-advanced-gate), and the reasons in [the plan](plans/pr-15.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+PR 15 of the [change plan](research/change-plan.md#20-tests-and-the-gate), built: the rest of change 20, option B for both choices. The rules are in [training-principles.md](training-principles.md#the-gates-to-build-and-advanced), and the reasons in [the plan](plans/pr-15.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
 
 - **The box drills are an exception to "no drops for beginners".** The change plan asks for them before Advanced. They open only after 16 weeks, 12 landing sessions and five clean drills. The app says to measure the box, and that a bench is usually too high.
 - **An unclean check takes jumps, layouts and jump catches out in Advanced too,** and gives Advanced the landing block until a check is clean. Nobody loses the tier.
@@ -202,10 +223,10 @@ PR 3 of the [change plan](research/change-plan.md#14-beginner-lifting), built: c
 
 PR 2 of the [change plan](research/change-plan.md#build-order), built: change 7, and change 4 except its flying 10s. The rules are in [training-principles.md](training-principles.md#placing-the-week).
 
-- **RSA Sets and 10-20-30s are planned for nobody until Build exists.** Advanced already replaced that block with intervals built from point length. The other sprints, 5-10-5s and shuttles are still in Advanced.
+- **RSA Sets and 10-20-30s are planned for nobody.** PR 16 left them out of Build too, until PR 23. Advanced already replaced that block with intervals built from point length. The other sprints, 5-10-5s and shuttles are still in Advanced.
 - **In-season, Foundation gets the bike instead of repeat sprints.** Small-sided games would need a group on yet another day, and practices supply them.
 - **A bike session always offers a run in its swap menu.** Players without a bike are part of v1.0, and swaps by equipment come only in Phase 3. The exception is when running is skipped as an injury limit.
-- **The *Top-speed sprinting* limit covers every sprint, in both tiers:** accelerations, falling starts, sled sprints and the depth jump to sprint, as well as flying sprints. A player with a pulled hamstring picks that limit. 5-10-5s stay under *Short sprints & cutting*, and shuttles and point-length repeats under *Running conditioning*.
+- **The *Top-speed sprinting* limit covers every sprint, in both tiers:** accelerations, falling starts, sled sprints and the depth jump to sprint, as well as flying sprints. A player with a pulled hamstring picks that limit. 5-10-5s stayed under *Short sprints & cutting* alone until PR 16, and shuttles and point-length repeats under *Running conditioning*.
 - **Skipping that limit also slows the field warm-up, in both tiers:** easy runs under 70% replace its build-ups to 80–90%.
 - **Tempo runs at an easy pace, under 70%,** are the audit's suggestion that the change plan had missed. PR 11 built this.
 
@@ -214,8 +235,8 @@ PR 2 of the [change plan](research/change-plan.md#build-order), built: change 7,
 [Change 2](research/change-plan.md#2-reactive-jumps-out-of-foundation) of the change plan, built. The rules are in [training-principles.md](training-principles.md#placing-the-week).
 
 - **Maximal jumps are Advanced too.** Broad Jump to Stick and Lateral Bound to Stick are done for distance, so Foundation has easier versions in the landing block. The skater hop is there so sideways landing isn't lost.
-- **Bounds are Advanced only for now.** They move to Build when it exists.
-- **Advanced has no landing block yet.** It comes with Build, with its own doses.
+- **Bounds are Advanced only.** Build has a short side bound of its own (PR 16).
+- **Advanced had no landing block** until PR 16.
 - **Landing drills are Prevention** (below). They were Green until PR 8.
 - **Landing days can reach 14 rows,** four of them landing drills. The block doesn't count toward the 10-exercise day limit, because counting it pushed Nordics, Copenhagens and ankle work out of busy weeks. The Phase 4 redesign should show the landing block as one grouped item.
 
@@ -226,7 +247,7 @@ Build is a new stage between Foundation and Advanced. Each step also needs clean
 - **Why:** without a strength requirement, time and landings are all that protect a player from depth jumps. The 16 weeks is our number, not the research's.
 - **The tests unlock nothing.** The sprint and broad jump are for tracking progress.
 - **The manual override stops at Build.** Experienced lifters do the eight beginner sessions like everyone else in v1.0, because [vision.md](vision.md) rules out plans by experience level.
-- **Today:** not built. There is one step, at 16 weeks, and the override goes straight to Advanced.
+- **Built in PR 16** ([details](#build-opens-one-kind-of-work-at-a-time-and-the-override-stops-there)).
 
 ### A sore player is asked "All over, or one spot?"
 
@@ -376,7 +397,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 | Fixed in | Covers | Issues |
 |---|---|---|
 | Phase 1 (logic audit) | Rules and scoring | 4 |
-| Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 10 |
+| Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 9 |
 
 ### Phase 1: logic audit
 
@@ -399,6 +420,5 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 - **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Trap Bar Deadlift, say it hurts, and Front Squat shows as done. (`limits.test.js`)
 - **[Phase 3] Undoing a limit does not restore a day you have started.** Exercises that were swapped or dropped stay that way. (`limits.test.js`)
 - **[Phase 3] Skipping an exercise you swapped in can drop its slot.** On a day you have started, the original exercise does not come back. (`limits.test.js`)
-- **[Phase 3] A swap saved in Advanced comes back in Foundation.** Swap an exercise for an Advanced one, return to Foundation and start that day, and the Advanced exercise is there. Stored days look swaps up without checking the tier. (`flying.test.js`)
 - **[Phase 3] A regular league game gets the practice warm-up.** Only calendar events count as games. The day controls should let the player mark a day as practice or game. (`practice.test.js`)
 - **[Phase 3] The level names are confusing.** Medium and High are labelled "Game", and Max is labelled "Practice", though any of them can be either. This is only wording, so it has no test.

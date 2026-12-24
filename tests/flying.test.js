@@ -79,7 +79,7 @@ test('Advanced never gets them, and nobody is offered them as a swap', async () 
 
 test('Foundation still never gets the maximal sprints', async () => {
   const app = await trained(), top = app.get('EXERCISES').red.find(c => c.key === 'top_speed');
-  assert.deepEqual(top.list.filter(ex => ex.tier !== 'advanced').map(ex => ex.id), [FLYING]);
+  assert.deepEqual(top.list.filter(ex => !ex.tier).map(ex => ex.id), [FLYING]);
   assert.ok(!app.call('catsFor', 'red').some(c => c.key === 'top_speed'));
   // A swap saved on that day while in Advanced must not take the slot.
   const date = speedDay(await app.openWeek(MON)), day = app.call('dayOfWeekName', date);
@@ -335,12 +335,15 @@ test('tempo runs are easy running, under 70%', async () => {
 });
 
 // ---------- found on the way ----------
-test('LOOKS WRONG: a swap saved in Advanced comes back in Foundation once that day is started', async () => {
+test('a swap saved in Advanced does not come back in Foundation, even once that day is started', async () => {
   const app = await trained(), w = await app.openWeek(MON), date = speedDay(w);
   const slot = w.rowsByDate[date].find(r => r.catKey === 'deceleration').slotKey;
   app.set("overridesCache['" + date + "']", { [slot]: 'r6' });
   const stop = async () => (await app.openWeek(MON)).rowsByDate[date].find(r => r.catKey === 'deceleration').ex.id;
   assert.equal(await stop(), 'r7', 'an Advanced jump is not planned in Foundation');
   await app.tick(date, r => r.catKey === 'warm_up');
-  assert.equal(await stop(), 'r6');
+  assert.equal(await stop(), 'r7');
+  app.setClock(add(date, 1) + 'T09:00');
+  await app.noticeNewDay();
+  assert.equal(await stop(), 'r7', 'nor once it is over');
 });

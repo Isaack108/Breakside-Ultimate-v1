@@ -27,6 +27,7 @@ const FILES = [
   'fonts/oswald-latin-ext.woff2',
   'js/app.js',
   'js/data.js',
+  'js/engine/build.js',
   'js/engine/calendar.js',
   'js/engine/check-in.js',
   'js/engine/fitness-tests.js',

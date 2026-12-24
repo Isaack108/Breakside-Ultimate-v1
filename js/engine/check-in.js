@@ -6,15 +6,16 @@
 // never comes back, and correcting the check-in brings the day back as it was.
 import { findCategory, findExercise, TRAINABLE } from '../data.js';
 import { checklistCache, overridesCache, planIsOpen } from '../storage/state.js';
+import { isJump } from './build.js';
 import { levelSet } from './calendar.js';
-import { HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby } from './hard-days.js';
+import { HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby, tooManyJumps } from './hard-days.js';
 import { LANDING_CAT } from './landing.js';
-import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, loadsAny, loadsHard } from './limits.js';
+import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, isHardJump, loadsAny, loadsHard } from './limits.js';
 import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
 import { ONE_LEG_SLOT } from './scoring.js';
-import { findSwap, FLYING } from './speed.js';
+import { findSwap, FLYING, isFlying } from './speed.js';
 import { ARM_CARE, isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
 import { returnPracticeAdvice } from './time-away.js';
 
@@ -24,11 +25,8 @@ const badForSpot = ex => ex.id !== FIELD_WARM_UP && loadsAny(ex, HARD_AREAS);
 const ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
 const BALANCE = 'g13', CALF_RAISE = 'g14', EASY_THROWING = 's19';
 const reactiveJump = ex => loadsHard(ex, ['jumping']);
-// Broad jumps, sideways bounds and box-outs that end in a jump, too, after a landing check
-// that wasn't clean.
-const OTHER_JUMPS = ['r6', 'r8', 's12'];
-const jumpWork = ex => reactiveJump(ex) || OTHER_JUMPS.indexOf(ex.id) >= 0;
-const waitsForCheck = (ex, back) => back.low ? jumpWork(ex) : back.noJumps && reactiveJump(ex);
+// After a landing check that wasn't clean, every hard jump waits.
+const waitsForCheck = (ex, back) => back.low ? isHardJump(ex) : back.noJumps && reactiveJump(ex);
 const PLANNED_CUTS = 'g26', BUILD_UP_PART = 'g27', EASY_RUNS_PART = 'g28';
 // Work put in by the check-in has slots of its own, so its ticks never land on the
 // exercise it stood in for. A sore spot rules out more than a low day does, so its
@@ -125,7 +123,7 @@ export function applyCheckIn(d, rows){
     const soon = !!back && tooSoon(r, back), hard = soon || (spot ? badForSpot(r.ex) : lighter && tooHard(r.ex));
     const slot = STAND_IN_SLOTS.find(s=>ticked.has(r.slotKey + s)) || (!easy && stays && hard && isTraining(r) ? spot ? SORE_SLOT : soon ? BACK_SLOT : EASIER_SLOT : null);
     if(slot){
-      const stand = easierRow(r, rows.concat(out), overrides, slot, back && back.low ? ex=>jumpWork(ex) || tooHardFor(slot)(ex) : undefined);
+      const stand = easierRow(r, rows.concat(out), overrides, slot, back && back.low ? ex=>isHardJump(ex) || tooHardFor(slot)(ex) : undefined);
       if(stand) out.push(stand);
     } else if(stays && !(spot && hard)) out.push(back && !back.flying && r.ex.id === BUILD_UP_PART ? easyRunsRow(r) : r);
   });
@@ -139,10 +137,11 @@ export function applyCheckIn(d, rows){
   const first = r => (easy || emptied) && r.catKey === MOBILITY_CAT && !ticked.has(r.slotKey) ? 0 : 1;
   return out.concat(offered).sort((a, b)=> first(a) - first(b));
 }
-// How many units the exercises left on a day stand for. Prevention and flying 10s have none.
+// How many units the exercises left on a day stand for. Prevention, flying sprints and
+// Build's jumps have none.
 export function countsLeft(d, rows){
   if(rows === d.fullRows) return d.planned;
-  const count = (list, c) => list.filter(r=>r.color === c && r.baseExId !== FLYING).length;
+  const count = (list, c) => list.filter(r=>r.color === c && !isFlying(r.baseExId) && !isJump(r)).length;
   const left = {};
   Object.keys(d.planned).forEach(c=>{
     const n = count(rows, c);
@@ -164,6 +163,7 @@ export function removedUnits(d){
     if(d.hardThrows) out.throws = true;
     if(d.prehab.indexOf(ARM_CARE) >= 0 && !(d.rows || []).some(r=>r.catKey === ARM_CARE)) out.armCare = true;
   }
+  if(d.jumps && !(d.rows || []).some(isJump)) out.jumps = true;
   // Says so when it was the first day back, because the check-in alone wouldn't explain it.
   if(d.readinessScale.source === 'back') out.back = true;
   return out;
@@ -177,7 +177,7 @@ export function swapFitsCheckIn(d, r, ex){
   if(hasSoreSpot(d) && badForSpot(ex)) return false;
   if(isHardThrow(ex) && (!throwFits(d, ex) || noHardThrows(d))) return false;
   if(isTraining(r) && hasUpperSpot(d) && loadsThrowing(ex)) return false;
-  if(isTraining(r) && isNearHardDay(d) && tooHardNearby(ex)) return false;
+  if((isTraining(r) && isNearHardDay(d) && tooHardNearby(ex)) || tooManyJumps(d, r, ex)) return false;
   if(d.back && r.catKey !== LANDING_CAT && ((!d.back.hard && isHardWork(ex)) || waitsForCheck(ex, d.back))) return false;
   if(isEasyScale(scale)) return !isTraining(r) && !tooHard(ex);
   return !isLighterScale(scale) || !tooHard(ex);

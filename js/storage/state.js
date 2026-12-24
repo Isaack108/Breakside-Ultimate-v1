@@ -37,7 +37,7 @@ export function resetDayCaches(){ checklistCache = {}; overridesCache = {}; date
 const DEFAULT_SETTINGS = {
   seasonPhase: 'auto',
   tier: 'foundation',
-  tierUnlockedAt: null,
+  tierUnlockedAt: null,     // Advanced's; `buildSince` is Build's, and `buildBefore` and `advancedBefore` list earlier spells
   tierManualOverride: false,
   foundationStart: null,
   bodyweight: 165,
@@ -106,8 +106,10 @@ export async function loadDayPlan(dateStr){
 }
 // Prevention is stored as green, the color it had before it was split from Recovery: the
 // version before the split can't start with a color it doesn't know, and another signed-in
-// device may still be on it. Whoever reads a row takes the color from its category.
-const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color === 'prevention' ? 'green' : r.color, catKey:r.catKey,
+// device may still be on it. Build's jumps are too: as red ones they would count toward a
+// trained week in the version before them, but not in this one. Whoever reads a row takes
+// the color from its category.
+const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color === 'prevention' || r.catKey === 'build_jumps' ? 'green' : r.color, catKey:r.catKey,
   occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex }));
 const finished = (d, rows) => Object.assign({ scale: d.readinessScale ? d.readinessScale.scale : 1 },
   d.readinessScale && d.readinessScale.spot ? { spot: true } : {}, d.readinessScale && d.readinessScale.upper ? { upper: true } : {},
@@ -132,8 +134,8 @@ export async function freezeDay(d, rows, why, preview){
   if(!d || d.status.isOff || (planCache[d.dateStr] && !planCache[d.dateStr].preview)) return;
   const plan = { v:2, why, tier: settings.tier, counts: Object.assign({}, d.planned || d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
     rows: storedRows(d.fullRows || rows) };
-  // The trained weeks its doses came from, what the warm-up is for, how many Nordics and
-  // flying sprints, and whether its landings are the small dose, so nothing later rewords the day.
+  // The trained weeks its doses came from, what the warm-up is for, how many Nordics,
+  // flying sprints and jumps, and whether its landings are the small dose, so nothing later rewords the day.
   if(d.weeks !== undefined) plan.weeks = d.weeks;
   ['sprintWeeks', 'landingWeeks'].forEach(k=>{ if(d[k] !== undefined && d[k] !== d.weeks) plan[k] = d[k]; });
   if(d.session) plan.session = d.session;
@@ -141,6 +143,7 @@ export async function freezeDay(d, rows, why, preview){
   if(d.groinSets && d.groinSets !== d.nordicSets) plan.groinSets = d.groinSets;
   if(d.nordicShort) plan.nordicShort = true;
   if(d.flying) plan.flying = d.flying;
+  if(d.jumps) plan.jumps = d.jumps;
   if(d.landingSmall) plan.landingSmall = true;
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
   if(why === 'past') Object.assign(plan, finished(d, rows));

@@ -1,12 +1,13 @@
 // Speed and running rules that depend on training so far: how far accelerations go,
-// when Foundation gets relaxed flying 10s and how many, and swaps from outside a slot's
+// when flying sprints come in and how many, and swaps from outside a slot's
 // own rotation.
-import { findCategory, findExercise } from '../data.js';
+import { findExercise } from '../data.js';
 import { addDays, mondayOf } from '../util.js';
-import { checklistCache, compliance, planCache, planIsOpen, readinessCache, settings, todayStr } from '../storage/state.js';
+import { checklistCache, compliance, planIsOpen, readinessCache, settings, todayStr } from '../storage/state.js';
 import { getEventPhase } from './calendar.js';
 import { afterHardNote } from './hard-days.js';
-import { exerciseBlocked, isAdvanced } from './limits.js';
+import { ANY_FLYING, daysDone, doseTurns, FAST_10, FAST_20, sprintsLimited } from './build.js';
+import { isAdvanced, isBuild, stageOf } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
 import { ARM_CARE } from './throwing.js';
@@ -27,9 +28,13 @@ export function doseSpeed(rows, d){
   // A return from time away starts at 10 m again, and 15 m in its second week.
   const metres = Math.min(ACCEL_METRES[Math.min(d.sprintWeeks, ACCEL_METRES.length - 1)], d.back && d.back.weeks ? ACCEL_METRES[Math.min(d.back.week + 1, ACCEL_METRES.length - 1)] : Infinity);
   return rows.map(r=>{
-    if(r.ex.id === FLYING){
+    if(isFlying(r.ex.id)){
       const reps = d.flying || FLYING_REPS.first;
-      return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: reps + 'x10m fly, 4 min rest', timeShare: reps / FLYING_REPS.most }) });
+      return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: reps + FLYING_SETS[r.ex.id], timeShare: reps / FLYING_REPS.most }) });
+    }
+    if(r.color === 'red' && r !== first){
+      const ex = doseTurns(r.ex, isBuild() && planIsOpen(d.plan) ? 'build' : stageOf(d));
+      return ex === r.ex ? r : Object.assign({}, r, { ex });
     }
     if(r !== first) return r;
     if(r.slotKey.endsWith(TEST_SLOT)) return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: '3x10m, 90-120s rest', timeShare: 0.5 }), orderNote: FIRST_RUNS_NOTE });
@@ -40,7 +45,9 @@ export function doseSpeed(rows, d){
   });
 }
 
-// ---------- relaxed flying 10s (Foundation) ----------
+// ---------- flying sprints (Foundation and Build) ----------
+// Foundation's are relaxed 10s. Build's third step makes them faster, then longer, with the
+// same conditions and more: see openSteps in build.js.
 // Trained weeks never go down, so the other conditions are what stop someone running near
 // top speed straight after a break, on top of easing back (time-away.js). Advanced gets
 // them only while easing back, in place of its maximal sprints.
@@ -49,6 +56,10 @@ export const FLYING_NEEDS = { weeks: 4, sessions: 4 };
 // One more run for every two flying sessions done in the last six weeks.
 const FLYING_REPS = { first: 2, most: 4, sessionsPerStep: 2 };
 export const FLYING_HISTORY_DAYS = 42;
+export const isFlying = id => ANY_FLYING.indexOf(id) >= 0;
+const FLYING_SETS = { [FLYING]:'x10m fly, 4 min rest', r25:'x10m fly, 4-5 min rest', r26:'x20m fly, 5 min rest' };
+// Fast ones: three at first and four after two sessions, over 10 m and then the same over 20 m.
+const FAST_FIRST = 3, FAST_LONGER_AFTER = 4;
 // At least this many acceleration sessions in the two weeks, and the four weeks, before.
 const RECENT_SESSIONS = [{ days: 14, sessions: 1 }, { days: 28, sessions: 2 }];
 const QUIET_DAYS = 5, NO_START_BEFORE_EVENT = 5;
@@ -60,18 +71,7 @@ const FLYING_NOTES = {
 };
 const isAcceleration = r => r.catKey === 'acceleration' && r.ex.id !== BUILD_UPS;
 const accelerationDays = (from, to) => Object.keys(compliance).filter(d=>compliance[d].acc && d >= from && d < to).sort();
-function flyingSessions(before){
-  let done = 0;
-  for(let i = 1; i <= FLYING_HISTORY_DAYS; i++){
-    const date = addDays(before, -i), plan = planCache[date], ticked = checklistCache[date];
-    if(plan && ticked && plan.rows.some(r=>r.exId === FLYING && ticked.has(r.slotKey))) done++;
-  }
-  return done;
-}
-// Whether limits take out flying 10s or any of Foundation's accelerations: skipping one
-// with "This hurts" means sprinting hurts.
-const sprintsLimited = () => [findExercise(FLYING)]
-  .concat(findCategory('red', 'acceleration').list.filter(ex=>!ex.tier && !ex.swapOnly)).some(ex=>exerciseBlocked(ex));
+const flyingSessions = (before, ids) => daysDone(ids, before, FLYING_HISTORY_DAYS).length;
 // Whether anything was done on a past day, in the app or out of it.
 function wasActive(date){
   const c = compliance[date], phase = getEventPhase(date);
@@ -96,22 +96,27 @@ function mustEaseBack(dateStr, monday){
 // How many flying 10s a speed day may have, and what the acceleration card says when it may
 // have none. `fresh` is whether the days around it leave room for them (see planner.js).
 export function flyingFor(d, { fresh, daysToEvent }){
-  const none = why => ({ reps: 0, note: why ? FLYING_NOTES[why] : '' });
+  const none = why => ({ reps: 0, ex: FLYING, note: why ? FLYING_NOTES[why] : '' });
   const instead = isAdvanced() && !!d.back && !d.back.top && d.back.flying;
   if((isAdvanced() && !instead) || sprintsLimited()) return none();
   if(d.back && !d.back.flying) return none('easing');
   const own = mondayOf(d.dateStr), monday = own < mondayOf(todayStr) ? own : mondayOf(todayStr);
   if(d.weeks < FLYING_NEEDS.weeks || accelerationDays('', monday).length < FLYING_NEEDS.sessions) return none(instead ? 'easing' : 'early');
   if(mustEaseBack(d.dateStr, monday)) return none('easing');
-  const done = flyingSessions(monday);
+  const done = flyingSessions(monday, ANY_FLYING);
   if(!done && daysToEvent !== null && daysToEvent <= NO_START_BEFORE_EVENT) return none('event');
   if(!fresh) return none('tired');
-  return { reps: Math.min(FLYING_REPS.most, FLYING_REPS.first + Math.floor(done / FLYING_REPS.sessionsPerStep)), note: '' };
+  // Relaxed again while easing back, like Advanced's.
+  if(d.openSteps.indexOf('fast') >= 0 && (!d.back || d.back.top)){
+    const fast = flyingSessions(monday, [FAST_10, FAST_20]), longer = fast >= FAST_LONGER_AFTER;
+    return { reps: Math.min(FLYING_REPS.most, FAST_FIRST + Math.floor((longer ? fast - FAST_LONGER_AFTER : fast) / FLYING_REPS.sessionsPerStep)), ex: longer ? FAST_20 : FAST_10, note: '' };
+  }
+  return { reps: Math.min(FLYING_REPS.most, FLYING_REPS.first + Math.floor(done / FLYING_REPS.sessionsPerStep)), ex: FLYING, note: '' };
 }
 // Takes flying 10s off a day that isn't over when they no longer fit it: the schedule changed
 // after it was started, or its accelerations are gone. Ticked ones stay.
 export function checkFlying(d, rows){
-  const row = rows.find(r=>r.baseExId === FLYING);
+  const row = rows.find(r=>isFlying(r.baseExId));
   if(!row || !planIsOpen(d.plan) || (checklistCache[d.dateStr] || new Set()).has(row.slotKey)) return rows;
   return d.flyingOff || !rows.some(isAcceleration) ? rows.filter(r=>r !== row) : rows;
 }
@@ -126,7 +131,7 @@ const SOLO_RUNS_AFTER_WEEKS = 4;
 // The exercise a saved swap names, if it belongs in that category or stands in for it.
 export function findSwap(cat, id){
   if(!cat || !id) return null;
-  return cat.list.find(x=>x.id === id) || ((EXTRA_SWAPS[cat.key] || []).indexOf(id) >= 0 ? findExercise(id) : null);
+  return cat.list.concat(cat.replaced || []).find(x=>x.id === id) || ((EXTRA_SWAPS[cat.key] || []).indexOf(id) >= 0 ? findExercise(id) : null);
 }
 // The extra swaps to offer for one of a day's rows, leaving out what the day already has.
 export function extraSwaps(row, rows, dateStr){

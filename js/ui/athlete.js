@@ -5,10 +5,10 @@ import {
   activities, compliance, overloadLog, saveActivities, saveSettings, setActivities, settings, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, IN_SEASON_WEEK_GAMES, IN_SEASON_WINDOW_GAMES } from '../engine/calendar.js';
-import { leaveAdvanced, tierGateStatus } from '../engine/fitness-tests.js';
-import { isAdvanced, limitsActive } from '../engine/limits.js';
+import { goBackTo, overrideToBuild, tierGateStatus } from '../engine/fitness-tests.js';
+import { isAdvanced, isBuild, limitsActive } from '../engine/limits.js';
 import {
-  adherenceInWindow, FOUNDATION_WEEKS_REQUIRED, missedInWindow, scoreOn, sessionsDone, TRAINED_WEEK
+  adherenceInWindow, missedInWindow, scoreOn, sessionsDone, TRAINED_WEEK
 } from '../engine/scoring.js';
 import { FLYING_NEEDS } from '../engine/speed.js';
 import { epley1RM } from '../engine/volume.js';
@@ -20,7 +20,7 @@ import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { renderSyncCard } from './sync-card.js';
-import { gateNote, gateRowsHtml, openTests, showTestsWhen, testsTableHtml } from './tests.js';
+import { buildStepsHtml, gateNote, gateRowsHtml, openTests, showTestsWhen, testsTableHtml } from './tests.js';
 import { renderDays } from './week.js';
 import { stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '../strava.js';
 
@@ -33,7 +33,7 @@ export function renderAthlete(){
   const adherence14 = adherenceInWindow(14);
   const missed14 = missedInWindow(14);
   const sessions = sessionsDone(), percent = n => Math.round(100 * n) + '%';
-  const weeksPct = Math.min(100, Math.round(100 * prog.gateWeeks / FOUNDATION_WEEKS_REQUIRED));
+  const weeksPct = Math.min(100, Math.round(100 * prog.gateWeeks / gate.weeksNeeded));
 
   const mainLifts = MAIN_LIFTS;   // the contrast complexes' heavy part is a squat or trap-bar pull
   const liftRows = [];
@@ -94,23 +94,23 @@ export function renderAthlete(){
     '</div>' +
 
     '<div class="hp-ref-card">' +
-      '<h3>Athletic Base' + (isAdvanced() ? ' <span class="hp-badge pass">advanced unlocked</span>' : ' <span class="hp-badge locked">foundation tier</span>') + '</h3>' +
-      '<p>Advanced work (top-speed sprints, 180° turns, depth jumps, lift-and-jump pairs, live layout D) needs a base first: enough training weeks, and landings that someone has seen are clean.</p>' +
+      '<h3>Athletic Base' + (isAdvanced() ? ' <span class="hp-badge pass">advanced</span>' : ' <span class="hp-badge locked">' + (isBuild() ? 'build' : 'foundation') + '</span>') + '</h3>' +
+      '<p>Three stages: Foundation, Build, then Advanced. Harder work needs a base first: enough training weeks, and landings that someone has seen are clean. Build adds harder jumps, faster sprints, full-speed cuts and 180° turns, one at a time. Advanced adds all-out sprints, depth jumps, lift-and-jump pairs and live layout D.</p>' +
+      buildStepsHtml() +
       '<div class="hp-kv-grid">' + gateRowsHtml(gate) + '</div>' +
-      '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%; background:' + (prog.timeMet ? 'var(--green)' : 'var(--orange)') + '"></div></div>' +
-      '<div class="hp-sub">' + (prog.weeksLogged > prog.gateWeeks ? (prog.weeksLogged - prog.gateWeeks) + ' finished week' + (prog.weeksLogged - prog.gateWeeks === 1 ? '' : 's') + ' did not count toward Advanced. ' : '') +
-        'A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Toward Advanced it also needs an acceleration session and a landing session with a one-leg landing. Recovery, throwing, arm care and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
+      '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%; background:' + (prog.gateWeeks >= gate.weeksNeeded ? 'var(--green)' : 'var(--orange)') + '"></div></div>' +
+      '<div class="hp-sub">' + (prog.weeksLogged > prog.gateWeeks ? (prog.weeksLogged - prog.gateWeeks) + ' finished week' + (prog.weeksLogged - prog.gateWeeks === 1 ? '' : 's') + ' did not count toward the next stage. ' : '') +
+        'A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Toward the next stage it also needs an acceleration session and a landing session with a one-leg landing. Recovery, throwing, arm care and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
       '<div class="hp-sub">Acceleration sessions done: <b style="color:var(--ink)">' + sessions.accelerations + '</b>.' +
         (!isAdvanced() && (prog.adherentWeeks < FLYING_NEEDS.weeks || sessions.accelerations < FLYING_NEEDS.sessions)
           ? ' Relaxed flying sprints come after ' + FLYING_NEEDS.sessions + ' of them and ' + FLYING_NEEDS.weeks + ' trained weeks.' : '') + '</div>' +
-      (isAdvanced() ? '<div class="hp-sub" style="color:var(--green)">Advanced tier unlocked' +
-          (settings.tierUnlockedAt ? ' on ' + formatShort(settings.tierUnlockedAt) : '') +
-          (settings.tierManualOverride ? ' by manual override' : '') + '.</div>'
+      (isAdvanced() ? '<div class="hp-sub" style="color:var(--green)">Advanced' +
+          (settings.tierUnlockedAt ? ' since ' + formatShort(settings.tierUnlockedAt) : ' unlocked') + '.</div>'
         : '<div class="hp-sub">' + esc(gateNote(gate)) + '</div>') +
       '<div class="hp-btn-row">' +
-        (isAdvanced()
-          ? '<button class="hp-btn danger" id="hp-tier-down">Return to Foundation</button>'
-          : '<button class="hp-btn danger" id="hp-tier-override">Override: unlock advanced</button>') +
+        (isAdvanced() ? '<button class="hp-btn danger" data-stage-down="build">Return to Build</button>' : '') +
+        (isAdvanced() || isBuild() ? '<button class="hp-btn danger" data-stage-down="foundation">Return to Foundation</button>'
+          : '<button class="hp-btn danger" id="hp-tier-override">Override: start Build</button>') +
       '</div>' +
     '</div>' +
 
@@ -233,19 +233,17 @@ export function renderAthlete(){
   showTestsWhen(el);
   const overrideBtn = $('#hp-tier-override', el);
   if(overrideBtn) overrideBtn.onclick = async ()=>{
-    if(!confirm('Unlock Advanced without the trained weeks and landing check?\n\nAdvanced has depth jumps and layouts at full speed, which are only safe on clean landings. Only do this if you genuinely have years of that base already.')) return;
-    settings.tier = 'advanced';
-    settings.tierUnlockedAt = todayStr;
-    settings.tierManualOverride = true;
-    await saveSettings();
+    if(!confirm('Start Build without the trained weeks?\n\nOnly do this if you have trained like this for years. You still need a clean landing check and four landing sessions before anything new joins the plan.')) return;
+    await overrideToBuild();
     renderAthlete(); renderBank(); renderDays();
   };
-  const downBtn = $('#hp-tier-down', el);
-  if(downBtn) downBtn.onclick = async ()=>{
-    if(!confirm('Return to Foundation? Advanced exercises leave the plan. To come back you will need a new clean landing check.')) return;
-    await leaveAdvanced();
+  $$('[data-stage-down]', el).forEach(b=>{ b.onclick = async ()=>{
+    const stage = b.dataset.stageDown;
+    if(!confirm(stage === 'build' ? 'Return to Build? Advanced exercises leave the plan. To come back you will need a new clean landing check, with the box drills.'
+      : 'Return to Foundation? Harder jumps, sprints and cuts leave the plan. To come back you will need a new clean landing check.')) return;
+    await goBackTo(stage);
     renderAthlete(); renderBank(); renderDays();
-  };
+  }; });
 
   $('#hp-strava-save', el).onclick = async ()=>{
     const token = $('#hp-strava-token', el).value.trim();

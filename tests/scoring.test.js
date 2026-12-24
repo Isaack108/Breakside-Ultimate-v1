@@ -226,12 +226,15 @@ test('Advanced does not unlock on results that have not been confirmed', async (
   assert.equal(await app.call('maybeAutoUnlockTier'), false);
 });
 
-// ---- the gate to Advanced ----
+// ---- the gates to Build and Advanced ----
 const YES = { snap: true, broad: true, hop: true, bound: true, stop: true }, BOX = { box2: true, box1: true };
 const PASSED = { id: 't', date: '2026-03-01', landing: { by: 'partner', drills: YES, box: BOX } };
 // The app with `n` trained weeks behind it and one set of test results.
+// Days with Build's one-leg jumps, which Advanced also asks for.
+const JUMPED = Object.fromEntries(['2026-02-24', '2026-02-17', '2026-02-10', '2026-02-03'].flatMap(date => [['check:' + date, ['x']],
+  ['plan:' + date, { v: 2, scale: 1, tier: 'build', counts: { red: 1 }, prehab: [], rest: false, rows: [{ slotKey: 'x', exId: 'r29', color: 'green', catKey: 'build_jumps', occurrence: 0, orderRank: 0, orderIndex: 1 }] }]]));
 async function atGate(n, results = PASSED){
-  const app = await openMonday();
+  const app = await openApp({ now: MON + 'T09:00', seed: JUMPED });
   app.set('settings.foundationStart', '2025-06-02');
   app.set('compliance', Object.fromEntries(Array.from({ length: n }, (_, i) =>
     [app.call('addDays', MON, -7 * (i + 1)), { p: 10, d: 8, status: 'complete', op: 5, od: 5, land: true }])));
@@ -239,14 +242,23 @@ async function atGate(n, results = PASSED){
   return app;
 }
 
-test('Advanced needs 16 trained weeks, even with a clean landing check', async () => {
+test('Build needs 8 trained weeks, and Advanced 16 with 8 of them in Build', async () => {
   const unlocks = async n => (await atGate(n)).call('maybeAutoUnlockTier');
-  assert.deepEqual([await unlocks(10), await unlocks(15), await unlocks(16)], [false, false, true]);
+  assert.deepEqual([await unlocks(7), await unlocks(12), await unlocks(30)], [false, 'build', 'build']);
+  const next = async (n, inBuild) => {
+    const app = await atGate(n);
+    app.set('settings.tier', 'build');
+    app.set('settings.buildSince', app.call('addDays', MON, -7 * inBuild));
+    return app.call('maybeAutoUnlockTier');
+  };
+  assert.deepEqual([await next(15, 15), await next(16, 7), await next(16, 8)], [false, false, 'advanced']);
 });
 
 test('16 trained weeks are not enough without a landing check, box drills included', async () => {
+  const inBuild = async results => { const app = await atGate(20, results); app.set('settings.tier', 'build'); app.set('settings.buildSince', '2025-10-01'); return app.call('maybeAutoUnlockTier'); };
+  assert.equal(await inBuild(PASSED), 'advanced');
   for(const missing of [{ landing: null }, { landing: { drills: YES, box: null } }, { landing: { drills: { ...YES, hop: false }, box: BOX } }, { landing: { drills: YES, box: { ...BOX, box1: false } } }]){
-    assert.equal(await (await atGate(20, { ...PASSED, ...missing })).call('maybeAutoUnlockTier'), false, JSON.stringify(missing));
+    assert.equal(await inBuild({ ...PASSED, ...missing }), false, JSON.stringify(missing));
   }
 });
 
@@ -258,10 +270,14 @@ test('a player already in Advanced stays there', async () => {
   assert.equal(app.get('settings.tier'), 'advanced');
 });
 
-test('no screen still says the gate is 10 weeks', () => {
+test('every guide gives the weeks for Build and Advanced', () => {
   const fs = require('node:fs'), path = require('node:path');
   const root = path.join(__dirname, '..');
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
   for(const f of ['js/ui/athlete.js', 'js/ui/how-it-works.js', 'README.md']) assert.doesNotMatch(read(f), /(?<!4–)\b10[ -]weeks?\b/, f);
-  for(const f of ['js/ui/how-it-works.js', 'README.md']) assert.match(read(f), /Time served:\*?\*?(<\/b>)? 16 weeks/, f);
+  for(const f of ['js/ui/how-it-works.js', 'README.md']){
+    const text = read(f).replace(/<[^>]+>|\*\*/g, '');
+    assert.match(text, /Build(:| \|) 8\b/, f);
+    assert.match(text, /Advanced(:| \|) 16\b[^|<]{0,20}, at least 8 of them in Build/, f);
+  }
 });

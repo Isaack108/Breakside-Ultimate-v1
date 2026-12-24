@@ -3,11 +3,12 @@
 import { addDays, esc, mondayOf } from '../util.js';
 import { loadDateStatus, readinessCache, saveTests, tests, todayStr } from '../storage/state.js';
 import {
-  BOX_DRILLS, CHECK_DRILLS, drillsResult, dueNote, isTestDay, JUDGES, landingResult, LANDING_SESSIONS_REQUIRED, lastCheck, makeResult,
+  BOX_DRILLS, boxOpen, CHECK_DRILLS, drillsResult, dueNote, isTestDay, JUDGES, landingResult, LANDING_SESSIONS_REQUIRED, lastCheck, makeResult, ready,
   resultToday, testsClosed, testsDue, tierGateStatus
 } from '../engine/fitness-tests.js';
-import { isAdvanced, legsLimited } from '../engine/limits.js';
-import { FOUNDATION_WEEKS_REQUIRED } from '../engine/scoring.js';
+import { BUILD_STEPS, JUMP_SESSIONS_REQUIRED, nextStep, openSteps, stepsWait } from '../engine/build.js';
+import { isAdvanced, isBuild, legsLimited } from '../engine/limits.js';
+import { BUILD_WEEKS_REQUIRED } from '../engine/scoring.js';
 import { loadWeekData } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, toast } from './dom.js';
@@ -18,14 +19,28 @@ import { stepperHtml, wireSteppers } from './steppers.js';
 export function gateRowsHtml(gate){
   const cell = (k, v, met) => '<div class="hp-kv"><div class="k">' + k + '</div><div class="v"' + (met ? ' style="color:var(--green)"' : '') + '>' + v + '</div></div>';
   const check = landingResult(gate.last);
-  return cell('Trained weeks', gate.prog.gateWeeks + ' / ' + FOUNDATION_WEEKS_REQUIRED, gate.prog.timeMet) +
+  return cell('Trained weeks', gate.prog.gateWeeks + ' / ' + gate.weeksNeeded, gate.prog.gateWeeks >= gate.weeksNeeded) +
+    (gate.stage === 'advanced' ? cell('Of them in Build', gate.prog.buildWeeks + ' / ' + BUILD_WEEKS_REQUIRED, gate.prog.buildWeeks >= BUILD_WEEKS_REQUIRED) : '') +
     cell('Landing sessions', gate.landings + ' / ' + LANDING_SESSIONS_REQUIRED, gate.sessionsMet) +
+    (gate.stage === 'advanced' && !isAdvanced() ? cell('One-leg jump days, last 6 weeks', gate.jumps + ' / ' + JUMP_SESSIONS_REQUIRED, gate.jumpsMet) : '') +
     cell('Landing check', !check.check ? 'Not done' : check.check === 'unclean' ? 'Not clean yet' : check.box === 'clean' ? 'Clean, with box' : 'Clean', check.check === 'clean');
 }
 export function gateNote(gate){
-  if(gate.eligible) return 'You have everything for Advanced. It starts ' + (gate.last.date === todayStr ? 'tomorrow' : 'next time your data has synced') + '.';
-  if(legsLimited()) return 'Not yet in Advanced. The landing check waits while a limit is set on your legs, or a leg exercise is skipped.';
-  return 'Not yet in Advanced. ' + (gate.boxOpen ? 'What is left is a clean landing check, with the two box drills.' : 'The landing check\'s two box drills open once you have the weeks and landing sessions.');
+  const stage = gate.stage === 'advanced' ? 'Advanced' : 'Build';
+  if(ready(gate) && gate.checkMet) return 'You have everything for ' + stage + '. It starts ' + (gate.last.date === todayStr ? 'tomorrow' : 'next time your data has synced') + '.';
+  if(legsLimited()) return 'Not yet in ' + stage + '. The landing check waits while a limit is set on your legs, or a leg exercise is skipped.';
+  return 'Not yet in ' + stage + '. ' + (ready(gate) ? 'What is left is a ' + (gate.clean ? 'new ' : '') + 'clean landing check' + (stage === 'Advanced' ? ', with the two box drills.' : '.')
+    : stage === 'Advanced' ? (gate.weeksMet && gate.sessionsMet ? 'What is left is ' + JUMP_SESSIONS_REQUIRED + ' days with Build\'s one-leg jumps in six weeks. They need a day with no hard practice or game on either side. ' : '') +
+      'The landing check\'s two box drills open once you have the weeks, landing sessions and jumps.' : 'It also needs a clean landing check.');
+}
+// What Build has added so far, and what comes next.
+export function buildStepsHtml(){
+  if(!isBuild()) return '';
+  if(stepsWait(addDays(todayStr, 1))) return '<div class="hp-sub">Nothing new joins the plan until your landing check is clean and you have done four landing sessions.</div>';
+  const open = openSteps(todayStr), next = nextStep(todayStr);
+  return '<ul class="hp-step-list">' + BUILD_STEPS.map(s=>'<li>' + (open.indexOf(s.key) >= 0 ? '<b style="color:var(--green)">✓ ' : '<b style="color:var(--ink-dim)">') + esc(s.label.charAt(0).toUpperCase() + s.label.slice(1)) + '</b>' +
+      (s === next ? (open.indexOf(s.key) >= 0 ? ' — new now' : ' — next') : '') + '</li>').join('') + '</ul>' +
+    '<div class="hp-sub">One new kind of work at most joins each week, once you have done the one before. None starts in the five days before a tournament' + (next && next.key === 'fast' ? '. Faster flying sprints also need two relaxed flying sessions in the last six weeks' : '') + '.</div>';
 }
 const landingText = t => { const r = landingResult(t); return !r.check ? '—' : r.check === 'unclean' ? 'Not yet' : r.box === 'clean' ? 'Clean + box' : 'Clean'; };
 export function testsTableHtml(){
@@ -65,7 +80,7 @@ const JUMP_HOW = 'Three jumps off both feet, with a minute between, each landed 
 function renderTestForm(closed, old){
   const openedOn = todayStr, fixing = !!closed && !!old;
   const modal = $('#hp-test-modal'), body = $('#hp-test-body'), saveBtn = $('#hp-test-save');
-  const landing = (old && old.landing) || {}, gate = tierGateStatus(), before = lastCheck(addDays(todayStr, -1));
+  const landing = (old && old.landing) || {}, canBox = boxOpen(), before = lastCheck(addDays(todayStr, -1));
   const state = { sprint: old ? old.sprint : null, jump: old ? old.jump : null };
   const answers = Object.assign({}, landing.drills), box = Object.assign({}, landing.box);
   let by = landing.by || null;
@@ -100,7 +115,7 @@ function renderTestForm(closed, old){
 
   const given = ()=> Object.keys(answers).length || Object.keys(box).length;
   const result = ()=> landingResult({ landing: { drills: answers, box: boxShown() ? box : null } });
-  const boxShown = ()=> gate.boxOpen && boxes.length > 0 && drillsResult(CHECK_DRILLS, answers) === 'clean';
+  const boxShown = ()=> canBox && boxes.length > 0 && drillsResult(CHECK_DRILLS, answers) === 'clean';
   const jumpOpen = ()=> (given() ? result().check : landingResult(before).check) === 'clean';
   const paint = ()=>{
     $$('[data-drill]', body).forEach(b=>{
@@ -139,6 +154,6 @@ function renderTestForm(closed, old){
     await rerenderActive();
     const saved = landingResult(entry), next = tierGateStatus();
     toast(saved.check === 'unclean' ? 'Saved. Landings stay low and on two feet for two weeks, then check again. Harder jumps wait until it is clean.'
-      : !isAdvanced() && next.eligible ? 'Clean. Advanced starts tomorrow.' : 'Results saved.', 'success', 8000);
+      : !isAdvanced() && ready(next) && next.checkMet ? 'Clean. ' + (next.stage === 'advanced' ? 'Advanced' : 'Build') + ' starts tomorrow.' : 'Results saved.', 'success', 8000);
   };
 }

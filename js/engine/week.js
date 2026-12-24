@@ -7,12 +7,13 @@ import {
   loadDayPlan, loadReadiness, overridesCache, planCache, saveCompliance, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
+import { doseJumps, isJump, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
 import { levelSet, SEASON_GAME_WINDOW, sessionOn } from './calendar.js';
 import { applyCheckIn, countsLeft } from './check-in.js';
 import { clearOfHardDays } from './hard-days.js';
-import { doseLanding, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
+import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, liftTarget } from './lifting.js';
-import { catsForPlan, exerciseBlocked } from './limits.js';
+import { catsForPlan, exerciseBlocked, isAboveStage, isBuild } from './limits.js';
 import {
   blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
   SKILL_ROTATION, withOccurrence
@@ -23,7 +24,7 @@ import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
-import { checkFlying, doseSpeed, findSwap, FLYING, FLYING_HISTORY_DAYS } from './speed.js';
+import { checkFlying, doseSpeed, findSwap, FLYING_HISTORY_DAYS, isFlying } from './speed.js';
 import { ARM_CARE, doseThrowing, HARD_SLOT, HARD_THROW_GAP, isHardThrow, pickThrow, THROWING_CAT } from './throwing.js';
 import { firstRuns, TEST_SLOT } from './time-away.js';
 
@@ -32,8 +33,10 @@ const storedColor = p => colorOfCategory(p.catKey) || p.color;
 // The exercise a stored row was planned with.
 const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
 
+const STAGE_SLOT = ':stage';
+
 // In a return from time away, training takes less time as well (see estMinutes in data.js).
-const easeTimes = (rows, d) => !d.back || d.back.share === 1 ? rows : rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || r.baseExId === FLYING ? r
+const easeTimes = (rows, d) => !d.back || d.back.share === 1 ? rows : rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || isFlying(r.baseExId) ? r
   : Object.assign({}, r, { ex: Object.assign({}, r.ex, { timeShare: (r.ex.timeShare || 1) * d.back.share }) }));
 
 // ---------- build the week's exercise rows ----------
@@ -67,7 +70,7 @@ function buildWeekRows(days){
   let easyThrows = 0;
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
-    const dose = list => easeTimes(doseLifts(doseSpeed(doseThrowing(doseSession(doseLanding(list, d), d), d), d), d), d);
+    const dose = list => easeTimes(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d), d);
     // Hard work next to a hard day never joins a new plan. A day that was already started or
     // locked keeps its plan, and what no longer fits is taken out on top of it.
     const clear = clearOfHardDays(d, rows);
@@ -90,31 +93,52 @@ function buildWeekRows(days){
     };
     // A frozen day shows exactly the exercises it was built with, plus any swap.
     // From today on, injury limits still apply: a skipped exercise is swapped for
-    // one that fits in the same category, or dropped if none does. Finished days
-    // stay exactly as they were scored.
+    // one that fits in the same category, or dropped if none does. So is one from a stage
+    // you have gone back from, unless it is ticked. Finished days stay exactly as they were scored.
     if(d.plan){
       const live = d.dateStr >= todayStr;
       d.plan.rows.forEach(p=>{
-        const color = storedColor(p), cat = findCategory(color, p.catKey);
+        const color = storedColor(p);
+        let cat = findCategory(color, p.catKey);
         const baseEx = plannedExercise(p);
         let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
         let planned = baseEx;
-        if(live && exerciseBlocked(exercise)){
+        // A swap saved in a later stage gives way to what was planned, on finished days too.
+        const stage = live ? undefined : d.plan.tier || 'advanced';
+        if(exercise !== baseEx && isAboveStage(exercise, cat, stage) && !isAboveStage(baseEx, cat, stage)) exercise = baseEx;
+        const above = live && !(checklistCache[d.dateStr] || new Set()).has(p.slotKey) && (isAboveStage(exercise, cat) ||
+          // From Advanced to Build, Build's own work needs its step open too.
+          (d.plan.tier === 'advanced' && isBuild() && !!exercise.step && d.openSteps.indexOf(exercise.step) < 0));
+        let slotKey = p.slotKey;
+        if(above || (live && exerciseBlocked(exercise))){
+          const own = catsForPlan(color, d.openSteps), same = own.find(c=>c.key === p.catKey);
+          // A lift-and-jump pair becomes the plain lift.
+          const plain = !same && cat && cat.supersedes ? own.find(c=>c.key === cat.supersedes) : null;
+          if(above && cat.placed) return;
+          if(plain) cat = plain;
           // The plain lift that stands in for a lift-and-jump pair is of a kind Advanced no longer plans.
-          const fits = catsForPlan(color).find(c=>c.key === p.catKey) || (cat && p.catKey === 'squat_hinge' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
+          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && p.catKey === 'squat_hinge' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
-          // A landing drill or a warm-up part only gives way to the other one in its slot, and
-          // flying 10s to nothing: the rest of their category is all-out sprints.
-          const alt = fits && p.exId !== FLYING ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+          // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
+          // and flying sprints to nothing: the rest of their category is all-out sprints.
+          const alt = fits && !isFlying(p.exId) ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+            : p.catKey === JUMPS_CAT ? sameJumpSlot(x.id, p.exId) && !exerciseBlocked(x)
             : p.catKey === SESSION_WARM_UP ? samePart(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;
           // The swap becomes the day's planned exercise, so it is what the day
           // keeps once it is over.
           exercise = alt; planned = alt;
+          // One from a stage you have left gives its stand-in a slot of its own, so that a tick never
+          // counts as the harder exercise.
+          if(above){
+            slotKey += STAGE_SLOT;
+            const swap = findSwap(cat, overrides[slotKey]);
+            if(swap && !isAboveStage(swap, cat) && !exerciseBlocked(swap)) exercise = swap;
+          }
         }
         countUse(d, color, p.catKey);
         if(p.catKey === THROWING_CAT && !isHardThrow(planned)) easyThrows++;
-        rows.push(makeRow(color, cat, exercise, planned, p.slotKey, p.occurrence, p.orderRank, p.orderIndex));
+        rows.push(makeRow(color, cat, exercise, planned, slotKey, p.occurrence, p.orderRank, p.orderIndex));
       });
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
       if(d.plan.rows.some(p=>p.color === 'skill')) skillSession++;
@@ -133,7 +157,7 @@ function buildWeekRows(days){
       return;
     }
     COLOR_ORDER.forEach(color=>{
-      let categories = catsForPlan(color);
+      let categories = catsForPlan(color, d.openSteps);
       // The Nordic and ankle blocks the week put on this day (see computeCustomWeek).
       // The warm-up and landing drills are added below, because they come first.
       if(color === 'prevention'){
@@ -214,7 +238,7 @@ function buildWeekRows(days){
       }
       if(topSpeed){
         // A slot of its own, so a swap saved while in Advanced can't take it.
-        const ex = findExercise(FLYING), order = orderKeys.indexOf('top_speed');
+        const ex = findExercise(d.flyingEx), order = orderKeys.indexOf('top_speed');
         built.push(makeRow('red', topSpeed, ex, ex, wd + ':red:top_speed:flying', 0, order, order + 1));
       }
       built.sort((a,b)=> a.orderRank - b.orderRank || a.occurrence - b.occurrence);
@@ -229,13 +253,19 @@ function buildWeekRows(days){
       rows.unshift(makeRow('red', cat, ex, ex, wd + ':red' + TEST_SLOT, 0, -1, null));
     }
     // The landing block comes before everything but the warm-up, while legs are fresh.
-    let landings = [];
+    let landings = [], jumps = [];
     if(d.landing){
       const cat = findCategory('prevention', LANDING_CAT);
-      landings = landingDrills(landingTurn++).map(({ slot, drill })=>{
+      const turn = landingTurn++;
+      landings = landingDrills(turn, hasShortBlock(d)).map(({ slot, drill })=>{
         const slotKey = wd + ':prevention:' + LANDING_CAT + ':' + slot;
         const swap = catsForPlan('prevention').find(c=>c.key === LANDING_CAT).list.find(x=>x.id === overrides[slotKey]);
         return makeRow('prevention', cat, swap || drill, drill, slotKey, slot, -1, null);
+      });
+      // Build's harder jumps follow them (see build.js).
+      if(d.jumps) jumps = jumpsFor(turn, d).map(({ slot, jump })=>{
+        const slotKey = wd + ':red:' + JUMPS_CAT + ':' + slot, swap = findExercise(overrides[slotKey]);
+        return makeRow('red', findCategory('red', JUMPS_CAT), swap && sameJumpSlot(swap.id, jump.id) && !exerciseBlocked(swap) ? swap : jump, jump, slotKey, slot, -1, null);
       });
     }
     const warm = findCategory('prevention', 'warm_up');
@@ -259,7 +289,7 @@ function buildWeekRows(days){
       finishRows(d, rows);
       return;
     }
-    rows.unshift(...landings);
+    rows.unshift(...landings, ...jumps);
     // Every training day opens with a warm-up: on the field for speed,
     // conditioning or disc work, in the gym for a lift-only day. Structured
     // warm-ups are among the best-supported injury-prevention habits.
@@ -322,6 +352,7 @@ export async function loadWeekData(mondayStr){
   for(let i = 1; i <= FLYING_HISTORY_DAYS; i++){
     const date = addDays(dates[0], -i);
     await loadDayPlan(date);
+    if(!overridesCache[date]) await loadDayOverrides(date);
     if(!checklistCache[date]) await loadDayChecklist(date);
   }
   let week = computeCustomWeek(dates);
@@ -334,9 +365,9 @@ export async function loadWeekData(mondayStr){
     const all = rowsByDate[d.dateStr] || [], rows = all.filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
     const easy = isEasyScale(d.readinessScale.scale), isDone = r=>(checklistCache[d.dateStr] || new Set()).has(r.slotKey);
     // The Prevention an Easy day offers is only there to keep you moving, so it counts neither way.
-    // Nor does arm care, which is unproven. The version before it can't count it, and two signed-in
+    // Nor do arm care, which is unproven, and Build's jumps. The version before it can't count it, and two signed-in
     // devices that disagree on a score would keep overwriting each other.
-    const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red'), prevention = easy ? [] : all.filter(r=>r.color === 'prevention' && r.catKey !== ARM_CARE);
+    const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red' && !isJump(r)), prevention = easy ? [] : all.filter(r=>r.color === 'prevention' && r.catKey !== ARM_CARE);
     snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, d.status.source,
       { played, easy, op: lifts.length, od: countDone(d.dateStr, lifts), sp: speed.length, sd: countDone(d.dateStr, speed),
         vp: prevention.length, vd: countDone(d.dateStr, prevention),
@@ -388,4 +419,23 @@ export function annotateRows(d, rows){
     r.rpeTarget = r.progWeek ? liftTarget(d, r.ex) : null;
   });
   return { total: rows.length, done };
+}
+
+// Started and locked days from today on take new limits, or a stage you have gone back to, into
+// their stored plan too (exercises swapped within their category, or dropped), so once such a
+// day is over it keeps what you could actually do.
+const DAYS_LOCKED_AHEAD = 28;
+export async function refreezeLiveDays(){
+  for(let i = 0; i < DAYS_LOCKED_AHEAD; i++) await loadDayPlan(addDays(todayStr, i));
+  const mondays = Object.keys(planCache).filter(ds=> ds >= todayStr && planCache[ds]).map(mondayOf)
+    .filter((m, i, arr)=> arr.indexOf(m) === i).sort();
+  for(const m of mondays){
+    const data = await loadWeekData(m);
+    for(const d of data.week.days){
+      const plan = planCache[d.dateStr];
+      if(!plan || d.dateStr < todayStr) continue;
+      planCache[d.dateStr] = null;   // freezeDay only writes a day that is not already frozen
+      await freezeDay(d, data.rowsByDate[d.dateStr] || [], plan.why);
+    }
+  }
 }

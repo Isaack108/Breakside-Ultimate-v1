@@ -10,9 +10,9 @@ import {
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, sessionOn } from './calendar.js';
-import { exerciseBlocked, isAdvanced } from './limits.js';
+import { exerciseBlocked, isAdvanced, isBuild } from './limits.js';
 import { saidIll, saidPain } from './readiness.js';
-import { boxCleanSince, landingsKeptSmall, oneLegLandingsOff, retestOn, uncleanCheck, uncleanFor } from './fitness-tests.js';
+import { boxCleanSince, checkCleanSince, landingsKeptSmall, oneLegLandingsOff, retestOn, uncleanCheck, uncleanFor } from './fitness-tests.js';
 import { hasThrown } from './throwing.js';
 
 // Empty days before the app asks, before a two-week return, a four-week one, and before
@@ -168,18 +168,19 @@ export const firstRuns = () => findCategory('red', 'acceleration').list.find(ex=
 export const isJustBack = (st, date) => !!st.shortEnd && daysBetween(st.shortEnd, date) < JUST_BACK;
 // How a day is eased, or null. `level` makes it an Easy or Lighter day; `share` is how much
 // of the sets it keeps; `hard` and `top` are whether hard work and maximal sprints are back.
-// `noJumps` holds back Advanced's reactive jumps until a landing check with the box drills is
-// clean, and `low`, after any check that wasn't, every harder jump at both tiers. Landing
+// `noJumps` holds back Build's and Advanced's harder jumps until a landing check is clean, with
+// the box drills in Advanced, and `low`, after any check that wasn't, every harder jump at any stage. Landing
 // drills then stay small from the day after, as they do for any player easing back.
 export function returnOn(st, date, isSessionDay){
   const ret = returnNow(st), away = awayDays(st), hurt = !!st.hurt;
   // A short gap leaves a practice or game itself alone, or weekly players would sit out every week.
   const level = st.ill === 2 ? 'easy' : st.ill === 1 || (away && away < LONG_GAP && !isSessionDay) ? 'lighter' : null;
   const wait = !ret && st.accelerate, unclean = uncleanFor(date), stillUnclean = uncleanCheck(date), tomorrow = addDays(date, 1);
-  const checkFrom = isAdvanced() && st.jumpsFrom ? addDays(st.jumpsFrom, LANDING_CHECK_AFTER) : null, noJumps = !!checkFrom && !boxCleanSince(checkFrom, date);
+  const checkFrom = (isAdvanced() || isBuild()) && st.jumpsFrom ? addDays(st.jumpsFrom, LANDING_CHECK_AFTER) : null, cleanSince = isAdvanced() ? boxCleanSince : checkCleanSince;
+  const noJumps = !!checkFrom && !cleanSince(checkFrom, date);
   if(!level && !ret && !hurt && !wait && !noJumps && !unclean) return null;
   // `passed` is a check logged today that gives everything back tomorrow.
-  const passed = (noJumps || !!unclean) && !stillUnclean && (!noJumps || boxCleanSince(checkFrom, tomorrow));
+  const passed = (noJumps || !!unclean) && !stillUnclean && (!noJumps || cleanSince(checkFrom, tomorrow));
   const flying = !hurt && (!ret || ret.week >= FLYING_FROM[ret.weeks]);
   return { level, ill: st.ill > 0, weeks: ret ? ret.weeks : 0, week: ret ? ret.week : 0, share: ret ? SHARES[ret.weeks][ret.week] : 1,
     hard: !hurt && !wait && (!ret || ret.week >= HARD_FROM[ret.weeks]), top: !hurt && !wait && !ret, flying, hurt, wait, needsRuns: hurt || st.accelerate || away >= LONG_GAP, noJumps: noJumps || !!unclean,
@@ -212,7 +213,7 @@ export function returnNotes(back){
   else if(back.wait) out.push('Do one acceleration session first. Then hard cuts, jumps and all-out sprints return.');
   if(back.passed) out.push('Your landing check was clean. Harder jumps come back tomorrow' + (back.hard ? '.' : ', once the rest of your plan allows them.'));
   else if(back.stillUnclean) out.push('Your last landing check wasn\'t clean' + (!back.smallLandings ? ', so from tomorrow landings are low and on two feet' : back.noOneLeg ? ', so landings stay low and on two feet for now' : ', so landings stay short') + '. Harder jumps, jump catches and layouts wait for a clean one. Retest on a speed day from ' + formatShort(back.checkFrom) + '.');
-  else if(back.noJumps && !back.weeks) out.push('Reactive jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it on the Athlete tab.');
+  else if(back.noJumps && !back.weeks) out.push((isAdvanced() ? 'Reactive' : 'Harder') + ' jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it on the Athlete tab.');
   return out;
 }
 // What to do at a practice or game while easing back.

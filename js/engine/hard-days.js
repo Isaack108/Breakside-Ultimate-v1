@@ -6,7 +6,7 @@ import { checklistCache, overridesCache, planIsOpen, todayStr } from '../storage
 import { easierRow } from './check-in.js';
 import { loadsHard } from './limits.js';
 import { BUILD_UPS, changesDay } from './readiness.js';
-import { FLYING } from './speed.js';
+import { isFlying } from './speed.js';
 import { isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
 import { TEST_SLOT } from './time-away.js';
 
@@ -20,6 +20,9 @@ export const isHardWork = ex => loadsHard(ex, HARD_AREAS) || loadsHard(ex, ['run
 // cuts, ladder exits, box-outs that finish with a jump, and throw-and-chase.
 const SPRINT_OR_JUMP_DRILLS = ['s6', 's8', 's12', 's14'];
 export const tooHardNearby = ex => isHardWork(ex) || SPRINT_OR_JUMP_DRILLS.indexOf(ex.id) >= 0;
+
+// Layouts and other hard jumping for the disc stay off a day with Build's jumps.
+export const tooManyJumps = (d, r, ex) => !!d.jumps && r.color === 'skill' && loadsHard(ex, ['jumping']);
 
 export const isHardDay = status => !!status && !status.isOff && !!status.meta.blocksHeavy;
 export const isDayAfterHard = d => isHardDay(d.prev);
@@ -40,7 +43,7 @@ export function speedLostToHardDay(d){
 
 // What stands in has a slot of its own, so a tick never lands on the exercise it stood in for.
 const CLEAR_SLOT = ':clear';
-const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && r.baseExId !== FLYING && !r.slotKey.endsWith(TEST_SLOT) &&   // flying 10s: see checkFlying
+const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && !isFlying(r.baseExId) && !r.slotKey.endsWith(TEST_SLOT) &&   // flying sprints: see checkFlying
   (r.color === 'red' ? r.catKey !== 'acceleration' || r.ex.id === BUILD_UPS || !accelerationsFit(d) : tooHardNearby(r.ex));
 // The day's exercises with hard work replaced by something easier of its kind, or left out:
 // of a speed day at most the accelerations stay. Hard throws that don't fit the day, near a
@@ -52,7 +55,7 @@ export function clearOfHardDays(d, rows){
   let changed = false;
   rows.forEach(r=>{
     const throwing = isHardThrow(r.ex) && !throwFits(d, r.ex);
-    const kept = !(throwing || (near && goes(d, r))) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
+    const kept = !(throwing || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
     if(kept && !ticked.some(k=>k.startsWith(r.slotKey + CLEAR_SLOT))){ out.push(r); return; }
     changed = true;
     const stand = r.color === 'red' ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby);
