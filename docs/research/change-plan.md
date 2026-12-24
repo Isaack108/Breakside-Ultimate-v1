@@ -457,7 +457,7 @@ Each row is one small pull request. Safety comes first.
 | 10 (built) | Trained weeks and sessions counted fairly | 20 (part), 21 | Medium | 8 |
 | 11 (built) | Relaxed flying 10s after 4 trained weeks. Tempo runs eased to under 70% ([audit](engine-audit.md#conditioning-skill-and-prehab)) | 4 | Small | 2, 10 |
 | 12 (built) | Easing back after time away, illness or injury | 5 | Medium | 7, 11 |
-| 13 | Hard work kept clear of hard days | 10 | Medium | |
+| 13 (built) | Hard work kept clear of hard days | 10 | Medium | |
 | 14 | Arm care and hard-throwing limit | 9 | Small | 8 |
 | 15 | New tests, landing check and gate. Also trained weeks that grow while a limit removes sprints or jumps, and weeks judged only on the days scored | 20 | Medium | 10 |
 | 16 | The Build stage; the override stops there | Middle stage | Medium | 11, 15 |

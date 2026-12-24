@@ -139,7 +139,7 @@ test('never on a hard day, the day before or after one, or a pickup day, over ma
         assert.deepEqual([level(date), level(add(date, -1)) >= MEDIUM, level(add(date, 1)) >= MEDIUM], [0, false, false], seasonPhase + ' ' + JSON.stringify(days));
       }
       const day = speedDay(w);
-      if(day && level(add(day, -1)) >= MEDIUM){ onlyAfterHard++; assert.match(accel(w, day).orderNote, /flying sprints need fresher legs/); }
+      if(day && level(add(day, -1)) >= MEDIUM){ onlyAfterHard++; assert.match(accel(w, day).orderNote, /Accelerations only, the day after a hard day/); }
       for(const [date] of days) await app.setGame(date, 0);
     }
   }));
@@ -153,9 +153,10 @@ test('a started or locked day loses them when a hard game appears next to it, un
     await app.tick(date, isTick);
     if(other < MON) continue;
     await app.setGame(other, HIGH);
-    assert.equal(flyingDays(await app.openWeek(MON)).length, ticked ? 1 : 0, side + ' ' + ticked);
+    // The day loses its speed too, which may move to a later day (see hard-days.test.js).
+    assert.equal(flyingDays(await app.openWeek(MON)).includes(date), ticked, side + ' ' + ticked);
     await app.setGame(other, 0);
-    assert.equal(flyingDays(await app.openWeek(MON)).length, 1, 'back when the game goes');
+    assert.deepEqual(flyingDays(await app.openWeek(MON)), [date], 'back when the game goes');
   }
 });
 

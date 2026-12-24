@@ -199,10 +199,10 @@ Set this for every game, practice and pickup. It drives everything else.
 | | Meaning | Effect |
 |---|---|---|
 | **None** | No game | Day is free for training |
-| **Chill** | Easy jog / social pickup | A casual day: training still goes here and still counts, kept to a short session |
+| **Chill** | Easy jog / social pickup | A casual day: training still goes here and still counts, kept to a short session. Do sprints, landings and jumps before you play |
 | **Light** | Light practice / easy scrimmage | Same as Chill |
-| **Medium** | Competitive game | Counts as the day's session. No max-speed work the day before, and only a short session the day after; lifting the day before is avoided |
-| **High** | High-intensity competitive game | Counts as the day's session. No max-speed work the day before, and only a short session the day after; lifting avoids the days either side |
+| **Medium** | Competitive game | Counts as the day's session. No sprints, jumps, layouts or hard cuts the day before, and only accelerations the day after; lifting the day before is avoided |
+| **High** | High-intensity competitive game | Counts as the day's session. No sprints, jumps, layouts or hard cuts the day before, and only accelerations the day after; lifting avoids the days either side |
 | **Max** | 3hr practice + conditioning | Same as High, with more (optional) recovery work |
 
 Medium, High and Max days count as practices. Put tournaments and other big games in the
@@ -230,6 +230,13 @@ together: the app scores every combination and keeps:
 - **Distance from hard sessions:** lifts go as far from games and hard practices
   as the week allows. The day after one is better than the day before, and a
   short lift after practice on the same day is the last resort.
+- **Hard work stays clear of hard days:** layouts, jump catches, hard cutting drills and
+  Advanced's lift-and-jump pairs give way to easier work the day before and the day after a
+  Medium-or-harder game or practice. Speed never goes the day before one. It goes the day
+  after only when no clearer day is free, and then it is accelerations only, with a small
+  set of landing drills in Foundation. If you add a game next to a day you have already
+  started, its unticked hard work goes too, and any speed it lost moves to a clearer day.
+- **Speed on a pickup day is short,** because the pickup is running too.
 - **Spacing:** no lifting the day before sprints, no back-to-back lifts, no lift /
   sprint / lift runs where it can be avoided. When days are scarce, sprints and a
   short lift can share one day (sprints first).

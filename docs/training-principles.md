@@ -80,7 +80,20 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 
 - All on one day a week, never split (tier B).
 - Never on a Medium-or-harder game or practice day, the day before one, the day after a tournament window, or the first day back after two or more days off. Sprinting on fatigued hamstrings is the classic strain setup.
-- Allowed the day after an ordinary game, but penalized and limited to 2 units. In Foundation that is still the whole session, without flying 10s.
+- The day after an ordinary hard day, accelerations and the small landing dose only, and only when no clearer day is free. See [Next to a hard day](#next-to-a-hard-day).
+- On a pickup day, no more than 2 units, done before playing (tier C).
+
+<a id="next-to-a-hard-day"></a>**Next to a hard day**
+
+A hard day is a Medium-or-harder game or practice, or any day in a tournament's taper, event or recovery window. These rules cover that day itself, the day before and the day after, in both tiers.
+
+- **No layouts, jump catches, hard cutting or sprinting drills.** An easier drill takes the place: mirror shuffles, one-hand catches or the marking ladder. Throwing stays.
+- **Advanced's lift-and-jump pairs become the plain lift.**
+- **Why:** the report says no plyometrics when tired or after practice ([section 3](research/field-sports-training.md) [B]) and 48 hours between intensive sprint sessions (section 2 [A/B]). Counting a practice as one, the day-before rule for jumps and cuts, and layouts, which the report doesn't mention, are caution (tier C).
+- **Accelerations: 6, or 4 if the legs feel heavy** (tier C). A player who skips them under an injury limit gets no speed that day, because only stops and cuts would be left.
+- **Landing drills stay,** as prevention. The speed day after a hard day has the 25-contact dose instead of 40 or 50.
+- **A day already started or locked is checked again.** If a hard day appears next to it, what isn't ticked and no longer fits goes. Before a hard day that includes accelerations, and the week's speed then moves to a clearer day if there is one. Its landings drop to the small dose. A finished day keeps what it had.
+- **With three hard days a week there may be no hard drills at all.** Practices supply the hard cutting and jumping.
 
 **What a Foundation speed day holds**
 
@@ -137,7 +150,7 @@ Landing practice is among the best-supported ways to protect the knee ([research
 - **Squeezed sessions keep it.** It is not part of the speed units, and it doesn't count toward the exercise limit below, because counting it pushed Nordics out of busy weeks.
 - **A Lighter check-in** trims its sets like the rest of the day, but leaves the drills in. An Easy one, or one sore spot in the hip, leg or foot, takes them out.
 
-| Trained weeks | Foot contacts on the speed day | On other days | Days a week |
+| Trained weeks | Foot contacts on the speed day, unless it follows a hard day | On other days | Days a week |
 |---|---|---|---|
 | 1–2 | 28 | 28 | 2 |
 | 3–4 | 40 | 25 | 2 |
@@ -223,7 +236,7 @@ These hold for low days and sore-spot days alike:
 
 **Someone who is always a bit sore must still sprint sometimes.** Here a trim means Lighter or Easy.
 
-- **Two speed days in a row trimmed or lost to a sore spot:** the next full training day gets 3 build-up runs to 85–90%, once. They replace the build-ups in the warm-up. Never on a rest or game day, in a tournament window, on the first day back or the day before a hard one. A full speed day starts the count again, and it looks back three weeks.
+- **Two speed days in a row trimmed or lost to a sore spot:** the next full training day gets 3 build-up runs to 85–90%, once. They replace the build-ups in the warm-up. Never on a rest or game day, in a tournament window, on the first day back or the day before or after a hard one. A full speed day starts the count again, and it looks back three weeks.
 - **At least 7 of the 14 days before Monday trimmed:** conditioning is halved that week. Counting on Monday means it never changes midweek.
 - **Three Mondays running:** the app also suggests seeing a clinician. A clinician should check that wording before v1.0.
 
@@ -394,6 +407,7 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Reactive jumps kept out of Foundation | Yes | B |
 | All-out sprints, 180° turns and repeat sprints kept out of Foundation | Yes | B |
 | Relaxed flying 10s: distance, rest and number | 20 m run-in and 10 m; 4 min; 2 to 4 | B |
+| What stays off the days next to a hard day | See [Next to a hard day](#next-to-a-hard-day) | B for jumps, B/C for sprints, C for layouts |
 | When they start, grow and pause | 4 trained weeks and 4 sessions; see [Placing the week](#placing-the-week) | C |
 | Tempo runs | Under 70% | B |
 | Rest after accelerations and top-speed sprints | 90–120 s; about 4 min | B |
@@ -434,7 +448,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | Minimum lifts | 2 off- and pre-season, 1 in-season |
 | Placement penalties | `PLACE_PENALTY` in the code |
 | Session caps | Orange 5, Red 5, Blue 3 units |
-| Squeezed-session caps | 2 units |
+| Squeezed-session caps | 2 units; 1 of speed the day after a hard day |
 | First day back | 4 weighted units; 3 of speed or strength |
 | Days off treated as ordinary rest | 2 a week |
 | Recovery-week multipliers | See [Missed sessions](#missed-sessions) |
@@ -479,7 +493,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 | Topic | Dossier | Current code |
 |---|---|---|
-| Speed near hard games | Never the day before or after | Day after an ordinary game is allowed, at 2 units at most |
+| Speed near hard games | Never the day before or after | Accelerations only the day after an ordinary game, when no clearer day is free |
 | Strength near hard games | Never the day before or after | Avoided by penalty; banned only next to tournament or tryout days |
 | Speed and strength together | Never share a day | Can share when days are scarce, 2 units each |
 | Blue base target | 6 / 4 / 2 | 6 / 4 / 2 / 1 |

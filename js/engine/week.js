@@ -9,6 +9,7 @@ import {
 import { historyMode } from '../storage/sync.js';
 import { levelSet, SEASON_GAME_WINDOW, sessionOn } from './calendar.js';
 import { applyCheckIn, countsLeft } from './check-in.js';
+import { clearOfHardDays } from './hard-days.js';
 import { doseLanding, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, liftTarget } from './lifting.js';
 import { catsForPlan, exerciseBlocked } from './limits.js';
@@ -63,9 +64,14 @@ function buildWeekRows(days){
   let landingTurn = weekIndex(seedMonday);
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
-    d.fullRows = easeTimes(doseLifts(doseSpeed(doseSession(doseLanding(rows, d), d), d), d), d);
+    const dose = list => easeTimes(doseLifts(doseSpeed(doseSession(doseLanding(list, d), d), d), d), d);
+    // Hard work next to a hard day never joins a new plan. A day that was already started or
+    // locked keeps its plan, and what no longer fits is taken out on top of it.
+    const clear = clearOfHardDays(d, rows);
+    d.fullRows = dose(d.plan ? rows : clear);
+    d.tookHard = !!d.plan && clear !== rows;
     d.planned = d.counts;
-    out[d.dateStr] = checkFlying(d, applyCheckIn(d, d.fullRows));
+    out[d.dateStr] = checkFlying(d, applyCheckIn(d, d.tookHard ? dose(clear) : d.fullRows));
     d.counts = countsLeft(d, out[d.dateStr]);
   };
   days.forEach(d=>{
@@ -89,7 +95,8 @@ function buildWeekRows(days){
         let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
         let planned = baseEx;
         if(live && exerciseBlocked(exercise)){
-          const fits = catsForPlan(color).find(c=>c.key === p.catKey);
+          // The plain lift that stands in for a lift-and-jump pair is of a kind Advanced no longer plans.
+          const fits = catsForPlan(color).find(c=>c.key === p.catKey) || (cat && p.catKey === 'squat_hinge' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill or a warm-up part only gives way to the other one in its slot, and
           // flying 10s to nothing: the rest of their category is all-out sprints.

@@ -7,6 +7,7 @@ import {
 } from '../storage/state.js';
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
+import { tookHardNote } from '../engine/hard-days.js';
 import { isAdvanced } from '../engine/limits.js';
 import { changesDay, lowWeeksNote } from '../engine/readiness.js';
 import { scoreOn } from '../engine/scoring.js';
@@ -263,6 +264,7 @@ export async function renderDays(){
           readinessEffectText(d.readinessScale) + '. ' + esc(d.readinessScale.note) + '</div>' : '') +
         returnNotes(d.back).map(n=>'<div class="hp-day-note">' + esc(n) + '</div>').join('') +
         (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
+        (tookHardNote(d) ? '<div class="hp-day-note">' + tookHardNote(d) + '</div>' : '') +
         exerciseRowsHtml(d, rows) +
         '<button class="hp-link-btn" data-role="open-day">Open in Today view ›</button>' +
       '</div>';

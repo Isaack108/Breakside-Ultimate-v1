@@ -7,6 +7,7 @@ import {
   readinessCache, saveDayChecklist, todayStr
 } from '../storage/state.js';
 import { practiceAdvice } from '../engine/check-in.js';
+import { tookHardNote } from '../engine/hard-days.js';
 import { limitsActive } from '../engine/limits.js';
 import { changesDay, lowWeeksNote } from '../engine/readiness.js';
 import { returnNotes } from '../engine/time-away.js';
@@ -149,6 +150,7 @@ export async function renderDay(){
         readinessEffectText(d.readinessScale) + '.</div>' : '') +
       (isToday ? '' : returnNotes(d.back).map(n=>'<div class="hp-day-note">' + esc(n) + '</div>').join('')) +
       (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
+      (tookHardNote(d) ? '<div class="hp-day-note">' + tookHardNote(d) + '</div>' : '') +
       '<div id="hp-dv-rows">' + exerciseRowsHtml(d, rows) + '</div>' +
       (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
       (askEffort ? '<div class="hp-field" id="hp-dv-effort" style="margin:16px 0 0"><label>Session effort — how hard the whole session felt' +

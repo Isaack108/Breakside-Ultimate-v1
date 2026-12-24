@@ -8,6 +8,7 @@ import {
 } from '../storage/state.js';
 import { sessionOn } from '../engine/calendar.js';
 import { removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
+import { isHardWork, isNearHardDay } from '../engine/hard-days.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
 import {
@@ -89,7 +90,8 @@ export function dayNoteText(d){
         (rows.some(r=>r.catKey === 'ankle_calf') ? '. The ankle work can follow; the Recovery work is optional.' : '. The Recovery work is optional.')
       : pillarCount(d, 'prevention') ? 'Do the Prevention work below; the Recovery work is optional.' : 'The Recovery work below is optional.') +
     (d.counts.orange > 0 ? ' A short lift is added after it because no better day was free this week.' : '');
-  if(d.cls==='semi') return 'Casual pickup day — the pickup is not the whole workout, so the work below still counts.';
+  if(d.cls==='semi') return 'Casual pickup day — the pickup is not the whole workout, so the work below still counts.' +
+    (rows.some(r=>r.color === 'red' || r.catKey === LANDING_CAT || (TRAINABLE.indexOf(r.color) >= 0 && isHardWork(r.ex))) ? ' Do the sprints, landings, jumps and hard cuts before you play, while you are fresh.' : '');
   return null;
 }
 
@@ -122,7 +124,7 @@ export function exerciseRowsHtml(d, rows){
   const readinessScale = d.readinessScale ? d.readinessScale.scale : 1, soreSpot = !!d.readinessScale && hasSoreSpot(d);
   // After time away, training is cut to the week's share of the sets (landings have a dose of their own).
   const share = d.back ? d.back.share : 1;
-  const logDef = liftLogDefaults(d);
+  const logDef = liftLogDefaults(d), near = live && isNearHardDay(d);
   return rows.map(r=>{
     const baseVol = volFor(r.ex);
     const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
@@ -174,7 +176,7 @@ export function exerciseRowsHtml(d, rows){
             .concat(extras).map(ex=>
             '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseNordic(doseLift(ex, d), d))) + '</option>').join('') +
         '</select>' +
-        '<div class="hp-swap-hint">' + (extras.length ? 'Runs that need no group or equipment are listed too.' : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + ' Set back to Auto to let it rotate.</div>' +
+        '<div class="hp-swap-hint">' + (extras.length ? 'Runs that need no group or equipment are listed too.' : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') + ' Set back to Auto to let it rotate.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
           '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
           '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits ›</button></div>' : '') +
