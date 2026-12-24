@@ -332,8 +332,8 @@ Body Battery is the primary signal when logged:
 |---|---|
 | 65+ | 100% — full session |
 | 45–64 | 85% |
-| 30–44 | 67% |
-| under 30 | 40% — touch only |
+| 30–44 | 67%, a **Lighter** day |
+| under 30 | 40%, an **Easy** day |
 
 Then these can trim the day further:
 
@@ -341,6 +341,29 @@ Then these can trim the day further:
 - **Under 6 hours of sleep** caps it at 85%, even if Body Battery recharged.
 - **Resting HR 5+ bpm above your baseline** caps it at 85%. The baseline is the
   median of your last four weeks of logged mornings and needs at least 5 of them.
+
+What each level does:
+
+- **85%:** one set fewer on the bigger exercises, and lifts at the low end of the
+  week's effort range.
+- **Lighter:** no top speed, hard jumps, hard cuts or layouts, and fewer
+  accelerations. Landing drills stay. Lifts lose about a set and stop at RPE 7.
+  Conditioning and skill work drop to about two-thirds.
+- **Easy:** no speed, jumps, lifts or conditioning. You get mobility, balance and
+  easy throwing instead.
+
+On a practice or game day, a Lighter or Easy check-in also says how much of it to do.
+
+**Work a check-in takes out doesn't come back later in the week.** The one
+exception is an Easy day with the week's only lift: the lift moves to a later day
+that is safe for it, if there is one. If you also mark the day off, only what the
+check-in left can move to another day, so check in first. You can check in, or change it,
+after you have started. Anything ticked stays, and raising it brings the rest back.
+
+**If you are often a bit sore,** two things change. After two Lighter or Easy speed
+days in a row, your next full training day gets three build-up runs. And if at
+least half of the 14 days before Monday were Lighter or Easy, that week's
+conditioning is halved.
 
 Stress and recovery time only add notes — Body Battery already accounts for
 them. No Body Battery? It falls back to your sleep hours minus half your
@@ -448,7 +471,8 @@ when an event is 4–10 weeks out; otherwise **off-season**.
 A prescribed day left completely unchecked past end-of-day, and never marked off,
 is logged as missed. **Games and practices rated Medium or harder count as played**
 on their own, so the optional recovery work on those days never makes them
-missed. A casual Chill/Light pickup day still has work that counts. Three
+missed. An Easy day after a low check-in isn't scored unless you tick something.
+A casual Chill/Light pickup day still has work that counts. Three
 consequences of a missed day:
 
 - Half credit toward recovery-week detection.
@@ -608,6 +632,8 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `SEASON_PHASES` | `data.js` | Off/pre/in-season multipliers |
 | `getProgressionMultipliers` | `engine/progression.js` | Deload-week volume cuts |
 | `getReadinessScale` | `engine/readiness.js` | Body Battery bands and the sleep/soreness fallback |
+| `applyCheckIn` | `engine/check-in.js` | What a Lighter or Easy day takes out, and what it offers instead |
+| `LOW_DAYS_LIMIT`, `SPEED_DAYS_LOST` | `engine/readiness.js` | When frequent low check-ins halve conditioning, and when build-up runs appear |
 | `TEST_TARGETS`, `FOUNDATION_WEEKS_REQUIRED`, `ADHERENCE_FLOOR` | `engine/scoring.js` | The Advanced-tier gate |
 | `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | `engine/planner.js` | Ceilings on how much can land on one day |
 | `PLACE_PENALTY`, `MIN_LIFTS` | `engine/planner.js` | How the week's rest, sprint and lifting days are chosen, and the minimum lifts per week |

@@ -37,19 +37,23 @@ export function renderHowItWorks(){
       <h3>Readiness Check-In (Garmin Forerunner 55)</h3>
       <p>The check-in asks only for what a Forerunner 55 records: <b style="color:var(--ink)">Body Battery at wake-up</b>, sleep hours, resting heart rate, yesterday's average stress, and optionally recovery time left and calories — plus soreness and a note. The Forerunner 55 has no Sleep Score, HRV Status or Training Readiness, so nothing depends on them. Check in on the Today tab, or with the ○ / ✓ button on any day in This Week. Session effort is separate: you set it after training, at the bottom of the workout.</p>
       <p><b style="color:var(--ink)">Body Battery is the primary signal when logged</b> — it is the watch's own composite of heart rate, stress, sleep and activity. Log the wake-up number: it drains all day, so an afternoon reading would trim a day that started fully charged. Sleep hours and soreness are the fallback on days without one.</p>
-      <p><b style="color:var(--ink)">A day with no check-in trains at 100% of prescription.</b> That matters more than it sounds: an earlier version defaulted every unlogged day to a sleep/soreness pair that scored into the "moderate" band, which silently cut every un-logged day to 67% of target with no indication anywhere in the UI. No data is not bad data.</p>
+      <p><b style="color:var(--ink)">A day with no check-in trains at 100% of prescription.</b> That matters more than it sounds: an earlier version defaulted every unlogged day to a sleep/soreness pair that scored into the 67% band, which silently cut every un-logged day to 67% of target with no indication anywhere in the UI. No data is not bad data.</p>
       <table class="hp-ref-table">
         <tr><td>Body Battery 65+</td><td class="d">Full session (100%)</td></tr>
         <tr><td>45–64</td><td class="d">Trimmed (85%)</td></tr>
-        <tr><td>30–44</td><td class="d">Moderate (67%)</td></tr>
-        <tr><td>Under 30</td><td class="d">Touch (40%)</td></tr>
+        <tr><td>30–44</td><td class="d">Lighter (67%)</td></tr>
+        <tr><td>Under 30</td><td class="d">Easy (40%)</td></tr>
         <tr><td>No Body Battery</td><td class="d">Falls back to sleep hours minus half your soreness score</td></tr>
         <tr><td>"Off today"</td><td class="d">Caps the day at 67% regardless of the numbers</td></tr>
         <tr><td>Under 6h sleep</td><td class="d">Caps at 85% even if Body Battery recharged</td></tr>
         <tr><td>Resting HR 5+ bpm high</td><td class="d">Caps at 85% — measured against the median of your last four weeks (needs 5+ logged mornings)</td></tr>
         <tr><td>Stress, recovery time</td><td class="d">Shown as notes only; Body Battery already accounts for them</td></tr>
       </table>
-      <p>What a lower score changes: at 85%, one set fewer on the bigger exercises and lifts at the low end of the week's RPE range. At 67%, fewer sets, lifts capped at RPE 7, and one block less of speed, conditioning and skill. At 40%, a short session with a touch of each quality and lifts capped at RPE 6. Each exercise shows its trimmed sets next to the original, so you can see exactly what changed.</p>
+      <p>What a lower score changes: at 85%, one set fewer on the bigger exercises and lifts at the low end of the week's RPE range. Each exercise shows its trimmed sets next to the original.</p>
+      <p><b style="color:var(--ink)">Lighter (67%)</b> takes out the hardest work first: no top speed, hard jumps, hard cuts or layouts, and fewer accelerations. Landing drills stay. Lifts lose about a set and stop at RPE 7, and conditioning and skill drop to about two-thirds.</p>
+      <p><b style="color:var(--ink)">Easy (40%)</b> has no speed, jumps, lifts or conditioning. You get mobility, balance and easy throwing instead, and with nothing ticked the day isn't scored as missed.</p>
+      <p><b style="color:var(--ink)">Work a check-in takes out doesn't come back later in the week.</b> The one exception is an Easy day with the week's only lift: the lift moves to a later day that is safe for it, if there is one. Feeling ill? Check in before you mark the day off: then only what the check-in left can move to another day. You can check in or change it after you start. Anything ticked stays, and raising the check-in brings the rest back.</p>
+      <p><b style="color:var(--ink)">Often a bit sore?</b> After two Lighter or Easy speed days in a row, your next full training day gets three build-up runs, so you still run fast sometimes. If at least half of the 14 days before Monday were Lighter or Easy, that week's conditioning is halved.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Strength Progression (4-Week Wave)</h3>
@@ -64,7 +68,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Missed Sessions</h3>
-      <p>A prescribed day that is still entirely unchecked after end-of-day — and was never explicitly marked off — is logged as a missed session. Games and practices rated Medium or harder count as <i>played</i> on their own, so the optional recovery work on those days never turns them into missed sessions; a casual Chill/Light pickup day still has work that counts. A missed day has three downstream effects:</p>
+      <p>A prescribed day that is still entirely unchecked after end-of-day — and was never explicitly marked off — is logged as a missed session. An Easy day after a low check-in isn't scored unless you tick something. Games and practices rated Medium or harder count as <i>played</i> on their own, so the optional recovery work on those days never turns them into missed sessions; a casual Chill/Light pickup day still has work that counts. A missed day has three downstream effects:</p>
       <ul style="margin:8px 0; padding-left:20px; color:var(--ink-dim); font-size:12.5px; line-height:1.6;">
         <li>Half credit toward recovery-week detection, alongside explicit days off.</li>
         <li>A rolling 14-day count that trims weekly volume (7% at 2 missed, 15% at 4+), so the generator stops assuming you absorbed work you did not do.</li>

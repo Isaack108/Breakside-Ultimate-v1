@@ -20,7 +20,7 @@ test('no check-in means a full session', () => {
 test('Body Battery bands', () => {
   const at = bb => percent({ bodyBattery: bb });
   assert.deepEqual([100, 65, 64, 45, 44, 30, 29, 0].map(at), [1, 1, 0.85, 0.85, 0.67, 0.67, 0.4, 0.4]);
-  assert.deepEqual([65, 45, 30, 0].map(bb => scale({ bodyBattery: bb }).label), ['Full', 'Trimmed', 'Moderate', 'Touch']);
+  assert.deepEqual([65, 45, 30, 0].map(bb => scale({ bodyBattery: bb }).label), ['Full', 'Trimmed', 'Lighter', 'Easy']);
 });
 
 test('without Body Battery, sleep minus half of soreness decides', () => {
@@ -90,12 +90,12 @@ test('units planned on a speed day at each readiness level', async () => {
   assert.deepEqual(lines, [
     'Mon open: red 5, skill 1 +ankle',
     'Mon open: red 5, skill 1 +ankle',
-    'Mon open: red 3, skill 1 +ankle',
-    'Mon open: red 2 +ankle'
+    'Mon open: red 1, skill 1 +ankle',
+    'Mon open: skill 1, green 1 +ankle'      // easy throwing and mobility
   ]);
 });
 
-test('a lift day keeps its units at 67% and loses them only at 40%', async () => {
+test('a lift day keeps its lifts at 67% and loses them only at 40%', async () => {
   const lifts = [];
   for(const bb of [90, 35, 10]){
     const a = await openApp({ now: MON + 'T09:00' });
@@ -104,19 +104,17 @@ test('a lift day keeps its units at 67% and loses them only at 40%', async () =>
     await a.checkIn('2026-03-04', { bodyBattery: bb });
     lifts.push(summarize(await a.openWeek(MON))[2]);
   }
-  assert.deepEqual(lifts, ['Wed open: orange 4 +hamstring', 'Wed open: orange 4', 'Wed open: orange 2']);
+  assert.deepEqual(lifts, ['Wed open: orange 4 +hamstring', 'Wed open: orange 4', 'Wed open: skill 1, green 1']);
 });
 
-test('LOOKS WRONG: at 67% a speed day still shows all three speed exercises', async () => {
-  // The app says "one block less of speed". Units go from 5 to 3, but 3 units
-  // already give every category, so only the sets come down.
-  const full = await mondayAfterCheckIn(90), low = await mondayAfterCheckIn(35);
-  assert.equal(idsOn(low.week, MON), idsOn(full.week, MON));
+test('at 67% a speed day keeps only the accelerations of its three speed exercises', async () => {
+  const speed = async bb => (await mondayAfterCheckIn(bb)).week.rowsByDate[MON].filter(r => r.color === 'red').map(r => r.ex.id).join(' ');
+  assert.equal(await speed(90), 'r15 r7 r10');
+  assert.equal(await speed(50), 'r15 r7 r10');
+  assert.equal(await speed(35), 'r15');
 });
 
-test('LOOKS WRONG: a low-readiness speed day brings a second speed session the next day', async () => {
-  // Once the day is frozen, the units readiness removed count as still owed, so
-  // the planner puts them on Tuesday. A worse morning means more sprinting.
+test('a low check-in on a speed day never brings a second speed session', async () => {
   const redAfterTicking = async bodyBattery => {
     const { app: a } = await mondayAfterCheckIn(bodyBattery);
     await a.tick(MON);
@@ -124,6 +122,6 @@ test('LOOKS WRONG: a low-readiness speed day brings a second speed session the n
     return { units: w.days.map(d => d.counts.red).join(' '), tuesday: idsOn(w, '2026-03-03') };
   };
   assert.deepEqual(await redAfterTicking(90), { units: '5 0 0 0 0 0 0', tuesday: '' });
-  assert.deepEqual(await redAfterTicking(35), { units: '3 2 0 0 0 0 0', tuesday: 'g15 r16 r7 r10' });
-  assert.deepEqual(await redAfterTicking(10), { units: '2 3 0 0 0 0 0', tuesday: 'g15 r16 r7 r10 s3' });
+  assert.deepEqual(await redAfterTicking(35), { units: '1 0 0 0 0 0 0', tuesday: '' });
+  assert.deepEqual(await redAfterTicking(10), { units: '0 0 0 0 0 0 0', tuesday: '' });
 });

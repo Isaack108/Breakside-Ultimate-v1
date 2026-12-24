@@ -305,16 +305,15 @@ test('a low check-in trims landing sets with the rest of the day', async () => {
   assert.match(app.call('exerciseRowsHtml', w.days[0], landingOn(w, MON)), /2x4[^·]*trimmed from 3x4/);
 });
 
-test('landing days still open with a warm-up when a low check-in empties the rest', async () => {
+test('landing days still open with a warm-up when a low check-in cuts the rest', async () => {
   const app = await trainedFor(4);
   const w = await app.openWeek(MON);
   assert.equal(landingDays(w).length, 3);
   for(const d of landingDays(w)){
-    app.setClock(d.dateStr + 'T09:00');
-    await app.noticeNewDay();
-    await app.checkIn(d.dateStr, { bodyBattery: 5 });
+    await app.checkIn(d.dateStr, { bodyBattery: 35 });
     const rows = (await app.openWeek(MON)).rowsByDate[d.dateStr];
-    if(rows.some(r => r.catKey === 'landing')) assert.equal(rows[0].ex.id, 'g15', d.day);
+    assert.ok(rows.some(r => r.catKey === 'landing'), d.day);
+    assert.equal(rows[0].ex.id, 'g15', d.day);
   }
 });
 

@@ -1,20 +1,23 @@
 // One day's exercises: the rows with their ticks, swaps, how-tos and logged sets, and
 // the chips and notes about the day. Shared by the Today and week views.
-import { COLOR_ORDER, COLORS, estMinutes, TRAINABLE } from '../data.js';
-import { esc } from '../util.js';
+import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
+import { esc, mondayOf } from '../util.js';
 import {
-  checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog, overridesCache,
-  saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
+  checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, loadReadiness, lockDay, overloadLog,
+  overridesCache, saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
+import { removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
 import {
   catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, trimMinutes, warmUpNote
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
+import { BUILD_UPS, getReadinessScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate } from '../engine/scoring.js';
 import { extraSwaps } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
+import { loadWeekData } from '../engine/week.js';
 import { $$, toast } from './dom.js';
 import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
@@ -51,7 +54,7 @@ export function dayChipsHtml(d, withTime){
     const n = pillarCount(d, color);
     if(n <= 0) return;
     const c = COLORS[color];
-    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !(d.rows && d.rows.some(r=>r.color === 'red' && isStopOrCut(r.catKey))) ? ' (low volume, still max effort)' : '');
+    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !isTrimmed(d) && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS))) ? ' (low volume, still max effort)' : '');
     const rpeTarget = color==='orange' ? liftTarget(d) : null;
     html += '<div class="hp-chip" style="background:' + c.dim + '; color:' + c.hex + '">' + c.label + ' · ' + sizeText +
       (rpeTarget ? ' · ' + rpeTarget.label : '') + '</div>';
@@ -93,6 +96,14 @@ export function daySummaryText(d){
   return parts.join(' · ') || 'Rest';
 }
 
+// The other exercises of a row's kind. A plain lift standing in for an Advanced
+// lift-and-jump pair is of a kind Advanced no longer plans, so it comes from the bank.
+function swapList(r, live){
+  const cat = (live ? catsForPlan : catsFor)(r.color).find(c=>c.key === r.catKey);
+  if(cat) return cat.list;
+  const bank = findCategory(r.color, r.catKey);
+  return bank && !bank.tier && r.catKey === 'squat_hinge' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
+}
 export function exerciseRowsHtml(d, rows){
   const overrides = overridesCache[d.dateStr] || {};
   // The check-in trims sets on any day, frozen or not: a frozen plan stores
@@ -106,12 +117,13 @@ export function exerciseRowsHtml(d, rows){
     const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
     const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, eased.length ? EASE_SCALE : 1);
     let shownVol = setScale < 1 ? adjustVolForReadiness(baseVol, setScale) : baseVol;
-    if(eased.length) shownVol = trimMinutes(shownVol, EASE_SCALE);
+    // A Lighter day also shortens timed conditioning and skill work.
+    if(eased.length || (isLighterScale(readinessScale) && (r.color === 'blue' || r.color === 'skill'))) shownVol = trimMinutes(shownVol, EASE_SCALE);
     const rpeScale = Math.min(readinessScale, eased.length ? EASE_SCALE : 1);
     const logRec = (overloadLog[d.dateStr] || {})[r.slotKey];
     const prevLog = lastLoadFor(r.ex.id, d.dateStr);
     const loggable = r.color === 'orange';
-    const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || !exerciseBlocked(ex));
+    const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || (!exerciseBlocked(ex) && swapFitsCheckIn(d, r, ex)));
     return '<div>' +
       '<div class="hp-ex-row" data-slotkey="' + r.slotKey + '" data-date="' + d.dateStr + '" data-color="' + r.color + '" data-catkey="' + r.catKey + '" data-exid="' + r.ex.id + '">' +
         '<div class="hp-ex-color-tab" style="background:' + COLORS[r.color].hex + '"></div>' +
@@ -144,7 +156,7 @@ export function exerciseRowsHtml(d, rows){
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
           '<option value="">— Auto (rotates weekly) —</option>' +
-          (live ? catsForPlan : catsFor)(r.color).filter(c=>c.key===r.catKey).reduce((acc,c)=>c.list,[]).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId))
+          swapList(r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId))
             .concat(extras).map(ex=>
             '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseLift(ex, d))) + '</option>').join('') +
         '</select>' +
@@ -263,7 +275,14 @@ export function wireExerciseRows(container, d, rows, rerender){
 
 export async function toggleDayOff(dateStr){
   const current = dateStatusCache[dateStr] || {level:0, off:false};
-  await saveDateStatus(dateStr, {level: current.level, off: !current.off});
+  const status = {level: current.level, off: !current.off};
+  // What a low check-in took out of the day stays gone; only the rest may move.
+  const readinessScale = getReadinessScale(await loadReadiness(dateStr), dateStr);
+  if(status.off && isTrimmed({ readinessScale })){
+    const { week } = await loadWeekData(mondayOf(dateStr));
+    status.removed = removedUnits(week.days.find(d=>d.dateStr === dateStr));
+  }
+  await saveDateStatus(dateStr, status);
 }
 export async function toggleDayLock(d, rows){
   if(isDayLocked(d.dateStr)) await unlockDay(d.dateStr);

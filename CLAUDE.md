@@ -60,6 +60,7 @@ To test offline, run `node tools/build-site.mjs`, serve `dist/` and open <http:/
 - **Dates are local `YYYY-MM-DD` strings.** Never use `toISOString()` to make one: it converts to UTC and can shift the day.
 - **Exercise IDs and list order are data.** They drive saved ticks, swaps and rotation, so renaming, reordering or inserting changes what users see and what their history means.
 - **Viewing a week can write to it.** Opening a week can freeze past days' results, so a scoring change rewrites history. Test scoring changes on a throwaway browser profile.
+- **A low check-in is applied on top of the week, not planned into it.** Plans are built and stored at full size (`d.planned`, `d.fullRows`), and `applyCheckIn` hides work from there. Trimming inside the planner would make the lost work owed again later in the week.
 - **Save only through `storageAPI`** (or the save functions in `state.js`). Signed in, writing to `localStorage` directly is undone by the next update from Firestore.
 - **A new storage key goes in the `other` cloud document** unless you add it to the lists in `js/storage/cloud-docs.js`. Add it there if it holds history, so devices merge it entry by entry.
 - **Sign-in must work from both addresses**, `.firebaseapp.com` and `.web.app`. `authDomainFor` uses the page's own; Safari blocks sign-in when they differ.

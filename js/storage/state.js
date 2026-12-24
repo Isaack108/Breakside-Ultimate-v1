@@ -12,11 +12,11 @@ export function setToday(date){ todayDate = date; todayStr = toISODate(date); }
 // ---------- state ----------
 export let checklistCache = {};   // dateStr -> Set of slotKeys
 export let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
-export let dateStatusCache = {};  // dateStr -> {level, off} manual per-date settings, persistent
+export let dateStatusCache = {};  // dateStr -> {level, off, removed} manual per-date settings, persistent; `removed` is what a low check-in had taken out of a day before it was marked off
 export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength}]
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done}
-export let planCache = {};        // dateStr -> frozen prescription {counts, prehab, rest, rows, why, tier} or null
+export let planCache = {};        // dateStr -> frozen prescription (see freezeDay) or null
 export let overloadLog = {};      // dateStr -> { slotKey: {exId, w, reps, rpe} }
 export let tests = [];            // [{id, date, bw, oneRm, jump, height, landA, landB, landC, shuttle, shuttleTarget}]
 export let activities = [];       // [{id, date, type, min, hr, kcal, source, name}]
@@ -90,6 +90,12 @@ export async function saveDayOverrides(dateStr){
 // progress could change under you. Rows keep the default exercise, not a
 // swap, so swaps stay separate and can still be reset to Auto. The tier is kept
 // because it sets how much of each lift the day had (see engine/lifting.js).
+// `counts` and `rows` are the day at full size, whatever the check-in said, so the
+// week always counts the whole day as used and nothing taken out is owed again. The
+// check-in is applied on top (see engine/check-in.js) for as long as the day lasts.
+// Once it is over, `scale` keeps the check-in's level and `shown` the exercises it
+// left, if any went, so editing that check-in later changes nothing.
+// Version 1 plans hold what was left after the check-in, and are shown as they are.
 const isPlan = p => isObj(p) && isObj(p.counts) && Array.isArray(p.rows);
 export async function loadDayPlan(dateStr){
   if(planCache[dateStr] !== undefined) return planCache[dateStr];
@@ -97,13 +103,26 @@ export async function loadDayPlan(dateStr){
   planCache[dateStr] = safeParse(res, null, 'plan:' + dateStr, isPlan);
   return planCache[dateStr];
 }
+const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color, catKey:r.catKey,
+  occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex }));
+const finished = (d, rows) => Object.assign({ scale: d.readinessScale ? d.readinessScale.scale : 1 },
+  d.fullRows && d.fullRows !== rows ? { shown: storedRows(rows) } : {});
+// Whether the check-in still applies to a day, rather than being settled.
+export const planIsOpen = plan => !plan || (plan.v >= 2 && plan.scale === undefined);
+// Settles a day that was started or locked, once it is over.
+export async function finishDay(d, rows){
+  const plan = planCache[d.dateStr];
+  if(!plan || plan.preview || !planIsOpen(plan)) return;
+  Object.assign(plan, finished(d, rows));
+  await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
+}
 // `preview` keeps the plan in memory only, while the player's newest history is
 // still on its way (see historyMode in sync.js); a real freeze replaces it.
 export async function freezeDay(d, rows, why, preview){
   if(!d || d.status.isOff || (planCache[d.dateStr] && !planCache[d.dateStr].preview)) return;
-  const plan = { v:1, why, tier: settings.tier, counts: Object.assign({}, d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
-    rows: rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color, catKey:r.catKey,
-      occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex })) };
+  const plan = { v:2, why, tier: settings.tier, counts: Object.assign({}, d.planned || d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
+    rows: storedRows(d.fullRows || rows) };
+  if(why === 'past') Object.assign(plan, finished(d, rows));
   planCache[d.dateStr] = plan;
   if(preview){ plan.preview = true; return; }
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
@@ -157,6 +176,7 @@ export async function loadDateStatus(dateStr){
 }
 export async function saveDateStatus(dateStr, val){
   const prev = dateStatusCache[dateStr] || {level:0, off:false};
+  if(val.off && prev.off && prev.removed) val = Object.assign({ removed: prev.removed }, val);
   dateStatusCache[dateStr] = val;
   clearProgressionMemo();
   await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(val));
@@ -230,12 +250,13 @@ export async function setDaySubstitution(dateStr, substitution){
 // counts, so a locked day keeps the same workout as well as the same size.
 export async function lockDay(dateStr, dayInfo, rows){
   lockedDays[dateStr] = true;
+  const counts = dayInfo.planned || dayInfo.counts;
   lockedDayPrescriptions[dateStr] = {
-    orange: dayInfo.counts.orange || 0,
-    red: dayInfo.counts.red || 0,
-    blue: dayInfo.counts.blue || 0,
-    skill: dayInfo.counts.skill || 0,
-    green: dayInfo.counts.green || 0
+    orange: counts.orange || 0,
+    red: counts.red || 0,
+    blue: counts.blue || 0,
+    skill: counts.skill || 0,
+    green: counts.green || 0
   };
   await saveLockedDays();
   if(rows) await freezeDay(dayInfo, rows, 'locked');

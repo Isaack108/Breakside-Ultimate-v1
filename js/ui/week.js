@@ -6,7 +6,9 @@ import {
   saveDateStatus, saveEvents, settings, todayStr
 } from '../storage/state.js';
 import { getEffectiveStatus } from '../engine/calendar.js';
+import { practiceAdvice } from '../engine/check-in.js';
 import { isAdvanced } from '../engine/limits.js';
+import { lowWeeksNote } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
@@ -185,6 +187,7 @@ export async function renderDays(){
       ' in the last 14 days</b> — weekly volume ' + missedInfo.label + ' rather than assuming you absorbed the work you did not do. ' +
       'Check the boxes as you go, or mark a day off explicitly, and this clears itself.</div>';
   }
+  if(week.lowWeeks) phaseBanner += '<div class="hp-warning-banner">' + lowWeeksNote(week.lowWeeks) + '</div>';
   $('#hp-phase-banner').innerHTML = limitsBannerHtml() + phaseBanner;
 
   const unplacedTotal = unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill;
@@ -255,6 +258,7 @@ export async function renderDays(){
         (note ? '<div class="hp-day-note">' + esc(note) + '</div>' : '') +
         (d.readinessScale.scale < 1.0 ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">Set to ' +
           Math.round(d.readinessScale.scale*100) + '% by the check-in: ' + readinessEffectText(d.readinessScale.scale) + '. ' + esc(d.readinessScale.note) + '</div>' : '') +
+        (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
         exerciseRowsHtml(d, rows) +
         '<button class="hp-link-btn" data-role="open-day">Open in Today view ›</button>' +
       '</div>';

@@ -118,7 +118,7 @@ Landing practice is among the best-supported ways to protect the knee ([research
 - **When:** right after the warm-up, before sprints, while fresh.
 - **Which days:** the speed day, then field days between Tuesday and Saturday, those without a lift first. Never on back-to-back days, a rest day, a game or practice day, or in a tournament window. Extra days are never a pickup or a lift-only day.
 - **Squeezed sessions keep it.** It is not part of the speed units, and it doesn't count toward the exercise limit below, because counting it pushed Nordics out of busy weeks.
-- **A low check-in** trims its sets like the rest of the day, but leaves the drills in.
+- **A Lighter check-in** trims its sets like the rest of the day, but leaves the drills in. An Easy one takes them out.
 
 | Trained weeks | Foot contacts on the speed day | On other days | Days a week |
 |---|---|---|---|
@@ -154,21 +154,36 @@ Garmin Body Battery is the primary signal because it already combines heart-rate
 
 | Body Battery | Fallback score | Day scales to |
 |---|---|---|
-| 65+ | 5.0+ | 100% |
-| 45–64 | 3.5–4.9 | 85% |
-| 30–44 | 2.0–3.4 | 67% |
-| Under 30 | Under 2.0 | 40% |
+| 65+ | 5.0+ | 100%, Full |
+| 45–64 | 3.5–4.9 | 85%, Trimmed |
+| 30–44 | 2.0–3.4 | 67%, Lighter |
+| Under 30 | Under 2.0 | 40%, Easy |
 
 - **No check-in means 100%.** No data must not be treated as bad data. An early version silently cut every unlogged day to 67%.
 - **Further caps:** "Off today" at 67%. Under 6 hours of sleep at 85%, when Body Battery is the signal. Resting heart rate 5+ bpm above the four-week median at 85%, once at least 5 mornings are logged.
 
-Low readiness reduces both volume and intensity:
+A low check-in takes out the most intense work first, because that is what carries the injury risk. The levels and amounts are a coach's judgement (tier C).
 
-| Scale | Sets | Lift RPE cap | Units |
+| | Trimmed (85%) | Lighter (67%) | Easy (40%) |
 |---|---|---|---|
-| 85% | 4 sets become 3; 3 stay at 3 | Low end of the day's range | Unchanged |
-| 67% | About two-thirds, never below 2 | 7 | Red, Blue and Skill cut; Orange unchanged |
-| 40% | About 40% | 6 | All four cut |
+| **Speed and jumps** | 4 sets become 3; 3 stay at 3 | Accelerations only, about two-thirds of the sets, plus the landing drills | None, landing drills included |
+| **Lifts** | The same sets rule; RPE at the low end of the day's range | About two-thirds of the sets, never below 2; RPE 7 at most. Advanced's lift-and-jump pairs become a plain squat or hinge | None |
+| **Conditioning and skill** | The same sets rule | About two-thirds of the sets, minutes or throws. Hard cuts, jumps and layouts give way to easier work of the same kind; small-sided games give way to tempo or easy aerobic work | Easy throwing only |
+| **Nordics and Copenhagens** | As planned | None | None |
+| **Offered instead** | – | – | Mobility, balance, easy throwing |
+| **Practice or game** | – | "Warm up fully, tell your captain, sit out about a third, no layouts" | "Throw and walk through only, or stay home" |
+
+- **Removed work is never owed.** The week is planned and stored at full size and the check-in is applied on top, so what it takes out counts as used. Before, a low check-in on a speed day could add a second speed session the next day.
+- **One exception: the week's only lift.** If an Easy day takes it out, it moves to a later open day. That day can't hold speed or a lift, be the rest day or another Lighter or Easy day, come right before a hard day or within two days before a tournament, or be the day after one. It is cut to 2 units if the day also has conditioning or more than one unit of skill. With no such day, it is dropped.
+- **Marking a low day off, or swapping it, moves only what the check-in left.** The rest stays gone, unless the check-in is raised. The check-in has to come first: marking the day off and then checking in low still moves the full day ([known issue](decisions.md#phase-3-day-controls)).
+- **Checking in after starting still counts.** Ticked work always stays, and raising the check-in brings the rest back.
+- **A finished day doesn't change** if its check-in is edited later.
+
+**Someone who is always a bit sore must still sprint sometimes.** Here a trim means Lighter or Easy, not 85%.
+
+- **Two trimmed speed days in a row:** the next untrimmed training day gets 3 build-up runs to 85–90%, once. They replace the build-ups in the warm-up. Never on a rest or game day, in a tournament window, on the first day back or the day before a hard one. A full speed day starts the count again, and it looks back three weeks.
+- **At least 7 of the 14 days before Monday trimmed:** conditioning is halved that week. Counting on Monday means it never changes midweek.
+- **Three Mondays running:** the app also suggests seeing a clinician. A clinician should check that wording before v1.0.
 
 ## Foundation lifting
 
@@ -244,6 +259,7 @@ Exceptions:
 - A logged activity that day makes it *logged externally*, because evidence the session happened outweighs an unticked box.
 - Tournament days are never scored, since recording the hardest training of the block as missed inverts the signal.
 - Medium-or-harder games and practices count as played.
+- An Easy day with nothing ticked isn't scored, because resting when you feel that bad isn't a missed session.
 - Only the last 13 days can be scored.
 - Signed in, a day's score is saved only after the player's history has loaded and the server has confirmed it is current. Until then it is worked out for the screen only. This stops a device unused for weeks from recording missed days over real training.
 
@@ -287,6 +303,9 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Base weekly targets | Orange 6, Red 5, Blue 6, Skill 4 | C |
 | Body Battery bands | 65 / 45 / 30 | C |
 | Readiness fallback | Sleep − 0.5 × soreness | C |
+| What a Lighter and an Easy day take out | See [Readiness](#readiness) | C |
+| Build-ups after lost speed days | 3 runs to 85–90%, after 2 in a row | C |
+| Conditioning halved for frequent low check-ins | 7 of 14 days; a clinician suggested at 3 weeks | C |
 | Missed-session trim | 2 → ×0.93; 4+ → ×0.85 | C |
 | Missed session toward recovery week | 0.5 | C |
 | Recovery-week thresholds | 0.4 and 0.6 | C |
@@ -312,7 +331,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | Exercises a day before prehab is refused | 10, or 8 on a pickup day |
 | Short-sleep and resting-HR caps | Under 6 h; 5+ bpm; 85% |
 | "Off today" cap | 67% |
-| Readiness RPE caps | 7 at 67%, 6 at 40% |
+| Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Shuttle target ceiling | 75 s |
 | Wave pause threshold | Under half of lift exercises ticked |
 | Auto season thresholds | 28 and 70 days; 3 and 5 games |
@@ -334,7 +353,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 - **1. Deload shape.** An off- or pre-season deload cuts Orange to 4 units, normally two shorter lifts of three exercises. Frequency is kept, but sets per exercise are not reduced. Should they be?
 - **2. Units.** Is a slot count defensible, or should volume be sets × load × RPE, or session-RPE minutes? This is the most expensive change possible, so a coach should say it is necessary first.
-- **5. Readiness lever.** Low readiness now cuts both sets and RPE. Is that the right balance, and which error is worse for a poorly recovered player?
+- **5. Readiness lever.** Low readiness now cuts sets and RPE, and takes the hardest exercises out. Is that the right balance, and which error is worse for a poorly recovered player?
 - **4. Is skill work cheap?** The bank includes distance ladders, 12–15 full-field pulls and repeated layouts. Should throwing have its own cap? Should layouts be kept away from games, as plyometrics are?
 - **3. Speed frequency.** Would two shorter exposures beat one concentrated session, and does that change in-season?
 - **8. Maintenance for a novice.** Does two-thirds volume hold for someone still in their most productive stretch? Is a worst case of a third of base volume a problem?
@@ -356,7 +375,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 | Blue sessions | Built from units | Season templates of one or two drills |
 | Skill session | Every category at 3 units | Three categories at most, rotating |
 | Work that doesn't fit | Always dropped | Trimmed, but minimum lifts and speed are protected |
-| Low readiness | Removes exercises, RPE unchanged | Cuts sets and caps RPE; removes units only at 67% and below |
+| Low readiness | Removes exercises, RPE unchanged | Cuts sets and caps RPE. At 67% and below, takes out the hardest work first; at 40%, leaves only easy work |
 | 85% band | Did nothing to a 3-unit session | Cuts 4 sets to 3 and holds RPE at the low end |
 | Wave pause | Also paused in weeks with many days off | Days off never pause it; a week of mostly unticked lifts does |
 | Recovery-week ratio | All days off counted | The first two each week don't |
@@ -371,7 +390,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, easier replacements and build-ups after low check-ins, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

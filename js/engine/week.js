@@ -3,24 +3,28 @@
 import { COLOR_ORDER, findCategory, findExercise, TRAINABLE } from '../data.js';
 import { addDays, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
-  checklistCache, clearProgressionMemo, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
+  checklistCache, clearProgressionMemo, finishDay, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
   loadDayPlan, loadReadiness, overridesCache, planCache, saveCompliance, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { SEASON_GAME_WINDOW } from './calendar.js';
+import { applyCheckIn, countsLeft } from './check-in.js';
 import { doseLanding, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, liftTarget } from './lifting.js';
 import { catsForPlan, exerciseBlocked } from './limits.js';
 import {
-  blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, getOrderNote, pickExercise,
+  blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
   PLACED_CATS, SKILL_ROTATION, withOccurrence
 } from './planner.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
-import { RHR_BASELINE_DAYS } from './readiness.js';
+import { BUILD_UPS, isEasyScale, RHR_BASELINE_DAYS, SPEED_LOOKBACK_DAYS } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
 import { doseSpeed, findSwap } from './speed.js';
+
+// The exercise a stored row was planned with.
+const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
 
 // ---------- build the week's exercise rows ----------
 // Rows are built once for the whole week so exercise rotation stays consistent
@@ -29,6 +33,12 @@ import { doseSpeed, findSwap } from './speed.js';
 function buildWeekRows(days){
   const categoryUsage = {};
   const out = {};
+  // A lift moved off an Easy day (see planner.js) keeps its exercises, so the day it
+  // left does not use up a turn.
+  const countUse = (d, color, catKey)=>{
+    if(color === 'orange' && d.liftMoved) return;
+    categoryUsage[color + ':' + catKey] = (categoryUsage[color + ':' + catKey] || 0) + 1;
+  };
   // Rotation is seeded by the week being built, not the week on screen, so the
   // Today view and the week view always agree on which exercise a slot gets.
   // Lifts are seeded by the strength wave instead, so the same lifts run for a
@@ -43,12 +53,13 @@ function buildWeekRows(days){
   let blueSession = weekNo, skillSession = weekNo;
   // One step along per landing day, starting one further each week.
   let landingTurn = weekIndex(seedMonday);
-  const makeRow = (color, cat, exercise, baseEx, slotKey, occurrence, orderRank, orderIndex)=>({
-    ex: exercise, baseExId: baseEx.id, color, slotKey, catLabel: cat ? cat.label : '', catKey: cat ? cat.key : '',
-    advanced: !!((cat && cat.tier === 'advanced') || exercise.tier === 'advanced'),
-    orderRank, orderIndex, orderNote: orderIndex ? getOrderNote(color, cat ? cat.key : '', orderIndex - 1) : null,
-    occurrence
-  });
+  // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
+  const finishRows = (d, rows)=>{
+    d.fullRows = doseLifts(doseSpeed(doseLanding(rows, d), d), d);
+    d.planned = d.counts;
+    out[d.dateStr] = applyCheckIn(d, d.fullRows);
+    d.counts = countsLeft(d, out[d.dateStr]);
+  };
   days.forEach(d=>{
     const wd = d.day;
     const overrides = overridesCache[d.dateStr] || {};
@@ -66,7 +77,7 @@ function buildWeekRows(days){
       const live = d.dateStr >= todayStr;
       d.plan.rows.forEach(p=>{
         const cat = findCategory(p.color, p.catKey);
-        const baseEx = findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
+        const baseEx = plannedExercise(p);
         let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
         let planned = baseEx;
         if(live && exerciseBlocked(exercise)){
@@ -79,14 +90,23 @@ function buildWeekRows(days){
           // keeps once it is over.
           exercise = alt; planned = alt;
         }
-        const usageKey = p.color + ':' + p.catKey;
-        categoryUsage[usageKey] = (categoryUsage[usageKey] || 0) + 1;
+        countUse(d, p.color, p.catKey);
         rows.push(makeRow(p.color, cat, exercise, planned, p.slotKey, p.occurrence, p.orderRank, p.orderIndex));
       });
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
       if(d.plan.rows.some(p=>p.color === 'skill')) skillSession++;
       if(d.landing) landingTurn++;
-      out[d.dateStr] = doseLifts(doseSpeed(doseLanding(rows, d), d), d);
+      finishRows(d, rows);
+      // A day that is over shows what its check-in left.
+      if(d.plan.shown){
+        out[d.dateStr] = d.plan.shown.map(p=>{
+          const kept = d.fullRows.find(r=>r.slotKey === p.slotKey);
+          if(kept) return kept;
+          const cat = findCategory(p.color, p.catKey), baseEx = plannedExercise(p);
+          return makeRow(p.color, cat, findSwap(cat, overrides[p.slotKey]) || baseEx, baseEx, p.slotKey, p.occurrence, p.orderRank, p.orderIndex);
+        });
+        d.counts = countsLeft(d, out[d.dateStr]);
+      }
       return;
     }
     COLOR_ORDER.forEach(color=>{
@@ -159,7 +179,7 @@ function buildWeekRows(days){
           const slotKey = wd + ':' + color + ':' + item.cat.key + ':' + item.occurrence;
           const usageKey = color + ':' + item.cat.key;
           const usageIndex = categoryUsage[usageKey] || 0;
-          categoryUsage[usageKey] = usageIndex + 1;
+          countUse(d, color, item.cat.key);
           const pick = choose(item.cat, slotKey, usageIndex, color === 'orange' ? liftSeed : weekSeed);
           const catOrder = orderKeys.indexOf(item.cat.key);
           built.push(makeRow(color, item.cat, pick.exercise, pick.defaultEx, slotKey, item.occurrence,
@@ -169,6 +189,10 @@ function buildWeekRows(days){
       built.sort((a,b)=> a.orderRank - b.orderRank || a.occurrence - b.occurrence);
       built.forEach(r=>rows.push(r));
     });
+    if(d.buildUps){
+      const cat = findCategory('red', 'acceleration'), ex = findExercise(BUILD_UPS);
+      rows.unshift(makeRow('red', cat, ex, ex, wd + ':red:acceleration:build-ups', 0, -1, null));
+    }
     // The landing block comes before everything but the warm-up, while legs are fresh.
     if(d.landing){
       const cat = findCategory('green', LANDING_CAT);
@@ -194,7 +218,7 @@ function buildWeekRows(days){
       const exercise = overrideId ? (warmOk.find(x=>x.id===overrideId) || base) : base;
       rows.unshift(makeRow('green', warm, exercise, base, slotKey, 0, -1, null));
     }
-    out[d.dateStr] = doseLifts(doseSpeed(doseLanding(rows, d), d), d);
+    finishRows(d, rows);
   });
   return out;
 }
@@ -227,6 +251,8 @@ export async function loadWeekData(mondayStr){
   // The days either side: a landing block on one keeps landings off its neighbour.
   await loadDayPlan(toPreload[0]);
   await loadDayPlan(toPreload[8]);
+  // Three weeks of earlier plans show whether recent speed days were trimmed.
+  for(let i = 2; i <= SPEED_LOOKBACK_DAYS; i++) await loadDayPlan(addDays(dates[0], -i));
   let week = computeCustomWeek(dates);
   let rowsByDate = buildWeekRows(week.days);
   const mode = historyMode();
@@ -234,7 +260,7 @@ export async function loadWeekData(mondayStr){
     const rows = rowsByDate[d.dateStr] || [];
     const lifts = rows.filter(r=>r.color === 'orange');
     snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, d.status.source,
-      { played: d.cls === 'blocked' && d.status.source === 'manual', op: lifts.length, od: countDone(d.dateStr, lifts) });
+      { played: d.cls === 'blocked' && d.status.source === 'manual', easy: isEasyScale(d.readinessScale.scale), op: lifts.length, od: countDone(d.dateStr, lifts) });
   });
   // Finished days inside the scoring window are frozen exactly as they were
   // scored, so nothing later can rewrite them.
@@ -243,7 +269,7 @@ export async function loadWeekData(mondayStr){
     if(mode !== 'wait' && canSnapshot(d.dateStr) && !planCache[d.dateStr] && !d.status.isOff){
       await freezeDay(d, rowsByDate[d.dateStr] || [], 'past', mode === 'preview');
       froze = true;
-    }
+    } else if(mode === 'save' && canSnapshot(d.dateStr) && !d.status.isOff) await finishDay(d, rowsByDate[d.dateStr] || []);
   }
   if(compliancePendingSave || froze){
     if(compliancePendingSave){
