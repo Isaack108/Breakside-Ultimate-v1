@@ -12,12 +12,13 @@ import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { HAMSTRING_CAT, nordicSetsFor } from './practice.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
 import {
-  BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, isEasyScale, isTrimmed, lowerBand, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
+  BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, hasUpperSpot, isEasyScale, isTrimmed, lowerBand, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
   speedDaysLostBefore
 } from './readiness.js';
 import { canSnapshot, missedLoadMultiplier, scoreOn, weeksTrainedBefore } from './scoring.js';
 import { FLYING, flyingFor } from './speed.js';
-import { assumeDone, firstRuns, isExplained, returnOn, standings } from './time-away.js';
+import { ARM_CARE, HARD_THROW_GAP, isHardThrow, nearTournament, plansHardThrows, throwFits, THROWING_CAT, throwStepFor, tickedHardThrows } from './throwing.js';
+import { assumeDone, firstRuns, isExplained, isJustBack, returnOn, standings } from './time-away.js';
 
 // ---------- session-building engine ----------
 // Blue's categories are NOT complementary — RSA, aerobic tempo and
@@ -180,7 +181,8 @@ const PLANNED_REST_ALLOWANCE = 2;
 // Medium-or-harder practices, games or tournament days.
 const PREHAB_PER_WEEK = {
   hamstring: { offseason: 2, preseason: 2, inseason: 2 },
-  ankle:     { offseason: 2, preseason: 2, inseason: 2 }
+  ankle:     { offseason: 2, preseason: 2, inseason: 2 },
+  arm:       { offseason: 2, preseason: 2, inseason: 2 }
 };
 const BUSY_WEEK_SESSIONS = 2;
 // Days a tournament needs clear of Nordics, and between one Nordic session and the next.
@@ -188,7 +190,8 @@ const NORDICS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
 // A prehab block is only added to a day with room for it, so a lift day does
 // not end up at a dozen exercises. A pickup day's budget is lower because the
 // pickup itself comes on top.
-const DAY_EXERCISE_BUDGET = { normal: 10, pickup: 8 };
+// Arm care is three short exercises, so it may go a little over.
+const DAY_EXERCISE_BUDGET = { normal: 10, pickup: 8 }, ARM_CARE_OVER = 2;
 
 export function computeCustomWeek(dates){
   const weeks = weeksTrainedBefore(dates[0]);
@@ -607,6 +610,7 @@ export function computeCustomWeek(dates){
       if(d.plan && !planIsOpen(d.plan)) d.back = d.plan.back || null;
       else if(d.status.isOff || d.isRest || (over && !d.plan && !(known[d.dateStr] && isExplained(known[d.dateStr])))) d.back = null;
       else d.back = returnOn(over ? known[d.dateStr] || st : st, d.dateStr, d.session !== null);
+      d.justBack = isJustBack(over ? known[d.dateStr] || st : st, d.dateStr);
       if(d.back && d.back.level && planIsOpen(d.plan)) d.readinessScale = lowerBand(d.readinessScale, d.back.level);
       if(d.back && d.back.weeks) d.nordicSets = Math.min(d.nordicSets, d.back.week + 1);
       // A week whose practices leave no room for speed work still gets a few short
@@ -661,10 +665,11 @@ export function computeCustomWeek(dates){
   // Conditioning is one or two drills (see BLUE_TEMPLATES), and a training day
   // opens with a warm-up. The landing block and the parts of a practice warm-up are left
   // out: they are a few short drills, and counting them pushed Nordics out of busy weeks.
+  const prehabSize = k => (catsForPlan('prevention').find(c=>c.key === k) || {list:[]}).list.length;
   const plannedExercises = d => Object.keys(d.counts).reduce((sum, c)=> sum + (d.counts[c] <= 0 ? 0
       : c === 'blue' ? Math.min(2, d.counts.blue)
       : buildQueue(d.counts[c], catsForPlan(c), c).length), 0) +
-    d.prehab.reduce((sum, k)=> sum + ((catsForPlan('prevention').find(c=>c.key === k) || {list:[]}).list.length), 0) +
+    d.prehab.reduce((sum, k)=> sum + prehabSize(k), 0) +
     (TRAINABLE.some(k=>d.counts[k] > 0) || d.cls === 'semi' ? 1 : 0);
   // Foundation's landing block: the speed day first, then the earliest practices, then
   // the earliest other field days, never next to another landing day. Extra days are
@@ -692,6 +697,45 @@ export function computeCustomWeek(dates){
     add(extra);
   }
   placeLanding();
+  // One day a week has hard throwing, and none near a tournament. A day already started keeps
+  // its turn, even with nothing ticked.
+  const lowForArm = d => isTrimmed(d) || hasUpperSpot(d);
+  const removedFrom = d => daySubstitutions[d.dateStr] ? daySubstitutions[d.dateStr].removed : d.status.isOff ? dateStatusCache[d.dateStr].removed : null;
+  function placeHardThrows(){
+    info.forEach(d=>{
+      const now = throwStepFor(d, info), kept = d.plan ? d.plan.throwStep : now;
+      d.throwStep = !planIsOpen(d.plan) ? kept : kept === undefined ? now : Math.min(kept, now);
+      d.throwsOff = nearTournament(d.dateStr) ? 'event' : d.throwStep < 0 ? 'arm' : null;
+    });
+    const monday = dates[0], throwing = catsForPlan('skill').find(c=>c.key === THROWING_CAT);
+    const taken = [];
+    for(let i = 1; i < HARD_THROW_GAP; i++) [addDays(monday, -i), addDays(dates[6], i)].forEach(ds=>{ if(plansHardThrows(ds, planCache[ds]) || tickedHardThrows(ds)) taken.push(ds); });
+    const near = d => taken.some(ds=>Math.abs(daysBetween(ds, d.dateStr)) < HARD_THROW_GAP);
+    const throwsHard = d => (d.cls === 'open' || d.cls === 'semi') && d.counts.skill > 0 && !d.throwsOff;
+    // Ticked hard throwing was done, even if the day has been planned again or marked off since.
+    const done = info.filter(d=>tickedHardThrows(d.dateStr)), over = d => !planIsOpen(d.plan);
+    const planned = info.filter(d=>d.plan && plansHardThrows(d.dateStr, d.plan));
+    let used = done.length > 0 || planned.some(over);
+    done.forEach(d=>{ if(!over(d) && throwsHard(d)) d.hardThrows = true; });
+    planned.forEach(d=>{
+      if(over(d) || d.hardThrows || d.throwsOff) return;
+      if(used || near(d)) d.throwsOff = 'week';
+      else d.hardThrows = used = true;
+    });
+    // One that a low check-in took out isn't owed.
+    const removed = info.some(d=>{
+      const r = removedFrom(d);
+      return !!r && r.throws && lowForArm(d);
+    });
+    if(used || planned.length || removed || !throwing) return;
+    // Away from pickups, and from games and practices, where players throw hard anyway.
+    const cost = d => (d.cls === 'semi' ? 3 : 0) + (hard(d.next) ? 1 : 0) + (hard(d.prev) ? 1 : 0);
+    const day = info.filter(d=>!unavailable(d) || (daySubstitutions[d.dateStr] && !d.fixed)).filter(d=>throwsHard(d) && !d.isRest && !near(d) &&
+      throwing.list.some(ex=>isHardThrow(ex) && throwFits({ hardThrows:true, throwStep:d.throwStep }, ex)))
+      .sort((a, b)=> cost(a) - cost(b) || a.idx - b.idx)[0];
+    if(day) day.hardThrows = true;
+  }
+  placeHardThrows();
   // Next to a hard day a speed day's landings get the small dose, even once it has started.
   info.forEach(d=>{ if(planIsOpen(d.plan)) d.landingSmall = d.landingSmall || (d.landing && d.counts.red > 0 && isNearHardDay(d)); });
   // Days until the next practice, game or tournament day, up to `max`. An empty taper day
@@ -708,7 +752,7 @@ export function computeCustomWeek(dates){
       (d.status.source === 'manual' || (d.status.source === 'taper' && isPractice(d)));
   }
   function placePrehab(kind, catKey){
-    const blockSize = (catsForPlan('prevention').find(c=>c.key === catKey) || {list:[]}).list.length;
+    const blockSize = prehabSize(catKey);
     if(!blockSize) return;   // your limits skip every exercise in the block
     const taken = info.filter(d=>d.prehab.indexOf(catKey) >= 0).map(d=>d.dateStr);
     let need = ((PREHAB_PER_WEEK[kind] || {})[phase] || 0) - taken.length;
@@ -719,13 +763,19 @@ export function computeCustomWeek(dates){
         if(planCache[ds] && (planCache[ds].prehab || []).indexOf(catKey) >= 0) taken.push(ds);
       });
     }
-    const roomFor = d => plannedExercises(d) + blockSize <= (d.cls === 'semi' ? DAY_EXERCISE_BUDGET.pickup : DAY_EXERCISE_BUDGET.normal);
+    // Arm care follows throwing on its day, and stays off the day before the hard throwing. It
+    // takes no notice of Nordics, which a low check-in can move: it would move with them.
+    const armScore = d => (info[d.idx + 1] && info[d.idx + 1].hardThrows ? 2 : 0) + (isSessionDay(d) ? 1 : 0) + (d.prehab.indexOf('ankle_calf') >= 0 ? 1 : 0) + (d.counts.red > 0 && d.counts.orange > 0 ? 3 : 0);
+    // What a low check-in took out isn't owed.
+    if(kind === 'arm') need -= info.filter(d=>{ const r = removedFrom(d); return !!r && r.armCare && lowForArm(d); }).length;
+    const besides = d => plannedExercises(d) - (kind === 'arm' && d.prehab.indexOf(HAMSTRING_CAT) >= 0 ? prehabSize(HAMSTRING_CAT) : 0);
+    const roomFor = d => besides(d) + blockSize <= (d.cls === 'semi' ? DAY_EXERCISE_BUDGET.pickup : DAY_EXERCISE_BUDGET.normal) + (kind === 'arm' ? ARM_CARE_OVER : 0);
     const isClear = d => taken.every(t=>Math.abs(daysBetween(t, d.dateStr)) >= PREHAB_GAP);
     const eligible = info.filter(d=> roomFor(d) && (kind === 'hamstring' ? canHaveNordics(d) && daysToNextSession(d, 2) >= 2
       : !unavailable(d) && !d.isRest && !d.status.isOff && !isEventWindow(d.status)));
     // Practices come first: the one with the most days clear after it, and not the evening
     // before a speed day if another will do.
-    const score = d => kind === 'hamstring'
+    const score = d => kind === 'arm' ? armScore(d) : kind === 'hamstring'
       ? (isPractice(d) ? -10 - daysToNextSession(d, 5) + (hasOn(1, d, 'red') ? 3 : 0) : (d.counts.orange > 0 ? -3 : 0) + (d.counts.red > 0 ? 2 : 0) + (hard(d.prev) ? -1 : 0))
       : (d.prehab.length ? 2 : 0) + (d.counts.red > 0 || d.counts.skill > 0 ? -1 : 0) + (isSessionDay(d) ? 1 : 0) +
         (d.counts.red > 0 && d.counts.orange > 0 ? 3 : 0);   // keep the long speed + lift day short
@@ -743,6 +793,7 @@ export function computeCustomWeek(dates){
   }
   placePrehab('hamstring', HAMSTRING_CAT);
   placePrehab('ankle', 'ankle_calf');
+  placePrehab('arm', ARM_CARE);   // last, so it moves nothing else
 
   const heavyWeek = openDays.length <= 1 || (unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill) > 0;
 

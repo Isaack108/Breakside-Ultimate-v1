@@ -213,7 +213,7 @@ function summarize(week){
   return week.days.map(d => {
     const kind = d.status.isOff ? 'off' : d.isRest ? 'rest' : d.status.source !== 'manual' ? d.status.source : d.status.level ? 'game' + d.status.level : 'open';
     const units = ['red', 'orange', 'blue', 'skill', 'green'].filter(c => d.counts[c]).map(c => c + ' ' + d.counts[c]).join(', ');
-    const prehab = d.prehab.map(k => k === 'posterior_chain_prehab' ? '+hamstring' : '+ankle').join(' ');
+    const prehab = d.prehab.map(k => ({ posterior_chain_prehab: '+hamstring', ankle_calf: '+ankle', arm_care: '+arm' })[k]).join(' ');
     return [d.day.slice(0, 3), kind + ':', units || '-', prehab].filter(Boolean).join(' ');
   });
 }

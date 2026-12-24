@@ -9,7 +9,8 @@ import {
 import { practiceAdvice } from '../engine/check-in.js';
 import { tookHardNote } from '../engine/hard-days.js';
 import { limitsActive } from '../engine/limits.js';
-import { changesDay, lowWeeksNote } from '../engine/readiness.js';
+import { changesDay, hasUpperSpot, lowWeeksNote } from '../engine/readiness.js';
+import { tookThrowsNote } from '../engine/throwing.js';
 import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
@@ -105,7 +106,7 @@ export async function renderDay(){
       '</div>';
   } else if(stored.logged){
     feelHtml = readinessSummaryHtml(stored) +
-      '<div class="hp-sub">' + (changesDay(d)
+      '<div class="hp-sub">' + (changesDay(d) || hasUpperSpot(d)
         ? '<b style="color:' + d.readinessScale.color + '">This is ' + readinessEffectText(d.readinessScale) + '.</b> ' + esc(d.readinessScale.note)
         : (d.back ? '' : 'Full session. ') + esc(d.readinessScale.note)) + '</div>' + (isToday ? adviceHtml(stored) : '');
   } else {
@@ -146,11 +147,12 @@ export async function renderDay(){
       '<div class="hp-card-head"><h3>Workout</h3>' +
         (tally.total ? '<div class="hp-day-pct" style="font-size:13px">' + tally.done + '/' + tally.total + ' · ' + pct + '%</div>' : '') + '</div>' +
       (tally.total ? '<div class="hp-bar" style="margin-top:0"><div class="hp-bar-fill" style="width:' + pct + '%"></div></div>' : '') +
-      (changesDay(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">' + (d.readinessScale.source === 'back' ? 'Eased, so you get ' : 'Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ') +
+      (changesDay(d) || hasUpperSpot(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">' + (d.readinessScale.source === 'back' ? 'Eased, so you get ' : 'Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ') +
         readinessEffectText(d.readinessScale) + '.</div>' : '') +
       (isToday ? '' : returnNotes(d.back).map(n=>'<div class="hp-day-note">' + esc(n) + '</div>').join('')) +
       (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
       (tookHardNote(d) ? '<div class="hp-day-note">' + tookHardNote(d) + '</div>' : '') +
+        (tookThrowsNote(d) ? '<div class="hp-day-note">' + tookThrowsNote(d) + '</div>' : '') +
       '<div id="hp-dv-rows">' + exerciseRowsHtml(d, rows) + '</div>' +
       (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
       (askEffort ? '<div class="hp-field" id="hp-dv-effort" style="margin:16px 0 0"><label>Session effort — how hard the whole session felt' +

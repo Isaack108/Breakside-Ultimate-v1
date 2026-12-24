@@ -37,12 +37,13 @@ export function readinessRpeCap(rpeLabel, scale){
   return 'RPE ' + (scale <= 0.4 ? 6 : Math.min(low, scale > 0.7 ? 8 : 7));
 }
 // What the check-in did to a day, from getReadinessScale's result.
-export function readinessEffectText({ scale, spot }){
+export function readinessEffectText({ scale, spot, upper }){
   if(scale <= 0.4) return 'an Easy day. No speed, jumps, lifts or conditioning, only easy work';
   const gone = 'No sprints, jumps or cutting' + (spot ? ', and no Nordics or Copenhagens, because of your sore spot' : '');
-  if(scale < 1) return 'a Lighter day. ' + (spot ? gone : 'No top speed, hard jumps or hard cuts, and fewer accelerations') +
+  const arm = upper ? 'only easy throwing and no arm care, because of your sore spot' : '';
+  if(scale < 1) return 'a Lighter day. ' + (spot ? gone : 'No top speed, hard jumps, hard cuts or hard throwing, and fewer accelerations') + (arm ? ', with ' + arm : '') +
     '. Lifts stop at RPE 7, with conditioning and skill at about two-thirds';
-  return spot ? 'a day around your sore spot. ' + gone + '. The rest stays as planned' : 'the full session';
+  return spot ? 'a day around your sore spot. ' + gone + '. The rest stays as planned' : arm ? 'the full session, with ' + arm : 'the full session';
 }
 
 export function epley1RM(weight, reps, rpe){

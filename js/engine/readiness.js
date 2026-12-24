@@ -23,13 +23,15 @@ export const isLighterScale = scale => scale <= LIGHTER && scale > EASY;
 export const isEasyScale = scale => scale <= EASY;
 export const isTrimmed = d => d.readinessScale.scale <= LIGHTER;
 export const hasSoreSpot = d => !!d.readinessScale.spot;
+// One sore spot above the hip, which could be the throwing arm: no hard throwing or arm care.
+export const hasUpperSpot = d => !!d.readinessScale.upper;
 // Whether the check-in changes the day at all, and whether it takes sprints out of it.
 export const changesDay = d => isTrimmed(d) || hasSoreSpot(d);
 // The first days back after time away or illness are Lighter or Easy, unless the check-in
 // already makes them lower (see time-away.js).
 export function lowerBand(band, level){
   const scale = level === 'easy' ? EASY : LIGHTER;
-  return band.scale <= scale ? band : Object.assign(bandAt(scale, band.spot), { source:'back', note:'' });
+  return band.scale <= scale ? band : Object.assign(bandAt(scale, band.spot), { source:'back', note:'', upper: band.upper });
 }
 // A day that is over keeps the level it had, whatever its check-in says now.
 export function settledScale(plan, band){
@@ -48,8 +50,9 @@ export function getReadinessScale(readiness){
   const { feel, freshness } = answers(r);
   const easy = feel === 1 || freshness === 1 || (feel === 2 && freshness === 2), lighter = feel === 2 || freshness === 2;
   const said = [feel === null ? '' : 'how you feel ' + feel + ' of 5', freshness === null ? '' : 'how sore you are ' + freshness + ' of 5'].filter(Boolean);
-  return Object.assign(bandAt(easy ? EASY : lighter ? LIGHTER : 1.0, asksWhere(r) && r.soreWhere === 'leg'), {
-    source:'answers',
+  const upper = asksWhere(r) && r.soreWhere === 'upper', band = bandAt(easy ? EASY : lighter ? LIGHTER : 1.0, asksWhere(r) && r.soreWhere === 'leg');
+  return Object.assign(band, {
+    source:'answers', upper, color: upper && band.scale === 1 ? DAY_BANDS[1].color : band.color,
     note: said.length ? 'You rated ' + said.join(' and ') + ' (5 is best).' : 'No answers logged — full session as prescribed.'
   });
 }

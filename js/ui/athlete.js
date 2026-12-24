@@ -112,7 +112,7 @@ export function renderAthlete(){
         (!isAdvanced() && (prog.adherentWeeks < FLYING_NEEDS.weeks || sessions.accelerations < FLYING_NEEDS.sessions)
           ? '<br>Relaxed flying sprints come after ' + FLYING_NEEDS.weeks + ' trained weeks and ' + FLYING_NEEDS.sessions + ' acceleration sessions' : '') + '</div>' +
       '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%; background:' + (prog.timeMet ? 'var(--green)' : 'var(--orange)') + '"></div></div>' +
-      '<div class="hp-sub">A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Recovery, throwing and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
+      '<div class="hp-sub">A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Recovery, throwing, arm care and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
       '<div style="margin-top:14px;">' + ['relStrength','jump','landing','conditioning'].map(testRow).join('') + '</div>' +
       '<div class="hp-sub">' +
         (gate.test ? 'Last tested ' + formatShort(gate.test.date) + ' · next retest ' + formatShort(gate.retestDue) +

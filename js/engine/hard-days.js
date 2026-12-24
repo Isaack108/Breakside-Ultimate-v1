@@ -7,6 +7,7 @@ import { easierRow } from './check-in.js';
 import { loadsHard } from './limits.js';
 import { BUILD_UPS, changesDay } from './readiness.js';
 import { FLYING } from './speed.js';
+import { isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
 import { TEST_SLOT } from './time-away.js';
 
 // Top speed, hard cuts and turns, reactive jumps, layouts.
@@ -42,17 +43,19 @@ const CLEAR_SLOT = ':clear';
 const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && r.baseExId !== FLYING && !r.slotKey.endsWith(TEST_SLOT) &&   // flying 10s: see checkFlying
   (r.color === 'red' ? r.catKey !== 'acceleration' || r.ex.id === BUILD_UPS || !accelerationsFit(d) : tooHardNearby(r.ex));
 // The day's exercises with hard work replaced by something easier of its kind, or left out:
-// of a speed day at most the accelerations stay. What is ticked stays too, and so does an
+// of a speed day at most the accelerations stay. Hard throws that don't fit the day, near a
+// game or not, give way to easier throws. What is ticked stays too, and so does an
 // exercise whose stand-in for a check-in is ticked. Returns the same list when nothing changes.
 export function clearOfHardDays(d, rows){
   if(d.status.isOff || !planIsOpen(d.plan)) return rows;
   const ticked = Array.from(checklistCache[d.dateStr] || []), near = isNearHardDay(d), out = [];
   let changed = false;
   rows.forEach(r=>{
-    const kept = !near || !goes(d, r) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
+    const throwing = isHardThrow(r.ex) && !throwFits(d, r.ex);
+    const kept = !(throwing || (near && goes(d, r))) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
     if(kept && !ticked.some(k=>k.startsWith(r.slotKey + CLEAR_SLOT))){ out.push(r); return; }
     changed = true;
-    const stand = r.color === 'red' ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, tooHardNearby);
+    const stand = r.color === 'red' ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby);
     if(stand) out.push(stand);
   });
   return changed ? out : rows;

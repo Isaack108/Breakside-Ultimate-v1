@@ -19,9 +19,9 @@ test('an empty off-season week', async () => {
   assert.deepEqual(summarize(w), [
     'Mon open: red 5, skill 1 +ankle',
     'Tue rest: -',
-    'Wed open: orange 4 +hamstring',
+    'Wed open: orange 4 +hamstring +arm',
     'Thu open: blue 3, skill 2 +ankle',
-    'Fri open: orange 3 +hamstring',
+    'Fri open: orange 3 +hamstring +arm',
     'Sat open: blue 3',
     'Sun open: skill 2'
   ]);
@@ -37,7 +37,7 @@ test('a tournament weekend with a Tuesday practice (the Tournament Weekend prese
   const w = await app.openWeek(MON);
   assert.deepEqual(summarize(w), [
     'Mon rest: -',
-    'Tue game3: green 2 +hamstring',
+    'Tue game3: green 2 +hamstring +arm',
     'Wed open: orange 4, skill 1 +ankle',
     'Thu taper: skill 1, green 1',
     'Fri taper: skill 1, green 1',
@@ -57,10 +57,10 @@ test('the week after a tournament', async () => {
     'Mon recovery: green 2',
     'Tue rest: -',
     'Wed open: red 3 +ankle',
-    'Thu open: skill 2',
+    'Thu open: skill 2 +arm',
     'Fri open: orange 2 +hamstring',
     'Sat open: blue 3 +ankle',
-    'Sun open: orange 2, skill 2 +hamstring'
+    'Sun open: orange 2, skill 2 +hamstring +arm'
   ]);
 });
 
@@ -87,9 +87,9 @@ test('an in-season week: two practices and a Sunday game, every week', async () 
   const w = await app.openWeek('2026-03-09');
   assert.deepEqual(summarize(w), [
     'Mon rest: -',
-    'Tue game3: green 2 +hamstring',
+    'Tue game3: green 2 +hamstring +arm',
     'Wed open: skill 2 +ankle',
-    'Thu game3: green 2',
+    'Thu game3: green 2 +arm',
     'Fri open: red 1, orange 2',
     'Sat open: skill 2 +ankle',
     'Sun game4: green 2'
@@ -125,9 +125,9 @@ test('a deload week cuts strength most, and keeps two lifts', async () => {
   assert.deepEqual(summarize(w), [
     'Mon open: red 4 +ankle',
     'Tue rest: -',
-    'Wed open: orange 2, skill 2 +hamstring',
+    'Wed open: orange 2, skill 2 +hamstring +arm',
     'Thu open: blue 3',
-    'Fri open: orange 2, skill 1 +hamstring',
+    'Fri open: orange 2, skill 1 +hamstring +arm',
     'Sat open: blue 2',
     'Sun open: skill 2 +ankle'
   ]);
@@ -174,9 +174,9 @@ test('missed sessions: the week after ignoring a whole week', async () => {
     'Tue rest: -',
     'Wed open: orange 3 +hamstring',
     'Thu open: blue 3, skill 2 +ankle',
-    'Fri open: orange 3 +hamstring',
+    'Fri open: orange 3 +hamstring +arm',
     'Sat open: blue 2',
-    'Sun open: skill 2'
+    'Sun open: skill 2 +arm'
   ]);
 });
 
@@ -217,9 +217,9 @@ test('starting the app midweek leaves the days already gone empty', async () => 
     'Tue open: -',
     'Wed open: red 5, blue 1, skill 1 +ankle',
     'Thu rest: -',
-    'Fri open: orange 4 +hamstring',
+    'Fri open: orange 4 +hamstring +arm',
     'Sat open: blue 3, skill 2 +ankle',
-    'Sun open: orange 3, skill 1 +hamstring'
+    'Sun open: orange 3, skill 1 +hamstring +arm'
   ]);
 });
 

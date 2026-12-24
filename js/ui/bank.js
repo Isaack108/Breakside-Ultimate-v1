@@ -4,6 +4,8 @@ import { esc } from '../util.js';
 import { todayStr } from '../storage/state.js';
 import { doseLift } from '../engine/lifting.js';
 import { easedAreas, exerciseBlocked, isAdvanced, limits } from '../engine/limits.js';
+import { weeksTrainedBefore } from '../engine/scoring.js';
+import { doseThrow, stepAfter } from '../engine/throwing.js';
 import { volFor } from '../engine/volume.js';
 import { $, $$, toast } from './dom.js';
 import { saveLimits, skipExerciseNamed } from './limits.js';
@@ -17,7 +19,7 @@ let searchTerm = '';
 const openHowIds = new Set();
 
 // The sets and reps shown for an exercise: what you would do today.
-const bankVol = ex => volFor(doseLift(ex, { dateStr: todayStr }));
+const bankVol = ex => volFor(doseThrow(doseLift(ex, { dateStr: todayStr }), stepAfter(weeksTrainedBefore(todayStr))));
 
 export function renderFilterRow(){
   const el = $('#hp-filter-row');

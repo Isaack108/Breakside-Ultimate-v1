@@ -93,10 +93,10 @@ test('the form offers the five watch numbers and says they do not change the pla
 // ---------- what a sore-spot day holds ----------
 test('a sore spot takes out sprints, jumps, cuts and Nordics and keeps the rest', async () => {
   const app = await open();
-  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r15 r7 r10 s3 g13 g14');
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r15 r7 r10 s2 g13 g14');
   await app.checkIn(MON, SPOT);
   const w = await app.openWeek(MON);
-  assert.equal(idsOn(w, MON), 'g15 s3 g13');
+  assert.equal(idsOn(w, MON), 'g15 s2 g13');
   assert.equal(day(w, MON).counts.red, 0);
   assert.equal(day(w, MON).readinessScale.scale, 1);
   assert.doesNotMatch(html(app, w, MON), /trimmed from/, 'what stays is full size');
@@ -134,7 +134,7 @@ test('no sore-spot day has sprints, jumps, cuts or Nordics, in any tier, phase o
 test('a sore spot adds to a Lighter day, which no longer keeps its accelerations', async () => {
   const app = await open();
   await app.checkIn(MON, LIGHTER_SPOT);
-  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 s3 g13');
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 s19 g13');
 });
 
 test('with no training left, the day offers mobility, balance and easy throwing', async () => {
@@ -146,11 +146,11 @@ test('with no training left, the day offers mobility, balance and easy throwing'
   assert.equal(left.includes('g15'), false, 'nothing to warm up for');
 });
 
-test('soreness all over or in the upper body leaves the plan as it was', async () => {
+test('soreness all over leaves the plan as it was, and in the upper body changes only the throwing', async () => {
   const app = await open(), full = idsOn(await app.openWeek(MON), MON);
-  for(const soreWhere of ['all', 'upper']){
+  for(const [soreWhere, want] of [['all', full], ['upper', full.replace(' s2 ', ' s19 ')]]){
     await app.checkIn(MON, { feel: 4, freshness: 3, soreWhere });
-    assert.equal(idsOn(await app.openWeek(MON), MON), full, soreWhere);
+    assert.equal(idsOn(await app.openWeek(MON), MON), want, soreWhere);
   }
 });
 
@@ -224,7 +224,7 @@ test('ticked work stays, and clearing the sore spot brings the day back', async 
   await app.tick(MON, r => ['g15', 'r15'].includes(r.ex.id));
   const started = idsOn(await app.openWeek(MON), MON);
   await app.checkIn(MON, SPOT);
-  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 r15 s3 g13');
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 r15 s2 g13');
   await app.checkIn(MON, FULL);
   assert.equal(idsOn(await app.openWeek(MON), MON), started);
 });

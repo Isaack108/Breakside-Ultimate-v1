@@ -125,7 +125,7 @@ test('a lift day keeps its lifts when Lighter and loses them only when Easy', as
     await a.checkIn('2026-03-04', level);
     lifts.push(summarize(await a.openWeek(MON))[2]);
   }
-  assert.deepEqual(lifts, ['Wed open: orange 4 +hamstring', 'Wed open: orange 4', 'Wed open: skill 1, green 1']);
+  assert.deepEqual(lifts, ['Wed open: orange 4 +hamstring +arm', 'Wed open: orange 4 +arm', 'Wed open: skill 1, green 1 +arm']);
 });
 
 test('a Lighter speed day keeps only the accelerations of its three speed exercises', async () => {

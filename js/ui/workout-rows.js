@@ -16,9 +16,10 @@ import {
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
 import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } from '../engine/practice.js';
-import { BUILD_UPS, changesDay, hasSoreSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
+import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
 import { extraSwaps, FLYING } from '../engine/speed.js';
+import { ARM_CARE, doseThrow, isHardThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { loadWeekData } from '../engine/week.js';
 import { $$, toast } from './dom.js';
@@ -111,6 +112,7 @@ export function daySummaryText(d){
 // lift-and-jump pair is of a kind Advanced no longer plans, so it comes from the bank.
 function swapList(r, live){
   const cat = (live ? catsForPlan : catsFor)(r.color).find(c=>c.key === r.catKey);
+  if(r.catKey === ARM_CARE) return [];   // all three are on the day already
   if(cat) return cat.list;
   const bank = findCategory(r.color, r.catKey);
   return bank && !bank.tier && r.catKey === 'squat_hinge' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
@@ -155,6 +157,7 @@ export function exerciseRowsHtml(d, rows){
           (eased.length ? '<div class="hp-ex-limit">Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', ')) + '</div>' : '') +
           (live && warmUpNote(r.ex, soreSpot, d.back) ? '<div class="hp-ex-limit">' + warmUpNote(r.ex, soreSpot, d.back) + '</div>' : '') +
           (live && sprintNote(r.ex) ? '<div class="hp-ex-order-note">' + esc(sprintNote(r.ex)) + '</div>' : '') +
+          (live && throwNote(r.ex) ? '<div class="hp-ex-order-note">' + esc(throwNote(r.ex)) + '</div>' : '') +
           (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>Week ' + r.progWeek + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
             (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '') + '</div>' : '') +
           (logRec ? '<div class="hp-load-prev">Logged: ' + logRec.w + ' x ' + logRec.reps + ' @ RPE ' + logRec.rpe +
@@ -174,9 +177,10 @@ export function exerciseRowsHtml(d, rows){
           '<option value="">— Auto (rotates weekly) —</option>' +
           swapList(r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey === LANDING_CAT ? sameLandingSlot(ex.id, r.baseExId) : r.catKey !== SESSION_WARM_UP || samePart(ex.id, r.baseExId))
             .concat(extras).map(ex=>
-            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseNordic(doseLift(ex, d), d))) + '</option>').join('') +
+            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseThrow(doseNordic(doseLift(ex, d), d), d.throwStep))) + '</option>').join('') +
         '</select>' +
-        '<div class="hp-swap-hint">' + (extras.length ? 'Runs that need no group or equipment are listed too.' : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') + ' Set back to Auto to let it rotate.</div>' +
+        '<div class="hp-swap-hint">' + (extras.length ? (r.catKey === ARM_CARE ? 'One that needs no band is listed too.' : 'Runs that need no group or equipment are listed too.') : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') +
+          (live && r.catKey === THROWING_CAT && !isHardThrow(r.ex) ? ' Hard throwing is on one day a week, so it isn\'t offered here.' : '') + ' Set back to Auto to let it rotate.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
           '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
           '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits ›</button></div>' : '') +
@@ -295,7 +299,7 @@ export async function toggleDayOff(dateStr){
   // What a low check-in, or a first day back, took out of the day stays gone; only the rest may move.
   if(status.off){
     const { week } = await loadWeekData(mondayOf(dateStr)), d = week.days.find(x=>x.dateStr === dateStr);
-    if(changesDay(d)) status.removed = removedUnits(d);
+    if(changesDay(d) || hasUpperSpot(d)) status.removed = removedUnits(d);
   }
   await saveDateStatus(dateStr, status);
 }
