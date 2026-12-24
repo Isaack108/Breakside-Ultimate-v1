@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 18 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 19 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -465,7 +465,7 @@ Each row is one small pull request. Safety comes first.
 | 16 (built) | The Build stage; the override stops there. Repeat sprints and shuttles wait for PR 23 | Middle stage | Medium | 11, 15 |
 | 17 (built) | Beginner lifts, and the step up to barbells | 14 | Medium | 3, 10 |
 | 18 (built) | Season dates. A card on Today and a section on the Athlete tab, until setup exists | 13 | Medium | |
-| 19 | Post-season weeks | 18 | Small | 12, 18 |
+| 19 (built) | Post-season weeks | 18 | Small | 12, 18 |
 | 20 | Tapers that shrink, with main events | 11 | Medium | 18 |
 | 21 | Steady heavy lifting in-season | 12 | Small | 17, 18 |
 | 22 | Real deloads; multipliers that do nothing removed | 15, 22 (part) | Small | 17 |

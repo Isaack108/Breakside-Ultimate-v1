@@ -303,7 +303,7 @@ The app asks "What kept you away?" after five empty days, and eases the player b
 - **Anything ticked, an activity or a logged set ends a gap.** An unticked practice keeps one from reaching two weeks, but can't end a longer one, because a repeating schedule goes on while its player is ill. After 14 days with only unticked practices, the app asks but changes nothing by itself.
 - **An answer can be corrected later.** Saying rest, travel or life replaces an earlier answer. Illness and injury only add to one, so neither is lost by a wrong tap.
 - **A past day nobody started stays as it was eased,** unless it sits in a gap nobody has explained. Those keep the full day, for players who tick late.
-- **Taper and recovery days don't start a gap,** because rest is the plan then.
+- **Taper, recovery and [post-season](#post-season-weeks) days don't start a gap,** because rest is the plan then.
 - **A short gap leaves a practice or game alone.** Otherwise players with one league night a week would be told to sit out every week.
 
 ## The lifting steps
@@ -343,7 +343,7 @@ The RPE column is for Advanced, and for barbell lifts after their first 4 weeks.
 
 - **Having a deload is tier A; the size of the cut is tier C.** Volume falls with RPE because changing only the RPE label is not a deload.
 - **The wave pauses** in a week with any taper, event or recovery day, and in a finished week where under half the lift exercises were ticked or nothing is on record. A day whose lifts were logged by hand counts as done. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
-- **The wave restarts at week 1** after 14 days in a row with no training, or after two full Monday-to-Sunday weeks with no lifting. Both numbers are ours (tier C). The report says to build up gradually after a layoff (section 6 [C], about throwing and running) but has nothing on a break from lifting. Its closest finding is that lifting every second week lost strength over a season, where weekly lifting kept it (section 4 [A]).
+- **The wave restarts at week 1** after 14 days in a row with no training, after two full Monday-to-Sunday weeks with no lifting, or after two post-season weeks. The numbers are ours (tier C). The report says to build up gradually after a layoff (section 6 [C], about throwing and running) but has nothing on a break from lifting. Its closest finding is that lifting every second week lost strength over a season, where weekly lifting kept it (section 4 [A]).
 - **Training** is anything ticked, a Medium-or-harder game or practice, a tournament, a logged set or a logged activity. **Lifting** is a ticked lift, a logged set, or an activity logged on a lift day with nothing ticked.
 - **A restart keeps the same lifts,** because familiar ones cause less soreness. On the first lifts it changes only when week 4 falls.
 - **The same lifts stay for a whole wave**, so week 1 and week 3 can be compared. The lifting steps keep theirs throughout.
@@ -365,17 +365,37 @@ The player gives the dates of their seasons, and events on the calendar refine t
 | The week | Phase | Tier |
 |---|---|---|
 | Touches a season | In-season | C (§1) |
-| Is between two seasons with under four weeks between them | In-season | C, coach's number |
-| Is one of the two full weeks after a season | In-season amounts | C, ours, until PR 19 builds post-season weeks |
+| Is between two seasons with under four weeks between them, or between a season and a tournament that close | Post-season in the first full week, then in-season | C, coach's number |
+| Is one of the two full weeks after a season, or of up to two more the player adds | [Post-season](#post-season-weeks) | C (Recommendations: 2–4 weeks) |
 | Has an event outside every season, the 3 days before it or its taper or recovery days, or is the week after it | In-season amounts | C, ours |
 | Starts in the 8 weeks before a season | Pre-season | C (§1: 6–8 weeks) |
 | Is before a season | Off-season | C |
 | Has no season ahead | From events: in-season with one in the next 28 days or that started in the last 10, pre-season at 29–70 days, else off-season | C |
 
 - **An event within 21 days of a season's first or last day moves that edge.** The distance is always from the player's own dates.
-- **New dates can make the current week in-season, but nothing harder.** Any other change starts on Monday, so extra lifts never appear halfway through a week. The same goes for switching back to Auto. A light lifting week that turns in-season keeps its RPE 6–7.
+- **New dates can make the current week post-season or in-season, but nothing harder.** Any other change starts on Monday, so extra lifts never appear halfway through a week. The same goes for switching back to Auto. A light lifting week that turns in-season keeps its RPE 6–7.
 - **Weeks up to the one in which this version first opened** keep the old rule, where three Medium-or-harder days in a week, or five in three weeks, meant in-season.
-- **A phase set by hand wins,** starts at once, and stays until the player changes it.
+- **A phase set by hand wins,** starts at once, and stays until the player changes it. In a post-season week it waits for Monday.
+
+### Post-season weeks
+
+The report gives serious competitors 2–4 weeks of recovery after a season ([Recommendations](research/field-sports-training.md)). What the weeks hold comes from the coach in the [change plan](research/change-plan.md#18-post-season), and the amounts are ours. All of it is tier C, for every stage.
+
+| Each week | Amount |
+|---|---|
+| Lifting | One session of four lifts, 2 sets of 6–8 at RPE 6 |
+| Easy aerobic work | Two sessions of 20–27 minutes; one after two weeks of low check-ins, or when practices and games already fill the week |
+| Nordics and Copenhagens | Once, one short set |
+| Ankle work and arm care | Twice |
+| Sprints, jumps, landings, throwing drills, hard conditioning | None. Practice warm-ups end in easy runs |
+
+- **The report wants Nordics, Copenhagens and landings twice a week all year.** These weeks do less, so that a sore player really recovers.
+- **Then the player eases back in,** by the rules in [Coming back](#coming-back): one week at 50% after one easy week, two weeks after two or three, and four after four. It comes even if every session was done, because none had a sprint or a jump. Saying *I kept training* doesn't cancel it.
+- **They owe nothing.** An empty day isn't missed or time away, and the week isn't counted as trained or untrained. But empty days on both sides of them add up with them.
+- **They pause the strength wave,** and two or more restart it at week 1. Barbells don't start in them, and an earned stage waits until the return is over.
+- **A tournament added inside one is played as normal,** with a full warm-up. The rest of the week stays easy.
+- **An event outside every season ends the weeks a player has added,** because the days around it are light anyway.
+- **Known limit:** a gap between seasons with no full Monday-to-Sunday week has no easy days.
 
 ## The Build stage
 
@@ -600,8 +620,9 @@ These have no tier because they came after the dossier or were not rated in it:
 | Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day; arm care may go 2 or 3 over |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Easing back | See [Coming back](#coming-back) |
+| Post-season | 2 Orange and 2 Blue units a week, at 67% of the sets and minutes; a return of 1, 2 or 4 weeks after 1, 2–3 or 4 of them |
 | Wave pause threshold | Under half of lift exercises ticked, or nothing on record |
-| Season from dates | 56 days of pre-season; events within 21 days move an edge; under 28 days between seasons is one season; 14 days easing out; at most 300 days long |
+| Season from dates | 56 days of pre-season; events within 21 days move an edge; under 28 days between seasons leaves one easy week; 2 easy weeks after a season, and 2 more on request; at most 300 days long |
 | Season from events alone | 28 and 70 days |
 | Asking for season dates | Again 56 days after *Not sure*, and when the last season is over |
 | "Easier" injury limit | About two-thirds of sets or minutes, RPE 7 |
@@ -661,7 +682,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, beginner lifts and the step up to barbells, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, arm care, one hard throwing day a week, a throwing build-up, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, easing back after time away, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, beginner lifts and the step up to barbells, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, arm care, one hard throwing day a week, a throwing build-up, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, easing back after time away, easy weeks after a season, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

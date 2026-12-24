@@ -6,13 +6,13 @@ import { compliance, events, saveSettings, settings, tests, todayStr } from '../
 import { historyMode } from '../storage/sync.js';
 import { checkedSinceLeaving, JUMP_SESSIONS_REQUIRED, jumpSessions } from './build.js';
 import { getEffectiveStatus, getEventPhase } from './calendar.js';
-import { activeSeasonPhase } from './season.js';
+import { activeSeasonPhase, isPostDay } from './season.js';
 import { isHardDay, isNearHardDay } from './hard-days.js';
 import { liftByStep } from './lifting.js';
 import { isAdvanced, isBuild, legsLimited } from './limits.js';
 import { changesDay, hasUpperSpot } from './readiness.js';
 import { ADVANCED_WEEKS_REQUIRED, BUILD_WEEKS_REQUIRED, foundationProgress, sessionsDone } from './scoring.js';
-import { timeAwayToday } from './time-away.js';
+import { afterSeason, timeAwayToday } from './time-away.js';
 import { refreezeLiveDays } from './week.js';
 
 // ---------- the landing check ----------
@@ -97,7 +97,7 @@ export const tierGateStatus = () => gateTo(isAdvanced() || isBuild() ? 'advanced
 export const boxOpen = () => isAdvanced() || (isBuild() && ready(tierGateStatus()));
 
 // Starts the next stage the day after the check, so passing never replaces the workout under
-// way and a mistake can still be corrected. The override used to give Advanced; whoever used
+// way and a mistake can still be corrected. After a season it waits until the player is back to full training. The override used to give Advanced; whoever used
 // it and hasn't met the gate since moves to Build. Gives the stage that started, or false.
 export async function maybeAutoUnlockTier(){
   if(historyMode() !== 'save') return false;
@@ -109,7 +109,7 @@ export async function maybeAutoUnlockTier(){
     return 'build-instead';
   }
   const gate = tierGateStatus();
-  if(!ready(gate) || !gate.checkMet || gate.last.date >= todayStr) return false;
+  if(!ready(gate) || !gate.checkMet || gate.last.date >= todayStr || afterSeason()) return false;
   if(gate.stage === 'advanced'){ liftByStep(); settings.tierUnlockedAt = todayStr; }
   else settings.buildSince = todayStr;
   settings.tier = gate.stage;
@@ -173,6 +173,7 @@ export function testsClosed(d){
   if(changesDay(d) || hasUpperSpot(d)) return 'Not today: your check-in changed the day. Test when you feel fresh.';
   const check = uncleanCheck(todayStr);
   if(check && check.date < todayStr && todayStr < retestOn(check)) return 'Your last landing check wasn\'t clean. Retest from ' + formatShort(retestOn(check)) + '.';
+  if(isPostDay(todayStr)) return 'Tests wait until your easy weeks are over and you have eased back in.';
   if(waitsToReturn(timeAwayToday().back) || d.justBack) return 'Tests wait until you have eased back in.';
   if(nearEvent(todayStr)) return 'No tests in the ' + EVENT_CLEAR_DAYS + ' days before a tournament, or until you have recovered from it.';
   if(isNearHardDay(d)){
@@ -183,7 +184,7 @@ export function testsClosed(d){
 }
 // What is due, or null: 'retest', 'build', 'box', 'back', 'first' or 'season'.
 export function testsDue(){
-  if(isEarly()) return null;
+  if(isEarly() || isPostDay(todayStr)) return null;
   const back = timeAwayToday().back;
   const check = lastCheck(todayStr), since = t => daysBetween(t.date, todayStr);
   if(uncleanCheck(todayStr)) return todayStr >= retestOn(check) ? 'retest' : null;

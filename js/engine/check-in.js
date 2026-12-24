@@ -51,6 +51,8 @@ function staysInReturn(r, back){
   if(back.noOneLeg && r.slotKey.endsWith(ONE_LEG_SLOT)) return false;
   return !back.hurt || (r.catKey !== LANDING_CAT && r.ex.id !== PLANNED_CUTS);
 }
+// Work the easy weeks after a season leave out, even on a day locked before them.
+const restsAfterSeason = r => r.color === 'red' || r.color === 'skill' || r.catKey === LANDING_CAT;
 const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && isHardWork(r.ex)) || (waitsForCheck(r.ex, back) && (back.low || r.advanced)));
 const staysOnEasy = r => r.catKey !== ARM_CARE && !isTraining(r) && !isWarmUp(r) && (r.catKey !== SESSION_WARM_UP || r.ex.id === BALANCE_PART) && r.catKey !== LANDING_CAT && r.catKey !== HAMSTRING_CAT && r.ex.id !== CALF_RAISE;
 
@@ -92,7 +94,7 @@ function offeredRows(d, rows, overrides){
   return [
     { wanted: open && !rows.some(r=>r.catKey === MOBILITY_CAT), row: offer('green', MOBILITY_CAT, mobility && mobility.list[d.idx % mobility.list.length]) },
     { wanted: open && !rows.some(r=>r.ex.id === BALANCE), row: offer('prevention', ANKLE_CAT, findExercise(BALANCE)) },
-    { wanted: (open || rows.some(r=>r.color === 'skill')) && !rows.some(r=>r.ex.id === EASY_THROWING), row: offer('skill', 'throwing_power', findExercise(EASY_THROWING)) }
+    { wanted: !(d.back && d.back.post) && (open || rows.some(r=>r.color === 'skill')) && !rows.some(r=>r.ex.id === EASY_THROWING), row: offer('skill', 'throwing_power', findExercise(EASY_THROWING)) }
   ].filter(x=>x.row);
 }
 
@@ -113,6 +115,7 @@ export function applyCheckIn(d, rows){
   let out = [];
   rows.forEach(r=>{
     if(ticked.has(r.slotKey)){ out.push(r); return; }
+    if(back && back.post && restsAfterSeason(r) && !ALL_SLOTS.some(s=>ticked.has(r.slotKey + s))) return;
     if(ticked.has(r.slotKey + ARM_SLOT) || (!easy && isTraining(r) && ((lighter && isHardThrow(r.ex)) || (upper && loadsThrowing(r.ex))))){
       const stand = r.catKey === THROWING_CAT ? easyThrowingRow(r) : easierRow(r, rows.concat(out), overrides, ARM_SLOT, ex=>loadsThrowing(ex) || tooHardNearby(ex) || (!!back && waitsForCheck(ex, back)));
       if(stand) out.push(stand);

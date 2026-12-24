@@ -59,8 +59,10 @@ export function renderSubstituteModal(dayInfo){
     options.push({color:'blue', label:'Blue (Conditioning)', desc:'Solo conditioning instead'});
   }
 
+  // No throwing or footwork in the easy weeks after a season.
+  const offered = options.filter(o=>o.color !== 'skill' || dayInfo.phase !== 'postseason');
   let selectedSubstitute = null;
-  $('#hp-substitute-options').innerHTML = options.map(opt=>
+  $('#hp-substitute-options').innerHTML = offered.map(opt=>
     '<div class="hp-substitute-option" data-color="' + opt.color + '">' +
       '<div class="hp-substitute-option-label">' + opt.label + '</div>' +
       '<div class="hp-substitute-option-desc">' + opt.desc + '</div>' +

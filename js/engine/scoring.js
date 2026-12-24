@@ -6,18 +6,21 @@ import { getEventPhase } from './calendar.js';
 import { oneLegLandingsOff } from './fitness-tests.js';
 import { isAdvanced } from './limits.js';
 import { getReadinessScale, isEasyScale } from './readiness.js';
+import { isPostDay, isPostWeek } from './season.js';
 
 // ---------- trained weeks ----------
 // Taper and recovery days owe nothing, because resting then is the plan. `win` keeps a day
 // excused after its tournament is deleted; asking the calendar excuses one added later.
 const inTournamentWindow = (d, c) => !!c.win || !!getEventPhase(d);
+// Nor do the easy weeks after a season.
+const owesNothing = (d, c) => isPostDay(d) || inTournamentWindow(d, c);
 // What a past day counts as, for every screen and rule. The saved score stays as the version
 // before trained weeks would write it, because two signed-in devices on different versions
 // would otherwise keep overwriting each other.
 export function scoreOn(d){
   const c = compliance[d];
   if(!c) return null;
-  return c.status === 'missed' && inTournamentWindow(d, c) ? Object.assign({}, c, { p:0, d:0, status:'none', op:0, od:0 }) : c;
+  return c.status === 'missed' && owesNothing(d, c) ? Object.assign({}, c, { p:0, d:0, status:'none', op:0, od:0 }) : c;
 }
 // A day scored before trained weeks existed has no counts for speed and Prevention.
 const hasWorkCounts = c => c.vp !== undefined;
@@ -26,7 +29,7 @@ const hasWorkCounts = c => c.vp !== undefined;
 // nothing, even if they were set as games first.
 function workOn(d, c){
   const phase = getEventPhase(d);
-  const owes = c.status === 'played' ? !phase || phase.phase !== 'event' : !inTournamentWindow(d, c);
+  const owes = !isPostDay(d) && (c.status === 'played' ? !phase || phase.phase !== 'event' : !inTournamentWindow(d, c));
   const pair = (done, planned) => [done || 0, owes ? planned || 0 : done || 0];
   return { lifts: c.lift ? [0, 0] : pair(c.od, c.op), speed: pair(c.sd, c.sp), prevention: pair(c.vd, c.vp) };
 }
@@ -81,6 +84,7 @@ const DAY_COMPLETE = 0.8, OLD_WEEK_FLOOR = 0.8;
 // sprints and landings. A week with a day from before trained weeks keeps the rule it had:
 // 80% of everything.
 function judgeWeek(mondayStr){
+  if(isPostWeek(mondayStr)) return null;
   const dates = weekDates(mondayStr), days = dates.filter(d=>compliance[d] && (compliance[d].p || compliance[d].vp));
   if(!days.length) return null;
   if(!days.every(d=>hasWorkCounts(compliance[d]))){

@@ -4,11 +4,12 @@ import {
   activities, compliance, overloadLog, progPauseMemo, progressionStart, progWeekMemo, RETAIN_DAYS, todayStr
 } from '../storage/state.js';
 import { getEventPhase } from './calendar.js';
+import { isPostWeek, postWeeksBefore } from './season.js';
 
 // ---------- progression cycle (4-week strength wave, taper-aware) ----------
 // The wave advances only through weeks that were real strength weeks, so the
 // strength wave and the competitive calendar do not drift apart. A week pauses
-// it when it held a taper/event/recovery window, or, once finished, when its
+// it when it came right after a season, when it held a taper/event/recovery window, or, once finished, when its
 // lifts mostly did not happen (under half the prescribed lift exercises
 // ticked or logged as a lift, none prescribed, or nothing on record at all). Planned rest days no
 // longer count against it: before, three rest days marked off froze the wave at
@@ -25,7 +26,7 @@ const firstKnownDay = () => progressionStart > oldestKept() ? progressionStart :
 function weekIsPaused(mondayStr){
   if(progPauseMemo[mondayStr] !== undefined) return progPauseMemo[mondayStr];
   const ds = weekDates(mondayStr);
-  let paused = ds.some(d=>getEventPhase(d));
+  let paused = isPostWeek(mondayStr) || ds.some(d=>getEventPhase(d));
   if(!paused && ds[6] < todayStr && ds[0] >= oldestKept()){
     let op = 0, od = 0, scored = false, records = 0, legacyMissed = 0;
     ds.forEach(d=>{
@@ -46,8 +47,8 @@ function weekIsPaused(mondayStr){
 }
 
 // ---------- time away ----------
-// Empty days in a row before the wave restarts, and full weeks without lifting.
-const AWAY_DAYS = 14, WEEKS_WITHOUT_LIFTS = 2;
+// Empty days in a row before the wave restarts, full weeks without lifting, and easy ones after a season.
+const AWAY_DAYS = 14, WEEKS_WITHOUT_LIFTS = 2, EASY_WEEKS = 2;
 const setsLogged = d => !!overloadLog[d] && Object.keys(overloadLog[d]).length > 0;
 // Anything ticked, a game or practice, a tournament, a logged activity or a logged
 // set. Days marked off, missed or never scored are empty.
@@ -79,6 +80,7 @@ const weekWithoutLifts = mondayStr => mondayStr >= firstKnownDay() && addDays(mo
 // Practice does not prepare you for heavy lifts, so weeks without lifting restart the
 // wave too, even if you kept training (see "The strength wave restarts" in docs/decisions.md).
 function restartsIn(mondayStr){
+  if(postWeeksBefore(mondayStr) >= EASY_WEEKS) return true;
   for(let i = 1; i <= WEEKS_WITHOUT_LIFTS; i++) if(!weekWithoutLifts(addDays(mondayStr, -7 * i))) return awayFrom(mondayStr);
   return true;
 }
