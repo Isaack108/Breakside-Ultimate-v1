@@ -55,11 +55,12 @@ const DEFAULT_SETTINGS = {
 };
 export let settings = Object.assign({}, DEFAULT_SETTINGS);
 
-// Fields match the Garmin Forerunner 55. sleepScore / trainingReadiness / hrv
-// are kept only so check-ins logged before the switch still display.
-export const DEFAULT_READINESS = { logged:false, sleep:7, soreness:3, feel:'ready', bodyBattery:null, restingHr:null,
-  avgStress:null, recoveryHours:null, calories:null, sessionRpe:null, note:'',
-  sleepScore:null, trainingReadiness:null, hrv:null };
+// A check-in. `feel` and `freshness` are 1-5 with 5 best, so freshness 5 is not sore at
+// all. `soreWhere` is 'all', 'leg' (one spot in the hip, leg or foot) or 'upper' (one spot
+// anywhere else), and `cause` is 'neither', 'pain' or 'ill'. The watch's numbers after
+// them are only charted. Nothing is filled in, so a blank never looks like an answer.
+export const DEFAULT_READINESS = { logged:false, feel:null, freshness:null, soreWhere:null, cause:null,
+  watchScore:null, sleep:null, hrv:null, restingHr:null, avgStress:null, sessionRpe:null, note:'' };
 
 export async function loadSettings(){
   const r = await storageAPI.get('settings2');
@@ -93,8 +94,9 @@ export async function saveDayOverrides(dateStr){
 // `counts` and `rows` are the day at full size, whatever the check-in said, so the
 // week always counts the whole day as used and nothing taken out is owed again. The
 // check-in is applied on top (see engine/check-in.js) for as long as the day lasts.
-// Once it is over, `scale` keeps the check-in's level and `shown` the exercises it
-// left, if any went, so editing that check-in later changes nothing.
+// Once it is over, `scale` keeps the check-in's level, `spot` that a sore spot was
+// logged, and `shown` the exercises left, if any went, so editing that check-in later
+// changes nothing.
 // Version 1 plans hold what was left after the check-in, and are shown as they are.
 const isPlan = p => isObj(p) && isObj(p.counts) && Array.isArray(p.rows);
 export async function loadDayPlan(dateStr){
@@ -106,6 +108,7 @@ export async function loadDayPlan(dateStr){
 const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color, catKey:r.catKey,
   occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex }));
 const finished = (d, rows) => Object.assign({ scale: d.readinessScale ? d.readinessScale.scale : 1 },
+  d.readinessScale && d.readinessScale.spot ? { spot: true } : {},
   d.fullRows && d.fullRows !== rows ? { shown: storedRows(rows) } : {});
 // Whether the check-in still applies to a day, rather than being settled.
 export const planIsOpen = plan => !plan || (plan.v >= 2 && plan.scale === undefined);

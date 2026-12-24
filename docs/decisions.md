@@ -6,6 +6,21 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### Two answers set the day, and one sore spot stops sprints, jumps and cuts
+
+PR 7 of the [change plan](research/change-plan.md#6-the-two-tap-check-in), built: change 6, option A. The rules are in [training-principles.md](training-principles.md#readiness).
+
+- **Which spots count:** the hip, leg and foot, with one tap for all of them. A sore back or upper body doesn't stop sprints, but it does open the injury limits. The owner chose this over naming each muscle.
+- **Overnight HRV is an optional field too, charted only.** The owner asked for it: it is the watch measurement the report rates as reliable, and the one a future trend feature would use. No rule reads it today. The other optional fields are the watch's own score, sleep, resting heart rate and stress. Recovery time and calories are gone.
+- **A sore-spot day also drops Nordics, Copenhagens, landing drills and calf raises.** The field warm-up becomes easy running with nothing sideways. Hard conditioning and skill work give way to easier work of the same kind. Lifts, throwing and easy running stay. If no training is left, the day offers mobility, balance and easy throwing. This is our judgement.
+- **It adds to Lighter or Easy, and what it removes is never owed.** A speed day lost to it counts toward the build-up runs. It doesn't count as a trim for halving conditioning, because "a trim" means Lighter or Easy.
+- **The injury limits open after Save for today's check-in only, and only if none are set.** Otherwise a long-running injury would open them every morning.
+- **Save needs both taps, and the follow-up if there is one.** Half an answer would have to be guessed.
+- **Pain or illness changes the advice, not the plan.** Easing back is PR 12.
+- **Old check-ins are not converted.** They used other scales, so they no longer change a day. Finished days keep their Lighter or Easy level, and old 85% days show their full sets. A low check-in logged on the morning this ships has to be logged again.
+- **Not built:** comparing answers with the player's own normal (option B), which needs weeks of history.
+- **A clinician should check the pain, illness and sore-spot wording before v1.0.**
+
 ### The strength wave restarts after time away, and Advanced needs 16 weeks
 
 PR 6 of the [change plan](research/change-plan.md#5-coming-back-after-time-away), built: the first part of changes 5 and 20. The rules are in [training-principles.md](training-principles.md#the-4-week-strength-wave).
@@ -26,9 +41,9 @@ PR 5 of the [change plan](research/change-plan.md#3-a-low-check-in), built: chan
 - **The week is always planned at full size.** The check-in is applied on top, so removed work counts as used and correcting a check-in brings it back. Stored plans hold the full day; once a day is over, they also keep what its check-in left.
 - **Marking a low day off, or swapping it, doesn't bring the removed work back.** Only what the check-in would have left may move. The day's status stores what was removed when it is marked off. The owner asked for this, because a sick player often does both.
 - **A low speed day marked off doesn't count toward the build-up runs.** Easing back after illness is PR 12.
-- **85% days stay as they are until PR 7** replaces the check-in and that level goes. The owner chose this.
+- **85% days stayed as they were until PR 7** replaced the check-in and removed that level. The owner chose this.
 - **An Easy day with nothing ticked isn't scored as missed.** The owner chose this too.
-- **"A trim" means Lighter or Easy, not 85%,** for the build-up runs and the conditioning cut. An 85% day keeps all its speed.
+- **"A trim" means Lighter or Easy** for the build-up runs and the conditioning cut. It never meant 85%, which kept all its speed. Since PR 7, a speed day lost to a sore spot also counts toward the build-ups.
 - **Lighter keeps accelerations only,** as the change plan's table says. So Foundation also loses its moderate-speed stops and cuts that day.
 - **Lifts already at 2 sets stay at 2 on a Lighter day.** One set isn't worth the warm-up, and RPE is capped anyway.
 - **Changing a finished day's check-in doesn't change the day.** Otherwise it could rewrite what was missed or done.
@@ -91,14 +106,14 @@ Build is a new stage between Foundation and Advanced. Each step also needs clean
 The check-in stays at two taps, plus this one when soreness is 3 or lower out of 5. Pain in one spot stops sprints, jumps and cutting that day.
 
 - **Why:** a tight hamstring often feels like only mild soreness.
-- **Today:** not built.
+- **Built in PR 7** ([details](#two-answers-set-the-day-and-one-sore-spot-stops-sprints-jumps-and-cuts)).
 
 ### Sleep, resting heart rate and stress don't change the plan either
 
 They are charted, like the watch score.
 
 - **Why:** the report reads heart rate as a trend over days, not one morning (section 8).
-- **Today:** not built. Short sleep and a high resting heart rate each trim the day. Without a watch score, sleep hours and soreness decide. Stress is only a note.
+- **Built in PR 7,** with overnight HRV added.
 
 ### A watch score is charted but never changes the plan
 
@@ -106,7 +121,7 @@ The app records and charts the watch's 0–100 score. The plan responds only to 
 
 - **Why:** the research found these scores rest on unpublished formulas with almost no validation. How a player says they feel tracks training load better ([research report](research/field-sports-training.md), section 8).
 - **Also settles:** scores from different watches don't need to match, because nothing has a cut-off.
-- **Today:** not built. Garmin Body Battery still decides, and soreness is ignored when it is logged.
+- **Built in PR 7.** Before, Garmin Body Battery decided, and soreness was ignored when it was logged.
 
 ### Advanced is earned with trained weeks and clean landings, not a 1.5× lift
 

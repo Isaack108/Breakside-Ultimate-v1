@@ -34,26 +34,21 @@ export function renderHowItWorks(){
       <p><b style="color:var(--ink)">A regular schedule is entered once.</b> Set one week's practices and games, then open <i>Set This Week's Games</i> and copy it to the next 4 or 8 weeks. <i>Add</i> keeps one-off games already entered; <i>Replace</i> clears them for when the regular schedule itself changed. Days you marked off stay off, tournaments are untouched, and any single day can still be changed: nothing is tied to a weekday.</p>
     </div>
     <div class="hp-ref-card">
-      <h3>Readiness Check-In (Garmin Forerunner 55)</h3>
-      <p>The check-in asks only for what a Forerunner 55 records: <b style="color:var(--ink)">Body Battery at wake-up</b>, sleep hours, resting heart rate, yesterday's average stress, and optionally recovery time left and calories — plus soreness and a note. The Forerunner 55 has no Sleep Score, HRV Status or Training Readiness, so nothing depends on them. Check in on the Today tab, or with the ○ / ✓ button on any day in This Week. Session effort is separate: you set it after training, at the bottom of the workout.</p>
-      <p><b style="color:var(--ink)">Body Battery is the primary signal when logged</b> — it is the watch's own composite of heart rate, stress, sleep and activity. Log the wake-up number: it drains all day, so an afternoon reading would trim a day that started fully charged. Sleep hours and soreness are the fallback on days without one.</p>
-      <p><b style="color:var(--ink)">A day with no check-in trains at 100% of prescription.</b> That matters more than it sounds: an earlier version defaulted every unlogged day to a sleep/soreness pair that scored into the 67% band, which silently cut every un-logged day to 67% of target with no indication anywhere in the UI. No data is not bad data.</p>
+      <h3>Check-In</h3>
+      <p>Two taps on the Today tab, or the ○ / ✓ button on any day in This Week: <b style="color:var(--ink)">how you feel</b> and <b style="color:var(--ink)">how sore you are</b>, 1 to 5 with 5 best. How players say they feel tracks training better than a watch's score, so only these answers change a day. With no check-in you get the full session. Session effort is separate: you set it after training, at the bottom of the workout.</p>
       <table class="hp-ref-table">
-        <tr><td>Body Battery 65+</td><td class="d">Full session (100%)</td></tr>
-        <tr><td>45–64</td><td class="d">Trimmed (85%)</td></tr>
-        <tr><td>30–44</td><td class="d">Lighter (67%)</td></tr>
-        <tr><td>Under 30</td><td class="d">Easy (40%)</td></tr>
-        <tr><td>No Body Battery</td><td class="d">Falls back to sleep hours minus half your soreness score</td></tr>
-        <tr><td>"Off today"</td><td class="d">Caps the day at 67% regardless of the numbers</td></tr>
-        <tr><td>Under 6h sleep</td><td class="d">Caps at 85% even if Body Battery recharged</td></tr>
-        <tr><td>Resting HR 5+ bpm high</td><td class="d">Caps at 85% — measured against the median of your last four weeks (needs 5+ logged mornings)</td></tr>
-        <tr><td>Stress, recovery time</td><td class="d">Shown as notes only; Body Battery already accounts for them</td></tr>
+        <tr><td>Both 3 or more</td><td class="d">Full session</td></tr>
+        <tr><td>Either is 2</td><td class="d">Lighter</td></tr>
+        <tr><td>Either is 1, or both are 2</td><td class="d">Easy</td></tr>
+        <tr><td>One sore spot in the hip, leg or foot</td><td class="d">No sprints, jumps or cutting that day, whatever the level</td></tr>
+        <tr><td>Watch score, sleep, HRV, resting heart rate, stress</td><td class="d">Optional. Charted on the Athlete tab; they never change the plan</td></tr>
       </table>
-      <p>What a lower score changes: at 85%, one set fewer on the bigger exercises and lifts at the low end of the week's RPE range. Each exercise shows its trimmed sets next to the original.</p>
-      <p><b style="color:var(--ink)">Lighter (67%)</b> takes out the hardest work first: no top speed, hard jumps, hard cuts or layouts, and fewer accelerations. Landing drills stay. Lifts lose about a set and stop at RPE 7, and conditioning and skill drop to about two-thirds.</p>
-      <p><b style="color:var(--ink)">Easy (40%)</b> has no speed, jumps, lifts or conditioning. You get mobility, balance and easy throwing instead, and with nothing ticked the day isn't scored as missed.</p>
+      <p><b style="color:var(--ink)">All over, or one spot?</b> The app asks when soreness is 3 or lower, because a tight hamstring often feels like only a 3. One spot in the hip, leg or foot takes out every sprint, jump and cut, landing drills, calf raises, Nordics and Copenhagens. The warm-up becomes easy running, and lifts, throwing and easy running stay. One spot anywhere, or pain, also opens your injury limits, for when it may last past today.</p>
+      <p><b style="color:var(--ink)">An answer of 1</b> asks whether it is pain or illness, and shows when to stop and see a clinician.</p>
+      <p><b style="color:var(--ink)">Lighter</b> takes out the hardest work first: no top speed, hard jumps, hard cuts or layouts, and fewer accelerations. Landing drills stay. Lifts lose about a set and stop at RPE 7, and conditioning and skill drop to about two-thirds.</p>
+      <p><b style="color:var(--ink)">Easy</b> has no speed, jumps, lifts or conditioning. You get mobility, balance and easy throwing instead, and with nothing ticked the day isn't scored as missed.</p>
       <p><b style="color:var(--ink)">Work a check-in takes out doesn't come back later in the week.</b> The one exception is an Easy day with the week's only lift: the lift moves to a later day that is safe for it, if there is one. Feeling ill? Check in before you mark the day off: then only what the check-in left can move to another day. You can check in or change it after you start. Anything ticked stays, and raising the check-in brings the rest back.</p>
-      <p><b style="color:var(--ink)">Often a bit sore?</b> After two Lighter or Easy speed days in a row, your next full training day gets three build-up runs, so you still run fast sometimes. If at least half of the 14 days before Monday were Lighter or Easy, that week's conditioning is halved.</p>
+      <p><b style="color:var(--ink)">Often a bit sore?</b> After two speed days in a row that were Lighter, Easy or lost to a sore spot, your next full training day gets three build-up runs, so you still run fast sometimes. If at least half of the 14 days before Monday were Lighter or Easy, that week's conditioning is halved.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Strength Progression (4-Week Wave)</h3>
@@ -116,8 +111,8 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Wearables: What Is and Is Not Possible</h3>
-      <p>Garmin has no accessible personal API — the Connect Developer Program is business/partner-gated, and community workarounds broke against Garmin's bot detection and are not a stable foundation. So the Forerunner 55's Body Battery, sleep, resting HR and stress numbers are quick manual entries each morning.</p>
-      <p>Strava's API does provide per-activity duration, pace, heart rate and calories, which is enough to verify a prescribed session happened and how hard it was. It does <b style="color:var(--ink)">not</b> carry Body Battery, sleep or stress — that is Garmin-proprietary and never enters Strava's data model, which is exactly why the manual entries are not redundant with the integration.</p>
+      <p>Garmin has no accessible personal API — the Connect Developer Program is business/partner-gated, and community workarounds broke against Garmin's bot detection and are not a stable foundation. So a watch's numbers are typed in by hand, if you want them charted.</p>
+      <p>Strava's API does provide per-activity duration, pace, heart rate and calories, which is enough to verify a prescribed session happened and how hard it was. It does <b style="color:var(--ink)">not</b> carry a watch's readiness score, sleep, HRV or stress.</p>
       <p>Strava's OAuth needs a client secret for the code-to-token exchange, which cannot safely live in a single-file client-side app. Three paths, in the Athlete tab: paste a short-lived access token (no backend, expires in hours), deploy the included proxy worker and point the app at it, or log activities by hand. Sandboxed artifact frames also block outbound network calls, so live sync requires opening this file directly in a browser.</p>
     </div>
     <div class="hp-ref-card">

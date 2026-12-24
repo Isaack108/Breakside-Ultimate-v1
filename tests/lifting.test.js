@@ -155,18 +155,18 @@ test('how-tos do not name a number of reps that differs from the dose', async ()
 
 // ---------- trims ----------
 test('a low check-in trims the lighter dose and never raises it', async () => {
-  const shown = async (sessions, bodyBattery) => {
+  const shown = async (sessions, answers) => {
     const app = await lifted(sessions);
-    await app.checkIn(WED, { bodyBattery });
+    await app.checkIn(WED, answers);
     const html = card(app, await day(app), 'o1');
     return [html.match(/hp-ex-meta">(\S+)/)[1], html.match(/today: (RPE \d) max/)[1]];
   };
-  assert.deepEqual([await shown(0, 50), await shown(0, 35)], [['2x8', 'RPE 6'], ['2x8', 'RPE 6']]);
-  assert.deepEqual([await shown(4, 50), await shown(4, 35)], [['3x6-10', 'RPE 7'], ['2x6-10', 'RPE 7']]);
+  assert.deepEqual(await shown(0, 'lighter'), ['2x8', 'RPE 6']);
+  assert.deepEqual(await shown(4, 'lighter'), ['2x6-10', 'RPE 7']);
   // An Easy day has no lifts, unless one was already ticked.
   const app = await lifted(4);
   await app.tick(WED, r => r.ex.id === 'o1');
-  await app.checkIn(WED, { bodyBattery: 10 });
+  await app.checkIn(WED, 'easy');
   const easy = await day(app);
   assert.deepEqual(easy.lifts.map(r => r.ex.id), ['o1']);
   assert.match(card(app, easy, 'o1'), /hp-ex-meta">1x6-10[\s\S]*today: RPE 6 max/);

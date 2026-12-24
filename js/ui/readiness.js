@@ -1,86 +1,98 @@
 // The check-in form, shared by the Today view and the week view's dialog.
 import { esc, parseISODate } from '../util.js';
-import { clearReadiness, DEFAULT_READINESS, readinessCache, saveReadiness } from '../storage/state.js';
-import { bodyBatteryZone, getReadinessScale, RHR_ELEVATED_BPM, stressZone } from '../engine/readiness.js';
+import { clearReadiness, DEFAULT_READINESS, readinessCache, saveReadiness, todayStr } from '../storage/state.js';
+import { limitsActive } from '../engine/limits.js';
+import { checkInAdvice, followUps, getReadinessScale, nextQuestion, opensLimits, rating } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { $, $$, toast } from './dom.js';
+import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openReadinessDate, setOpenReadinessDate } from './view.js';
 
 // ---------- readiness form (shared by the Today tab and the week-view modal) ----------
-// Copies every stored field, so editing an older check-in keeps values the
-// form no longer asks for.
+// Two taps, plus one when soreness is 3 or lower and one when either answer is 1.
+const FEEL_WORDS = ['Awful', 'Low', 'Okay', 'Good', 'Great'], SORE_WORDS = ['Very sore', 'Sore', 'A bit', 'Barely', 'Not sore'];
+const rated = words => words.map((label, i)=>({ value:i + 1, label }));
+const QUESTIONS = {
+  feel: { ask:'How do you feel?', options:rated(FEEL_WORDS), need:'How do you feel? Tap 1 to 5.' },
+  freshness: { ask:'How sore are you?', options:rated(SORE_WORDS), need:'How sore are you? Tap 1 to 5.' },
+  soreWhere: { ask:'All over, or one spot?', need:'One more tap: sore all over, or in one spot?', options:[
+    { value:'all', label:'All over' }, { value:'leg', label:'One spot: hip, leg or foot' }, { value:'upper', label:'One spot: back or upper body' }] },
+  cause: { ask:'Is it pain or illness?', need:'One more tap: is it pain or illness?', options:[
+    { value:'neither', label:'Neither, just run down' }, { value:'pain', label:'Pain or an injury' }, { value:'ill', label:'I\'m ill' }] }
+};
+// What an answer says in words, for the summary.
+export function answerText(key, value){
+  const o = QUESTIONS[key].options.find(x=>x.value === value);
+  return o ? (rating(value) ? value + '/5 ' : '') + o.label : null;
+}
+// The form's copy of a check-in: only the fields it still has, and only answers it knows.
 export function readinessState(stored){
-  const s = Object.assign({}, DEFAULT_READINESS, stored || {});
-  delete s.logged;
+  const s = {};
+  Object.keys(DEFAULT_READINESS).forEach(k=>{ if(k !== 'logged') s[k] = stored && stored[k] !== undefined ? stored[k] : DEFAULT_READINESS[k]; });
+  Object.keys(QUESTIONS).forEach(k=>{ if(!answerText(k, s[k])) s[k] = null; });
   s.note = s.note || '';
   return s;
+}
+function questionsHtml(state){
+  const more = followUps(state);
+  return Object.keys(QUESTIONS).filter(k=>more[k] !== false).map(k=>{
+    const q = QUESTIONS[k], isRating = k === 'feel' || k === 'freshness';
+    return '<div class="hp-readiness-field"><div class="hp-readiness-label" id="hp-ask-' + k + '">' + q.ask + '</div>' +
+      '<div class="hp-readiness-buttons' + (isRating ? ' five' : '') + '" role="radiogroup" aria-labelledby="hp-ask-' + k + '">' +
+      q.options.map(o=>'<button type="button" role="radio" class="hp-readiness-btn-option' + (state[k] === o.value ? ' selected' : '') +
+        '" aria-checked="' + (state[k] === o.value) + '" data-q="' + k + '" data-v="' + o.value + '">' +
+        (isRating ? '<b>' + o.value + '</b>' : '') + esc(o.label) + '</button>').join('') + '</div></div>';
+  }).join('');
 }
 export function readinessFormHtml(state){
   const field = (label, inner, note) => '<div class="hp-readiness-field"><label class="hp-readiness-label">' + label + '</label>' +
     inner + (note ? '<div class="hp-readiness-note">' + note + '</div>' : '') + '</div>';
-  const slider = (key, min, max, step, left, right) =>
-    '<input type="range" class="hp-readiness-slider" data-rf="' + key + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + state[key] + '">' +
-    '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">' +
-      '<div class="hp-readiness-value">' + left + '</div>' +
-      '<div style="font-size:11px; color:var(--ink-dim); font-family:\'JetBrains Mono\';">' + right + '</div></div>';
-  const moreOpen = state.recoveryHours != null || state.calories != null;
-  return field('How do you feel?', '<div class="hp-readiness-buttons">' +
-      ['ready','okay','off'].map(f=>'<button type="button" class="hp-readiness-btn-option' + (state.feel===f?' selected':'') +
-        '" data-feel="' + f + '">' + (f==='ready'?'Ready to go':f==='okay'?'Okay':'Off today') + '</button>').join('') + '</div>') +
-    field('Body Battery when you woke up (5–100)',
-      stepperHtml('bodyBattery', state.bodyBattery, {step:1, min:5, max:100, def:70, sub:'<span data-rf-zone="bodyBattery"></span>', nullable:true}),
-      'Forerunner 55: Body Battery widget, or the morning high in Garmin Connect. Use the wake-up number, not the current one — it drops all day. When logged it is the primary readiness signal.') +
-    field('Sleep last night (hours on your watch)', slider('sleep', 0, 12, 0.25, '<span data-rf-val="sleep">' + state.sleep + '</span> hours', 'Garmin Connect → Sleep')) +
-    '<div class="hp-grid2">' +
-      field('Resting heart rate', stepperHtml('restingHr', state.restingHr, {step:1, min:30, max:120, def:55, sub:'bpm', nullable:true}),
-        'Heart rate widget (RHR). After a week of logging, a reading ' + RHR_ELEVATED_BPM + '+ bpm above your usual trims the day.') +
-      field('Yesterday\'s average stress', stepperHtml('avgStress', state.avgStress, {step:1, min:0, max:100, def:30, sub:'<span data-rf-zone="avgStress"></span>', nullable:true}),
-        'Garmin Connect → Stress. For your own trends; Body Battery already accounts for it.') +
-    '</div>' +
-    field('Soreness (1 = fresh, 10 = severe)', slider('soreness', 1, 10, 1, 'Soreness <span data-rf-val="soreness">' + state.soreness + '</span>/10', 'your call — the watch can\'t tell')) +
-    '<details class="hp-details"' + (moreOpen ? ' open' : '') + '><summary>More from your watch (optional)</summary>' +
+  const watch = (label, key, opts, note) => field(label, stepperHtml(key, state[key], Object.assign({ nullable:true, aria:label }, opts)), note);
+  const has = k => state[k] != null;
+  return '<div data-rf="questions">' + questionsHtml(state) + '</div>' +
+    '<div class="hp-scale-preview" data-rf="preview"></div>' +
+    '<details class="hp-details"' + (['watchScore', 'sleep', 'hrv', 'restingHr', 'avgStress'].some(has) ? ' open' : '') + '><summary>From your watch (optional)</summary>' +
+      '<div class="hp-readiness-note" style="margin:0 0 12px">Charted on the Athlete tab. These numbers never change the plan: only your two answers do.</div>' +
+      watch('Readiness score', 'watchScore', {step:1, min:0, max:100, def:60, sub:'0-100'}, 'Any watch\'s own score, such as Body Battery when you woke up, WHOOP recovery or Oura readiness.') +
       '<div class="hp-grid2">' +
-        field('Recovery time left', stepperHtml('recoveryHours', state.recoveryHours, {step:1, min:0, max:96, def:12, sub:'hours', nullable:true}),
-          'Shown after a run. 24h+ adds a note to keep hard sets easy.') +
-        field('Calories burned', stepperHtml('calories', state.calories, {step:50, min:0, max:8000, def:2500, sub:'kcal', nullable:true})) +
+        watch('Sleep last night', 'sleep', {step:0.25, min:0, max:14, def:7.5, digits:2, sub:'hours'}) +
+        watch('Overnight HRV', 'hrv', {step:1, min:5, max:250, def:50, sub:'ms'}) +
+        watch('Resting heart rate', 'restingHr', {step:1, min:30, max:120, def:55, sub:'bpm'}) +
+        watch('Average stress', 'avgStress', {step:1, min:0, max:100, def:30, sub:'0-100'}) +
       '</div>' +
     '</details>' +
-    field('Notes', '<textarea class="hp-textarea" data-rf="note" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea>') +
-    '<div class="hp-scale-preview" data-rf="preview"></div>';
+    field('Notes', '<textarea class="hp-textarea" data-rf="note" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea>');
 }
-export function wireReadinessForm(ctx, state, onChange, dateStr){
+export const adviceHtml = r => checkInAdvice(r).length ? '<ul class="hp-advice">' + checkInAdvice(r).map(a=>'<li>' + esc(a) + '</li>').join('') + '</ul>' : '';
+export function wireReadinessForm(ctx, state, onChange){
   const preview = ()=>{
-    const band = getReadinessScale(Object.assign({}, state, {logged:true}), dateStr);
-    const p = $('[data-rf="preview"]', ctx);
-    if(p) p.innerHTML = '<b style="color:' + band.color + '">' + band.label + ' (' + Math.round(band.scale*100) + '%): ' +
-      readinessEffectText(band.scale) + '</b><br><span style="color:var(--ink-dim)">' + esc(band.note) + '</span>';
-    const has = v => v != null && v !== '';
-    const bbZ = $('[data-rf-zone="bodyBattery"]', ctx);
-    if(bbZ) bbZ.textContent = has(state.bodyBattery) ? bodyBatteryZone(Number(state.bodyBattery)) : '5-100';
-    const stZ = $('[data-rf-zone="avgStress"]', ctx);
-    if(stZ) stZ.textContent = has(state.avgStress) ? stressZone(Number(state.avgStress)) : '0-100';
+    const p = $('[data-rf="preview"]', ctx), waiting = nextQuestion(state);
+    if(!p) return;
+    if(waiting === 'feel' || waiting === 'freshness'){ p.innerHTML = '<span style="color:var(--ink-dim)">Two taps set the day. Skip them and you get the full session.</span>'; return; }
+    const band = getReadinessScale(Object.assign({}, state, {logged:true}));
+    p.innerHTML = '<b style="color:' + band.color + '">You get ' + readinessEffectText(band) + '.</b>' + adviceHtml(state);
   };
   const changed = ()=>{ preview(); if(onChange) onChange(); };
   wireSteppers(ctx, state, changed);
-  ['sleep','soreness'].forEach(k=>{
-    const inp = $('input[data-rf="' + k + '"]', ctx);
-    inp.oninput = (e)=>{
-      state[k] = Number(e.target.value);
-      $('[data-rf-val="' + k + '"]', ctx).textContent = e.target.value;
-      changed();
-    };
-  });
-  $$('[data-feel]', ctx).forEach(btn=>{
+  const box = $('[data-rf="questions"]', ctx);
+  const wireQuestions = ()=> $$('[data-q]', box).forEach(btn=>{
     btn.onclick = (e)=>{
       e.stopPropagation();
-      state.feel = btn.dataset.feel;
-      $$('[data-feel]', ctx).forEach(b=>b.classList.remove('selected'));
-      btn.classList.add('selected');
+      const { q, v } = btn.dataset;
+      state[q] = q === 'feel' || q === 'freshness' ? Number(v) : v;
+      // A follow-up that no longer applies loses its answer.
+      const more = followUps(state);
+      Object.keys(more).forEach(k=>{ if(!more[k]) state[k] = null; });
+      box.innerHTML = questionsHtml(state);
+      wireQuestions();
+      const again = $('[data-q="' + q + '"][data-v="' + v + '"]', box);
+      if(again) again.focus({ preventScroll:true });
       changed();
     };
   });
+  wireQuestions();
   const note = $('[data-rf="note"]', ctx);
   if(note){
     note.oninput = (e)=>{ state.note = e.target.value.slice(0, 1000); if(onChange) onChange(); };
@@ -88,6 +100,19 @@ export function wireReadinessForm(ctx, state, onChange, dateStr){
     note.addEventListener('focus', ()=>{ setTimeout(()=>{ try { note.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e){} }, 150); });
   }
   preview();
+}
+// Saves the form, or says which tap is missing and returns false. `redraw` runs once it is
+// saved. One sore spot or pain today then opens the injury limits, unless some are set.
+export async function saveCheckIn(dateStr, state, redraw){
+  const missing = nextQuestion(state);
+  if(missing){ toast(QUESTIONS[missing].need, 'warn'); return false; }
+  await saveReadiness(dateStr, state);
+  toast('Check-in saved.', 'success');
+  await redraw();
+  if(dateStr === todayStr && opensLimits(state) && !limitsActive()){
+    openLimitsEditor('Today\'s check-in is saved. If this may last past today, mark what hurts here and the plan works around it until you clear it. If it\'s only for today, tap Cancel.');
+  }
+  return true;
 }
 
 // ---------- render: readiness modal (week view) ----------
@@ -99,16 +124,13 @@ export function renderReadinessModal(){
   const body = $('#hp-readiness-body');
   $('#hp-readiness-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
   body.innerHTML = readinessFormHtml(state) +
-    '<div class="hp-readiness-note" style="margin:8px 0 12px;">Leaving this un-logged trains at 100% — no data is not treated as bad data.</div>';
-  wireReadinessForm(body, state, null, dateStr);
+    '<div class="hp-readiness-note" style="margin:8px 0 12px;">With no check-in you get the full session.</div>';
+  wireReadinessForm(body, state, null);
 
   const close = ()=>{ modal.classList.remove('open'); setOpenReadinessDate(null); };
   $('#hp-readiness-save').onclick = async (e)=>{
     e.stopPropagation();
-    await saveReadiness(dateStr, state);
-    close();
-    toast('Check-in saved.', 'success');
-    await rerenderActive();
+    await saveCheckIn(dateStr, state, async ()=>{ close(); await rerenderActive(); });
   };
   $('#hp-readiness-clear').onclick = async (e)=>{
     e.stopPropagation();

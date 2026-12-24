@@ -10,7 +10,7 @@ import { hasLanding, landingDaysPerWeek, landingDrills } from './landing.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
 import {
-  BUILD_UPS, getReadinessScale, isEasyScale, isTrimmed, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
+  BUILD_UPS, changesDay, getReadinessScale, isEasyScale, isTrimmed, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
   speedDaysLostBefore
 } from './readiness.js';
 import { canSnapshot, missedLoadMultiplier } from './scoring.js';
@@ -189,8 +189,8 @@ export function computeCustomWeek(dates){
     const status = getEffectiveStatus(dateStr);
     const cls = dayClass(status);
     const readiness = readinessCache[dateStr] || DEFAULT_READINESS;
-    const band = getReadinessScale(readiness, dateStr), kept = planCache[dateStr];
-    const readinessScale = !status.isOff && kept && kept.scale !== undefined ? settledScale(kept.scale, band) : band;
+    const band = getReadinessScale(readiness), kept = planCache[dateStr];
+    const readinessScale = !status.isOff && kept && kept.scale !== undefined ? settledScale(kept, band) : band;
     const comp = compliance[dateStr] || null;
     return { dateStr, day: dayOfWeekName(dateStr), idx, status, cls,
       counts:{green:0, blue:0, orange:0, red:0, skill:0}, readiness, readinessScale, comp, prehab: [], landing: false };
@@ -289,7 +289,7 @@ export function computeCustomWeek(dates){
     // What a low check-in had already taken out of a day before it was swapped or marked
     // off is not owed, though. A locked day's work came off the targets above.
     const removed = subst ? subst.removed : d.status.isOff && !d.fixed ? dateStatusCache[d.dateStr].removed : null;
-    if(removed && isTrimmed(d)){
+    if(removed && changesDay(d)){
       redTarget = Math.max(0, redTarget - (removed.red || 0));
       orangeTarget = Math.max(0, orangeTarget - (removed.orange || 0));
       blueTarget = Math.max(0, blueTarget - (removed.blue || 0));
@@ -604,8 +604,8 @@ export function computeCustomWeek(dates){
   openDays.forEach(d=>{ if(!unavailable(d) && !d.isRest && totalLoad(d)===0) d.counts.green = 1; });
 
   // Weekly prehab. The hamstring/groin block goes on up to two days (one
-  // in-season) and never on the rest day, a low-readiness day, a game or
-  // practice day, inside a tournament window, the day before a hard session,
+  // in-season) and never on the rest day, a Lighter, Easy or sore-spot day, a game
+  // or practice day, inside a tournament window, the day before a hard session,
   // or within two days of a tournament: the soreness it causes is the wrong
   // thing to carry into one. Lift days without sprints are preferred. The
   // ankle block is low-fatigue and spreads onto other days. Blocks already on
@@ -650,7 +650,7 @@ export function computeCustomWeek(dates){
       if(unavailable(d) || d.isRest || d.status.isOff || isEventWindow(d.status)) return false;
       if(plannedExercises(d) + blockSize > (d.cls === 'semi' ? DAY_EXERCISE_BUDGET.pickup : DAY_EXERCISE_BUDGET.normal)) return false;
       if(kind === 'hamstring'){
-        if(isSessionDay(d) || hard(d.next) || d.readinessScale.scale <= 0.67) return false;
+        if(isSessionDay(d) || hard(d.next) || changesDay(d)) return false;
         const toEvent = daysToNextEvent(d);
         if(toEvent !== null && toEvent <= 2) return false;
       }
@@ -674,19 +674,20 @@ export function computeCustomWeek(dates){
 
   const heavyWeek = openDays.length <= 1 || (unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill) > 0;
 
-  // Two trimmed speed days in a row: the next training day at full strength gets a few
-  // build-up runs, so someone who is always a bit sore still runs fast sometimes.
+  // Two speed days in a row trimmed or lost to a sore spot: the next training day at full
+  // strength gets a few build-up runs, so someone who is always a bit sore still runs fast
+  // sometimes.
   function placeBuildUps(){
     let lost = speedDaysLostBefore(dates[0]);
     const allowed = !exerciseBlocked(findExercise(BUILD_UPS));
     info.forEach(d=>{
       if(d.status.isOff) return;
-      if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !isTrimmed(d) && d.cls === 'open' && !d.isRest && !unavailable(d) &&
+      if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !changesDay(d) && d.cls === 'open' && !d.isRest && !unavailable(d) &&
         !hard(d.next) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0)){
         d.buildUps = true;
         lost = 0;
       }
-      lost = speedDaysLost(lost, { red: d.counts.red, trimmed: isTrimmed(d), plan: d.plan });
+      lost = speedDaysLost(lost, { red: d.counts.red, trimmed: changesDay(d), plan: d.plan });
     });
   }
   placeBuildUps();

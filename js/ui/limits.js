@@ -75,7 +75,10 @@ function limitsEffectHtml(L){
       (lighterLift ? ', lifts capped at RPE 7' : '') + '.</div>' : '');
 }
 let limitsDraft = null;
-function openLimitsEditor(){
+let limitsIntro = '';
+// `why` is said at the top when something other than a button opens the editor.
+export function openLimitsEditor(why){
+  limitsIntro = why || '';
   limitsDraft = JSON.parse(JSON.stringify(limits()));
   renderLimitsEditor();
   $('#hp-limits-modal').classList.add('open');
@@ -95,7 +98,7 @@ function renderLimitsEditor(){
       '</div></div>';
   }).join('');
   const skipped = L.skipEx.map(findExercise).filter(Boolean);
-  body.innerHTML =
+  body.innerHTML = (limitsIntro ? '<div class="hp-scale-preview" style="margin:0 0 14px; font-size:13px">' + esc(limitsIntro) + '</div>' : '') +
     '<p class="hp-lim-intro">Mark what hurts. <b>Easier</b> drops the exercises that load it hardest and trims sets and minutes on the rest. <b>Skip</b> takes out everything that uses it. The plan changes from today; finished days keep what they had.</p>' +
     '<div class="hp-field"><label for="hp-lim-note">What\'s hurt? (optional)</label>' +
       '<input type="text" id="hp-lim-note" maxlength="80" placeholder="e.g. left heel, right hamstring" value="' + esc(L.note) + '"></div>' +

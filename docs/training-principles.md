@@ -118,7 +118,7 @@ Landing practice is among the best-supported ways to protect the knee ([research
 - **When:** right after the warm-up, before sprints, while fresh.
 - **Which days:** the speed day, then field days between Tuesday and Saturday, those without a lift first. Never on back-to-back days, a rest day, a game or practice day, or in a tournament window. Extra days are never a pickup or a lift-only day.
 - **Squeezed sessions keep it.** It is not part of the speed units, and it doesn't count toward the exercise limit below, because counting it pushed Nordics out of busy weeks.
-- **A Lighter check-in** trims its sets like the rest of the day, but leaves the drills in. An Easy one takes them out.
+- **A Lighter check-in** trims its sets like the rest of the day, but leaves the drills in. An Easy one, or one sore spot in the hip, leg or foot, takes them out.
 
 | Trained weeks | Foot contacts on the speed day | On other days | Days a week |
 |---|---|---|---|
@@ -133,7 +133,7 @@ Landing practice is among the best-supported ways to protect the knee ([research
 **Prehab**
 
 - Nordic curls and Copenhagen planks are defaults (tier A): twice a week, once in-season.
-- They never go on the rest day, a hard day, the day before one, a day scaled to 67% or less, or within two days of a tournament, because of the soreness they cause.
+- They never go on the rest day, a hard day, the day before one, a Lighter, Easy or sore-spot day, or within two days of a tournament, because of the soreness they cause.
 - Ankle and calf work is twice a week in every phase.
 
 ## Injury limits
@@ -150,38 +150,49 @@ The report leaves training around an injury to clinicians, so all of this is our
 
 ## Readiness
 
-Garmin Body Battery is the primary signal because it already combines heart-rate variability, sleep, stress and activity, so it carries more information than sleep hours alone (tier B). Without it, the score is sleep hours − 0.5 × soreness.
+Two answers set the day, each from 1 to 5 with 5 best: how you feel, and how sore you are. How players say they feel tracks training load better than a watch's score, which rests on an unpublished formula ([research report](research/field-sports-training.md), section 8). The cut-offs are a coach's judgement (tier C).
 
-| Body Battery | Fallback score | Day scales to |
-|---|---|---|
-| 65+ | 5.0+ | 100%, Full |
-| 45–64 | 3.5–4.9 | 85%, Trimmed |
-| 30–44 | 2.0–3.4 | 67%, Lighter |
-| Under 30 | Under 2.0 | 40%, Easy |
+| Answers | The day |
+|---|---|
+| Both 3 or more | Full |
+| Either is 2 | Lighter |
+| Either is 1, or both are 2 | Easy |
 
-- **No check-in means 100%.** No data must not be treated as bad data. An early version silently cut every unlogged day to 67%.
-- **Further caps:** "Off today" at 67%. Under 6 hours of sleep at 85%, when Body Battery is the signal. Resting heart rate 5+ bpm above the four-week median at 85%, once at least 5 mornings are logged.
+- **No check-in means a full session.** No data must not be treated as bad data. An early version silently cut every unlogged day to 67%.
+- **Nothing from a watch changes the plan.** Its score, sleep, overnight HRV, resting heart rate and stress are optional and only charted. The report reads heart-rate measures as trends over days, not single mornings.
+- **An answer of 1 asks "Is it pain or illness?"** and shows when to stop and see a clinician. It doesn't change the plan further.
 
 A low check-in takes out the most intense work first, because that is what carries the injury risk. The levels and amounts are a coach's judgement (tier C).
 
-| | Trimmed (85%) | Lighter (67%) | Easy (40%) |
-|---|---|---|---|
-| **Speed and jumps** | 4 sets become 3; 3 stay at 3 | Accelerations only, about two-thirds of the sets, plus the landing drills | None, landing drills included |
-| **Lifts** | The same sets rule; RPE at the low end of the day's range | About two-thirds of the sets, never below 2; RPE 7 at most. Advanced's lift-and-jump pairs become a plain squat or hinge | None |
-| **Conditioning and skill** | The same sets rule | About two-thirds of the sets, minutes or throws. Hard cuts, jumps and layouts give way to easier work of the same kind; small-sided games give way to tempo or easy aerobic work | Easy throwing only |
-| **Nordics and Copenhagens** | As planned | None | None |
-| **Offered instead** | – | – | Mobility, balance, easy throwing |
-| **Practice or game** | – | "Warm up fully, tell your captain, sit out about a third, no layouts" | "Throw and walk through only, or stay home" |
+| | Lighter (67%) | Easy (40%) |
+|---|---|---|
+| **Speed and jumps** | Accelerations only, about two-thirds of the sets, plus the landing drills | None, landing drills included |
+| **Lifts** | About two-thirds of the sets, never below 2; RPE 7 at most. Advanced's lift-and-jump pairs become a plain squat or hinge | None |
+| **Conditioning and skill** | About two-thirds of the sets, minutes or throws. Hard cuts, jumps and layouts give way to easier work of the same kind; small-sided games give way to tempo or easy aerobic work | Easy throwing only |
+| **Nordics and Copenhagens** | None | None |
+| **Offered instead** | – | Mobility, balance, easy throwing |
+| **Practice or game** | "Warm up fully, tell your captain, sit out about a third, no layouts" | "Throw and walk through only, or stay home" |
+
+**One sore spot stops every sprint, jump and cut that day.** Soreness of 3 or lower asks "All over, or one spot?", because a tight hamstring often feels like only a 3. The change plan's coach proposed the question. What the day loses is our judgement (tier C). **A clinician should review it before v1.0.**
+
+- **Hip, leg or foot:** nothing that sprints, jumps, lands or cuts, however easy. That includes calf raises, and Nordics and Copenhagens go too. The field warm-up becomes easy running with nothing sideways.
+- **What stays:** lifts, throwing, easy running and bike work, at the size the two answers give. Hard conditioning and skill work give way to easier work of the same kind. If no training is left, the day offers mobility, balance and easy throwing.
+- **At a practice or game:** "tell your captain, and throw and walk through only. No sprinting, jumping or cutting on a sore spot."
+- **Back or upper body:** the plan stays as it is.
+- **Either spot, or pain, opens the injury limits** after today's check-in is saved, unless some are already set. The sore-spot rule lasts one day; limits last until they are cleared.
+- **Every sprint card says** "Stop at any grab or tightness. Don't test it."
+
+These hold for low days and sore-spot days alike:
 
 - **Removed work is never owed.** The week is planned and stored at full size and the check-in is applied on top, so what it takes out counts as used. Before, a low check-in on a speed day could add a second speed session the next day.
-- **One exception: the week's only lift.** If an Easy day takes it out, it moves to a later open day. That day can't hold speed or a lift, be the rest day or another Lighter or Easy day, come right before a hard day or within two days before a tournament, or be the day after one. It is cut to 2 units if the day also has conditioning or more than one unit of skill. With no such day, it is dropped.
+- **One exception: the week's only lift.** If an Easy day takes it out, it moves to a later open day. That day can't hold speed or a lift, be the rest day or a Lighter or Easy day, come right before a hard day or within two days before a tournament, or be the day after one. It is cut to 2 units if the day also has conditioning or more than one unit of skill. With no such day, it is dropped.
 - **Marking a low day off, or swapping it, moves only what the check-in left.** The rest stays gone, unless the check-in is raised. The check-in has to come first: marking the day off and then checking in low still moves the full day ([known issue](decisions.md#phase-3-day-controls)).
 - **Checking in after starting still counts.** Ticked work always stays, and raising the check-in brings the rest back.
 - **A finished day doesn't change** if its check-in is edited later.
 
-**Someone who is always a bit sore must still sprint sometimes.** Here a trim means Lighter or Easy, not 85%.
+**Someone who is always a bit sore must still sprint sometimes.** Here a trim means Lighter or Easy.
 
-- **Two trimmed speed days in a row:** the next untrimmed training day gets 3 build-up runs to 85–90%, once. They replace the build-ups in the warm-up. Never on a rest or game day, in a tournament window, on the first day back or the day before a hard one. A full speed day starts the count again, and it looks back three weeks.
+- **Two speed days in a row trimmed or lost to a sore spot:** the next full training day gets 3 build-up runs to 85–90%, once. They replace the build-ups in the warm-up. Never on a rest or game day, in a tournament window, on the first day back or the day before a hard one. A full speed day starts the count again, and it looks back three weeks.
 - **At least 7 of the 14 days before Monday trimmed:** conditioning is halved that week. Counting on Monday means it never changes midweek.
 - **Three Mondays running:** the app also suggests seeing a clinician. A clinician should check that wording before v1.0.
 
@@ -305,8 +316,8 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Off-season multipliers | Orange ×1.2, Skill ×1.25 | C |
 | Pre-season multipliers | Red ×1.15, Blue ×1.15 | C |
 | Base weekly targets | Orange 6, Red 5, Blue 6, Skill 4 | C |
-| Body Battery bands | 65 / 45 / 30 | C |
-| Readiness fallback | Sleep − 0.5 × soreness | C |
+| Check-in cut-offs | Either answer 2; either 1 or both 2 | C |
+| One sore spot: when it is asked, and what it takes out | Soreness 3 or lower; see [Readiness](#readiness) | C |
 | What a Lighter and an Easy day take out | See [Readiness](#readiness) | C |
 | Build-ups after lost speed days | 3 runs to 85–90%, after 2 in a row | C |
 | Conditioning halved for frequent low check-ins | 7 of 14 days; a clinician suggested at 3 weeks | C |
@@ -333,8 +344,6 @@ These have no tier because they came after the dossier or were not rated in it:
 | Nordic/Copenhagen frequency | 2 a week, 1 in-season |
 | Ankle and calf frequency | 2 a week |
 | Exercises a day before prehab is refused | 10, or 8 on a pickup day |
-| Short-sleep and resting-HR caps | Under 6 h; 5+ bpm; 85% |
-| "Off today" cap | 67% |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Shuttle target ceiling | 75 s |
 | Wave pause threshold | Under half of lift exercises ticked, or nothing on record |
@@ -380,7 +389,8 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 | Skill session | Every category at 3 units | Three categories at most, rotating |
 | Work that doesn't fit | Always dropped | Trimmed, but minimum lifts and speed are protected |
 | Low readiness | Removes exercises, RPE unchanged | Cuts sets and caps RPE. At 67% and below, takes out the hardest work first; at 40%, leaves only easy work |
-| 85% band | Did nothing to a 3-unit session | Cuts 4 sets to 3 and holds RPE at the low end |
+| Readiness signal | Body Battery first, then sleep and soreness | How you feel and how sore you are; watch numbers are only charted |
+| 85% band | Did nothing to a 3-unit session | Gone: a day is Full, Lighter or Easy |
 | Wave pause | Also paused in weeks with many days off | Days off never pause it; a week of mostly unticked lifts does. Time away restarts it |
 | Gate time | 10 weeks | 16 weeks |
 | Recovery-week ratio | All days off counted | The first two each week don't |
@@ -395,7 +405,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, easier replacements and build-ups after low check-ins, ankle and calf prehab, injury limits, short-sleep and resting-heart-rate caps, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, easier replacements and build-ups after low check-ins, ankle and calf prehab, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

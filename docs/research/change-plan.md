@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 6 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 7 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -433,7 +433,7 @@ A subagent reviewed the first draft as a skeptical strength and conditioning coa
 
 ## Still open
 
-**Who checks the illness and injury wording, the groin limit, and the advice after low check-ins?** A clinician should read the advice in [change 5](#5-coming-back-after-time-away) and the pain question in [change 6](#6-the-two-tap-check-in) before release. They should also check [what the groin limit covers](../training-principles.md#injury-limits), built in PR 4, and [when the app suggests a clinician](../training-principles.md#readiness) after weeks of low check-ins, built in PR 5. PRs 7 and 12 can be built first, but v1.0 should not ship without this check.
+**Who checks the illness and injury wording, the groin limit, and the advice after low check-ins?** A clinician should read the advice in [change 5](#5-coming-back-after-time-away) and the pain question in [change 6](#6-the-two-tap-check-in) before release. They should also check [what the groin limit covers](../training-principles.md#injury-limits), built in PR 4, and [when the app suggests a clinician](../training-principles.md#readiness) after weeks of low check-ins, built in PR 5. PR 7 built the check-in's pain, illness and sore-spot wording, so that is ready to read now. PR 12 can be built first, but v1.0 should not ship without this check.
 
 The other points raised here were settled on 22 December 2026 and are in [decisions.md](../decisions.md#decisions).
 
@@ -449,7 +449,7 @@ Each row is one small pull request. Safety comes first.
 | 4 (built) | Injury limits cover every exercise, with a new one for the groin | 8 | Small | |
 | 5 (built) | A low check-in removes hard work for good | 3 | Medium | |
 | 6 (built) | Two quick guards: the wave restarts after two weeks away or without lifting, and Advanced needs 16 weeks | 5 (part), 20 (part) | Small | |
-| 7 | Two-tap check-in with the one-spot question; watch score charted only | 6 | Medium | 5 |
+| 7 (built) | Two-tap check-in with the one-spot question; watch score charted only | 6 | Medium | 5 |
 | 8 | Green becomes Prevention and Recovery | Decision 4 | Medium | |
 | 9 | Practice and game-day warm-ups, with Nordics after practice | 1 | Medium | 1, 8 |
 | 10 | Trained weeks and sessions counted fairly | 20 (part), 21 | Medium | 8 |

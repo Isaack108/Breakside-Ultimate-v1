@@ -108,28 +108,35 @@ export function exerciseBlocked(ex, L){
 }
 // Whether an exercise loads any of these areas hard.
 export const loadsHard = (ex, areas) => areas.some(a=> (LIMIT_TAGS[ex.id] || {})[a] === 2);
+// Whether an exercise loads any of these areas at all.
+export const loadsAny = (ex, areas) => areas.some(a=> !!(LIMIT_TAGS[ex.id] || {})[a]);
+// What every sprint's card says. A sprint is anything that loads top speed, hard running
+// such as shuttles and small-sided games, or the 5-10-5.
+const FIVE_TEN_FIVE = 'r9';
+export const sprintNote = ex => loadsAny(ex, ['speed']) || loadsHard(ex, ['running']) || ex.id === FIVE_TEN_FIVE
+  ? 'Stop at any grab or tightness. Don\'t test it.' : '';
 // The Easier areas an exercise uses lightly: it stays, with less volume.
 export function easedAreas(ex, L){
   const tags = ex && LIMIT_TAGS[ex.id];
   if(!tags) return [];
   return LIMIT_AREAS.filter(a=> tags[a.key] === 1 && limitLevel(a.key, L) === 'easy');
 }
-// With top speed or the groin skipped, at either tier, the field warm-up ends in easy
-// runs instead of build-ups to 80-90%, so it still warms you up. With the groin skipped
-// it also leaves out the sideways running.
-const FIELD_WARM_UP = 'g15';
+// With top speed or the groin skipped, or a sore spot logged today, at either tier, the
+// field warm-up ends in easy runs instead of build-ups to 80-90%, so it still warms you
+// up. With the groin skipped, or a sore spot, it also leaves out the sideways running.
+export const FIELD_WARM_UP = 'g15';
 const isSkipped = area => limitLevel(area) === 'skip';
-const warmUpIsEasy = ex => ex.id === FIELD_WARM_UP && (isSkipped('speed') || isSkipped('groin'));
+const warmUpIsEasy = (ex, soreSpot) => ex.id === FIELD_WARM_UP && (soreSpot || isSkipped('speed') || isSkipped('groin'));
 // The same in a few words, for the card: a player who knows the warm-up won't open its how-to.
-export function warmUpNote(ex){
-  if(!warmUpIsEasy(ex)) return '';
-  return 'For your limit: easy running under 70%, no build-ups' + (isSkipped('groin') ? ' and nothing sideways' : '');
+export function warmUpNote(ex, soreSpot){
+  if(!warmUpIsEasy(ex, soreSpot)) return '';
+  return 'For your ' + (soreSpot ? 'sore spot' : 'limit') + ': easy running under 70%, no build-ups' + (soreSpot || isSkipped('groin') ? ' and nothing sideways' : '');
 }
 // How to do an exercise. `live` is false for past days, which keep what they had.
-export function howToSteps(ex, live){
+export function howToSteps(ex, live, soreSpot){
   const steps = HOW_TO[ex.id] || [];
-  if(!live || !warmUpIsEasy(ex)) return steps;
-  return [isSkipped('groin') ? STRAIGHT_WARM_UP_STEP : steps[0]].concat(steps.slice(1, -1), EASY_WARM_UP_STEP);
+  if(!live || !warmUpIsEasy(ex, soreSpot)) return steps;
+  return [soreSpot || isSkipped('groin') ? STRAIGHT_WARM_UP_STEP : steps[0]].concat(steps.slice(1, -1), EASY_WARM_UP_STEP);
 }
 // The bank as the planner sees it: your limits applied, empty categories gone.
 export function catsForPlan(color){

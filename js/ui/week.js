@@ -8,7 +8,7 @@ import {
 import { getEffectiveStatus } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { isAdvanced } from '../engine/limits.js';
-import { lowWeeksNote } from '../engine/readiness.js';
+import { changesDay, lowWeeksNote } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
@@ -248,7 +248,7 @@ export async function renderDays(){
         '<div class="hp-day-caret">›</div>' +
         '<div class="hp-day-chips">' + dayChipsHtml(d, true) + '</div>' +
         '<div class="hp-status-btns">' +
-          '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Readiness check-in (Body Battery / sleep / soreness)" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + (readinessLogged?'✓':'○') + '</button>' +
+          '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + (readinessLogged?'✓':'○') + '</button>' +
           '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="Substitute this day (no gym, no field)" aria-label="Substitute ' + dateLabel + '">&#8646;</button>' +
           '<button class="hp-status-btn' + (isLocked?' locked':'') + '" data-role="lock-day" title="Lock this day so it will not recalculate" aria-label="' + (isLocked ? 'Unlock ' : 'Lock ') + dateLabel + '">' + (isLocked?'🔒':'🔓') + '</button>' +
           '<button class="hp-status-btn' + (d.status.isOff?' on-off':'') + '" data-role="mark-off" title="Mark day off" aria-label="' + (d.status.isOff ? 'Unmark day off, ' : 'Mark day off, ') + dateLabel + '">✕</button>' +
@@ -256,8 +256,8 @@ export async function renderDays(){
       '</div>' +
       '<div class="hp-day-body">' +
         (note ? '<div class="hp-day-note">' + esc(note) + '</div>' : '') +
-        (d.readinessScale.scale < 1.0 ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">Set to ' +
-          Math.round(d.readinessScale.scale*100) + '% by the check-in: ' + readinessEffectText(d.readinessScale.scale) + '. ' + esc(d.readinessScale.note) + '</div>' : '') +
+        (changesDay(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">The check-in made this ' +
+          readinessEffectText(d.readinessScale) + '. ' + esc(d.readinessScale.note) + '</div>' : '') +
         (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
         exerciseRowsHtml(d, rows) +
         '<button class="hp-link-btn" data-role="open-day">Open in Today view ›</button>' +
