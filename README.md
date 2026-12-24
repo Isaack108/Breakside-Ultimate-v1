@@ -180,7 +180,7 @@ below. Each day has an **Open in Today view** link.
 tournaments and tryouts. The small bars under dates show completed (green) and
 missed (red) days.
 
-**Athlete** — season phase, your stage and what the next one needs, the landing check and tests, four
+**Athlete** — your season dates, your stage and what the next one needs, the landing check and tests, four
 weeks of check-ins as charts, your
 lifting log and best estimated 1RMs, adherence stats, body metrics, activity log, and
 **Data, Backup & Sync**.
@@ -569,11 +569,26 @@ the Athlete tab will show you that.
 
 ## Season phase
 
-In the Athlete tab. **Auto** works week by week: **in-season** when a tournament
-or tryout is within four weeks, or when the week has three or more
-Medium-or-harder games (or five or more across the surrounding three weeks — a
-once-a-week league game alone does not cut your strength block); **pre-season**
-when an event is 4–10 weeks out; otherwise **off-season**.
+Today asks when your season is, and you can add or remove dates in the Athlete tab at any
+time. Add every season you play, such as college and club. *Not sure* is fine: the app asks
+again in 8 weeks, and asks for your next season when the last one is over. Before saving, it
+shows what this week and next week become.
+
+Each week gets the first of these that fits:
+
+| The week | Phase |
+|---|---|
+| Is in a season, or between two that are less than four weeks apart | In-season |
+| Is one of the two full weeks after a season | In-season amounts, to ease out of it |
+| Is next to an event outside your seasons, or in its taper or recovery days | In-season amounts |
+| Starts in the 8 weeks before a season | Pre-season |
+| Is before a season, but earlier than that | Off-season |
+| Has no season ahead | Your events decide: in-season with one in the next four weeks or the last 10 days, pre-season at 4–10 weeks, otherwise off-season |
+
+- **An event up to 3 weeks before or after a season counts as part of it.** The Athlete tab shows the date it moved.
+- **Practices and league games never decide the season.** They still cut that week's extra conditioning.
+- **New dates never make the week you are in harder.** In-season starts at once; anything else starts next Monday.
+- **You can set the phase by hand instead,** and it stays until you change it.
 
 | Phase | Effect |
 |---|---|
@@ -804,6 +819,7 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 |---|---|---|
 | `baseOrange`, `baseRed`, `baseBlue`, `baseSkill` | `engine/planner.js` | Weekly volume targets before any multipliers |
 | `SEASON_PHASES` | `data.js` | Off/pre/in-season multipliers |
+| `PRESEASON_DAYS`, `EDGE_DAYS`, `GAP_DAYS`, `EASING_OUT_DAYS` | `engine/season.js` | How season dates and events become a phase |
 | `getProgressionMultipliers` | `engine/progression.js` | Deload-week volume cuts |
 | `getReadinessScale` | `engine/readiness.js` | Which answers make a day Lighter or Easy |
 | `applyCheckIn` | `engine/check-in.js` | What a Lighter, Easy or sore-spot day takes out, and what it offers instead |

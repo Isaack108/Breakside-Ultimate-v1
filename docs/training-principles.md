@@ -358,7 +358,24 @@ The RPE column is for Advanced, and for barbell lifts after their first 4 weeks.
 
 In-season cuts strength *volume* and holds intensity, on the standard maintenance rationale that games are the load (tier A). Whether that suits a novice still making fast early gains is [question 8](#open-questions).
 
-Auto picks in-season when an event is within 28 days or started in the last 10, or a week has 3+ Medium-or-harder games, or there are 5+ across the surrounding three weeks. It picks pre-season when an event is 29–70 days out, and off-season otherwise.
+### Which phase a week is in
+
+The player gives the dates of their seasons, and events on the calendar refine them. Practices and league games never decide it. The first row that fits wins:
+
+| The week | Phase | Tier |
+|---|---|---|
+| Touches a season | In-season | C (§1) |
+| Is between two seasons with under four weeks between them | In-season | C, coach's number |
+| Is one of the two full weeks after a season | In-season amounts | C, ours, until PR 19 builds post-season weeks |
+| Has an event outside every season, the 3 days before it or its taper or recovery days, or is the week after it | In-season amounts | C, ours |
+| Starts in the 8 weeks before a season | Pre-season | C (§1: 6–8 weeks) |
+| Is before a season | Off-season | C |
+| Has no season ahead | From events: in-season with one in the next 28 days or that started in the last 10, pre-season at 29–70 days, else off-season | C |
+
+- **An event within 21 days of a season's first or last day moves that edge.** The distance is always from the player's own dates.
+- **New dates can make the current week in-season, but nothing harder.** Any other change starts on Monday, so extra lifts never appear halfway through a week.
+- **Weeks up to the one in which this version first opened** keep the old rule, where three Medium-or-harder days in a week, or five in three weeks, meant in-season.
+- **A phase set by hand wins** until the player changes it.
 
 ## The Build stage
 
@@ -584,7 +601,9 @@ These have no tier because they came after the dossier or were not rated in it:
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Easing back | See [Coming back](#coming-back) |
 | Wave pause threshold | Under half of lift exercises ticked, or nothing on record |
-| Auto season thresholds | 28 and 70 days; 3 and 5 games |
+| Season from dates | 56 days of pre-season; events within 21 days move an edge; under 28 days between seasons is one season; 14 days easing out; at most 300 days long |
+| Season from events alone | 28 and 70 days |
+| Asking for season dates | Again 56 days after *Not sure*, and when the last season is over |
 | "Easier" injury limit | About two-thirds of sets or minutes, RPE 7 |
 | What each injury limit covers | `LIMIT_TAGS` in the code; see [Injury limits](#injury-limits) |
 
@@ -632,7 +651,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 | Gate time | 10 weeks | 16 weeks, each with sprints and landings |
 | Gate tests | 1.5× bodyweight, 1.2× height, landing check, 300-yard shuttle | A landing check only |
 | Recovery-week ratio | All days off counted | The first two each week don't |
-| Auto season phase | Next event only | Also counts Medium-or-harder games |
+| Season phase | Next event only | The player's season dates, refined by events |
 | Retest interval | 4–6 weeks | Changes of season, or 16 weeks |
 | Missed-session window | 6 days | 13 days, because ticks are now saved by date, not weekday |
 | Game days | Only tournament days exempt from scoring | Medium-or-harder games also count as played |

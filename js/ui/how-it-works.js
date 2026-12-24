@@ -71,7 +71,9 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Season Phase</h3>
-      <p>Set off-season / pre-season / in-season in the Athlete tab, or leave it on Auto. Auto works week by week: in-season when a tournament or tryout is within four weeks, or the week has three or more Medium-or-harder games (five or more across the surrounding three weeks — a once-a-week league game alone does not cut your strength block), pre-season when an event is 4–10 weeks out, otherwise off-season. Off-season raises the strength and skill ceiling; in-season drops strength <i>volume</i> to about two-thirds while holding the RPE target, which is standard team-sport periodization — general prep heavy in the off-season, specific prep and maintenance in-season, with the games themselves carrying the load.</p>
+      <p>Add your season dates in the Athlete tab: one season or several, such as college and club. The plan follows them week by week. Pre-season is the 8 weeks before a season. For two weeks after it, lifting stays at in-season amounts, and then off-season training starts. Seasons less than four weeks apart count as one. An event up to 3 weeks before or after a season counts as part of it. One further away only makes the weeks around it lighter.</p>
+      <p>With no season ahead, the plan goes by your events: in-season when one is within four weeks, pre-season when it is 4–10 weeks out, otherwise off-season. Practices and league games never decide the season, but they still cut that week's extra conditioning. New dates never make the week you are in harder: that waits for Monday. You can also set the phase by hand.</p>
+      <p>Off-season raises the strength and skill ceiling. In-season drops strength <i>volume</i> to about two-thirds while holding the RPE target, with the games themselves carrying the load.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Missed Sessions</h3>

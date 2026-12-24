@@ -12,7 +12,7 @@ import {
   settings, setToday, todayDate, todayStr, unfreezeDay
 } from './storage/state.js';
 import { recheckHistory, syncInit, syncLinked } from './storage/sync.js';
-import { SEASON_GAME_WINDOW } from './engine/calendar.js';
+import { GAMES_AROUND } from './engine/season.js';
 import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { SNAPSHOT_WINDOW } from './engine/scoring.js';
@@ -47,13 +47,15 @@ async function loadCoreState(){
   await loadActivities();
   // Plans freeze from this day on; days scored before it keep their old score.
   if(!isDate(settings.plansSince)){ settings.plansSince = todayStr; await saveSettings(); }
+  // Practices stop deciding the season phase after this week.
+  if(!isDate(settings.seasonsSince)){ settings.seasonsSince = todayStr; await saveSettings(); }
   prunePlans();
   // Four weeks of check-ins, for the Athlete tab's chart and the scoring window.
   for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, CHECK_IN_HISTORY_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
   await loadReturnHistory();
   // The Athlete tab shows this week's season phase, which reads nearby games.
   const thisMonday = mondayOf(todayStr);
-  for(let i = -SEASON_GAME_WINDOW.before; i <= SEASON_GAME_WINDOW.after; i++) await loadDateStatus(addDays(thisMonday, i));
+  for(let i = -GAMES_AROUND.before; i <= GAMES_AROUND.after; i++) await loadDateStatus(addDays(thisMonday, i));
 }
 // Frozen plans are kept as long as the rest of the history, then dropped.
 function prunePlans(){

@@ -8,7 +8,8 @@ import {
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { doseJumps, isJump, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
-import { levelSet, SEASON_GAME_WINDOW, sessionOn } from './calendar.js';
+import { levelSet, sessionOn } from './calendar.js';
+import { GAMES_AROUND } from './season.js';
 import { applyCheckIn, countsLeft } from './check-in.js';
 import { clearOfHardDays } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
@@ -365,8 +366,8 @@ function countDone(dateStr, rows){
 // Otherwise a device unused for weeks would mark them missed over the real results.
 export async function loadWeekData(mondayStr){
   const dates = weekDates(mondayStr);
-  // Game settings for the surrounding weeks feed season-phase detection.
-  for(let i = -SEASON_GAME_WINDOW.before; i <= SEASON_GAME_WINDOW.after; i++) await loadDateStatus(addDays(mondayStr, i));
+  // Games and practices in the surrounding weeks, for the days either side.
+  for(let i = -GAMES_AROUND.before; i <= GAMES_AROUND.after; i++) await loadDateStatus(addDays(mondayStr, i));
   const toPreload = [addDays(dates[0], -1)].concat(dates).concat([addDays(dates[6], 1)]);
   for(const dateStr of toPreload) await loadReadiness(dateStr);
   // Four weeks of earlier check-ins show whether low days keep coming (see lowWeeksBefore).

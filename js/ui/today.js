@@ -21,6 +21,7 @@ import { adviceHtml, answerText, readinessFormHtml, readinessState, saveCheckIn,
 import { barbellsCardHtml, wireBarbells } from './lifting.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openTests, testDayHtml } from './tests.js';
+import { seasonCardHtml, wireSeasonCard } from './season.js';
 import { timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
 import { renderSubstituteModal } from './substitute.js';
 import { dayViewDate, setDayViewDate, setOpenLoadSlotKey, setOpenSubstituteDate, setOpenSwapSlotKey } from './view.js';
@@ -127,7 +128,7 @@ export async function renderDay(){
       (isToday ? '' : '<button class="hp-preset-btn" id="hp-dv-today">Back to today</button>') +
       '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date">' +
     '</div>' +
-    (isToday ? timeAwayCardHtml() + testDayHtml(d) + barbellsCardHtml(d) : '') +
+    (isToday ? timeAwayCardHtml() + testDayHtml(d) + barbellsCardHtml(d) + seasonCardHtml() : '') +
     (dateStr >= todayStr ? limitsBannerHtml() : '') +
     (dateStr >= todayStr && data.week.lowWeeks ? '<div class="hp-warning-banner">' + lowWeeksNote(data.week.lowWeeks) + '</div>' : '') +
 
@@ -191,6 +192,7 @@ export async function renderDay(){
   if(isToday){
     wireTimeAway(el, renderDay);
     wireBarbells(el);
+    wireSeasonCard(el);
     const testBtn = $('#hp-dv-tests', el);
     if(testBtn) testBtn.onclick = openTests;
   }
