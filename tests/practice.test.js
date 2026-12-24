@@ -15,6 +15,7 @@ const NORDIC = 'g1', COPENHAGEN = 'g2', FIELD_WARM_UP = 'g15', GYM_WARM_UP = 'g1
 const MEDIUM = 3;
 
 const open = (settings2, now = MON) => openApp({ now: now + 'T09:00', seed: settings2 ? { settings2 } : {} });
+const add = (date, n) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.noticeNewDay(); };
 const ids = (w, date) => idsOn(w, date).split(' ').filter(Boolean);
 const day = (w, date) => w.days.find(d => d.dateStr === date);
@@ -26,8 +27,10 @@ const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rows
 const note = (app, w, date) => app.call('dayNoteText', { ...day(w, date), rows: w.rowsByDate[date] });
 const tournament = (app, start, end = start, more = {}) => app.addEvent({ id: 'ev' + start, start, end, prepDays: 3, recoveryDays: 2, ...more });
 // `n` finished weeks of training behind Monday 2 March.
-async function trainedFor(n, settings2){
-  const app = await open(settings2);
+// `prehab` is which of the Nordics (0) and Copenhagens (1) were ticked each week.
+async function trainedFor(n, settings2, prehab = [0, 1]){
+  const ticks = Array.from({ length: n }, (_, i) => ['check:' + add(MON, -7 * (i + 1)), prehab.map(k => 'Mon:prevention:posterior_chain_prehab:' + k)]);
+  const app = await openApp({ now: MON + 'T09:00', seed: { progressionStart: '2025-11-03', ...(settings2 ? { settings2 } : {}), ...Object.fromEntries(ticks) } });
   app.set('settings.foundationStart', '2025-11-03');
   app.set('settings.checklistDateKeyedSince', '2025-11-03');
   app.set('compliance', Object.fromEntries(Array.from({ length: n }, (_, i) =>
@@ -271,6 +274,14 @@ test('Nordics and Copenhagens start at one set and reach three by the fourth tra
     return w.rowsByDate[date].filter(r => [NORDIC, COPENHAGEN].includes(r.ex.id)).map(r => r.ex.vol);
   };
   for(const [n, sets] of [[0, 1], [1, 2], [2, 2], [3, 3], [9, 3]]) assert.deepEqual(await doses(n), [sets + 'x3-5 slow', sets + 'x20-30s/side'], n + ' weeks');
+});
+
+test('Nordic and Copenhagen sets each follow the weeks that had them', async () => {
+  const doses = async prehab => {
+    const w = await (await trainedFor(4, {}, prehab)).openWeek(MON), date = nordicDays(w)[0];
+    return [NORDIC, COPENHAGEN].map(id => w.rowsByDate[date].find(r => r.ex.id === id).ex.vol[0]).join('');
+  };
+  assert.deepEqual([await doses([]), await doses([0]), await doses([1]), await doses([0, 1])], ['11', '31', '13', '33']);
 });
 
 test('the swap menu shows today\'s Nordic dose', async () => {

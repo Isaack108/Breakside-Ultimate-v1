@@ -6,13 +6,13 @@ import { findCategory } from '../data.js';
 import { addDays, daysBetween, formatShort } from '../util.js';
 import {
   activities, checklistCache, compliance, loadDateStatus, loadDayChecklist, loadReadiness, overloadLog, progressionStart, readinessCache,
-  RETAIN_DAYS, settings, tests, todayStr
+  RETAIN_DAYS, settings, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, sessionOn } from './calendar.js';
 import { exerciseBlocked, isAdvanced } from './limits.js';
 import { saidIll, saidPain } from './readiness.js';
-import { evaluateTest } from './scoring.js';
+import { boxCleanSince, landingsKeptSmall, oneLegLandingsOff, retestOn, uncleanCheck, uncleanFor } from './fitness-tests.js';
 import { hasThrown } from './throwing.js';
 
 // Empty days before the app asks, before a two-week return, a four-week one, and before
@@ -165,20 +165,29 @@ export const isExplained = st => !!(st.hurt || st.ill || st.ret || st.answered);
 // end. Null when limits leave them all out.
 export const TEST_SLOT = ':acceleration:first-runs';
 export const firstRuns = () => findCategory('red', 'acceleration').list.find(ex=>!ex.tier && !ex.swapOnly && !exerciseBlocked(ex)) || null;
-const landingChecked = (from, date) => tests.some(t=>t.date >= addDays(from, LANDING_CHECK_AFTER) && t.date <= date && evaluateTest(t).landing.pass);
 export const isJustBack = (st, date) => !!st.shortEnd && daysBetween(st.shortEnd, date) < JUST_BACK;
 // How a day is eased, or null. `level` makes it an Easy or Lighter day; `share` is how much
 // of the sets it keeps; `hard` and `top` are whether hard work and maximal sprints are back.
+// `noJumps` holds back Advanced's reactive jumps until a landing check with the box drills is
+// clean, and `low`, after any check that wasn't, every harder jump at both tiers. Landing
+// drills then stay small from the day after, as they do for any player easing back.
 export function returnOn(st, date, isSessionDay){
   const ret = returnNow(st), away = awayDays(st), hurt = !!st.hurt;
   // A short gap leaves a practice or game itself alone, or weekly players would sit out every week.
   const level = st.ill === 2 ? 'easy' : st.ill === 1 || (away && away < LONG_GAP && !isSessionDay) ? 'lighter' : null;
-  const wait = !ret && st.accelerate, noJumps = isAdvanced() && !!st.jumpsFrom && !landingChecked(st.jumpsFrom, date);
-  if(!level && !ret && !hurt && !wait && !noJumps) return null;
+  const wait = !ret && st.accelerate, unclean = uncleanFor(date), stillUnclean = uncleanCheck(date), tomorrow = addDays(date, 1);
+  const checkFrom = isAdvanced() && st.jumpsFrom ? addDays(st.jumpsFrom, LANDING_CHECK_AFTER) : null, noJumps = !!checkFrom && !boxCleanSince(checkFrom, date);
+  if(!level && !ret && !hurt && !wait && !noJumps && !unclean) return null;
+  // `passed` is a check logged today that gives everything back tomorrow.
+  const passed = (noJumps || !!unclean) && !stillUnclean && (!noJumps || boxCleanSince(checkFrom, tomorrow));
   const flying = !hurt && (!ret || ret.week >= FLYING_FROM[ret.weeks]);
   return { level, ill: st.ill > 0, weeks: ret ? ret.weeks : 0, week: ret ? ret.week : 0, share: ret ? SHARES[ret.weeks][ret.week] : 1,
-    hard: !hurt && !wait && (!ret || ret.week >= HARD_FROM[ret.weeks]), top: !hurt && !wait && !ret, flying, hurt, wait, needsRuns: hurt || st.accelerate || away >= LONG_GAP, noJumps, checkFrom: noJumps ? addDays(st.jumpsFrom, LANDING_CHECK_AFTER) : null };
+    hard: !hurt && !wait && (!ret || ret.week >= HARD_FROM[ret.weeks]), top: !hurt && !wait && !ret, flying, hurt, wait, needsRuns: hurt || st.accelerate || away >= LONG_GAP, noJumps: noJumps || !!unclean,
+    checkFrom: stillUnclean && !(noJumps && checkFrom > retestOn(stillUnclean)) ? retestOn(stillUnclean) : noJumps ? checkFrom : null, passed, stillUnclean: !!stillUnclean, low: !!unclean, smallLandings: landingsKeptSmall(date), noOneLeg: oneLegLandingsOff(date) };
 }
+// The part of it that comes from landing checks alone, for a past day nobody explained: it
+// goes back to full size, but not to jumps the player had been told to leave out.
+export const checksOn = (st, date) => returnOn(Object.assign(start(), { jumpsFrom: st.jumpsFrom }), date, false);
 // What Today's card needs: whether to ask, and how long the player has been away.
 export function timeAwayToday(){
   const st = standings([])[todayStr], away = awayDays(st), r = readinessCache[todayStr], answered = st.answered || saidPain(r) || saidIll(r), onlyPractices = !away && st.unlogged >= NOTHING_LOGGED;
@@ -201,7 +210,9 @@ export function returnNotes(back){
   if((back.hurt || back.wait) && noRuns) out.push('Hard cuts, jumps and all-out sprints wait for accelerations, which your limits leave out for now.');
   else if(back.hurt) out.push('Hard cuts, jumps and all-out sprints wait until walking, jogging and then your accelerations are pain-free. Tick the accelerations once they are.');
   else if(back.wait) out.push('Do one acceleration session first. Then hard cuts, jumps and all-out sprints return.');
-  if(back.noJumps && !back.weeks) out.push('Reactive jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it on the Athlete tab.');
+  if(back.passed) out.push('Your landing check was clean. Harder jumps come back tomorrow' + (back.hard ? '.' : ', once the rest of your plan allows them.'));
+  else if(back.stillUnclean) out.push('Your last landing check wasn\'t clean' + (!back.smallLandings ? ', so from tomorrow landings are low and on two feet' : back.noOneLeg ? ', so landings stay low and on two feet for now' : ', so landings stay short') + '. Harder jumps, jump catches and layouts wait for a clean one. Retest on a speed day from ' + formatShort(back.checkFrom) + '.');
+  else if(back.noJumps && !back.weeks) out.push('Reactive jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it on the Athlete tab.');
   return out;
 }
 // What to do at a practice or game while easing back.

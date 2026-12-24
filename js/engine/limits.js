@@ -113,6 +113,8 @@ export function limits(){
 const limitLevel = (area, L) => (L || limits()).areas[area] || 'full';
 export const hasAnyLimit = L => Object.keys(L.areas).length > 0 || L.skipEx.length > 0;
 export function limitsActive(){ return hasAnyLimit(limits()); }
+// Whether a limit, or an exercise skipped by name, touches the legs.
+export const legsLimited = () => LEG_AREAS.some(a=>limits().areas[a]) || limits().skipEx.some(id=>loadsAny({ id }, LEG_AREAS));
 // Whether your limits take an exercise out of the plan.
 export function exerciseBlocked(ex, L){
   if(!ex) return false;

@@ -1,56 +1,12 @@
-// Scoring: test results, the gate to the Advanced tier, and how much of the
-// prescribed work was done.
+// Scoring: how much of the prescribed work was done, and which weeks and sessions count
+// as training.
 import { addDays, daysBetween, mondayOf, weekDates } from '../util.js';
-import { activities, compliance, saveSettings, settings, tests, todayStr } from '../storage/state.js';
-import { historyMode } from '../storage/sync.js';
+import { activities, checklistCache, compliance, readinessCache, settings, todayStr } from '../storage/state.js';
 import { getEventPhase } from './calendar.js';
+import { oneLegLandingsOff } from './fitness-tests.js';
 import { isAdvanced } from './limits.js';
+import { getReadinessScale, isEasyScale } from './readiness.js';
 
-export function latestTest(){
-  if(!tests.length) return null;
-  return tests.slice().sort((a,b)=> b.date.localeCompare(a.date))[0];
-}
-// The shuttle target is yours to set, but only up to 75 s: a self-set 120 s
-// target let the conditioning test pass without testing anything.
-export const TEST_TARGETS = { relStrength: 1.5, jumpRatio: 1.2, shuttleMax: 75 };
-export function evaluateTest(t){
-  const out = {};
-  const bw = t ? Number(t.bw) : 0;
-  const oneRm = t ? Number(t.oneRm) : 0;
-  const rel = (bw && oneRm) ? oneRm / bw : null;
-  out.relStrength = {
-    name: 'Relative strength (squat or trap-bar e1RM ÷ bodyweight)',
-    value: rel ? rel.toFixed(2) + 'x' : null,
-    target: '>= ' + TEST_TARGETS.relStrength + 'x',
-    pass: rel != null && rel >= TEST_TARGETS.relStrength
-  };
-  const jump = t ? Number(t.jump) : 0;
-  const ht = t ? Number(t.height) : 0;
-  const jr = (jump && ht) ? jump / ht : null;
-  out.jump = {
-    name: 'Standing broad jump ÷ height',
-    value: jr ? jr.toFixed(2) + 'x' : null,
-    target: '>= ' + TEST_TARGETS.jumpRatio + 'x',
-    pass: jr != null && jr >= TEST_TARGETS.jumpRatio
-  };
-  const land = t ? (!!t.landA && !!t.landB && !!t.landC) : false;
-  out.landing = {
-    name: 'Landing mechanics (quiet, no valgus, 3s stable stick)',
-    value: t ? (land ? 'all three' : 'incomplete') : null,
-    target: 'all three',
-    pass: land
-  };
-  const sh = t ? Number(t.shuttle) : 0;
-  const shT = Math.min(TEST_TARGETS.shuttleMax,
-    t ? (Number(t.shuttleTarget) || Number(settings.shuttleTarget)) : Number(settings.shuttleTarget));
-  out.conditioning = {
-    name: '300-yard shuttle',
-    value: sh ? sh.toFixed(1) + 's' : null,
-    target: '<= ' + shT + 's',
-    pass: !!sh && sh <= shT
-  };
-  return out;
-}
 // ---------- trained weeks ----------
 // Taper and recovery days owe nothing, because resting then is the plan. `win` keeps a day
 // excused after its tournament is deleted; asking the calendar excuses one added later.
@@ -78,71 +34,97 @@ const sumPairs = pairs => pairs.reduce((s, [a, b])=> [s[0] + a, s[1] + b], [0, 0
 // Time only counts when it was trained: 75% of the week's lifts, speed and Prevention, at
 // least half of each, on two days or more, with a lift or speed exercise among them.
 export const FOUNDATION_WEEKS_REQUIRED = 16;
-export const TRAINED_WEEK = { share: 0.75, shareOfEach: 0.5, days: 2 };
+export const TRAINED_WEEK = { share: 0.75, shareOfEach: 0.5, days: 2, onRecord: 6 };
+// A day nobody scored can't count as trained. Tournament days never have a score, and `win`
+// beside one shows it was there, even if it has been deleted since.
+const tournamentIn = dates => dates.some(d=>(compliance[d] && compliance[d].win) || getEventPhase(d));
+const onRecord = dates => dates.filter(d=>compliance[d]).length >= TRAINED_WEEK.onRecord || (tournamentIn(dates) &&
+  dates.filter(d=>compliance[d] || compliance[addDays(d, -1)] || compliance[addDays(d, 1)] || getEventPhase(d)).length >= TRAINED_WEEK.onRecord);
+
+// ---------- acceleration and landing sessions ----------
+// A landing session needs a one-leg landing, unless an unclean check has taken those out:
+// two-foot landings alone don't prepare anyone for harder jumps. Without the day's ticks
+// the score's own mark is all there is.
+export const ONE_LEG_SLOT = ':prevention:landing:2';
+function landedOn(d){
+  const ticks = Array.from(checklistCache[d] || []);
+  return !!compliance[d] && !!compliance[d].land && (!ticks.length || ticks.some(k=>k.endsWith(ONE_LEG_SLOT)) || oneLegLandingsOff(d));
+}
+const acceleratedOn = d => !!compliance[d] && !!compliance[d].acc;
+// Advanced has no landing drills to do. A week keeps the tier it was trained in, whatever
+// the tier is now.
+const advancedSpells = () => (settings.advancedBefore || []).concat(isAdvanced() && settings.tierUnlockedAt ? { from: settings.tierUnlockedAt } : []);
+const wasAdvanced = d => advancedSpells().some(x=>d >= x.from && (!x.to || d < x.to));
+// Whether a trained week had an acceleration session, or no room for one: none planned, in a
+// week with a tournament or this many practices and games. A speed day lost to an Easy or
+// sore-spot day is excused once, or an honest check-in would cost the whole week.
+const FULL_OF_PRACTICE = 4;
+const lowDay = d => { const band = getReadinessScale(readinessCache[d]); return !!band.spot || isEasyScale(band.scale); };
+const weekBefore = dates => weekDates(addDays(dates[0], -7));
+function hadAccelerations(dates, speedOwed){
+  if(dates.some(acceleratedOn)) return true;
+  if(speedOwed) return false;
+  return tournamentIn(dates) || dates.filter(d=>compliance[d] && compliance[d].status === 'played').length >= FULL_OF_PRACTICE ||
+    (dates.some(lowDay) && weekBefore(dates).some(acceleratedOn));
+}
+// Landing drills are planned every week, except that a tournament or a low day can leave
+// none. One such week is excused.
+const hadLandings = dates => dates.some(d=>landedOn(d) || wasAdvanced(d)) || ((tournamentIn(dates) || dates.some(lowDay)) && weekBefore(dates).some(landedOn));
+
 const DAY_COMPLETE = 0.8, OLD_WEEK_FLOOR = 0.8;
-// Whether a finished week counts, or null when it had nothing to do. A week with a day from
-// before trained weeks keeps the rule it had: 80% of everything.
-function weekTrained(mondayStr){
-  const days = weekDates(mondayStr).filter(d=>compliance[d] && (compliance[d].p || compliance[d].vp));
+// Whether a finished week counts, or null when it had nothing to do, and whether it had
+// sprints and landings. A week with a day from before trained weeks keeps the rule it had:
+// 80% of everything.
+function judgeWeek(mondayStr){
+  const dates = weekDates(mondayStr), days = dates.filter(d=>compliance[d] && (compliance[d].p || compliance[d].vp));
   if(!days.length) return null;
   if(!days.every(d=>hasWorkCounts(compliance[d]))){
-    const [done, planned] = sumPairs(days.map(d=>[compliance[d].d, compliance[d].p]));
-    return done / planned >= OLD_WEEK_FLOOR;
+    const [done, planned] = sumPairs(days.map(d=>[compliance[d].d, compliance[d].p])), trained = done / planned >= OLD_WEEK_FLOOR;
+    return { trained, sprints: trained, landings: trained };
   }
   const work = days.map(d=>workOn(d, compliance[d]));
   const each = ['lifts', 'speed', 'prevention'].map(k=>sumPairs(work.map(w=>w[k])));
   const [done, owed] = sumPairs(each);
   if(!owed) return null;
   const trainedDays = work.filter(w=>w.lifts[0] + w.speed[0] + w.prevention[0] > 0).length;
-  return done / owed >= TRAINED_WEEK.share && each.every(([a, b])=> !b || a / b >= TRAINED_WEEK.shareOfEach) &&
+  const trained = onRecord(dates) && done / owed >= TRAINED_WEEK.share && each.every(([a, b])=> !b || a / b >= TRAINED_WEEK.shareOfEach) &&
     trainedDays >= TRAINED_WEEK.days && each[0][0] + each[1][0] > 0;
+  return { trained, sprints: trained && hadAccelerations(dates, each[1][1]), landings: trained && hadLandings(dates) };
 }
 // Weeks that are over and started before that Monday, which is this week's unless given.
+// Doses grow with the weeks that had the work they are for, and the gate with those that had
+// both, or they would add up while a limit or the player leaves the sprints or jumps out.
 export function foundationProgress(before){
   const first = mondayOf(settings.foundationStart), end = before && before < mondayOf(todayStr) ? before : mondayOf(todayStr);
   const mondays = Array.from(new Set(Object.keys(compliance).map(mondayOf))).filter(m => m >= first && m < end);
-  const verdicts = mondays.map(weekTrained).filter(v => v !== null), adherent = verdicts.filter(Boolean).length;
-  return { weeksLogged: verdicts.length, adherentWeeks: adherent, timeMet: adherent >= FOUNDATION_WEEKS_REQUIRED };
+  const weeks = mondays.map(judgeWeek).filter(v => v !== null), count = test => weeks.filter(test).length, gateWeeks = count(w=>w.sprints && w.landings);
+  return { weeksLogged: weeks.length, adherentWeeks: count(w=>w.trained), sprintWeeks: count(w=>w.sprints), landingWeeks: count(w=>w.landings),
+    gateWeeks, timeMet: gateWeeks >= FOUNDATION_WEEKS_REQUIRED };
 }
 // Finished weeks of training before the week a date is in, so what it decides cannot change
-// partway through a week. A started or finished day keeps the number it had (`weeks` in its plan).
-export const weeksTrainedBefore = dateStr => foundationProgress(mondayOf(dateStr)).adherentWeeks;
+// partway through a week. A started or finished day keeps the numbers it had (see its plan).
+export const progressBefore = dateStr => foundationProgress(mondayOf(dateStr));
+export const weeksTrainedBefore = dateStr => progressBefore(dateStr).adherentWeeks;
 // Days with at least half of their accelerations, or of their landing drills, done.
 export function sessionsDone(){
-  const scores = Object.values(compliance);
-  return { accelerations: scores.filter(c=>c.acc).length, landings: scores.filter(c=>c.land).length };
+  const days = Object.keys(compliance);
+  return { accelerations: days.filter(acceleratedOn).length, landings: days.filter(landedOn).length };
+}
+// How many of the last eight weeks had a Nordic, and a Copenhagen. Their sets follow it, so
+// they only go up for someone who does them, and start low again after a long break. Weeks
+// still to come go by the last eight as they stand now.
+const PREHAB_MEMORY_WEEKS = 8, HAMSTRING_SLOT = ':posterior_chain_prehab:';
+export function prehabWeeksBefore(dateStr){
+  const monday = mondayOf(dateStr < todayStr ? dateStr : todayStr), oldest = addDays(monday, -7 * PREHAB_MEMORY_WEEKS);
+  const recent = Object.keys(checklistCache).filter(d=>d >= oldest && d < monday);
+  const weeksWith = slot => new Set(recent.filter(d=>Array.from(checklistCache[d]).some(k=>k.endsWith(HAMSTRING_SLOT + slot))).map(mondayOf)).size;
+  return { nordic: weeksWith(0), copenhagen: weeksWith(1) };
 }
 // Lifting days before the week a date is in, counting those with at least half the
 // lifts ticked. Like the weeks above, it never changes partway through a week.
 export function liftSessionsBefore(dateStr){
   const monday = mondayOf(dateStr);
   return Object.keys(compliance).filter(d=>d < monday && compliance[d].op > 0 && (compliance[d].od || 0) / compliance[d].op >= 0.5).length;
-}
-export function tierGateStatus(){
-  const prog = foundationProgress();
-  const t = latestTest();
-  const ev = evaluateTest(t);
-  const keys = ['relStrength','jump','landing','conditioning'];
-  const failing = keys.filter(k => !ev[k].pass);
-  const retestDue = t ? addDays(t.date, 35) : null;
-  const retestOverdue = t ? (todayStr > addDays(t.date, 42)) : false;
-  return {
-    prog, test: t, ev, failing,
-    testsPass: t != null && failing.length === 0,
-    eligible: prog.timeMet && t != null && failing.length === 0,
-    retestDue, retestOverdue
-  };
-}
-export async function maybeAutoUnlockTier(){
-  if(isAdvanced() || historyMode() !== 'save') return false;
-  const g = tierGateStatus();
-  if(g.eligible){
-    settings.tier = 'advanced';
-    settings.tierUnlockedAt = todayStr;
-    await saveSettings();
-    return true;
-  }
-  return false;
 }
 
 // ---------- compliance / missed-session detection ----------

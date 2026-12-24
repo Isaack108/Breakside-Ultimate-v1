@@ -19,6 +19,7 @@ import { limitsBannerHtml } from './limits.js';
 import { updateTabBadge } from './panels.js';
 import { adviceHtml, answerText, readinessFormHtml, readinessState, saveCheckIn, wireReadinessForm } from './readiness.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
+import { openTests, testDayHtml } from './tests.js';
 import { timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
 import { renderSubstituteModal } from './substitute.js';
 import { dayViewDate, setDayViewDate, setOpenLoadSlotKey, setOpenSubstituteDate, setOpenSwapSlotKey } from './view.js';
@@ -125,7 +126,7 @@ export async function renderDay(){
       (isToday ? '' : '<button class="hp-preset-btn" id="hp-dv-today">Back to today</button>') +
       '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date">' +
     '</div>' +
-    (isToday ? timeAwayCardHtml() : '') +
+    (isToday ? timeAwayCardHtml() + testDayHtml(d) : '') +
     (dateStr >= todayStr ? limitsBannerHtml() : '') +
     (dateStr >= todayStr && data.week.lowWeeks ? '<div class="hp-warning-banner">' + lowWeeksNote(data.week.lowWeeks) + '</div>' : '') +
 
@@ -186,7 +187,11 @@ export async function renderDay(){
   if(todayBtn) todayBtn.onclick = ()=> goDay(todayStr);
   $('#hp-dv-pick', el).onchange = (e)=>{ if(isDate(e.target.value)) goDay(e.target.value); };
 
-  if(isToday) wireTimeAway(el, renderDay);
+  if(isToday){
+    wireTimeAway(el, renderDay);
+    const testBtn = $('#hp-dv-tests', el);
+    if(testBtn) testBtn.onclick = openTests;
+  }
   $('[data-role="mark-off"]', el).onclick = async ()=>{ await toggleDayOff(dateStr); renderDay(); };
   $('[data-role="lock-day"]', el).onclick = async ()=>{ await toggleDayLock(d, rows); renderDay(); };
   $('[data-role="substitute-day"]', el).onclick = ()=>{ setOpenSubstituteDate(dateStr); renderSubstituteModal(d); };

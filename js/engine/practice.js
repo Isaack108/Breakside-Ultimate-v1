@@ -2,6 +2,7 @@
 // which parts a day gets and how much. Which days get Nordics is decided with the rest of
 // the week, in planner.js.
 import { findExercise } from '../data.js';
+import { filmingNote } from './landing.js';
 import { exerciseBlocked } from './limits.js';
 import { ARM_CARE } from './throwing.js';
 
@@ -24,14 +25,14 @@ export function warmUpParts(d){
 // Landing drills go in after balance and before the cuts.
 export const isBeforeLandings = slot => slot <= BALANCE_SLOT;
 
-// Sets of Nordics and Copenhagens after 0, 1, 2 and 3 or more finished weeks of training.
+// Sets of Nordics or Copenhagens after 0, 1, 2 and 3 or more weeks that had them.
 const NORDIC_SETS = [1, 2, 2, 3], BANK_SETS = 3;
 export const nordicSetsFor = weeks => NORDIC_SETS[Math.min(weeks, NORDIC_SETS.length - 1)];
 // Today's dose. A day saved before the build-up existed has no `nordicSets`, and keeps
-// the three sets it showed.
+// the three sets it showed. `groinSets` is only there when Copenhagens have a dose of their own.
 export function doseNordic(ex, d){
   if((ex.id !== 'g1' && ex.id !== 'g2') || !d.nordicSets) return ex;
-  const sets = d.nordicShort ? 1 : d.nordicSets;
+  const sets = d.nordicShort ? 1 : ex.id === 'g2' && d.groinSets ? d.groinSets : d.nordicSets;
   const vol = sets + (ex.id === 'g2' ? 'x20-30s/side' : d.nordicShort ? 'x3-4 slow' : 'x3-5 slow');
   return Object.assign({}, ex, { vol, timeShare: sets / BANK_SETS });
 }
@@ -46,7 +47,7 @@ export function doseSession(rows, d){
   const noteFor = r => {
     if(r === last && d.session === 'game') return (r === first ? 'Before your first game. ' : '') + laterGames(r.ex.id === EASY_RUNS ? 'easy runs' : 'build-ups');
     if(r === first) return d.session === 'game' ? 'Before your first game' : 'Before practice.' + (landing || parts.some(p=>p.ex.id === BALANCE_PART) ? TEAM_WARM_UP : '');
-    if(r === landing) return 'Before the cuts, while fresh';
+    if(r === landing) return 'Before the cuts, while fresh' + filmingNote(d);
     if(d.session !== 'practice') return r.orderNote;
     if(r.catKey === 'warm_up') return 'After practice, before you lift';
     if(r.catKey === ARM_CARE) return r === armCare ? 'After practice, not before' : r.orderNote;

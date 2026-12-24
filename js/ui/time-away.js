@@ -58,11 +58,13 @@ export function timeAwayCardHtml(){
       '</div>' + (notes.length ? '<div class="hp-sub">Until you answer: ' + esc(notes.join(' ')) + '</div>' : '') +
     buttons(REASONS, 'away-why') + (ask ? '' : cancel) + '</div>';
   if(!notes.length && !(today && adviceList(today.why))) return '';
-  return '<div class="hp-ref-card" id="hp-away-card"><h3>Easing back</h3>' + notes.map(n=>'<div class="hp-sub" style="margin-top:0">' + esc(n) + '</div>').join('') +
-    (today ? adviceList(today.why) : '') + '<button type="button" class="hp-link-btn" data-away-open>Change what kept you away ›</button></div>';
+  // Only waiting for a landing check isn't easing back.
+  const checkOnly = !today && !!back && back.hard && back.top && !back.level;
+  return '<div class="hp-ref-card" id="hp-away-card"><h3>' + (checkOnly ? 'Landing check' : 'Easing back') + '</h3>' + notes.map(n=>'<div class="hp-sub" style="margin-top:0">' + esc(n) + '</div>').join('') +
+    (today ? adviceList(today.why) : '') + (checkOnly ? '' : '<button type="button" class="hp-link-btn" data-away-open>Change what kept you away ›</button>') + '</div>';
 }
 // The link that opens the question at any time, unless the card is already there.
-export const timeAwayLinkHtml = () => timeAwayCardHtml() || timeAwayToday().loading ? '' : '<button type="button" class="hp-link-btn" style="display:block" data-away-open>Been away, ill or hurt? ›</button>';
+export const timeAwayLinkHtml = () => timeAwayCardHtml().indexOf('data-away-') >= 0 || timeAwayToday().loading ? '' : '<button type="button" class="hp-link-btn" style="display:block" data-away-open>Been away, ill or hurt? ›</button>';
 export function wireTimeAway(el, redraw){
   $$('[data-away-open]', el).forEach(b=>{ b.onclick = ()=>{ openQuestion('why'); redraw(); }; });
   $$('[data-away-why]', el).forEach(b=>{ b.onclick = async ()=>{

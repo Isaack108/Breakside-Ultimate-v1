@@ -1,16 +1,14 @@
-// The Athlete tab: season, tier gate, limits, load history and activities, plus the
-// test battery dialog.
+// The Athlete tab: season, tier gate, tests, limits, load history and activities.
 import { EXERCISES, ORDERED_DAYS, SEASON_PHASES } from '../data.js';
-import { addDays, esc, formatShort, isDate } from '../util.js';
+import { esc, formatShort, isDate } from '../util.js';
 import {
-  activities, compliance, overloadLog, saveActivities, saveSettings, saveTests, setActivities,
-  settings, tests, todayStr
+  activities, compliance, overloadLog, saveActivities, saveSettings, setActivities, settings, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, IN_SEASON_WEEK_GAMES, IN_SEASON_WINDOW_GAMES } from '../engine/calendar.js';
+import { leaveAdvanced, tierGateStatus } from '../engine/fitness-tests.js';
 import { isAdvanced, limitsActive } from '../engine/limits.js';
 import {
-  adherenceInWindow, evaluateTest, FOUNDATION_WEEKS_REQUIRED, latestTest, maybeAutoUnlockTier, missedInWindow,
-  scoreOn, sessionsDone, TEST_TARGETS, tierGateStatus, TRAINED_WEEK
+  adherenceInWindow, FOUNDATION_WEEKS_REQUIRED, missedInWindow, scoreOn, sessionsDone, TRAINED_WEEK
 } from '../engine/scoring.js';
 import { FLYING_NEEDS } from '../engine/speed.js';
 import { epley1RM } from '../engine/volume.js';
@@ -22,6 +20,7 @@ import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { renderSyncCard } from './sync-card.js';
+import { gateNote, gateRowsHtml, openTests, showTestsWhen, testsTableHtml } from './tests.js';
 import { renderDays } from './week.js';
 import { stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '../strava.js';
 
@@ -34,15 +33,7 @@ export function renderAthlete(){
   const adherence14 = adherenceInWindow(14);
   const missed14 = missedInWindow(14);
   const sessions = sessionsDone(), percent = n => Math.round(100 * n) + '%';
-  const weeksPct = Math.min(100, Math.round(100 * prog.adherentWeeks / FOUNDATION_WEEKS_REQUIRED));
-
-  const testRow = (k)=>{
-    const t = gate.ev[k];
-    const badge = t.value == null ? '<span class="hp-badge none">not tested</span>'
-      : (t.pass ? '<span class="hp-badge pass">pass</span>' : '<span class="hp-badge fail">gap</span>');
-    return '<div class="hp-test-row"><div class="hp-test-name">' + t.name + '</div>' +
-      '<div class="hp-test-val">' + (t.value == null ? '—' : t.value) + ' &nbsp;/&nbsp; ' + t.target + '</div>' + badge + '</div>';
-  };
+  const weeksPct = Math.min(100, Math.round(100 * prog.gateWeeks / FOUNDATION_WEEKS_REQUIRED));
 
   const mainLifts = MAIN_LIFTS;   // the contrast complexes' heavy part is a squat or trap-bar pull
   const liftRows = [];
@@ -104,46 +95,33 @@ export function renderAthlete(){
 
     '<div class="hp-ref-card">' +
       '<h3>Athletic Base' + (isAdvanced() ? ' <span class="hp-badge pass">advanced unlocked</span>' : ' <span class="hp-badge locked">foundation tier</span>') + '</h3>' +
-      '<p>Advanced work — top-speed sprints, 180° turns, depth-jump contrast complexes, overspeed sprints, live layout D — assumes a strength and landing-mechanics base already exists. Skipping that base is one of the most common avoidable injury paths, so it is gated on both time served and a test battery.</p>' +
-      '<div style="font-family:\'JetBrains Mono\'; font-size:12px; color:var(--ink-dim);">Trained weeks: <b style="color:var(--ink)">' +
-        prog.adherentWeeks + ' / ' + FOUNDATION_WEEKS_REQUIRED + '</b>' +
-        (prog.weeksLogged > prog.adherentWeeks ? ' (' + (prog.weeksLogged - prog.adherentWeeks) + ' finished week(s) did not count)' : '') +
-        '<br>Sessions done: <b style="color:var(--ink)">' + sessions.accelerations + '</b> acceleration, <b style="color:var(--ink)">' + sessions.landings + '</b> landing' +
-        (!isAdvanced() && (prog.adherentWeeks < FLYING_NEEDS.weeks || sessions.accelerations < FLYING_NEEDS.sessions)
-          ? '<br>Relaxed flying sprints come after ' + FLYING_NEEDS.weeks + ' trained weeks and ' + FLYING_NEEDS.sessions + ' acceleration sessions' : '') + '</div>' +
+      '<p>Advanced work (top-speed sprints, 180° turns, depth jumps, lift-and-jump pairs, live layout D) needs a base first: enough training weeks, and landings that someone has seen are clean.</p>' +
+      '<div class="hp-kv-grid">' + gateRowsHtml(gate) + '</div>' +
       '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%; background:' + (prog.timeMet ? 'var(--green)' : 'var(--orange)') + '"></div></div>' +
-      '<div class="hp-sub">A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Recovery, throwing, arm care and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
-      '<div style="margin-top:14px;">' + ['relStrength','jump','landing','conditioning'].map(testRow).join('') + '</div>' +
-      '<div class="hp-sub">' +
-        (gate.test ? 'Last tested ' + formatShort(gate.test.date) + ' · next retest ' + formatShort(gate.retestDue) +
-          (gate.retestOverdue ? ' <b style="color:var(--orange)">(overdue)</b>' : '') : 'No test battery logged yet.') +
-      '</div>' +
+      '<div class="hp-sub">' + (prog.weeksLogged > prog.gateWeeks ? (prog.weeksLogged - prog.gateWeeks) + ' finished week' + (prog.weeksLogged - prog.gateWeeks === 1 ? '' : 's') + ' did not count toward Advanced. ' : '') +
+        'A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Toward Advanced it also needs an acceleration session and a landing session with a one-leg landing. Recovery, throwing, arm care and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
+      '<div class="hp-sub">Acceleration sessions done: <b style="color:var(--ink)">' + sessions.accelerations + '</b>.' +
+        (!isAdvanced() && (prog.adherentWeeks < FLYING_NEEDS.weeks || sessions.accelerations < FLYING_NEEDS.sessions)
+          ? ' Relaxed flying sprints come after ' + FLYING_NEEDS.sessions + ' of them and ' + FLYING_NEEDS.weeks + ' trained weeks.' : '') + '</div>' +
       (isAdvanced() ? '<div class="hp-sub" style="color:var(--green)">Advanced tier unlocked' +
           (settings.tierUnlockedAt ? ' on ' + formatShort(settings.tierUnlockedAt) : '') +
-          (settings.tierManualOverride ? ' by manual override' : '') +
-          '. The generator now builds dedicated single-quality days and can prescribe advanced exercises.</div>'
-        : (gate.failing.length && gate.test
-            ? '<div class="hp-sub">Not yet unlocked. The specific gap' + (gate.failing.length>1?'s are':' is') + ': <b style="color:var(--orange)">' +
-              gate.failing.map(k=>gate.ev[k].name).join('; ') + '</b>' + (prog.timeMet ? '' : ' — and the ' + FOUNDATION_WEEKS_REQUIRED + '-week time minimum is not met yet') + '.</div>'
-            : '<div class="hp-sub">Not yet unlocked — ' + (
-                !gate.test ? 'log a test battery to check the physical standards.'
-                : 'all four physical standards are met. The time minimum is what is left: <b style="color:var(--orange)">' +
-                  prog.adherentWeeks + ' of ' + FOUNDATION_WEEKS_REQUIRED + '</b> trained weeks banked.'
-              ) + '</div>')) +
+          (settings.tierManualOverride ? ' by manual override' : '') + '.</div>'
+        : '<div class="hp-sub">' + esc(gateNote(gate)) + '</div>') +
       '<div class="hp-btn-row">' +
-        '<button class="hp-btn primary" id="hp-open-test">Log test battery</button>' +
         (isAdvanced()
           ? '<button class="hp-btn danger" id="hp-tier-down">Return to Foundation</button>'
           : '<button class="hp-btn danger" id="hp-tier-override">Override: unlock advanced</button>') +
       '</div>' +
-      (bestSquatE1RM ? '<div class="hp-sub">Best logged e1RM from your training log: <b style="color:var(--ink)">' + esc(bestSquatE1RM.e1rm) +
-        '</b> (' + esc(bestSquatE1RM.w) + ' x ' + esc(bestSquatE1RM.reps) + ' on ' + formatShort(bestSquatE1RM.date) + ') — use it in the test form.</div>' : '') +
-      (tests.length > 1 ? '<table class="hp-mini-table"><tr><th>Date</th><th>Rel. str.</th><th>Jump ratio</th><th>300yd</th></tr>' +
-        tests.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(t=>{
-          const e = evaluateTest(t);
-          return '<tr><td class="mono">' + esc(t.date) + '</td><td class="mono">' + esc(e.relStrength.value||'—') + '</td><td class="mono">' +
-            esc(e.jump.value||'—') + '</td><td class="mono">' + esc(e.conditioning.value||'—') + '</td></tr>';
-        }).join('') + '</table>' : '') +
+    '</div>' +
+
+    '<div class="hp-ref-card" id="hp-tests-card">' +
+      '<h3>Landing Check &amp; Tests</h3>' +
+      '<p>The landing check decides when harder jumps are safe. The 10 m sprint and broad jump only show your progress: they unlock nothing. Do them at the start of a speed day, in place of that day\'s sprints, jumps and landing drills.</p>' +
+      '<div class="hp-sub" id="hp-tests-when"></div>' +
+      testsTableHtml() +
+      (bestSquatE1RM && settings.bodyweight ? '<div class="hp-sub">Best squat or trap-bar lift in your log: about <b style="color:var(--ink)">' + (bestSquatE1RM.e1rm / settings.bodyweight).toFixed(1) +
+        '× bodyweight</b> for one rep (from ' + esc(bestSquatE1RM.w) + ' x ' + esc(bestSquatE1RM.reps) + ' on ' + formatShort(bestSquatE1RM.date) + '). It unlocks nothing: watch the trend.</div>' : '') +
+      '<div class="hp-btn-row"><button class="hp-btn primary" id="hp-open-test">Landing check and tests</button></div>' +
     '</div>' +
 
     '<div class="hp-ref-card">' +
@@ -184,7 +162,6 @@ export function renderAthlete(){
       (checkInChartHtml(todayStr) || '<div class="hp-sub">No check-ins in the last four weeks. Days without one are full sessions.</div>') +
       '<div class="hp-grid2" style="margin-top:14px;">' +
         '<div class="hp-field"><label>Avg point length (s) — feeds advanced RSA</label>' + stepperHtml('avgPointLength', settings.avgPointLength, {step:5, min:15, max:180, def:90, sub:'sec'}) + '</div>' +
-        '<div class="hp-field"><label>300-yd shuttle target (s)</label>' + stepperHtml('shuttleTarget', Math.min(TEST_TARGETS.shuttleMax, settings.shuttleTarget), {step:1, min:45, max:TEST_TARGETS.shuttleMax, def:68, sub:'sec'}) + '</div>' +
       '</div>' +
     '</div>' +
 
@@ -252,10 +229,11 @@ export function renderAthlete(){
   // settings steppers
   wireSteppers(el, settings, async ()=>{ await saveSettings(); renderDays(); });
 
-  $('#hp-open-test', el).onclick = ()=> renderTestModal();
+  $('#hp-open-test', el).onclick = ()=> openTests();
+  showTestsWhen(el);
   const overrideBtn = $('#hp-tier-override', el);
   if(overrideBtn) overrideBtn.onclick = async ()=>{
-    if(!confirm('Unlock advanced tier without passing the gate?\n\nThe gate exists because depth-jump contrast work and live layout D assume a strength and landing base. Only do this if you genuinely have years of that base already.')) return;
+    if(!confirm('Unlock Advanced without the trained weeks and landing check?\n\nAdvanced has depth jumps and layouts at full speed, which are only safe on clean landings. Only do this if you genuinely have years of that base already.')) return;
     settings.tier = 'advanced';
     settings.tierUnlockedAt = todayStr;
     settings.tierManualOverride = true;
@@ -264,10 +242,8 @@ export function renderAthlete(){
   };
   const downBtn = $('#hp-tier-down', el);
   if(downBtn) downBtn.onclick = async ()=>{
-    if(!confirm('Return to Foundation tier? Advanced exercises will be removed from generated sessions.')) return;
-    settings.tier = 'foundation';
-    settings.tierManualOverride = false;
-    await saveSettings();
+    if(!confirm('Return to Foundation? Advanced exercises leave the plan. To come back you will need a new clean landing check.')) return;
+    await leaveAdvanced();
     renderAthlete(); renderBank(); renderDays();
   };
 
@@ -315,70 +291,4 @@ export function renderAthlete(){
       renderAthlete(); renderDays();
     };
   });
-}
-
-// ---------- render: test battery modal ----------
-function renderTestModal(){
-  const modal = $('#hp-test-modal');
-  const prev = latestTest();
-  const state = {
-    bw: prev ? prev.bw : settings.bodyweight,
-    oneRm: prev ? prev.oneRm : null,
-    jump: prev ? prev.jump : null,
-    height: prev ? prev.height : settings.height,
-    shuttle: prev ? prev.shuttle : null,
-    shuttleTarget: settings.shuttleTarget
-  };
-  const landing = { a:false, b:false, c:false };
-
-  $('#hp-test-body').innerHTML =
-    '<div class="hp-field"><label>Squat or trap-bar deadlift — estimated 1RM (lb)</label>' +
-      stepperHtml('oneRm', state.oneRm, {step:5, min:0, max:800, def:225, sub:'lb'}) +
-      '<div class="hp-readiness-note">Target is at least ' + TEST_TARGETS.relStrength + 'x bodyweight. Epley from a heavy set of 3-5 is fine — no need for a true 1RM attempt.</div></div>' +
-    '<div class="hp-field"><label>Bodyweight (lb)</label>' + stepperHtml('bw', state.bw, {step:1, min:60, max:400, def:165, sub:'lb'}) + '</div>' +
-    '<div class="hp-field"><label>Standing broad jump (in)</label>' + stepperHtml('jump', state.jump, {step:1, min:20, max:150, def:84, sub:'in'}) +
-      '<div class="hp-readiness-note">Target is at least ' + TEST_TARGETS.jumpRatio + 'x your height. Standing start, both feet, stick the landing.</div></div>' +
-    '<div class="hp-field"><label>Height (in)</label>' + stepperHtml('height', state.height, {step:1, min:48, max:90, def:70, sub:'in'}) + '</div>' +
-    '<div class="hp-field"><label>Landing mechanics self-check — all three required</label>' +
-      '<div class="hp-readiness-buttons" style="flex-direction:column; gap:8px;">' +
-        '<button class="hp-readiness-btn-option" data-land="a">Quiet landing (no audible thud)</button>' +
-        '<button class="hp-readiness-btn-option" data-land="b">No knee valgus (knees track over toes)</button>' +
-        '<button class="hp-readiness-btn-option" data-land="c">3-second stable stick, no wobble</button>' +
-      '</div>' +
-      '<div class="hp-readiness-note">Film it from the front on your phone. Be honest — this is the test that protects your knees.</div></div>' +
-    '<div class="hp-field"><label>300-yard shuttle (seconds)</label>' + stepperHtml('shuttle', state.shuttle, {step:0.5, min:40, max:150, digits:1, def:70, sub:'sec'}) + '</div>' +
-    '<div class="hp-field"><label>Your shuttle target (seconds)</label>' + stepperHtml('shuttleTarget', state.shuttleTarget, {step:1, min:45, max:TEST_TARGETS.shuttleMax, def:68, sub:'sec'}) + '</div>';
-
-  wireSteppers($('#hp-test-body'), state);
-  $$('[data-land]', $('#hp-test-body')).forEach(btn=>{
-    btn.onclick = (e)=>{
-      e.stopPropagation();
-      const k = btn.dataset.land;
-      landing[k] = !landing[k];
-      btn.classList.toggle('selected', landing[k]);
-    };
-  });
-
-  $('#hp-test-save').onclick = async ()=>{
-    if(state.oneRm == null || state.jump == null){ toast('Log at least the strength and jump numbers.', 'warn'); return; }
-    tests.push({
-      id: 't_' + Date.now(), date: todayStr,
-      bw: state.bw, oneRm: state.oneRm, jump: state.jump, height: state.height,
-      landA: landing.a, landB: landing.b, landC: landing.c,
-      shuttle: state.shuttle, shuttleTarget: state.shuttleTarget
-    });
-    await saveTests();
-    settings.bodyweight = state.bw;
-    settings.height = state.height;
-    settings.shuttleTarget = state.shuttleTarget;
-    await saveSettings();
-    const unlockedNow = await maybeAutoUnlockTier();
-    modal.classList.remove('open');
-    renderAthlete(); renderBank(); renderDays();
-    if(unlockedNow) toast('Advanced tier unlocked — you met the ' + FOUNDATION_WEEKS_REQUIRED + ' trained weeks and passed every test. Top-speed sprints, contrast complexes and game-simulated RSA are now in the rotation.', 'success', 9000);
-    else toast('Test battery saved.', 'success');
-  };
-  $('#hp-test-cancel').onclick = ()=> modal.classList.remove('open');
-  modal.onclick = (e)=>{ if(e.target === modal) modal.classList.remove('open'); };
-  modal.classList.add('open');
 }

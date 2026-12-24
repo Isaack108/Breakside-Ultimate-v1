@@ -3,7 +3,6 @@
 import { findExercise } from '../data.js';
 import { daysBetween } from '../util.js';
 import { exerciseBlocked } from './limits.js';
-import { weeksTrainedBefore } from './scoring.js';
 
 export const LANDING_CAT = 'landing';
 // The block in order. Where a slot has two drills they take turns: forward and
@@ -19,11 +18,11 @@ const LANDING_DOSES = {
   full:  ['2x5', '3x4', '2x4/side', '2x6'],    // 10 + 12 + 16 + 12 = 50
   small: ['1x5', '2x3', '1x3/side', '1x8']     // 5 + 6 + 6 + 8 = 25
 };
-// Finished weeks of training needed for the 40-contact speed day, then the 50.
+// Trained weeks with a landing session needed for the 40-contact speed day, then the 50.
 const LANDING_STEPS = [2, 4];
 
-// Two days a week at first, and for a player easing back.
-export function landingDaysPerWeek(dateStr, back){ return !back && weeksTrainedBefore(dateStr) >= LANDING_STEPS[1] ? 3 : 2; }
+// Two days a week at first, for a player easing back, and after a check that wasn't clean.
+export function landingDaysPerWeek(weeks, small){ return !small && weeks >= LANDING_STEPS[1] ? 3 : 2; }
 export const hasLanding = plan => !!plan && plan.rows.some(r=>r.catKey === LANDING_CAT);
 export const sameLandingSlot = (a, b) => LANDING_SLOTS.some(s=>s.indexOf(a) >= 0 && s.indexOf(b) >= 0);
 // Whole weeks since a Monday, counted in calendar days so clock changes don't matter.
@@ -38,19 +37,22 @@ export function landingDrills(turn){
     return { slot, drill };
   }).filter(x=>x.drill);
 }
+const FILM_NOTE = '. Film three landings this week, from the front and side: quiet, knees over toes, held';
+export const filmingNote = d => d.filming ? FILM_NOTE : '';
 // Puts the day's dose on its landing rows, and says when to do them. Other rows
-// come back as they were. `landingSmall` marks a speed day after a hard day (see planner.js).
+// come back as they were. `landingSmall` marks a speed day after a hard day, and `filming`
+// the first landing day of the week (see planner.js).
 export function doseLanding(rows, d){
   const first = rows.find(r=>r.catKey === LANDING_CAT);
   if(!first) return rows;
-  const weeks = d.weeks;
-  const step = weeks < LANDING_STEPS[0] || (d.back && d.back.weeks) ? 'start' : !(d.counts.red > 0) || d.landingSmall ? 'small' : weeks < LANDING_STEPS[1] ? 'build' : 'full';
+  const weeks = d.landingWeeks;
+  const step = weeks < LANDING_STEPS[0] || (d.back && (d.back.weeks || d.back.smallLandings)) ? 'start' : !(d.counts.red > 0) || d.landingSmall ? 'small' : weeks < LANDING_STEPS[1] ? 'build' : 'full';
   return rows.map(r=>{
     const slot = r.catKey === LANDING_CAT ? LANDING_SLOTS.findIndex(ids=>ids.indexOf(r.ex.id) >= 0) : -1;
     if(slot < 0) return r;
     return Object.assign({}, r, {
       ex: Object.assign({}, r.ex, { vol: LANDING_DOSES[step][slot] + LANDING_REST }),
-      orderNote: r === first ? 'Right after the warm-up, while fresh' : null
+      orderNote: r === first ? 'Right after the warm-up, while fresh' + filmingNote(d) : null
     });
   });
 }

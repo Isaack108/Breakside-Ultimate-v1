@@ -18,7 +18,7 @@ export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done, ...} (see snapshotCompliance)
 export let planCache = {};        // dateStr -> frozen prescription (see freezeDay) or null
 export let overloadLog = {};      // dateStr -> { slotKey: {exId, w, reps, rpe} }
-export let tests = [];            // [{id, date, bw, oneRm, jump, height, landA, landB, landC, shuttle, shuttleTarget}]
+export let tests = [];            // [{id, date, bw, height, sprint, jump, season, landing:{by, drills, box}, landA, landB, landC}], see engine/fitness-tests.js
 export let activities = [];       // [{id, date, type, min, hr, kcal, source, name}]
 export let progressionStart = null;
 let lockedDays = {};
@@ -43,7 +43,6 @@ const DEFAULT_SETTINGS = {
   bodyweight: 165,
   height: 70,
   avgPointLength: 90,       // measured on-field stints run about two minutes; 45 s undershot
-  shuttleTarget: 68,
   restDay: 'auto',          // 'auto' or a weekday name; a game on that day always wins
   stravaClientId: '',
   stravaProxy: '',
@@ -136,8 +135,10 @@ export async function freezeDay(d, rows, why, preview){
   // The trained weeks its doses came from, what the warm-up is for, how many Nordics and
   // flying sprints, and whether its landings are the small dose, so nothing later rewords the day.
   if(d.weeks !== undefined) plan.weeks = d.weeks;
+  ['sprintWeeks', 'landingWeeks'].forEach(k=>{ if(d[k] !== undefined && d[k] !== d.weeks) plan[k] = d[k]; });
   if(d.session) plan.session = d.session;
   if(d.nordicSets) plan.nordicSets = d.nordicSets;
+  if(d.groinSets && d.groinSets !== d.nordicSets) plan.groinSets = d.groinSets;
   if(d.nordicShort) plan.nordicShort = true;
   if(d.flying) plan.flying = d.flying;
   if(d.landingSmall) plan.landingSmall = true;
