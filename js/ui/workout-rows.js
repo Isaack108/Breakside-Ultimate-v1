@@ -3,7 +3,7 @@
 import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
 import { esc, mondayOf } from '../util.js';
 import {
-  checklistCache, dateStatusCache, freezeDay, isDayLocked, loadReadiness, lockDay, overloadLog,
+  checklistCache, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog,
   overridesCache, saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
 import { sessionOn } from '../engine/calendar.js';
@@ -15,9 +15,9 @@ import {
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
 import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } from '../engine/practice.js';
-import { BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
+import { BUILD_UPS, changesDay, hasSoreSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
-import { extraSwaps } from '../engine/speed.js';
+import { extraSwaps, FLYING } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { loadWeekData } from '../engine/week.js';
 import { $$, toast } from './dom.js';
@@ -28,8 +28,8 @@ import { openLoadSlotKey, openSwapSlotKey, setOpenLoadSlotKey, setOpenSwapSlotKe
 
 // The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
 // which hide the bank's "what it's for" column, still see it when expanded.
-export function howHtml(ex, withBenefit, live = true, soreSpot = false){
-  const steps = howToSteps(ex, live, soreSpot);
+export function howHtml(ex, withBenefit, live = true, soreSpot = false, back = null){
+  const steps = howToSteps(ex, live, soreSpot, back);
   if(!steps.length) return '';
   return '<div class="hp-how">' +
     (withBenefit ? '<div class="hp-how-ben">' + esc(ex.ben) + '</div>' : '') +
@@ -56,10 +56,10 @@ export function dayChipsHtml(d, withTime){
     const n = pillarCount(d, color);
     if(n <= 0) return;
     const c = COLORS[color];
-    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !isTrimmed(d) && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS))) ? ' (low volume, still max effort)' : '');
+    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !isTrimmed(d) && !d.back && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS))) ? ' (low volume, still max effort)' : '');
     const rpeTarget = color==='orange' ? liftTarget(d) : null;
     html += '<div class="hp-chip" style="background:' + c.dim + '; color:' + c.hex + '">' + c.label + ' · ' + sizeText +
-      (rpeTarget ? ' · ' + rpeTarget.label : '') + '</div>';
+      (rpeTarget ? ' · ' + (d.back && d.back.weeks ? readinessRpeCap(rpeTarget.label, d.back.share) + ' max' : rpeTarget.label) : '') + '</div>';
   });
   // Game and practice days leave it out: the game is the session.
   if(withTime && d.rows && d.rows.length && d.cls !== 'blocked' && !d.status.isOff && !d.isRest){
@@ -67,8 +67,9 @@ export function dayChipsHtml(d, withTime){
   }
   if(changesDay(d)){
     html += '<div class="hp-chip readychip" style="color:' + d.readinessScale.color + '">' +
-      [isTrimmed(d) ? 'Readiness: ' + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · ') + '</div>';
+      [isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · ') + '</div>';
   }
+  if(d.back && d.back.weeks) html += '<div class="hp-chip readychip">Easing back · ' + Math.round(d.back.share * 100) + '%</div>';
   if(comp && comp.status === 'missed') html += '<div class="hp-chip missedchip">Missed</div>';
   if(comp && comp.status === 'played') html += '<div class="hp-chip verifiedchip">Played</div>';
   if(comp && comp.status === 'external') html += '<div class="hp-chip verifiedchip">Logged externally</div>';
@@ -119,15 +120,19 @@ export function exerciseRowsHtml(d, rows){
   // full volume back after the first tick. Injury limits apply from today on.
   const live = d.dateStr >= todayStr;
   const readinessScale = d.readinessScale ? d.readinessScale.scale : 1, soreSpot = !!d.readinessScale && hasSoreSpot(d);
+  // After time away, training is cut to the week's share of the sets (landings have a dose of their own).
+  const share = d.back ? d.back.share : 1;
   const logDef = liftLogDefaults(d);
   return rows.map(r=>{
     const baseVol = volFor(r.ex);
     const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
-    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, eased.length ? EASE_SCALE : 1);
+    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, TRAINABLE.indexOf(r.color) >= 0 && r.baseExId !== FLYING ? share : 1, eased.length ? EASE_SCALE : 1);
     let shownVol = setScale < 1 ? adjustVolForReadiness(baseVol, setScale) : baseVol;
     // A Lighter day also shortens timed conditioning and skill work.
-    if(eased.length || (isLighterScale(readinessScale) && (r.color === 'blue' || r.color === 'skill'))) shownVol = trimMinutes(shownVol, EASE_SCALE);
-    const rpeScale = Math.min(readinessScale, eased.length ? EASE_SCALE : 1);
+    const timed = r.color === 'blue' || r.color === 'skill';
+    const minutes = Math.min(eased.length || (isLighterScale(readinessScale) && timed) ? EASE_SCALE : 1, timed ? share : 1);
+    if(minutes < 1) shownVol = trimMinutes(shownVol, minutes);
+    const rpeScale = Math.min(readinessScale, share, eased.length ? EASE_SCALE : 1);
     const logRec = (overloadLog[d.dateStr] || {})[r.slotKey];
     const prevLog = lastLoadFor(r.ex.id, d.dateStr);
     const loggable = r.color === 'orange';
@@ -146,7 +151,7 @@ export function exerciseRowsHtml(d, rows){
           '<div class="hp-ex-meta">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + ' · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? '<div class="hp-ex-order-note">' + r.orderNote + '</div>' : '') +
           (eased.length ? '<div class="hp-ex-limit">Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', ')) + '</div>' : '') +
-          (live && warmUpNote(r.ex, soreSpot) ? '<div class="hp-ex-limit">' + warmUpNote(r.ex, soreSpot) + '</div>' : '') +
+          (live && warmUpNote(r.ex, soreSpot, d.back) ? '<div class="hp-ex-limit">' + warmUpNote(r.ex, soreSpot, d.back) + '</div>' : '') +
           (live && sprintNote(r.ex) ? '<div class="hp-ex-order-note">' + esc(sprintNote(r.ex)) + '</div>' : '') +
           (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>Week ' + r.progWeek + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
             (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '') + '</div>' : '') +
@@ -160,7 +165,7 @@ export function exerciseRowsHtml(d, rows){
         '</div>' +
       '</div>' +
       '<div class="hp-swap-panel" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' +
-        howHtml(r.ex, false, live, soreSpot) +
+        howHtml(r.ex, false, live, soreSpot, d.back) +
         restStartHtml(r.ex, r.color) +
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
@@ -285,11 +290,10 @@ export function wireExerciseRows(container, d, rows, rerender){
 export async function toggleDayOff(dateStr){
   const current = dateStatusCache[dateStr] || {level:0, off:false};
   const status = {level: current.level, off: !current.off};
-  // What a low check-in took out of the day stays gone; only the rest may move.
-  const readinessScale = getReadinessScale(await loadReadiness(dateStr));
-  if(status.off && changesDay({ readinessScale })){
-    const { week } = await loadWeekData(mondayOf(dateStr));
-    status.removed = removedUnits(week.days.find(d=>d.dateStr === dateStr));
+  // What a low check-in, or a first day back, took out of the day stays gone; only the rest may move.
+  if(status.off){
+    const { week } = await loadWeekData(mondayOf(dateStr)), d = week.days.find(x=>x.dateStr === dateStr);
+    if(changesDay(d)) status.removed = removedUnits(d);
   }
   await saveDateStatus(dateStr, status);
 }

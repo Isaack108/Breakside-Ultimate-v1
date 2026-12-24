@@ -29,6 +29,10 @@ const storedColor = p => colorOfCategory(p.catKey) || p.color;
 // The exercise a stored row was planned with.
 const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
 
+// In a return from time away, training takes less time as well (see estMinutes in data.js).
+const easeTimes = (rows, d) => !d.back || d.back.share === 1 ? rows : rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || r.baseExId === FLYING ? r
+  : Object.assign({}, r, { ex: Object.assign({}, r.ex, { timeShare: (r.ex.timeShare || 1) * d.back.share }) }));
+
 // ---------- build the week's exercise rows ----------
 // Rows are built once for the whole week so exercise rotation stays consistent
 // across days, then displayed in the session's CNS/energy-system order so the
@@ -58,7 +62,7 @@ function buildWeekRows(days){
   let landingTurn = weekIndex(seedMonday);
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
-    d.fullRows = doseLifts(doseSpeed(doseSession(doseLanding(rows, d), d), d), d);
+    d.fullRows = easeTimes(doseLifts(doseSpeed(doseSession(doseLanding(rows, d), d), d), d), d);
     d.planned = d.counts;
     out[d.dateStr] = checkFlying(d, applyCheckIn(d, d.fullRows));
     d.counts = countsLeft(d, out[d.dateStr]);
@@ -175,7 +179,7 @@ function buildWeekRows(days){
         categories = lead.concat(picked, categories.filter(c=>lead.indexOf(c) < 0 && picked.indexOf(c) < 0));
       }
       const topSpeed = color === 'red' && d.flying ? findCategory('red', 'top_speed') : null;
-      const orderKeys = getExerciseOrderForSession(color, topSpeed ? categories.concat(topSpeed) : categories);
+      const orderKeys = getExerciseOrderForSession(color, topSpeed && categories.every(c=>c.key !== topSpeed.key) ? categories.concat(topSpeed) : categories);
       if(categories.length){
         // One exercise per category. With injury limits a pillar can lose
         // categories, and topping the session back up from what is left gave

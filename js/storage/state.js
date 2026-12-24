@@ -95,7 +95,7 @@ export async function saveDayOverrides(dateStr){
 // week always counts the whole day as used and nothing taken out is owed again. The
 // check-in is applied on top (see engine/check-in.js) for as long as the day lasts.
 // Once it is over, `scale` keeps the check-in's level, `spot` that a sore spot was
-// logged, and `shown` the exercises left, if any went, so editing that check-in later
+// logged, `back` how it was eased after time away (see time-away.js), and `shown` the exercises left, if any went, so editing that check-in later
 // changes nothing.
 // Version 1 plans hold what was left after the check-in, and are shown as they are.
 const isPlan = p => isObj(p) && isObj(p.counts) && Array.isArray(p.rows);
@@ -112,7 +112,7 @@ const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || 
   occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex }));
 const finished = (d, rows) => Object.assign({ scale: d.readinessScale ? d.readinessScale.scale : 1 },
   d.readinessScale && d.readinessScale.spot ? { spot: true } : {},
-  d.fullRows && d.fullRows !== rows ? { shown: storedRows(rows) } : {});
+  d.back ? { back: d.back } : {}, d.fullRows && d.fullRows !== rows ? { shown: storedRows(rows) } : {});
 // Whether the check-in still applies to a day, rather than being settled.
 export const planIsOpen = plan => !plan || (plan.v >= 2 && plan.scale === undefined);
 // Settles a day that was started or locked, once it is over.

@@ -13,6 +13,7 @@ import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
 import { findSwap, FLYING } from './speed.js';
+import { returnPracticeAdvice } from './time-away.js';
 
 // Top speed, hard cuts and turns, reactive jumps, layouts.
 const HARD_AREAS = ['speed', 'cutting', 'jumping'];
@@ -21,10 +22,16 @@ const tooHard = ex => loadsHard(ex, HARD_AREAS);
 const badForSpot = ex => ex.id !== FIELD_WARM_UP && loadsAny(ex, HARD_AREAS);
 const ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
 const BALANCE = 'g13', CALF_RAISE = 'g14', EASY_THROWING = 's19';
+// All-out intervals, on foot or on a bike. They wait while someone eases back.
+const BIKE_SPRINTS = ['b5', 'b6'];
+const waitsForReturn = ex => tooHard(ex) || loadsHard(ex, ['running']) || BIKE_SPRINTS.indexOf(ex.id) >= 0;
+const reactiveJump = ex => loadsHard(ex, ['jumping']);
+const PLANNED_CUTS = 'g26', BUILD_UP_PART = 'g27', EASY_RUNS_PART = 'g28';
 // Work put in by the check-in has slots of its own, so its ticks never land on the
 // exercise it stood in for. A sore spot rules out more than a low day does, so its
 // stand-ins have their own slot and a tick keeps its exercise if the answers change.
-const EASIER_SLOT = ':easier', SORE_SLOT = ':sore', OFFERED_SLOT = ':easy';
+const EASIER_SLOT = ':easier', SORE_SLOT = ':sore', BACK_SLOT = ':back', OFFERED_SLOT = ':easy';
+const STAND_IN_SLOTS = [EASIER_SLOT, SORE_SLOT, BACK_SLOT];
 
 const isWarmUp = r => r.catKey === 'warm_up';
 // Speed, lifts, conditioning and skill, as opposed to Prevention and Recovery.
@@ -33,13 +40,23 @@ function staysOnLighter(r){
   if(r.color === 'red') return r.catKey === 'acceleration' && r.ex.id !== BUILD_UPS;
   return r.catKey !== HAMSTRING_CAT;
 }
+// What easing back leaves in (see time-away.js), and the exercises something easier stands in for.
+function staysInReturn(r, back){
+  if(r.color === 'red'){
+    if(r.catKey === 'acceleration') return r.ex.id !== BUILD_UPS || back.top;
+    if(r.catKey === 'top_speed') return r.baseExId === FLYING ? back.flying : back.top;
+    return back.hard && !(back.noJumps && reactiveJump(r.ex));
+  }
+  return !back.hurt || (r.catKey !== LANDING_CAT && r.ex.id !== PLANNED_CUTS);
+}
+const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && waitsForReturn(r.ex)) || (back.noJumps && r.advanced && reactiveJump(r.ex)));
 const staysOnEasy = r => !isTraining(r) && !isWarmUp(r) && (r.catKey !== SESSION_WARM_UP || r.ex.id === BALANCE_PART) && r.catKey !== LANDING_CAT && r.catKey !== HAMSTRING_CAT && r.ex.id !== CALF_RAISE;
 
 // The easier exercise that stands in for a hard one: another of its kind, the plain
 // lift behind an Advanced lift-and-jump pair, or an easy run for conditioning, unless
 // the day already has one. Null when nothing fits.
 function easierRow(r, rows, overrides, slot){
-  const out = slot === SORE_SLOT ? badForSpot : tooHard;
+  const out = slot === SORE_SLOT ? badForSpot : slot === BACK_SLOT ? waitsForReturn : tooHard;
   const from = findCategory(r.color, r.catKey);
   if(!from) return null;
   const isEasyRun = key => key === 'tempo' || key === 'aerobic_base';
@@ -75,23 +92,25 @@ function offeredRows(d, rows, overrides){
   ].filter(x=>x.row);
 }
 
-// The day's exercises once the check-in has been applied. Whatever is already ticked
+// Easy runs in a practice warm-up, in place of its build-ups to 90%.
+const easyRunsRow = r => makeRow(r.color, findCategory(r.color, r.catKey), findExercise(EASY_RUNS_PART), findExercise(EASY_RUNS_PART), r.slotKey, r.occurrence, r.orderRank, r.orderIndex);
+// The day's exercises once the check-in and any easing back have been applied. Whatever is already ticked
 // stays, in every case. Returns the same list when nothing changes.
 export function applyCheckIn(d, rows){
-  const scale = d.readinessScale.scale, easy = isEasyScale(scale), lighter = isLighterScale(scale), spot = hasSoreSpot(d);
+  const scale = d.readinessScale.scale, easy = isEasyScale(scale), lighter = isLighterScale(scale), spot = hasSoreSpot(d), back = d.back;
   const ticked = checklistCache[d.dateStr] || new Set(), overrides = overridesCache[d.dateStr] || {};
   if(d.status.isOff || !planIsOpen(d.plan)) return rows;
-  if(!easy && !lighter && !spot && !Array.from(ticked).some(k=>[EASIER_SLOT, SORE_SLOT, OFFERED_SLOT].some(s=>k.endsWith(s)))) return rows;
+  if(!easy && !lighter && !spot && !back && !Array.from(ticked).some(k=>STAND_IN_SLOTS.concat(OFFERED_SLOT).some(s=>k.endsWith(s)))) return rows;
   let out = [];
   rows.forEach(r=>{
     if(ticked.has(r.slotKey)){ out.push(r); return; }
-    const stays = easy ? staysOnEasy(r) : lighter ? staysOnLighter(r) : !spot || r.catKey !== HAMSTRING_CAT;
-    const hard = spot ? badForSpot(r.ex) : lighter && tooHard(r.ex);
-    const slot = [EASIER_SLOT, SORE_SLOT].find(s=>ticked.has(r.slotKey + s)) || (!easy && stays && hard && isTraining(r) ? spot ? SORE_SLOT : EASIER_SLOT : null);
+    const stays = (easy ? staysOnEasy(r) : lighter ? staysOnLighter(r) : !spot || r.catKey !== HAMSTRING_CAT) && (!back || staysInReturn(r, back));
+    const soon = !!back && tooSoon(r, back), hard = spot ? badForSpot(r.ex) : soon || (lighter && tooHard(r.ex));
+    const slot = STAND_IN_SLOTS.find(s=>ticked.has(r.slotKey + s)) || (!easy && stays && hard && isTraining(r) ? spot ? SORE_SLOT : soon ? BACK_SLOT : EASIER_SLOT : null);
     if(slot){
       const stand = easierRow(r, rows.concat(out), overrides, slot);
       if(stand) out.push(stand);
-    } else if(stays && !(spot && hard)) out.push(r);
+    } else if(stays && !(spot && hard)) out.push(back && !back.flying && r.ex.id === BUILD_UP_PART ? easyRunsRow(r) : r);
   });
   const training = out.some(r=>isTraining(r) || r.catKey === LANDING_CAT);
   const emptied = spot && !training && rows.some(isTraining);
@@ -124,6 +143,8 @@ export function removedUnits(d){
     const gone = d.planned[c] - d.counts[c];
     if(gone > 0) out[c] = gone - (c === 'orange' && d.liftMoved || 0) + d.unplaced[c];
   });
+  // Says so when it was the first day back, because the check-in alone wouldn't explain it.
+  if(d.readinessScale.source === 'back') out.back = true;
   return out;
 }
 // Whether the swap menu may offer an exercise for a row today.
@@ -131,14 +152,17 @@ export function swapFitsCheckIn(d, r, ex){
   if(r.baseExId === BUILD_UPS) return false;
   const scale = d.readinessScale.scale;
   if(hasSoreSpot(d) && badForSpot(ex)) return false;
+  if(d.back && r.catKey !== LANDING_CAT && ((!d.back.hard && waitsForReturn(ex)) || (d.back.noJumps && reactiveJump(ex)))) return false;
   if(isEasyScale(scale)) return !isTraining(r) && !tooHard(ex);
   return !isLighterScale(scale) || !tooHard(ex);
 }
 // What to do at a practice or game after a low check-in or with a sore spot.
 export function practiceAdvice(d){
-  if(!changesDay(d) || d.status.isOff) return '';
+  if((!changesDay(d) && !d.back) || d.status.isOff) return '';
   if(d.status.source !== 'event' && !levelSet(d.dateStr)) return '';
   if(isEasyScale(d.readinessScale.scale)) return 'Practice or game today: throw and walk through only, or stay home.';
+  if(!hasSoreSpot(d) && returnPracticeAdvice(d.back)) return returnPracticeAdvice(d.back);
+  if(!changesDay(d)) return '';
   return hasSoreSpot(d)
     ? 'Practice or game today: tell your captain, and throw and walk through only. No sprinting, jumping or cutting on a sore spot.'
     : 'Practice or game today: warm up fully, tell your captain, sit out about a third, and no layouts.';

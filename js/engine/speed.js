@@ -20,7 +20,8 @@ const BUILD_UPS_NOTE = 'In place of the warm-up\'s build-up runs. Your last two 
 export function doseSpeed(rows, d){
   if(rows.some(r=>r.ex.id === BUILD_UPS)) rows = rows.map(r=>r.ex.id === BUILD_UPS ? Object.assign({}, r, { orderNote: BUILD_UPS_NOTE }) : r);
   const first = rows.find(isAcceleration);
-  const metres = ACCEL_METRES[Math.min(d.weeks, ACCEL_METRES.length - 1)];
+  // A return from time away starts at 10 m again, and 15 m in its second week.
+  const metres = Math.min(ACCEL_METRES[Math.min(d.weeks, ACCEL_METRES.length - 1)], d.back && d.back.weeks ? ACCEL_METRES[Math.min(d.back.week + 1, ACCEL_METRES.length - 1)] : Infinity);
   return rows.map(r=>{
     if(r.ex.id === FLYING){
       const reps = d.flying || FLYING_REPS.first;
@@ -36,7 +37,8 @@ export function doseSpeed(rows, d){
 
 // ---------- relaxed flying 10s (Foundation) ----------
 // Trained weeks never go down, so the other conditions are what stop someone running near
-// top speed straight after a break. Easing back after time away (PR 12) can replace them.
+// top speed straight after a break, on top of easing back (time-away.js). Advanced gets
+// them only while easing back, in place of its maximal sprints.
 export const FLYING = 'r24';
 export const FLYING_NEEDS = { weeks: 4, sessions: 4 };
 // One more run for every two flying sessions done in the last six weeks.
@@ -63,7 +65,7 @@ function flyingSessions(before){
 }
 // Whether limits take out flying 10s or any of Foundation's accelerations: skipping one
 // with "This hurts" means sprinting hurts.
-export const sprintsLimited = () => [findExercise(FLYING)]
+const sprintsLimited = () => [findExercise(FLYING)]
   .concat(findCategory('red', 'acceleration').list.filter(ex=>!ex.tier && !ex.swapOnly)).some(ex=>exerciseBlocked(ex));
 // Whether anything was done on a past day, in the app or out of it.
 function wasActive(date){
@@ -90,9 +92,11 @@ function mustEaseBack(dateStr, monday){
 // have none. `fresh` is whether the days around it leave room for them (see planner.js).
 export function flyingFor(d, { fresh, daysToEvent }){
   const none = why => ({ reps: 0, note: why ? FLYING_NOTES[why] : '' });
-  if(isAdvanced() || sprintsLimited()) return none();
+  const instead = isAdvanced() && !!d.back && !d.back.top && d.back.flying;
+  if((isAdvanced() && !instead) || sprintsLimited()) return none();
+  if(d.back && !d.back.flying) return none('easing');
   const own = mondayOf(d.dateStr), monday = own < mondayOf(todayStr) ? own : mondayOf(todayStr);
-  if(d.weeks < FLYING_NEEDS.weeks || accelerationDays('', monday).length < FLYING_NEEDS.sessions) return none('early');
+  if(d.weeks < FLYING_NEEDS.weeks || accelerationDays('', monday).length < FLYING_NEEDS.sessions) return none(instead ? 'easing' : 'early');
   if(mustEaseBack(d.dateStr, monday)) return none('easing');
   const done = flyingSessions(monday);
   if(!done && daysToEvent !== null && daysToEvent <= NO_START_BEFORE_EVENT) return none('event');
