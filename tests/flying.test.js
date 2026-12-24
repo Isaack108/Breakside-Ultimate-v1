@@ -153,9 +153,10 @@ test('a started or locked day loses them when a hard game appears next to it, un
     await app.tick(date, isTick);
     if(other < MON) continue;
     await app.setGame(other, HIGH);
-    assert.equal(flyingDays(await app.openWeek(MON)).length, ticked ? 1 : 0, side + ' ' + ticked);
+    // The day loses its speed too, which may move to a later day (see hard-days.test.js).
+    assert.equal(flyingDays(await app.openWeek(MON)).includes(date), ticked, side + ' ' + ticked);
     await app.setGame(other, 0);
-    assert.equal(flyingDays(await app.openWeek(MON)).length, 1, 'back when the game goes');
+    assert.deepEqual(flyingDays(await app.openWeek(MON)), [date], 'back when the game goes');
   }
 });
 

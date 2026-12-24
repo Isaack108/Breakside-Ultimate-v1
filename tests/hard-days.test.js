@@ -316,6 +316,18 @@ test('landing drills get the small dose on a speed day after a hard day, and kee
   await app.tick(date);
   await app.setGame(add(date, -1), 0);
   assert.deepEqual(vols(await app.openWeek(MON), date), small, 'a started day keeps its dose');
+
+  const other = await open();
+  other.set('settings.foundationStart', '2025-11-03');
+  other.set('compliance', days);
+  await other.call('saveCompliance');
+  await other.tick(MON, r => r.catKey === 'warm_up');
+  await other.setGame(add(MON, 1), HIGH);
+  assert.deepEqual(vols(await other.openWeek(MON), MON), small, 'a started day drops to it');
+  await goTo(other, add(MON, 2));
+  await other.openWeek(MON);
+  await other.setGame(add(MON, 1), 0);
+  assert.deepEqual(vols(await other.openWeek(MON), MON), small, 'and keeps it once it is over');
 });
 
 test('speed on a pickup day is a short session', async () => {
@@ -326,6 +338,11 @@ test('speed on a pickup day is a short session', async () => {
     const w = await app.openWeek(MON);
     assert.deepEqual(speedDays(w), [MON]);
     assert.ok(day(w, MON).counts.red <= 2);
+    const busy = await open({ tier }), monday = add(MON, 7);
+    for(let n = 0; n < 7; n++) await busy.setGame(add(monday, n), n % 2 ? CHILL : 0);
+    for(const n of [0, 2, 4, 6]) if(n) await busy.markOff(add(monday, n));
+    const v = await busy.openWeek(monday);
+    for(const date of speedDays(v)) if(day(v, date).status.level) assert.equal(day(v, date).counts.red, 2, 'also in a week with no hard day');
   }
 });
 
@@ -357,6 +374,87 @@ test('swapping the day before a hard day to conditioning gives easy running', as
     const rows = (await app.openWeek(monday)).rowsByDate[date].filter(r => r.color === 'blue');
     assert.ok(rows.length && rows.every(r => ['tempo', 'aerobic_base'].includes(r.catKey)), tier + ' ' + seasonPhase + ' ' + rows.map(r => r.ex.id));
   }
+});
+
+test('speed taken off a started or locked day by a new game goes to a clearer day instead', async () => {
+  for(const how of ['started', 'locked']){
+    const app = await open();
+    let w = await app.openWeek(MON);
+    assert.deepEqual(speedDays(w), [MON]);
+    if(how === 'started') await app.tick(MON, r => r.catKey === 'warm_up');
+    else await app.call('lockDay', MON, day(w, MON), w.rowsByDate[MON]);
+    await app.setGame(add(MON, 1), HIGH);
+    w = await app.openWeek(MON);
+    const next = speedDays(w);
+    assert.ok(next.length === 1 && next[0] > add(MON, 2), how + ' ' + next);
+    await goTo(app, add(MON, 1));
+    assert.deepEqual(speedDays(await app.openWeek(MON)), next, how + ', once the day is over');
+    await goTo(app, next[0]);
+    await app.tick(next[0]);
+    assert.deepEqual(speedDays(await app.openWeek(MON)), next, how + ', once that is done');
+  }
+});
+
+test('speed an Easy check-in took is not planned again when a game comes up', async () => {
+  const app = await open();
+  await app.openWeek(MON);
+  await app.checkIn(MON, 'easy');
+  await app.tick(MON);
+  await app.setGame(add(MON, 1), HIGH);
+  assert.deepEqual(speedDays(await app.openWeek(MON)), []);
+  await goTo(app, add(MON, 1));
+  assert.deepEqual(speedDays(await app.openWeek(MON)), [], 'nor the next day');
+});
+
+test('ticked speed counts as the week\'s speed even when a game comes up next to it', async () => {
+  const app = await open();
+  await app.tick(MON, r => r.catKey === 'acceleration');
+  await app.setGame(add(MON, 1), HIGH);
+  assert.deepEqual(speedDays(await app.openWeek(MON)), [MON]);
+});
+
+test('a week whose only clear day is the rest day still has its accelerations', async () => {
+  for(const seasonPhase of PHASES){
+    const app = await open({ seasonPhase }), monday = add(MON, 7);
+    for(const [n, level] of [CHILL, HIGH, CHILL, 0, CHILL, HIGH, CHILL].entries()) await app.setGame(add(monday, n), level);
+    const w = await app.openWeek(monday);
+    assert.equal(speedDays(w).length, 1, seasonPhase);
+    assert.ok(w.restDay, seasonPhase);
+  }
+});
+
+test('accelerations done after an injury count the same day, even with a practice tomorrow', async () => {
+  const app = await open();
+  await app.checkIn(MON, { feel: 1, freshness: 5, cause: 'pain' });
+  await goTo(app, add(MON, 1));
+  let w = await app.openWeek(MON);
+  const date = speedDays(w)[0];
+  for(let d = add(MON, 1); d < date; d = add(d, 1)){ await goTo(app, d); await app.tick(d); }
+  await goTo(app, date);
+  await app.tick(date);
+  await app.setGame(add(date, 1), HIGH);
+  w = await app.openWeek(app.call('mondayOf', add(date, 1)));
+  assert.ok(!w.rowsByDate[add(date, 1)].some(isAcceleration), 'no second set of first runs');
+});
+
+test('a tick on an easier drill stays with it when the plan is thrown away', async () => {
+  let seen = 0;
+  for(let week = 0; week < 6; week++) for(const game of [1, 3, 5]){
+    const app = await open(), monday = add(MON, 7 * week);
+    await app.setGame(add(monday, game), HIGH);
+    const w = await app.openWeek(monday), stands = d => w.rowsByDate[d.dateStr].filter(r => r.color === 'skill' && r.slotKey.endsWith(':clear'));
+    const d = w.days.find(x => stands(x).length);
+    if(!d) continue;
+    await app.tick(d.dateStr, r => r.color === 'skill');
+    await app.call('unfreezeDay', d.dateStr);
+    await app.setGame(add(monday, game), 0);
+    const after = await app.openWeek(monday), ticked = app.stored('check:' + d.dateStr);
+    const rows = after.rowsByDate[d.dateStr].filter(r => r.color === 'skill' && ticked.includes(r.slotKey));
+    rows.forEach(r => assert.ok(w.rowsByDate[d.dateStr].some(x => x.slotKey === r.slotKey && x.ex.id === r.ex.id), d.dateStr + ' ' + r.ex.name));
+    seen += rows.filter(r => r.slotKey.endsWith(':clear')).length;
+    assert.equal(app.call('tookHardNote', day(after, d.dateStr)), '', 'and the note goes with the game');
+  }
+  assert.ok(seen > 0);
 });
 
 // ---------- pickups and build-ups ----------

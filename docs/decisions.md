@@ -22,9 +22,10 @@ PR 13 of the [change plan](research/change-plan.md#10-hard-work-next-to-hard-day
 
 - **Hard drills are left out the day after too,** and on the hard day itself. Option B names only the day before.
 - **Four drills count as hard although their limit tags are lighter:** cone reads, ladder exits, box-outs and throw-and-chase all end in a sprint or a jump. That leaves one easy drill of each kind, so these days vary less.
-- **Speed on a pickup day is at most 2 units.** More of it lands there now that the day after a hard day is avoided, and the pickup is running too.
+- **Speed on a pickup day is at most 2 units,** in every week. More of it lands there now that the day after a hard day is avoided, and the pickup is running too. In weeks with several pickups this can also move lifts, and some in-season weeks have one shorter lift.
 - **Speed is never split.** With 1 unit on the day after a hard day, the rest would otherwise have come back as a second speed day.
-- **A stand-in on a day already started has a slot of its own,** like the check-in's, so a tick stays with its drill.
+- **Speed that a new game takes off a started day moves to a clearer day.** Speed that a low check-in took never does.
+- **A stand-in has a slot of its own,** like the check-in's, so a tick stays with its drill.
 - **On the previous version, a started day still shows the hard work.** Nothing is overwritten in a loop.
 
 ### A player who has been away is asked why, then eased back

@@ -5,7 +5,7 @@ import { TRAINABLE } from '../data.js';
 import { checklistCache, overridesCache, planIsOpen, todayStr } from '../storage/state.js';
 import { easierRow } from './check-in.js';
 import { loadsHard } from './limits.js';
-import { BUILD_UPS } from './readiness.js';
+import { BUILD_UPS, changesDay } from './readiness.js';
 import { FLYING } from './speed.js';
 import { TEST_SLOT } from './time-away.js';
 
@@ -28,8 +28,16 @@ export const isNearHardDay = d => !d.status.isOff && [d.status, d.prev, d.next].
 // day before one, or the day after a tournament window.
 export const accelerationsFit = d => !isHardDay(d.status) && !isHardDay(d.next) && !(isHardDay(d.prev) && d.prev.source !== 'manual');
 
-// What stands in for an exercise the player swapped in, or on a day that was already started
-// or locked, has a slot of its own, so a tick never lands on the exercise it stood in for.
+export const isTicked = (d, r) => !!checklistCache[d.dateStr] && checklistCache[d.dateStr].has(r.slotKey);
+// Whether a started, locked or finished day lost all its speed to a hard day next to it, so
+// another day may have the week's speed. Not when a low check-in took it: that is never owed.
+export function speedLostToHardDay(d){
+  if(!d.counts.red || changesDay(d) || (d.plan && d.plan.back && d.plan.back.level)) return false;
+  if(!planIsOpen(d.plan)) return !!d.plan.shown && !d.plan.shown.some(r=>r.color === 'red');
+  return !accelerationsFit(d) && !(d.plan && d.plan.rows.some(r=>r.color === 'red' && isTicked(d, r)));
+}
+
+// What stands in has a slot of its own, so a tick never lands on the exercise it stood in for.
 const CLEAR_SLOT = ':clear';
 const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && r.baseExId !== FLYING && !r.slotKey.endsWith(TEST_SLOT) &&   // flying 10s: see checkFlying
   (r.color === 'red' ? r.catKey !== 'acceleration' || r.ex.id === BUILD_UPS || !accelerationsFit(d) : tooHardNearby(r.ex));
@@ -41,11 +49,10 @@ export function clearOfHardDays(d, rows){
   const ticked = Array.from(checklistCache[d.dateStr] || []), near = isNearHardDay(d), out = [];
   let changed = false;
   rows.forEach(r=>{
-    const slot = d.plan || r.ex.id !== r.baseExId ? CLEAR_SLOT : '';
     const kept = !near || !goes(d, r) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
-    if(kept && !(slot && ticked.some(k=>k.startsWith(r.slotKey + slot)))){ out.push(r); return; }
+    if(kept && !ticked.some(k=>k.startsWith(r.slotKey + CLEAR_SLOT))){ out.push(r); return; }
     changed = true;
-    const stand = r.color === 'red' ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, slot, tooHardNearby);
+    const stand = r.color === 'red' ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, tooHardNearby);
     if(stand) out.push(stand);
   });
   return changed ? out : rows;
@@ -55,5 +62,5 @@ const AFTER_HARD_NOTE = 'Accelerations only, the day after a hard day. If your l
 // What the acceleration card says the day after a hard day. A day that is over keeps its own note.
 export const afterHardNote = d => isDayAfterHard(d) && d.dateStr >= todayStr ? AFTER_HARD_NOTE : '';
 // What the day says when a hard day turned up next to it after it was started or locked.
-export const tookHardNote = d => d.tookHard && d.dateStr >= todayStr
+export const tookHardNote = d => d.tookHard && isNearHardDay(d) && d.dateStr >= todayStr
   ? 'There is a hard day next to this one now, so hard sprints, cuts and jumps are out.' : '';

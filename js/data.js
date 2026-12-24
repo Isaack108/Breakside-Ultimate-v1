@@ -563,7 +563,7 @@ export const estMinutes = rows => Math.round(rows.reduce((sum, r)=> sum + (EST_M
 // ---------- game intensity scale ----------
 // blocksHeavy is now the actual gate for classifying a day as "blocked"
 // (see dayClass) rather than a redundant level>2 comparison.
-// buffersRed: no max-speed work the day before or after (fatigued hamstrings
+// buffersRed: no speed work the day before, and only accelerations the day after (fatigued hamstrings
 // sprinting is the classic strain setup, and nobody sprints well into a game).
 // buffersOrange: no heavy lifting either side. buffersOrangeEve: only the day
 // before — the day after a medium game is a normal in-season lift day.

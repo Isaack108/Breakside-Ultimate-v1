@@ -232,9 +232,11 @@ together: the app scores every combination and keeps:
   short lift after practice on the same day is the last resort.
 - **Hard work stays clear of hard days:** layouts, jump catches, hard cutting drills and
   Advanced's lift-and-jump pairs give way to easier work the day before and the day after a
-  Medium-or-harder game or practice. Speed goes there only when no clearer day is free, and
-  then it is accelerations and landing drills. If you add a game next to a day you have
-  already started, its unticked hard work goes too.
+  Medium-or-harder game or practice. Speed never goes the day before one. It goes the day
+  after only when no clearer day is free, and then it is accelerations only, with a small
+  set of landing drills in Foundation. If you add a game next to a day you have already
+  started, its unticked hard work goes too, and any speed it lost moves to a clearer day.
+- **Speed on a pickup day is short,** because the pickup is running too.
 - **Spacing:** no lifting the day before sprints, no back-to-back lifts, no lift /
   sprint / lift runs where it can be avoided. When days are scarce, sprints and a
   short lift can share one day (sprints first).

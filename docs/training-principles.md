@@ -92,7 +92,7 @@ A hard day is a Medium-or-harder game or practice, or any day in a tournament's 
 - **Why:** the report says no plyometrics when tired or after practice ([section 3](research/field-sports-training.md) [B]) and 48 hours between intensive sprint sessions (section 2 [A/B]). Counting a practice as one, the day-before rule for jumps and cuts, and layouts, which the report doesn't mention, are caution (tier C).
 - **Accelerations: 6, or 4 if the legs feel heavy** (tier C). A player who skips them under an injury limit gets no speed that day, because only stops and cuts would be left.
 - **Landing drills stay,** as prevention. The speed day after a hard day has the 25-contact dose instead of 40 or 50.
-- **A day already started or locked is checked again.** If a hard day appears next to it, what isn't ticked and no longer fits goes. Before a hard day that includes accelerations. A finished day keeps what it had.
+- **A day already started or locked is checked again.** If a hard day appears next to it, what isn't ticked and no longer fits goes. Before a hard day that includes accelerations, and the week's speed then moves to a clearer day if there is one. Its landings drop to the small dose. A finished day keeps what it had.
 - **With three hard days a week there may be no hard drills at all.** Practices supply the hard cutting and jumping.
 
 **What a Foundation speed day holds**
