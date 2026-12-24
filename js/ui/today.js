@@ -18,6 +18,7 @@ import { $, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { updateTabBadge } from './panels.js';
 import { adviceHtml, answerText, readinessFormHtml, readinessState, saveCheckIn, wireReadinessForm } from './readiness.js';
+import { barbellsCardHtml, wireBarbells } from './lifting.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openTests, testDayHtml } from './tests.js';
 import { timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
@@ -126,7 +127,7 @@ export async function renderDay(){
       (isToday ? '' : '<button class="hp-preset-btn" id="hp-dv-today">Back to today</button>') +
       '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date">' +
     '</div>' +
-    (isToday ? timeAwayCardHtml() + testDayHtml(d) : '') +
+    (isToday ? timeAwayCardHtml() + testDayHtml(d) + barbellsCardHtml(d) : '') +
     (dateStr >= todayStr ? limitsBannerHtml() : '') +
     (dateStr >= todayStr && data.week.lowWeeks ? '<div class="hp-warning-banner">' + lowWeeksNote(data.week.lowWeeks) + '</div>' : '') +
 
@@ -189,6 +190,7 @@ export async function renderDay(){
 
   if(isToday){
     wireTimeAway(el, renderDay);
+    wireBarbells(el);
     const testBtn = $('#hp-dv-tests', el);
     if(testBtn) testBtn.onclick = openTests;
   }

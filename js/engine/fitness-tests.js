@@ -7,6 +7,7 @@ import { historyMode } from '../storage/sync.js';
 import { checkedSinceLeaving, JUMP_SESSIONS_REQUIRED, jumpSessions } from './build.js';
 import { activeSeasonPhase, getEffectiveStatus, getEventPhase } from './calendar.js';
 import { isHardDay, isNearHardDay } from './hard-days.js';
+import { liftByStep } from './lifting.js';
 import { isAdvanced, isBuild, legsLimited } from './limits.js';
 import { changesDay, hasUpperSpot } from './readiness.js';
 import { ADVANCED_WEEKS_REQUIRED, BUILD_WEEKS_REQUIRED, foundationProgress, sessionsDone } from './scoring.js';
@@ -108,7 +109,7 @@ export async function maybeAutoUnlockTier(){
   }
   const gate = tierGateStatus();
   if(!ready(gate) || !gate.checkMet || gate.last.date >= todayStr) return false;
-  if(gate.stage === 'advanced') settings.tierUnlockedAt = todayStr;
+  if(gate.stage === 'advanced'){ liftByStep(); settings.tierUnlockedAt = todayStr; }
   else settings.buildSince = todayStr;
   settings.tier = gate.stage;
   settings.tierManualOverride = false;

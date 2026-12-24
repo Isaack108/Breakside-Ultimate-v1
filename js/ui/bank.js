@@ -2,7 +2,7 @@
 import { COLOR_ORDER, COLORS, EXERCISES, findExercise } from '../data.js';
 import { esc } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
-import { doseLift } from '../engine/lifting.js';
+import { bankDate, doseLift, isFirstLift, LIFT_KINDS, liftingStep, onBarbells } from '../engine/lifting.js';
 import { easedAreas, exerciseBlocked, limits } from '../engine/limits.js';
 import { weeksTrainedBefore } from '../engine/scoring.js';
 import { doseThrow, stepAfter } from '../engine/throwing.js';
@@ -19,7 +19,7 @@ let searchTerm = '';
 const openHowIds = new Set();
 
 // The sets and reps shown for an exercise: what you would do today.
-const bankVol = ex => volFor(doseThrow(doseLift(ex, { dateStr: todayStr }), stepAfter(weeksTrainedBefore(todayStr))));
+const bankVol = ex => volFor(doseThrow(doseLift(ex, bankDate(ex)), stepAfter(weeksTrainedBefore(todayStr))));
 
 export function renderFilterRow(){
   const el = $('#hp-filter-row');
@@ -46,11 +46,16 @@ const stageBadge = (tier, locked) => ' <span class="hp-adv-badge">' + (locked ? 
 export function renderBank(){
   const el = $('#hp-bank-content');
   el.innerHTML = '';
+  const step = liftingStep(todayStr), waits = (cat, ex) => LIFT_KINDS.indexOf(cat.key) >= 0 && !onBarbells(step) && !isFirstLift(ex.id);
+  // Core lifts and carries are planned only with Advanced's lifting.
+  const advancedOnly = cat => step !== 'advanced' && (cat.key === 'core_power' || cat.key === 'carry_finisher');
   const isLocked = x => !!x.tier && STAGES.indexOf(x.tier) > STAGES.indexOf(settings.tier);
   COLOR_ORDER.forEach(c=>{
     if(!activeFilters.has(c)) return;
-    const categories = EXERCISES[c].map(cat=>Object.assign({}, cat, {
-      list: cat.list.filter(ex => !searchTerm || ex.name.toLowerCase().includes(searchTerm) || ex.ben.toLowerCase().includes(searchTerm))
+    // The lifts come first by kind, and each one shows once.
+    const seen = new Set(), isKind = cat => LIFT_KINDS.indexOf(cat.key) >= 0;
+    const categories = EXERCISES[c].filter(isKind).concat(EXERCISES[c].filter(cat=>!isKind(cat))).map(cat=>Object.assign({}, cat, {
+      list: cat.list.filter(ex => !seen.has(ex.id) && seen.add(ex.id)).filter(ex => !searchTerm || ex.name.toLowerCase().includes(searchTerm) || ex.ben.toLowerCase().includes(searchTerm))
     })).filter(cat=>cat.list.length);
     if(!categories.length) return;
     const group = document.createElement('div');
@@ -59,19 +64,19 @@ export function renderBank(){
       '<div class="hp-bank-title"><span class="hp-bank-dot" style="background:' + COLORS[c].hex + '"></span>' +
         COLORS[c].label + ' — ' + COLORS[c].desc + '</div>' +
       categories.map(cat=>{
-        const catLocked = isLocked(cat);
+        const later = advancedOnly(cat), catLocked = isLocked(cat) || later;
         return '<div class="hp-bank-cat">' +
           '<div class="hp-bank-cat-title">' + esc(cat.label) +
-            (cat.tier ? stageBadge(cat.tier, catLocked) : '') +
+            (cat.tier || later ? stageBadge(cat.tier || 'advanced', catLocked) : '') +
           '</div>' +
           '<table class="hp-bank-table">' +
             cat.list.map(ex=>{
-              const locked = catLocked || isLocked(ex);
+              const locked = catLocked || isLocked(ex) || waits(cat, ex);
               const open = openHowIds.has(ex.id);
               return '<tr class="hp-bank-ex' + (locked?' locked':'') + (open?' open':'') + '" data-how-id="' + ex.id + '"><td>' +
                 '<button type="button" class="hp-how-toggle" aria-expanded="' + open + '" aria-controls="hp-how-' + ex.id + '">' +
                   '<span class="hp-how-caret" aria-hidden="true">›</span><span>' + esc(ex.name) +
-                  (ex.tier && !cat.tier ? stageBadge(ex.tier, locked) : '') +
+                  (ex.tier && !cat.tier ? stageBadge(ex.tier, locked) : '') + (waits(cat, ex) ? ' <span class="hp-adv-badge">🔒 BARBELL STEP</span>' : '') +
                   (exerciseBlocked(ex) ? '<span class="hp-lim-badge skip">SKIPPED</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? '<span class="hp-lim-badge easy">LIGHTER</span>' : '') +
                 '</span></button>' +
                 '</td><td class="vol">' + esc(bankVol(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +

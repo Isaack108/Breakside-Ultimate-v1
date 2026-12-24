@@ -254,7 +254,7 @@ window after — each as long as you set. Events also pause your strength cycle
 
 | | Pillar | What it is |
 |---|---|---|
-| 🟠 | **Orange** | Strength & power. Lighter in Foundation and Build; a 4-week RPE wave in Advanced. |
+| 🟠 | **Orange** | Strength & power. Light first lifts, then barbells, then a 4-week RPE wave. |
 | 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. Hard throwing is one day a week. |
 | 🔵 | **Blue** | Conditioning — small-sided games, easy tempo runs, bike work, aerobic base. Repeat sprints and shuttles once you reach Advanced. |
 | 🔴 | **Red** | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. Harder jumps, faster sprints, full-speed cuts and 180° turns in Build; all-out sprints and depth jumps in Advanced. Sprints and cuts are always concentrated into one day. |
@@ -500,23 +500,45 @@ two or keeps getting worse, see a physio or doctor.
 
 ## Lifting in Foundation and Build
 
-Foundation and Build use the same lifts as Advanced with fewer sets and no heavy week.
+Each session has four lifts: a squat, a hinge, a push and a pull. Two lifts a week
+alternate between two sessions. With one lift a week, it is the same session every time.
 
-| | Sets and reps | Effort |
+| | First session | Second session |
+|---|---|---|
+| **First lifts** | Goblet squat, dumbbell Romanian deadlift, push-up, single-arm row | Split squat, trap bar deadlift, dumbbell overhead press, lat pulldown |
+| **Barbell lifts** | Front squat, barbell Romanian deadlift, incline dumbbell press, pull-ups | Bulgarian split squat, trap bar deadlift, dumbbell overhead press, single-arm row |
+
+They get harder in steps:
+
+| Step | Sets and reps | Effort |
 |---|---|---|
 | **First 4 lifting sessions** | 2 sets of 8 | RPE 6-7: stop with 3-4 reps left |
 | **After that** | 3 sets of 6-10 | RPE 7-8: stop with 2-3 reps left |
+| **First 4 weeks with barbells** | 3 sets of 8 | RPE 6-7 |
+| **After those** | 3 sets of 6 on heavy squats and deadlifts, 3 sets of 8 on the rest | The 4-week wave below, at RPE 8 at most the first time. In-season, RPE 7-8 every week |
 
-- **Never lift to failure.** Add weight once every set reaches 10 reps.
-- **A session counts** when you tick at least half its lifts. The step up comes at
-  the start of the next week, never partway through one.
-- **Carries and med-ball throws** keep their distance and reps; only the sets change.
-- **The four-week cycle below still runs.** It changes your lifts every four weeks
-  and does less in week 4, but your effort stays the same.
+- **Never lift to failure.** Before barbells, add weight once every set reaches 10 reps.
+- **Push-ups and glute bridges** have more reps instead of weight: 6-12, then 8-15. The
+  card says how to make them easier or harder.
+- **Barbells are your choice.** After 8 lifting sessions Today asks whether every rep was
+  clean. *Yes* starts them on the next Monday clear of tournaments. *Not yet* asks again in two
+  weeks. *No barbells where I train* stops asking and swaps the trap bar for dumbbells. You
+  can start them, or go back to the first lifts, in the Athlete tab.
+- **Barbells wait** while a limit is on squats, deadlifts or a leg exercise, and while you
+  are easing back.
+- **A session counts** when you tick at least half its lifts. Steps change at the start of
+  a week, never partway through one.
+- **No gym?** Swap in split squats, single-leg glute bridges, push-ups and backpack rows.
+- **"This hurts" on a lift** also takes out the harder ones of its kind. On a barbell lift it
+  takes out every barbell lift of that kind, and an easier one replaces it.
+
+**Advanced** adds lift-and-jump pairs, core work and carries. If you weren't in Advanced
+before these steps existed, they start after 8 weeks with barbells, including one whole wave.
 
 ## The 4-week strength wave
 
-In Advanced, Orange sessions cycle: weeks 1–3 step up in RPE, week 4 deloads.
+Four weeks after barbells start, and in Advanced, Orange sessions cycle: weeks 1–3 step up in
+RPE, week 4 deloads. On the first lifts and in the first barbell weeks only the volume follows it.
 
 | Week | Target | Volume |
 |---|---|---|
@@ -541,8 +563,8 @@ The wave **restarts at week 1**, with the lifts you were on, after either:
 If you trained somewhere else, log it by hand in the Athlete tab. It counts as
 lifting only on a day the plan had a lift.
 
-Log your sets with **▤** so you can check the wave is real: in Advanced, week 3 should be
-heavier than week 1 at the same RPE. If it is not, the wave is not working, and
+Log your sets with **▤** so you can check the wave is real: once your lifts follow it, week 3
+should be heavier than week 1 at the same RPE. If it is not, the wave is not working, and
 the Athlete tab will show you that.
 
 ## Season phase
@@ -788,6 +810,7 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `LOW_DAYS_LIMIT`, `SPEED_DAYS_LOST` | `engine/readiness.js` | When frequent low check-ins halve conditioning, and when build-up runs appear |
 | `BUILD_WEEKS_REQUIRED`, `ADVANCED_WEEKS_REQUIRED` | `engine/scoring.js` | Trained weeks before Build, and before Advanced |
 | `BUILD_STEPS`, `JUMP_DOSES`, `JUMP_DAYS` | `engine/build.js` | What Build adds and in what order, and how many jumps on how many days |
+| `FIRST_LIFTS`, `BARBELL_LIFTS`, `LIFT_STEPS`, `BARBELL_SESSIONS`, `LEARNING_WEEKS`, `STEP_WEEKS` | `engine/lifting.js` | The lifts of each session, how much and how hard at each step, and when barbells and heavy weeks come |
 | `CHECK_DRILLS`, `BOX_DRILLS`, `LANDING_SESSIONS_REQUIRED`, `FIRST_TEST_WEEKS` | `engine/fitness-tests.js` | The landing check, the gate and when tests are due |
 | `TRAINED_WEEK` | `engine/scoring.js` | What makes a week count as trained |
 | `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | `engine/planner.js` | Ceilings on how much can land on one day |

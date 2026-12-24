@@ -3,6 +3,7 @@ import { EASY_WARM_UP_STEP, EXERCISES, findCategory, findExercise, HOW_TO, STRAI
 import { isDate, isObj } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import { FULL_SPEED_CUTS, isJumpId, openSteps, SHARP_TURNS } from './build.js';
+import { isFirstLift, LIFT_KINDS, liftHurtsToo, liftingStep, onBarbells } from './lifting.js';
 
 // ---------- stages (Foundation -> Build -> Advanced) ----------
 export function isAdvanced(){ return settings.tier === 'advanced'; }
@@ -20,8 +21,10 @@ export function isAboveStage(ex, cat, stage = settings.tier){
 // base. Exercises marked `swapOnly` are left out too: they are only ever offered as a swap
 // (see extraSwaps in speed.js) or added by a rule, as is all of a `placed` category.
 // In Build that also takes a step: `steps` is those open on the day being planned, or today's
-// (see build.js).
-export function catsFor(color, steps){
+// (see build.js). Lifts go by steps of their own: `lifts` is the day's, or today's (see lifting.js).
+export function catsFor(color, steps, lifts){
+  if(color === 'orange' && (lifts = lifts || liftingStep(todayStr)) !== 'advanced') return LIFT_KINDS.map(key=>findCategory(color, key))
+    .map(cat=>Object.assign({}, cat, { list: cat.list.filter(ex=>onBarbells(lifts) || isFirstLift(ex.id)), replaced: [] }));
   const adv = isAdvanced(), open = x => !x.tier || adv || (x.tier === 'build' && isBuild() && (steps = steps || openSteps(todayStr)).indexOf(x.step) >= 0);
   let cats = EXERCISES[color]
     .filter(cat => !cat.placed && open(cat))
@@ -82,6 +85,7 @@ export const LIMIT_LEVELS = [{ key:'full', label:'Full' }, { key:'easy', label:'
 const LIMIT_TAGS = {
   o1:{hinge:2, squat:1, pull:1}, o2:{squat:2}, o3:{squat:2, hinge:1}, o4:{squat:2}, o5:{hinge:1}, o6:{squat:1}, o7:{squat:2},
   o8:{pull:2}, o9:{pull:1}, o10:{push:2}, o11:{push:1}, o12:{core:1}, o13:{core:2}, o16:{core:2}, o14:{pull:2, core:1}, o15:{pull:1, core:1},
+  o23:{squat:1}, o24:{squat:2}, o25:{hinge:2, pull:1}, o26:{hinge:1}, o27:{push:1}, o28:{push:2}, o29:{pull:2}, o30:{pull:1, hinge:1}, o31:{hinge:2, pull:1},
   o20:{squat:2, jumping:2}, o21:{hinge:2, jumping:2, pull:1}, o22:{squat:2, jumping:2},
   r15:{cutting:1, speed:1, groin:1}, r16:{cutting:1, speed:1, groin:1}, r23:{speed:1, groin:1}, r1:{speed:2, groin:1}, r2:{speed:2, groin:1}, r11:{cutting:1, speed:1, groin:1}, r12:{speed:2, groin:1}, r24:{speed:2, cutting:1, groin:1, hinge:2},
   r25:{speed:2, cutting:1, groin:1, hinge:2}, r26:{speed:2, cutting:1, groin:1, hinge:2}, r27:{jumping:2}, r28:{jumping:2}, r29:{jumping:2}, r30:{jumping:2, cutting:1, groin:2}, r31:{cutting:2, speed:1, groin:2},
@@ -135,7 +139,7 @@ export function limitsActive(){ return hasAnyLimit(limits()); }
 export const legsLimited = () => LEG_AREAS.some(a=>limits().areas[a]) || limits().skipEx.some(id=>loadsAny({ id }, LEG_AREAS));
 // Skipping one exercise with "This hurts" also takes out others that would hurt the same way:
 // one hard throw all of them, one top-speed sprint or Build jump all of its kind, a landing drill
-// every hard jump, full-speed cuts the sharper turns, and any sprint both of those.
+// every hard jump, full-speed cuts the sharper turns, and any sprint both of those. Lifts have a rule in lifting.js.
 const isLandingDrill = id => findCategory('prevention', 'landing').list.some(x=>x.id === id);
 const isTopSpeed = ex => loadsHard(ex, ['speed']);
 const isShortSprint = id => findCategory('red', 'acceleration').list.some(x=>x.id === id);
@@ -145,7 +149,7 @@ export const isHardJump = ex => loadsHard(ex, ['jumping']) || OTHER_JUMPS.indexO
 const hurtsToo = (ex, id) => (loadsHard(ex, ['throwing']) && loadsHard({ id }, ['throwing'])) ||
   (isTopSpeed(ex) && isTopSpeed({ id })) || (isJumpId(ex.id) && isJumpId(id)) ||
   (isHardJump(ex) && !isLandingDrill(ex.id) && isLandingDrill(id)) || (ex.id === SHARP_TURNS && id === FULL_SPEED_CUTS) ||
-  ([FULL_SPEED_CUTS, SHARP_TURNS].indexOf(ex.id) >= 0 && (isShortSprint(id) || isTopSpeed({ id })));
+  ([FULL_SPEED_CUTS, SHARP_TURNS].indexOf(ex.id) >= 0 && (isShortSprint(id) || isTopSpeed({ id }))) || liftHurtsToo(ex.id, id);
 // Whether your limits take an exercise out of the plan.
 export function exerciseBlocked(ex, L){
   if(!ex) return false;
@@ -188,8 +192,8 @@ export function howToSteps(ex, live, soreSpot, back){
   return [nothingSideways(soreSpot, back) ? STRAIGHT_WARM_UP_STEP : steps[0]].concat(steps.slice(1, -1), EASY_WARM_UP_STEP);
 }
 // The bank as the planner sees it: your limits applied, empty categories gone.
-export function catsForPlan(color, steps){
-  return catsFor(color, steps).map(cat=>Object.assign({}, cat, { list: cat.list.filter(ex=>!exerciseBlocked(ex)) })).filter(cat=>cat.list.length);
+export function catsForPlan(color, steps, lifts){
+  return catsFor(color, steps, lifts).map(cat=>Object.assign({}, cat, { list: cat.list.filter(ex=>!exerciseBlocked(ex)) })).filter(cat=>cat.list.length);
 }
 // Timed work under an Easier limit or on a Lighter day keeps about two-thirds of the
 // minutes, and a set of throws two-thirds of the throws.
