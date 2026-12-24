@@ -128,6 +128,54 @@ test('using the dates instead of a phase set by hand waits for Monday, and keepi
   assert.deepEqual([phase(app, MON), phase(app, '2026-03-09'), app.get('settings.seasonPhase')], ['inseason', 'offseason', 'auto']);
 });
 
+test('going back to Auto by hand waits for Monday too', async () => {
+  const app = await open({ seasonPhase: 'inseason', seasons: [season('2026-09-07', '2026-11-01')] });
+  await app.call('setSeasonPhase', 'auto');
+  assert.deepEqual([phase(app, MON), phase(app, '2026-03-09')], ['inseason', 'offseason']);
+  await app.call('setSeasonPhase', 'offseason');
+  assert.equal(phase(app, MON), 'offseason', 'a phase chosen by hand starts at once');
+});
+
+test('a season under way outranks the old practice rule, so the reason shown is right', async () => {
+  const app = await open({ seasonsSince: undefined, seasons: [season('2026-02-02', '2026-05-31')] });
+  for(const i of [1, 3, 5]) await app.setGame(app.call('addDays', MON, i), 3);
+  assert.equal(why(app, MON), 'season');
+});
+
+test('a light lifting week keeps its effort when it turns in-season partway through', async () => {
+  const back = n => new Date(Date.UTC(2026, 2, 4 - 7 * n)).toISOString().slice(0, 10), weeks = Array.from({ length: 16 }, (_, i) => back(16 - i));
+  const app = await open({ barbellsFrom: '2026-01-05' }, { progressionStart: '2025-06-02' }, '2026-03-04');
+  app.set('compliance', Object.fromEntries(weeks.map(d => [d, { p: 6, d: 6, status: 'complete', op: 4, od: 4 }]))); app.call('clearProgressionMemo');
+  const steps = {};
+  for(const monday of [MON, '2026-03-09', '2026-03-16', '2026-03-23']){
+    app.setClock(app.call('addDays', monday, 2) + 'T09:00'); await app.noticeNewDay();
+    app.set('compliance', Object.fromEntries(weeks.concat([MON, '2026-03-09', '2026-03-16'].filter(m => m < monday).map(m => app.call('addDays', m, 2))).map(d => [d, { p: 6, d: 6, status: 'complete', op: 4, od: 4 }]))); app.call('clearProgressionMemo');
+    await app.call('saveSeasons', []);
+    const before = app.call('liftingStep', monday);
+    await app.call('saveSeasons', [season(monday, '2026-07-05')]);
+    await app.call('saveSeasons', [season(monday, '2026-07-05'), season('2026-09-07', '2026-11-01')]);
+    const step = app.call('liftingStep', monday), order = ['light', 'steady', 'heavy'];
+    assert.equal(phase(app, monday), 'inseason');
+    assert.ok(order.indexOf(step) <= order.indexOf(before), monday + ' ' + before + ' to ' + step);
+    steps[before] = step;
+    assert.equal(app.call('liftingStep', app.call('addDays', monday, 7)), 'steady', 'the next week is the usual in-season one');
+    await app.call('saveSeasons', []); app.set('settings.seasonHeld', null);
+  }
+  assert.equal(steps.light, 'light');
+});
+
+test('signed in, the card and the end of the old practice rule wait for the history to load', async () => {
+  const app = await openApp({ now: MON + 'T09:00', storage: new Map([['husky__linkedUid', '"player"']]) });
+  assert.equal(app.call('historyMode'), 'wait');
+  assert.deepEqual([app.call('seasonDue'), app.call('seasonCardWaiting'), app.get('settings.seasonsSince')], [false, false, undefined]);
+  app.set('Sync.loaded', 'server');
+  assert.equal(app.call('seasonCardWaiting'), true, 'Today was drawn without it');
+  await app.historyArrives('server');
+  assert.equal(app.get('settings.seasonsSince'), MON);
+  app.call('seasonCardHtml');
+  assert.equal(app.call('seasonCardWaiting'), false);
+});
+
 test('the preview says what saving does', async () => {
   const dates = [season('2026-04-06', '2026-05-31')];
   for(const settings of [{}, { seasonPhase: 'inseason' }, { seasons: [season('2026-02-02', '2026-04-05')] }]){
@@ -160,7 +208,8 @@ test('dates that cannot be right are refused', async () => {
   const app = await open(), problem = (a, b) => app.call('seasonProblem', a, b);
   assert.equal(problem('2026-01-05', '2026-05-31'), '');
   assert.equal(problem(MON, MON), '');
-  for(const [a, b] of [['', '2026-05-31'], [MON, ''], ['2026-05-31', MON], ['2025-06-01', '2026-03-01'], ['2026-03-02', '2027-01-01']]) assert.notEqual(problem(a, b), '', a + ' ' + b);
+  assert.equal(problem('2025-10-01', '2026-02-16'), '', 'one that just ended still eases out');
+  for(const [a, b] of [['', '2026-05-31'], [MON, ''], ['2026-05-31', MON], ['2025-10-01', '2026-02-15'], ['2026-03-02', '2027-01-01']]) assert.notEqual(problem(a, b), '', a + ' ' + b);
 });
 
 // ---------- the plan ----------

@@ -23,10 +23,11 @@ PR 18 of the [change plan](research/change-plan.md#13-defining-the-season), buil
 - **Two weeks at in-season amounts after each season.** Otherwise the week after nationals would have the most strength work of the year. PR 19 replaces them with post-season weeks, and also adds the easy days between close seasons.
 - **Weeks around an event outside a season stay light,** though it doesn't change the season. The review found that a player who lists next spring's season would otherwise get two lifts in the week of a fall tournament, where they had one.
 - **Once the last season is over, events decide again,** so last year's dates can't hide this year's tournaments. The app asks for the next season then.
-- **A harder phase never starts midweek.** That covers new dates, giving up a phase set by hand, and the week this version arrives.
+- **The app never starts a harder phase midweek.** That covers new dates, going back to Auto, and the week this version arrives. Only a phase the player picks by hand starts at once. The review found that tapping Auto still added a lift on the same Friday.
 - **A phase set by hand is kept unless the player chooses the dates.**
 - **All calendar events count,** not only tournaments, as before.
 - **If two offline devices each add a season, the later save wins.** The list shows which is missing.
+- **A season can be removed and added again, not edited.** The setup screens in Phase 4 can do better.
 - **On the previous version** the dates are kept but ignored, so days not started can differ between two devices until both update.
 
 ### Beginners lift dumbbells first, and choose when to start barbells

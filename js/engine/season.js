@@ -54,9 +54,13 @@ function countedPractices(monday){
 }
 const phaseIs = (phase, why, extra) => Object.assign({ phase, why }, extra);
 // The phase of the week starting on `monday`, and why.
-function inferSeason(monday, list = settings.seasons){
+function inferSeason(monday, list){
+  const found = phaseFromDates(monday, list);
+  const oldRule = monday <= mondayOf(isDate(settings.seasonsSince) ? settings.seasonsSince : todayStr);
+  return found.phase !== 'inseason' && oldRule && countedPractices(monday) ? phaseIs('inseason', 'practices') : found;
+}
+function phaseFromDates(monday, list = settings.seasons){
   const sunday = addDays(monday, 6), seasons = joinedSeasons(list);
-  if(monday <= mondayOf(isDate(settings.seasonsSince) ? settings.seasonsSince : todayStr) && countedPractices(monday)) return phaseIs('inseason', 'practices');
   const during = seasons.find(s => s.start <= sunday && s.end >= monday);
   if(during) return phaseIs('inseason', 'season', { season: during });
   const before = seasons.filter(s => s.end < monday).pop(), next = seasons.find(s => s.start > sunday);
@@ -87,7 +91,7 @@ export const activeSeasonPhase = refDate => seasonNow(refDate).phase;
 export function seasonProblem(start, end){
   if(!isDate(start) || !isDate(end)) return 'Enter the first and last day of the season.';
   if(end < start) return 'The last day must be on or after the first.';
-  if(end < todayStr) return 'That season is already over. Check the year, or enter your next one.';
+  if(end < addDays(todayStr, -EASING_OUT_DAYS)) return 'That season is already over. Check the year, or enter your next one.';
   if(daysBetween(start, end) >= LONGEST_SEASON_DAYS) return 'That season is longer than ' + LONGEST_SEASON_DAYS + ' days. Check the dates, or add two seasons.';
   return '';
 }
@@ -105,8 +109,23 @@ export async function saveSeasons(list, useDates){
   settings.seasons = usable(list).map(({ start, end }) => ({ start, end }));
   settings.seasonAskOn = null;
   if(useDates) settings.seasonPhase = 'auto';
-  if(settings.seasonPhase === 'auto') settings.seasonHeld = { week: mondayOf(todayStr), phase: now };
+  await holdThisWeek(now);
+}
+export async function setSeasonPhase(phase){
+  const now = activeSeasonPhase(todayStr);
+  settings.seasonPhase = phase;
+  await holdThisWeek(now);
+}
+// Keeps the phase this week had, unless the new one is in-season. `from` is the week's first.
+async function holdThisWeek(phase){
+  const week = mondayOf(todayStr), held = settings.seasonHeld;
+  settings.seasonHeld = { week, phase, from: isObj(held) && held.week === week && held.from || phase };
   await saveSettings();
+}
+// Whether a week turned in-season partway through, by new dates or by hand. Its lifts then keep a light week's effort.
+export function turnedInSeason(monday){
+  const held = settings.seasonHeld;
+  return isObj(held) && held.week === monday && !!held.from && held.from !== 'inseason';
 }
 export async function askSeasonLater(){
   settings.seasonAskOn = addDays(todayStr, ASK_SEASON_DAYS);

@@ -225,7 +225,7 @@ test('a low check-in says what to do at practice', async () => {
 const liftDays = w => w.days.filter(d => d.counts.orange).map(d => [d.day.slice(0, 3), d.counts.orange]);
 // Two practices and a Sunday game: Friday's lift can only go on Saturday, before the game.
 const busyFriday = async () => {
-  const app = await open();
+  const app = await open({ seasonPhase: 'inseason' });
   for(const week of [-7, 0, 7, 14]) for(const [date, level] of [['2026-03-10', 3], ['2026-03-12', 3], ['2026-03-15', 4]]) await app.setGame(app.call('addDays', date, week), level);
   await goTo(app, '2026-03-13');
   return app;

@@ -7,7 +7,7 @@ import { addDays, isDate, mondayOf, weekDates } from '../util.js';
 import { checklistCache, compliance, events, overridesCache, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase } from './calendar.js';
-import { activeSeasonPhase } from './season.js';
+import { activeSeasonPhase, turnedInSeason } from './season.js';
 import { exerciseBlocked, isAdvanced, legsLimited } from './limits.js';
 import { getProgressionWeek, getRPETargetForWeek, progressionCycle } from './progression.js';
 import { changesDay } from './readiness.js';
@@ -125,8 +125,9 @@ export function liftingStep(dateStr){
   const wave = getProgressionWeek(dateStr), finished = weeks.length >= STEP_WEEKS &&
     weeks.slice(LEARNING_WEEKS).some(m=>getProgressionWeek(m) === 3 && progressionCycle(m) < progressionCycle(monday));
   if(isAdvanced() && finished) return 'advanced';
-  if(activeSeasonPhase(monday) === 'inseason' || wave === 2) return 'steady';
-  return wave === 3 ? (finished ? 'heavy' : 'steady') : 'light';
+  const light = wave !== 2 && wave !== 3;
+  if(activeSeasonPhase(monday) === 'inseason') return light && turnedInSeason(monday) ? 'light' : 'steady';
+  return light ? 'light' : wave === 3 && finished ? 'heavy' : 'steady';
 }
 // The step a stored day was built with. Plans from before the steps only know their stage.
 export const storedStep = (plan, dateStr) => plan.lifts || (!plan.tier ? liftingStep(dateStr) : plan.tier === 'advanced' ? 'advanced'

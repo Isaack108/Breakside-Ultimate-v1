@@ -587,8 +587,9 @@ Each week gets the first of these that fits:
 
 - **An event up to 3 weeks before or after a season counts as part of it.** The Athlete tab shows the date it moved.
 - **Practices and league games never decide the season.** They still cut that week's extra conditioning.
-- **New dates never make the week you are in harder.** In-season starts at once; anything else starts next Monday.
-- **You can set the phase by hand instead,** and it stays until you change it.
+- **New dates never make the week you are in harder,** and nor does going back to Auto. In-season starts at once; anything else starts next Monday.
+- **You can set the phase by hand instead.** That starts at once and stays until you change it.
+- **To change a season's dates,** remove it and add it again.
 
 | Phase | Effect |
 |---|---|
