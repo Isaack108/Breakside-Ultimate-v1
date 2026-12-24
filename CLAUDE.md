@@ -54,6 +54,7 @@ To test offline, run `node tools/build-site.mjs`, serve `dist/` and open <http:/
 - **Players never paste Firebase config.** The app gets it from `/__/firebase/init.json`, which Firebase Hosting serves. Don't add a config box, and don't put keys in the code.
 - **`firestore.rules` is published by hand.** Merging doesn't publish it: say so in any pull request that changes it. Paste it in the Firebase console (Firestore → Rules → Publish) or run `npx firebase-tools@16.0.1 deploy --only firestore:rules`.
 - **Never save a past day's score before the player's history has loaded.** Check `historyMode()` in `js/storage/sync.js` before saving anything the app works out by itself.
+- **Data saved by a new version must still open in the previous version.** Signed-in devices update at different times. Test this whenever stored data changes.
 
 ## Gotchas
 
