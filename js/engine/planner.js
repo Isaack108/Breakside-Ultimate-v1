@@ -15,7 +15,7 @@ import {
   speedDaysLostBefore
 } from './readiness.js';
 import { canSnapshot, missedLoadMultiplier, scoreOn, weeksTrainedBefore } from './scoring.js';
-import { flyingFor } from './speed.js';
+import { FLYING, flyingFor } from './speed.js';
 
 // ---------- session-building engine ----------
 // Blue's categories are NOT complementary — RSA, aerobic tempo and
@@ -723,16 +723,17 @@ export function computeCustomWeek(dates){
 
   // Relaxed flying 10s join a speed day clear of hard days, pickups and other speed days.
   // They take no units, so nothing else moves. A day already started is checked again but
-  // never given any, and one that is over keeps what it had.
+  // never given any or more of them, and one that is over keeps what it had.
   function placeFlying(){
     info.forEach(d=>{
       if(!d.counts.red) return;
       const before = d.idx ? info[d.idx - 1].counts : (planCache[addDays(d.dateStr, -1)] || {}).counts;
       const fresh = d.cls === 'open' && d.counts.red >= 2 && canSprint(d) && !hard(d.prev) && !(before && before.red > 0);
       const { reps, note } = flyingFor(d, { fresh, daysToEvent: daysToNextEvent(d) });
-      d.flying = d.plan ? d.plan.flying || 0 : reps;
-      d.flyingOff = !!d.plan && planIsOpen(d.plan) && !reps;
-      d.flyingNote = d.flying && !d.flyingOff ? '' : note;
+      const stored = d.plan ? d.plan.flying || 0 : reps, open = planIsOpen(d.plan), shown = d.plan && d.plan.shown;
+      d.flying = open && reps ? Math.min(stored, reps) : stored;
+      d.flyingOff = open && !reps;
+      d.flyingNote = !d.flying || d.flyingOff || (shown && !shown.some(r=>r.exId === FLYING)) ? note : '';
     });
   }
   placeFlying();

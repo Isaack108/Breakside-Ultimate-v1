@@ -99,9 +99,10 @@ A 20 m run-in, 10 m fast but relaxed, and about 4 minutes between runs: the repo
 - **They start after 4 trained weeks and 4 acceleration sessions.** A week can count with little sprinting in it, so weeks alone aren't enough.
 - **Two at first, one more for every two sessions done in the last six weeks, four at most.** The report's range is 2–4. Seven or eight a week above 90% weakened hamstrings in one study, so practices have room on top.
 - **Only on fresh legs.** Not the day after a Medium-or-harder session or another speed day, because the report leaves 48 hours between hard sprint sessions [A/B]. Not on a pickup day, or in a week with a single unit of speed. The accelerations stay.
-- **Accelerations come back first after time away.** They need one session in the last two weeks and two in the last four, and one since the last five quiet days in a row, or since a check-in with pain, illness or a sore spot in the leg. Trained weeks never go down, so without this someone could sprint near top speed on the first day back.
+- **Accelerations come back first after time away.** They need one session in the last two weeks and two in the last four, and one since the last five quiet days in a row, or since a check-in with pain, illness or a sore spot in the leg, or since a limit on sprints was cleared. (Undoing a limit the day it was set doesn't count.) Trained weeks never go down, so without this someone could sprint near top speed on the first day back.
 - **They never start within five days before a tournament.** The change plan says a week for new work, but with practices twice a week and a tournament every second weekend, every speed day is six days before one.
-- **A day already started is checked again.** Unticked ones go if a hard game is added next to it. They are never added to such a day.
+- **A day already started or locked is checked again.** Unticked ones go if a hard game is added next to it. They are never added to such a day, and never grow on it.
+- **Any limit that touches sprinting takes them out,** including *Deadlifts & hamstrings* and skipping one acceleration by name. They are never replaced by another exercise.
 - **With three hard sessions a week, no speed day is fresh enough.** Those players keep accelerations, and practices supply the fast running.
 
 **Strength**

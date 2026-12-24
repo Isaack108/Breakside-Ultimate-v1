@@ -120,6 +120,7 @@ export async function finishDay(d, rows){
   const plan = planCache[d.dateStr];
   if(!plan || plan.preview || !planIsOpen(plan)) return;
   Object.assign(plan, finished(d, rows));
+  if(plan.flying && d.flying) plan.flying = d.flying;   // may be fewer than when it was locked
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
 }
 // `preview` keeps the plan in memory only, while the player's newest history is

@@ -1,11 +1,11 @@
 // Speed and running rules that depend on training so far: how far accelerations go,
 // when Foundation gets relaxed flying 10s and how many, and swaps from outside a slot's
 // own rotation.
-import { findExercise } from '../data.js';
+import { findCategory, findExercise } from '../data.js';
 import { addDays, mondayOf } from '../util.js';
-import { checklistCache, compliance, planCache, planIsOpen, readinessCache, todayStr } from '../storage/state.js';
+import { checklistCache, compliance, planCache, planIsOpen, readinessCache, settings, todayStr } from '../storage/state.js';
 import { getEventPhase } from './calendar.js';
-import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
+import { exerciseBlocked, isAdvanced } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
 
@@ -61,17 +61,23 @@ function flyingSessions(before){
   }
   return done;
 }
+// Whether limits take out flying 10s or any of Foundation's accelerations: skipping one
+// with "This hurts" means sprinting hurts.
+export const sprintsLimited = () => [findExercise(FLYING)]
+  .concat(findCategory('red', 'acceleration').list.filter(ex=>!ex.tier && !ex.swapOnly)).some(ex=>exerciseBlocked(ex));
 // Whether anything was done on a past day, in the app or out of it.
 function wasActive(date){
   const c = compliance[date], phase = getEventPhase(date);
   return !!c && (c.d > 0 || c.status === 'played') || !!activityOnDate(date) || (!!phase && phase.phase === 'event');
 }
-// Whether accelerations have to come back first: no session lately, or none since pain,
-// illness, a sore spot in the leg or a run of days with nothing done. Days still to come
+// Whether accelerations have to come back first: no session lately, or none since a limit on
+// sprints was cleared, pain, illness, a sore spot in the leg or a run of days with nothing done. Days still to come
 // are left out, so later weeks are planned as if training goes on.
 function mustEaseBack(dateStr, monday){
   if(RECENT_SESSIONS.some(n=>accelerationDays(addDays(monday, -n.days), monday).length < n.sessions)) return true;
   const end = dateStr < todayStr ? dateStr : todayStr, last = accelerationDays(addDays(monday, -FLYING_HISTORY_DAYS), end).pop();
+  const cleared = settings.sprintsBackOn;   // set by saveLimits
+  if(cleared && cleared <= dateStr && !(last >= cleared)) return true;
   let quiet = 0;
   for(let date = last; date < dateStr; date = addDays(date, 1)){
     if(readinessCache[date] && holdsBackSprints(readinessCache[date])) return true;
@@ -84,7 +90,7 @@ function mustEaseBack(dateStr, monday){
 // have none. `fresh` is whether the days around it leave room for them (see planner.js).
 export function flyingFor(d, { fresh, daysToEvent }){
   const none = why => ({ reps: 0, note: why ? FLYING_NOTES[why] : '' });
-  if(isAdvanced() || exerciseBlocked(findExercise(FLYING)) || !catsForPlan('red').some(c=>c.key === 'acceleration')) return none();
+  if(isAdvanced() || sprintsLimited()) return none();
   const own = mondayOf(d.dateStr), monday = own < mondayOf(todayStr) ? own : mondayOf(todayStr);
   if(d.weeks < FLYING_NEEDS.weeks || accelerationDays('', monday).length < FLYING_NEEDS.sessions) return none('early');
   if(mustEaseBack(d.dateStr, monday)) return none('easing');

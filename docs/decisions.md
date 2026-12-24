@@ -21,11 +21,12 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 PR 11 of the [change plan](research/change-plan.md#4-building-up-to-top-speed), built: the rest of change 4. The rules are in [training-principles.md](training-principles.md#placing-the-week), and the reasons in [the plan](plans/pr-11.md). The change plan asked only for 4 trained weeks and 4 acceleration sessions. The rest was decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
 
 - **None the day after a hard session.** PR 13 will apply that to all hard work, but a new sprint shouldn't wait for it. A player with three hard sessions a week therefore never gets them.
-- **Accelerations come back first** after a break, five quiet days, pain, illness or a sore spot in the leg. PR 12 can replace these checks with real easing back.
+- **Accelerations come back first** after a break, five quiet days, pain, illness, a sore spot in the leg or clearing a limit on sprints. Clearing one saves its date in the settings (`sprintsBackOn`), which the previous version keeps and ignores. PR 12 can replace these checks with real easing back.
 - **They grow with the sessions done, not with trained weeks.** Skipping them never makes them longer.
 - **They can't start within five days before a tournament.** The change plan's week would have meant never for players with two practices a week and a tournament every second weekend.
 - **They add no units,** so they never push out a lift, conditioning or Nordics. A speed day gets 5–15 minutes longer.
 - **They are never offered as a swap,** so nobody can bring them forward.
+- **Any *Deadlifts & hamstrings* limit takes them out,** because a player with a sore hamstring may pick only that. The other sprints stay under it for now: whether they should too is open, for all of them together (Phase 3).
 - **Sessions are counted from saved plans and ticks.** The live version compares every field of a day's score and rewrites it if there is an extra one, so a new field there would make two devices on different versions overwrite each other without end.
 - **On the previous version, such a day shows "Exercise no longer in the bank" for that row.** Nothing is rewritten.
 - **Tempo runs are under 70%,** as decided in PR 2.

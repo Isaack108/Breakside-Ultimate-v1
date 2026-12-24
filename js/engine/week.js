@@ -86,8 +86,9 @@ function buildWeekRows(days){
         if(live && exerciseBlocked(exercise)){
           const fits = catsForPlan(color).find(c=>c.key === p.catKey);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
-          // A landing drill or a warm-up part only gives way to the other one in its slot.
-          const alt = fits ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+          // A landing drill or a warm-up part only gives way to the other one in its slot, and
+          // flying 10s to nothing: the rest of their category is all-out sprints.
+          const alt = fits && p.exId !== FLYING ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
             : p.catKey === SESSION_WARM_UP ? samePart(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;
           // The swap becomes the day's planned exercise, so it is what the day

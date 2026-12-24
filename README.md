@@ -268,7 +268,7 @@ sessions:** a 20 m run-in, then 10 m fast but relaxed, with about 4 minutes betw
 runs. You start with two and build to four as you do them. They are left out when your
 legs may not be fresh or ready, and the acceleration card says why: next to a hard day,
 on a pickup day, or until you have done accelerations again after a break, pain,
-illness or a sore spot in the leg. They never start in the five days before a
+illness, a sore spot in the leg or clearing a limit on sprints. They never start in the five days before a
 tournament.
 
 **No group, or no bike?** Tap the exercise and look under *Swap exercise*. A bike
@@ -410,7 +410,7 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 | Running conditioning | tempo, shuttles, repeat sprints, long runs |
 | Groin & inner thigh | Copenhagen planks, cuts and sideways moves, all-out sprints, layouts |
 | Squats & lunges | knee-dominant leg lifts, all-out bike work |
-| Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back |
+| Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back, relaxed flying sprints |
 | Pushing | presses: chest and shoulders |
 | Pulling & grip | rows, pull-ups, carries: back, arms, hands |
 | Core & rotation | chops, rotational throws, anti-rotation |

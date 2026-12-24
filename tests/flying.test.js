@@ -167,6 +167,7 @@ test('once such a day is over it stays without them, and they are not owed', asy
   const c = app.get('compliance')[date];
   assert.equal(c.sp, 3);
   assert.equal(c.status, 'complete');
+  assert.match(accel(await app.openWeek(MON), date).orderNote, /fresher legs/, 'and still says why');
   await app.setGame(add(date, 1), 0);
   assert.deepEqual(flyingDays(await app.openWeek(MON)), []);
 });
@@ -255,6 +256,47 @@ test('a started day loses them when pain is logged on an earlier day', async () 
   assert.deepEqual(flyingDays(await app.openWeek(MON)), []);
 });
 
+test('after an injury limit on sprints is cleared, accelerations come back first; undoing a mis-tap changes nothing', async () => {
+  for(const limits of [{ areas: { speed: 'skip', cutting: 'skip', hinge: 'easy' } }, { areas: { speed: 'easy' } }, { areas: { hinge: 'skip' } }, { skipEx: ['r15'] }]){
+    const app = await trained();
+    await app.setLimits({ areas: {}, skipEx: [], ...limits });
+    await goTo(app, add(MON, 2));
+    await app.setLimits({ areas: {}, skipEx: [] });
+    const first = await app.openWeek(add(MON, 7));
+    assert.deepEqual(flyingDays(first), [], JSON.stringify(limits));
+    assert.match(accel(first, speedDay(first)).orderNote, /ease back into sprinting/);
+    await app.liveThrough(add(MON, 2), add(MON, 13), () => true);
+    await goTo(app, add(MON, 14));
+    assert.equal(flyingDays(await app.openWeek(add(MON, 14))).length, 1, 'back after a speed day: ' + JSON.stringify(limits));
+  }
+  const app = await trained();
+  await app.setLimits({ areas: { speed: 'skip' }, skipEx: [] });
+  await app.setLimits({ areas: {}, skipEx: [] });
+  assert.equal(flyingDays(await app.openWeek(MON)).length, 1, 'undone the same day');
+});
+
+test('a blocked flying 10s row is dropped, never swapped for an all-out sprint', async () => {
+  const app = await trained(), date = flyingDays(await app.openWeek(MON))[0];
+  await app.tick(date, r => r.catKey === 'warm_up');
+  app.set('settings.tier', 'advanced');
+  await app.setLimits({ areas: { cutting: 'skip' }, skipEx: [] });
+  assert.deepEqual((await app.openWeek(MON)).rowsByDate[date].filter(r => r.catKey === 'top_speed').map(r => r.ex.id), []);
+});
+
+test('a day locked weeks ahead has no more runs than the player is ready for when it comes', async () => {
+  const app = await trained(), at = add(MON, 56);
+  await app.liveThrough(MON, add(MON, 27), () => true);
+  await goTo(app, add(MON, 28));
+  const w = await app.openWeek(at), date = flyingDays(w)[0];
+  assert.equal(reps(w, date), 4);
+  await app.call('freezeDay', w.days.find(d => d.dateStr === date), w.rowsByDate[date], 'locked');
+  await app.liveThrough(add(MON, 28), add(MON, 55), r => r.ex.id !== FLYING);   // speed days, but no flying 10s
+  await goTo(app, at);
+  assert.equal(reps(await app.openWeek(at), date), 3);
+  await goTo(app, add(date, 1));
+  assert.equal(reps(await app.openWeek(at), date), 3, 'and it keeps that once it is over');
+});
+
 test('weeks ahead are planned as if training goes on', async () => {
   const app = await trained();
   for(const i of [1, 4, 10]) assert.equal(flyingDays(await app.openWeek(add(MON, 7 * i))).length, 1, i + ' weeks ahead');
@@ -273,7 +315,7 @@ test('Lighter, Easy and sore-spot days have none', async () => {
 });
 
 test('limits take them out, before and after the day has started, and so does losing the accelerations', async () => {
-  const cases = [{ areas: { speed: 'skip' } }, { areas: { speed: 'easy' } }, { areas: { cutting: 'skip' } }, { areas: { groin: 'skip' } }, { skipEx: [FLYING] }, { skipEx: ['r15', 'r16'] }];
+  const cases = [{ areas: { speed: 'skip' } }, { areas: { speed: 'easy' } }, { areas: { cutting: 'skip' } }, { areas: { groin: 'skip' } }, { areas: { hinge: 'skip' } }, { areas: { hinge: 'easy' } }, { skipEx: [FLYING] }, { skipEx: ['r15', 'r16'] }, { skipEx: ['r15'] }];
   for(const limits of cases) for(const started of [false, true]){
     const app = await trained(), date = flyingDays(await app.openWeek(MON))[0];
     if(started) await app.tick(date, r => r.catKey === 'warm_up');

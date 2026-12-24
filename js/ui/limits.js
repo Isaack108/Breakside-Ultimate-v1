@@ -7,7 +7,7 @@ import {
   catsFor, easedAreas, exerciseBlocked, hasAnyLimit, isAdvanced, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
   limitsActive, normalizeLimits
 } from '../engine/limits.js';
-import { FLYING } from '../engine/speed.js';
+import { FLYING, sprintsLimited } from '../engine/speed.js';
 import { loadWeekData } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
@@ -40,11 +40,13 @@ async function refreezeLiveDays(){
   }
 }
 export async function saveLimits(next){
-  const wasActive = limitsActive();
+  const wasActive = limitsActive(), sprintsWereLimited = sprintsLimited(), since = limits().since;
   const clean = normalizeLimits(next);
   if(!hasAnyLimit(clean)){ delete clean.since; clean.note = ''; }
   else if(!wasActive || !clean.since) clean.since = todayStr;
   settings.limits = clean;
+  // Accelerations come back before flying 10s do. A limit undone the day it was set was a mis-tap.
+  if(sprintsWereLimited && !sprintsLimited() && since !== todayStr) settings.sprintsBackOn = todayStr;
   await saveSettings();
   await refreezeLiveDays();
   renderBank();
