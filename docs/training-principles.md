@@ -175,6 +175,7 @@ A low check-in takes out the most intense work first, because that is what carri
 
 - **Removed work is never owed.** The week is planned and stored at full size and the check-in is applied on top, so what it takes out counts as used. Before, a low check-in on a speed day could add a second speed session the next day.
 - **One exception: the week's only lift.** If an Easy day takes it out, it moves to a later open day. That day can't hold speed or a lift, be the rest day or another Lighter or Easy day, come right before a hard day or within two days before a tournament, or be the day after one. It is cut to 2 units if the day also has conditioning or more than one unit of skill. With no such day, it is dropped.
+- **Marking a low day off, or swapping it, moves only what the check-in left.** The rest stays gone, unless the check-in is raised. The check-in has to come first: marking the day off and then checking in low still moves the full day ([known issue](decisions.md#phase-3-day-controls)).
 - **Checking in after starting still counts.** Ticked work always stays, and raising the check-in brings the rest back.
 - **A finished day doesn't change** if its check-in is edited later.
 

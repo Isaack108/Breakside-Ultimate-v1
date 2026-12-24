@@ -356,7 +356,8 @@ On a practice or game day, a Lighter or Easy check-in also says how much of it t
 
 **Work a check-in takes out doesn't come back later in the week.** The one
 exception is an Easy day with the week's only lift: the lift moves to a later day
-that is safe for it, if there is one. You can check in, or change your check-in,
+that is safe for it, if there is one. If you also mark the day off, only what the
+check-in left can move to another day, so check in first. You can check in, or change it,
 after you have started. Anything ticked stays, and raising it brings the rest back.
 
 **If you are often a bit sore,** two things change. After two Lighter or Easy speed

@@ -2,8 +2,8 @@
 import { COLOR_ORDER, findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
 import { addDays, dayOfWeekName, daysBetween } from '../util.js';
 import {
-  checklistCache, compliance, daySubstitutions, DEFAULT_READINESS, events, isDayLocked, lockedDayPrescriptions,
-  planCache, readinessCache, settings, todayStr
+  checklistCache, compliance, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
+  lockedDayPrescriptions, planCache, readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, dayClass, getEffectiveStatus } from './calendar.js';
 import { hasLanding, landingDaysPerWeek, landingDrills } from './landing.js';
@@ -286,16 +286,19 @@ export function computeCustomWeek(dates){
       // unplaced in the warning banner instead of disappearing silently.
       substitutedDaysList.push({dateStr: d.dateStr, subst});
     }
-    // What a low check-in had already taken out of a substituted day is not owed, though.
-    if(subst && subst.removed && isTrimmed(d)){
-      redTarget = Math.max(0, redTarget - (subst.removed.red || 0));
-      orangeTarget = Math.max(0, orangeTarget - (subst.removed.orange || 0));
-      blueTarget = Math.max(0, blueTarget - (subst.removed.blue || 0));
-      skillTarget = Math.max(0, skillTarget - (subst.removed.skill || 0));
+    // What a low check-in had already taken out of a day before it was swapped or marked
+    // off is not owed, though. A locked day's work came off the targets above.
+    const removed = subst ? subst.removed : d.status.isOff && !d.fixed ? dateStatusCache[d.dateStr].removed : null;
+    if(removed && isTrimmed(d)){
+      redTarget = Math.max(0, redTarget - (removed.red || 0));
+      orangeTarget = Math.max(0, orangeTarget - (removed.orange || 0));
+      blueTarget = Math.max(0, blueTarget - (removed.blue || 0));
+      skillTarget = Math.max(0, skillTarget - (removed.skill || 0));
     }
   });
 
   const unplaced = {orange:0, red:0, blue:0, skill:0};
+  info.forEach(d=>{ d.unplaced = unplaced; });
   const totalLoad = d => Object.keys(d.counts).reduce((s,k)=> s + d.counts[k] * (LOAD_WEIGHT[k]||1), 0);
 
   function adjacentStatus(dateStr, offset){
@@ -594,7 +597,7 @@ export function computeCustomWeek(dates){
     }).sort((a,b)=> cost(a) - cost(b) || a.idx - b.idx)[0];
     if(!to) return;
     to.counts.orange = units(to);
-    from.liftMoved = true;
+    from.liftMoved = to.counts.orange;
   }
   moveOnlyLift();
 

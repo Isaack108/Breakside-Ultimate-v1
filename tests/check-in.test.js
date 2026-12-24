@@ -226,6 +226,13 @@ test('a low check-in says what to do at practice', async () => {
 
 // ---------- the week's only lift ----------
 const liftDays = w => w.days.filter(d => d.counts.orange).map(d => [d.day.slice(0, 3), d.counts.orange]);
+// Two practices and a Sunday game: Friday's lift can only go on Saturday, before the game.
+const busyFriday = async () => {
+  const app = await open();
+  for(const week of [-7, 0, 7, 14]) for(const [date, level] of [['2026-03-10', 3], ['2026-03-12', 3], ['2026-03-15', 4]]) await app.setGame(app.call('addDays', date, week), level);
+  await goTo(app, '2026-03-13');
+  return app;
+};
 const oneLift = async () => { const app = await open({ seasonPhase: 'inseason' }); await goTo(app, DELOAD_WED); return app; };
 
 test('an Easy day moves the week\'s only lift to a later free day, with the same exercises', async () => {
@@ -271,10 +278,7 @@ test('the lift is dropped when another is planned, or no later day is safe', asy
   await goTo(two, WED);
   await two.checkIn(WED, { bodyBattery: EASY });
   assert.deepEqual(liftDays(await two.openWeek(MON)), [['Fri', 3]]);
-  // Two practices and a Sunday game: Friday's lift can only go on Saturday, before the game.
-  const busy = await open();
-  for(const week of [-7, 0, 7, 14]) for(const [date, level] of [['2026-03-10', 3], ['2026-03-12', 3], ['2026-03-15', 4]]) await busy.setGame(busy.call('addDays', date, week), level);
-  await goTo(busy, '2026-03-13');
+  const busy = await busyFriday();
   assert.deepEqual(liftDays(await busy.openWeek(NEXT_MON)), [['Fri', 2]]);
   await busy.checkIn('2026-03-13', { bodyBattery: EASY });
   assert.deepEqual(liftDays(await busy.openWeek(NEXT_MON)), []);
@@ -473,6 +477,114 @@ test('swapping away a low day moves only what the check-in left', async () => {
   assert.equal(await redAfterSwap(FULL), 5);
   assert.equal(await redAfterSwap(LIGHTER), 1);
   assert.equal(await redAfterSwap(EASY), 0);
+});
+
+// ---------- a low day marked off ----------
+const KINDS = ['red', 'orange', 'blue', 'skill'];
+const total = (w, kind, except) => w.days.reduce((n, d) => n + (d.dateStr === except ? 0 : d.counts[kind]), 0);
+
+test('marking a low day off moves only what the check-in left', async () => {
+  const sprintsElsewhere = async bodyBattery => {
+    const app = await open();
+    await app.checkIn(MON, { bodyBattery });
+    await app.openWeek(MON);
+    await app.markOff(MON);
+    return total(await app.openWeek(MON), 'red', MON);
+  };
+  assert.equal(await sprintsElsewhere(FULL), 5);
+  assert.equal(await sprintsElsewhere(TRIMMED), 5);
+  assert.equal(await sprintsElsewhere(LIGHTER), 1);
+  assert.equal(await sprintsElsewhere(EASY), 0);
+});
+
+for(const tier of ['foundation', 'advanced']) for(const games of [[], [[TUE, 3], [SUN, 4]], [[TUE, 3], [THU, 3], [SAT, 3]]]){
+  test('a low day marked off adds no cut work to the week: ' + tier + ', ' + games.length + ' games', async () => {
+    await Promise.all(WEEK.flatMap(date => [LIGHTER, EASY].map(async bodyBattery => {
+      const app = await open({ tier, seasonPhase: 'offseason' });
+      for(const [on, level] of games) await app.setGame(on, level);
+      await goTo(app, date);
+      await app.checkIn(date, { bodyBattery });
+      const before = await app.openWeek(MON), d = day(before, date);
+      await app.markOff(date);
+      const after = await app.openWeek(MON);
+      for(const kind of KINDS){
+        if(d.planned[kind] <= d.counts[kind]) continue;
+        const most = total(before, kind, date) + d.counts[kind];
+        assert.ok(total(after, kind, date) <= most, [kind, date, bodyBattery, total(after, kind, date), 'over', most].join(' '));
+      }
+    })));
+  });
+}
+
+test('the only lift of an Easy day marked off still moves once, and a dropped one stays dropped', async () => {
+  const app = await oneLift();
+  await app.checkIn(DELOAD_WED, { bodyBattery: EASY });
+  const moved = total(await app.openWeek(DELOAD), 'orange', DELOAD_WED);
+  assert.ok(moved > 0, 'the lift moves');
+  await app.markOff(DELOAD_WED);
+  assert.equal(total(await app.openWeek(DELOAD), 'orange', DELOAD_WED), moved);
+
+  const busy = await busyFriday();
+  await busy.checkIn('2026-03-13', { bodyBattery: EASY });
+  assert.deepEqual(liftDays(await busy.openWeek(NEXT_MON)), []);
+  await busy.markOff('2026-03-13');
+  assert.deepEqual(liftDays(await busy.openWeek(NEXT_MON)), []);
+});
+
+test('a low day marked off can be corrected, unmarked and saved again', async () => {
+  const app = await open();
+  const full = await app.openWeek(MON);
+  await app.checkIn(MON, { bodyBattery: EASY });
+  const easy = await app.openWeek(MON);
+  await app.markOff(MON);
+  const off = summarize(await app.openWeek(MON));
+  // "Clear games" and the week presets save an off day again as off.
+  await app.call('saveDateStatus', MON, { level: 0, off: true });
+  assert.deepEqual(summarize(await app.openWeek(MON)), off, 'saved again');
+  await goTo(app, TUE);
+  app.call('resetDayCaches');
+  assert.equal(total(await app.openWeek(MON), 'red'), 0, 'read back the next day');
+
+  await app.checkIn(MON, { bodyBattery: FULL });
+  assert.equal(total(await app.openWeek(MON), 'red'), 5, 'a raised check-in lets the sprints move');
+
+  const again = await open();
+  await again.checkIn(MON, { bodyBattery: EASY });
+  await again.markOff(MON);
+  await again.markOff(MON);
+  assert.deepEqual(summarize(await again.openWeek(MON)), summarize(easy), 'unmarked');
+  assert.equal(again.stored('daystatus2:' + MON).removed, undefined);
+  await again.checkIn(MON, { bodyBattery: FULL });
+  assert.deepEqual(summarize(await again.openWeek(MON)), summarize(full));
+});
+
+test('a low day that was started, then marked off, moves only what the check-in left', async () => {
+  const app = await open();
+  await app.tick(MON, r => r.catKey === 'warm_up');
+  await app.checkIn(MON, { bodyBattery: EASY });
+  await app.markOff(MON);
+  assert.equal(total(await app.openWeek(MON), 'red', MON), 0);
+});
+
+test('a locked low day marked off is taken off the week only once', async () => {
+  const liftsElsewhere = async bodyBattery => {
+    const app = await open();
+    await goTo(app, WED);
+    const w = await app.openWeek(MON);
+    await app.call('lockDay', WED, day(w, WED), w.rowsByDate[WED]);
+    await app.checkIn(WED, { bodyBattery });
+    await app.markOff(WED);
+    return total(await app.openWeek(MON), 'orange', WED);
+  };
+  assert.equal(await liftsElsewhere(EASY), await liftsElsewhere(FULL));
+});
+
+test('LOOKS WRONG: a low check-in logged after the day is marked off still moves the full work', async () => {
+  // An off day has no exercises left to trim. Phase 3 rebuilds days off.
+  const app = await open();
+  await app.markOff(MON);
+  await app.checkIn(MON, { bodyBattery: EASY });
+  assert.equal(total(await app.openWeek(MON), 'red', MON), 5);
 });
 
 // ---------- scoring ----------

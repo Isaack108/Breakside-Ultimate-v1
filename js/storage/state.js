@@ -12,7 +12,7 @@ export function setToday(date){ todayDate = date; todayStr = toISODate(date); }
 // ---------- state ----------
 export let checklistCache = {};   // dateStr -> Set of slotKeys
 export let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
-export let dateStatusCache = {};  // dateStr -> {level, off} manual per-date settings, persistent
+export let dateStatusCache = {};  // dateStr -> {level, off, removed} manual per-date settings, persistent; `removed` is what a low check-in had taken out of a day before it was marked off
 export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength}]
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done}
@@ -176,6 +176,7 @@ export async function loadDateStatus(dateStr){
 }
 export async function saveDateStatus(dateStr, val){
   const prev = dateStatusCache[dateStr] || {level:0, off:false};
+  if(val.off && prev.off && prev.removed) val = Object.assign({ removed: prev.removed }, val);
   dateStatusCache[dateStr] = val;
   clearProgressionMemo();
   await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(val));

@@ -11,6 +11,8 @@ All recorded 2026-12-22. "Today" describes the code on that date.
 PR 5 of the [change plan](research/change-plan.md#3-a-low-check-in), built: change 3, option B. The rules are in [training-principles.md](training-principles.md#readiness).
 
 - **The week is always planned at full size.** The check-in is applied on top, so removed work counts as used and correcting a check-in brings it back. Stored plans hold the full day; once a day is over, they also keep what its check-in left.
+- **Marking a low day off, or swapping it, doesn't bring the removed work back.** Only what the check-in would have left may move. The day's status stores what was removed when it is marked off. The owner asked for this, because a sick player often does both.
+- **A low speed day marked off doesn't count toward the build-up runs.** Easing back after illness is PR 12.
 - **85% days stay as they are until PR 7** replaces the check-in and that level goes. The owner chose this.
 - **An Easy day with nothing ticked isn't scored as missed.** The owner chose this too.
 - **"A trim" means Lighter or Easy, not 85%,** for the build-up runs and the conditioning cut. An 85% day keeps all its speed.
@@ -219,7 +221,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 | Fixed in | Covers | Issues |
 |---|---|---|
 | Phase 1 (logic audit) | Rules and scoring | 8 |
-| Phase 3 (day controls) | Locks and the state of a day | 6 |
+| Phase 3 (day controls) | Locks and the state of a day | 7 |
 
 ### Phase 1: logic audit
 
@@ -242,6 +244,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 ### Phase 3: day controls
 
+- **[Phase 3] Marking a day off before checking in low still moves its full work.** An off day has no exercises left to trim, so sprints can land on another day. Checking in first works. (`check-in.test.js`)
 - **[Phase 3] Unlocking a day you locked and then trained can erase the workout.** The stored plan is dropped, so if the schedule has changed since, a fully ticked day can become a rest day with no score. (`scoring.test.js`)
 - **[Phase 3] A locked day keeps its full lift after it is marked off or becomes a game day.** (`week.test.js`)
 - **[Phase 3] Marking a finished day off and back on rebuilds it from today's rules.** Its exercises can change while its ticks stay. (`scoring.test.js`)

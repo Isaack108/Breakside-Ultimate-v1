@@ -1,22 +1,23 @@
 // One day's exercises: the rows with their ticks, swaps, how-tos and logged sets, and
 // the chips and notes about the day. Shared by the Today and week views.
 import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
-import { esc } from '../util.js';
+import { esc, mondayOf } from '../util.js';
 import {
-  checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog, overridesCache,
-  saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
+  checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, loadReadiness, lockDay, overloadLog,
+  overridesCache, saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
-import { swapFitsCheckIn } from '../engine/check-in.js';
+import { removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
 import {
   catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, trimMinutes, warmUpNote
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
-import { BUILD_UPS, isLighterScale, isTrimmed } from '../engine/readiness.js';
+import { BUILD_UPS, getReadinessScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate } from '../engine/scoring.js';
 import { extraSwaps } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
+import { loadWeekData } from '../engine/week.js';
 import { $$, toast } from './dom.js';
 import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
@@ -274,7 +275,14 @@ export function wireExerciseRows(container, d, rows, rerender){
 
 export async function toggleDayOff(dateStr){
   const current = dateStatusCache[dateStr] || {level:0, off:false};
-  await saveDateStatus(dateStr, {level: current.level, off: !current.off});
+  const status = {level: current.level, off: !current.off};
+  // What a low check-in took out of the day stays gone; only the rest may move.
+  const readinessScale = getReadinessScale(await loadReadiness(dateStr), dateStr);
+  if(status.off && isTrimmed({ readinessScale })){
+    const { week } = await loadWeekData(mondayOf(dateStr));
+    status.removed = removedUnits(week.days.find(d=>d.dateStr === dateStr));
+  }
+  await saveDateStatus(dateStr, status);
 }
 export async function toggleDayLock(d, rows){
   if(isDayLocked(d.dateStr)) await unlockDay(d.dateStr);

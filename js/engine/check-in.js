@@ -102,10 +102,15 @@ export function countsLeft(d, rows){
   return left;
 }
 // What the check-in took out of a day, for when that day is then swapped for something
-// else (see renderSubstituteModal): only what was left is planned on another day.
+// else (see renderSubstituteModal) or marked off (see toggleDayOff): only what was left
+// is planned on another day. Units of the same kind that never fitted the week go too,
+// or they would fill the space.
 export function removedUnits(d){
   const out = {};
-  if(isTrimmed(d)) TRAINABLE.forEach(c=>{ if(!(c === 'orange' && d.liftMoved)) out[c] = Math.max(0, d.planned[c] - d.counts[c]); });
+  if(isTrimmed(d)) TRAINABLE.forEach(c=>{
+    const gone = d.planned[c] - d.counts[c];
+    if(gone > 0) out[c] = gone - (c === 'orange' && d.liftMoved || 0) + d.unplaced[c];
+  });
   return out;
 }
 // Whether the swap menu may offer an exercise for a row today.
