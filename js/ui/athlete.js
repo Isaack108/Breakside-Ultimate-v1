@@ -16,6 +16,7 @@ import { snapshotRecentWeeks } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { checkInChartHtml, wireCheckInChart } from './check-in-chart.js';
 import { $, $$, toast } from './dom.js';
+import { barbellsAgreed } from '../engine/lifting.js';
 import { liftingStepsHtml, wireBarbells } from './lifting.js';
 import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
@@ -243,8 +244,9 @@ export function renderAthlete(){
   };
   $$('[data-stage-down]', el).forEach(b=>{ b.onclick = async ()=>{
     const stage = b.dataset.stageDown;
-    if(!confirm(stage === 'build' ? 'Return to Build? Advanced exercises leave the plan. To come back you will need a new clean landing check, with the box drills.'
-      : 'Return to Foundation? Harder jumps, sprints and cuts leave the plan. To come back you will need a new clean landing check.')) return;
+    if(!confirm((stage === 'build' ? 'Return to Build? Advanced exercises leave the plan. To come back you will need a new clean landing check, with the box drills.'
+      : 'Return to Foundation? Harder jumps, sprints and cuts leave the plan. To come back you will need a new clean landing check.') +
+      (barbellsAgreed() ? '\n\nYour lifts stay on barbells, with a heavy week in most waves. You can go back to the first lifts under Lifting Steps.' : ''))) return;
     await goBackTo(stage);
     renderAthlete(); renderBank(); renderDays();
   }; });

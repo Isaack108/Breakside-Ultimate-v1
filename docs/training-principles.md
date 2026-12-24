@@ -214,7 +214,7 @@ The report leaves training around an injury to clinicians, so all of this is our
 - **Groin & inner thigh, loaded hard:** Copenhagen planks, sideways bounds, and hard cuts and turns, which include small-sided games.
 - **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, repeat sprints and shuttles, and layouts.
 - **There is no shoulder area,** so *Pushing* and *Pulling & grip* also take out hard throwing and arm care, on Easier as well as Skip for hard throwing. *Pushing* leaves the grip exercise. On Easier, arm care stays. Saying that one hard throw hurts takes out all of them.
-- **"This hurts" covers what would hurt the same way:** one top-speed sprint takes out all of them, a landing drill takes out every hard jump, full-speed cuts take out 5-10-5s, and any acceleration or top-speed sprint takes out both. On the lifting steps, a first lift takes out the harder ones of its kind, and a barbell lift every barbell lift of its kind. Advanced's plain lifts are still taken out one at a time.
+- **"This hurts" covers what would hurt the same way:** one top-speed sprint takes out all of them, a landing drill takes out every hard jump, full-speed cuts take out 5-10-5s, and any acceleration or top-speed sprint takes out both. On the lifting steps, a first lift takes out the harder ones of its kind, and a barbell lift every barbell lift of its kind. For a player who came through the steps this still holds in Advanced, lift-and-jump pairs included. For players already in Advanced when the steps came, plain lifts are still taken out one at a time.
 - **What a groin Skip keeps:** tempo and easy running, moderate-speed stops, bike work, lifts, throwing, and two-foot and forward landings.
 - **The field warm-up under a groin Skip** is straight ahead only, with easy runs under 70% instead of build-ups.
 - **All-out bike and rower work uses *Squats & lunges* lightly.** With that skipped, conditioning is running or easy aerobic work.
@@ -322,13 +322,13 @@ Foundation and Build have four lifts a session: a squat, a hinge, a push and a p
 - **Never to failure.** The first loaded lift of each session says so, and how to pick the weight.
 - **Two sessions alternate within a week, and one lift a week is always the first.** The same squat, hinge, push and pull every week keep it familiar. It has no split squat or lunge, which section 4's template lists; one is in the swap menu.
 - **Short days** in a week with two lifts have a squat, a hinge, and a push on one and a pull on the other. A week's only lift keeps all four.
-- **The player chooses barbells,** after 8 sessions and when every rep was clean. Only they can judge that. They start on a Monday with no tournament that week or in the 7 days after, and not under a leg limit or while easing back. All of that is checked again until the first barbell session is ticked.
-- **A barbell week** has a day with at least half its lifts ticked and a barbell squat or hinge among them. Goblet squats under a limit don't count.
+- **The player chooses barbells,** after 8 sessions and when every rep was clean. Only they can judge that. They start on a Monday with no tournament that week or in the 7 days after, and not under a leg limit or while easing back. All of that is checked again until the first barbell session is ticked. If any of it clears partway through a week, barbells still wait for the next Monday.
+- **A barbell week** has a day with at least half its lifts ticked and a barbell squat or hinge among them. Goblet squats don't count, whether a limit or the player swapped them in.
 - **Bodyweight lifts have more reps instead of weight:** 6–12, then 8–15, with an easier and a harder version on the card. Section 9 progresses no-gym work by harder versions, a backpack or reps; the numbers are ours.
 - **A session counts** on a finished day with at least half its lifts ticked. Sessions are counted up to the Monday of the week in question, so a step never changes partway through a week.
 - **The wave still runs underneath** and cuts volume in week 4 at every step. It changes effort only after the first 4 barbell weeks.
 - **Advanced's lifts come after the steps** for anyone who unlocks it from now on: 8 barbell weeks and a finished wave. Earlier ones keep their lifts. A player who trained in Advanced and goes back a stage keeps barbells.
-- **Finished and started days keep the step they were built in.** The exception is going back to the first lifts, which replaces the lifts still unticked.
+- **Finished and started days keep the step they were built in.** There are two exceptions. Going back to the first lifts replaces the lifts still unticked. A day locked for a heavier week than the wave has reached gets that week's easier effort.
 
 ## The 4-week strength wave
 

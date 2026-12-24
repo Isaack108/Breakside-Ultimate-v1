@@ -2,7 +2,7 @@
 import { esc, formatShort } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import {
-  answerBarbells, BARBELL_SESSIONS, barbellsClosed, barbellsDue, barbellsStart, canChooseBarbells, liftingStep, NO_BARBELLS, onBarbells
+  allSessions, answerBarbells, BARBELL_SESSIONS, barbellsClosed, barbellsDue, barbellsStart, canChooseBarbells, liftingStep, NO_BARBELLS, onBarbells
 } from '../engine/lifting.js';
 import { refreezeLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
@@ -15,7 +15,7 @@ const YES = 'Yes, every rep was clean';
 export function barbellsCardHtml(d){
   if(d.dateStr !== todayStr || !barbellsDue(d)) return '';
   return '<div class="hp-ref-card" id="hp-barbells-card"><h3>Ready for barbells?</h3>' +
-    '<div class="hp-sub" style="margin-top:0">You have done ' + BARBELL_SESSIONS + ' lifting sessions. Was every rep clean lately: back flat, knees over your toes, no grinding? If so, you can move on to front squats and barbell Romanian deadlifts. They start light, on a Monday clear of tournaments.</div>' +
+    '<div class="hp-sub" style="margin-top:0">You have done ' + allSessions() + ' lifting sessions. Was every rep clean lately: back flat, knees over your toes, no grinding? If so, you can move on to front squats and barbell Romanian deadlifts. They start light, on a Monday clear of tournaments.</div>' +
     '<div class="hp-readiness-buttons stack" role="group">' + button('yes', YES, 'hp-readiness-btn-option') + button('later', 'Not yet: ask me in two weeks', 'hp-readiness-btn-option') +
       button('never', 'No barbells where I train', 'hp-readiness-btn-option') + '</div></div>';
 }

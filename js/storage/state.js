@@ -124,6 +124,8 @@ export async function finishDay(d, rows){
   if(!plan || plan.preview || !planIsOpen(plan)) return;
   Object.assign(plan, finished(d, rows));
   if(plan.flying && d.flying) plan.flying = d.flying;   // may be fewer than when it was locked
+  if(plan.lifts && d.lifts) plan.lifts = d.lifts;       // may be easier
+  if(d.newLifts) plan.rows = storedRows(d.fullRows || rows);
   if(d.landingSmall) plan.landingSmall = true;
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));

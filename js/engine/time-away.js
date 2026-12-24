@@ -5,7 +5,7 @@
 import { findCategory } from '../data.js';
 import { addDays, daysBetween, formatShort } from '../util.js';
 import {
-  activities, checklistCache, compliance, loadDateStatus, loadDayChecklist, loadReadiness, overloadLog, progressionStart, readinessCache,
+  activities, checklistCache, compliance, loadDateStatus, loadDayChecklist, loadDayOverrides, loadReadiness, overloadLog, overridesCache, progressionStart, readinessCache,
   RETAIN_DAYS, settings, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
@@ -41,6 +41,8 @@ export async function loadReturnHistory(){
     await loadReadiness(date);
     await loadDateStatus(date);
     if(!checklistCache[date]) await loadDayChecklist(date);
+    // Which lifts were really done decides the lifting step.
+    if(hasTicks(date) && !overridesCache[date]) await loadDayOverrides(date);
   }
 }
 const oldestDay = () => addDays(todayStr, -RETAIN_DAYS);
@@ -197,10 +199,12 @@ export function timeAwayToday(){
     back: returnOn(st, todayStr, sessionOn(todayStr) !== null) };
 }
 
-// Whether a return, or an injury the player told the app about, is still easing the plan.
-export function easingBackNow(){
-  const { back } = timeAwayToday();
-  return !!back && (back.weeks > 0 || back.hurt);
+// Whether a return, or an injury the player told the app about, is still easing the plan, or
+// was on any day since `from`.
+export function easingBackNow(from = todayStr){
+  const days = [todayStr];
+  for(let d = from; d < todayStr; d = addDays(d, 1)) days.push(d);
+  return Object.values(standings(days)).some(st=>!!returnNow(st) || !!st.hurt);
 }
 
 // ---------- in words ----------

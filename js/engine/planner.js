@@ -9,7 +9,7 @@ import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from '
 import { activeSeasonPhase, dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
 import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, speedLostToHardDay } from './hard-days.js';
 import { hasLanding, landingDaysPerWeek, landingDrills, landsSmall } from './landing.js';
-import { liftCount, liftingStep, liftsTooHard, storedStep } from './lifting.js';
+import { liftCount, liftingStep, liftsTooHard, stepForStored } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { HAMSTRING_CAT, nordicSetsFor } from './practice.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
@@ -291,7 +291,7 @@ export function computeCustomWeek(dates){
       const p = plan ? plan.counts : (lockedDayPrescriptions[d.dateStr] || {});
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
-      if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = storedStep(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
+      if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
         d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
         // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
         if(plan.weeks !== undefined){

@@ -26,10 +26,10 @@ PR 17 of the [change plan](research/change-plan.md#14-beginner-lifting), built: 
 - **Barbells don't start beside a tournament, under a leg limit or while easing back,** even after a yes. The week a leg limit is cleared stays on the first lifts too.
 - **3 sets with barbells,** in the wave too, where Advanced has 4.
 - **RPE 8–9 needs a finished wave as well as 8 weeks.** Weeks alone would have let tournaments skip the wave at RPE 8.
-- **"This hurts" on a barbell lift takes out every barbell lift of its kind.** The review found that a sore back from Romanian deadlifts would have been given the trap bar. Advanced's own rule is unchanged.
+- **"This hurts" on a barbell lift takes out every barbell lift of its kind.** The review found that a sore back from Romanian deadlifts would have been given the trap bar. That still holds once the player reaches Advanced. Players already there keep Advanced's own rule.
 - **Advanced's lifts wait for the steps,** for players who unlock it from now on. Those already in it keep their plan exactly, and keep barbells if they go back a stage.
 - **Overhead pressing is new for beginners, and stays on a day with one sore spot in the shoulder,** like all upper-body lifts there. For the clinician who reads the check-in wording.
-- **On the previous version** a started day's new lifts say "Exercise no longer in the bank", days not started have the old six lifts, and editing limits drops a "This hurts" on a new lift.
+- **On the previous version** a started day's new lifts say "Exercise no longer in the bank", days not started have the old six lifts, and editing limits drops a "This hurts" on a new lift. A player who has never answered the question and unlocks Advanced there skips the steps.
 
 ### Build opens one kind of work at a time, and the override stops there
 

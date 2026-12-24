@@ -226,6 +226,64 @@ test('a week of goblet squats and glute bridges under a limit is not a barbell w
     ['Wednesday:orange:lift_squat:0', 'Wednesday:orange:lift_squat:0:first', 'Wednesday:orange:lift_hinge:0', 'Wednesday:orange:lift_hinge:0:first', 'Wednesday:orange:lift_push:0']);
 });
 
+test('barbells start on a Monday: not midweek when easing back ends, or a tournament is deleted', async () => {
+  // Lives four weeks from a given gap, ticking everything from `start`, and says what each week had.
+  const steps = async (dates, settings, start, change) => {
+    const app = await openWith(dates, { barbellsFrom: '2026-02-09', seasonPhase: 'offseason', ...settings }), seen = {};
+    for(let i = 0, d = MON; i < 42; i++, d = app.call('addDays', d, 1)){
+      app.setClock(d + 'T18:00');
+      await app.noticeNewDay();
+      if(change) await change(app, d);
+      const monday = app.call('mondayOf', d), w = await app.openWeek(monday);
+      if(ids(w, d).length) (seen[monday] = seen[monday] || new Set()).add(app.call('onBarbells', w.days.find(x => x.dateStr === d).lifts) ? 'barbells' : 'first');
+      if(d >= start) await app.tick(d);
+    }
+    return Object.values(seen).map(x => [...x].join('+'));
+  };
+  const away = weeksBefore(14).slice(0, 11), recent = weeksBefore(12);
+  for(const start of ['2026-03-03', '2026-03-04', '2026-03-05', '2026-03-06']){
+    const weeks = await steps(away, {}, start);
+    assert.ok(!weeks.includes('first+barbells') && weeks.includes('barbells'), start + ': ' + weeks);
+  }
+  const hurt = await steps(recent, { barbellsFrom: MON, timeAway: { '2026-03-01': { why: 'injured', days: 3, asked: true } } }, MON);
+  assert.deepEqual(hurt.slice(0, 2), ['first', 'barbells'], 'accelerations on Monday end the injury, but not the week');
+  const deleted = await steps(recent, { barbellsFrom: MON }, MON, async (app, d) => {
+    if(d === MON) await app.addEvent({ start: '2026-03-14', end: '2026-03-15' });
+    if(d === '2026-03-05') app.set('events', []);
+  });
+  assert.deepEqual(deleted.slice(0, 2), ['first', 'barbells']);
+});
+
+test('sessions done with goblet squats and dumbbells swapped in are not barbell weeks', async () => {
+  const weeks = async (ticks, swaps) => {
+    const app = await openWith(weeksBefore(8), {}, { 'check:2026-02-25': ticks, 'swap:2026-02-25': swaps });
+    await app.call('loadReturnHistory');
+    return app.call('barbellWeeks', '2026-02-23', MON).length;
+  };
+  const S = 'Wednesday:orange:lift_squat:0', H = 'Wednesday:orange:lift_hinge:0';
+  assert.equal(await weeks([S, H], {}), 1);
+  assert.equal(await weeks([S, H], { [S]: 'o23', [H]: 'o25' }), 0);
+  assert.equal(await weeks([S, H], { [S]: 'o23', [H]: 'o1' }), 1, 'the trap bar is one');
+  assert.equal(await weeks([S + ':first'], { [S + ':first']: 'o2' }), 1);
+});
+
+test('a day locked for the heavy week gets easier if the wave slips before it comes', async () => {
+  const app = await onBarbells(8, { seasonPhase: 'offseason' });
+  const heavy = [0, 1, 2, 3].map(k => app.call('addDays', MON, 7 * k)).find(m => app.call('liftingStep', m) === 'heavy');
+  const w = await app.openWeek(heavy), day = w.days.find(d => d.counts.orange > 0), date = day.dateStr;
+  await app.call('lockDay', date, day, w.rowsByDate[date]);
+  assert.equal(effort(app, await app.openWeek(heavy), date), 'RPE 8-9');
+  app.setClock(date + 'T09:00');
+  await app.noticeNewDay();
+  assert.equal(app.call('liftingStep', date), 'light');
+  assert.equal(effort(app, await app.openWeek(heavy), date), 'RPE 6-7');
+  await app.tick(date);
+  app.setClock(app.call('addDays', date, 1) + 'T09:00');
+  await app.noticeNewDay();
+  await app.openWeek(heavy);
+  assert.equal(app.stored('plan:' + date).lifts, 'light', 'and is kept as it was done');
+});
+
 // ---------- limits ----------
 test('"this hurts" takes out the harder lifts of a kind, and on a barbell lift all of that kind', async () => {
   const out = async (settings, hurt) => {
@@ -242,6 +300,20 @@ test('"this hurts" takes out the harder lifts of a kind, and on a barbell lift a
   const app = await onBarbells(6);
   await app.setLimits({ areas: {}, skipEx: ['o2'] });
   assert.deepEqual(liftDays(await app.openWeek(MON)), [['o23', 'o31', 'o10', 'o8'], ['o24', 'o1', 'o28', 'o9']]);
+});
+
+test('a barbell lift that hurts stays protected when Advanced\'s lifts start, pairs included', async () => {
+  const player = async (skip, extra = {}) => {
+    const app = await onBarbells(16, { tier: 'advanced', tierUnlockedAt: '2026-02-23', liftsByStep: true, seasonPhase: 'offseason', ...extra });
+    await app.setLimits({ areas: {}, skipEx: [skip] });
+    assert.equal(app.call('liftingStep', MON), 'advanced');
+    const planned = [];
+    for(const m of [MON, '2026-03-09', '2026-03-16', '2026-03-23']) planned.push(...liftDays(await app.openWeek(m)).flat());
+    return planned;
+  };
+  const none = (planned, ids) => assert.deepEqual(planned.filter(id => ids.includes(id)), []);
+  none(await player('o2'), ['o2', 'o3', 'o4', 'o6', 'o7', 'o20', 'o22']);
+  none(await player('o31'), ['o1', 'o5', 'o31', 'o21']);
 });
 
 test('Easier leaves a light lift of every kind', async () => {
@@ -313,6 +385,9 @@ test('someone who trained in Advanced keeps barbells when they go back a stage, 
   app.call('liftByStep');
   app.set('settings.tier', 'advanced');
   assert.equal(app.call('liftingStep', MON), 'advanced', 'and nothing to repeat when they come back');
+  // Unlocked on a device that is still on the version before the steps, which can't say so.
+  const other = await openWith(weeksBefore(20), { tier: 'advanced', tierUnlockedAt: '2026-02-23', barbellsFrom: null });
+  assert.equal(other.call('liftingStep', MON), 'later');
   const barely = await openWith(weeksBefore(3), { tier: 'build', advancedBefore: [{ from: '2026-02-02', to: '2026-02-23' }] });
   assert.equal(barely.call('barbellsAgreed'), null, 'an old override with hardly any lifting does not');
 });

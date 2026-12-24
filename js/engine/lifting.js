@@ -4,7 +4,7 @@
 // docs/training-principles.md ("The lifting steps").
 import { EXERCISES, findCategory, findExercise } from '../data.js';
 import { addDays, isDate, mondayOf, weekDates } from '../util.js';
-import { checklistCache, compliance, events, saveSettings, settings, todayStr } from '../storage/state.js';
+import { checklistCache, compliance, events, overridesCache, planCache, planIsOpen, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { activeSeasonPhase, getEventPhase } from './calendar.js';
 import { exerciseBlocked, isAdvanced, legsLimited } from './limits.js';
@@ -31,11 +31,17 @@ const TRAP_BAR = 'o1';
 const EASY_LIFTS = ['o23', 'o24', 'o26', 'o25', TRAP_BAR, 'o27', 'o28', 'o30', 'o9', 'o29'];
 export const isFirstLift = id => EASY_LIFTS.indexOf(id) >= 0;
 export const liftKindOf = id => LIFT_KINDS.find(key=>findCategory('orange', key).list.some(ex=>ex.id === id)) || null;
+// Players already in Advanced when the steps came keep its lifts and its rules. Everyone else,
+// anyone who has answered about barbells included, goes through the steps.
+const beforeSteps = () => isAdvanced() && !settings.liftsByStep && settings.barbellsFrom === undefined;
+// Advanced's lift-and-jump pairs, by the kind of lift in them.
+const PAIRS = { o20: SQUAT, o21: HINGE, o22: SQUAT };
 // Skipping a lift with "This hurts" takes out those that would hurt the same way: the harder
 // ones after a first lift, and every barbell lift of the kind after one of those.
 export function liftHurtsToo(id, hurtId){
   const kind = liftKindOf(hurtId);
-  if(!kind || liftKindOf(id) !== kind || liftingStep(todayStr) === 'advanced') return false;
+  if(!kind || (PAIRS[id] || liftKindOf(id)) !== kind || beforeSteps()) return false;
+  if(PAIRS[id]) return true;
   const list = findCategory('orange', kind).list.map(ex=>ex.id);
   return isFirstLift(hurtId) ? list.indexOf(id) > list.indexOf(hurtId) : !isFirstLift(id) || id === TRAP_BAR;
 }
@@ -61,7 +67,7 @@ const LIFT_STEPS = {
 const levelOf = step => step === 'advanced' ? 2 : step === 'first' || step === 'later' ? 0 : 1;
 export const onBarbells = step => levelOf(step) > 0;
 
-const allSessions = () => liftSessionsBefore(addDays(todayStr, 7));
+export const allSessions = () => liftSessionsBefore(addDays(todayStr, 7));
 // The Monday barbells were agreed from, or null. Someone who trained in Advanced before these
 // steps existed has been on them since, unless they chose to go back.
 export function barbellsAgreed(){
@@ -70,11 +76,15 @@ export function barbellsAgreed(){
   return spells.length && allSessions() >= BARBELL_SESSIONS ? mondayOf(spells[0]) : null;
 }
 // The slot of a barbell squat or hinge, or of the lifts Advanced has in their place.
-const BARBELL_SLOT = /:orange:(lift_squat|lift_hinge|squat_hinge|unilateral|contrast_complex):\d+$/;
+const LEG_SLOT = /:orange:(lift_squat|lift_hinge|squat_hinge|unilateral|contrast_complex):\d+(:first)?$/;
 const FIRST_SLOT = ':first';
 const standsIn = (kind, id) => (kind === SQUAT || kind === HINGE) && isFirstLift(id) && id !== TRAP_BAR;
 export const liftSlot = (day, kind, id, step) => day + ':orange:' + kind + ':0' + (onBarbells(step) && !standsIn(kind, id) ? '' : FIRST_SLOT);
-const barbellsTicked = date => Array.from(checklistCache[date] || []).some(k=>BARBELL_SLOT.test(k));
+// What was swapped in counts, not what was planned.
+const barbellsTicked = date => Array.from(checklistCache[date] || []).some(k=>{
+  const swap = (overridesCache[date] || {})[k];
+  return LEG_SLOT.test(k) && (swap ? !standsIn(liftKindOf(swap) || SQUAT, swap) : !k.endsWith(FIRST_SLOT));
+});
 // A day with at least half its lifts done, a barbell squat or hinge among them. Without the
 // day's ticks the score is all there is.
 function barbellDay(date){
@@ -88,8 +98,10 @@ const barbellsBegun = from => Object.keys(compliance).some(d=>d >= from && barbe
 const startsNearEvent = monday => weekDates(monday).some(getEventPhase) ||
   events.some(ev=>ev.start > addDays(monday, 6) && ev.start <= addDays(monday, 6 + EVENT_CLEAR));
 // What else holds barbells back until the first session with them is done. A limit on the legs
-// also holds them for the rest of the week it was cleared in.
-const notReadyFor = monday => legsLimited() || easingBackNow() || (isDate(settings.legLimitsOn) && mondayOf(settings.legLimitsOn) === monday);
+// also holds them for the rest of the week it was cleared in, and so does easing back, or a day
+// this week that already had the first lifts: barbells start on a Monday.
+const notReadyFor = monday => legsLimited() || easingBackNow(monday) || (isDate(settings.legLimitsOn) && mondayOf(settings.legLimitsOn) === monday) ||
+  weekDates(monday).some(d=>d <= todayStr && planCache[d] && planCache[d].lifts && !onBarbells(planCache[d].lifts));
 export function barbellsStart(){
   const from = barbellsAgreed();
   if(!from || barbellsBegun(from)) return from;
@@ -101,7 +113,7 @@ export function barbellsStart(){
 // The step a week is on. It never changes partway through one, except that a new limit or
 // tournament holds back barbells that haven't been started.
 export function liftingStep(dateStr){
-  if(isAdvanced() && !settings.liftsByStep) return 'advanced';
+  if(beforeSteps()) return 'advanced';
   const monday = mondayOf(dateStr), from = barbellsAgreed(), begun = !!from && barbellsBegun(from);
   if(!from || monday < from || (!begun && (startsNearEvent(monday) || notReadyFor(monday)))) return liftSessionsBefore(dateStr) < FIRST_LIFT_SESSIONS ? 'first' : 'later';
   const weeks = barbellWeeks(from, monday);
@@ -118,9 +130,15 @@ export const storedStep = (plan, dateStr) => plan.lifts || (!plan.tier ? lifting
   : liftSessionsBefore(dateStr) < FIRST_LIFT_SESSIONS ? 'first' : 'later');
 // Whether a started or locked day still has harder lifts to do than its player is on now.
 export function liftsTooHard(plan, dateStr){
-  if(dateStr < todayStr || levelOf(storedStep(plan, dateStr)) <= levelOf(liftingStep(dateStr))) return false;
+  if(!planIsOpen(plan) || levelOf(storedStep(plan, dateStr)) <= levelOf(liftingStep(dateStr))) return false;
   const ticked = checklistCache[dateStr] || new Set();
   return plan.rows.some(r=>r.color === 'orange' && !ticked.has(r.slotKey));
+}
+// The step for a stored day's doses: easier than when it was locked, if the wave has slipped since.
+const EFFORT = { learn:0, light:0, steady:1, heavy:2 };
+export function stepForStored(plan, dateStr){
+  const was = storedStep(plan, dateStr), now = planIsOpen(plan) ? liftingStep(dateStr) : was;
+  return EFFORT[now] < EFFORT[was] ? now : was;
 }
 const stepOn = d => d.lifts || liftingStep(d.dateStr);
 
@@ -212,7 +230,7 @@ export function liftTarget(d, ex){
 }
 // Where the log form starts when you have never logged that lift.
 export const liftLogDefaults = d => stepOn(d) === 'advanced' ? { reps:5, rpe:8 } : { reps:8, rpe:7 };
-const START_WEIGHTS = { o23:25, o24:0, o25:40, o26:0, o27:0, o28:30, o29:60, o30:15, o9:25, o31:45, o2:45 };   // lb
+const START_WEIGHTS = { o23:25, o24:0, o25:40, o26:0, o27:0, o28:30, o29:60, o30:15, o9:25, o31:45, o2:45, o4:20, o10:40, o8:0 };   // lb
 export const startWeight = id => START_WEIGHTS[id] === undefined ? 95 : START_WEIGHTS[id];
 // The bank shows a barbell lift with the dose it starts with.
 export const bankDate = ex => Object.assign({ dateStr: todayStr }, liftKindOf(ex.id) && !isFirstLift(ex.id) && !onBarbells(liftingStep(todayStr)) ? { lifts:'learn' } : {});
