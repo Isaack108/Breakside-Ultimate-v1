@@ -214,7 +214,7 @@ The report leaves training around an injury to clinicians, so all of this is our
 - **Groin & inner thigh, loaded hard:** Copenhagen planks, sideways bounds, and hard cuts and turns, which include small-sided games.
 - **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, repeat sprints and shuttles, and layouts.
 - **There is no shoulder area,** so *Pushing* and *Pulling & grip* also take out hard throwing and arm care, on Easier as well as Skip for hard throwing. *Pushing* leaves the grip exercise. On Easier, arm care stays. Saying that one hard throw hurts takes out all of them.
-- **"This hurts" covers what would hurt the same way:** one flying sprint takes out all of them, a landing drill takes out every hard jump, and full-speed cuts take out 5-10-5s.
+- **"This hurts" covers what would hurt the same way:** one top-speed sprint takes out all of them, a landing drill takes out every hard jump, full-speed cuts take out 5-10-5s, and any acceleration or top-speed sprint takes out both.
 - **What a groin Skip keeps:** tempo and easy running, moderate-speed stops, bike work, lifts, throwing, and two-foot and forward landings.
 - **The field warm-up under a groin Skip** is straight ahead only, with easy runs under 70% instead of build-ups.
 - **All-out bike and rower work uses *Squats & lunges* lightly.** With that skipped, conditioning is running or easy aerobic work.
@@ -366,7 +366,7 @@ Build sits between Foundation and Advanced. The report brings in harder jumps af
 
 **Steps**
 
-- **At most one kind is new in any week,** once those before it have been done, so jumps, sprints and turns never all get harder together. One that injury limits rule out is passed over, but the next still waits for the weeks in the table, so a limit never brings harder work forward. Limits that rule out full-speed cuts rule out the turns too.
+- **At most one kind is new in any week,** once those before it have been done, so jumps, sprints and turns never all get harder together. One that injury limits rule out is passed over, but the next still waits for the weeks in the table, so a limit never brings harder work forward. Nothing new joins in a week when a leg limit changed. Limits that rule out full-speed cuts rule out the turns too, and those that rule out an acceleration or flying sprint rule out both.
 - **Work not done for six weeks is new again.** After a long break the steps start over, one a week.
 - **Nothing new starts in the five days before a tournament,** as with the first flying 10s. Work already started carries on.
 - **The landing check comes first,** and four landing sessions, which only the override gets here without.
@@ -410,7 +410,7 @@ No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyw
 - **Someone else judges, or slow-motion video does,** filmed from the front and the side. Feedback from others lowers knee-injury risk (section 3). Judging your own video is allowed, so that a player with no partner isn't stuck, but it is the weak point.
 - **Two box drills,** no higher than 30 cm onto two feet and 15 cm onto one, because the five drills don't resemble a depth jump. They are drops, which beginners shouldn't do, so they open only after 16 weeks, the sessions, the jumps and five clean drills.
 - **8 of the 16 weeks are in Build.** A player whose landings are first checked at week 15 would otherwise have one week between small hops and depth jumps. Weeks in Advanced count as Build weeks.
-- **Four jump days, because weeks can pass without a jump.** With three hard sessions a week, or with no landing check, Build plans none, and depth jumps would be the first jumps the player did. A player with no clear day has to skip a practice to get there.
+- **Four jump days, because weeks can pass without a jump.** With three hard sessions a week, or with no landing check, Build plans none, and depth jumps would be the first jumps the player did. A player with no clear day has to skip about four practices in six weeks to get there.
 - **A stage starts the next day,** so a result never replaces the workout under way.
 
 **A check that isn't clean** changes the plan at every stage:

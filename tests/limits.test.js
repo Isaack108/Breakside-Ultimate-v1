@@ -429,3 +429,12 @@ test('LOOKS WRONG: skipping an exercise you swapped in drops the slot instead of
   assert.equal(await afterSkip(false), 'g16 o1 o4 o8 o10 o12 o14 g1 g2');
   assert.equal(await afterSkip(true), 'g16 o1 o4 o10 o12 o14 g1 g2', 'no pulling exercise at all');
 });
+
+test('in Advanced, a landing drill that hurts takes out every jump, long ones and box-outs included', async () => {
+  const app = await openMonday();
+  app.set('settings.tier', 'advanced');
+  await app.setLimits({ areas: {}, skipEx: ['g18'] });
+  const { planned, offered } = await plannedAndOffered(app);
+  assert.deepEqual(['r3', 'r4', 'r5', 'r6', 'r8', 'r13', 'r14', 'o20', 'o21', 'o22', 's10', 's11', 's12', 's18'].filter(id => planned.has(id) || offered.has(id)), []);
+  assert.ok(['o1', 'o2', 'o3', 'o4'].some(id => planned.has(id)), 'the plain lift stays');
+});

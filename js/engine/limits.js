@@ -2,17 +2,17 @@
 import { EASY_WARM_UP_STEP, EXERCISES, findCategory, findExercise, HOW_TO, STRAIGHT_WARM_UP_STEP } from '../data.js';
 import { isDate, isObj } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
-import { ANY_FLYING, FULL_SPEED_CUTS, isJumpId, openSteps, SHARP_TURNS } from './build.js';
+import { FULL_SPEED_CUTS, isJumpId, openSteps, SHARP_TURNS } from './build.js';
 
 // ---------- stages (Foundation -> Build -> Advanced) ----------
 export function isAdvanced(){ return settings.tier === 'advanced'; }
 export function isBuild(){ return settings.tier === 'build'; }
 // The stage a day was built in, for one that is started or finished, or the stage now.
 export const stageOf = d => d.plan && d.plan.tier ? d.plan.tier : settings.tier;
-// Whether an exercise belongs to a later stage than yours.
-export function isAboveStage(ex, cat){
+// Whether an exercise belongs to a later stage than yours, or than the one given.
+export function isAboveStage(ex, cat, stage = settings.tier){
   const tier = ex.tier || (cat && cat.tier);
-  return !!tier && !isAdvanced() && !(tier === 'build' && isBuild());
+  return !!tier && stage !== 'advanced' && !(tier === 'build' && stage === 'build');
 }
 
 // Categories and exercises tagged with a tier stay hidden until its gate is passed, so
@@ -134,13 +134,18 @@ export function limitsActive(){ return hasAnyLimit(limits()); }
 // Whether a limit, or an exercise skipped by name, touches the legs.
 export const legsLimited = () => LEG_AREAS.some(a=>limits().areas[a]) || limits().skipEx.some(id=>loadsAny({ id }, LEG_AREAS));
 // Skipping one exercise with "This hurts" also takes out others that would hurt the same way:
-// one hard throw all of them, one flying sprint or harder jump all of its kind, a landing drill
-// every hard jump, and full-speed cuts the sharper turns.
+// one hard throw all of them, one top-speed sprint or Build jump all of its kind, a landing drill
+// every hard jump, full-speed cuts the sharper turns, and any sprint both of those.
 const isLandingDrill = id => findCategory('prevention', 'landing').list.some(x=>x.id === id);
-const isFlyingSprint = id => ANY_FLYING.indexOf(id) >= 0;
+const isTopSpeed = ex => loadsHard(ex, ['speed']);
+const isShortSprint = id => findCategory('red', 'acceleration').list.some(x=>x.id === id);
+// Anything that loads jumping hard, and the broad jumps, sideways bounds and box-outs that end in a jump.
+const OTHER_JUMPS = ['r6', 'r8', 's12'];
+export const isHardJump = ex => loadsHard(ex, ['jumping']) || OTHER_JUMPS.indexOf(ex.id) >= 0;
 const hurtsToo = (ex, id) => (loadsHard(ex, ['throwing']) && loadsHard({ id }, ['throwing'])) ||
-  (isFlyingSprint(ex.id) && isFlyingSprint(id)) || (isJumpId(ex.id) && isJumpId(id)) ||
-  (loadsHard(ex, ['jumping']) && !isLandingDrill(ex.id) && isLandingDrill(id)) || (ex.id === SHARP_TURNS && id === FULL_SPEED_CUTS);
+  (isTopSpeed(ex) && isTopSpeed({ id })) || (isJumpId(ex.id) && isJumpId(id)) ||
+  (isHardJump(ex) && !isLandingDrill(ex.id) && isLandingDrill(id)) || (ex.id === SHARP_TURNS && id === FULL_SPEED_CUTS) ||
+  ([FULL_SPEED_CUTS, SHARP_TURNS].indexOf(ex.id) >= 0 && (isShortSprint(id) || isTopSpeed({ id })));
 // Whether your limits take an exercise out of the plan.
 export function exerciseBlocked(ex, L){
   if(!ex) return false;

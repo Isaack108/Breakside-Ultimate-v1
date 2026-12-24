@@ -7,7 +7,7 @@ import { checklistCache, compliance, planIsOpen, readinessCache, settings, today
 import { getEventPhase } from './calendar.js';
 import { afterHardNote } from './hard-days.js';
 import { ANY_FLYING, daysDone, doseTurns, FAST_10, FAST_20, sprintsLimited } from './build.js';
-import { isAdvanced, stageOf } from './limits.js';
+import { isAdvanced, isBuild, stageOf } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
 import { ARM_CARE } from './throwing.js';
@@ -33,7 +33,7 @@ export function doseSpeed(rows, d){
       return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: reps + FLYING_SETS[r.ex.id], timeShare: reps / FLYING_REPS.most }) });
     }
     if(r.color === 'red' && r !== first){
-      const ex = doseTurns(r.ex, stageOf(d));
+      const ex = doseTurns(r.ex, isBuild() && planIsOpen(d.plan) ? 'build' : stageOf(d));
       return ex === r.ex ? r : Object.assign({}, r, { ex });
     }
     if(r !== first) return r;

@@ -343,4 +343,7 @@ test('a swap saved in Advanced does not come back in Foundation, even once that 
   assert.equal(await stop(), 'r7', 'an Advanced jump is not planned in Foundation');
   await app.tick(date, r => r.catKey === 'warm_up');
   assert.equal(await stop(), 'r7');
+  app.setClock(add(date, 1) + 'T09:00');
+  await app.noticeNewDay();
+  assert.equal(await stop(), 'r7', 'nor once it is over');
 });

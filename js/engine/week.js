@@ -13,7 +13,7 @@ import { applyCheckIn, countsLeft } from './check-in.js';
 import { clearOfHardDays } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, liftTarget } from './lifting.js';
-import { catsForPlan, exerciseBlocked, isAboveStage } from './limits.js';
+import { catsForPlan, exerciseBlocked, isAboveStage, isBuild } from './limits.js';
 import {
   blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
   SKILL_ROTATION, withOccurrence
@@ -32,6 +32,8 @@ import { firstRuns, TEST_SLOT } from './time-away.js';
 const storedColor = p => colorOfCategory(p.catKey) || p.color;
 // The exercise a stored row was planned with.
 const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
+
+const STAGE_SLOT = ':stage';
 
 // In a return from time away, training takes less time as well (see estMinutes in data.js).
 const easeTimes = (rows, d) => !d.back || d.back.share === 1 ? rows : rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || isFlying(r.baseExId) ? r
@@ -101,9 +103,13 @@ function buildWeekRows(days){
         const baseEx = plannedExercise(p);
         let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
         let planned = baseEx;
-        // A swap saved in a later stage gives way to what was planned.
-        if(live && exercise !== baseEx && isAboveStage(exercise, cat) && !isAboveStage(baseEx, cat)) exercise = baseEx;
-        const above = live && isAboveStage(exercise, cat) && !(checklistCache[d.dateStr] || new Set()).has(p.slotKey);
+        // A swap saved in a later stage gives way to what was planned, on finished days too.
+        const stage = live ? undefined : d.plan.tier || 'advanced';
+        if(exercise !== baseEx && isAboveStage(exercise, cat, stage) && !isAboveStage(baseEx, cat, stage)) exercise = baseEx;
+        const above = live && !(checklistCache[d.dateStr] || new Set()).has(p.slotKey) && (isAboveStage(exercise, cat) ||
+          // From Advanced to Build, Build's own work needs its step open too.
+          (d.plan.tier === 'advanced' && isBuild() && !!exercise.step && d.openSteps.indexOf(exercise.step) < 0));
+        let slotKey = p.slotKey;
         if(above || (live && exerciseBlocked(exercise))){
           const own = catsForPlan(color, d.openSteps), same = own.find(c=>c.key === p.catKey);
           // A lift-and-jump pair becomes the plain lift.
@@ -122,10 +128,17 @@ function buildWeekRows(days){
           // The swap becomes the day's planned exercise, so it is what the day
           // keeps once it is over.
           exercise = alt; planned = alt;
+          // One from a stage you have left gives its stand-in a slot of its own, so that a tick never
+          // counts as the harder exercise.
+          if(above){
+            slotKey += STAGE_SLOT;
+            const swap = findSwap(cat, overrides[slotKey]);
+            if(swap && !isAboveStage(swap, cat) && !exerciseBlocked(swap)) exercise = swap;
+          }
         }
         countUse(d, color, p.catKey);
         if(p.catKey === THROWING_CAT && !isHardThrow(planned)) easyThrows++;
-        rows.push(makeRow(color, cat, exercise, planned, p.slotKey, p.occurrence, p.orderRank, p.orderIndex));
+        rows.push(makeRow(color, cat, exercise, planned, slotKey, p.occurrence, p.orderRank, p.orderIndex));
       });
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
       if(d.plan.rows.some(p=>p.color === 'skill')) skillSession++;
@@ -406,4 +419,23 @@ export function annotateRows(d, rows){
     r.rpeTarget = r.progWeek ? liftTarget(d, r.ex) : null;
   });
   return { total: rows.length, done };
+}
+
+// Started and locked days from today on take new limits, or a stage you have gone back to, into
+// their stored plan too (exercises swapped within their category, or dropped), so once such a
+// day is over it keeps what you could actually do.
+const DAYS_LOCKED_AHEAD = 28;
+export async function refreezeLiveDays(){
+  for(let i = 0; i < DAYS_LOCKED_AHEAD; i++) await loadDayPlan(addDays(todayStr, i));
+  const mondays = Object.keys(planCache).filter(ds=> ds >= todayStr && planCache[ds]).map(mondayOf)
+    .filter((m, i, arr)=> arr.indexOf(m) === i).sort();
+  for(const m of mondays){
+    const data = await loadWeekData(m);
+    for(const d of data.week.days){
+      const plan = planCache[d.dateStr];
+      if(!plan || d.dateStr < todayStr) continue;
+      planCache[d.dateStr] = null;   // freezeDay only writes a day that is not already frozen
+      await freezeDay(d, data.rowsByDate[d.dateStr] || [], plan.why);
+    }
+  }
 }

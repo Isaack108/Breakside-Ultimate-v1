@@ -21,7 +21,7 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 PR 16 of the [change plan](research/change-plan.md#the-middle-stage), built: the middle stage, option B. The rules are in [training-principles.md](training-principles.md#the-build-stage), and the reasons in [the plan](plans/pr-16.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
 
 - **Advanced needs 8 of its 16 weeks in Build.** Otherwise a landing check at week 15 would lead from small hops to depth jumps in a week.
-- **Advanced also needs four days with one-leg jumps in six weeks.** The review found that a player with three hard sessions a week could spend 8 weeks in Build without a single jump and then get depth jumps. That player now has to skip a practice now and then, or stay in Build.
+- **Advanced also needs four days with one-leg jumps in six weeks.** The review found that a player with three hard sessions a week could spend 8 weeks in Build without a single jump and then get depth jumps. That player now has to skip about four practices in six weeks, or stay in Build. **For the owner to know:** the vision is to plan around practices, so this is a trade for safety.
 - **The override skips the weeks, not the landing check,** and nothing new starts before four landing sessions.
 - **Players whom the old override put in Advanced move to Build,** unless they now meet the gate. They are told, and their weeks count.
 - **At most one kind of work is new in any week,** and again after six weeks without it. Weeks alone would have started three at once after a run of tournaments.
@@ -30,8 +30,8 @@ PR 16 of the [change plan](research/change-plan.md#the-middle-stage), built: the
 - **Jumps wait until easing back is completely over,** not only until hard work returns. The easier rule would have put them beside the return's own landing drills.
 - **Jumps shrink to 50 contacts in week 4 of the strength wave,** like the rest of that week.
 - **Skipping *Top-speed sprinting* takes out full-speed cuts and 5-10-5s,** in Advanced too, and the moderate cuts come back. Before, 5-10-5s stayed.
-- **"This hurts" on a landing drill takes out every hard jump,** and on one flying sprint or Build jump all of its kind. In Advanced the plain lift then replaces a lift-and-jump pair. A jumping limit used to take the squat or hinge out with it.
-- **Going back a stage also clears started and locked days** of harder work that isn't ticked. This fixed a known issue: a swap saved in Advanced no longer comes back in Foundation.
+- **"This hurts" on a landing drill takes out every hard jump,** and on one top-speed sprint or Build jump all of its kind. An acceleration that hurts takes out full-speed cuts and turns too. In Advanced the plain lift then replaces a lift-and-jump pair. A jumping limit used to take the squat or hinge out with it.
+- **Going back a stage also clears started and locked days** of harder work that isn't ticked. The stored day changes too, and what stands in has a slot of its own (`:stage`), so ticking it never counts as the harder exercise. This fixed a known issue: a swap saved in Advanced no longer comes back in Foundation.
 - **Foundation gets more layouts and box-outs,** about one more of each every ten weeks, because jump-timing reps' turns go to the drills beside them. It has fewer hard jumps for the disc in all.
 - **Advanced now has two landing drills,** and its cuts are at full speed.
 - **Jumps don't count toward a trained week, and nothing about them is saved in a day's score,** so devices on two versions agree.

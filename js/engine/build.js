@@ -2,7 +2,7 @@
 // harder jumps. Steps open one at a time, so jumps, sprints and turns never all get harder in
 // the same week. The rules are in docs/training-principles.md ("The Build stage").
 import { findCategory, findExercise } from '../data.js';
-import { addDays, daysBetween, mondayOf } from '../util.js';
+import { addDays, daysBetween, isDate, mondayOf } from '../util.js';
 import { checklistCache, events, overridesCache, planCache, settings, tests, todayStr } from '../storage/state.js';
 import { landingResult, uncleanFor } from './fitness-tests.js';
 import { exerciseBlocked, isBuild } from './limits.js';
@@ -49,9 +49,10 @@ const allBlocked = ids => ids.map(findExercise).every(ex=>exerciseBlocked(ex));
 export const sprintsLimited = () => [findExercise(ANY_FLYING[0])]
   .concat(findCategory('red', 'acceleration').list.filter(ex=>!ex.tier && !ex.swapOnly)).some(ex=>exerciseBlocked(ex));
 // Limits that rule out the easier kind rule out the harder one too: two feet come before one,
-// and full-speed cuts before sharp turns.
+// and full-speed cuts before sharp turns. Neither goes with sprinting that hurts.
 const stepOf = key => BUILD_STEPS.find(s=>s.key === key);
-const ruledOut = step => allBlocked(step.ids) || (step.key === 'oneLeg' && allBlocked(TWO_FEET)) || (step.key === 'fast' && sprintsLimited()) || (step.key === 'turns' && allBlocked([FULL_SPEED_CUTS]));
+const NEEDS_SPRINTS = ['fast', 'cuts', 'turns'];
+const ruledOut = step => allBlocked(step.ids) || (step.key === 'oneLeg' && allBlocked(TWO_FEET)) || (NEEDS_SPRINTS.indexOf(step.key) >= 0 && sprintsLimited()) || (step.key === 'turns' && allBlocked([FULL_SPEED_CUTS]));
 const eventSoon = date => events.some(ev=>{ const days = daysBetween(date, ev.start); return days > 0 && days <= NOTHING_NEW_BEFORE_EVENT; });
 // Whether there was a clean landing check before a date, and since Build was last left for
 // Foundation. The version before this one leaves Advanced for Foundation too, without a note in
@@ -72,7 +73,9 @@ export const nextStep = date => BUILD_STEPS.find(s=>!ruledOut(s) && !daysDone(s.
 export function openStepsOn(dates){
   if(!isBuild() || dates.every(stepsWait)) return dates.map(()=>[]);
   const next = nextStep(dates[0]), possible = BUILD_STEPS.filter(s=>!ruledOut(s)), done = possible.filter(s=>s !== next && daysDone(s.ids, dates[0]).length > 0);
-  const ready = !!next && foundationProgress(historyEnd(dates[0])).buildWeeks >= BUILD_STEPS.indexOf(next) &&
+  // Nor in a week whose leg limits changed: the step after one that now hurts would start at once.
+  const limitsChanged = isDate(settings.legLimitsOn) && mondayOf(settings.legLimitsOn) === mondayOf(dates[0]);
+  const ready = !!next && !limitsChanged && foundationProgress(historyEnd(dates[0])).buildWeeks >= BUILD_STEPS.indexOf(next) &&
     (next.key !== 'fast' || daysDone(ANY_FLYING, dates[0]).length >= FLYING_BEFORE_FAST);
   return dates.map(date=> stepsWait(date) ? [] : possible.filter(s=> s === next ? ready && !eventSoon(date) && !uncleanFor(date) : done.indexOf(s) >= 0).map(s=>s.key));
 }

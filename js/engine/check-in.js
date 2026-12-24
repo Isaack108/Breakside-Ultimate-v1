@@ -10,7 +10,7 @@ import { isJump } from './build.js';
 import { levelSet } from './calendar.js';
 import { HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby, tooManyJumps } from './hard-days.js';
 import { LANDING_CAT } from './landing.js';
-import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, loadsAny, loadsHard } from './limits.js';
+import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, isHardJump, loadsAny, loadsHard } from './limits.js';
 import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
@@ -25,11 +25,8 @@ const badForSpot = ex => ex.id !== FIELD_WARM_UP && loadsAny(ex, HARD_AREAS);
 const ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
 const BALANCE = 'g13', CALF_RAISE = 'g14', EASY_THROWING = 's19';
 const reactiveJump = ex => loadsHard(ex, ['jumping']);
-// Broad jumps, sideways bounds and box-outs that end in a jump, too, after a landing check
-// that wasn't clean.
-const OTHER_JUMPS = ['r6', 'r8', 's12'];
-const jumpWork = ex => reactiveJump(ex) || OTHER_JUMPS.indexOf(ex.id) >= 0;
-const waitsForCheck = (ex, back) => back.low ? jumpWork(ex) : back.noJumps && reactiveJump(ex);
+// After a landing check that wasn't clean, every hard jump waits.
+const waitsForCheck = (ex, back) => back.low ? isHardJump(ex) : back.noJumps && reactiveJump(ex);
 const PLANNED_CUTS = 'g26', BUILD_UP_PART = 'g27', EASY_RUNS_PART = 'g28';
 // Work put in by the check-in has slots of its own, so its ticks never land on the
 // exercise it stood in for. A sore spot rules out more than a low day does, so its
@@ -126,7 +123,7 @@ export function applyCheckIn(d, rows){
     const soon = !!back && tooSoon(r, back), hard = soon || (spot ? badForSpot(r.ex) : lighter && tooHard(r.ex));
     const slot = STAND_IN_SLOTS.find(s=>ticked.has(r.slotKey + s)) || (!easy && stays && hard && isTraining(r) ? spot ? SORE_SLOT : soon ? BACK_SLOT : EASIER_SLOT : null);
     if(slot){
-      const stand = easierRow(r, rows.concat(out), overrides, slot, back && back.low ? ex=>jumpWork(ex) || tooHardFor(slot)(ex) : undefined);
+      const stand = easierRow(r, rows.concat(out), overrides, slot, back && back.low ? ex=>isHardJump(ex) || tooHardFor(slot)(ex) : undefined);
       if(stand) out.push(stand);
     } else if(stays && !(spot && hard)) out.push(back && !back.flying && r.ex.id === BUILD_UP_PART ? easyRunsRow(r) : r);
   });

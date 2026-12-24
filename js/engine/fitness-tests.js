@@ -11,6 +11,7 @@ import { isAdvanced, isBuild, legsLimited } from './limits.js';
 import { changesDay, hasUpperSpot } from './readiness.js';
 import { ADVANCED_WEEKS_REQUIRED, BUILD_WEEKS_REQUIRED, foundationProgress, sessionsDone } from './scoring.js';
 import { timeAwayToday } from './time-away.js';
+import { refreezeLiveDays } from './week.js';
 
 // ---------- the landing check ----------
 // `legs` marks a drill done on each leg.
@@ -130,6 +131,7 @@ export async function goBackTo(stage){
   settings.tier = stage;
   settings.tierManualOverride = false;
   await saveSettings();
+  await refreezeLiveDays();
 }
 
 // ---------- results ----------

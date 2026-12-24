@@ -483,8 +483,8 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
   skipped, warm-ups end in easy runs under 70% instead of build-up runs.
   With the groin skipped it also leaves out everything sideways.
 - **One exercise:** tap it in a workout and choose **This hurts**. That also
-  takes out what would hurt the same way: all hard throws, all flying sprints, or every hard
-  jump if it was a landing drill. Undo from the toast, or bring it back in the editor or the Exercise Bank.
+  takes out what would hurt the same way: all hard throws, all top-speed sprints, or every
+  hard jump if it was a landing drill. Undo from the toast, or bring it back in the editor or the Exercise Bank.
 
 Some starting points: a sore heel or plantar fasciitis, running, jumping and
 top speed on Easier. A pulled hamstring, top speed and short sprints & cutting on
@@ -593,7 +593,8 @@ Each starts the day after you have everything it needs, so a mistake can still b
 | **Advanced** | 16, at least 8 of them in Build | 12 | The five drills and two box drills, all clean |
 
 Advanced also needs four days with Build's one-leg jumps in the last six weeks. With hard
-sessions on three days a week Build has no room for them, so you would need to skip one now and then.
+sessions on three days a week Build has no room for them, so you would need to skip about four of
+those sessions in the six weeks.
 
 **A trained week** is a finished one where you ticked at least 75% of its lifts, speed and
 Prevention, and at least half of each, over two days or more with a lift or speed exercise
@@ -619,7 +620,8 @@ toward the week only when ticked.
 
 At most one joins each week, once you have done the ones before it, and none in the five days
 before a tournament. Work you haven't done for six weeks starts over. A step your limits rule
-out is passed over, without bringing the next one forward. The Athlete tab shows what has joined and what is next.
+out is passed over, without bringing the next one forward, and nothing
+new joins in a week when you change a limit on your legs. The Athlete tab shows what has joined and what is next.
 
 **The jumps** come up to two days a week, at least 48 hours apart: on the speed day, and on a
 field day without a lift. They follow two landing drills and come before any sprints. With the
