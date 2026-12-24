@@ -8,7 +8,7 @@ import { $ } from './dom.js';
 // "90-120s rest", "2 min rest", "3-5min rest", "full rest"), otherwise a default for the kind
 // of work: heavy compound lifts 3 min, speed and power 2 min (quality needs
 // near-full recovery), accessory lifts 90 s, conditioning and skill 1 min,
-// prehab 30 s. A range starts in the middle; +30s on the timer covers the rest.
+// Prevention and Recovery 30 s. A range starts in the middle; +30s on the timer covers the rest.
 export const MAIN_LIFTS = ['o1','o2','o3','o20','o21'];
 function restSecondsFor(ex, color){
   const v = String(volFor(ex) || '').toLowerCase();
@@ -20,7 +20,7 @@ function restSecondsFor(ex, color){
   if(v.indexOf('full rest') >= 0) return color === 'orange' ? 180 : 120;
   if(v.indexOf('walk-back') >= 0) return 45;
   if(color === 'orange') return MAIN_LIFTS.indexOf(ex.id) >= 0 ? 180 : 90;
-  return { red:120, blue:60, skill:60, green:30 }[color] || 60;
+  return { red:120, blue:60, skill:60, prevention:30, green:30 }[color] || 60;
 }
 // Timed work ("30-40 min Z2", "10-12 min") and work/rest intervals with the
 // rest built in ("8x20s/10s") have no sets to rest between.

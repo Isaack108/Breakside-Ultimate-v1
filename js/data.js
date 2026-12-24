@@ -6,11 +6,13 @@ export const COLORS = {
   skill:  { label:'Skill',  hex:'#8A6FD1', dim:'rgba(138,111,209,0.16)', desc:'Throwing, Footwork & Contested Disc' },
   blue:   { label:'Blue',   hex:'#3E7CB8', dim:'rgba(62,124,184,0.16)', desc:'Aerobic & Anaerobic Capacity' },
   red:    { label:'Red',    hex:'#C6413E', dim:'rgba(198,65,62,0.16)', desc:'Max CNS / Plyo / Speed' },
-  green:  { label:'Green',  hex:'#4C9A6A', dim:'rgba(76,154,106,0.16)', desc:'Recovery / Mobility' }
+  prevention: { label:'Prevention', hex:'#D8C24A', dim:'rgba(216,194,74,0.16)', desc:'Warm-Ups, Landing, Hamstrings, Groin & Ankles' },
+  green:  { label:'Recovery', hex:'#4C9A6A', dim:'rgba(76,154,106,0.16)', desc:'Mobility, Tissue Work, Core & Breathing' }
 };
 // Intra-day sequencing: max-CNS work first, then skill quality while fresh,
-// then strength, then conditioning, then recovery.
-export const COLOR_ORDER = ['red','skill','orange','blue','green'];
+// then strength, then conditioning, then Nordics and ankle work, then recovery. The
+// rest of Prevention, warm-ups and landing drills, comes before all of it.
+export const COLOR_ORDER = ['red','skill','orange','blue','prevention','green'];
 export const TRAINABLE = ['orange','red','blue','skill'];
 
 // `tier:'advanced'` on a category or an exercise hides it until the Foundation
@@ -70,7 +72,7 @@ export const EXERCISES = {
       {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, 4 min rest', tier:'advanced', ben:'Supramaximal stride rate — raises the speed ceiling'}
     ]},
     // The two maximal jumps here are Advanced: Foundation gets easier versions in
-    // the landing block (under green).
+    // the landing block (under prevention).
     { key:'deceleration', label:'Deceleration', units:1, list:[
       {id:'r6', name:'Broad Jump to Stick', vol:'4x3', tier:'advanced', ben:'Deceleration & layout-landing safety'},
       {id:'r7', name:'Deceleration Sprints', vol:'6x15m, 3-step stop', ben:'Trains eccentric braking'},
@@ -157,15 +159,34 @@ export const EXERCISES = {
       {id:'s15', name:'2-Person Marking Ladder', vol:'5x45s', ben:'Marking footwork while breathing hard'}
     ]}
   ],
-  green: [
-    { key:'posterior_chain_prehab', label:'Posterior Chain Prehab', units:2, list:[
+  // The week places all of this by its own rules (warm-ups, landing days and
+  // PREHAB_PER_WEEK in engine/planner.js), so Prevention has no units.
+  prevention: [
+    { key:'warm_up', label:'Warm-Up', units:1, list:[
+      {id:'g15', name:'Field Warm-Up', vol:'10-12 min', ben:'Raises temperature and rehearses landing and cutting; structured warm-ups cut injuries by about a third in field sports'},
+      {id:'g16', name:'Gym Warm-Up', vol:'8-10 min', ben:'Mobility and ramp-up sets before the first lift'}
+    ]},
+    // Foundation's landing block. Which drills a day gets, and how much of each,
+    // is in engine/landing.js; `vol` here is only the range the bank shows.
+    { key:'landing', label:'Landing', units:1, list:[
+      {id:'g17', name:'Snap-Down', vol:'5-10 landings', ben:'Teaches a quiet, balanced landing before any real jumping'},
+      {id:'g18', name:'Jump and Stick', vol:'6-12 landings', ben:'Two-foot landing control — landing practice is among the best-supported knee protection'},
+      {id:'g19', name:'One-Leg Hop and Stick', vol:'3-8 a side', ben:'Single-leg landing control for cuts and layout takeoffs'},
+      {id:'g20', name:'Skater Hop to Stick', vol:'3-8 a side', ben:'Sideways landing control, the position a hard cut puts you in'},
+      {id:'g21', name:'Pogo Hops', vol:'8-12 small hops', ben:'Easy spring for the calves and Achilles'},
+      {id:'g22', name:'Low Box Jump (step down)', vol:'8-12 jumps', ben:'Takeoff practice with a soft landing on top of the box'}
+    ]},
+    { key:'posterior_chain_prehab', label:'Hamstrings & Groin', units:2, list:[
       {id:'g1', name:'Nordic Curl (eccentric only)', vol:'3x3-5 slow', ben:'#1 evidence-backed hamstring-strain preventer'},
       {id:'g2', name:'Copenhagen Plank (bent-knee)', vol:'3x20-30s/side', ben:'Adductor resilience, prevents groin strains'}
     ]},
     { key:'ankle_calf', label:'Ankle & Calf Resilience', units:1, list:[
       {id:'g13', name:'Single-Leg Balance Reach', vol:'2x6 reaches/side', ben:'Ankle and knee control; balance training cuts ankle sprains'},
       {id:'g14', name:'Single-Leg Calf Raise (straight + bent knee)', vol:'2x12/side each', ben:'Calf and soleus strength for cutting, jumping and the Achilles'}
-    ]},
+    ]}
+  ],
+  // Recovery. Its key is still the color it had with Prevention, because saved days hold it.
+  green: [
     { key:'mobility_joint', label:'Joint Mobility', units:1, list:[
       {id:'g3', name:'90/90 Hip Switches', vol:'3x8/side', ben:'Restores hip rotation for low, wide cuts'},
       {id:'g4', name:'Ankle CARs + Banded Mob', vol:'2x10/side', ben:'Ankle mobility for cutting angles & landing'},
@@ -183,20 +204,6 @@ export const EXERCISES = {
     { key:'downshift', label:'Nervous System Downshift', units:1, list:[
       {id:'g8', name:'Box Breathing / Nasal Walk', vol:'5-10 min', ben:'Parasympathetic downshift, speeds recovery'},
       {id:'g12', name:'Legs-Up-The-Wall + Slow Breathing', vol:'8-10 min', ben:'Passive parasympathetic recovery, drains leg swelling'}
-    ]},
-    { key:'warm_up', label:'Warm-Up', units:1, list:[
-      {id:'g15', name:'Field Warm-Up', vol:'10-12 min', ben:'Raises temperature and rehearses landing and cutting; structured warm-ups cut injuries by about a third in field sports'},
-      {id:'g16', name:'Gym Warm-Up', vol:'8-10 min', ben:'Mobility and ramp-up sets before the first lift'}
-    ]},
-    // Foundation's landing block. Which drills a day gets, and how much of each,
-    // is in engine/landing.js; `vol` here is only the range the bank shows.
-    { key:'landing', label:'Landing', units:1, list:[
-      {id:'g17', name:'Snap-Down', vol:'5-10 landings', ben:'Teaches a quiet, balanced landing before any real jumping'},
-      {id:'g18', name:'Jump and Stick', vol:'6-12 landings', ben:'Two-foot landing control — landing practice is among the best-supported knee protection'},
-      {id:'g19', name:'One-Leg Hop and Stick', vol:'3-8 a side', ben:'Single-leg landing control for cuts and layout takeoffs'},
-      {id:'g20', name:'Skater Hop to Stick', vol:'3-8 a side', ben:'Sideways landing control, the position a hard cut puts you in'},
-      {id:'g21', name:'Pogo Hops', vol:'8-12 small hops', ben:'Easy spring for the calves and Achilles'},
-      {id:'g22', name:'Low Box Jump (step down)', vol:'8-12 jumps', ben:'Takeoff practice with a soft landing on top of the box'}
     ]}
   ]
 };
@@ -438,7 +445,7 @@ export const HOW_TO = {
         'The other marks: low stance, arms wide, quick feet, counting the stall out loud and taking away the break throws.',
         'Swap roles every set.'],
 
-  // Green — recovery, mobility, prehab
+  // Prevention and Recovery
   g1: ['Kneel on a pad with your ankles held by a partner or hooked under something solid.',
        'Keep a straight line from knees to head and lower yourself forward as slowly as you can, resisting with your hamstrings.',
        'Catch yourself with your hands and push back up. Expect soreness the first few times, so start with fewer reps.'],
@@ -549,6 +556,8 @@ export const ORDERED_DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday',
 // Any category or exercise in the bank, whatever the current tier: frozen days
 // name what they were built from.
 export function findCategory(color, key){ return (EXERCISES[color] || []).find(c=>c.key === key) || null; }
+// The color a category is in. Keys are unique across the bank.
+export const colorOfCategory = key => Object.keys(EXERCISES).find(color=>findCategory(color, key));
 export function findExercise(id){
   for(const color of Object.keys(EXERCISES)){
     for(const cat of EXERCISES[color]){ const f = cat.list.find(x=>x.id === id); if(f) return f; }

@@ -246,7 +246,7 @@ test('LOOKS WRONG: lifts logged as an outside activity pause the wave and count 
   // stop the day counting as missed, but not these two.
   const app = await openMonday();
   app.set('activities', ['2026-03-04', '2026-03-06'].map((date, i) => ({ id: 'a' + i, date, type: 'Weights', min: 60 })));
-  await app.liveThrough(MON, '2026-03-09', r => r.color !== 'orange' && r.color !== 'green');
+  await app.liveThrough(MON, '2026-03-09', r => !['orange', 'prevention', 'green'].includes(r.color));
   const wed = app.get('compliance')['2026-03-04'];
   assert.deepEqual(wed, { p: 9, d: 0, status: 'external', op: 6, od: 0 });
   assert.equal(app.call('getProgressionWeek', '2026-03-09'), 1);

@@ -105,7 +105,10 @@ export async function loadDayPlan(dateStr){
   planCache[dateStr] = safeParse(res, null, 'plan:' + dateStr, isPlan);
   return planCache[dateStr];
 }
-const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color, catKey:r.catKey,
+// Prevention is stored as green, the color it had before it was split from Recovery: the
+// version before the split can't start with a color it doesn't know, and another signed-in
+// device may still be on it. Whoever reads a row takes the color from its category.
+const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color === 'prevention' ? 'green' : r.color, catKey:r.catKey,
   occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex }));
 const finished = (d, rows) => Object.assign({ scale: d.readinessScale ? d.readinessScale.scale : 1 },
   d.readinessScale && d.readinessScale.spot ? { spot: true } : {},

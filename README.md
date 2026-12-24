@@ -236,7 +236,7 @@ adds the full arc: a **taper** before it, the event itself, and a **recovery**
 window after — each as long as you set. Events also pause your strength cycle
 (see below) and override manual settings on the days they touch.
 
-## The five pillars
+## The six pillars
 
 | | Pillar | What it is |
 |---|---|---|
@@ -244,10 +244,12 @@ window after — each as long as you set. Events also pause your strength cycle
 | 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. |
 | 🔵 | **Blue** | Conditioning — small-sided games, tempo runs, bike work, aerobic base. Repeat sprints and shuttles once you reach Advanced. |
 | 🔴 | **Red** | Acceleration, deceleration, change of direction. Top speed, 180° turns and reactive jumps once you reach Advanced. Always concentrated into one day. |
-| 🟢 | **Green** | Recovery, mobility, and the landing drills and prehab scheduled by the week (below). |
+| 🟡 | **Prevention** | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work. The best-proven way to avoid injuries, so it's part of the workout. |
+| 🟢 | **Recovery** | Mobility, foam rolling, light core work and breathing. Optional on game and practice days. |
 
 Exercises are **numbered in the order you should do them**, and the day runs
-Red → Skill → Orange → Blue → Green. Do the numbered work in order: if you are
+Red → Skill → Orange → Blue → Prevention → Recovery. The warm-up and landing drills are
+Prevention too, but come first. Do the numbered work in order: if you are
 cooked after ①, you know to scale the rest rather than finding out halfway in.
 
 **Foundation speed days have no top-speed sprints.** You get six accelerations (10 m
@@ -273,7 +275,7 @@ turf at 70–80% effort, aiming for a quiet, still landing.
 A trained week is one that counts toward the Foundation clock (80% or more done).
 Practice days, pickups and lift-only days don't get landing drills yet.
 
-**Prehab is placed by the week, not by the day:**
+**The rest of Prevention is placed by the week, not by the day:**
 
 - **Nordic + Copenhagen** (hamstrings and groin): twice a week, or once in-season.
   They're preferably on lift days and never on the rest day, a game or practice
@@ -281,7 +283,7 @@ Practice days, pickups and lift-only days don't get landing drills yet.
   soreness they cause is the wrong thing to carry into a hard session.
 - **Ankle & calf** (balance reach and calf raises): twice a week on other days.
 
-A prehab block is only added to a day with room for it.
+Either block is only added to a day with room for it.
 
 ## Day controls
 

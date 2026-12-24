@@ -21,7 +21,7 @@ Breakside plans and logs training. It is not a medical device or a substitute fo
 
 Its injury-mitigation features (game buffers, the Foundation gate, the landing check) are heuristics that encode conventional caution. They remove some obvious ways to get hurt. They have not been validated against injury outcomes and guarantee nothing. The design leans conservative because players train largely unsupervised.
 
-## The five pillars
+## The six pillars
 
 | Pillar | Quality |
 |---|---|
@@ -29,9 +29,12 @@ Its injury-mitigation features (game buffers, the Foundation gate, the landing c
 | Skill | Throwing, cutting footwork, contested disc, disc-in-hand conditioning |
 | Blue | Small-sided games, tempo, bike work, aerobic base. Repeat sprints and shuttles in Advanced only |
 | Red | Acceleration, deceleration, change of direction. Top speed, 180° turns and reactive jumps in Advanced only |
-| Green | Recovery, mobility, prehab, landing drills and warm-ups |
+| Prevention | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work |
+| Recovery | Mobility, foam rolling, light core work, breathing |
 
 - **Skill is its own pillar** because it does the most to make someone a better *ultimate player*, not just a more athletic one.
+- **Prevention is separate from Recovery** because it is the best-supported work in the [research report](research/field-sports-training.md) (section 7 [A]). As one pillar called "Recovery / Mobility", it looked optional. It has no units: the week places it by the rules below.
+- **Core stability is in Recovery.** The report has no evidence that light Pallof holds or bird dogs prevent injuries.
 - **Blue is capped at two categories a session** (tier A), because repeat sprints, aerobic tempo and game-specific work train competing systems and interfere when stacked.
 - **Skill is treated as low-cost**, so it can share days with other work. This is a judgement; see [question 4](#open-questions).
 
@@ -66,7 +69,7 @@ Four multipliers are then applied together: season phase, wave week, missed sess
 
 ## Placing the week
 
-The rest day, the speed day and the lifting days are chosen together by scoring every combination. Conditioning and skill then fill the easier days, then landing drills, and prehab goes in last.
+The rest day, the speed day and the lifting days are chosen together by scoring every combination. Conditioning and skill then fill the easier days, then landing drills, and Nordics and ankle work go in last.
 
 **Rest and minimums**
 
@@ -130,7 +133,7 @@ Landing practice is among the best-supported ways to protect the knee ([research
 - **Skill work isn't counted.** Jumping for the disc and layouts add landings on top.
 - **Advanced has no landing block yet.** Its doses come with the Build stage ([change plan](research/change-plan.md#2-reactive-jumps-out-of-foundation)).
 
-**Prehab**
+**Nordics and ankle work**
 
 - Nordic curls and Copenhagen planks are defaults (tier A): twice a week, once in-season.
 - They never go on the rest day, a hard day, the day before one, a Lighter, Easy or sore-spot day, or within two days of a tournament, because of the soreness they cause.
@@ -343,7 +346,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | Recovery-week multipliers | See [Missed sessions](#missed-sessions) |
 | Nordic/Copenhagen frequency | 2 a week, 1 in-season |
 | Ankle and calf frequency | 2 a week |
-| Exercises a day before prehab is refused | 10, or 8 on a pickup day |
+| Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Shuttle target ceiling | 75 s |
 | Wave pause threshold | Under half of lift exercises ticked, or nothing on record |
@@ -400,12 +403,12 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 | Missed-session window | 6 days | 13 days, because ticks are now saved by date, not weekday |
 | Game days | Only tournament days exempt from scoring | Medium-or-harder games also count as played |
 | Deload shape | One full session plus a one-exercise day | Normally two sessions of three exercises |
-| Prehab | Default recovery work | Scheduled weekly, with its own placement rules |
+| Nordics and ankle work | Default recovery work | Scheduled weekly, with its own placement rules |
 | Advanced tier | Conditioning and skill get their own days | A preference, and skill can still share a lift day |
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, easier replacements and build-ups after low check-ins, ankle and calf prehab, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, easier replacements and build-ups after low check-ins, ankle and calf work, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

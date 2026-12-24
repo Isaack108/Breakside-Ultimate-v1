@@ -40,7 +40,7 @@ export function howHtml(ex, withBenefit, live = true, soreSpot = false){
 // exercises per pillar. The old unit-based labels called 4–6 strength units
 // "Full Session+" although they produce the same six exercises as three.
 export const exerciseCount = n => n + ' exercise' + (n === 1 ? '' : 's');
-function pillarCount(d, color){ return d.rows ? d.rows.filter(r=>r.color === color).length : d.counts[color]; }
+function pillarCount(d, color){ return d.rows ? d.rows.filter(r=>r.color === color).length : d.counts[color] || 0; }
 export function dayChipsHtml(d, withTime){
   const comp = compliance[d.dateStr];
   let html = '';
@@ -78,7 +78,8 @@ export function dayNoteText(d){
   if(d.status.isOff) return 'Day off — no training or games scheduled.';
   if(d.status.note) return d.status.note;
   if(d.isRest) return 'Rest day — no training. Recovery is part of the plan. If a game comes up, set it and the week re-plans around it.';
-  if(d.cls==='blocked') return 'Game or practice day — it counts as your session. The recovery work below is optional.' +
+  if(d.cls==='blocked') return 'Game or practice day — it counts as your session. ' +
+    (pillarCount(d, 'prevention') ? 'Do the Prevention work below; the Recovery work is optional.' : 'The Recovery work below is optional.') +
     (d.counts.orange > 0 ? ' A short lift is added after it because no better day was free this week.' : '');
   if(d.cls==='semi') return 'Casual pickup day — the pickup is not the whole workout, so the work below still counts.';
   return null;

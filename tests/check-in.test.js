@@ -89,7 +89,7 @@ test('no Lighter or Easy day has top speed, hard jumps or hard cuts, in any tier
           for(const r of rows) assert.ok(!HARD.includes(r.ex.id) && !NORDICS.includes(r.ex.id), about + ': ' + r.ex.id);
           assert.equal(new Set(rows.map(r => r.slotKey)).size, rows.length, about + ': two rows share a slot');
           assert.equal(new Set(rows.map(r => r.ex.id)).size, rows.length, about + ': an exercise twice');
-          if(isEasy) assert.ok(rows.every(r => r.color === 'green' || r.ex.id === EASY_THROWING), about + ': ' + rows.map(r => r.ex.id));
+          if(isEasy) assert.ok(rows.every(r => ['prevention', 'green'].includes(r.color) || r.ex.id === EASY_THROWING), about + ': ' + rows.map(r => r.ex.id));
           else for(const c of ['orange', 'blue', 'skill']) assert.equal(rows.some(r => r.color === c), had.some(r => r.color === c), about + ': ' + c);
           if(!isEasy) assert.equal(rows.filter(r => r.catKey === 'landing').length, had.filter(r => r.catKey === 'landing').length, about + ': landing stays');
         }
@@ -177,7 +177,7 @@ test('a tournament window keeps its recovery work, with easy throwing', async ()
   const app = await open();
   await app.addEvent({ start: SAT, end: SUN });
   await goTo(app, THU);
-  assert.deepEqual(colors(await app.openWeek(MON), THU).sort(), ['green', 'green', 'skill']);
+  assert.deepEqual(colors(await app.openWeek(MON), THU).sort(), ['green', 'prevention', 'skill']);
   await app.checkIn(THU, EASY);
   const w = await app.openWeek(MON);
   assert.equal(ids(w, THU).filter(id => id.startsWith('s')).join(), EASY_THROWING);

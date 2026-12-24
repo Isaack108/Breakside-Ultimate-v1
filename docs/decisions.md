@@ -6,6 +6,18 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### Prevention and Recovery are separate pillars
+
+PR 8 of the [change plan](research/change-plan.md#build-order), built: [the split of Green](#green-splits-into-prevention-and-recovery). It only regroups and relabels: no exercise, set or score changes.
+
+- **Core stability is in Recovery.** The first decision didn't say. The owner chose this, because the report has no prevention evidence for it, and as Prevention it would have needed a scheduling rule of its own.
+- **Prevention is yellow and Recovery keeps the green.** The name "Green" is gone from the app. The owner chose this so that Prevention stands out.
+- **In the code, Recovery's key is still `green`,** because saved plans, locked days and swapped days hold it. Prevention's is `prevention`.
+- **Prevention has no units.** The week already placed all of it by its own rules, so `PLACED_CATS` is gone. Arm care (PR 14) would fit the same way.
+- **Saved days still say `green` for Prevention,** and the app takes the pillar from the category when it reads them. Otherwise the version before this one shows an error at startup, on a second signed-in device that hasn't updated yet or after a rollback. So a day started before this shipped keeps its labels and ticks. Swaps chosen ahead of time for a warm-up, landing, Nordic or ankle exercise go back to the default, and a balance drill ticked on an Easy day that morning has to be ticked again.
+- **A practice day's note says only Recovery is optional.** Its warm-up, and Nordics afterwards, are PR 9.
+- **Skipping Prevention still counts the same as skipping anything else.** Counting it fairly is PR 10.
+
 ### Two answers set the day, and one sore spot stops sprints, jumps and cuts
 
 PR 7 of the [change plan](research/change-plan.md#6-the-two-tap-check-in), built: change 6, option A. The rules are in [training-principles.md](training-principles.md#readiness).
@@ -89,7 +101,7 @@ PR 2 of the [change plan](research/change-plan.md#build-order), built: change 7,
 - **Maximal jumps are Advanced too.** Broad Jump to Stick and Lateral Bound to Stick are done for distance, so Foundation has easier versions in the landing block. The skater hop is there so sideways landing isn't lost.
 - **Bounds are Advanced only for now.** They move to Build when it exists.
 - **Advanced has no landing block yet.** It comes with Build, with its own doses.
-- **Landing drills are Green,** because they belong to Prevention (below).
+- **Landing drills are Prevention** (below). They were Green until PR 8.
 - **Landing days can reach 14 rows,** four of them landing drills. The block doesn't count toward the 10-exercise day limit, because counting it pushed Nordics, Copenhagens and ankle work out of busy weeks. The Phase 4 redesign should show the landing block as one grouped item.
 
 ### Build comes after 8 trained weeks, and Advanced after 16
@@ -142,7 +154,7 @@ The Yo-Yo test is added later, when the app can play its beeps.
 Prevention covers warm-ups, landing work, Nordics, Copenhagens, and ankle and calf work. Recovery covers mobility, foam rolling and breathing.
 
 - **Why:** prevention is the best-supported work in the report (section 7), and today it sits under "Recovery / Mobility", which looks optional.
-- **Today:** not built. Both are Green.
+- **Built in PR 8** ([details](#prevention-and-recovery-are-separate-pillars)).
 
 ### The player gives season dates in first-run setup
 
