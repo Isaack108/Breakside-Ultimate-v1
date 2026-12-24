@@ -16,7 +16,7 @@ export function volFor(ex){
 // so it estimates like a 7-rep max. Ignoring RPE understated every set that
 // was not taken to failure, which is almost all of them at RPE 6-8.
 // On a day trimmed by the check-in, the leading set or rep count comes down:
-// "4x5" at 85% shows as "3x5", "4-6x" at 67% as "3-4x". Times and distances
+// "4x5" at 67% shows as "3x5", "4-6x" as "3-4x". Times and distances
 // are left alone, and nothing drops below two sets except on an Easy day.
 export function adjustVolForReadiness(vol, scale){
   if(!vol || !(scale < 1)) return vol;
@@ -29,17 +29,19 @@ export function adjustVolForReadiness(vol, scale){
     return nlo + (nhi != null && nhi !== nlo ? '-' + nhi : '') + sep;
   });
 }
-// The heaviest RPE to work up to on a trimmed day: the low end of this week's
-// range at 85%, no more than 7 at 67%, and 6 for a lift already ticked on an Easy day.
+// The heaviest RPE to work up to on a trimmed day: the low end of this week's range, no
+// more than 7, and 6 for a lift already ticked on an Easy day.
 export function readinessRpeCap(rpeLabel, scale){
   const low = Number((String(rpeLabel).match(/RPE (\d+)/) || [])[1]) || 7;
-  return 'RPE ' + (scale <= 0.4 ? 6 : scale <= 0.67 ? Math.min(low, 7) : low);
+  return 'RPE ' + (scale <= 0.4 ? 6 : Math.min(low, 7));
 }
-export function readinessEffectText(scale){
-  if(!(scale < 1)) return 'the full session';
-  if(scale > 0.67) return 'one set fewer on the bigger exercises, lifts at the low end of the RPE range';
-  if(scale > 0.4) return 'a Lighter day. No top speed, hard jumps or hard cuts, and fewer accelerations. Lifts stop at RPE 7, with conditioning and skill at about two-thirds';
-  return 'an Easy day. No speed, jumps, lifts or conditioning, only easy work';
+// What the check-in did to a day, from getReadinessScale's result.
+export function readinessEffectText({ scale, spot }){
+  if(scale <= 0.4) return 'an Easy day. No speed, jumps, lifts or conditioning, only easy work';
+  const gone = 'No sprints, jumps or cutting' + (spot ? ', and no Nordics or Copenhagens, because of your sore spot' : '');
+  if(scale < 1) return 'a Lighter day. ' + (spot ? gone : 'No top speed, hard jumps or hard cuts, and fewer accelerations') +
+    '. Lifts stop at RPE 7, with conditioning and skill at about two-thirds';
+  return spot ? 'a day around your sore spot. ' + gone + '. The rest stays as planned' : 'the full session';
 }
 
 export function epley1RM(weight, reps, rpe){

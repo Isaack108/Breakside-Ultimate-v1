@@ -17,7 +17,7 @@ import {
   PLACED_CATS, SKILL_ROTATION, withOccurrence
 } from './planner.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
-import { BUILD_UPS, isEasyScale, RHR_BASELINE_DAYS, SPEED_LOOKBACK_DAYS } from './readiness.js';
+import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale, SPEED_LOOKBACK_DAYS } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
@@ -241,8 +241,8 @@ export async function loadWeekData(mondayStr){
   for(let i = -SEASON_GAME_WINDOW.before; i <= SEASON_GAME_WINDOW.after; i++) await loadDateStatus(addDays(mondayStr, i));
   const toPreload = [addDays(dates[0], -1)].concat(dates).concat([addDays(dates[6], 1)]);
   for(const dateStr of toPreload) await loadReadiness(dateStr);
-  // Four weeks of earlier check-ins give the resting-HR baseline.
-  for(let i = 2; i <= RHR_BASELINE_DAYS + 1; i++) await loadReadiness(addDays(dates[0], -i));
+  // Four weeks of earlier check-ins show whether low days keep coming (see lowWeeksBefore).
+  for(let i = 2; i <= CHECK_IN_HISTORY_DAYS + 1; i++) await loadReadiness(addDays(dates[0], -i));
   for(const dateStr of dates){
     if(!checklistCache[dateStr]) await loadDayChecklist(dateStr);
     if(!overridesCache[dateStr]) await loadDayOverrides(dateStr);

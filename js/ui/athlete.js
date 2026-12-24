@@ -3,18 +3,18 @@
 import { EXERCISES, ORDERED_DAYS, SEASON_PHASES } from '../data.js';
 import { addDays, esc, formatShort, isDate } from '../util.js';
 import {
-  activities, compliance, overloadLog, readinessCache, saveActivities, saveSettings, saveTests, setActivities,
+  activities, compliance, overloadLog, saveActivities, saveSettings, saveTests, setActivities,
   settings, tests, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, IN_SEASON_WEEK_GAMES, IN_SEASON_WINDOW_GAMES } from '../engine/calendar.js';
 import { isAdvanced, limitsActive } from '../engine/limits.js';
-import { restingHrBaseline, RHR_ELEVATED_BPM, RHR_MIN_SAMPLES } from '../engine/readiness.js';
 import {
   adherenceInWindow, evaluateTest, FOUNDATION_WEEKS_REQUIRED, latestTest, maybeAutoUnlockTier, missedInWindow,
   TEST_TARGETS, tierGateStatus
 } from '../engine/scoring.js';
 import { epley1RM } from '../engine/volume.js';
 import { renderBank } from './bank.js';
+import { checkInChartHtml, wireCheckInChart } from './check-in-chart.js';
 import { $, $$, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
@@ -66,12 +66,6 @@ export function renderAthlete(){
   };
   const bestSquatE1RM = mainLifts.map(id=>bestByEx[id]).filter(Boolean).reduce((m,x)=> (!m || x.e1rm > m.e1rm) ? x : m, null);
 
-  const recentReadiness = [];
-  for(let i=0;i<7;i++){
-    const d = addDays(todayStr, -i);
-    const r = readinessCache[d];
-    if(r && r.logged) recentReadiness.push({date:d, r});
-  }
   const recentActivities = activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
 
   el.innerHTML =
@@ -178,17 +172,9 @@ export function renderAthlete(){
     '</div>' +
 
     '<div class="hp-ref-card">' +
-      '<h3>Readiness Inputs (Garmin Forerunner 55)</h3>' +
-      '<p>Log these each morning on the <b style="color:var(--ink)">Today</b> tab: Body Battery at wake-up, sleep hours, resting heart rate and yesterday\'s average stress, plus soreness (which no watch can measure). The Forerunner 55 has no Sleep Score, HRV Status or Training Readiness, so the app does not ask for them. Garmin has no accessible personal API — the Connect Developer Program is partner-gated — so these are quick manual entries rather than a sync.</p>' +
-      (restingHrBaseline(addDays(todayStr, 1)) != null
-        ? '<div class="hp-sub" style="margin-top:0">Your resting-HR baseline (median of the last four weeks): <b style="color:var(--ink)">' + restingHrBaseline(addDays(todayStr, 1)) + ' bpm</b>. A morning ' + RHR_ELEVATED_BPM + '+ bpm above it trims that day to 85%.</div>'
-        : '<div class="hp-sub" style="margin-top:0">Log resting HR on ' + RHR_MIN_SAMPLES + '+ mornings and the app learns your baseline, then trims days when it runs ' + RHR_ELEVATED_BPM + '+ bpm high.</div>') +
-      (recentReadiness.length
-        ? '<table class="hp-mini-table"><tr><th>Date</th><th>Body Batt.</th><th>Sleep h</th><th>RHR</th><th>Stress</th><th>Sore</th></tr>' +
-          recentReadiness.map(x=>'<tr><td class="mono">' + esc(x.date) + '</td><td class="mono">' + esc(x.r.bodyBattery ?? '—') + '</td><td class="mono">' +
-            esc(x.r.sleep) + '</td><td class="mono">' + esc(x.r.restingHr ?? '—') + '</td><td class="mono">' + esc(x.r.avgStress ?? '—') + '</td><td class="mono">' +
-            esc(x.r.soreness) + '</td></tr>').join('') + '</table>'
-        : '<div class="hp-sub">No check-ins logged in the last 7 days. Unlogged days train at full prescription — no data is not treated as bad data.</div>') +
+      '<h3>Check-ins</h3>' +
+      '<p>Your last four weeks. Only your two answers, how you feel and how sore you are, change a day.</p>' +
+      (checkInChartHtml(todayStr) || '<div class="hp-sub">No check-ins in the last four weeks. Days without one are full sessions.</div>') +
       '<div class="hp-grid2" style="margin-top:14px;">' +
         '<div class="hp-field"><label>Avg point length (s) — feeds advanced RSA</label>' + stepperHtml('avgPointLength', settings.avgPointLength, {step:5, min:15, max:180, def:90, sub:'sec'}) + '</div>' +
         '<div class="hp-field"><label>300-yd shuttle target (s)</label>' + stepperHtml('shuttleTarget', Math.min(TEST_TARGETS.shuttleMax, settings.shuttleTarget), {step:1, min:45, max:TEST_TARGETS.shuttleMax, def:68, sub:'sec'}) + '</div>' +
@@ -197,7 +183,7 @@ export function renderAthlete(){
 
     '<div class="hp-ref-card">' +
       '<h3>Activity Log &amp; Strava</h3>' +
-      '<p>Strava carries per-activity duration, heart rate and calories, which is enough to confirm a prescribed session actually happened and how hard it was. An activity logged on a day you never checked off downgrades that day from <i>missed</i> to <i>logged externally</i>. Strava does <b style="color:var(--ink)">not</b> carry Body Battery, sleep or stress — that data is Garmin-proprietary and never enters Strava\'s data model, which is why the manual entries above are not redundant with this.</p>' +
+      '<p>Strava carries per-activity duration, heart rate and calories, which is enough to confirm a prescribed session actually happened and how hard it was. An activity logged on a day you never checked off downgrades that day from <i>missed</i> to <i>logged externally</i>. Strava does <b style="color:var(--ink)">not</b> carry your watch\'s readiness score, sleep, HRV or stress.</p>' +
       '<p><b style="color:var(--ink)">The OAuth constraint:</b> the code-to-token exchange needs a client secret, which cannot live in a client-side file. Paste a short-lived access token for a one-off sync, or deploy the included <code>strava-proxy-worker.js</code> and point the proxy field at it for a durable connection. Sandboxed artifact frames also block outbound requests — sync works when this file is opened directly in a browser.</p>' +
       '<div class="hp-field"><label>Strava access token (expires in ~6h)</label><input type="password" id="hp-strava-token" placeholder="paste token for a one-off sync" value="' + esc(settings.stravaToken) + '"></div>' +
       '<div class="hp-grid2">' +
@@ -254,6 +240,7 @@ export function renderAthlete(){
     toast(settings.restDay === 'auto' ? 'Rest day: picked automatically each week.' : 'Rest day: ' + settings.restDay + ', unless a game is on it.', 'success');
     renderDays();
   };
+  wireCheckInChart(el);
   // settings steppers
   wireSteppers(el, settings, async ()=>{ await saveSettings(); renderDays(); });
 

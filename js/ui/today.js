@@ -4,17 +4,17 @@ import { addDays, esc, formatShort, isDate, mondayOf, parseISODate } from '../ut
 import { storageAPI } from '../storage/local.js';
 import {
   activities, checklistCache, clearReadiness, daySubstitutions, DEFAULT_READINESS, freezeDay, isDayLocked,
-  readinessCache, saveDayChecklist, saveReadiness, todayStr
+  readinessCache, saveDayChecklist, todayStr
 } from '../storage/state.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { limitsActive } from '../engine/limits.js';
-import { bodyBatteryZone, lowWeeksNote, restingHrBaseline, stressZone } from '../engine/readiness.js';
+import { changesDay, lowWeeksNote } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { updateTabBadge } from './panels.js';
-import { readinessFormHtml, readinessState, wireReadinessForm } from './readiness.js';
+import { adviceHtml, answerText, readinessFormHtml, readinessState, saveCheckIn, wireReadinessForm } from './readiness.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { renderSubstituteModal } from './substitute.js';
 import { dayViewDate, setDayViewDate, setOpenLoadSlotKey, setOpenSubstituteDate, setOpenSwapSlotKey } from './view.js';
@@ -28,24 +28,15 @@ import { stravaConnected } from '../strava.js';
 // Unsaved check-in edits survive re-renders (including ones triggered by sync).
 export let dayForm = { date:null, state:null, dirty:false, editing:false };
 
-function readinessSummaryHtml(r, dateStr){
-  const has = v => v != null && v !== '';
-  const cell = (k, v) => '<div class="hp-kv"><div class="k">' + k + '</div><div class="v">' + (has(v) ? esc(v) : '—') + '</div></div>';
-  const feel = r.feel === 'ready' ? 'Ready' : r.feel === 'okay' ? 'Okay' : 'Off';
-  const base = restingHrBaseline(dateStr);
-  const rhr = has(r.restingHr) ? r.restingHr + (base != null ? ' (' + (r.restingHr - base >= 0 ? '+' : '') + (r.restingHr - base) + ')' : '') : null;
+function readinessSummaryHtml(stored){
+  const r = readinessState(stored);
+  const cell = (k, v) => '<div class="hp-kv"><div class="k">' + k + '</div><div class="v">' + (v == null ? '—' : esc(v)) + '</div></div>';
+  const optional = (k, v, unit) => v == null ? '' : cell(k, v + unit);
   return '<div class="hp-kv-grid">' +
-      cell('Feel', feel) +
-      cell('Body Battery', has(r.bodyBattery) ? r.bodyBattery + ' ' + bodyBatteryZone(Number(r.bodyBattery)) : null) +
-      cell('Sleep', r.sleep + 'h') + cell('Resting HR', rhr) +
-      cell('Stress', has(r.avgStress) ? r.avgStress + ' ' + stressZone(Number(r.avgStress)) : null) +
-      cell('Soreness', r.soreness + '/10') +
-      (has(r.recoveryHours) ? cell('Recovery left', r.recoveryHours + 'h') : '') +
-      (has(r.calories) ? cell('Calories', r.calories) : '') +
-      // From check-ins logged before the Forerunner 55 fields.
-      (has(r.sleepScore) ? cell('Sleep score', r.sleepScore) : '') +
-      (has(r.trainingReadiness) ? cell('Training readiness', r.trainingReadiness) : '') +
-      (has(r.hrv) ? cell('HRV', r.hrv + ' ms') : '') +
+      cell('Feel', answerText('feel', r.feel)) + cell('Soreness', answerText('freshness', r.freshness)) +
+      optional('Where', answerText('soreWhere', r.soreWhere), '') + optional('Pain or illness', answerText('cause', r.cause), '') +
+      optional('Watch score', r.watchScore, '') + optional('Sleep', r.sleep, ' h') + optional('HRV', r.hrv, ' ms') +
+      optional('Resting HR', r.restingHr, ' bpm') + optional('Stress', r.avgStress, '') +
     '</div>' +
     (r.note ? '<div class="hp-day-note" style="margin-top:10px; padding:0; font-style:normal; color:var(--ink); white-space:pre-wrap;">' + esc(r.note) + '</div>' : '');
 }
@@ -68,9 +59,8 @@ async function saveSessionEffort(dateStr, rpe){
 }
 
 // The Today tab leads with the workout, the thing you open it for mid-session.
-// The check-in sits below it as a compact card that expands when you tap Log
-// check-in; before, the full ten-field form came first on every unlogged day
-// and pushed the exercises about two and a half screens down.
+// The check-in sits below it, open until today's is logged. It must stay below: when a
+// ten-field form came first, it pushed the exercises two and a half screens down.
 export async function renderDay(){
   const el = $('#panel-day');
   const dateStr = dayViewDate;
@@ -82,7 +72,7 @@ export async function renderDay(){
   const stored = readinessCache[dateStr] || DEFAULT_READINESS;
   if(dayForm.date !== dateStr) dayForm = { date:dateStr, state:readinessState(stored), dirty:false, editing:false };
   else if(!dayForm.dirty) dayForm.state = readinessState(stored);
-  const showForm = !isFuture && (dayForm.editing || dayForm.dirty);
+  const showForm = !isFuture && (dayForm.editing || dayForm.dirty || (isToday && !stored.logged));
 
   const tmr = addDays(dateStr, 1);
   const tData = mondayOf(tmr) === data.dates[0] ? data : await loadWeekData(mondayOf(tmr));
@@ -105,21 +95,18 @@ export async function renderDay(){
   if(isFuture){
     feelHtml = '<div class="hp-sub" style="margin-top:0">Check-in opens on the day. The plan above can still shift as the week fills in.</div>';
   } else if(showForm){
-    feelHtml = '<p style="margin-bottom:14px">Read these off your Forerunner 55 (or Garmin Connect) in the morning. Body Battery sets today\'s volume; short sleep or a resting HR above your usual trims it.</p>' +
-      '<div id="hp-dv-form">' + readinessFormHtml(dayForm.state) + '</div>' +
+    feelHtml = '<div id="hp-dv-form">' + readinessFormHtml(dayForm.state) + '</div>' +
       '<div class="hp-dv-actions"><button class="hp-btn primary" id="hp-dv-save">Save check-in</button>' +
-        '<button class="hp-btn" id="hp-dv-cancel">Cancel</button>' +
+        (dayForm.editing ? '<button class="hp-btn" id="hp-dv-cancel">Cancel</button>' : '') +
         (stored.logged ? '<button class="hp-btn danger" id="hp-dv-clear">Clear log</button>' : '') +
       '</div>';
   } else if(stored.logged){
-    feelHtml = readinessSummaryHtml(stored, dateStr) +
-      '<div class="hp-sub">' + (d.readinessScale.scale < 1
-        ? '<b style="color:' + d.readinessScale.color + '">Today is set to ' + Math.round(d.readinessScale.scale*100) + '%: ' + readinessEffectText(d.readinessScale.scale) + '.</b> ' + esc(d.readinessScale.note)
-        : 'Full session — ' + esc(d.readinessScale.note)) + '</div>';
+    feelHtml = readinessSummaryHtml(stored) +
+      '<div class="hp-sub">' + (changesDay(d)
+        ? '<b style="color:' + d.readinessScale.color + '">This is ' + readinessEffectText(d.readinessScale) + '.</b> ' + esc(d.readinessScale.note)
+        : 'Full session. ' + esc(d.readinessScale.note)) + '</div>' + (isToday ? adviceHtml(stored) : '');
   } else {
-    feelHtml = '<div class="hp-sub" style="margin-top:0">' + (isToday
-      ? 'Not logged yet. Log Body Battery, sleep and soreness and the day adjusts to how you feel; skip it and you get the full session.'
-      : 'No check-in was logged for this day.') + '</div>' +
+    feelHtml = '<div class="hp-sub" style="margin-top:0">No check-in was logged for this day.</div>' +
       '<div class="hp-dv-actions"><button class="hp-btn primary" id="hp-dv-log">Log check-in</button></div>';
   }
 
@@ -146,7 +133,7 @@ export async function renderDay(){
         '</div></div>' +
       '<div class="hp-day-chips">' + dayChipsHtml(d) + '</div>' +
       (note ? '<div class="hp-day-note" style="padding:10px 0 0">' + esc(note) + '</div>' : '') +
-      (isToday && !stored.logged && !showForm && hasTraining ? '<button class="hp-link-btn" id="hp-dv-log-top">Log today\'s check-in ›</button>' : '') +
+      (isToday && !stored.logged && hasTraining ? '<button class="hp-link-btn" id="hp-dv-log-top">Log today\'s check-in ›</button>' : '') +
       (limitsActive() ? '' : '<button class="hp-link-btn" style="display:block" data-open-limits>Injured or sore? Set limits ›</button>') +
     '</div>' +
 
@@ -154,8 +141,8 @@ export async function renderDay(){
       '<div class="hp-card-head"><h3>Workout</h3>' +
         (tally.total ? '<div class="hp-day-pct" style="font-size:13px">' + tally.done + '/' + tally.total + ' · ' + pct + '%</div>' : '') + '</div>' +
       (tally.total ? '<div class="hp-bar" style="margin-top:0"><div class="hp-bar-fill" style="width:' + pct + '%"></div></div>' : '') +
-      (d.readinessScale.scale < 1 ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in (' +
-        Math.round(d.readinessScale.scale*100) + '%): ' + readinessEffectText(d.readinessScale.scale) + '.</div>' : '') +
+      (changesDay(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ' +
+        readinessEffectText(d.readinessScale) + '.</div>' : '') +
       (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
       '<div id="hp-dv-rows">' + exerciseRowsHtml(d, rows) + '</div>' +
       (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
@@ -195,8 +182,7 @@ export async function renderDay(){
   $('[data-role="substitute-day"]', el).onclick = ()=>{ setOpenSubstituteDate(dateStr); renderSubstituteModal(d); };
 
   const openForm = async ()=>{
-    dayForm.editing = true;
-    await renderDay();
+    if(!showForm){ dayForm.editing = true; await renderDay(); }
     const card = $('#hp-dv-feel', el);
     if(card){ try { card.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){ card.scrollIntoView(); } }
   };
@@ -207,12 +193,9 @@ export async function renderDay(){
       dayForm.dirty = true;
       const head = $('#hp-dv-feel .hp-card-head', el);
       if(head && !head.querySelector('.hp-unsaved')) head.insertAdjacentHTML('beforeend', '<span class="hp-unsaved">Unsaved changes</span>');
-    }, dateStr);
+    });
     $('#hp-dv-save', el).onclick = async ()=>{
-      await saveReadiness(dateStr, dayForm.state);
-      dayForm.dirty = false; dayForm.editing = false;
-      toast('Check-in saved.', 'success');
-      await renderDay();
+      await saveCheckIn(dateStr, dayForm.state, async ()=>{ dayForm.dirty = false; dayForm.editing = false; await renderDay(); });
     };
     const cancelBtn = $('#hp-dv-cancel', el);
     if(cancelBtn) cancelBtn.onclick = ()=>{ dayForm.dirty = false; dayForm.editing = false; renderDay(); };

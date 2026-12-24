@@ -299,7 +299,7 @@ test('a one-leg drill you swapped in and then ruled out goes back to the planned
 
 test('a low check-in trims landing sets with the rest of the day', async () => {
   const app = await trainedFor(4);
-  await app.checkIn(MON, { bodyBattery: 35 });
+  await app.checkIn(MON, 'lighter');
   const w = await app.openWeek(MON);
   assert.equal(landingOn(w, MON).length, 4, 'landing stays when the day is cut');
   assert.match(app.call('exerciseRowsHtml', w.days[0], landingOn(w, MON)), /2x4[^·]*trimmed from 3x4/);
@@ -310,7 +310,7 @@ test('landing days still open with a warm-up when a low check-in cuts the rest',
   const w = await app.openWeek(MON);
   assert.equal(landingDays(w).length, 3);
   for(const d of landingDays(w)){
-    await app.checkIn(d.dateStr, { bodyBattery: 35 });
+    await app.checkIn(d.dateStr, 'lighter');
     const rows = (await app.openWeek(MON)).rowsByDate[d.dateStr];
     assert.ok(rows.some(r => r.catKey === 'landing'), d.day);
     assert.equal(rows[0].ex.id, 'g15', d.day);

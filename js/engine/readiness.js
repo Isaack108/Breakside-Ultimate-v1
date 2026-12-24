@@ -3,100 +3,73 @@
 import { addDays } from '../util.js';
 import { DEFAULT_READINESS, planCache, readinessCache } from '../storage/state.js';
 
-// ---------- readiness scaling ----------
-// Built around what a Garmin Forerunner 55 actually records: Body Battery,
-// sleep hours, resting heart rate, all-day stress and post-run recovery time.
-// It has no Sleep Score, HRV Status or Training Readiness, so nothing here
-// depends on them.
-// Body Battery (the watch's own HR / stress / sleep / activity composite) is
-// the primary signal when logged; sleep hours and soreness are the fallback.
-// Critically: an unlogged day scales to FULL. No data is not bad data — the old
-// formula silently scaled every unlogged day to 67% of target.
-export const RHR_BASELINE_DAYS = 28;
-export const RHR_MIN_SAMPLES = 5;
-export const RHR_ELEVATED_BPM = 5;
-const SHORT_SLEEP_HOURS = 6;
-// Garmin's own Body Battery reserve zones (Forerunner 55 manual).
-export function bodyBatteryZone(bb){ return bb >= 76 ? 'high' : bb >= 51 ? 'medium' : bb >= 26 ? 'low' : 'very low'; }
-// Garmin's stress zones: 0–25 rest, 26–50 low, 51–75 medium, 76–100 high.
-export function stressZone(s){ return s >= 76 ? 'high' : s >= 51 ? 'medium' : s >= 26 ? 'low' : 'rest'; }
-// Median of the resting HRs logged over the previous four weeks — the median
-// shrugs off one sick or badly slept day that an average would chase.
-export function restingHrBaseline(dateStr){
-  if(!dateStr) return null;
-  const vals = [];
-  for(let i = 1; i <= RHR_BASELINE_DAYS; i++){
-    const r = readinessCache[addDays(dateStr, -i)];
-    if(r && r.logged && r.restingHr != null && r.restingHr !== '') vals.push(Number(r.restingHr));
-  }
-  if(vals.length < RHR_MIN_SAMPLES) return null;
-  vals.sort((a,b)=>a-b);
-  return vals[Math.floor(vals.length / 2)];
-}
-// What a check-in makes of the day. Lighter and Easy also take exercises out: see
-// engine/check-in.js. The 85% level goes when the two-tap check-in arrives (PR 7 of
-// the change plan).
+// ---------- what a check-in makes of the day ----------
+// Two answers decide: how you feel and how sore you are, 1-5 with 5 best. Nothing from a
+// watch does, because its scores are unpublished formulas and how a player feels tracks
+// training better. A day with no check-in is a full one: no data is not bad data.
+// Lighter and Easy also take exercises out, and so does one sore spot: see check-in.js.
 const LIGHTER = 0.67, EASY = 0.4;
 const DAY_BANDS = [
   { scale:1.0, label:'Full', color:'#4C9A6A' },
-  { scale:0.85, label:'Trimmed', color:'#E08A34' },
   { scale:LIGHTER, label:'Lighter', color:'#E08A34' },
   { scale:EASY, label:'Easy', color:'#C6413E' }
 ];
-const bandAt = scale => Object.assign({}, DAY_BANDS.find(b=>b.scale === scale) || DAY_BANDS[0]);
+// A sore spot on an otherwise full day takes Lighter's colour.
+function bandAt(scale, spot){
+  const band = DAY_BANDS.find(b=>b.scale === scale) || DAY_BANDS[0];
+  return Object.assign({}, band, { spot, color: (spot && band === DAY_BANDS[0] ? DAY_BANDS[1] : band).color });
+}
 export const isLighterScale = scale => scale <= LIGHTER && scale > EASY;
 export const isEasyScale = scale => scale <= EASY;
 export const isTrimmed = d => d.readinessScale.scale <= LIGHTER;
+export const hasSoreSpot = d => !!d.readinessScale.spot;
+// Whether the check-in changes the day at all, and whether it takes sprints out of it.
+export const changesDay = d => isTrimmed(d) || hasSoreSpot(d);
 // A day that is over keeps the level it had, whatever its check-in says now.
-export function settledScale(scale, band){
-  return band.scale === scale ? band
-    : Object.assign(bandAt(scale), { source:'settled', note:'The check-in was changed after the day was over, so the day keeps what it had.' });
+export function settledScale(plan, band){
+  const spot = !!plan.spot;
+  return band.scale === plan.scale && band.spot === spot ? band
+    : Object.assign(bandAt(plan.scale, spot), { source:'settled', note:'This day is over, so it keeps the plan it had.' });
 }
-export function getReadinessScale(readiness, dateStr){
+// An answer from 1 to 5, or null. Check-ins from before the two-tap form have words here.
+export const rating = v => typeof v === 'number' && v >= 1 && v <= 5 ? v : null;
+const answers = r => ({ feel: rating(r.feel), freshness: rating(r.freshness) });
+const asksWhere = r => { const { freshness } = answers(r); return freshness !== null && freshness <= 3; };
+const asksCause = r => { const { feel, freshness } = answers(r); return feel === 1 || freshness === 1; };
+export function getReadinessScale(readiness){
   const r = readiness || DEFAULT_READINESS;
-  if(!r.logged) return Object.assign(bandAt(1.0), { source:'default', note:'No check-in logged — full session as prescribed.' });
-
-  let band;
-  if(r.bodyBattery != null && r.bodyBattery !== ''){
-    const bb = Number(r.bodyBattery);
-    band = bandAt(bb >= 65 ? 1.0 : bb >= 45 ? 0.85 : bb >= 30 ? LIGHTER : EASY);
-    band.source = 'bodyBattery';
-    band.note = 'Body Battery ' + bb + ' (Garmin: ' + bodyBatteryZone(bb) + ' reserve) — primary readiness signal.';
-  } else {
-    // Recalibrated against realistic ranges: 7h sleep with soreness 3 (an
-    // ordinary day) scores as Full, which the old formula did not.
-    const score = Number(r.sleep) - Number(r.soreness) * 0.5;
-    band = bandAt(score >= 5.0 ? 1.0 : score >= 3.5 ? 0.85 : score >= 2.0 ? LIGHTER : EASY);
-    band.source = 'sleepSoreness';
-    band.note = r.sleep + 'h sleep, soreness ' + r.soreness + '/10.';
-  }
-  // Every trigger is named in the note, even when an earlier one already
-  // brought the day lower, so the explanation never hides a warning sign.
-  const cap = (scale, why) => {
-    band = Object.assign({}, band, band.scale > scale ? bandAt(scale) : {}, { note: band.note + ' ' + why });
-  };
-  if(r.feel === 'off') cap(LIGHTER, 'You logged "off today" (caps the day at 67%).');
-  // Short sleep is an injury-risk signal on its own, even when Body Battery
-  // recharged well from a quiet day.
-  if(band.source === 'bodyBattery' && Number(r.sleep) < SHORT_SLEEP_HOURS) cap(0.85, 'Under ' + SHORT_SLEEP_HOURS + 'h of sleep.');
-  // A resting HR well above your own baseline is the classic early sign of
-  // accumulated fatigue or oncoming illness.
-  const base = restingHrBaseline(dateStr);
-  if(base != null && r.restingHr != null && r.restingHr !== '' && Number(r.restingHr) >= base + RHR_ELEVATED_BPM){
-    cap(0.85, 'Resting HR ' + r.restingHr + ' is ' + (Number(r.restingHr) - base) + ' bpm above your usual ' + base + '.');
-  }
-  // Stress and recovery time are already folded into Body Battery, so they
-  // inform rather than scale.
-  if(r.recoveryHours != null && r.recoveryHours !== '' && Number(r.recoveryHours) >= 24){
-    band = Object.assign({}, band, { note: band.note + ' Watch shows ' + r.recoveryHours + 'h recovery left — keep hard sets at the low end of the RPE range.' });
-  }
-  if(r.avgStress != null && r.avgStress !== '' && Number(r.avgStress) >= 51){
-    band = Object.assign({}, band, { note: band.note + ' Yesterday\'s stress averaged ' + r.avgStress + ' (' + stressZone(Number(r.avgStress)) + ').' });
-  }
-  return band;
+  if(!r.logged) return Object.assign(bandAt(1.0, false), { source:'default', note:'No check-in logged — full session as prescribed.' });
+  const { feel, freshness } = answers(r);
+  const easy = feel === 1 || freshness === 1 || (feel === 2 && freshness === 2), lighter = feel === 2 || freshness === 2;
+  const said = [feel === null ? '' : 'how you feel ' + feel + ' of 5', freshness === null ? '' : 'how sore you are ' + freshness + ' of 5'].filter(Boolean);
+  return Object.assign(bandAt(easy ? EASY : lighter ? LIGHTER : 1.0, asksWhere(r) && r.soreWhere === 'leg'), {
+    source:'answers',
+    note: said.length ? 'You rated ' + said.join(' and ') + ' (5 is best).' : 'No answers logged — full session as prescribed.'
+  });
 }
+// The next question the form still needs answered, or null when it can be saved.
+export function nextQuestion(r){
+  const { feel, freshness } = answers(r);
+  return feel === null ? 'feel' : freshness === null ? 'freshness' : asksWhere(r) && !r.soreWhere ? 'soreWhere' : asksCause(r) && !r.cause ? 'cause' : null;
+}
+export const followUps = r => ({ soreWhere: asksWhere(r), cause: asksCause(r) });
+// One sore spot or pain may last longer than today, which is what injury limits are for.
+export const opensLimits = r => (asksWhere(r) && (r.soreWhere === 'leg' || r.soreWhere === 'upper')) || (asksCause(r) && r.cause === 'pain');
+// What to do about pain or illness, from change 5 of the change plan. A clinician has to
+// check this wording before v1.0.
+const PAIN_ADVICE = [
+  'Hit your head, or might have a concussion? No training until a clinician has cleared you.',
+  'A pulled or strained muscle: no top speed, jumps or hard cuts until walking, jogging and then accelerations are pain-free.'
+];
+const ILL_ADVICE = [
+  'Fever: no training until it is gone, not even the easy work here.',
+  'Chest pain, or unusually breathless? No training until a clinician has cleared you.'
+];
+export const checkInAdvice = r => !asksCause(r) ? [] : r.cause === 'pain' ? PAIN_ADVICE.concat(ILL_ADVICE[1]) : r.cause === 'ill' ? ILL_ADVICE : [];
 
 // ---------- someone who is always a bit sore ----------
+// Four weeks back from any Monday: what lowWeeksBefore reads and the Athlete tab charts.
+export const CHECK_IN_HISTORY_DAYS = 28;
 // How many weeks running, up to three, have started with at least half of the 14 days
 // before them Lighter or Easy. Counted on the Monday, so it never changes midweek.
 const LOW_DAYS_WINDOW = 14, LOW_DAYS_LIMIT = 7, LOW_WEEKS_MAX = 3;
@@ -106,7 +79,7 @@ export function lowWeeksBefore(mondayStr){
     let low = 0;
     for(let i = 1; i <= LOW_DAYS_WINDOW; i++){
       const date = addDays(mondayStr, -7 * weeks - i);
-      if(getReadinessScale(readinessCache[date], date).scale <= LIGHTER) low++;
+      if(getReadinessScale(readinessCache[date]).scale <= LIGHTER) low++;
     }
     if(low < LOW_DAYS_LIMIT) break;
   }
@@ -117,7 +90,8 @@ export function lowWeeksNote(weeks){
   return 'At least half of the last 14 days were Lighter or Easy, so conditioning is halved this week.' + (weeks < LOW_WEEKS_MAX ? ''
     : ' This is the third week running. If you still feel sore or run down, see a clinician.');
 }
-// Build-up runs stand in for speed after two speed days in a row were trimmed.
+// Build-up runs stand in for speed after two speed days in a row were trimmed or lost to a
+// sore spot.
 export const BUILD_UPS = 'r23';
 export const SPEED_DAYS_LOST = 2;
 const hasBuildUps = plan => plan.rows.some(r=>r.exId === BUILD_UPS);
@@ -133,8 +107,8 @@ export function speedDaysLostBefore(mondayStr){
   for(let i = SPEED_LOOKBACK_DAYS; i >= 1; i--){
     const date = addDays(mondayStr, -i), plan = planCache[date];
     if(!plan) continue;
-    const scale = plan.scale === undefined ? getReadinessScale(readinessCache[date], date).scale : plan.scale;
-    lost = speedDaysLost(lost, { red: plan.counts.red || 0, trimmed: scale <= LIGHTER, plan });
+    const readinessScale = plan.scale === undefined ? getReadinessScale(readinessCache[date]) : plan;
+    lost = speedDaysLost(lost, { red: plan.counts.red || 0, trimmed: changesDay({ readinessScale }), plan });
   }
   return lost;
 }

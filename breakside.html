@@ -37,6 +37,7 @@
 <link rel="modulepreload" href="js/ui/athlete.js">
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/calendar.js">
+<link rel="modulepreload" href="js/ui/check-in-chart.js">
 <link rel="modulepreload" href="js/ui/dom.js">
 <link rel="modulepreload" href="js/ui/events.js">
 <link rel="modulepreload" href="js/ui/how-it-works.js">
@@ -370,12 +371,23 @@ body { margin:0; background:#12161A; }
 .hp-readiness-btn:hover { border-color:var(--ink-dim); color:var(--ink); }
 .hp-readiness-btn:active { border-color:var(--ink); color:var(--ink); background:var(--surface-2); }
 .hp-readiness-btn.logged { background:var(--green); border-color:var(--green); color:#0d1410; font-weight:700; }
-.hp-readiness-slider { width:100%; height:10px; background:var(--surface-2); border-radius:5px; appearance:none; -webkit-appearance:none; cursor:pointer; }
-.hp-readiness-slider::-webkit-slider-thumb { appearance:none; -webkit-appearance:none; width:30px; height:30px; background:var(--blue); border-radius:50%; cursor:pointer; }
-.hp-readiness-slider::-moz-range-thumb { width:30px; height:30px; background:var(--blue); border:none; border-radius:50%; cursor:pointer; }
-.hp-readiness-value { font-family:'JetBrains Mono'; font-size:13px; color:var(--ink); font-weight:700; }
 .hp-readiness-buttons { display:flex; gap:8px; margin-top:8px; }
 .hp-readiness-btn-option { flex:1; padding:12px 8px; border-radius:8px; border:1px solid var(--line); background:var(--surface-2); color:var(--ink-dim); cursor:pointer; font-size:12px; text-align:center; transition:all .12s; min-height:46px; }
+.hp-readiness-btn-option b { display:block; font-size:16px; }
+.hp-readiness-buttons.five { gap:6px; }
+.hp-readiness-buttons.five .hp-readiness-btn-option { padding:10px 2px; min-width:0; }
+.hp-advice { margin:10px 0 0; padding-left:18px; font-size:13px; line-height:1.5; color:var(--ink); }
+.hp-advice li { margin-bottom:6px; }
+.hp-trends { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:18px; margin-top:12px; }
+.hp-trend { margin:0; }
+.hp-trend figcaption, .hp-trend-foot { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--ink-dim); }
+.hp-trend figcaption b { color:var(--ink); white-space:nowrap; }
+.hp-trend svg { display:block; width:100%; margin:4px 0; touch-action:pan-y; }
+.hp-trend polyline { fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.hp-trend circle { fill:var(--accent); stroke:var(--surface); stroke-width:1; }
+.hp-trend .base { stroke:var(--line); }
+.hp-trend .hair { stroke:var(--ink-dim); }
+.hp-trend-foot { font-size:11px; }
 .hp-readiness-btn-option.selected { background:var(--green); color:#0d1410; border-color:var(--green); font-weight:700; }
 .hp-readiness-btn-option:hover { border-color:var(--ink-dim); }
 .hp-readiness-btn-option:active { border-color:var(--ink); color:var(--ink); }
@@ -448,7 +460,9 @@ body { margin:0; background:#12161A; }
 .hp-kv .v { font-family:'JetBrains Mono'; font-size:16px; font-weight:700; margin-top:2px; }
 .hp-textarea { width:100%; min-height:84px; background:var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:10px; color:var(--ink); font-family:'Inter'; font-size:14px; resize:vertical; }
 .hp-details { margin-bottom:12px; }
-.hp-details summary { cursor:pointer; font-family:'JetBrains Mono'; font-size:11.5px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.05em; min-height:44px; display:flex; align-items:center; }
+.hp-details summary { cursor:pointer; font-family:'JetBrains Mono'; font-size:11.5px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.05em; min-height:44px; display:flex; align-items:center; gap:6px; }
+.hp-details summary::before { content:'\25B8'; }
+.hp-details[open] > summary::before { content:'\25BE'; }
 .hp-dv-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
 .hp-link-btn { background:none; border:none; color:var(--blue); font-family:'JetBrains Mono'; font-size:11.5px; cursor:pointer; padding:10px 0 0; min-height:40px; }
 .hp-unsaved { font-family:'JetBrains Mono'; font-size:11px; color:var(--orange); }
@@ -713,7 +727,7 @@ body { margin:0; background:#12161A; }
   <div class="hp-modal" id="hp-readiness-modal">
     <div class="hp-modal-content">
       <div class="hp-modal-head">
-        <div class="hp-modal-title">Readiness Check-In</div>
+        <div class="hp-modal-title">Check-in</div>
         <div class="hp-readiness-note" id="hp-readiness-date"></div>
       </div>
       <div class="hp-modal-body" id="hp-readiness-body"></div>

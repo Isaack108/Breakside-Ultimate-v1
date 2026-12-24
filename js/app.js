@@ -13,7 +13,7 @@ import {
 } from './storage/state.js';
 import { recheckHistory, syncInit, syncLinked } from './storage/sync.js';
 import { SEASON_GAME_WINDOW } from './engine/calendar.js';
-import { RHR_BASELINE_DAYS } from './engine/readiness.js';
+import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { maybeAutoUnlockTier, SNAPSHOT_WINDOW } from './engine/scoring.js';
 import { snapshotRecentWeeks } from './engine/week.js';
 import { renderAthlete } from './ui/athlete.js';
@@ -46,9 +46,8 @@ async function loadCoreState(){
   // Plans freeze from this day on; days scored before it keep their old score.
   if(!isDate(settings.plansSince)){ settings.plansSince = todayStr; await saveSettings(); }
   prunePlans();
-  // Readiness for the last two weeks, so the Athlete summary and the
-  // compliance snapshot window both have their data.
-  for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, RHR_BASELINE_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
+  // Four weeks of check-ins, for the Athlete tab's chart and the scoring window.
+  for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, CHECK_IN_HISTORY_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
   // The Athlete tab shows this week's season phase, which reads nearby games.
   const thisMonday = mondayOf(todayStr);
   for(let i = -SEASON_GAME_WINDOW.before; i <= SEASON_GAME_WINDOW.after; i++) await loadDateStatus(addDays(thisMonday, i));
@@ -172,7 +171,7 @@ async function rollOverToNewDay(){
   if(openDay === prev) setOpenDay(todayStr);
   if(calMonthAnchor === prev.slice(0,7) + '-01') setCalMonthAnchor(todayStr.slice(0,7) + '-01');
   clearProgressionMemo();
-  for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, RHR_BASELINE_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
+  for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, CHECK_IN_HISTORY_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
   // Overnight another device may have logged more, so ask the server again first.
   recheckHistory();
   await snapshotRecentWeeks();

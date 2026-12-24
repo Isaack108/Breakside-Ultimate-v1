@@ -10,10 +10,10 @@ import { removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
 import {
-  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, trimMinutes, warmUpNote
+  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, sprintNote, trimMinutes, warmUpNote
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
-import { BUILD_UPS, getReadinessScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
+import { BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate } from '../engine/scoring.js';
 import { extraSwaps } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
@@ -26,8 +26,8 @@ import { openLoadSlotKey, openSwapSlotKey, setOpenLoadSlotKey, setOpenSwapSlotKe
 
 // The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
 // which hide the bank's "what it's for" column, still see it when expanded.
-export function howHtml(ex, withBenefit, live = true){
-  const steps = howToSteps(ex, live);
+export function howHtml(ex, withBenefit, live = true, soreSpot = false){
+  const steps = howToSteps(ex, live, soreSpot);
   if(!steps.length) return '';
   return '<div class="hp-how">' +
     (withBenefit ? '<div class="hp-how-ben">' + esc(ex.ben) + '</div>' : '') +
@@ -63,9 +63,9 @@ export function dayChipsHtml(d, withTime){
   if(withTime && d.rows && d.rows.length && d.cls !== 'blocked' && !d.status.isOff && !d.isRest){
     html += '<div class="hp-chip timechip">~' + estMinutes(d.rows) + ' min</div>';
   }
-  if(d.readinessScale.scale < 1.0){
-    html += '<div class="hp-chip readychip" style="color:' + d.readinessScale.color + '">Readiness: ' +
-      d.readinessScale.label + ' (' + Math.round(d.readinessScale.scale*100) + '%)</div>';
+  if(changesDay(d)){
+    html += '<div class="hp-chip readychip" style="color:' + d.readinessScale.color + '">' +
+      [isTrimmed(d) ? 'Readiness: ' + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · ') + '</div>';
   }
   if(comp && comp.status === 'missed') html += '<div class="hp-chip missedchip">Missed</div>';
   if(comp && comp.status === 'played') html += '<div class="hp-chip verifiedchip">Played</div>';
@@ -110,7 +110,7 @@ export function exerciseRowsHtml(d, rows){
   // the exercises, not their sets, so skipping the trim on frozen days put the
   // full volume back after the first tick. Injury limits apply from today on.
   const live = d.dateStr >= todayStr;
-  const readinessScale = d.readinessScale ? d.readinessScale.scale : 1;
+  const readinessScale = d.readinessScale ? d.readinessScale.scale : 1, soreSpot = !!d.readinessScale && hasSoreSpot(d);
   const logDef = liftLogDefaults(d);
   return rows.map(r=>{
     const baseVol = volFor(r.ex);
@@ -138,7 +138,8 @@ export function exerciseRowsHtml(d, rows){
           '<div class="hp-ex-meta">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + ' · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? '<div class="hp-ex-order-note">' + r.orderNote + '</div>' : '') +
           (eased.length ? '<div class="hp-ex-limit">Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', ')) + '</div>' : '') +
-          (live && warmUpNote(r.ex) ? '<div class="hp-ex-limit">' + warmUpNote(r.ex) + '</div>' : '') +
+          (live && warmUpNote(r.ex, soreSpot) ? '<div class="hp-ex-limit">' + warmUpNote(r.ex, soreSpot) + '</div>' : '') +
+          (live && sprintNote(r.ex) ? '<div class="hp-ex-order-note">' + esc(sprintNote(r.ex)) + '</div>' : '') +
           (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>Week ' + r.progWeek + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
             (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '') + '</div>' : '') +
           (logRec ? '<div class="hp-load-prev">Logged: ' + logRec.w + ' x ' + logRec.reps + ' @ RPE ' + logRec.rpe +
@@ -151,7 +152,7 @@ export function exerciseRowsHtml(d, rows){
         '</div>' +
       '</div>' +
       '<div class="hp-swap-panel" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' +
-        howHtml(r.ex, false, live) +
+        howHtml(r.ex, false, live, soreSpot) +
         restStartHtml(r.ex, r.color) +
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
@@ -277,8 +278,8 @@ export async function toggleDayOff(dateStr){
   const current = dateStatusCache[dateStr] || {level:0, off:false};
   const status = {level: current.level, off: !current.off};
   // What a low check-in took out of the day stays gone; only the rest may move.
-  const readinessScale = getReadinessScale(await loadReadiness(dateStr), dateStr);
-  if(status.off && isTrimmed({ readinessScale })){
+  const readinessScale = getReadinessScale(await loadReadiness(dateStr));
+  if(status.off && changesDay({ readinessScale })){
     const { week } = await loadWeekData(mondayOf(dateStr));
     status.removed = removedUnits(week.days.find(d=>d.dateStr === dateStr));
   }

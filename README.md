@@ -151,9 +151,8 @@ Signed in with Google, your history lives in your own private space in the cloud
 2. First, tell it about your schedule: on **This Week**, open **Set This Week's
    Games & Practices** and tap an intensity for any day you have a game,
    practice or pickup. Everything else is built around those.
-3. On **Today**, tap **Log check-in** and enter your morning numbers from the
-   Forerunner 55 — Body Battery at wake-up, sleep hours, resting HR, yesterday's
-   stress — plus soreness, how you feel and a note.
+3. On **Today**, below the workout, tap how you feel and how sore you are, then
+   **Save check-in**. Watch numbers and a note are optional.
 4. Train. The workout is at the top, in the order to do it. Tap an exercise
    for how to do it and a rest timer; tap its checkbox when you finish it.
 5. On lifts, tap **▤** and log what you actually lifted (type the number or use
@@ -178,7 +177,8 @@ below. Each day has an **Open in Today view** link.
 tournaments and tryouts. The small bars under dates show completed (green) and
 missed (red) days.
 
-**Athlete** — season phase, the Foundation→Advanced gate and test battery, your
+**Athlete** — season phase, the Foundation→Advanced gate and test battery, four
+weeks of check-ins as charts, your
 lifting log and best estimated 1RMs, adherence adherence stats, body metrics, activity log, and
 **Data, Backup & Sync**.
 
@@ -289,7 +289,7 @@ Each day header has four buttons:
 
 | Button | Does |
 |---|---|
-| **○ / ✓** | Readiness check-in. ✓ means logged. |
+| **○ / ✓** | Check-in: how you feel and how sore you are. ✓ means logged. |
 | **⇄** | Substitute the day (no gym, no field). Pick a replacement; the swapped-out work gets re-placed on another day that week if a safe one exists. Game and practice days have nothing to swap. |
 | **🔓 / 🔒** | Lock a future day so it keeps its exact workout even if the rest of the week changes. You don't need to lock past days: they, and today once you tick anything, are kept automatically. |
 | **✕** | Mark the day off. |
@@ -309,50 +309,41 @@ pattern, and **▤** (on lifts only) logs your weight, reps and RPE.
 
 ## Readiness check-in
 
-The check-in is built around the **Garmin Forerunner 55** and asks only for what
-it records. Read these off the watch or Garmin Connect each morning:
+Two taps each morning, from 1 to 5 with 5 best: **how you feel** and **how sore you
+are**. No watch needed.
 
-| Field | Where on the Forerunner 55 |
+| Your answers | Today is |
 |---|---|
-| **Body Battery at wake-up** | Body Battery widget, or the morning high in Garmin Connect. Use the wake-up number — it drains all day. |
-| **Sleep hours** | Garmin Connect → Sleep |
-| **Resting heart rate** | Heart rate widget (RHR) |
-| **Yesterday's average stress** | Garmin Connect → Stress (0–100) |
-| Recovery time left *(optional)* | Shown after a run |
-| Calories *(optional)* | Garmin Connect |
+| Both 3 or more | The full session |
+| Either is 2 | A **Lighter** day |
+| Either is 1, or both are 2 | An **Easy** day |
 
-Soreness, how you feel, session effort and a note are yours to fill in. The
-Forerunner 55 has **no** Sleep Score, HRV Status or Training Readiness, so the
-app does not ask for them. (Values logged in those fields before this change
-still show on old check-ins.)
+Some answers bring one more question:
 
-Body Battery is the primary signal when logged:
+- **Soreness of 3 or lower asks "All over, or one spot?"** One spot in the hip, leg or
+  foot takes out every sprint, jump and cut today, plus landing drills, calf raises,
+  Nordics and Copenhagens. The warm-up becomes easy running; lifts, throwing and easy
+  running stay. One spot in the back or upper body leaves the plan as it is.
+- **An answer of 1 asks "Is it pain or illness?"** and shows when to stop and see a
+  clinician.
 
-| Body Battery | Today scales to |
-|---|---|
-| 65+ | 100% — full session |
-| 45–64 | 85% |
-| 30–44 | 67%, a **Lighter** day |
-| under 30 | 40%, an **Easy** day |
+If you have one sore spot or pain today, your [injury limits](#injuries-and-limits) open
+after you save, unless you already have some set. Mark what hurts if it may last past
+today, or tap Cancel.
 
-Then these can trim the day further:
-
-- **"Off today"** caps it at 67%.
-- **Under 6 hours of sleep** caps it at 85%, even if Body Battery recharged.
-- **Resting HR 5+ bpm above your baseline** caps it at 85%. The baseline is the
-  median of your last four weeks of logged mornings and needs at least 5 of them.
+**From your watch (optional)** takes its own 0–100 score (Body Battery, WHOOP recovery,
+Oura readiness), sleep, overnight HRV, resting heart rate and stress. The **Athlete** tab
+charts the last four weeks of your check-ins. These numbers never change the plan.
 
 What each level does:
 
-- **85%:** one set fewer on the bigger exercises, and lifts at the low end of the
-  week's effort range.
 - **Lighter:** no top speed, hard jumps, hard cuts or layouts, and fewer
   accelerations. Landing drills stay. Lifts lose about a set and stop at RPE 7.
   Conditioning and skill work drop to about two-thirds.
 - **Easy:** no speed, jumps, lifts or conditioning. You get mobility, balance and
   easy throwing instead.
 
-On a practice or game day, a Lighter or Easy check-in also says how much of it to do.
+On a practice or game day, a Lighter, Easy or sore-spot check-in also says how much of it to do.
 
 **Work a check-in takes out doesn't come back later in the week.** The one
 exception is an Easy day with the week's only lift: the lift moves to a later day
@@ -360,16 +351,13 @@ that is safe for it, if there is one. If you also mark the day off, only what th
 check-in left can move to another day, so check in first. You can check in, or change it,
 after you have started. Anything ticked stays, and raising it brings the rest back.
 
-**If you are often a bit sore,** two things change. After two Lighter or Easy speed
-days in a row, your next full training day gets three build-up runs. And if at
+**If you are often a bit sore,** two things change. After two speed days
+in a row that were Lighter, Easy or lost to a sore spot, your next full training day gets
+three build-up runs. And if at
 least half of the 14 days before Monday were Lighter or Easy, that week's
 conditioning is halved.
 
-Stress and recovery time only add notes — Body Battery already accounts for
-them. No Body Battery? It falls back to your sleep hours minus half your
-soreness score.
-
-**A day with no check-in trains at 100%.** No data is not treated as bad data —
+**A day with no check-in is a full session.** No data is not treated as bad data —
 you never need to log anything to get your full session.
 
 ## Injuries and limits
@@ -641,8 +629,8 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `baseOrange`, `baseRed`, `baseBlue`, `baseSkill` | `engine/planner.js` | Weekly volume targets before any multipliers |
 | `SEASON_PHASES` | `data.js` | Off/pre/in-season multipliers |
 | `getProgressionMultipliers` | `engine/progression.js` | Deload-week volume cuts |
-| `getReadinessScale` | `engine/readiness.js` | Body Battery bands and the sleep/soreness fallback |
-| `applyCheckIn` | `engine/check-in.js` | What a Lighter or Easy day takes out, and what it offers instead |
+| `getReadinessScale` | `engine/readiness.js` | Which answers make a day Lighter or Easy |
+| `applyCheckIn` | `engine/check-in.js` | What a Lighter, Easy or sore-spot day takes out, and what it offers instead |
 | `LOW_DAYS_LIMIT`, `SPEED_DAYS_LOST` | `engine/readiness.js` | When frequent low check-ins halve conditioning, and when build-up runs appear |
 | `TEST_TARGETS`, `FOUNDATION_WEEKS_REQUIRED`, `ADHERENCE_FLOOR` | `engine/scoring.js` | The Advanced-tier gate |
 | `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | `engine/planner.js` | Ceilings on how much can land on one day |

@@ -78,6 +78,12 @@ function fakeStorage(map){
 // 'YYYY-MM-DDTHH:MM' as wall-clock time in the current TZ.
 const wallClock = s => new Date(s).getTime();
 
+// Check-in answers for each kind of day, 1-5 with 5 best: how you feel and how sore you are.
+const ANSWERS = {
+  full: { feel: 5, freshness: 5 }, lighter: { feel: 2, freshness: 5 }, easy: { feel: 1, freshness: 5 },
+  spot: { feel: 4, freshness: 3, soreWhere: 'leg' }   // one sore spot in the hip, leg or foot
+};
+
 // Opens the app and waits for its startup to finish.
 //   now      wall-clock time in `tz`, e.g. '2026-03-11T09:00'
 //   tz       IANA zone; the whole process switches to it
@@ -138,7 +144,8 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
       reach('events').push({ id: 'ev', name: 'Regionals', type: 'Tournament', prepDays: 2, recoveryDays: 1, pointLength: null, ...ev });
       await reach('saveEvents')();
     },
-    checkIn: (date, values) => reach('saveReadiness')(date, { ...reach('DEFAULT_READINESS'), ...values }),
+    // `answers` is a kind of day from ANSWERS, or the check-in's own fields.
+    checkIn: (date, answers) => reach('saveReadiness')(date, { ...reach('DEFAULT_READINESS'), ...(ANSWERS[answers] || answers) }),
     setLimits: next => reach('saveLimits')(next),
     // Ticks exercises off, freezing the day first as the checkbox does.
     // `pick` chooses the rows; the default is all of them.

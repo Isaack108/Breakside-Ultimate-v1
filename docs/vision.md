@@ -39,9 +39,10 @@ This must work offline, without an account, and without a check-in. If the rest 
    - Depth jumps move to the Advanced tier, and Foundation uses lighter lift variations.
    - Phase 1's research and audit will decide the exact exercises.
 5. **Simple check-in for any watch or none.** Two taps: how you feel and how sore you are.
-   - One optional field takes the watch's own 0–100 readiness score, such as Garmin Body Battery, WHOOP recovery or Oura readiness. The app charts it, but it never changes the plan.
+   - Soreness of 3 or lower asks one more thing: all over, or one spot? An answer of 1 asks about pain or illness.
+   - One optional field takes the watch's own 0–100 readiness score, such as Garmin Body Battery, WHOOP recovery or Oura readiness. Sleep, overnight HRV, resting heart rate and stress are optional too. The app charts them, but they never change the plan.
    - Skipping the check-in gives the full workout.
-   - The field accepts a score from any source, so automatic connections can be added later without reworking it.
+   - The score field accepts one from any source, so automatic connections can be added later without reworking it.
 6. **Optional account and safe sync.** The whole app works without an account. Signing in keeps data the same across devices, with no Firebase setup by the player.
 7. **Progress view.** Simple trends for lifts, test results and consistency.
 8. **Player data basics.** A plain-language privacy page, data export, and account deletion that also removes the cloud copy.
@@ -101,6 +102,6 @@ On one real iPhone and one real Android phone:
 
 ## Open questions
 
-- **Which watch connects first?** The current app is built around a Garmin Forerunner 55. Garmin access is believed to need partner approval, so confirm that before promising it.
+- **Which watch connects first?** Garmin access is believed to need partner approval, so confirm that before promising it.
 - **Are there enough exercises for players with no gym?** Some strength categories may need new ones.
 - **How many players do the Spark plan's limits support?** Check current limits for hosting, storage and daily sync before launch.
