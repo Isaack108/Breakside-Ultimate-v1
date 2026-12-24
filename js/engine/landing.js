@@ -39,12 +39,12 @@ export function landingDrills(turn){
   }).filter(x=>x.drill);
 }
 // Puts the day's dose on its landing rows, and says when to do them. Other rows
-// come back as they were.
+// come back as they were. `landingSmall` marks a speed day after a hard day (see planner.js).
 export function doseLanding(rows, d){
   const first = rows.find(r=>r.catKey === LANDING_CAT);
   if(!first) return rows;
   const weeks = d.weeks;
-  const step = weeks < LANDING_STEPS[0] || (d.back && d.back.weeks) ? 'start' : !(d.counts.red > 0) ? 'small' : weeks < LANDING_STEPS[1] ? 'build' : 'full';
+  const step = weeks < LANDING_STEPS[0] || (d.back && d.back.weeks) ? 'start' : !(d.counts.red > 0) || d.landingSmall ? 'small' : weeks < LANDING_STEPS[1] ? 'build' : 'full';
   return rows.map(r=>{
     const slot = r.catKey === LANDING_CAT ? LANDING_SLOTS.findIndex(ids=>ids.indexOf(r.ex.id) >= 0) : -1;
     if(slot < 0) return r;

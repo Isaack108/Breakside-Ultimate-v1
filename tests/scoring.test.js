@@ -114,7 +114,8 @@ test('ticking anything freezes today; until then it follows changes', async () =
     await app.setGame(TUE, 4);
     return summarize(await app.openWeek(MON))[0];
   };
-  assert.equal(await withGameTomorrow(true), 'Mon open: red 5, skill 1 +ankle');
+  // Its stops and cuts go, because tomorrow is a hard day (see hard-days.test.js).
+  assert.equal(await withGameTomorrow(true), 'Mon open: red 1, skill 1 +ankle');
   assert.equal(await withGameTomorrow(false), 'Mon rest: -');
 });
 

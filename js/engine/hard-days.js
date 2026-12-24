@@ -1,0 +1,59 @@
+// Keeps hard work off the day before and the day after a hard day: a Medium-or-harder game
+// or practice, or a day in a tournament's taper, event or recovery window. Throwing, lifts,
+// easy running, accelerations and landing drills stay.
+import { TRAINABLE } from '../data.js';
+import { checklistCache, overridesCache, planIsOpen, todayStr } from '../storage/state.js';
+import { easierRow } from './check-in.js';
+import { loadsHard } from './limits.js';
+import { BUILD_UPS } from './readiness.js';
+import { FLYING } from './speed.js';
+import { TEST_SLOT } from './time-away.js';
+
+// Top speed, hard cuts and turns, reactive jumps, layouts.
+export const HARD_AREAS = ['speed', 'cutting', 'jumping'];
+// All-out intervals, on foot or on a bike.
+const BIKE_SPRINTS = ['b5', 'b6'];
+export const isHardWork = ex => loadsHard(ex, HARD_AREAS) || loadsHard(ex, ['running']) || BIKE_SPRINTS.indexOf(ex.id) >= 0;
+
+// Skill drills whose tags are lighter but whose reps still end in a sprint or a jump: timed
+// cuts, ladder exits, box-outs that finish with a jump, and throw-and-chase.
+const SPRINT_OR_JUMP_DRILLS = ['s6', 's8', 's12', 's14'];
+export const tooHardNearby = ex => isHardWork(ex) || SPRINT_OR_JUMP_DRILLS.indexOf(ex.id) >= 0;
+
+export const isHardDay = status => !!status && !status.isOff && !!status.meta.blocksHeavy;
+export const isDayAfterHard = d => isHardDay(d.prev);
+// The hard day itself counts too: a lift after practice, or throwing in a taper.
+export const isNearHardDay = d => !d.status.isOff && [d.status, d.prev, d.next].some(isHardDay);
+// Accelerations fit the day after an ordinary hard day, but never the hard day itself, the
+// day before one, or the day after a tournament window.
+export const accelerationsFit = d => !isHardDay(d.status) && !isHardDay(d.next) && !(isHardDay(d.prev) && d.prev.source !== 'manual');
+
+// What stands in for an exercise the player swapped in, or on a day that was already started
+// or locked, has a slot of its own, so a tick never lands on the exercise it stood in for.
+const CLEAR_SLOT = ':clear';
+const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && r.baseExId !== FLYING && !r.slotKey.endsWith(TEST_SLOT) &&   // flying 10s: see checkFlying
+  (r.color === 'red' ? r.catKey !== 'acceleration' || r.ex.id === BUILD_UPS || !accelerationsFit(d) : tooHardNearby(r.ex));
+// The day's exercises with hard work replaced by something easier of its kind, or left out:
+// of a speed day at most the accelerations stay. What is ticked stays too, and so does an
+// exercise whose stand-in for a check-in is ticked. Returns the same list when nothing changes.
+export function clearOfHardDays(d, rows){
+  if(d.status.isOff || !planIsOpen(d.plan)) return rows;
+  const ticked = Array.from(checklistCache[d.dateStr] || []), near = isNearHardDay(d), out = [];
+  let changed = false;
+  rows.forEach(r=>{
+    const slot = d.plan || r.ex.id !== r.baseExId ? CLEAR_SLOT : '';
+    const kept = !near || !goes(d, r) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
+    if(kept && !(slot && ticked.some(k=>k.startsWith(r.slotKey + slot)))){ out.push(r); return; }
+    changed = true;
+    const stand = r.color === 'red' ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, slot, tooHardNearby);
+    if(stand) out.push(stand);
+  });
+  return changed ? out : rows;
+}
+
+const AFTER_HARD_NOTE = 'Accelerations only, the day after a hard day. If your legs feel heavy, stop after 4 and still tick it';
+// What the acceleration card says the day after a hard day. A day that is over keeps its own note.
+export const afterHardNote = d => isDayAfterHard(d) && d.dateStr >= todayStr ? AFTER_HARD_NOTE : '';
+// What the day says when a hard day turned up next to it after it was started or locked.
+export const tookHardNote = d => d.tookHard && d.dateStr >= todayStr
+  ? 'There is a hard day next to this one now, so hard sprints, cuts and jumps are out.' : '';

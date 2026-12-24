@@ -139,7 +139,7 @@ test('never on a hard day, the day before or after one, or a pickup day, over ma
         assert.deepEqual([level(date), level(add(date, -1)) >= MEDIUM, level(add(date, 1)) >= MEDIUM], [0, false, false], seasonPhase + ' ' + JSON.stringify(days));
       }
       const day = speedDay(w);
-      if(day && level(add(day, -1)) >= MEDIUM){ onlyAfterHard++; assert.match(accel(w, day).orderNote, /flying sprints need fresher legs/); }
+      if(day && level(add(day, -1)) >= MEDIUM){ onlyAfterHard++; assert.match(accel(w, day).orderNote, /Accelerations only, the day after a hard day/); }
       for(const [date] of days) await app.setGame(date, 0);
     }
   }));

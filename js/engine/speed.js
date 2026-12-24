@@ -5,6 +5,7 @@ import { findCategory, findExercise } from '../data.js';
 import { addDays, mondayOf } from '../util.js';
 import { checklistCache, compliance, planCache, planIsOpen, readinessCache, settings, todayStr } from '../storage/state.js';
 import { getEventPhase } from './calendar.js';
+import { afterHardNote } from './hard-days.js';
 import { exerciseBlocked, isAdvanced } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
@@ -33,7 +34,7 @@ export function doseSpeed(rows, d){
     if(r.slotKey.endsWith(TEST_SLOT)) return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: '3x10m, 90-120s rest', timeShare: 0.5 }), orderNote: FIRST_RUNS_NOTE });
     return Object.assign({}, r, {
       ex: r.ex.id === ACCEL_SPRINTS ? Object.assign({}, r.ex, { vol: '6x' + metres + 'm, 90-120s rest' }) : r.ex,
-      orderNote: [r.orderNote, d.flyingNote].filter(Boolean).join('. ') || null
+      orderNote: [r.orderNote, afterHardNote(d) || d.flyingNote].filter(Boolean).join('. ') || null
     });
   });
 }

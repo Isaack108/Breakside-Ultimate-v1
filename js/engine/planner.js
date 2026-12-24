@@ -6,6 +6,7 @@ import {
   lockedDayPrescriptions, planCache, planIsOpen, readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
+import { accelerationsFit, isDayAfterHard, isHardDay } from './hard-days.js';
 import { hasLanding, landingDaysPerWeek, landingDrills } from './landing.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { HAMSTRING_CAT, nordicSetsFor } from './practice.js';
@@ -165,7 +166,8 @@ const PLACE_PENALTY = {
 const SHARED_DAY_RED_MAX = 2;     // speed and a lift on the same day
 const SHARED_DAY_ORANGE_MAX = 2;
 const HARD_DAY_ORANGE_MAX = 2;    // a lift after a game or practice
-const AFTER_HARD_RED_MAX = 2;     // sprinting the day after one
+const AFTER_HARD_RED_MAX = 1;     // accelerations only, the day after one
+const PICKUP_RED_MAX = 2;         // before a pickup, which is running too
 // The week's minimum number of lifts: two while building, one in-season,
 // since one heavy session a week is enough to hold strength.
 const MIN_LIFTS = { offseason: 2, preseason: 2, inseason: 1 };
@@ -280,7 +282,7 @@ export function computeCustomWeek(dates){
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
       if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.isRest = !!plan.rest;
-        d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.nordicShort = !!plan.nordicShort;
+        d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
         // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
         if(plan.weeks !== undefined) d.weeks = plan.weeks; }
       redTarget = Math.max(0, redTarget - d.counts.red);
@@ -317,8 +319,7 @@ export function computeCustomWeek(dates){
     return { meta: st.meta, isOff: st.isOff, source: st.source };
   }
   info.forEach(d=>{ d.prev = adjacentStatus(d.dateStr, -1); d.next = adjacentStatus(d.dateStr, 1); });
-  // A hard day: a Medium-or-harder game or practice, or a tournament window day.
-  const hard = s => !s.isOff && !!s.meta.blocksHeavy;
+  const hard = isHardDay;
   const isEventWindow = s => s.source === 'event' || s.source === 'taper' || s.source === 'recovery';
   // A game or hard practice you entered yourself, as opposed to a tournament window.
   const isSessionDay = d => d.cls === 'blocked' && d.status.source === 'manual';
@@ -422,7 +423,7 @@ export function computeCustomWeek(dates){
   // Max-speed work never goes on a hard day, the day before one, the first day
   // back after time off, or the day after a tournament window: fatigued
   // hamstrings sprinting is the classic strain setup. The day after a game or
-  // practice you entered is allowed, but costed and kept short.
+  // practice you entered is allowed for accelerations, when no clearer day is free.
   function canSprint(d){
     if(isSessionDay(d) || isReentryDay(d)) return false;
     if(!d.next.isOff && d.next.meta.buffersRed) return false;
@@ -479,9 +480,14 @@ export function computeCustomWeek(dates){
   // let the first claim the slot the next needed.
   function placeRestRedAndOrange(){
     const room = d => Math.max(0, Math.min(Math.floor(dayLoadCap(d) - totalLoad(d)), isReentryDay(d) ? REENTRY_SESSION_MAX : 99));
-    const redDays = redTarget > 0 ? trainPool.filter(canSprint) : [];
-    const orangeDays = orangeTarget > 0 ? trainPool.filter(canLift) : [];
+    // The day after a hard day only has accelerations, so it is used only when no clearer
+    // day is free. Speed is never split: a day that already has some is the week's speed day.
     const fixedRed = info.filter(d=>d.fixed && d.counts.red > 0);
+    const canRun = catsForPlan('red').some(c=>c.key === 'acceleration');
+    const speedDays = redTarget > 0 && !fixedRed.length ? trainPool.filter(d=>canSprint(d) && room(d) > 0) : [];
+    const clearDays = speedDays.filter(d=>!isDayAfterHard(d) && d !== preferredRest);
+    const redDays = clearDays.length ? clearDays : speedDays.filter(d=>!isDayAfterHard(d) || canRun);
+    const orangeDays = orangeTarget > 0 ? trainPool.filter(canLift) : [];
     const fixedOrange = info.filter(d=>d.fixed && d.counts.orange > 0);
     const orangeOptions = [[]];
     orangeDays.forEach((a, i)=>{
@@ -497,6 +503,7 @@ export function computeCustomWeek(dates){
           const shared = !!r && opt.indexOf(r) >= 0;
           let redCap = RED_SESSION_MAX;
           if(r && hard(r.prev)) redCap = Math.min(redCap, AFTER_HARD_RED_MAX);
+          if(r && r.cls === 'semi') redCap = Math.min(redCap, PICKUP_RED_MAX);
           if(shared) redCap = Math.min(redCap, SHARED_DAY_RED_MAX);
           const redPlaced = r ? Math.max(0, Math.min(redTarget, room(r), redCap)) : 0;
           const caps = opt.map(o=>{
@@ -514,7 +521,9 @@ export function computeCustomWeek(dates){
           if(redTarget > 0 && !fixedRed.length && !redPlaced) score += PLACE_PENALTY.missedSpeed;
           if(liftDays.length === 1 && !fixedOrange.length && orangeTarget >= 4) score += PLACE_PENALTY.singleLiftDay;
           if(rest) score += restCost(rest);
-          if(redPlaced) score += sprintCost(r);
+          // A short speed day after a hard one is still the week's speed session, so its size
+          // doesn't count against it.
+          if(redPlaced) score += sprintCost(r) - (isDayAfterHard(r) && redPlaced < redTarget ? PLACE_PENALTY.unplacedUnit : 0);
           liftDays.forEach(o=>{ score += liftCost(o); });
           if(redPlaced && liftDays.indexOf(r) >= 0) score += PLACE_PENALTY.sprintWithLift;
           const reds = fixedRed.concat(redPlaced ? [r] : []);
@@ -584,7 +593,7 @@ export function computeCustomWeek(dates){
   // before it. A day that is over keeps what it had, one that was never started is left as it
   // was planned, and days still to come are planned as if training goes on.
   function placeReturn(){
-    const planned = d => d.plan ? d.plan.rows.some(r=>r.catKey === 'acceleration' && r.exId !== BUILD_UPS)
+    const planned = d => d.plan ? accelerationsFit(d) && d.plan.rows.some(r=>r.catKey === 'acceleration' && r.exId !== BUILD_UPS)
       : d.counts.red > 0 && catsForPlan('red').some(c=>c.key === 'acceleration');
     const accelerates = d => !!d.firstRuns || (planned(d) && !d.status.isOff && !isEasyScale(d.readinessScale.scale) && !hasSoreSpot(d));
     const known = standings(dates), st = known[todayStr];
@@ -679,6 +688,7 @@ export function computeCustomWeek(dates){
     add(extra);
   }
   placeLanding();
+  info.forEach(d=>{ if(!d.plan) d.landingSmall = d.landing && d.counts.red > 0 && isDayAfterHard(d); });
   // Days until the next practice, game or tournament day, up to `max`. An empty taper day
   // is not one of them; a practice inside a taper or recovery window is.
   function daysToNextSession(d, max){
@@ -740,7 +750,7 @@ export function computeCustomWeek(dates){
     info.forEach(d=>{
       if(d.status.isOff) return;
       if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !changesDay(d) && !(d.back && !d.back.top) && d.cls === 'open' && !d.isRest && !unavailable(d) &&
-        !hard(d.next) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0)){
+        !hard(d.next) && !hard(d.prev) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0)){
         d.buildUps = true;
         lost = 0;
       }

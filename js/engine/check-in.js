@@ -7,6 +7,7 @@
 import { findCategory, findExercise, TRAINABLE } from '../data.js';
 import { checklistCache, overridesCache, planIsOpen } from '../storage/state.js';
 import { levelSet } from './calendar.js';
+import { HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby } from './hard-days.js';
 import { LANDING_CAT } from './landing.js';
 import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, loadsAny, loadsHard } from './limits.js';
 import { makeRow } from './planner.js';
@@ -15,16 +16,11 @@ import { BUILD_UPS, changesDay, hasSoreSpot, isEasyScale, isLighterScale, isTrim
 import { findSwap, FLYING } from './speed.js';
 import { returnPracticeAdvice } from './time-away.js';
 
-// Top speed, hard cuts and turns, reactive jumps, layouts.
-const HARD_AREAS = ['speed', 'cutting', 'jumping'];
 const tooHard = ex => loadsHard(ex, HARD_AREAS);
 // Any sprint, jump or cut, however easy. The field warm-up stays and is eased instead.
 const badForSpot = ex => ex.id !== FIELD_WARM_UP && loadsAny(ex, HARD_AREAS);
 const ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
 const BALANCE = 'g13', CALF_RAISE = 'g14', EASY_THROWING = 's19';
-// All-out intervals, on foot or on a bike. They wait while someone eases back.
-const BIKE_SPRINTS = ['b5', 'b6'];
-const waitsForReturn = ex => tooHard(ex) || loadsHard(ex, ['running']) || BIKE_SPRINTS.indexOf(ex.id) >= 0;
 const reactiveJump = ex => loadsHard(ex, ['jumping']);
 const PLANNED_CUTS = 'g26', BUILD_UP_PART = 'g27', EASY_RUNS_PART = 'g28';
 // Work put in by the check-in has slots of its own, so its ticks never land on the
@@ -49,14 +45,15 @@ function staysInReturn(r, back){
   }
   return !back.hurt || (r.catKey !== LANDING_CAT && r.ex.id !== PLANNED_CUTS);
 }
-const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && waitsForReturn(r.ex)) || (back.noJumps && r.advanced && reactiveJump(r.ex)));
+const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && isHardWork(r.ex)) || (back.noJumps && r.advanced && reactiveJump(r.ex)));
 const staysOnEasy = r => !isTraining(r) && !isWarmUp(r) && (r.catKey !== SESSION_WARM_UP || r.ex.id === BALANCE_PART) && r.catKey !== LANDING_CAT && r.catKey !== HAMSTRING_CAT && r.ex.id !== CALF_RAISE;
 
 // The easier exercise that stands in for a hard one: another of its kind, the plain
 // lift behind an Advanced lift-and-jump pair, or an easy run for conditioning, unless
-// the day already has one. Null when nothing fits.
-function easierRow(r, rows, overrides, slot){
-  const out = slot === SORE_SLOT ? badForSpot : slot === BACK_SLOT ? waitsForReturn : tooHard;
+// the day already has one. Null when nothing fits. `tooHardNow` is what the day can't have,
+// and the planned exercise comes back if only a swap was too hard.
+export function easierRow(r, rows, overrides, slot, tooHardNow){
+  const out = tooHardNow || (slot === SORE_SLOT ? badForSpot : slot === BACK_SLOT ? isHardWork : tooHard);
   const from = findCategory(r.color, r.catKey);
   if(!from) return null;
   const isEasyRun = key => key === 'tempo' || key === 'aerobic_base';
@@ -67,7 +64,7 @@ function easierRow(r, rows, overrides, slot){
     if(!cat) continue;
     const fits = cat.list.filter(ex=> !out(ex) && !ex.swapOnly && (isAdvanced() || !ex.tier) && !exerciseBlocked(ex) && !rows.some(x=>x.ex.id === ex.id));
     if(!fits.length) continue;
-    const slotKey = r.slotKey + slot, planned = fits[turn % fits.length];
+    const slotKey = r.slotKey + slot, planned = (tooHardNow && fits.find(ex=>ex.id === r.baseExId)) || fits[turn % fits.length];
     const swapped = findSwap(cat, overrides[slotKey]);
     return Object.assign({}, r, makeRow(r.color, cat, swapped && !out(swapped) && !exerciseBlocked(swapped) ? swapped : planned, planned, slotKey, r.occurrence, r.orderRank, r.orderIndex),
       r.color === 'blue' ? { orderNote: null } : {});
@@ -152,7 +149,8 @@ export function swapFitsCheckIn(d, r, ex){
   if(r.baseExId === BUILD_UPS) return false;
   const scale = d.readinessScale.scale;
   if(hasSoreSpot(d) && badForSpot(ex)) return false;
-  if(d.back && r.catKey !== LANDING_CAT && ((!d.back.hard && waitsForReturn(ex)) || (d.back.noJumps && reactiveJump(ex)))) return false;
+  if(isTraining(r) && isNearHardDay(d) && tooHardNearby(ex)) return false;
+  if(d.back && r.catKey !== LANDING_CAT && ((!d.back.hard && isHardWork(ex)) || (d.back.noJumps && reactiveJump(ex)))) return false;
   if(isEasyScale(scale)) return !isTraining(r) && !tooHard(ex);
   return !isLighterScale(scale) || !tooHard(ex);
 }

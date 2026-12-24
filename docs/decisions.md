@@ -16,6 +16,17 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Hard work stays off the days next to a hard day
+
+PR 13 of the [change plan](research/change-plan.md#10-hard-work-next-to-hard-days), built: change 10, option B. The rules are in [training-principles.md](training-principles.md#next-to-a-hard-day), and the reasons in [the plan](plans/pr-13.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **Hard drills are left out the day after too,** and on the hard day itself. Option B names only the day before.
+- **Four drills count as hard although their limit tags are lighter:** cone reads, ladder exits, box-outs and throw-and-chase all end in a sprint or a jump. That leaves one easy drill of each kind, so these days vary less.
+- **Speed on a pickup day is at most 2 units.** More of it lands there now that the day after a hard day is avoided, and the pickup is running too.
+- **Speed is never split.** With 1 unit on the day after a hard day, the rest would otherwise have come back as a second speed day.
+- **A stand-in on a day already started has a slot of its own,** like the check-in's, so a tick stays with its drill.
+- **On the previous version, a started day still shows the hard work.** Nothing is overwritten in a loop.
+
 ### A player who has been away is asked why, then eased back
 
 PR 12 of the [change plan](research/change-plan.md#5-coming-back-after-time-away), built: change 5, option C. The rules are in [training-principles.md](training-principles.md#coming-back), and the reasons in [the plan](plans/pr-12.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
@@ -36,7 +47,7 @@ PR 12 of the [change plan](research/change-plan.md#5-coming-back-after-time-away
 
 PR 11 of the [change plan](research/change-plan.md#4-building-up-to-top-speed), built: the rest of change 4. The rules are in [training-principles.md](training-principles.md#placing-the-week), and the reasons in [the plan](plans/pr-11.md). The change plan asked only for 4 trained weeks and 4 acceleration sessions. The rest was decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
 
-- **None the day after a hard session.** PR 13 will apply that to all hard work, but a new sprint shouldn't wait for it. A player with three hard sessions a week therefore never gets them.
+- **None the day after a hard session.** PR 13 later applied that to all hard work. A player with three hard sessions a week therefore never gets them.
 - **Accelerations come back first** after a break, five quiet days, pain, illness, a sore spot in the leg or clearing a limit on sprints. Clearing one saves its date in the settings (`sprintsBackOn`), which the previous version keeps and ignores. PR 12 added easing back on top, and that date now covers every limit on the legs.
 - **They grow with the sessions done, not with trained weeks.** Skipping them never makes them longer.
 - **They can't start within five days before a tournament.** The change plan's week would have meant never for players with two practices a week and a tournament every second weekend.
