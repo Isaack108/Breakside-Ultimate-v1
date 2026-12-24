@@ -3,7 +3,7 @@ import { findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
 import { addDays, dayOfWeekName, daysBetween } from '../util.js';
 import {
   checklistCache, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
-  lockedDayPrescriptions, planCache, readinessCache, settings, todayStr
+  lockedDayPrescriptions, planCache, planIsOpen, readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
 import { hasLanding, landingDaysPerWeek, landingDrills } from './landing.js';
@@ -15,6 +15,7 @@ import {
   speedDaysLostBefore
 } from './readiness.js';
 import { canSnapshot, missedLoadMultiplier, scoreOn, weeksTrainedBefore } from './scoring.js';
+import { flyingFor } from './speed.js';
 
 // ---------- session-building engine ----------
 // Blue's categories are NOT complementary — RSA, aerobic tempo and
@@ -719,6 +720,22 @@ export function computeCustomWeek(dates){
     });
   }
   placeBuildUps();
+
+  // Relaxed flying 10s join a speed day clear of hard days, pickups and other speed days.
+  // They take no units, so nothing else moves. A day already started is checked again but
+  // never given any, and one that is over keeps what it had.
+  function placeFlying(){
+    info.forEach(d=>{
+      if(!d.counts.red) return;
+      const before = d.idx ? info[d.idx - 1].counts : (planCache[addDays(d.dateStr, -1)] || {}).counts;
+      const fresh = d.cls === 'open' && d.counts.red >= 2 && canSprint(d) && !hard(d.prev) && !(before && before.red > 0);
+      const { reps, note } = flyingFor(d, { fresh, daysToEvent: daysToNextEvent(d) });
+      d.flying = d.plan ? d.plan.flying || 0 : reps;
+      d.flyingOff = !!d.plan && planIsOpen(d.plan) && !reps;
+      d.flyingNote = d.flying && !d.flyingOff ? '' : note;
+    });
+  }
+  placeFlying();
 
   // The counts here are the whole day. What a low check-in takes out comes off when the
   // exercises are built (see week.js), so the week is planned as if nothing was removed.

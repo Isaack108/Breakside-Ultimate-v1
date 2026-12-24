@@ -28,7 +28,7 @@ Its injury-mitigation features (game buffers, the Foundation gate, the landing c
 | Orange | Strength and power. A lighter dose in Foundation, the 4-week wave in Advanced |
 | Skill | Throwing, cutting footwork, contested disc, disc-in-hand conditioning |
 | Blue | Small-sided games, tempo, bike work, aerobic base. Repeat sprints and shuttles in Advanced only |
-| Red | Acceleration, deceleration, change of direction. Top speed, 180° turns and reactive jumps in Advanced only |
+| Red | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. All-out sprints, 180° turns and reactive jumps in Advanced only |
 | Prevention | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work |
 | Recovery | Mobility, foam rolling, light core work, breathing |
 
@@ -80,17 +80,29 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 
 - All on one day a week, never split (tier B).
 - Never on a Medium-or-harder game or practice day, the day before one, the day after a tournament window, or the first day back after two or more days off. Sprinting on fatigued hamstrings is the classic strain setup.
-- Allowed the day after an ordinary game, but penalized and limited to 2 units. In Foundation that is still the whole session, which has no top speed.
+- Allowed the day after an ordinary game, but penalized and limited to 2 units. In Foundation that is still the whole session, without flying 10s.
 
 **What a Foundation speed day holds**
 
 - **Accelerations, stops and planned cuts.** Stops and 45° or 90° cuts are at moderate speed, where the [research report](research/field-sports-training.md) starts beginners (section 2).
-- **No top speed.** All-out sprinting in week 1 is a hamstring risk, and the report adds flying sprints only after 4–6 weeks. Relaxed flying 10s come later ([change plan](research/change-plan.md#4-building-up-to-top-speed)). Until then the acceleration card says that practice supplies the fast running.
+- **No all-out sprints.** Sprinting flat out in week 1 is a hamstring risk, and the report adds flying sprints only after 4–6 weeks. Relaxed flying 10s come then (below).
 - **Skipping *Top-speed sprinting* removes the accelerations and falling starts too,** the sprints inside skill drills (cut-timing reads, ladder exits, throw-and-chase), and in Advanced the sled sprints and the depth jumps that end in a sprint. Easier trims them. A player with a pulled hamstring expects that limit to cover every sprint. Stops and cuts stay unless *Short sprints & cutting* is skipped.
 - **The field warm-up slows down with that limit, in both tiers.** While *Top-speed sprinting* is skipped, its build-up runs to 80–90% become easy runs under 70%, so it still warms the player up without fast running.
 - **No 5-10-5s.** The report brings in 135–180° turns after the first 8–12 weeks.
 - **Six accelerations, growing with trained weeks:** 10 m in weeks 1–2, 15 m in week 3, 20 m from week 4. Falling starts stay at 10 m. The distance is the same in both tiers, so unlocking Advanced never changes a finished day.
 - **Rest** is 90–120 seconds after accelerations and about 4 minutes after top-speed sprints, in both tiers.
+
+**Relaxed flying 10s (Foundation)**
+
+A 20 m run-in, 10 m fast but relaxed, and about 4 minutes between runs: the report's version for untrained runners ([section 2](research/field-sports-training.md) [A/B]). Some near-top-speed running goes with fewer hamstring injuries, though the studies only observed players [A]. They count as max-speed sprints for every rule here. The conditions are ours (tier C).
+
+- **They start after 4 trained weeks and 4 acceleration sessions.** A week can count with little sprinting in it, so weeks alone aren't enough.
+- **Two at first, one more for every two sessions done in the last six weeks, four at most.** The report's range is 2–4. Seven or eight a week above 90% weakened hamstrings in one study, so practices have room on top.
+- **Only on fresh legs.** Not the day after a Medium-or-harder session or another speed day, because the report leaves 48 hours between hard sprint sessions [A/B]. Not on a pickup day, or in a week with a single unit of speed. The accelerations stay.
+- **Accelerations come back first after time away.** They need one session in the last two weeks and two in the last four, and one since the last five quiet days in a row, or since a check-in with pain, illness or a sore spot in the leg. Trained weeks never go down, so without this someone could sprint near top speed on the first day back.
+- **They never start within five days before a tournament.** The change plan says a week for new work, but with practices twice a week and a tournament every second weekend, every speed day is six days before one.
+- **A day already started is checked again.** Unticked ones go if a hard game is added next to it. They are never added to such a day.
+- **With three hard sessions a week, no speed day is fresh enough.** Those players keep accelerations, and practices supply the fast running.
 
 **Strength**
 
@@ -102,6 +114,7 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 
 - Never the day before a Medium-or-harder session, on a pickup day, or on a day with both speed and a lift.
 - The day after a hard session it is easy aerobic work or tempo only.
+- **Tempo runs are easy, under 70% of top speed.** The report says to avoid 70–95% (section 2 [A/B]).
 - **Foundation has no repeat sprints or shuttles,** because they mean 180° turns while tired. In pre-season, small-sided games and the bike take their place. In-season it is tempo or the bike, since practices already supply the games.
 - **Nobody to play small-sided games with?** After 4 trained weeks the swap menu offers 2 sets of 5 x 20 m, straight and relaxed. The planner never picks it by itself.
 - **No bike?** Every bike session's swap menu offers a run that needs no equipment and isn't already on that day, unless running is skipped as an injury limit.
@@ -342,7 +355,10 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Speed on one day a week | Yes | B |
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
 | Reactive jumps kept out of Foundation | Yes | B |
-| Top speed, 180° turns and repeat sprints kept out of Foundation | Yes | B |
+| All-out sprints, 180° turns and repeat sprints kept out of Foundation | Yes | B |
+| Relaxed flying 10s: distance, rest and number | 20 m run-in and 10 m; 4 min; 2 to 4 | B |
+| When they start, grow and pause | 4 trained weeks and 4 sessions; see [Placing the week](#placing-the-week) | C |
+| Tempo runs | Under 70% | B |
 | Rest after accelerations and top-speed sprints | 90–120 s; about 4 min | B |
 | Acceleration distance by trained week | 10, 10, 15, then 20 m | C |
 | Solo runs: when they unlock, and their dose | 4 trained weeks; 2 sets of 5 x 20 m | C |
@@ -449,7 +465,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

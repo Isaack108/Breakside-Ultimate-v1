@@ -55,6 +55,8 @@ export function nextQuestion(r){
 export const followUps = r => ({ soreWhere: asksWhere(r), cause: asksCause(r) });
 // One sore spot or pain may last longer than today, which is what injury limits are for.
 export const opensLimits = r => (asksWhere(r) && (r.soreWhere === 'leg' || r.soreWhere === 'upper')) || (asksCause(r) && r.cause === 'pain');
+// Answers after which fast running waits until accelerations have gone well again.
+export const holdsBackSprints = r => (asksWhere(r) && r.soreWhere === 'leg') || (asksCause(r) && (r.cause === 'pain' || r.cause === 'ill'));
 // What to do about pain or illness, from change 5 of the change plan. A clinician has to
 // check this wording before v1.0.
 const PAIN_ADVICE = [
@@ -101,7 +103,7 @@ export function speedDaysLost(lost, { red, trimmed, plan }){
   if(red > 0) return trimmed ? lost + 1 : 0;
   return plan && hasBuildUps(plan) && !trimmed ? 0 : lost;
 }
-export const SPEED_LOOKBACK_DAYS = 21;
+const SPEED_LOOKBACK_DAYS = 21;
 export function speedDaysLostBefore(mondayStr){
   let lost = 0;
   for(let i = SPEED_LOOKBACK_DAYS; i >= 1; i--){
