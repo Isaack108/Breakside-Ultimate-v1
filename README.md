@@ -445,8 +445,18 @@ In Advanced, Orange sessions cycle: weeks 1–3 step up in RPE, week 4 deloads.
 Match the **RPE**, not a fixed weight. Adjust load up or down to hit it.
 
 The wave **pauses** during tapers, events and recovery windows, and in weeks whose
-lifts mostly didn't happen (under half the lift exercises ticked), so it stays in
-phase with your season and your actual training. Rest days don't pause it.
+lifts mostly didn't happen (under half the lift exercises ticked, or nothing on
+record), so it stays in phase with your season and your actual training. Rest days
+don't pause it.
+
+The wave **restarts at week 1**, with the lifts you were on, after either:
+
+- 14 days in a row with no training: nothing ticked, no Medium-or-harder game or
+  practice, no tournament, and no set or activity logged
+- two full Monday-to-Sunday weeks without lifting, even if you kept practicing
+
+If you trained somewhere else, log it by hand in the Athlete tab. It counts as
+lifting only on a day the plan had a lift.
 
 Log your sets with **▤** so you can check the wave is real: in Advanced, week 3 should be
 heavier than week 1 at the same RPE. If it is not, the wave is not working, and
@@ -493,7 +503,7 @@ contrast complexes, resisted and overspeed sprints, live layout D — assumes a 
 base is one of the most common avoidable injury paths, so it is gated on **both**
 of these, not either:
 
-**Time served:** 10 weeks of Foundation training at 80%+ adherence. Weeks below
+**Time served:** 16 weeks of Foundation training at 80%+ adherence. Weeks below
 the floor do not advance the clock.
 
 **Test battery** (Athlete tab → *Log test battery*, retest every 4–6 weeks):

@@ -51,9 +51,9 @@ export function evaluateTest(t){
   return out;
 }
 // Adherence gate: only weeks where >=80% of prescribed work was completed
-// advance the 10-week clock. Weeks below that do not count — the point of the
+// advance the 16-week clock. Weeks below that do not count — the point of the
 // time requirement is time actually trained, not time elapsed.
-export const FOUNDATION_WEEKS_REQUIRED = 10;
+export const FOUNDATION_WEEKS_REQUIRED = 16;
 const ADHERENCE_FLOOR = 0.8;
 function weeklyComplianceRollup(){
   const byWeek = {};

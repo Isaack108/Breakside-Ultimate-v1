@@ -83,12 +83,162 @@ test('one tournament weekend holds the wave for two weeks, because the Monday re
   assert.deepEqual(waveWeeks(app), [1, 2, 2, 2, 3, 4]);
 });
 
-test('LOOKS WRONG: weeks the app was not opened count as trained', async () => {
-  // Only the last 13 days can be scored, and a week with no scores is treated as
-  // done. Five weeks away with no training lands on the deload week.
+// ---------- time away ----------
+// The rules are change 5 in docs/research/change-plan.md, plus the owner's rule
+// about weeks without lifting in docs/decisions.md.
+const LIFTED = { p: 10, d: 10, status: 'complete', op: 6, od: 6 };
+const RAN = { p: 10, d: 5, status: 'partial', op: 0, od: 0 };
+const PLAYED = { p: 3, d: 3, status: 'played', op: 0, od: 0 };
+const MISSED = { p: 10, d: 0, status: 'missed', op: 6, od: 0 };
+const OFF = { p: 0, d: 0, status: 'off', op: 0, od: 0 };
+// The app at 9:00 on `now`, with these days on record since `start`.
+async function withDays(now, days, start = MON){
+  const app = await openApp({ now: now + 'T09:00', seed: { progressionStart: start, settings2: { foundationStart: start, checklistDateKeyedSince: start } } });
+  app.set('compliance', days);
+  app.call('clearProgressionMemo');
+  return app;
+}
+// Day 0 is MON.
+function day(n){
+  const d = new Date(2026, 2, 2 + n), two = x => String(x).padStart(2, '0');
+  return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+}
+const onDays = (record, ...ns) => Object.fromEntries(ns.map(n => [day(n), record]));
+const waveOn = (app, n) => app.call('getProgressionWeek', day(n));
+
+test('weeks the app was not opened do not count as trained: after five weeks away the wave is at week 1', async () => {
   const first = await openMonday();
   const app = await openApp({ now: '2026-04-08T09:00', storage: first.storage });
-  assert.equal(app.call('getProgressionWeek', '2026-04-08'), 4);
+  assert.equal(app.call('getProgressionWeek', '2026-04-08'), 1);
+  assert.equal(app.call('getProgressionWeek', '2026-04-15'), 2, 'the weeks ahead go to plan again');
+});
+
+test('coming back to a heavy week: a month away restarts the wave with the same lifts', async () => {
+  const app = await openMonday();
+  await app.liveThrough(MON, '2026-03-15', everything);
+  assert.equal(waveOn(app, 14), 3, 'week 3, RPE 8-9, was next');
+  const lifts = w => w.days.flatMap(d => w.rowsByDate[d.dateStr]).filter(r => r.color === 'orange').map(r => r.ex.id);
+  const before = await app.openWeek(MON);
+  const back = await openApp({ now: '2026-04-13T09:00', storage: app.storage });
+  const week = await back.openWeek('2026-04-13');
+  assert.equal(week.progWeek, 1);
+  assert.deepEqual(lifts(week), lifts(before));
+  assert.deepEqual(lifts(await back.openWeek(MON)), lifts(before), 'the weeks already trained are unchanged');
+  assert.deepEqual([0, 7].map(n => waveOn(back, n)), [1, 2]);
+});
+
+test('after a full wave, time away brings the next set of lifts, as it would have anyway', async () => {
+  const cycle = async trained => (await withDays(day(63), onDays(LIFTED, ...trained))).call('progressionCycle', day(63));
+  assert.deepEqual([await cycle([2, 9, 16]), await cycle([2, 9, 16, 23])], [0, 1]);
+});
+
+test('one week with nothing on record pauses the wave but does not restart it', async () => {
+  const app = await withDays(day(21), onDays(LIFTED, 2, 4, 9, 11));
+  assert.deepEqual([0, 7, 14, 21, 28].map(n => waveOn(app, n)), [1, 2, 3, 3, 4]);
+});
+
+test('14 empty days in a row restart the wave; 13 do not', async () => {
+  // Lifted in weeks 1 and 2, last on Friday (day 11), so the first empty day is Saturday.
+  const back = async n => waveOn(await withDays(day(n), onDays(LIFTED, 2, 4, 9, 11)), n);
+  assert.equal(await back(25), 3, 'Friday, after 13 empty days');
+  assert.equal(await back(26), 1, 'Saturday, after 14');
+});
+
+test('the wave stays restarted once you train again, and moves on from there', async () => {
+  // Back on Wednesday of the sixth week (day 37).
+  const app = await withDays(day(49), onDays(LIFTED, 2, 4, 9, 11, 37, 39, 44, 46));
+  assert.deepEqual([0, 7, 35, 42, 49].map(n => waveOn(app, n)), [1, 2, 1, 2, 3]);
+});
+
+test('missed days and days marked off are still time away', async () => {
+  for(const record of [MISSED, OFF]){
+    const app = await withDays(day(28), { ...onDays(LIFTED, 2, 4, 9, 11), ...onDays(record, ...Array.from({ length: 16 }, (_, i) => 12 + i)) });
+    assert.equal(waveOn(app, 28), 1, record.status);
+  }
+});
+
+test('any training breaks up the time away: a session, a practice, a tournament, an activity or a logged set', async () => {
+  // Lifted until Friday (day 11), then nothing until Monday (day 28) but one thing on day 19.
+  const back = async setup => {
+    const app = await withDays(day(28), onDays(LIFTED, 2, 4, 9, 11));
+    if(setup) await setup(app);
+    app.call('clearProgressionMemo');
+    // The second rule, two weeks without lifting, would restart it too, so only the first is asked here.
+    return app.call('awayFrom', day(28));
+  };
+  const record = r => app => app.set('compliance["' + day(19) + '"]', r);
+  assert.equal(await back(), true);
+  assert.equal(await back(record(RAN)), false);
+  assert.equal(await back(record(PLAYED)), false);
+  assert.equal(await back(app => app.addEvent({ start: day(19), end: day(19) })), false);
+  assert.equal(await back(app => app.set('activities', [{ id: 'a', date: day(19), type: 'Run' }])), false);
+  assert.equal(await back(app => app.set('overloadLog', { [day(19)]: { s: { exId: 'o1', w: 100, reps: 5, rpe: 7 } } })), false);
+  assert.equal(await back(app => app.set('overloadLog', { [day(19)]: {} })), true, 'a set logged and deleted again');
+});
+
+test('two full weeks of practice without lifting restart the wave; one only pauses it', async () => {
+  const practices = onDays(PLAYED, 15, 17, 22, 24);
+  const after = async (n, extra = {}) => waveOn(await withDays(day(n), { ...onDays(LIFTED, 2, 4, 9, 11), ...practices, ...extra }), n);
+  assert.equal(await after(21), 3);
+  assert.equal(await after(28), 1);
+  assert.equal(await after(28, onDays({ ...LIFTED, d: 3, od: 1 }, 23)), 3, 'one lift is enough not to restart, though the week still pauses');
+});
+
+test('lifts logged as an outside activity, or as sets, do not restart the wave', async () => {
+  const base = { ...onDays(LIFTED, 2, 4, 9, 11), ...onDays(PLAYED, 15, 17, 22, 24) };
+  const external = await withDays(day(28), { ...base, ...onDays({ p: 9, d: 0, status: 'external', op: 6, od: 0 }, 16, 23) });
+  assert.equal(waveOn(external, 28), 3);
+  const sets = await withDays(day(28), base);
+  sets.set('overloadLog', { [day(16)]: { s: { exId: 'o1', w: 100, reps: 5, rpe: 7 } } });
+  sets.call('clearProgressionMemo');
+  assert.equal(waveOn(sets, 28), 3);
+  // A practice your watch recorded is not a lift.
+  const practice = await withDays(day(28), base);
+  practice.set('activities', [15, 17, 22, 24].map(n => ({ id: 'a' + n, date: day(n), type: 'Ultimate' })));
+  practice.call('clearProgressionMemo');
+  assert.equal(waveOn(practice, 28), 1);
+});
+
+test('logging what you did while away takes effect at once', async () => {
+  const app = await withDays(day(30), onDays(LIFTED, 2, 4, 9, 11));
+  assert.equal(app.call('awayFrom', day(28)), true);
+  assert.equal(waveOn(app, 28), 1);
+  app.set('activities', [{ id: 'a', date: day(20), type: 'Lift' }]);
+  await app.call('saveActivities');
+  assert.equal(app.call('awayFrom', day(28)), false);
+  assert.deepEqual(app.get('progWeekMemo'), {});
+  waveOn(app, 28);
+  await app.call('saveOverload');
+  assert.deepEqual(app.get('progWeekMemo'), {});
+});
+
+test('steady training keeps the wave moving after the oldest scores are deleted', async () => {
+  // Scores are kept for 400 days. Weeks older than that, or cut in half by it, are
+  // unknown, not time away: whichever day it is, the wave is where it should be.
+  const weeks = 70, kept = (n, today) => n >= today - 400;
+  for(let today = 7 * weeks; today < 7 * weeks + 7; today++){
+    const lifts = Array.from({ length: weeks }, (_, i) => 7 * i + 2).filter(n => kept(n, today));
+    const runs = Array.from({ length: weeks }, (_, i) => 7 * i + 5).filter(n => kept(n, today));
+    const app = await withDays(day(today), { ...onDays(LIFTED, ...lifts), ...onDays(RAN, ...runs) });
+    assert.deepEqual([0, 1, 2].map(w => waveOn(app, 7 * (weeks + w))), [3, 4, 1], day(today));
+    assert.equal(app.call('progressionCycle', day(today)), 17);
+  }
+});
+
+test('a signed-in device goes by the history that arrives, not by its own time unused', async () => {
+  const phone = await openMonday();
+  phone.storage.set('husky__linkedUid', '"player"');
+  const app = await openApp({ now: '2026-03-23T09:00', storage: phone.storage });
+  assert.equal(waveOn(app, 21), 1, 'nothing has arrived yet');
+  // Another device trained for those three weeks.
+  const other = await openMonday();
+  await other.liveThrough(MON, '2026-03-22', everything);
+  other.setClock('2026-03-23T09:00');
+  await other.noticeNewDay();
+  other.storage.forEach((v, k) => { if(!k.startsWith('husky__')) app.storage.set(k, v); });
+  app.set('Sync.loaded', 'server');
+  await app.call('reloadAllState');
+  assert.equal(waveOn(app, 21), 4);
 });
 
 test('LOOKS WRONG: lifts logged as an outside activity pause the wave and count as 0% done', async () => {

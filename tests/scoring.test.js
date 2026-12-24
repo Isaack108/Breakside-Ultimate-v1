@@ -220,3 +220,42 @@ test('Advanced does not unlock on results that have not been confirmed', async (
   linked(app.storage);
   assert.equal(await app.call('maybeAutoUnlockTier'), false);
 });
+
+// ---- the gate to Advanced ----
+const PASSED = { id: 't', date: MON, bw: 160, oneRm: 260, jump: 90, height: 70, landA: true, landB: true, landC: true, shuttle: 60, shuttleTarget: 68 };
+// The app with `n` trained weeks behind it and one set of test results.
+async function atGate(n, results = PASSED){
+  const app = await openMonday();
+  app.set('settings.foundationStart', '2025-06-02');
+  app.set('compliance', Object.fromEntries(Array.from({ length: n }, (_, i) =>
+    [app.call('addDays', MON, -7 * (i + 1)), { p: 10, d: 8, status: 'complete', op: 5, od: 5 }])));
+  app.set('tests', [results]);
+  return app;
+}
+
+test('Advanced needs 16 trained weeks, even with every test passed', async () => {
+  const unlocks = async n => (await atGate(n)).call('maybeAutoUnlockTier');
+  assert.deepEqual([await unlocks(10), await unlocks(15), await unlocks(16)], [false, false, true]);
+});
+
+test('16 trained weeks are not enough without the strength test, or any other', async () => {
+  for(const missing of [{ oneRm: 200 }, { jump: 70 }, { landB: false }, { shuttle: 80 }]){
+    assert.equal(await (await atGate(20, { ...PASSED, ...missing })).call('maybeAutoUnlockTier'), false, JSON.stringify(missing));
+  }
+});
+
+test('a player already in Advanced stays there', async () => {
+  const app = await atGate(10);
+  app.set('settings.tier', 'advanced');
+  await app.openWeek(MON);
+  await app.call('maybeAutoUnlockTier');
+  assert.equal(app.get('settings.tier'), 'advanced');
+});
+
+test('no screen still says the gate is 10 weeks', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  for(const f of ['js/ui/athlete.js', 'js/ui/how-it-works.js', 'README.md']) assert.doesNotMatch(read(f), /(?<!4–)\b10[ -]weeks?\b/, f);
+  for(const f of ['js/ui/how-it-works.js', 'README.md']) assert.match(read(f), /Time served:\*?\*?(<\/b>)? 16 weeks/, f);
+});

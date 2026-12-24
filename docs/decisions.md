@@ -6,6 +6,19 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### The strength wave restarts after time away, and Advanced needs 16 weeks
+
+PR 6 of the [change plan](research/change-plan.md#5-coming-back-after-time-away), built: the first part of changes 5 and 20. The rules are in [training-principles.md](training-principles.md#the-4-week-strength-wave).
+
+- **Two weeks without lifting restart the wave too,** even if the player kept practicing. The change plan only covered being fully away. The owner chose this, because practice doesn't prepare anyone for squats at RPE 8–9. It is our judgement: the report has nothing on a two-week break from lifting.
+- **It rarely affects a player who follows the plan.** With a tournament every second or third weekend, the plan never had two weeks in a row without a lift. It did with one every weekend and a taper of three days or more, but there the wave already sits at week 1. PR 21 drops the wave in-season for players on barbell lifts.
+- **The same lifts come back.** Familiar lifts cause less soreness, and the logged weights still apply. The owner chose this too.
+- **Weeks with nothing on record pause the wave,** however short the absence.
+- **An activity logged by hand or by a watch counts as training, not as lifting,** unless it is on a lift day with nothing ticked. Otherwise recorded practices would hide weeks without lifting.
+- **Weeks older than 400 days are unknown, not time away.** Scores that old are deleted, and counting them as skipped would have stopped the wave for good.
+- **The strength test stays in the gate until PR 15.** Players already in Advanced stay there, and the override is unchanged until Build exists.
+- **Left for PR 12:** fewer sets and easier sprints on the way back, and asking what kept the player away. Until then, only the wave eases a return.
+
 ### A low check-in removes the hardest work, and it stays removed
 
 PR 5 of the [change plan](research/change-plan.md#3-a-low-check-in), built: change 3, option B. The rules are in [training-principles.md](training-principles.md#readiness).
@@ -71,7 +84,7 @@ Build is a new stage between Foundation and Advanced. Each step also needs clean
 - **Why:** without a strength requirement, time and landings are all that protect a player from depth jumps. The 16 weeks is our number, not the research's.
 - **The tests unlock nothing.** The sprint and broad jump are for tracking progress.
 - **The manual override stops at Build.** Experienced lifters do the eight beginner sessions like everyone else in v1.0, because [vision.md](vision.md) rules out plans by experience level.
-- **Today:** not built. There is one step, at 10 weeks, and the override goes straight to Advanced.
+- **Today:** not built. There is one step, at 16 weeks, and the override goes straight to Advanced.
 
 ### A sore player is asked "All over, or one spot?"
 
@@ -220,7 +233,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 1 (logic audit) | Rules and scoring | 8 |
+| Phase 1 (logic audit) | Rules and scoring | 7 |
 | Phase 3 (day controls) | Locks and the state of a day | 7 |
 
 ### Phase 1: logic audit
@@ -235,7 +248,6 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 - **[Phase 1] Taper and recovery days count as missed sessions.** Only the tournament days themselves are exempt. One tournament can add three missed days and trim the next week. (`scoring.test.js`)
 - **[Phase 1] A tournament added after the weekend leaves its days marked missed.** Entering the same day as a game does correct it. (`scoring.test.js`)
-- **[Phase 1] Weeks the app was not opened count as trained.** Only the last 13 days can be scored, and the wave treats a week with no scores as done. Five weeks away lands on the deload week. (`progression.test.js`)
 - **[Phase 1] Lifts logged as an outside activity count as 0% done.** The day is not marked missed, but it still pauses the wave and lowers adherence. (`progression.test.js`)
 
 **Exercise choice**

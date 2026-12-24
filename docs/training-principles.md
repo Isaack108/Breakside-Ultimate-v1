@@ -194,7 +194,7 @@ A beginner used to get 4x5 squats and deadlifts, at RPE 8–9 by week 3. The [re
 | First 4 lifting sessions | 2x8 | 6–7 | 3–4 |
 | After that | 3x6-10 | 7–8 | 2–3 |
 
-- **Why effort rises:** novices need progressively heavier loading to build strength. Foundation lasts at least 10 weeks today, so 3–4 reps left the whole time would under-load it.
+- **Why effort rises:** novices need progressively heavier loading to build strength. Foundation lasts at least 16 weeks today, so 3–4 reps left the whole time would under-load it.
 - **Never to failure.** The first lift of each session says so, and how to pick the weight.
 - **A session counts** on a finished day with at least half its lifts ticked. Sessions are counted up to the Monday of the week in question, so the dose never changes partway through a week. With one lift a week in-season, the first step lasts four weeks.
 - **Med-ball throws and carries** keep their reps or distance, because throws should stay fast and a carry has no reps to count. Only their sets change.
@@ -213,7 +213,10 @@ The RPE column is for Advanced. Foundation uses the table above, whatever the we
 | 4 (deload) | 6–7 | Orange ×0.6, Red ×0.7, Blue ×0.85 |
 
 - **Having a deload is tier A; the size of the cut is tier C.** Volume falls with RPE because changing only the RPE label is not a deload.
-- **The wave pauses** in a week with any taper, event or recovery day, and in a finished week where under half the lift exercises were ticked. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
+- **The wave pauses** in a week with any taper, event or recovery day, and in a finished week where under half the lift exercises were ticked or nothing is on record. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
+- **The wave restarts at week 1** after 14 days in a row with no training, or after two full Monday-to-Sunday weeks with no lifting. Both numbers are ours (tier C). The report says to build up gradually after a layoff (section 6 [C], about throwing and running) but has nothing on a break from lifting. Its closest finding is that lifting every second week lost strength over a season, where weekly lifting kept it (section 4 [A]).
+- **Training** is anything ticked, a Medium-or-harder game or practice, a tournament, a logged set or a logged activity. **Lifting** is a ticked lift, a logged set, or an activity logged on a lift day with nothing ticked.
+- **A restart keeps the same lifts,** because familiar ones cause less soreness. In Foundation it changes only which lifts come next and when week 4 falls, since effort doesn't follow the wave.
 - **The same lifts stay for a whole wave**, so week 1 and week 3 can be compared.
 
 ## Season phase
@@ -234,7 +237,7 @@ General preparation comes before specific preparation, and advanced reactive wor
 
 | Requirement | Standard | Tier |
 |---|---|---|
-| Time served | 10 weeks at 80%+ adherence; weeks below that don't count | B |
+| Time served | 16 weeks at 80%+ adherence; weeks below that don't count | C: longer than the report's 6–8 weeks, and our number |
 | Relative strength | Squat or trap-bar estimated 1RM ÷ bodyweight ≥ 1.5 | B |
 | Jump | Standing broad jump ÷ height ≥ 1.2 | B |
 | Landing | Quiet, no knee valgus, 3-second stable stick: all three | A as a construct, C as a self-assessment |
@@ -292,7 +295,8 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Foundation conditioning: the bike in-season | Yes | C |
 | Landing contacts, days a week, and the trained weeks for each step | See [Placing the week](#placing-the-week) | C |
 | Speed and strength kept apart | Preferred, not absolute | B for the original hard rule; current form unrated |
-| Gate: time | 10 weeks, 80% | B |
+| Gate: time | 16 weeks, 80% | C |
+| Strength wave restart | 14 days with no training, or 2 full weeks with no lifting | C |
 | Gate: strength and jump | 1.5× bodyweight, 1.2× height | B |
 | Retest interval | Due at 5 weeks, overdue after 6 | B |
 | In-season multipliers | Orange ×0.67, Red ×0.85, Blue ×0.85 | B direction, C size |
@@ -333,7 +337,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | "Off today" cap | 67% |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Shuttle target ceiling | 75 s |
-| Wave pause threshold | Under half of lift exercises ticked |
+| Wave pause threshold | Under half of lift exercises ticked, or nothing on record |
 | Auto season thresholds | 28 and 70 days; 3 and 5 games |
 | "Easier" injury limit | About two-thirds of sets or minutes, RPE 7 |
 | What each injury limit covers | `LIMIT_TAGS` in the code; see [Injury limits](#injury-limits) |
@@ -357,7 +361,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 - **4. Is skill work cheap?** The bank includes distance ladders, 12–15 full-field pulls and repeated layouts. Should throwing have its own cap? Should layouts be kept away from games, as plyometrics are?
 - **3. Speed frequency.** Would two shorter exposures beat one concentrated session, and does that change in-season?
 - **8. Maintenance for a novice.** Does two-thirds volume hold for someone still in their most productive stretch? Is a worst case of a third of base volume a problem?
-- **6. Gate standards.** Are 1.5×, 1.2×, 68 s and 10 weeks at 80% the right bars?
+- **6. Gate standards.** Are 1.5×, 1.2×, 68 s and 16 weeks at 80% the right bars?
 - **10. Cumulative load.** Should the app track something like acute-to-chronic workload ratio? It was left out because it needs a real load measure and its validity is contested.
 - **7. Recovery work and compliance.** A free day holding only recovery work can still be scored as missed. Useful signal or noise?
 - **9. Trim or crowd?** Work that doesn't fit is trimmed, though minimum lifts and speed are now protected. Is that the right trade in a dense month?
@@ -377,7 +381,8 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 | Work that doesn't fit | Always dropped | Trimmed, but minimum lifts and speed are protected |
 | Low readiness | Removes exercises, RPE unchanged | Cuts sets and caps RPE. At 67% and below, takes out the hardest work first; at 40%, leaves only easy work |
 | 85% band | Did nothing to a 3-unit session | Cuts 4 sets to 3 and holds RPE at the low end |
-| Wave pause | Also paused in weeks with many days off | Days off never pause it; a week of mostly unticked lifts does |
+| Wave pause | Also paused in weeks with many days off | Days off never pause it; a week of mostly unticked lifts does. Time away restarts it |
+| Gate time | 10 weeks | 16 weeks |
 | Recovery-week ratio | All days off counted | The first two each week don't |
 | Auto season phase | Next event only | Also counts Medium-or-harder games |
 | Shuttle target | Any value the player set | 75 s at most |
