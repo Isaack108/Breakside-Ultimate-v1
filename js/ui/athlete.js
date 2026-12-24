@@ -123,7 +123,7 @@ export function renderAthlete(){
           '. The generator now builds dedicated single-quality days and can prescribe advanced exercises.</div>'
         : (gate.failing.length && gate.test
             ? '<div class="hp-sub">Not yet unlocked. The specific gap' + (gate.failing.length>1?'s are':' is') + ': <b style="color:var(--orange)">' +
-              gate.failing.map(k=>gate.ev[k].name).join('; ') + '</b>' + (prog.timeMet ? '' : ' — and the 10-week time minimum is not met yet') + '.</div>'
+              gate.failing.map(k=>gate.ev[k].name).join('; ') + '</b>' + (prog.timeMet ? '' : ' — and the ' + FOUNDATION_WEEKS_REQUIRED + '-week time minimum is not met yet') + '.</div>'
             : '<div class="hp-sub">Not yet unlocked — ' + (
                 !gate.test ? 'log a test battery to check the physical standards.'
                 : 'all four physical standards are met. The time minimum is what is left: <b style="color:var(--orange)">' +
@@ -378,7 +378,7 @@ function renderTestModal(){
     const unlockedNow = await maybeAutoUnlockTier();
     modal.classList.remove('open');
     renderAthlete(); renderBank(); renderDays();
-    if(unlockedNow) toast('Advanced tier unlocked — you met the 10-week adherence minimum and passed every test. Top-speed sprints, contrast complexes and game-simulated RSA are now in the rotation.', 'success', 9000);
+    if(unlockedNow) toast('Advanced tier unlocked — you met the ' + FOUNDATION_WEEKS_REQUIRED + '-week adherence minimum and passed every test. Top-speed sprints, contrast complexes and game-simulated RSA are now in the rotation.', 'success', 9000);
     else toast('Test battery saved.', 'success');
   };
   $('#hp-test-cancel').onclick = ()=> modal.classList.remove('open');

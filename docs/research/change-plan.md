@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 5 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 6 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -33,7 +33,7 @@ The owner's decisions are in [decisions.md](../decisions.md#decisions) and are t
 
 ## The middle stage
 
-The report adds harder jumps after 6–8 weeks of clean landings, and depth jumps later, for strong and experienced players (§3 [B/C]). Today there is one step, at 10 weeks.
+The report adds harder jumps after 6–8 weeks of clean landings, and depth jumps later, for strong and experienced players (§3 [B/C]). There was one step, at 10 weeks, when this was written, and PR 6 moved it to 16.
 
 | Option | Injury risk | Performance | Complexity |
 |---|---|---|---|
@@ -177,7 +177,7 @@ On an Easy day the app offers mobility, balance and easy throwing. On a Lighter 
 | 4 weeks or more | Four weeks at 50, 70, 80 and 90%. Flying 10s from week 3, previous jumps and hard cuts from week 4 |
 | 8 weeks or more | The same, plus a new landing check before Build or Advanced jumps |
 
-From two weeks away, the wave always restarts at week 1. The percentages are the coach's; I could not confirm their source.
+From two weeks away, the wave always restarts at week 1. PR 6 built this, and [also restarts it after two full weeks without lifting](../decisions.md#the-strength-wave-restarts-after-time-away-and-advanced-needs-16-weeks). The percentages are the coach's; I could not confirm their source.
 
 **If the answer is ill or injured:**
 
@@ -448,7 +448,7 @@ Each row is one small pull request. Safety comes first.
 | 3 (built) | Lighter beginner lifting: 2–3 sets, RPE 6–7 for 4 sessions and then 7–8, no heavy third week, never to failure | 14 (part) | Small | |
 | 4 (built) | Injury limits cover every exercise, with a new one for the groin | 8 | Small | |
 | 5 (built) | A low check-in removes hard work for good | 3 | Medium | |
-| 6 | Two quick guards: the wave restarts after two weeks away, and Advanced needs 16 weeks | 5 (part), 20 (part) | Small | |
+| 6 (built) | Two quick guards: the wave restarts after two weeks away or without lifting, and Advanced needs 16 weeks | 5 (part), 20 (part) | Small | |
 | 7 | Two-tap check-in with the one-spot question; watch score charted only | 6 | Medium | 5 |
 | 8 | Green becomes Prevention and Recovery | Decision 4 | Medium | |
 | 9 | Practice and game-day warm-ups, with Nordics after practice | 1 | Medium | 1, 8 |

@@ -272,7 +272,7 @@ export async function unlockDay(dateStr){
 export function isDayLocked(dateStr){ return lockedDays[dateStr] === true; }
 
 // Compliance, overload, tests and activities are each ONE stored document
-// keyed by date, rather than one record per date — a 10-week adherence gate
+// keyed by date, rather than one record per date — a 16-week adherence gate
 // needs to read the whole history at once, and 70+ storage reads on load
 // is not a reasonable way to do that.
 export const RETAIN_DAYS = 400;
@@ -293,7 +293,11 @@ export async function loadOverload(){
   Object.keys(overloadLog).forEach(k=>{ if(!isObj(overloadLog[k])) delete overloadLog[k]; });
   pruneByDate(overloadLog);
 }
-export async function saveOverload(){ await storageAPI.set('overload', JSON.stringify(overloadLog)); }
+// What you log shows whether you were away, which the strength wave reads.
+export async function saveOverload(){
+  clearProgressionMemo();
+  await storageAPI.set('overload', JSON.stringify(overloadLog));
+}
 export async function loadTests(){
   const r = await storageAPI.get('tests');
   tests = safeParse(r, [], 'tests', Array.isArray).filter(t => isObj(t) && isDate(t.date));
@@ -304,4 +308,7 @@ export async function loadActivities(){
   activities = safeParse(r, [], 'activities', Array.isArray).filter(a => isObj(a) && isDate(a.date));
   if(activities.length > 250) activities = activities.slice(-250);
 }
-export async function saveActivities(){ await storageAPI.set('activities', JSON.stringify(activities)); }
+export async function saveActivities(){
+  clearProgressionMemo();
+  await storageAPI.set('activities', JSON.stringify(activities));
+}

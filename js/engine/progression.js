@@ -1,6 +1,8 @@
 // The four-week strength wave: which week a date falls in, and its RPE and volume.
 import { addDays, mondayOf, weekDates } from '../util.js';
-import { compliance, progPauseMemo, progressionStart, progWeekMemo, todayStr } from '../storage/state.js';
+import {
+  activities, compliance, overloadLog, progPauseMemo, progressionStart, progWeekMemo, RETAIN_DAYS, todayStr
+} from '../storage/state.js';
 import { getEventPhase } from './calendar.js';
 
 // ---------- progression cycle (4-week strength wave, taper-aware) ----------
@@ -8,49 +10,92 @@ import { getEventPhase } from './calendar.js';
 // strength wave and the competitive calendar do not drift apart. A week pauses
 // it when it held a taper/event/recovery window, or, once finished, when its
 // lifts mostly did not happen (under half the prescribed lift exercises
-// ticked, or none prescribed). Planned rest days no longer count against it:
-// before, three rest days marked off froze the wave at week 1 for good.
-// It reads only stored compliance and events, which are always fully loaded,
+// ticked, none prescribed, or nothing on record at all). Planned rest days no
+// longer count against it: before, three rest days marked off froze the wave at
+// week 1 for good. After time away it restarts at week 1 (see restartsIn).
+// It reads only stored results, logs and events, which are always fully loaded,
 // never the per-day settings cache (which holds only the weeks near the one
 // on screen), so the week number no longer depends on where you have looked.
 // Weeks not finished yet are assumed to advance, as a projection.
+
+// Scores are kept for RETAIN_DAYS. A week that has lost some of its days is unknown,
+// not skipped: it advances the wave, and its missing days are not time away.
+const oldestKept = () => addDays(todayStr, -RETAIN_DAYS);
+const firstKnownDay = () => progressionStart > oldestKept() ? progressionStart : oldestKept();
 function weekIsPaused(mondayStr){
   if(progPauseMemo[mondayStr] !== undefined) return progPauseMemo[mondayStr];
   const ds = weekDates(mondayStr);
   let paused = ds.some(d=>getEventPhase(d));
-  if(!paused && ds[6] < todayStr){
-    let op = 0, od = 0, scored = false, legacyMissed = 0;
+  if(!paused && ds[6] < todayStr && ds[0] >= oldestKept()){
+    let op = 0, od = 0, scored = false, records = 0, legacyMissed = 0;
     ds.forEach(d=>{
       const c = compliance[d];
       if(!c) return;
+      records++;
       if(c.op != null){ scored = true; op += c.op; od += c.od || 0; }
       else if(c.status === 'missed') legacyMissed++;
     });
     // Records from before lift counts were stored fall back to "most of the
     // week was missed".
-    if(scored) paused = !op || od / op < 0.5;
+    if(!records) paused = true;
+    else if(scored) paused = !op || od / op < 0.5;
     else paused = legacyMissed >= 4;
   }
   progPauseMemo[mondayStr] = paused;
   return paused;
 }
+
+// ---------- time away ----------
+// Empty days in a row before the wave restarts, and full weeks without lifting.
+const AWAY_DAYS = 14, WEEKS_WITHOUT_LIFTS = 2;
+const setsLogged = d => !!overloadLog[d] && Object.keys(overloadLog[d]).length > 0;
+// Anything ticked, a game or practice, a tournament, a logged activity or a logged
+// set. Days marked off, missed or never scored are empty.
+function trainedOn(d){
+  const c = compliance[d];
+  if(c && (c.d > 0 || c.status === 'played' || c.status === 'external')) return true;
+  if(setsLogged(d) || activities.some(a=>a.date === d)) return true;
+  const phase = getEventPhase(d);
+  return !!phase && phase.phase === 'event';
+}
+// An activity counts as lifting only on a lift day with nothing ticked: a practice
+// recorded by a watch would otherwise hide weeks without lifting.
+function liftedOn(d){
+  const c = compliance[d];
+  return setsLogged(d) || !!c && (c.od > 0 || (c.status === 'external' && c.op > 0));
+}
+// Whether a day in that week, up to today, follows 14 empty days in a row.
+function awayFrom(mondayStr){
+  const known = firstKnownDay(), sunday = addDays(mondayStr, 6);
+  let empty = 0;
+  for(let d = addDays(mondayStr, -AWAY_DAYS); d <= sunday && d <= todayStr; d = addDays(d, 1)){
+    if(empty >= AWAY_DAYS) return true;
+    empty = d >= known && !trainedOn(d) ? empty + 1 : 0;
+  }
+  return false;
+}
+// A finished Monday-to-Sunday week, all of it on record, with no lifting.
+const weekWithoutLifts = mondayStr => mondayStr >= firstKnownDay() && addDays(mondayStr, 6) < todayStr && !weekDates(mondayStr).some(liftedOn);
+// Practice does not prepare you for heavy lifts, so weeks without lifting restart the
+// wave too, even if you kept training (see "The strength wave restarts" in docs/decisions.md).
+function restartsIn(mondayStr){
+  for(let i = 1; i <= WEEKS_WITHOUT_LIFTS; i++) if(!weekWithoutLifts(addDays(mondayStr, -7 * i))) return awayFrom(mondayStr);
+  return true;
+}
+
 // How many real strength weeks have passed since the wave started (paused
 // weeks do not count). The wave week is that count mod 4, plus one. The wave
 // number, which 4-week cycle you are in, picks the lifts (see buildWeekRows).
+// A restart goes back to the start of the same wave, so the lifts stay familiar.
 function progressionAdvance(dateStr){
   if(!progressionStart) return 0;
-  if(progWeekMemo[dateStr] !== undefined) return progWeekMemo[dateStr];
-  const startMon = mondayOf(progressionStart);
   const targetMon = mondayOf(dateStr);
-  let advanced = 0;
-  if(targetMon > startMon){
-    let cur = startMon, guard = 0;
-    while(cur < targetMon && guard++ < 520){
-      if(!weekIsPaused(cur)) advanced++;
-      cur = addDays(cur, 7);
-    }
+  let advanced = 0, guard = 0;
+  for(let mon = mondayOf(progressionStart); mon <= targetMon && guard++ < 520; mon = addDays(mon, 7)){
+    if(progWeekMemo[mon] === undefined) progWeekMemo[mon] = restartsIn(mon) ? advanced - advanced % 4 : advanced;
+    advanced = progWeekMemo[mon];
+    if(mon < targetMon && !weekIsPaused(mon)) advanced++;
   }
-  progWeekMemo[dateStr] = advanced;
   return advanced;
 }
 export function getProgressionWeek(dateStr){ return (progressionAdvance(dateStr) % 4) + 1; }
