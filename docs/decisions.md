@@ -16,14 +16,28 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Two easy weeks follow a season, then a return
+
+PR 19 of the [change plan](research/change-plan.md#18-post-season), built: change 18, option A. The rules are in [training-principles.md](training-principles.md#post-season-weeks), and the reasons in [the plan](plans/pr-19.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
+
+- **One short Nordic and Copenhagen session a week stays.** Change 18 doesn't list it, but the report wants prevention work all year.
+- **Four easy weeks lead to the four-week return.** Change 18 says two to three weeks, but change 5 gives four to anyone who has gone four weeks without sprints.
+- **The return comes even to a player who did every easy session, or says *I kept training*.** None of them had a sprint or a jump.
+- **A tournament less than four weeks after a season is treated like a close season:** one easy week, one at half the sets, then in-season amounts.
+- **An easy week stays easy until Sunday,** even if the player sets a phase by hand. Everything else is harder, so this is the one phase set by hand that waits.
+- **Easy weeks are written down as they happen** (`postWeeks`). Otherwise removing an old season would cancel its return, and weeks from before this version would cause one.
+- **Post-season can't be set by hand.** It would never end, and the previous version can't open it.
+- **A season entered with the wrong end date gives an easy week that can't be undone before Monday.** The preview shows it before saving.
+- **On the previous version** these weeks have in-season amounts and no return, as before. The settings and finished days open there.
+
 ### Season dates decide the phase, and events refine them
 
 PR 18 of the [change plan](research/change-plan.md#13-defining-the-season), built: change 13, option B. The rules are in [training-principles.md](training-principles.md#which-phase-a-week-is-in), and the reasons in [the plan](plans/pr-18.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
 
-- **Two weeks at in-season amounts after each season.** Otherwise the week after nationals would have the most strength work of the year. PR 19 replaces them with post-season weeks, and also adds the easy days between close seasons.
+- **Two weeks at in-season amounts after each season.** Otherwise the week after nationals would have the most strength work of the year. Replaced in PR 19 by [easy weeks](#two-easy-weeks-follow-a-season-then-a-return), which also come between close seasons.
 - **Weeks around an event outside a season stay light,** though it doesn't change the season. The review found that a player who lists next spring's season would otherwise get two lifts in the week of a fall tournament, where they had one.
 - **Once the last season is over, events decide again,** so last year's dates can't hide this year's tournaments. The app asks for the next season then.
-- **The app never starts a harder phase midweek.** That covers new dates, going back to Auto, and the week this version arrives. Only a phase the player picks by hand starts at once. The review found that tapping Auto still added a lift on the same Friday.
+- **The app never starts a harder phase midweek.** That covers new dates, going back to Auto, and the week this version arrives. Only a phase the player picks by hand starts at once, except in a post-season week (PR 19). The review found that tapping Auto still added a lift on the same Friday.
 - **A phase set by hand is kept unless the player chooses the dates.**
 - **All calendar events count,** not only tournaments, as before.
 - **If two offline devices each add a season, the later save wins.** The list shows which is missing.

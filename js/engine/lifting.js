@@ -7,7 +7,7 @@ import { addDays, isDate, mondayOf, weekDates } from '../util.js';
 import { checklistCache, compliance, events, overridesCache, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase } from './calendar.js';
-import { activeSeasonPhase, turnedInSeason } from './season.js';
+import { activeSeasonPhase, isPostDay, turnedInSeason } from './season.js';
 import { exerciseBlocked, isAdvanced, legsLimited } from './limits.js';
 import { getProgressionWeek, getRPETargetForWeek, progressionCycle } from './progression.js';
 import { changesDay } from './readiness.js';
@@ -103,7 +103,7 @@ const startsNearEvent = monday => weekDates(monday).some(getEventPhase) ||
 // What else holds barbells back until the first session with them is done. A limit on the legs
 // also holds them for the rest of the week it was cleared in, and so does easing back, or a day
 // this week that already had the first lifts: barbells start on a Monday.
-const notReadyFor = monday => legsLimited() || easingBackNow(monday) || (isDate(settings.legLimitsOn) && mondayOf(settings.legLimitsOn) === monday) ||
+const notReadyFor = monday => legsLimited() || isPostDay(monday) || easingBackNow(monday) || (isDate(settings.legLimitsOn) && mondayOf(settings.legLimitsOn) === monday) ||
   weekDates(monday).some(d=>d <= todayStr && planCache[d] && planCache[d].lifts && !onBarbells(planCache[d].lifts));
 export function barbellsStart(){
   const from = barbellsAgreed();
@@ -129,22 +129,28 @@ export function liftingStep(dateStr){
   if(activeSeasonPhase(monday) === 'inseason') return light && turnedInSeason(monday) ? 'light' : 'steady';
   return light ? 'light' : wave === 3 && finished ? 'heavy' : 'steady';
 }
+// The step a week's lifts are planned with. After a season they are light: 2 sets for someone
+// on the first lifts, and the four barbell lifts for everyone else, with none of Advanced's jumps.
+export function planLifts(dateStr){
+  const step = liftingStep(dateStr);
+  return !isPostDay(dateStr) || step === 'learn' ? step : levelOf(step) ? 'light' : 'first';
+}
 // The step a stored day was built with. Plans from before the steps only know their stage.
 export const storedStep = (plan, dateStr) => plan.lifts || (!plan.tier ? liftingStep(dateStr) : plan.tier === 'advanced' ? 'advanced'
   : liftSessionsBefore(dateStr) < FIRST_LIFT_SESSIONS ? 'first' : 'later');
 // Whether a started or locked day still has harder lifts to do than its player is on now.
 export function liftsTooHard(plan, dateStr){
-  if(dateStr < todayStr || levelOf(storedStep(plan, dateStr)) <= levelOf(liftingStep(dateStr))) return false;
+  if(dateStr < todayStr || levelOf(storedStep(plan, dateStr)) <= levelOf(planLifts(dateStr))) return false;
   const ticked = checklistCache[dateStr] || new Set();
   return plan.rows.some(r=>r.color === 'orange' && !ticked.has(r.slotKey));
 }
 // The step for a stored day's doses: easier than when it was locked, if the wave has slipped since.
-const EFFORT = { learn:0, light:0, steady:1, heavy:2 };
+const EFFORT = { first:0, later:1, learn:0, light:0, steady:1, heavy:2 };
 export function stepForStored(plan, dateStr){
-  const was = storedStep(plan, dateStr), now = dateStr < todayStr ? was : liftingStep(dateStr);
-  return EFFORT[now] < EFFORT[was] ? now : was;
+  const was = storedStep(plan, dateStr), now = dateStr < todayStr ? was : planLifts(dateStr);
+  return levelOf(now) === levelOf(was) && EFFORT[now] < EFFORT[was] ? now : was;
 }
-const stepOn = d => d.lifts || liftingStep(d.dateStr);
+const stepOn = d => d.lifts || planLifts(d.dateStr);
 
 // ---------- the question ----------
 // Why barbells can't be agreed today, or ''.
@@ -152,6 +158,7 @@ export function barbellsClosed(){
   const done = allSessions();
   if(done < BARBELL_SESSIONS) return 'Barbells come after ' + BARBELL_SESSIONS + ' lifting sessions. You have done ' + done + '.';
   if(legsLimited()) return 'Barbells wait while a limit is set on your legs, or a leg exercise is skipped.';
+  if(isPostDay(todayStr)) return 'Barbells wait until your easy weeks are over and you have eased back in.';
   return easingBackNow() ? 'Barbells wait until you have eased back in.' : '';
 }
 export const canChooseBarbells = () => !barbellsAgreed() && liftingStep(todayStr) !== 'advanced';
@@ -216,7 +223,7 @@ export function doseLift(ex, d){
   });
 }
 // While easing back after time away, in place of the note about adding weight.
-const returnLiftNote = d => !d.back || !d.back.weeks ? '' :
+const returnLiftNote = d => d.back && d.back.post ? 'An easy week: stop with at least 4 reps left, and add no weight.' : !d.back || !d.back.weeks ? '' :
   'Easing back: lift less than last time, stop with at least ' + (10 - Number(readinessRpeCap(LIFT_STEPS[stepOn(d)].label, d.back.share).slice(4))) + ' reps left, and add no weight this week.';
 // Puts the day's dose on its lifts, and says on the first one how to pick the weight.
 export function doseLifts(rows, d){

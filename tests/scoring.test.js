@@ -254,6 +254,14 @@ test('Build needs 8 trained weeks, and Advanced 16 with 8 of them in Build', asy
   assert.deepEqual([await next(15, 15), await next(16, 7), await next(16, 8)], [false, false, 'advanced']);
 });
 
+test('a stage earned at the end of a season waits for the easy weeks and the return after them', async () => {
+  const app = await atGate(12);
+  app.set('settings.seasons', [{ start: '2025-12-01', end: app.call('addDays', MON, -1) }]);
+  assert.equal(await app.call('maybeAutoUnlockTier'), false);
+  app.set('settings.seasons', []);
+  assert.equal(await app.call('maybeAutoUnlockTier'), 'build');
+});
+
 test('16 trained weeks are not enough without a landing check, box drills included', async () => {
   const inBuild = async results => { const app = await atGate(20, results); app.set('settings.tier', 'build'); app.set('settings.buildSince', '2025-10-01'); return app.call('maybeAutoUnlockTier'); };
   assert.equal(await inBuild(PASSED), 'advanced');

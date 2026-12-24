@@ -691,7 +691,9 @@ export const SEASON_PHASES = {
   preseason: { label:'Pre-Season', desc:'Specific prep — speed and conditioning rise, strength held.',
     mult:{ orange:1.0, red:1.15, blue:1.15, skill:1.0 } },
   inseason:  { label:'In-Season', desc:'Maintenance — strength volume drops, intensity (RPE) held. Games carry the load.',
-    mult:{ orange:0.67, red:0.85, blue:0.85, skill:1.0 } }
+    mult:{ orange:0.67, red:0.85, blue:0.85, skill:1.0 } },
+  // Only from season dates, never set by hand. It has amounts of its own (see planner.js).
+  postseason:{ label:'Post-Season', desc:'Recovery — one light lift and easy aerobic work, with no sprints, jumps or throwing drills.', mult:{} }
 };
 
 export const ORDERED_DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];

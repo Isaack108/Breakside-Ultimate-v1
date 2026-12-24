@@ -116,6 +116,7 @@ export const nearTournament = dateStr => events.some(ev=>
   (mondayOf(ev.start) <= dateStr && mondayOf(ev.end) >= mondayOf(dateStr)) ||
   (daysBetween(ev.end, dateStr) < HARD_THROW_GAP && daysBetween(dateStr, ev.start) < HARD_THROW_GAP));
 const OFF_NOTES = {
+  post: 'Your arm rests after a season, so there is no throwing today.',
   event: 'No hard throwing around a tournament, so easier throws stand in today.',
   week: 'This week already has a hard throwing day, so easier throws stand in today.',
   arm: 'Hard throwing waits for an easy throwing day with no pain, so easier throws stand in today.',

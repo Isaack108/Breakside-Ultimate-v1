@@ -51,7 +51,7 @@ export function doseSession(rows, d){
     if(d.session !== 'practice') return r.orderNote;
     if(r.catKey === 'warm_up') return 'After practice, before you lift';
     if(r.catKey === ARM_CARE) return r === armCare ? 'After practice, not before' : r.orderNote;
-    if(r.catKey === HAMSTRING_CAT) return d.nordicShort ? 'After practice. One short set, because your next session is close' : 'After practice, not before';
+    if(r.catKey === HAMSTRING_CAT) return d.nordicShort ? 'After practice. One short set' + (d.back && d.back.post ? '' : ', because your next session is close') : 'After practice, not before';
     return r.orderNote;
   };
   return rows.map(r=>{

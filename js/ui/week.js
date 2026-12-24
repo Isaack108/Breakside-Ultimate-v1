@@ -20,7 +20,7 @@ import { $, $$, choose, root, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { showPanel } from './panels.js';
 import { renderReadinessModal } from './readiness.js';
-import { inSeasonNote, seasonSource } from './season.js';
+import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
 import { renderSubstituteModal } from './substitute.js';
 import {
   openDay, setDayViewDate, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate, setOpenSubstituteDate,
@@ -167,19 +167,19 @@ export async function renderDays(){
 
   el.innerHTML = '';
 
-  const isRecoveryWeek = offDayRatio > 0.4;
+  const post = phase === 'postseason', isRecoveryWeek = offDayRatio > 0.4 && !post;
   const phaseLabel = SEASON_PHASES[phase].label;
   const season = seasonNow(weekAnchor), seasonSrc = seasonSource(season.why);
 
   $('#hp-week-explain').innerHTML =
     '<b>' + phaseLabel + seasonSrc + ' · progression week ' + progWeek + '/4' + (isDeload ? ' (deload)' : '') + '</b><br>' +
-    'Targets — Orange ' + targets.orangeTarget + ' · Red ' + targets.redTarget + ' · Blue ' + targets.blueTarget +
+    (post ? 'One light lift and up to two easy aerobic sessions, and short prevention work.' : 'Targets — Orange ' + targets.orangeTarget + ' · Red ' + targets.redTarget + ' · Blue ' + targets.blueTarget +
     ' · Skill ' + targets.skillTarget + ' units. Red is set by ' + highIntensityCount + ' high-intensity game' +
     (highIntensityCount===1?'':'s') + '; Blue scales inversely to ' + totalGameLoad + ' game-load points. ' +
     (week.minLifts > 0 && targets.redTarget > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?'':'s') + ' and one speed session are kept every week; '
       : week.minLifts > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?' is':'s are') + ' kept every week (your limits leave no speed work); '
       : targets.redTarget > 0 ? 'One speed session is kept every week (your limits leave no lifting); ' : '') +
-    (week.restDay ? 'rest day: ' + week.restDay.day + '.' : 'rest: a day you marked off.') +
+    (week.restDay ? 'rest day: ' + week.restDay.day + '.' : 'rest: a day you marked off.')) +
     (isRecoveryWeek ? ' <b style="color:var(--green)">Recovery week detected.</b>' : '');
 
   let phaseBanner = '';
@@ -189,7 +189,8 @@ export async function renderDays(){
   if(phase === 'inseason'){
     phaseBanner += '<div class="hp-info-banner">' + inSeasonNote(season) + '</div>';
   }
-  if(missedInfo.missed >= 2){
+  if(post) phaseBanner += '<div class="hp-info-banner">' + postSeasonNote() + '</div>';
+  if(missedInfo.missed >= 2 && !post){
     phaseBanner += '<div class="hp-warning-banner"><b>' + missedInfo.missed + ' missed session' + (missedInfo.missed===1?'':'s') +
       ' in the last 14 days</b> — weekly volume ' + missedInfo.label + ' rather than assuming you absorbed the work you did not do. ' +
       'Check the boxes as you go, or mark a day off explicitly, and this clears itself.</div>';
@@ -205,11 +206,11 @@ export async function renderDays(){
       (missedDays.length ? ' plus ' + missedDays.length + ' missed session(s) counted at half weight' : '') +
       ', so targets are scaled down to ease back in.' +
       (unplacedTotal>0 ? ' ' + unplacedTotal + ' unit(s) still could not fit safely — quality over quantity this week.' : '') + '</div>';
-  } else if(heavyWeek && openDayCount >= 4){
+  } else if(heavyWeek && !post && openDayCount >= 4){
     $('#hp-heavy-warning').innerHTML = '<div class="hp-info-banner"><b>' + unplacedTotal + ' unit' + (unplacedTotal===1?'':'s') + ' trimmed</b> — ' +
       'fitting them would have meant stacking hard days (lifting the day before sprints, back-to-back lifts, or an oversized session) around your games. ' +
       'Your minimum lifts and speed session are kept; fresher sessions beat a little extra volume.</div>';
-  } else if(heavyWeek){
+  } else if(heavyWeek && !post){
     $('#hp-heavy-warning').innerHTML = '<div class="hp-warning-banner"><b>Heavy game week</b> — only ' + openDayCount + ' day' +
       (openDayCount===1?'':'s') + ' left with no game/practice/event on it.' +
       (unplacedTotal>0 ? ' ' + unplacedTotal + ' training unit(s) did not fit and were trimmed; the lifts and speed work that fit are kept short and placed as far from your games as the week allows.' : '') +

@@ -62,7 +62,7 @@ export function dayChipsHtml(d, withTime){
     const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !isTrimmed(d) && !d.back && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS))) ? ' (low volume, still max effort)' : '');
     const rpeTarget = color==='orange' ? liftTarget(d) : null;
     html += '<div class="hp-chip" style="background:' + c.dim + '; color:' + c.hex + '">' + c.label + ' · ' + sizeText +
-      (rpeTarget ? ' · ' + (d.back && d.back.weeks ? readinessRpeCap(rpeTarget.label, d.back.share) + ' max' : rpeTarget.label) : '') + '</div>';
+      (rpeTarget ? ' · ' + (d.back && (d.back.weeks || d.back.post) ? readinessRpeCap(rpeTarget.label, d.back.share) + ' max' : rpeTarget.label) : '') + '</div>';
   });
   // Game and practice days leave it out: the game is the session.
   if(withTime && d.rows && d.rows.length && d.cls !== 'blocked' && !d.status.isOff && !d.isRest){
@@ -73,6 +73,7 @@ export function dayChipsHtml(d, withTime){
       [isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · ') + '</div>';
   }
   if(d.back && d.back.weeks) html += '<div class="hp-chip readychip">Easing back · ' + Math.round(d.back.share * 100) + '%</div>';
+  if(d.back && d.back.post) html += '<div class="hp-chip readychip">Post-season</div>';
   if(comp && comp.status === 'missed') html += '<div class="hp-chip missedchip">Missed</div>';
   if(comp && comp.status === 'played') html += '<div class="hp-chip verifiedchip">Played</div>';
   if(comp && comp.status === 'external') html += '<div class="hp-chip verifiedchip">Logged externally</div>';

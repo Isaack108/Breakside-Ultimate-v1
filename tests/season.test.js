@@ -22,7 +22,7 @@ test('a season sets the weeks before, during and after it', async () => {
     [MON, 'offseason', 'before'], ['2026-03-09', 'offseason', 'before'],
     ['2026-03-16', 'preseason', 'preseason'], ['2026-04-27', 'preseason', 'preseason'],   // 51 and 9 days before
     ['2026-05-04', 'inseason', 'season'], ['2026-06-22', 'inseason', 'season'],
-    ['2026-06-29', 'inseason', 'after'], ['2026-07-06', 'inseason', 'after'],
+    ['2026-06-29', 'postseason', 'after'], ['2026-07-06', 'postseason', 'after'],
     ['2026-07-13', 'offseason', 'events']
   ];
   expected.forEach(([date, p, w]) => assert.deepEqual([phase(app, date), why(app, date)], [p, w], date));
@@ -34,8 +34,10 @@ test('pre-season is exactly eight weeks when a season starts on a Monday', async
   assert.deepEqual(['2026-03-30', '2026-04-06', '2026-05-25', '2026-06-01'].map(d => phase(app, d)), ['offseason', 'preseason', 'preseason', 'inseason']);
 });
 
-test('seasons under four weeks apart stay in-season, and four weeks leaves room for pre-season', async () => {
+test('seasons under four weeks apart have one easy week between them, and four weeks leaves room for two and pre-season', async () => {
   const gap = async start => { const app = await open({ seasons: [season(start, '2026-08-30'), season('2026-03-09', '2026-05-03')] }); return ['2026-05-04', '2026-05-11', '2026-05-18', '2026-05-25'].map(d => why(app, d)); };
+  const app = await open({ seasons: [season('2026-05-31', '2026-08-30'), season('2026-03-09', '2026-05-03')] });
+  assert.deepEqual(['2026-05-04', '2026-05-11', '2026-05-18', '2026-05-25'].map(d => phase(app, d)), ['postseason', 'inseason', 'inseason', 'inseason']);
   assert.deepEqual(await gap('2026-05-31'), ['between', 'between', 'between', 'season'], '27 days');
   assert.deepEqual(await gap('2026-06-01'), ['after', 'after', 'preseason', 'preseason'], '28 days');
 });
@@ -55,9 +57,9 @@ test('an event up to three weeks away moves the edge of a season, and only from 
   assert.equal((await first([event('2026-07-20')])).end, '2026-06-28', '22 days after');
 });
 
-test('an event that joins two seasons leaves no gap', async () => {
+test('an event between two seasons is part of the first, and the easy week comes after it', async () => {
   const app = await open({ seasons: [season('2026-03-09', '2026-04-05'), season('2026-05-18', '2026-07-05')] }, { events: [event('2026-04-25', '2026-04-26')] });
-  assert.deepEqual(['2026-04-06', '2026-04-20', '2026-04-27', '2026-05-11'].map(d => phase(app, d)), Array(4).fill('inseason'));
+  assert.deepEqual(['2026-04-06', '2026-04-20', '2026-04-27', '2026-05-11'].map(d => phase(app, d)), ['inseason', 'inseason', 'postseason', 'inseason'], 'only the gap after it has an easy week');
 });
 
 test('weeks around an event outside every season get in-season amounts, and nothing else does', async () => {
@@ -178,7 +180,7 @@ test('signed in, the card and the end of the old practice rule wait for the hist
 
 test('the preview says what saving does', async () => {
   const dates = [season('2026-04-06', '2026-05-31')];
-  for(const settings of [{}, { seasonPhase: 'inseason' }, { seasons: [season('2026-02-02', '2026-04-05')] }]){
+  for(const settings of [{}, { seasonPhase: 'inseason' }, { seasons: [season('2026-02-02', '2026-04-05')] }, { seasons: [season('2026-01-05', '2026-02-22')] }]){
     const app = await open(settings), { thisWeek, nextWeek } = app.call('previewSeasons', dates);
     await app.call('saveSeasons', dates, true);
     assert.deepEqual([thisWeek, nextWeek], [phase(app, MON), phase(app, '2026-03-09')], JSON.stringify(settings));

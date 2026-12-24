@@ -183,7 +183,7 @@ const nothingSideways = (soreSpot, back) => soreSpot || isSkipped('groin') || (!
 // The same in a few words, for the card: a player who knows the warm-up won't open its how-to.
 export function warmUpNote(ex, soreSpot, back){
   if(!warmUpIsEasy(ex, soreSpot, back)) return '';
-  return (soreSpot ? 'For your sore spot' : warmUpIsEasy(ex) ? 'For your limit' : 'While you ease back') + ': easy running under 70%, no build-ups' + (nothingSideways(soreSpot, back) ? ' and nothing sideways' : '');
+  return (soreSpot ? 'For your sore spot' : warmUpIsEasy(ex) ? 'For your limit' : back.post ? 'After the season' : 'While you ease back') + ': easy running under 70%, no build-ups' + (nothingSideways(soreSpot, back) ? ' and nothing sideways' : '');
 }
 // How to do an exercise. `live` is false for past days, which keep what they had.
 export function howToSteps(ex, live, soreSpot, back){

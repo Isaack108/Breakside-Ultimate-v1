@@ -554,11 +554,12 @@ lifts mostly didn't happen (under half the lift exercises ticked, or nothing on
 record), so it stays in phase with your season and your actual training. Rest days
 don't pause it.
 
-The wave **restarts at week 1**, with the lifts you were on, after either:
+The wave **restarts at week 1**, with the lifts you were on, after any of:
 
 - 14 days in a row with no training: nothing ticked, no Medium-or-harder game or
   practice, no tournament, and no set or activity logged
 - two full Monday-to-Sunday weeks without lifting, even if you kept practicing
+- two easy weeks [after your season](#after-your-season)
 
 If you trained somewhere else, log it by hand in the Athlete tab. It counts as
 lifting only on a day the plan had a lift.
@@ -578,8 +579,9 @@ Each week gets the first of these that fits:
 
 | The week | Phase |
 |---|---|
-| Is in a season, or between two that are less than four weeks apart | In-season |
-| Is one of the two full weeks after a season | In-season amounts, to ease out of it |
+| Is in a season | In-season |
+| Is between two seasons, or a season and a tournament, that are less than four weeks apart | One easy post-season week, then in-season |
+| Is one of the two full weeks after a season, or one you added | Post-season |
 | Is next to an event outside your seasons, or in its taper or recovery days | In-season amounts |
 | Starts in the 8 weeks before a season | Pre-season |
 | Is before a season, but earlier than that | Off-season |
@@ -587,8 +589,8 @@ Each week gets the first of these that fits:
 
 - **An event up to 3 weeks before or after a season counts as part of it.** The Athlete tab shows the date it moved.
 - **Practices and league games never decide the season.** They still cut that week's extra conditioning.
-- **New dates never make the week you are in harder,** and nor does going back to Auto. In-season starts at once; anything else starts next Monday.
-- **You can set the phase by hand instead.** That starts at once and stays until you change it.
+- **New dates never make the week you are in harder,** and nor does going back to Auto. In-season and post-season start at once; anything else starts next Monday.
+- **You can set the phase by hand instead.** That starts at once and stays until you change it. During a post-season week it starts on Monday.
 - **To change a season's dates,** remove it and add it again.
 
 | Phase | Effect |
@@ -596,6 +598,18 @@ Each week gets the first of these that fits:
 | **Off-season** | Highest strength and skill volume (Orange ×1.2, Skill ×1.25) |
 | **Pre-season** | Speed and conditioning rise (Red and Blue ×1.15) |
 | **In-season** | Strength *volume* drops to two-thirds; RPE target unchanged. The games are the load; the lifts hold what you built. |
+| **Post-season** | One light lift, up to two easy runs, rides or swims, and short prevention work. No sprints, jumps or throwing drills. |
+
+### After your season
+
+Two easy weeks come first, so sore spots can heal. You can skip the lift and the
+aerobic work, but keep the short prevention work. Nothing in them counts as missed. In the last one Today asks whether you need another, up to four in all. The
+Athlete tab can add one or take one back.
+
+Then the plan builds back up: two weeks at 50% and 70% of the sets, or four weeks if you took
+four easy ones. Sprints start short, and hard cuts and jumps come back last. This happens even
+if you did every easy session, because none of them had a sprint. Fitness tests, and a new
+stage you have earned, wait until that is over.
 
 ## Missed sessions
 
@@ -820,7 +834,8 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 |---|---|---|
 | `baseOrange`, `baseRed`, `baseBlue`, `baseSkill` | `engine/planner.js` | Weekly volume targets before any multipliers |
 | `SEASON_PHASES` | `data.js` | Off/pre/in-season multipliers |
-| `PRESEASON_DAYS`, `EDGE_DAYS`, `GAP_DAYS`, `EASING_OUT_DAYS` | `engine/season.js` | How season dates and events become a phase |
+| `PRESEASON_DAYS`, `EDGE_DAYS`, `GAP_DAYS`, `POST_WEEKS`, `MOST_EXTRA_WEEKS` | `engine/season.js` | How season dates and events become a phase, and how many easy weeks follow a season |
+| `POST_LIFTS`, `POST_AEROBIC`, `POST_SHARE` | `engine/planner.js`, `engine/time-away.js` | What an easy week after a season holds |
 | `getProgressionMultipliers` | `engine/progression.js` | Deload-week volume cuts |
 | `getReadinessScale` | `engine/readiness.js` | Which answers make a day Lighter or Easy |
 | `applyCheckIn` | `engine/check-in.js` | What a Lighter, Easy or sore-spot day takes out, and what it offers instead |

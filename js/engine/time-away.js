@@ -3,7 +3,7 @@
 // docs/training-principles.md ("Coming back"). Applied on top of the planned week, like a
 // check-in: see placeReturn in planner.js and applyCheckIn in check-in.js.
 import { findCategory } from '../data.js';
-import { addDays, daysBetween, formatShort } from '../util.js';
+import { addDays, daysBetween, formatShort, mondayOf } from '../util.js';
 import {
   activities, checklistCache, compliance, loadDateStatus, loadDayChecklist, loadDayOverrides, loadReadiness, overloadLog, overridesCache, progressionStart, readinessCache,
   RETAIN_DAYS, settings, todayStr
@@ -13,6 +13,7 @@ import { getEventPhase, sessionOn } from './calendar.js';
 import { exerciseBlocked, isAdvanced, isBuild } from './limits.js';
 import { saidIll, saidPain } from './readiness.js';
 import { boxCleanSince, checkCleanSince, landingsKeptSmall, oneLegLandingsOff, retestOn, uncleanCheck, uncleanFor } from './fitness-tests.js';
+import { isPostDay, postWeeksBefore } from './season.js';
 import { hasThrown } from './throwing.js';
 
 // Empty days before the app asks, before a two-week return, a four-week one, and before
@@ -20,8 +21,21 @@ import { hasThrown } from './throwing.js';
 const GAP = 5, LONG_GAP = 14, LONGER_GAP = 28, LANDING_CHECK_GAP = 56;
 const LANDING_CHECK_AFTER = 21;   // days back before that check counts
 // The share of the sets each week, by how many weeks the return takes.
-const SHARES = { 2: [0.5, 0.7], 4: [0.5, 0.7, 0.8, 0.9] };
-const FLYING_FROM = { 2: 1, 4: 2 }, HARD_FROM = { 2: 2, 4: 3 };
+const SHARES = { 1: [0.5], 2: [0.5, 0.7], 4: [0.5, 0.7, 0.8, 0.9] };
+const FLYING_FROM = { 1: 1, 2: 1, 4: 2 }, HARD_FROM = { 1: 1, 2: 2, 4: 3 };
+const POST_SHARE = 0.67;          // of the sets and minutes in the easy weeks after a season
+// How long the return after those weeks takes. One is all a gap between two close seasons has.
+const weeksBackFrom = easyWeeks => easyWeeks >= 4 ? 4 : easyWeeks >= 2 ? 2 : 1;
+// How long it will take if the player follows the plan until `until`, after `easyWeeks` of them.
+export function returnAhead(easyWeeks, until){
+  const st = standings([])[todayStr], gone = awayDays(st) ? st.idle + daysBetween(todayStr, until) + 1 : 0;
+  return Math.max(weeksBackFrom(easyWeeks), st.ret ? st.ret.weeks : 0, gone >= LONGER_GAP ? 4 : 0);
+}
+// Whether the player is still in those weeks or in the return after them.
+export function afterSeason(){
+  const { ret } = standings([])[todayStr];
+  return isPostDay(todayStr) || !!(ret && ret.season);
+}
 const JUST_BACK = 7;              // days after a two-week return with throwing still short
 const WEEK_NEEDS = 2;             // days trained for a week of the return to count
 const TRAINED_LASTS = 14;         // days "I kept training" holds without a tick
@@ -54,15 +68,26 @@ function pastDay(date, active){
   const ticked = hasTicks(date) || (!!c && (c.od || 0) + (c.sd || 0) + (c.vd || 0) > 0);
   const isEvent = !!phase && phase.phase === 'event';
   return { logged: ticked || active.has(date) || (!!c && (c.status === 'external' || (c.status !== 'played' && c.d > 0))),
-    session: isEvent || (c ? c.status === 'played' : sessionOn(date) === 'practice'), rest: !!phase && !isEvent, accelerated: !!c && !!c.acc };
+    session: isEvent || (c ? c.status === 'played' : sessionOn(date) === 'practice'), rest: isPostDay(date) || (!!phase && !isEvent), accelerated: !!c && !!c.acc };
+}
+// The Monday after the easy weeks at the end of a season starts a return, however much of them
+// the player did, because none of them had a sprint or a jump.
+function noteSeasonOver(st, date){
+  const weeks = date === mondayOf(date) ? postWeeksBefore(date) : 0;
+  if(!weeks) return;
+  st.ret = { weeks: Math.max(st.ret ? st.ret.weeks : 0, weeksBackFrom(weeks)), week: 0, from: date, days: 0, loggedDays: 0, season: weeksBackFrom(weeks) };
+  st.accelerate = true;
 }
 // What was said that day: an answer to "What kept you away?", and a limit on the legs
 // cleared. The day itself is eased by it too. An answer keeps the length the player gave,
 // or takes it from the days on record, which can still change when another device's arrive.
 function noteAnswers(st, date){
+  noteSeasonOver(st, date);
   const answer = (settings.timeAway || {})[date];
   if(answer && answer.why === 'trained'){
-    Object.assign(st, start(), { started:true, idle: GAP - TRAINED_LASTS, hurt: st.hurt === 'answer' ? null : st.hurt });
+    // The easy weeks after a season had no sprints or jumps, whatever else the player did.
+    const over = st.ret && st.ret.season ? { ret: Object.assign({}, st.ret, { weeks: st.ret.season, week: Math.min(st.ret.week, st.ret.season - 1) }), accelerate: st.accelerate } : {};
+    Object.assign(st, start(), { started:true, idle: GAP - TRAINED_LASTS, hurt: st.hurt === 'answer' ? null : st.hurt }, over);
   } else if(answer){
     if(answer.asked && answer.days >= GAP) st.idle = Math.max(st.idle, answer.days);
     else if(!awayDays(st) && st.unlogged >= NOTHING_LOGGED) st.idle = st.unlogged;
@@ -77,21 +102,21 @@ function noteAnswers(st, date){
 function closeDay(st, date, day){
   if(day.logged){
     if(awayDays(st) >= LONG_GAP){
-      st.ret = { weeks: longer(st.ret, st.idle), week: 0, from: date, days: 0, loggedDays: 0 };
+      st.ret = { weeks: longer(st.ret, st.idle), week: 0, from: date, days: 0, loggedDays: 0, season: st.ret && st.ret.season };
       st.accelerate = true;
       if(st.idle >= LANDING_CHECK_GAP) st.jumpsFrom = date;
     }
     if(st.ill) st.ill--;
     Object.assign(st, { started:true, idle:0, resting:0, unlogged:0, answered:false });
   } else {
-    if(st.started) st.unlogged++;
+    if(st.started && !isPostDay(date)) st.unlogged++;
     if(day.session){
       st.started = true;
       // A practice nobody ticked keeps a gap short, but can't end one of two weeks or more:
       // a repeating schedule goes on while its player is away or ill.
       if(awayDays(st) < LONG_GAP){ st.idle = Math.min(st.idle, 0); st.resting = 0; st.answered = false; }
     } else if(st.started){
-      // Rest around a tournament is the plan, so it only counts once a gap has started.
+      // Rest around a tournament or after a season is the plan, so it only counts once a gap has started.
       if(day.rest && !awayDays(st)) st.resting++;
       else if(++st.idle === GAP) st.idle += st.resting;
     }
@@ -174,6 +199,18 @@ export const isJustBack = (st, date) => !!st.shortEnd && daysBetween(st.shortEnd
 // the box drills in Advanced, and `low`, after any check that wasn't, every harder jump at any stage. Landing
 // drills then stay small from the day after, as they do for any player easing back.
 export function returnOn(st, date, isSessionDay){
+  // A tournament in one of those weeks is played, and warmed up for, like any other.
+  const phase = getEventPhase(date);
+  return isPostDay(date) && !(phase && phase.phase === 'event') ? easyDay(st) : easedDay(st, date, isSessionDay);
+}
+// A day in the easy weeks after a season: nothing hard and about two-thirds of the sets. An illness
+// or injury still counts. Any other return waits, and so does a landing check, until they are over.
+function easyDay(st){
+  const ret = returnNow(st);
+  return { post: true, level: st.ill === 2 ? 'easy' : st.ill === 1 ? 'lighter' : null, ill: st.ill > 0, weeks: 0, week: 0, share: Math.min(POST_SHARE, ret ? SHARES[ret.weeks][ret.week] : 1),
+    hard: false, top: false, flying: false, hurt: !!st.hurt, wait: false, needsRuns: false, noJumps: false, checkFrom: null, passed: false, stillUnclean: false, low: false, smallLandings: false, noOneLeg: false };
+}
+function easedDay(st, date, isSessionDay){
   const ret = returnNow(st), away = awayDays(st), hurt = !!st.hurt;
   // A short gap leaves a practice or game itself alone, or weekly players would sit out every week.
   const level = st.ill === 2 ? 'easy' : st.ill === 1 || (away && away < LONG_GAP && !isSessionDay) ? 'lighter' : null;
@@ -194,7 +231,7 @@ export const checksOn = (st, date) => returnOn(Object.assign(start(), { jumpsFro
 // What Today's card needs: whether to ask, and how long the player has been away.
 export function timeAwayToday(){
   const st = standings([])[todayStr], away = awayDays(st), r = readinessCache[todayStr], answered = st.answered || saidPain(r) || saidIll(r), onlyPractices = !away && st.unlogged >= NOTHING_LOGGED;
-  return { ask: historyMode() !== 'wait' && !answered && (away > 0 || onlyPractices), away: away || (onlyPractices ? st.unlogged : 0),
+  return { ask: historyMode() !== 'wait' && !answered && !isPostDay(todayStr) && (away > 0 || onlyPractices), away: away || (onlyPractices ? st.unlogged : 0),
     loading: historyMode() === 'wait', answeredOn: st.answeredOn,
     back: returnOn(st, todayStr, sessionOn(todayStr) !== null) };
 }
@@ -218,6 +255,7 @@ export function returnNotes(back){
   if(back.weeks) out.push('Easing back, week ' + (back.week + 1) + ' of ' + back.weeks + ': about ' + percentOf(back.share) + ' of the sets, with lighter weights than last time.' +
     ' Tick what you do: a week counts once you have trained on two days.' +
     (back.hard ? ' All-out sprints come after this week.' : ' Hard work waits' + (back.week + 1 < HARD_FROM[back.weeks] ? '.' : ' until next week.')));
+  if(back.post) return out;
   if((back.hurt || back.wait) && noRuns) out.push('Hard cuts, jumps and all-out sprints wait for accelerations, which your limits leave out for now.');
   else if(back.hurt) out.push('Hard cuts, jumps and all-out sprints wait until walking, jogging and then your accelerations are pain-free. Tick the accelerations once they are.');
   else if(back.wait) out.push('Do one acceleration session first. Then hard cuts, jumps and all-out sprints return.');
@@ -230,6 +268,7 @@ export function returnNotes(back){
 export function returnPracticeAdvice(back){
   if(!back) return '';
   if(back.hurt) return 'Practice or game today: tell your captain. No sprinting, jumping or hard cutting until your accelerations are pain-free.';
+  if(back.post) return 'Practice or game today: your season is over, so keep it relaxed or skip it. No sprinting, no layouts and no hucks.';
   if(!back.weeks || back.hard) return '';
   return 'Practice or game today: warm up fully, tell your captain you are just back, ' +
     (back.share < 0.8 ? 'sit out about ' + (back.share > 0.5 ? 'a third' : 'half') + ', and no layouts.' : 'and no layouts yet.');

@@ -12,7 +12,7 @@ import {
   settings, setToday, todayDate, todayStr, unfreezeDay
 } from './storage/state.js';
 import { historyMode, recheckHistory, syncInit, syncLinked } from './storage/sync.js';
-import { GAMES_AROUND } from './engine/season.js';
+import { GAMES_AROUND, notePostWeeks } from './engine/season.js';
 import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { SNAPSHOT_WINDOW } from './engine/scoring.js';
@@ -72,6 +72,7 @@ const STAGE_NEWS = {
 async function scorePastDays(){
   // Practices stop deciding the season phase after this week. Another device may have set the date already.
   if(historyMode() === 'save' && !isDate(settings.seasonsSince)){ settings.seasonsSince = todayStr; await saveSettings(); }
+  await notePostWeeks();
   await snapshotRecentWeeks();
   const started = await maybeAutoUnlockTier();
   if(started) toast(STAGE_NEWS[started], 'success', 9000);

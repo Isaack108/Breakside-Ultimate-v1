@@ -228,7 +228,7 @@ function buildWeekRows(days){
         // Limits can empty a template (no running): the low-impact work fills in.
         if(!session.length) session = [find('alt_modality') || find('aerobic_base') || categories[0]].filter(Boolean);
         const afterHard = !!(d.prev && !d.prev.isOff && d.prev.meta && d.prev.meta.blocksHeavy);
-        if(n === 1 && (d.counts.orange > 0 || d.counts.red > 0)) session = [find('tempo') || session.find(easy) || session[0]];
+        if(n === 1 && d.phase !== 'postseason' && (d.counts.orange > 0 || d.counts.red > 0)) session = [find('tempo') || session.find(easy) || session[0]];
         else if(afterHard) session = [find('aerobic_base') || find('tempo') || session[0]];
         else if(n === 1) session = session.slice(0, 1);
         session.forEach((cat, i)=>{
