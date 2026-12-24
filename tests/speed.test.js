@@ -64,7 +64,7 @@ before(async () => {
 // ---------- what Foundation no longer has ----------
 test('no Foundation plan or swap menu has top speed, 180° turns or repeat sprints', async () => {
   const bank = Object.values((await trainedFor(0)).get('EXERCISES')).flat();
-  for(const id of GONE) assert.ok(bank.some(c => c.list.some(ex => ex.id === id && (c.tier || ex.tier) === 'advanced')), id + ' is Advanced');
+  for(const id of GONE) assert.ok(bank.some(c => c.list.some(ex => ex.id === id && (c.tier || ex.tier))), id + ' is for a later stage');
   assert.equal(plans.length, 243);
   for(const { about, week, offered } of plans){
     assert.deepEqual(rowsOf(week).map(r => r.ex.id).filter(id => GONE.includes(id)), [], about);

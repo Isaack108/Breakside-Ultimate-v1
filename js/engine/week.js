@@ -7,10 +7,11 @@ import {
   loadDayPlan, loadReadiness, overridesCache, planCache, saveCompliance, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
+import { doseJumps, isJump, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
 import { levelSet, SEASON_GAME_WINDOW, sessionOn } from './calendar.js';
 import { applyCheckIn, countsLeft } from './check-in.js';
 import { clearOfHardDays } from './hard-days.js';
-import { doseLanding, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
+import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, liftTarget } from './lifting.js';
 import { catsForPlan, exerciseBlocked } from './limits.js';
 import {
@@ -23,7 +24,7 @@ import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
-import { checkFlying, doseSpeed, findSwap, FLYING, FLYING_HISTORY_DAYS } from './speed.js';
+import { checkFlying, doseSpeed, findSwap, FLYING_HISTORY_DAYS, isFlying } from './speed.js';
 import { ARM_CARE, doseThrowing, HARD_SLOT, HARD_THROW_GAP, isHardThrow, pickThrow, THROWING_CAT } from './throwing.js';
 import { firstRuns, TEST_SLOT } from './time-away.js';
 
@@ -33,7 +34,7 @@ const storedColor = p => colorOfCategory(p.catKey) || p.color;
 const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
 
 // In a return from time away, training takes less time as well (see estMinutes in data.js).
-const easeTimes = (rows, d) => !d.back || d.back.share === 1 ? rows : rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || r.baseExId === FLYING ? r
+const easeTimes = (rows, d) => !d.back || d.back.share === 1 ? rows : rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || isFlying(r.baseExId) ? r
   : Object.assign({}, r, { ex: Object.assign({}, r.ex, { timeShare: (r.ex.timeShare || 1) * d.back.share }) }));
 
 // ---------- build the week's exercise rows ----------
@@ -67,7 +68,7 @@ function buildWeekRows(days){
   let easyThrows = 0;
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
-    const dose = list => easeTimes(doseLifts(doseSpeed(doseThrowing(doseSession(doseLanding(list, d), d), d), d), d), d);
+    const dose = list => easeTimes(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d), d);
     // Hard work next to a hard day never joins a new plan. A day that was already started or
     // locked keeps its plan, and what no longer fits is taken out on top of it.
     const clear = clearOfHardDays(d, rows);
@@ -101,11 +102,12 @@ function buildWeekRows(days){
         let planned = baseEx;
         if(live && exerciseBlocked(exercise)){
           // The plain lift that stands in for a lift-and-jump pair is of a kind Advanced no longer plans.
-          const fits = catsForPlan(color).find(c=>c.key === p.catKey) || (cat && p.catKey === 'squat_hinge' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
+          const fits = catsForPlan(color, d.openSteps).find(c=>c.key === p.catKey) || (cat && cat.placed ? cat : null) || (cat && p.catKey === 'squat_hinge' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
-          // A landing drill or a warm-up part only gives way to the other one in its slot, and
-          // flying 10s to nothing: the rest of their category is all-out sprints.
-          const alt = fits && p.exId !== FLYING ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+          // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
+          // and flying sprints to nothing: the rest of their category is all-out sprints.
+          const alt = fits && !isFlying(p.exId) ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+            : p.catKey === JUMPS_CAT ? sameJumpSlot(x.id, p.exId) && !exerciseBlocked(x)
             : p.catKey === SESSION_WARM_UP ? samePart(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;
           // The swap becomes the day's planned exercise, so it is what the day
@@ -133,7 +135,7 @@ function buildWeekRows(days){
       return;
     }
     COLOR_ORDER.forEach(color=>{
-      let categories = catsForPlan(color);
+      let categories = catsForPlan(color, d.openSteps);
       // The Nordic and ankle blocks the week put on this day (see computeCustomWeek).
       // The warm-up and landing drills are added below, because they come first.
       if(color === 'prevention'){
@@ -214,7 +216,7 @@ function buildWeekRows(days){
       }
       if(topSpeed){
         // A slot of its own, so a swap saved while in Advanced can't take it.
-        const ex = findExercise(FLYING), order = orderKeys.indexOf('top_speed');
+        const ex = findExercise(d.flyingEx), order = orderKeys.indexOf('top_speed');
         built.push(makeRow('red', topSpeed, ex, ex, wd + ':red:top_speed:flying', 0, order, order + 1));
       }
       built.sort((a,b)=> a.orderRank - b.orderRank || a.occurrence - b.occurrence);
@@ -229,13 +231,19 @@ function buildWeekRows(days){
       rows.unshift(makeRow('red', cat, ex, ex, wd + ':red' + TEST_SLOT, 0, -1, null));
     }
     // The landing block comes before everything but the warm-up, while legs are fresh.
-    let landings = [];
+    let landings = [], jumps = [];
     if(d.landing){
       const cat = findCategory('prevention', LANDING_CAT);
-      landings = landingDrills(landingTurn++).map(({ slot, drill })=>{
+      const turn = landingTurn++;
+      landings = landingDrills(turn, hasShortBlock(d)).map(({ slot, drill })=>{
         const slotKey = wd + ':prevention:' + LANDING_CAT + ':' + slot;
         const swap = catsForPlan('prevention').find(c=>c.key === LANDING_CAT).list.find(x=>x.id === overrides[slotKey]);
         return makeRow('prevention', cat, swap || drill, drill, slotKey, slot, -1, null);
+      });
+      // Build's harder jumps follow them (see build.js).
+      if(d.jumps) jumps = jumpsFor(turn, d).map(({ slot, jump })=>{
+        const slotKey = wd + ':red:' + JUMPS_CAT + ':' + slot, swap = findExercise(overrides[slotKey]);
+        return makeRow('red', findCategory('red', JUMPS_CAT), swap && sameJumpSlot(swap.id, jump.id) && !exerciseBlocked(swap) ? swap : jump, jump, slotKey, slot, -1, null);
       });
     }
     const warm = findCategory('prevention', 'warm_up');
@@ -259,7 +267,7 @@ function buildWeekRows(days){
       finishRows(d, rows);
       return;
     }
-    rows.unshift(...landings);
+    rows.unshift(...landings, ...jumps);
     // Every training day opens with a warm-up: on the field for speed,
     // conditioning or disc work, in the gym for a lift-only day. Structured
     // warm-ups are among the best-supported injury-prevention habits.
@@ -334,9 +342,9 @@ export async function loadWeekData(mondayStr){
     const all = rowsByDate[d.dateStr] || [], rows = all.filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
     const easy = isEasyScale(d.readinessScale.scale), isDone = r=>(checklistCache[d.dateStr] || new Set()).has(r.slotKey);
     // The Prevention an Easy day offers is only there to keep you moving, so it counts neither way.
-    // Nor does arm care, which is unproven. The version before it can't count it, and two signed-in
+    // Nor do arm care, which is unproven, and Build's jumps. The version before it can't count it, and two signed-in
     // devices that disagree on a score would keep overwriting each other.
-    const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red'), prevention = easy ? [] : all.filter(r=>r.color === 'prevention' && r.catKey !== ARM_CARE);
+    const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red' && !isJump(r)), prevention = easy ? [] : all.filter(r=>r.color === 'prevention' && r.catKey !== ARM_CARE);
     snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, d.status.source,
       { played, easy, op: lifts.length, od: countDone(d.dateStr, lifts), sp: speed.length, sd: countDone(d.dateStr, speed),
         vp: prevention.length, vd: countDone(d.dateStr, prevention),

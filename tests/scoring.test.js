@@ -226,7 +226,7 @@ test('Advanced does not unlock on results that have not been confirmed', async (
   assert.equal(await app.call('maybeAutoUnlockTier'), false);
 });
 
-// ---- the gate to Advanced ----
+// ---- the gates to Build and Advanced ----
 const YES = { snap: true, broad: true, hop: true, bound: true, stop: true }, BOX = { box2: true, box1: true };
 const PASSED = { id: 't', date: '2026-03-01', landing: { by: 'partner', drills: YES, box: BOX } };
 // The app with `n` trained weeks behind it and one set of test results.
@@ -239,14 +239,23 @@ async function atGate(n, results = PASSED){
   return app;
 }
 
-test('Advanced needs 16 trained weeks, even with a clean landing check', async () => {
+test('Build needs 8 trained weeks, and Advanced 16 with 8 of them in Build', async () => {
   const unlocks = async n => (await atGate(n)).call('maybeAutoUnlockTier');
-  assert.deepEqual([await unlocks(10), await unlocks(15), await unlocks(16)], [false, false, true]);
+  assert.deepEqual([await unlocks(7), await unlocks(12), await unlocks(30)], [false, 'build', 'build']);
+  const next = async (n, inBuild) => {
+    const app = await atGate(n);
+    app.set('settings.tier', 'build');
+    app.set('settings.buildSince', app.call('addDays', MON, -7 * inBuild));
+    return app.call('maybeAutoUnlockTier');
+  };
+  assert.deepEqual([await next(15, 15), await next(16, 7), await next(16, 8)], [false, false, 'advanced']);
 });
 
 test('16 trained weeks are not enough without a landing check, box drills included', async () => {
+  const inBuild = async results => { const app = await atGate(20, results); app.set('settings.tier', 'build'); app.set('settings.buildSince', '2025-10-01'); return app.call('maybeAutoUnlockTier'); };
+  assert.equal(await inBuild(PASSED), 'advanced');
   for(const missing of [{ landing: null }, { landing: { drills: YES, box: null } }, { landing: { drills: { ...YES, hop: false }, box: BOX } }, { landing: { drills: YES, box: { ...BOX, box1: false } } }]){
-    assert.equal(await (await atGate(20, { ...PASSED, ...missing })).call('maybeAutoUnlockTier'), false, JSON.stringify(missing));
+    assert.equal(await inBuild({ ...PASSED, ...missing }), false, JSON.stringify(missing));
   }
 });
 

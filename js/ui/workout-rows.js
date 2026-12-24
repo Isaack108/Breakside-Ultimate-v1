@@ -6,19 +6,20 @@ import {
   checklistCache, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog,
   overridesCache, saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
+import { doseTurns, isJump, sameJumpSlot } from '../engine/build.js';
 import { sessionOn } from '../engine/calendar.js';
 import { noHardThrows, removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
 import { isHardWork, isNearHardDay } from '../engine/hard-days.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
 import {
-  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, sprintNote, trimMinutes, warmUpNote
+  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, sprintNote, stageOf, trimMinutes, warmUpNote
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
 import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } from '../engine/practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
-import { extraSwaps, FLYING } from '../engine/speed.js';
+import { extraSwaps, isFlying } from '../engine/speed.js';
 import { ARM_CARE, doseThrow, isHardThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { loadWeekData } from '../engine/week.js';
@@ -110,11 +111,12 @@ export function daySummaryText(d){
 
 // The other exercises of a row's kind. A plain lift standing in for an Advanced
 // lift-and-jump pair is of a kind Advanced no longer plans, so it comes from the bank.
-function swapList(r, live){
-  const cat = (live ? catsForPlan : catsFor)(r.color).find(c=>c.key === r.catKey);
+function swapList(d, r, live){
+  const cat = (live ? catsForPlan : catsFor)(r.color, d.openSteps).find(c=>c.key === r.catKey);
   if(r.catKey === ARM_CARE) return [];   // all three are on the day already
-  if(cat) return cat.list;
+  if(cat) return cat.list.concat(cat.replaced.filter(ex=>!live || !exerciseBlocked(ex)));
   const bank = findCategory(r.color, r.catKey);
+  if(isJump(r)) return bank.list.filter(ex=>sameJumpSlot(ex.id, r.baseExId) && (!live || !exerciseBlocked(ex)));
   return bank && !bank.tier && r.catKey === 'squat_hinge' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
 }
 export function exerciseRowsHtml(d, rows){
@@ -130,7 +132,7 @@ export function exerciseRowsHtml(d, rows){
   return rows.map(r=>{
     const baseVol = volFor(r.ex);
     const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
-    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, TRAINABLE.indexOf(r.color) >= 0 && r.baseExId !== FLYING ? share : 1, eased.length ? EASE_SCALE : 1);
+    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, TRAINABLE.indexOf(r.color) >= 0 && !isFlying(r.baseExId) ? share : 1, eased.length ? EASE_SCALE : 1);
     let shownVol = setScale < 1 ? adjustVolForReadiness(baseVol, setScale) : baseVol;
     // A Lighter day also shortens timed conditioning and skill work.
     const timed = r.color === 'blue' || r.color === 'skill';
@@ -175,9 +177,9 @@ export function exerciseRowsHtml(d, rows){
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
           '<option value="">— Auto (rotates weekly) —</option>' +
-          swapList(r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey === LANDING_CAT ? sameLandingSlot(ex.id, r.baseExId) : r.catKey !== SESSION_WARM_UP || samePart(ex.id, r.baseExId))
+          swapList(d, r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey === LANDING_CAT ? sameLandingSlot(ex.id, r.baseExId) : r.catKey !== SESSION_WARM_UP || samePart(ex.id, r.baseExId))
             .concat(extras).map(ex=>
-            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseThrow(doseNordic(doseLift(ex, d), d), d.throwStep))) + '</option>').join('') +
+            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(isJump(r) ? r.ex.vol : volFor(doseTurns(doseThrow(doseNordic(doseLift(ex, d), d), d.throwStep), stageOf(d)))) + '</option>').join('') +
         '</select>' +
         '<div class="hp-swap-hint">' + (extras.length ? (r.catKey === ARM_CARE ? 'One that needs no band is listed too.' : 'Runs that need no group or equipment are listed too.') : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') +
           (live && r.catKey === THROWING_CAT && (!d.hardThrows || noHardThrows(d)) ? ' Hard throwing isn\'t offered today.' : '') + ' Set back to Auto to let it rotate.</div>' +

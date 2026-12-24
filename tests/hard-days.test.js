@@ -57,7 +57,7 @@ for(const tier of TIERS) test('no hard work on, before or after a hard day, over
 
 test('a week with no hard day keeps its hard drills', async () => {
   const app = await open({ now: JUMPS }), w = await app.openWeek(JUMPS);
-  assert.ok(w.rowsByDate[THU].some(r => r.ex.id === 's11'));
+  assert.ok(w.rowsByDate[THU].some(r => ['s10', 's12'].includes(r.ex.id)));
   assert.deepEqual(w.rowsByDate[speedDays(w)[0]].filter(r => r.color === 'red').map(r => r.catKey), ['acceleration', 'deceleration', 'multidirectional_cod']);
 });
 
@@ -168,11 +168,11 @@ test('the swap menu leaves out hard drills next to a hard day, and a saved swap 
   app.set("overridesCache['" + date + "']", { [row.slotKey]: 's10' });
   let w = await app.openWeek(MON);
   assert.equal(w.rowsByDate[date].find(r => r.slotKey === row.slotKey).ex.id, 's10');
-  assert.match(html(app, w, date), /value="s11"/);
+  assert.match(html(app, w, date), /value="s12"/);
   await app.setGame(add(date, 1), MEDIUM);
   w = await app.openWeek(MON);
   assert.ok(!w.rowsByDate[date].some(r => isHard(app, r)));
-  for(const id of ['s10', 's11', 's7']) assert.ok(!html(app, w, date).includes('value="' + id + '"'), id);
+  for(const id of ['s10', 's12', 's7']) assert.ok(!html(app, w, date).includes('value="' + id + '"'), id);
   await app.setGame(add(date, 1), 0);
   w = await app.openWeek(MON);
   assert.equal(w.rowsByDate[date].find(r => r.slotKey === row.slotKey).ex.id, 's10', 'the swap is back when the game goes');

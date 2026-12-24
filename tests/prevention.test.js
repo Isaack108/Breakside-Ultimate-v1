@@ -69,7 +69,7 @@ test('a normal week, exercise by exercise, with Nordics after the lifts and arm 
     'g15 g17 g18 g20 g22 r15 r7 r10 s2 g13 g14',
     '',
     'g16 o1 o4 o8 o10 o12 o14 g1 g2',
-    'g15 g17 g18 g19 g21 s4 s12 s14 b4 g13 g14',
+    'g15 g17 g18 g19 g21 s4 s10 s14 b4 g13 g14',
     'g16 o2 o5 o9 o11 o13 o15 g1 g2 g29 g30 g31',
     'g15 b7 b3',
     'g15 s3 s8 s15 g29 g30 g31'

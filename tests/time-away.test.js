@@ -118,11 +118,11 @@ test('sets are cut to the share, and Nordics and Copenhagens are kept', async ()
   assert.ok(allRows(next).filter(r => r.ex.id === 'g1').every(r => /^[12]x/.test(r.ex.vol)));
 });
 
-test('Advanced gets landing work while easing back, and not before', async () => {
-  const landings = w => allRows(w).filter(r => r.catKey === 'landing').length;
+test('Advanced has two landing drills a day, and all four while easing back', async () => {
+  const landings = w => Math.max(...w.days.map(d => rows(w, d.dateStr).filter(r => r.catKey === 'landing').length));
   const settings = { tier: 'advanced' };
-  assert.equal(landings(await (await after(0, { settings })).openWeek(MON)), 0);
-  assert.ok(landings(await (await after(20, { settings })).openWeek(MON)) > 0);
+  assert.equal(landings(await (await after(0, { settings })).openWeek(MON)), 2);
+  assert.equal(landings(await (await after(20, { settings })).openWeek(MON)), 4);
 });
 
 test('warm-ups have no build-ups to 90% until flying 10s are back', async () => {

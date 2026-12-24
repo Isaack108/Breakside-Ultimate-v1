@@ -72,7 +72,7 @@ test('no swap menu offers a reactive jump in Foundation', async () => {
   assert.deepEqual(offered.filter(id => [...REACTIVE, 'r6', 'r8'].includes(id)), []);
 });
 
-test('the reactive jumps can all still appear in Advanced, which has no landing block yet', async () => {
+test('the reactive jumps can all still appear in Advanced, whose landing block is a two-foot and a one-leg drill', async () => {
   const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { tier: 'advanced' } } });
   const seen = new Set();
   for(let i = 0; i < 30; i++){
@@ -80,7 +80,7 @@ test('the reactive jumps can all still appear in Advanced, which has no landing 
     w.days.forEach(d => idsOn(w, d.dateStr).split(' ').forEach(id => seen.add(id)));
   }
   assert.deepEqual(REACTIVE.filter(id => !seen.has(id)), []);
-  assert.deepEqual(DRILLS.filter(id => seen.has(id)), []);
+  assert.deepEqual(DRILLS.filter(id => seen.has(id)), ['g18', 'g19', 'g20']);
 });
 
 // ---------- which days ----------

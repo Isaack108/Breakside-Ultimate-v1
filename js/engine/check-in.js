@@ -6,6 +6,7 @@
 // never comes back, and correcting the check-in brings the day back as it was.
 import { findCategory, findExercise, TRAINABLE } from '../data.js';
 import { checklistCache, overridesCache, planIsOpen } from '../storage/state.js';
+import { isJump } from './build.js';
 import { levelSet } from './calendar.js';
 import { HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby } from './hard-days.js';
 import { LANDING_CAT } from './landing.js';
@@ -14,7 +15,7 @@ import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
 import { ONE_LEG_SLOT } from './scoring.js';
-import { findSwap, FLYING } from './speed.js';
+import { findSwap, FLYING, isFlying } from './speed.js';
 import { ARM_CARE, isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
 import { returnPracticeAdvice } from './time-away.js';
 
@@ -139,10 +140,11 @@ export function applyCheckIn(d, rows){
   const first = r => (easy || emptied) && r.catKey === MOBILITY_CAT && !ticked.has(r.slotKey) ? 0 : 1;
   return out.concat(offered).sort((a, b)=> first(a) - first(b));
 }
-// How many units the exercises left on a day stand for. Prevention and flying 10s have none.
+// How many units the exercises left on a day stand for. Prevention, flying sprints and
+// Build's jumps have none.
 export function countsLeft(d, rows){
   if(rows === d.fullRows) return d.planned;
-  const count = (list, c) => list.filter(r=>r.color === c && r.baseExId !== FLYING).length;
+  const count = (list, c) => list.filter(r=>r.color === c && !isFlying(r.baseExId) && !isJump(r)).length;
   const left = {};
   Object.keys(d.planned).forEach(c=>{
     const n = count(rows, c);
@@ -164,6 +166,7 @@ export function removedUnits(d){
     if(d.hardThrows) out.throws = true;
     if(d.prehab.indexOf(ARM_CARE) >= 0 && !(d.rows || []).some(r=>r.catKey === ARM_CARE)) out.armCare = true;
   }
+  if(d.jumps && !(d.rows || []).some(isJump)) out.jumps = true;
   // Says so when it was the first day back, because the check-in alone wouldn't explain it.
   if(d.readinessScale.source === 'back') out.back = true;
   return out;

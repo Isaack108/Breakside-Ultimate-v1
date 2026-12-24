@@ -79,7 +79,7 @@ test('Advanced never gets them, and nobody is offered them as a swap', async () 
 
 test('Foundation still never gets the maximal sprints', async () => {
   const app = await trained(), top = app.get('EXERCISES').red.find(c => c.key === 'top_speed');
-  assert.deepEqual(top.list.filter(ex => ex.tier !== 'advanced').map(ex => ex.id), [FLYING]);
+  assert.deepEqual(top.list.filter(ex => !ex.tier).map(ex => ex.id), [FLYING]);
   assert.ok(!app.call('catsFor', 'red').some(c => c.key === 'top_speed'));
   // A swap saved on that day while in Advanced must not take the slot.
   const date = speedDay(await app.openWeek(MON)), day = app.call('dayOfWeekName', date);

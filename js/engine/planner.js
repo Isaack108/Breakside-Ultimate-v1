@@ -5,9 +5,10 @@ import {
   checklistCache, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
   lockedDayPrescriptions, planCache, planIsOpen, readinessCache, settings, todayStr
 } from '../storage/state.js';
+import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn } from './build.js';
 import { activeSeasonPhase, dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
 import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, speedLostToHardDay } from './hard-days.js';
-import { hasLanding, landingDaysPerWeek, landingDrills } from './landing.js';
+import { hasLanding, landingDaysPerWeek, landingDrills, landsSmall } from './landing.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { HAMSTRING_CAT, nordicSetsFor } from './practice.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
@@ -16,7 +17,7 @@ import {
   speedDaysLostBefore
 } from './readiness.js';
 import { canSnapshot, missedLoadMultiplier, prehabWeeksBefore, progressBefore, scoreOn } from './scoring.js';
-import { FLYING, flyingFor } from './speed.js';
+import { flyingFor, isFlying } from './speed.js';
 import { ARM_CARE, HARD_THROW_GAP, isHardThrow, nearTournament, plansHardThrows, throwFits, THROWING_CAT, throwStepFor, tickedHardThrows } from './throwing.js';
 import { assumeDone, checksOn, firstRuns, isExplained, isJustBack, returnOn, standings } from './time-away.js';
 
@@ -243,7 +244,8 @@ export function computeCustomWeek(dates){
   const seasonMult = SEASON_PHASES[phase].mult;
   const progWeek = getProgressionWeek(dates[0]);
   const progMult = getProgressionMultipliers(progWeek);
-  info.forEach(d=>{ d.phase = phase; });
+  const steps = openStepsOn(dates);
+  info.forEach((d, i)=>{ d.phase = phase; d.openSteps = steps[i]; });
   const missedInfo = missedLoadMultiplier();
 
   const baseRed = highIntensityCount>=2 ? 3 : (highIntensityCount===1 ? 4 : 5);
@@ -287,7 +289,7 @@ export function computeCustomWeek(dates){
       const p = plan ? plan.counts : (lockedDayPrescriptions[d.dateStr] || {});
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
-      if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.isRest = !!plan.rest;
+      if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
         d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
         // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
         if(plan.weeks !== undefined){
@@ -677,36 +679,43 @@ export function computeCustomWeek(dates){
       : buildQueue(d.counts[c], catsForPlan(c), c).length), 0) +
     d.prehab.reduce((sum, k)=> sum + prehabSize(k), 0) +
     (TRAINABLE.some(k=>d.counts[k] > 0) || d.cls === 'semi' ? 1 : 0);
-  // Foundation's landing block: the speed day first, then the earliest practices, then
+  // The landing block, and in Build the harder jumps after it: the speed day first, then the earliest practices, then
   // the earliest other field days, never next to another landing day. Extra days are
   // never a lift-only day (landings want grass or turf), a pickup, a practice close to a
   // tournament, or the week's first or last day, where they could end up next to the
-  // neighbouring week's.
+  // neighbouring week's. Jumps go only on open days clear of hard days, up to two of them,
+  // and then there is no third landing day.
   function placeLanding(){
-    // Advanced only has it while easing back, or after a landing check that wasn't clean.
-    const small = d => !!d.back && (d.back.weeks > 0 || !!d.back.smallLandings), wanted = d => !isAdvanced() || small(d);
-    if(!info.some(wanted) || !landingDrills(0).length) return;
+    if(!landingDrills(0).length) return;
     const taken = info.filter(d=>d.landing).map(d=>d.dateStr);
-    let room = landingDaysPerWeek(landingWeeks, info.some(small)) - taken.length;
+    // Jumps a low check-in took out aren't owed.
+    const jumpsGone = d => { const r = removedFrom(d); return !!r && !!r.jumps && (changesDay(d) || !!r.back); };
+    let jumpDays = info.filter(d=>d.jumps || (!d.fixed && jumpsGone(d))).length;
+    const roomLeft = () => (jumpDays >= JUMP_DAYS ? JUMP_DAYS : landingDaysPerWeek(landingWeeks, info.some(landsSmall))) - taken.length;
+    const jumpsFit = d => jumpDays < JUMP_DAYS && canPlanJumps(d) && d.cls === 'open' && (d.counts.red > 0 || !(d.counts.orange > 0)) && !isNearHardDay(d) && !isReentryDay(d);
     const nextDoor = [addDays(dates[0], -1), addDays(dates[6], 1)].filter(ds=>hasLanding(planCache[ds]));
     const add = days => days.forEach(d=>{
-      if(room <= 0 || !wanted(d) || unavailable(d) || taken.concat(nextDoor).some(t=>Math.abs(daysBetween(t, d.dateStr)) < 2)) return;
+      if(roomLeft() <= 0 || unavailable(d) || taken.concat(nextDoor).some(t=>Math.abs(daysBetween(t, d.dateStr)) < 2)) return;
       d.landing = true;
       taken.push(d.dateStr);
-      room--;
+      if(!jumpsFit(d)) return;
+      d.jumps = jumpDoseFor(d, progWeek === 4);
+      jumpDays++;
     });
     add(info.filter(d=>d.counts.red > 0));
     const midweek = info.filter(d=>d.idx > 0 && d.idx < 6);
-    add(midweek.filter(isSessionDay));
     const extra = midweek.filter(d=>d.cls === 'open' && !d.isRest && (d.counts.skill > 0 || d.counts.blue > 0));
+    extra.forEach(d=>{ if(jumpsFit(d)) add([d]); });
+    add(midweek.filter(isSessionDay));
     add(extra.filter(d=>!(d.counts.orange > 0)));   // a lift day is long enough already
     add(extra);
   }
+  // What a low check-in took out of a day before it was swapped or marked off.
+  const removedFrom = d => daySubstitutions[d.dateStr] ? daySubstitutions[d.dateStr].removed : d.status.isOff ? dateStatusCache[d.dateStr].removed : null;
   placeLanding();
   // One day a week has hard throwing, and none near a tournament. A day already started keeps
   // its turn, even with nothing ticked.
   const lowForArm = d => isTrimmed(d) || hasUpperSpot(d);
-  const removedFrom = d => daySubstitutions[d.dateStr] ? daySubstitutions[d.dateStr].removed : d.status.isOff ? dateStatusCache[d.dateStr].removed : null;
   function placeHardThrows(){
     info.forEach(d=>{
       const now = throwStepFor(d, info), kept = d.plan ? d.plan.throwStep : now;
@@ -824,7 +833,7 @@ export function computeCustomWeek(dates){
   }
   placeBuildUps();
 
-  // Relaxed flying 10s join a speed day clear of hard days, pickups and other speed days.
+  // Flying sprints join a speed day clear of hard days, pickups and other speed days.
   // They take no units, so nothing else moves. A day already started is checked again but
   // never given any or more of them, and one that is over keeps what it had.
   function placeFlying(){
@@ -832,11 +841,12 @@ export function computeCustomWeek(dates){
       if(!d.counts.red) return;
       const before = d.idx ? info[d.idx - 1].counts : (planCache[addDays(d.dateStr, -1)] || {}).counts;
       const fresh = d.cls === 'open' && d.counts.red >= 2 && canSprint(d) && !hard(d.prev) && !(before && before.red > 0);
-      const { reps, note } = flyingFor(d, { fresh, daysToEvent: daysToNextEvent(d) });
+      const { reps, ex, note } = flyingFor(d, { fresh, daysToEvent: daysToNextEvent(d) });
+      d.flyingEx = ex;
       const stored = d.plan ? d.plan.flying || 0 : reps, open = planIsOpen(d.plan), shown = d.plan && d.plan.shown;
       d.flying = open && reps ? Math.min(stored, reps) : stored;
       d.flyingOff = open && !reps;
-      d.flyingNote = !d.flying || d.flyingOff || (shown && !shown.some(r=>r.exId === FLYING)) ? note : '';
+      d.flyingNote = !d.flying || d.flyingOff || (shown && !shown.some(r=>isFlying(r.exId))) ? note : '';
     });
   }
   placeFlying();

@@ -1,20 +1,31 @@
-// Which exercises you can be given: your tier, and what an injury or limit rules out.
+// Which exercises you can be given: your stage, and what an injury or limit rules out.
 import { EASY_WARM_UP_STEP, EXERCISES, findExercise, HOW_TO, STRAIGHT_WARM_UP_STEP } from '../data.js';
 import { isDate, isObj } from '../util.js';
-import { settings } from '../storage/state.js';
+import { settings, todayStr } from '../storage/state.js';
+import { openSteps } from './build.js';
 
-// ---------- tier gating (Foundation -> Advanced) ----------
+// ---------- stages (Foundation -> Build -> Advanced) ----------
 export function isAdvanced(){ return settings.tier === 'advanced'; }
+export function isBuild(){ return settings.tier === 'build'; }
+// The stage a day was built in, for one that is started or finished, or the stage now.
+export const stageOf = d => d.plan && d.plan.tier ? d.plan.tier : settings.tier;
 
-// Categories and individual exercises tagged tier:'advanced' stay hidden until
-// the gate is passed, so the generator cannot prescribe depth-jump contrast work
-// to somebody without a landing base. Exercises marked `swapOnly` are left out too:
-// they are only ever offered as a swap (see extraSwaps in speed.js).
-export function catsFor(color){
-  const adv = isAdvanced();
+// Categories and exercises tagged with a tier stay hidden until its gate is passed, so
+// the generator cannot prescribe depth-jump contrast work to somebody without a landing
+// base. Exercises marked `swapOnly` are left out too: they are only ever offered as a swap
+// (see extraSwaps in speed.js) or added by a rule, as is all of a `placed` category.
+// In Build that also takes a step: `steps` is those open on the day being planned, or today's
+// (see build.js).
+export function catsFor(color, steps){
+  const adv = isAdvanced(), open = x => !x.tier || adv || (x.tier === 'build' && isBuild() && (steps = steps || openSteps(todayStr)).indexOf(x.step) >= 0);
   let cats = EXERCISES[color]
-    .filter(cat => adv || !cat.tier)
-    .map(cat => Object.assign({}, cat, { list: cat.list.filter(ex => (adv || !ex.tier) && !ex.swapOnly) }))
+    .filter(cat => !cat.placed && open(cat))
+    .map(cat => {
+      const list = cat.list.filter(ex => open(ex) && !ex.swapOnly);
+      // One that replaces another takes its place in the rotation, and the other becomes a swap.
+      const better = ex => list.find(x=>x.replaces === ex.id && !exerciseBlocked(x));
+      return Object.assign({}, cat, { list: list.filter(ex=>!ex.replaces).map(ex=>better(ex) || ex), replaced: list.filter(better) });
+    })
     .filter(cat => cat.list.length);
   if(!adv) return cats;
   // An advanced category with `supersedes` REPLACES the foundation block it
@@ -39,14 +50,14 @@ export function catsFor(color){
 // uses it. Single exercises can also be skipped by name ("this hurts").
 export const LIMIT_AREAS = [
   { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'flying sprints, accelerations, sled sprints and the sprints in disc drills',
-    foundationHint:'accelerations, falling starts, relaxed flying sprints and the sprints in disc drills' },
+    foundationHint:'accelerations, falling starts, flying sprints and the sprints in disc drills' },
   { key:'cutting',  group:'Running & jumping', label:'Short sprints & cutting', hint:'acceleration, cuts, stops, agility' },
   { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'landing drills, bounds, skying for the disc, layouts, calf raises' },
   { key:'running',  group:'Running & jumping', label:'Running conditioning',    hint:'tempo, shuttles, repeat sprints, long runs' },
   { key:'groin',    group:'Running & jumping', label:'Groin & inner thigh',     hint:'Copenhagen planks, cuts and sideways moves, all-out sprints, layouts' },
   { key:'squat',    group:'Lifting',           label:'Squats & lunges',         hint:'knee-dominant leg lifts, all-out bike work' },
   { key:'hinge',    group:'Lifting',           label:'Deadlifts & hamstrings',  hint:'hinges, RDLs, Nordics, lower back',
-    foundationHint:'hinges, RDLs, Nordics, lower back, relaxed flying sprints' },
+    foundationHint:'hinges, RDLs, Nordics, lower back, flying sprints' },
   { key:'push',     group:'Lifting',           label:'Pushing',                 hint:'presses, hard throwing, arm care: chest and shoulders' },
   { key:'pull',     group:'Lifting',           label:'Pulling & grip',          hint:'rows, pull-ups, carries, hard throwing, arm care: back, arms, hands' },
   { key:'core',     group:'Lifting',           label:'Core & rotation',         hint:'chops, rotational throws, anti-rotation' },
@@ -67,6 +78,7 @@ const LIMIT_TAGS = {
   o8:{pull:2}, o9:{pull:1}, o10:{push:2}, o11:{push:1}, o12:{core:1}, o13:{core:2}, o16:{core:2}, o14:{pull:2, core:1}, o15:{pull:1, core:1},
   o20:{squat:2, jumping:2}, o21:{hinge:2, jumping:2, pull:1}, o22:{squat:2, jumping:2},
   r15:{cutting:1, speed:1, groin:1}, r16:{cutting:1, speed:1, groin:1}, r23:{speed:1, groin:1}, r1:{speed:2, groin:1}, r2:{speed:2, groin:1}, r11:{cutting:1, speed:1, groin:1}, r12:{speed:2, groin:1}, r24:{speed:2, cutting:1, groin:1, hinge:2},
+  r25:{speed:2, cutting:1, groin:1, hinge:2}, r26:{speed:2, cutting:1, groin:1, hinge:2}, r27:{jumping:2}, r28:{jumping:2}, r29:{jumping:2}, r30:{jumping:2, cutting:1, groin:2}, r31:{cutting:2, speed:1, groin:2},
   r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1, groin:2}, r9:{cutting:2, groin:2}, r10:{cutting:2, groin:2},
   r20:{jumping:2, cutting:1, speed:1, groin:1}, r21:{cutting:1, squat:1, speed:1, groin:1}, r22:{jumping:2, speed:2, groin:1}, r13:{jumping:2}, r14:{jumping:2},
   b1:{running:2, cutting:1, groin:1}, b8:{running:2, cutting:2, groin:2}, b2:{running:2, cutting:1, groin:1}, b9:{running:2, cutting:1, groin:1}, b4:{running:1}, b3:{running:1},
@@ -80,7 +92,7 @@ const LIMIT_TAGS = {
   g29:{push:1, pull:1, throwing:1}, g30:{push:1, pull:1, throwing:1}, g31:{pull:1, throwing:1}, g32:{push:1, pull:1, throwing:1},
   g23:{running:1}, g26:{cutting:1, groin:1}, g27:{speed:1, running:1, groin:1}, g28:{running:1}
 };
-// What the editor says an area covers, at your tier.
+// What the editor says an area covers, at your stage.
 export const limitHint = area => (!isAdvanced() && area.foundationHint) || area.hint;
 // Sets and minutes left on an exercise eased by a limit: about two-thirds.
 export const EASE_SCALE = 0.67;
@@ -160,8 +172,8 @@ export function howToSteps(ex, live, soreSpot, back){
   return [nothingSideways(soreSpot, back) ? STRAIGHT_WARM_UP_STEP : steps[0]].concat(steps.slice(1, -1), EASY_WARM_UP_STEP);
 }
 // The bank as the planner sees it: your limits applied, empty categories gone.
-export function catsForPlan(color){
-  return catsFor(color).map(cat=>Object.assign({}, cat, { list: cat.list.filter(ex=>!exerciseBlocked(ex)) })).filter(cat=>cat.list.length);
+export function catsForPlan(color, steps){
+  return catsFor(color, steps).map(cat=>Object.assign({}, cat, { list: cat.list.filter(ex=>!exerciseBlocked(ex)) })).filter(cat=>cat.list.length);
 }
 // Timed work under an Easier limit or on a Lighter day keeps about two-thirds of the
 // minutes, and a set of throws two-thirds of the throws.

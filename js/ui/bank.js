@@ -1,9 +1,9 @@
 // The Exercises tab: filters, search and how-tos for the whole bank.
 import { COLOR_ORDER, COLORS, EXERCISES, findExercise } from '../data.js';
 import { esc } from '../util.js';
-import { todayStr } from '../storage/state.js';
+import { settings, todayStr } from '../storage/state.js';
 import { doseLift } from '../engine/lifting.js';
-import { easedAreas, exerciseBlocked, isAdvanced, limits } from '../engine/limits.js';
+import { easedAreas, exerciseBlocked, limits } from '../engine/limits.js';
 import { weeksTrainedBefore } from '../engine/scoring.js';
 import { doseThrow, stepAfter } from '../engine/throwing.js';
 import { volFor } from '../engine/volume.js';
@@ -39,12 +39,14 @@ export function renderFilterRow(){
   });
 }
 
-// The bank shows advanced work even while it is locked, marked as such — the
-// point of a tier system is that you can see what you are working toward.
+// The bank shows work from later stages even while it is locked, marked as such — the
+// point of the stages is that you can see what you are working toward.
+const STAGES = ['foundation', 'build', 'advanced'];
+const stageBadge = (tier, locked) => ' <span class="hp-adv-badge">' + (locked ? '🔒 ' : '') + (tier === 'build' ? 'BUILD' : 'ADVANCED') + '</span>';
 export function renderBank(){
   const el = $('#hp-bank-content');
   el.innerHTML = '';
-  const adv = isAdvanced();
+  const isLocked = x => !!x.tier && STAGES.indexOf(x.tier) > STAGES.indexOf(settings.tier);
   COLOR_ORDER.forEach(c=>{
     if(!activeFilters.has(c)) return;
     const categories = EXERCISES[c].map(cat=>Object.assign({}, cat, {
@@ -57,19 +59,19 @@ export function renderBank(){
       '<div class="hp-bank-title"><span class="hp-bank-dot" style="background:' + COLORS[c].hex + '"></span>' +
         COLORS[c].label + ' — ' + COLORS[c].desc + '</div>' +
       categories.map(cat=>{
-        const catLocked = cat.tier === 'advanced' && !adv;
+        const catLocked = isLocked(cat);
         return '<div class="hp-bank-cat">' +
           '<div class="hp-bank-cat-title">' + esc(cat.label) +
-            (cat.tier === 'advanced' ? ' <span class="hp-adv-badge">' + (adv ? 'ADVANCED' : '🔒 ADVANCED — LOCKED') + '</span>' : '') +
+            (cat.tier ? stageBadge(cat.tier, catLocked) : '') +
           '</div>' +
           '<table class="hp-bank-table">' +
             cat.list.map(ex=>{
-              const locked = catLocked || (ex.tier === 'advanced' && !adv);
+              const locked = catLocked || isLocked(ex);
               const open = openHowIds.has(ex.id);
               return '<tr class="hp-bank-ex' + (locked?' locked':'') + (open?' open':'') + '" data-how-id="' + ex.id + '"><td>' +
                 '<button type="button" class="hp-how-toggle" aria-expanded="' + open + '" aria-controls="hp-how-' + ex.id + '">' +
                   '<span class="hp-how-caret" aria-hidden="true">›</span><span>' + esc(ex.name) +
-                  (ex.tier === 'advanced' && !cat.tier ? ' <span class="hp-adv-badge">' + (adv?'ADV':'🔒') + '</span>' : '') +
+                  (ex.tier && !cat.tier ? stageBadge(ex.tier, locked) : '') +
                   (exerciseBlocked(ex) ? '<span class="hp-lim-badge skip">SKIPPED</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? '<span class="hp-lim-badge easy">LIGHTER</span>' : '') +
                 '</span></button>' +
                 '</td><td class="vol">' + esc(bankVol(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +

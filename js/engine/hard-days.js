@@ -6,7 +6,7 @@ import { checklistCache, overridesCache, planIsOpen, todayStr } from '../storage
 import { easierRow } from './check-in.js';
 import { loadsHard } from './limits.js';
 import { BUILD_UPS, changesDay } from './readiness.js';
-import { FLYING } from './speed.js';
+import { isFlying } from './speed.js';
 import { isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
 import { TEST_SLOT } from './time-away.js';
 
@@ -40,7 +40,7 @@ export function speedLostToHardDay(d){
 
 // What stands in has a slot of its own, so a tick never lands on the exercise it stood in for.
 const CLEAR_SLOT = ':clear';
-const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && r.baseExId !== FLYING && !r.slotKey.endsWith(TEST_SLOT) &&   // flying 10s: see checkFlying
+const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && !isFlying(r.baseExId) && !r.slotKey.endsWith(TEST_SLOT) &&   // flying sprints: see checkFlying
   (r.color === 'red' ? r.catKey !== 'acceleration' || r.ex.id === BUILD_UPS || !accelerationsFit(d) : tooHardNearby(r.ex));
 // The day's exercises with hard work replaced by something easier of its kind, or left out:
 // of a speed day at most the accelerations stay. Hard throws that don't fit the day, near a

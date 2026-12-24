@@ -63,11 +63,16 @@ function prunePlans(){
     if(k.indexOf('plan:') === 0 && k.slice(5) < cutoff) storageAPI.remove(k);
   });
 }
+const STAGE_NEWS = {
+  build: 'Build starts today. Harder jumps join the plan first, then faster sprints and sharper cuts, one at a time.',
+  advanced: 'Advanced starts today. All-out sprints, reactive jumps and other harder work now join the plan.',
+  'build-instead': 'You are now in Build, the new stage before Advanced. Skipping the landing check no longer opens Advanced. The Athlete tab shows the way back.'
+};
 async function scorePastDays(){
   await snapshotRecentWeeks();
-  const unlocked = await maybeAutoUnlockTier();
-  if(unlocked) toast('Advanced starts today. Sprints near top speed, reactive jumps and other harder work now join the plan.', 'success', 9000);
-  return unlocked;
+  const started = await maybeAutoUnlockTier();
+  if(started) toast(STAGE_NEWS[started], 'success', 9000);
+  return started;
 }
 // Used after a restore or when another device's changes arrive.
 async function reloadAllState(){
