@@ -230,8 +230,11 @@ test('Advanced does not unlock on results that have not been confirmed', async (
 const YES = { snap: true, broad: true, hop: true, bound: true, stop: true }, BOX = { box2: true, box1: true };
 const PASSED = { id: 't', date: '2026-03-01', landing: { by: 'partner', drills: YES, box: BOX } };
 // The app with `n` trained weeks behind it and one set of test results.
+// Days with Build's one-leg jumps, which Advanced also asks for.
+const JUMPED = Object.fromEntries(['2026-02-24', '2026-02-17', '2026-02-10', '2026-02-03'].flatMap(date => [['check:' + date, ['x']],
+  ['plan:' + date, { v: 2, scale: 1, tier: 'build', counts: { red: 1 }, prehab: [], rest: false, rows: [{ slotKey: 'x', exId: 'r29', color: 'green', catKey: 'build_jumps', occurrence: 0, orderRank: 0, orderIndex: 1 }] }]]));
 async function atGate(n, results = PASSED){
-  const app = await openMonday();
+  const app = await openApp({ now: MON + 'T09:00', seed: JUMPED });
   app.set('settings.foundationStart', '2025-06-02');
   app.set('compliance', Object.fromEntries(Array.from({ length: n }, (_, i) =>
     [app.call('addDays', MON, -7 * (i + 1)), { p: 10, d: 8, status: 'complete', op: 5, od: 5, land: true }])));

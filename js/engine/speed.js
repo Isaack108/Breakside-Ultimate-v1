@@ -1,13 +1,13 @@
 // Speed and running rules that depend on training so far: how far accelerations go,
 // when flying sprints come in and how many, and swaps from outside a slot's
 // own rotation.
-import { findCategory, findExercise } from '../data.js';
+import { findExercise } from '../data.js';
 import { addDays, mondayOf } from '../util.js';
 import { checklistCache, compliance, planIsOpen, readinessCache, settings, todayStr } from '../storage/state.js';
 import { getEventPhase } from './calendar.js';
 import { afterHardNote } from './hard-days.js';
-import { ANY_FLYING, daysDone, doseTurns, FAST_10, FAST_20 } from './build.js';
-import { exerciseBlocked, isAdvanced, stageOf } from './limits.js';
+import { ANY_FLYING, daysDone, doseTurns, FAST_10, FAST_20, sprintsLimited } from './build.js';
+import { isAdvanced, stageOf } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
 import { ARM_CARE } from './throwing.js';
@@ -72,10 +72,6 @@ const FLYING_NOTES = {
 const isAcceleration = r => r.catKey === 'acceleration' && r.ex.id !== BUILD_UPS;
 const accelerationDays = (from, to) => Object.keys(compliance).filter(d=>compliance[d].acc && d >= from && d < to).sort();
 const flyingSessions = (before, ids) => daysDone(ids, before, FLYING_HISTORY_DAYS).length;
-// Whether limits take out flying 10s or any of Foundation's accelerations: skipping one
-// with "This hurts" means sprinting hurts.
-const sprintsLimited = () => [findExercise(FLYING)]
-  .concat(findCategory('red', 'acceleration').list.filter(ex=>!ex.tier && !ex.swapOnly)).some(ex=>exerciseBlocked(ex));
 // Whether anything was done on a past day, in the app or out of it.
 function wasActive(date){
   const c = compliance[date], phase = getEventPhase(date);

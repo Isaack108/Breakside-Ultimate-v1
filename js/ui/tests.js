@@ -6,7 +6,7 @@ import {
   BOX_DRILLS, boxOpen, CHECK_DRILLS, drillsResult, dueNote, isTestDay, JUDGES, landingResult, LANDING_SESSIONS_REQUIRED, lastCheck, makeResult, ready,
   resultToday, testsClosed, testsDue, tierGateStatus
 } from '../engine/fitness-tests.js';
-import { BUILD_STEPS, nextStep, openSteps, stepsWait } from '../engine/build.js';
+import { BUILD_STEPS, JUMP_SESSIONS_REQUIRED, nextStep, openSteps, stepsWait } from '../engine/build.js';
 import { isAdvanced, isBuild, legsLimited } from '../engine/limits.js';
 import { BUILD_WEEKS_REQUIRED } from '../engine/scoring.js';
 import { loadWeekData } from '../engine/week.js';
@@ -22,6 +22,7 @@ export function gateRowsHtml(gate){
   return cell('Trained weeks', gate.prog.gateWeeks + ' / ' + gate.weeksNeeded, gate.prog.gateWeeks >= gate.weeksNeeded) +
     (gate.stage === 'advanced' ? cell('Of them in Build', gate.prog.buildWeeks + ' / ' + BUILD_WEEKS_REQUIRED, gate.prog.buildWeeks >= BUILD_WEEKS_REQUIRED) : '') +
     cell('Landing sessions', gate.landings + ' / ' + LANDING_SESSIONS_REQUIRED, gate.sessionsMet) +
+    (gate.stage === 'advanced' && !isAdvanced() ? cell('One-leg jump days, last 6 weeks', gate.jumps + ' / ' + JUMP_SESSIONS_REQUIRED, gate.jumpsMet) : '') +
     cell('Landing check', !check.check ? 'Not done' : check.check === 'unclean' ? 'Not clean yet' : check.box === 'clean' ? 'Clean, with box' : 'Clean', check.check === 'clean');
 }
 export function gateNote(gate){
@@ -29,7 +30,8 @@ export function gateNote(gate){
   if(ready(gate) && gate.checkMet) return 'You have everything for ' + stage + '. It starts ' + (gate.last.date === todayStr ? 'tomorrow' : 'next time your data has synced') + '.';
   if(legsLimited()) return 'Not yet in ' + stage + '. The landing check waits while a limit is set on your legs, or a leg exercise is skipped.';
   return 'Not yet in ' + stage + '. ' + (ready(gate) ? 'What is left is a ' + (gate.clean ? 'new ' : '') + 'clean landing check' + (stage === 'Advanced' ? ', with the two box drills.' : '.')
-    : stage === 'Advanced' ? 'The landing check\'s two box drills open once you have the weeks and landing sessions.' : 'It also needs a clean landing check.');
+    : stage === 'Advanced' ? (gate.weeksMet && gate.sessionsMet ? 'What is left is ' + JUMP_SESSIONS_REQUIRED + ' days with Build\'s one-leg jumps in six weeks. They need a day with no hard practice or game on either side. ' : '') +
+      'The landing check\'s two box drills open once you have the weeks, landing sessions and jumps.' : 'It also needs a clean landing check.');
 }
 // What Build has added so far, and what comes next.
 export function buildStepsHtml(){

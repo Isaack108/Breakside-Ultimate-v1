@@ -1,9 +1,9 @@
 // The Build stage, between Foundation and Advanced: which of its steps are open, and its
 // harder jumps. Steps open one at a time, so jumps, sprints and turns never all get harder in
 // the same week. The rules are in docs/training-principles.md ("The Build stage").
-import { findExercise } from '../data.js';
+import { findCategory, findExercise } from '../data.js';
 import { addDays, daysBetween, mondayOf } from '../util.js';
-import { checklistCache, events, planCache, settings, tests, todayStr } from '../storage/state.js';
+import { checklistCache, events, overridesCache, planCache, settings, tests, todayStr } from '../storage/state.js';
 import { landingResult, uncleanFor } from './fitness-tests.js';
 import { exerciseBlocked, isBuild } from './limits.js';
 import { foundationProgress, sessionsDone } from './scoring.js';
@@ -11,7 +11,7 @@ import { foundationProgress, sessionsDone } from './scoring.js';
 export const JUMPS_CAT = 'build_jumps';
 const TWO_FEET = ['r27', 'r28'], ONE_LEG = ['r29', 'r30'], JUMP_SLOTS = [TWO_FEET, ONE_LEG];
 export const FAST_10 = 'r25', FAST_20 = 'r26', ANY_FLYING = ['r24', FAST_10, FAST_20];
-const FULL_SPEED_CUTS = 'r31', SHARP_TURNS = 'r9';
+export const FULL_SPEED_CUTS = 'r31', SHARP_TURNS = 'r9';
 // In the order they open.
 export const BUILD_STEPS = [
   { key:'twoFeet', ids:TWO_FEET, label:'two-foot jumps' },
@@ -24,30 +24,41 @@ const HISTORY_DAYS = 42;                 // work not done for this long counts a
 const NOTHING_NEW_BEFORE_EVENT = 5;      // days, as for the first flying 10s
 const FIRST_LANDING_SESSIONS = 4;        // only an override gets here with fewer
 const FLYING_BEFORE_FAST = 2;
+// Before Advanced's depth jumps: days with one-leg jumps in the last six weeks.
+export const JUMP_SESSIONS_REQUIRED = 4;
 
 // ---------- what has been done lately ----------
 // The days, in the `days` before the week a date is in, that had any of these exercises
-// ticked. Weeks still to come go by the weeks before this one.
+// ticked, as they were swapped. Weeks still to come go by the weeks before this one.
 const historyEnd = date => mondayOf(date < todayStr ? date : todayStr);
 export function daysDone(ids, date, days = HISTORY_DAYS){
   const monday = historyEnd(date), out = [];
   for(let i = 1; i <= days; i++){
-    const day = addDays(monday, -i), plan = planCache[day], ticked = checklistCache[day];
-    if(plan && ticked && plan.rows.some(r=>ids.indexOf(r.exId) >= 0 && ticked.has(r.slotKey))) out.push(day);
+    const day = addDays(monday, -i), plan = planCache[day], ticked = checklistCache[day], swaps = overridesCache[day] || {};
+    if(plan && ticked && plan.rows.some(r=>ids.indexOf(swaps[r.slotKey] || r.exId) >= 0 && ticked.has(r.slotKey))) out.push(day);
   }
   return out;
 }
 
+export const jumpSessions = () => daysDone(ONE_LEG, todayStr).length;
+
 // ---------- the steps ----------
 const allBlocked = ids => ids.map(findExercise).every(ex=>exerciseBlocked(ex));
-// Two feet come before one, so limits that rule out the first jumps rule out both.
-// Fast flying sprints likewise come after relaxed ones.
+// Whether limits take out flying sprints or any of Foundation's accelerations: skipping one
+// with "This hurts" means sprinting hurts.
+export const sprintsLimited = () => [findExercise(ANY_FLYING[0])]
+  .concat(findCategory('red', 'acceleration').list.filter(ex=>!ex.tier && !ex.swapOnly)).some(ex=>exerciseBlocked(ex));
+// Limits that rule out the easier kind rule out the harder one too: two feet come before one,
+// and full-speed cuts before sharp turns.
 const stepOf = key => BUILD_STEPS.find(s=>s.key === key);
-const ruledOut = step => allBlocked(step.ids) || (step.key === 'oneLeg' && allBlocked(TWO_FEET)) || (step.key === 'fast' && allBlocked([ANY_FLYING[0]]));
+const ruledOut = step => allBlocked(step.ids) || (step.key === 'oneLeg' && allBlocked(TWO_FEET)) || (step.key === 'fast' && sprintsLimited()) || (step.key === 'turns' && allBlocked([FULL_SPEED_CUTS]));
 const eventSoon = date => events.some(ev=>{ const days = daysBetween(date, ev.start); return days > 0 && days <= NOTHING_NEW_BEFORE_EVENT; });
-// Whether there was a clean landing check before a date, and since Build was last left.
+// Whether there was a clean landing check before a date, and since Build was last left for
+// Foundation. The version before this one leaves Advanced for Foundation too, without a note in
+// `buildBefore`; going from Advanced to Build keeps `buildSince`.
 export function checkedSinceLeaving(date){
-  const left = (settings.buildBefore || []).map(x=>x.to).sort().pop() || '';
+  const fromAdvanced = (settings.advancedBefore || []).filter(x=>!settings.buildSince || x.to <= settings.buildSince);
+  const left = (settings.buildBefore || []).concat(fromAdvanced).map(x=>x.to).sort().pop() || '';
   return tests.some(t=>t.date > left && t.date < date && landingResult(t).check === 'clean');
 }
 // Whether the steps still wait for that check and a few landing sessions.
@@ -55,18 +66,21 @@ export const stepsWait = date => !checkedSinceLeaving(date) || sessionsDone().la
 // The step that is new now or comes next, or null once all have been done lately.
 export const nextStep = date => BUILD_STEPS.find(s=>!ruledOut(s) && !daysDone(s.ids, date).length) || null;
 // The steps open on each of these days, which are in one week: every one done lately, and at
-// most one new one. That waits until those before it are done, for a trained week for each of
-// them, and until after a tournament.
+// most one new one. That waits until those before it are done, for a trained week in Build for
+// each place it is down the list, and until after a tournament. A step that limits rule out still
+// counts toward those weeks, so a limit never brings the next one forward.
 export function openStepsOn(dates){
   if(!isBuild() || dates.every(stepsWait)) return dates.map(()=>[]);
   const next = nextStep(dates[0]), possible = BUILD_STEPS.filter(s=>!ruledOut(s)), done = possible.filter(s=>s !== next && daysDone(s.ids, dates[0]).length > 0);
-  const ready = !!next && foundationProgress(historyEnd(dates[0])).buildWeeks >= possible.indexOf(next) &&
+  const ready = !!next && foundationProgress(historyEnd(dates[0])).buildWeeks >= BUILD_STEPS.indexOf(next) &&
     (next.key !== 'fast' || daysDone(ANY_FLYING, dates[0]).length >= FLYING_BEFORE_FAST);
   return dates.map(date=> stepsWait(date) ? [] : possible.filter(s=> s === next ? ready && !eventSoon(date) && !uncleanFor(date) : done.indexOf(s) >= 0).map(s=>s.key));
 }
 export const openSteps = date => openStepsOn([date])[0];
 
 // ---------- the jumps ----------
+// Jumps that were ticked count, even if their day has been planned again or marked off since.
+export const tickedJumps = dateStr => Array.from(checklistCache[dateStr] || []).some(k=>k.indexOf(':red:' + JUMPS_CAT + ':') >= 0);
 export const JUMP_DAYS = 2;              // a week
 // Sets for the two landing drills before the jumps, then for each kind of jump. Foot
 // contacts: 35, 64, 74 and 50, counting a two-foot landing as one.
@@ -86,8 +100,8 @@ export function jumpDoseFor(d, easyWeek){
   return new Set(daysDone(TWO_FEET, d.dateStr).map(mondayOf)).size >= FULL_AFTER_WEEKS ? 'full' : 'base';
 }
 export const landingsBeforeJumps = d => JUMP_DOSES[d.jumps].landings;
-// The jumps for one day. `turn` goes up by one each landing day. One your limits rule out
-// gives its place to the other of its kind.
+// The jumps for one day. `turn` goes up by one each landing day. One a limit on the groin rules
+// out gives its place to the other of its kind.
 export function jumpsFor(turn, d){
   return JUMP_SLOTS.slice(0, d.openSteps.indexOf('oneLeg') < 0 ? 1 : JUMP_DOSES[d.jumps].jumps.length).map((ids, slot)=>{
     const lead = Math.abs(turn) % ids.length;

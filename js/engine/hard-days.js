@@ -21,6 +21,9 @@ export const isHardWork = ex => loadsHard(ex, HARD_AREAS) || loadsHard(ex, ['run
 const SPRINT_OR_JUMP_DRILLS = ['s6', 's8', 's12', 's14'];
 export const tooHardNearby = ex => isHardWork(ex) || SPRINT_OR_JUMP_DRILLS.indexOf(ex.id) >= 0;
 
+// Layouts and other hard jumping for the disc stay off a day with Build's jumps.
+export const tooManyJumps = (d, r, ex) => !!d.jumps && r.color === 'skill' && loadsHard(ex, ['jumping']);
+
 export const isHardDay = status => !!status && !status.isOff && !!status.meta.blocksHeavy;
 export const isDayAfterHard = d => isHardDay(d.prev);
 // The hard day itself counts too: a lift after practice, or throwing in a taper.
@@ -52,7 +55,7 @@ export function clearOfHardDays(d, rows){
   let changed = false;
   rows.forEach(r=>{
     const throwing = isHardThrow(r.ex) && !throwFits(d, r.ex);
-    const kept = !(throwing || (near && goes(d, r))) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
+    const kept = !(throwing || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
     if(kept && !ticked.some(k=>k.startsWith(r.slotKey + CLEAR_SLOT))){ out.push(r); return; }
     changed = true;
     const stand = r.color === 'red' ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby);

@@ -8,7 +8,7 @@ import { findCategory, findExercise, TRAINABLE } from '../data.js';
 import { checklistCache, overridesCache, planIsOpen } from '../storage/state.js';
 import { isJump } from './build.js';
 import { levelSet } from './calendar.js';
-import { HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby } from './hard-days.js';
+import { HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby, tooManyJumps } from './hard-days.js';
 import { LANDING_CAT } from './landing.js';
 import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, loadsAny, loadsHard } from './limits.js';
 import { makeRow } from './planner.js';
@@ -180,7 +180,7 @@ export function swapFitsCheckIn(d, r, ex){
   if(hasSoreSpot(d) && badForSpot(ex)) return false;
   if(isHardThrow(ex) && (!throwFits(d, ex) || noHardThrows(d))) return false;
   if(isTraining(r) && hasUpperSpot(d) && loadsThrowing(ex)) return false;
-  if(isTraining(r) && isNearHardDay(d) && tooHardNearby(ex)) return false;
+  if((isTraining(r) && isNearHardDay(d) && tooHardNearby(ex)) || tooManyJumps(d, r, ex)) return false;
   if(d.back && r.catKey !== LANDING_CAT && ((!d.back.hard && isHardWork(ex)) || waitsForCheck(ex, d.back))) return false;
   if(isEasyScale(scale)) return !isTraining(r) && !tooHard(ex);
   return !isLighterScale(scale) || !tooHard(ex);

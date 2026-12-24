@@ -214,6 +214,7 @@ The report leaves training around an injury to clinicians, so all of this is our
 - **Groin & inner thigh, loaded hard:** Copenhagen planks, sideways bounds, and hard cuts and turns, which include small-sided games.
 - **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, repeat sprints and shuttles, and layouts.
 - **There is no shoulder area,** so *Pushing* and *Pulling & grip* also take out hard throwing and arm care, on Easier as well as Skip for hard throwing. *Pushing* leaves the grip exercise. On Easier, arm care stays. Saying that one hard throw hurts takes out all of them.
+- **"This hurts" covers what would hurt the same way:** one flying sprint takes out all of them, a landing drill takes out every hard jump, and full-speed cuts take out 5-10-5s.
 - **What a groin Skip keeps:** tempo and easy running, moderate-speed stops, bike work, lifts, throwing, and two-foot and forward landings.
 - **The field warm-up under a groin Skip** is straight ahead only, with easy runs under 70% instead of build-ups.
 - **All-out bike and rower work uses *Squats & lunges* lightly.** With that skipped, conditioning is running or easy aerobic work.
@@ -365,7 +366,7 @@ Build sits between Foundation and Advanced. The report brings in harder jumps af
 
 **Steps**
 
-- **At most one kind is new in any week,** once those before it have been done, so jumps, sprints and turns never all get harder together. One that injury limits rule out is passed over.
+- **At most one kind is new in any week,** once those before it have been done, so jumps, sprints and turns never all get harder together. One that injury limits rule out is passed over, but the next still waits for the weeks in the table, so a limit never brings harder work forward. Limits that rule out full-speed cuts rule out the turns too.
 - **Work not done for six weeks is new again.** After a long break the steps start over, one a week.
 - **Nothing new starts in the five days before a tournament,** as with the first flying 10s. Work already started carries on.
 - **The landing check comes first,** and four landing sessions, which only the override gets here without.
@@ -382,7 +383,9 @@ Build sits between Foundation and Advanced. The report brings in harder jumps af
 - **Below the report's 80–100 for beginners** [B], because practices add jumps nobody counts. A two-foot landing counts as one.
 - **Two days a week at most, 48 hours apart,** across weeks too [B]. They are the speed day and one field day without a lift, on open days clear of a hard day on either side. With two jump days there is no third landing day.
 - **After two landing drills and before the sprints, while fresh.** The report says no jumps when tired or as conditioning, and 10 or fewer in a set [B].
-- **A Lighter, Easy or sore-spot day takes them out,** and so does a hard day next to them, or any *Jumping & landing* limit. They aren't owed later.
+- **A Lighter, Easy or sore-spot day takes them out,** and so does a hard day next to them, or any *Jumping & landing* limit. They aren't owed later. Nor are jumps already ticked planned again if their day is changed or marked off.
+- **If one jump or landing drill hurts,** all of them go, because it is the same landing. Landing drills that don't hurt stay.
+- **No layouts, box-outs or jump catches on a jump day,** because nobody counts those landings.
 - **They wait until easing back from time away is over,** and after illness, pain or injury until hard work returns.
 - **They count in the day's score, but not toward a trained week,** so the previous version scores a day the same.
 
@@ -390,12 +393,13 @@ Build sits between Foundation and Advanced. The report brings in harder jumps af
 
 ## The gates to Build and Advanced
 
-General preparation comes before specific preparation, and advanced reactive work needs a base of training and clean landings (tier A). Until Build, the plan has no fast flying sprints, 5-10-5s, full-speed cuts or jumps harder than landing drills. The gate to Advanced withholds all-out sprints, shuttles, repeat sprints, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, jump-timing reps, contrast complexes, resisted and overspeed sprints, and live layout defence. **All three** are required:
+General preparation comes before specific preparation, and advanced reactive work needs a base of training and clean landings (tier A). Until Build, the plan has no fast flying sprints, 5-10-5s, full-speed cuts or jumps harder than landing drills. The gate to Advanced withholds all-out sprints, shuttles, repeat sprints, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, jump-timing reps, contrast complexes, resisted and overspeed sprints, and live layout defence. **All of these** are required:
 
 | Requirement | Build | Advanced | Tier |
 |---|---|---|---|
 | Time: [trained weeks](#trained-weeks), each with an acceleration and a landing session | 8 | 16, at least 8 of them in Build | C: 8 is the top of the report's 6–8 weeks, and 16 is our number |
 | Landing practice: sessions | 12 | 12 | C |
+| Build's jumps: days with one-leg jumps in the last six weeks | None | 4 | C |
 | Landing check: three clean landings in a row on each drill | Five drills | Those and two low box drills | A for landing practice and feedback, C for the exact check |
 
 No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyweight rule coach lore ([section 3](research/field-sports-training.md)).
@@ -404,8 +408,9 @@ No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyw
 
 - **Five drills:** snap-down, broad jump, one-leg hop, sideways bound and three-step stop, on each leg for the one-leg drills. Clean is quiet, knees over the toes and held for 3 seconds.
 - **Someone else judges, or slow-motion video does,** filmed from the front and the side. Feedback from others lowers knee-injury risk (section 3). Judging your own video is allowed, so that a player with no partner isn't stuck, but it is the weak point.
-- **Two box drills,** no higher than 30 cm onto two feet and 15 cm onto one, because the five drills don't resemble a depth jump. They are drops, which beginners shouldn't do, so they open only after 16 weeks, the sessions and five clean drills.
+- **Two box drills,** no higher than 30 cm onto two feet and 15 cm onto one, because the five drills don't resemble a depth jump. They are drops, which beginners shouldn't do, so they open only after 16 weeks, the sessions, the jumps and five clean drills.
 - **8 of the 16 weeks are in Build.** A player whose landings are first checked at week 15 would otherwise have one week between small hops and depth jumps. Weeks in Advanced count as Build weeks.
+- **Four jump days, because weeks can pass without a jump.** With three hard sessions a week, or with no landing check, Build plans none, and depth jumps would be the first jumps the player did. A player with no clear day has to skip a practice to get there.
 - **A stage starts the next day,** so a result never replaces the workout under way.
 
 **A check that isn't clean** changes the plan at every stage:
@@ -417,7 +422,7 @@ No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyw
 **Other rules**
 
 - **The override goes to Build, never to Advanced.** It skips the weeks and the 12 sessions, not the check. A player whom the old override put in Advanced without meeting this gate moves to Build and is told so.
-- **Going back** to Build or Foundation holds until a new clean check. Trained weeks still count.
+- **Going back** to Build or Foundation holds until a new clean check. Trained weeks still count. Harder work leaves days already started or locked too, unless it is ticked.
 - **Advanced blocks replace Foundation blocks; they don't add to them.** The exceptions are top speed, shuttles and reactive jumps, which Foundation no longer has. Reactive jumps are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
 
 ## Fitness tests
@@ -523,7 +528,7 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Gates: time and landing practice | 8 trained weeks with both sessions for Build; 16, 8 of them in Build, for Advanced; 12 landing sessions | C |
 | What Build adds | See [The Build stage](#the-build-stage) | B/C for the kinds of work, C for the order and weeks |
 | Build's jumps: contacts and days | 35, 64, 74, 50; two days, 48 hours apart | C for contacts, B for the spacing |
-| Fast flying sprints | 3–4 of 10 m, then 3 of 20 m; about 4 min | B for the range, C for when |
+| Fast flying sprints | 3–4 of 10 m, then of 20 m; 4–5 min, then 5 | B for the range, C for when |
 | 180° turns in Build | 4–6 a session | C |
 | Landing drills in Advanced | 26 contacts, 2–3 days | A for keeping them, C for the dose |
 | Hard throwing: days a week, days between, and the build-up | 1; 4; see [Throwing and arm care](#throwing-and-arm-care) | C |

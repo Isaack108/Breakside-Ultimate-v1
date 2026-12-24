@@ -25,6 +25,10 @@ const check = (date, drills = YES, box = null) => ({ id: 't' + date, date, seaso
 const BOXED = date => ({ ...check(date, YES, BOX), landA: true, landB: true, landC: true });
 
 const done = { p: 4, d: 4, status: 'complete', op: 1, od: 1, sp: 1, sd: 1, vp: 2, vd: 2 };
+// Days with Build's one-leg jumps in the last four weeks.
+const JUMPED = Object.fromEntries([6, 13, 20, 27].flatMap(ago => { const date = add(MON, -ago); return [
+  ['plan:' + date, { v: 2, scale: 1, tier: 'build', counts: { red: 1 }, prehab: [], rest: false, rows: [{ slotKey: 'x', exId: 'r29', color: 'green', catKey: 'build_jumps', occurrence: 0, orderRank: 0, orderIndex: 1 }] }],
+  ['check:' + date, ['x']]]; }));
 // On Monday 6 April, after `weeks` finished weeks with every day on record. `marks(i)` is
 // what each week had; both kinds of session unless given.
 async function after(weeks, { settings2 = {}, marks = () => ({ acc: true, land: true }), tests, seed = {} } = {}){
@@ -123,7 +127,7 @@ test('two checks on one day: the one that was not clean counts', async () => {
 const clean = add(MON, -3), IN_BUILD = { tier: 'build', buildSince: add(MON, -7 * 10) };
 test('the next stage starts the day after a clean check, not on the day', async () => {
   const start = async (weeks, settings2) => {
-    const app = await after(weeks, { tests: [BOXED(MON)], settings2 }), was = app.get('settings.tier'), gate = app.call('tierGateStatus');
+    const app = await after(weeks, { tests: [BOXED(MON)], settings2, seed: JUMPED }), was = app.get('settings.tier'), gate = app.call('tierGateStatus');
     assert.deepEqual([gate.weeksMet, gate.sessionsMet, gate.checkMet], [true, true, true]);
     await goTo(app, add(MON, 1));
     return [was, app.get('settings.tier'), app.get('settings.buildSince'), app.get('settings.tierUnlockedAt')];
@@ -144,7 +148,7 @@ test('Build needs 8 weeks, 12 landing sessions and the five drills', async () =>
 });
 
 test('Advanced needs 16 weeks, 8 of them in Build, and the box drills', async () => {
-  const tier = async (weeks, tests, settings2 = IN_BUILD) => (await after(weeks, { tests, settings2 })).get('settings.tier');
+  const tier = async (weeks, tests, settings2 = IN_BUILD) => (await after(weeks, { tests, settings2, seed: JUMPED })).get('settings.tier');
   assert.equal(await tier(16, [BOXED(clean)]), 'advanced');
   assert.equal(await tier(15, [BOXED(clean)]), 'build', 'a week short');
   assert.equal(await tier(30, [BOXED(clean)], { tier: 'build', buildSince: add(MON, -49) }), 'build', '7 weeks in Build');
@@ -154,13 +158,13 @@ test('Advanced needs 16 weeks, 8 of them in Build, and the box drills', async ()
   assert.equal(await tier(16, [{ date: clean, bw: 160, oneRm: 300, jump: 100, height: 70, landA: true, landB: true, landC: true, shuttle: 50, shuttleTarget: 68 }]), 'build', 'an old self-judged check');
 });
 
-test('the box drills open only in Build after the weeks and landing sessions', async () => {
-  const open = async (weeks, settings2) => (await after(weeks, { settings2 })).call('boxOpen');
+test('the box drills open only in Build after the weeks, landing sessions and jumps', async () => {
+  const open = async (weeks, settings2) => (await after(weeks, { settings2, seed: JUMPED })).call('boxOpen');
   assert.deepEqual([await open(30), await open(15, IN_BUILD), await open(16, IN_BUILD), await open(0, { tier: 'advanced' })], [false, false, true, true]);
 });
 
 test('going back a stage holds until a new clean check, and the weeks still count', async () => {
-  const since = add(MON, -14), open = () => after(17, { settings2: { tier: 'advanced', tierUnlockedAt: since, buildSince: add(MON, -84) }, tests: [BOXED(add(MON, -15))] });
+  const since = add(MON, -14), open = () => after(17, { settings2: { tier: 'advanced', tierUnlockedAt: since, buildSince: add(MON, -84) }, tests: [BOXED(add(MON, -15))], seed: JUMPED });
   const app = await open();
   await app.call('goBackTo', 'foundation');
   assert.deepEqual([app.get('settings.advancedBefore'), app.get('settings.buildBefore')], [[{ from: since, to: MON }], [{ from: add(MON, -84), to: MON }]]);
@@ -336,7 +340,7 @@ test('tests are due after 4 trained weeks, at a change of season or after 16 wee
 test('a retest is due two weeks after a check that was not clean, and the box drills once open', async () => {
   const retest = async days => due(await after(8, { tests: [check(add(MON, -days), NOT_HOP)] }));
   assert.deepEqual([await retest(13), await retest(14)], [null, 'retest']);
-  const box = async days => due(await after(17, { settings2: IN_BUILD, tests: [check(add(MON, -days))] }));
+  const box = async days => due(await after(17, { settings2: IN_BUILD, seed: JUMPED, tests: [check(add(MON, -days))] }));
   assert.deepEqual([await box(13), await box(14)], [null, 'box']);
   const back = async days => due(await after(17, { settings2: { buildBefore: [{ from: add(MON, -40), to: add(MON, -1) }] }, tests: [check(add(MON, -days))] }));
   assert.deepEqual([await back(13), await back(14)], [null, 'build'], 'after going back to Foundation');

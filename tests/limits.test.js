@@ -139,8 +139,9 @@ test('Advanced: skipping top-speed sprinting takes out every sprint: flying, acc
     await app.setLimits({ areas: { speed: 'skip' } });
     const { planned, offered } = await plannedAndOffered(app);
     assert.deepEqual(all.filter(id => planned.has(id) || offered.has(id)), [], seasonPhase);
-    // Stops, turns and jumps have limits of their own, so the speed day is not empty.
-    ['r7', 'r9'].forEach(id => assert.ok(planned.has(id), seasonPhase + ': ' + id + ' stays'));
+    // Stops and moderate cuts have a limit of their own, so the speed day is not empty. Full-speed cuts and turns go.
+    ['r7', 'r10'].forEach(id => assert.ok(planned.has(id), seasonPhase + ': ' + id + ' stays'));
+    ['r31', 'r9'].forEach(id => assert.ok(!planned.has(id) && !offered.has(id), seasonPhase + ': ' + id));
   }
 });
 

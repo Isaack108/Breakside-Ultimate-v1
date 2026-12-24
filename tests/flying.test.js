@@ -335,12 +335,12 @@ test('tempo runs are easy running, under 70%', async () => {
 });
 
 // ---------- found on the way ----------
-test('LOOKS WRONG: a swap saved in Advanced comes back in Foundation once that day is started', async () => {
+test('a swap saved in Advanced does not come back in Foundation, even once that day is started', async () => {
   const app = await trained(), w = await app.openWeek(MON), date = speedDay(w);
   const slot = w.rowsByDate[date].find(r => r.catKey === 'deceleration').slotKey;
   app.set("overridesCache['" + date + "']", { [slot]: 'r6' });
   const stop = async () => (await app.openWeek(MON)).rowsByDate[date].find(r => r.catKey === 'deceleration').ex.id;
   assert.equal(await stop(), 'r7', 'an Advanced jump is not planned in Foundation');
   await app.tick(date, r => r.catKey === 'warm_up');
-  assert.equal(await stop(), 'r6');
+  assert.equal(await stop(), 'r7');
 });

@@ -13,7 +13,7 @@ import { applyCheckIn, countsLeft } from './check-in.js';
 import { clearOfHardDays } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, liftTarget } from './lifting.js';
-import { catsForPlan, exerciseBlocked } from './limits.js';
+import { catsForPlan, exerciseBlocked, isAboveStage } from './limits.js';
 import {
   blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
   SKILL_ROTATION, withOccurrence
@@ -91,18 +91,27 @@ function buildWeekRows(days){
     };
     // A frozen day shows exactly the exercises it was built with, plus any swap.
     // From today on, injury limits still apply: a skipped exercise is swapped for
-    // one that fits in the same category, or dropped if none does. Finished days
-    // stay exactly as they were scored.
+    // one that fits in the same category, or dropped if none does. So is one from a stage
+    // you have gone back from, unless it is ticked. Finished days stay exactly as they were scored.
     if(d.plan){
       const live = d.dateStr >= todayStr;
       d.plan.rows.forEach(p=>{
-        const color = storedColor(p), cat = findCategory(color, p.catKey);
+        const color = storedColor(p);
+        let cat = findCategory(color, p.catKey);
         const baseEx = plannedExercise(p);
         let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
         let planned = baseEx;
-        if(live && exerciseBlocked(exercise)){
+        // A swap saved in a later stage gives way to what was planned.
+        if(live && exercise !== baseEx && isAboveStage(exercise, cat) && !isAboveStage(baseEx, cat)) exercise = baseEx;
+        const above = live && isAboveStage(exercise, cat) && !(checklistCache[d.dateStr] || new Set()).has(p.slotKey);
+        if(above || (live && exerciseBlocked(exercise))){
+          const own = catsForPlan(color, d.openSteps), same = own.find(c=>c.key === p.catKey);
+          // A lift-and-jump pair becomes the plain lift.
+          const plain = !same && cat && cat.supersedes ? own.find(c=>c.key === cat.supersedes) : null;
+          if(above && cat.placed) return;
+          if(plain) cat = plain;
           // The plain lift that stands in for a lift-and-jump pair is of a kind Advanced no longer plans.
-          const fits = catsForPlan(color, d.openSteps).find(c=>c.key === p.catKey) || (cat && cat.placed ? cat : null) || (cat && p.catKey === 'squat_hinge' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
+          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && p.catKey === 'squat_hinge' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
           // and flying sprints to nothing: the rest of their category is all-out sprints.
@@ -330,6 +339,7 @@ export async function loadWeekData(mondayStr){
   for(let i = 1; i <= FLYING_HISTORY_DAYS; i++){
     const date = addDays(dates[0], -i);
     await loadDayPlan(date);
+    if(!overridesCache[date]) await loadDayOverrides(date);
     if(!checklistCache[date]) await loadDayChecklist(date);
   }
   let week = computeCustomWeek(dates);

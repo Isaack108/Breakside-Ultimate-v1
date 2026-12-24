@@ -5,7 +5,7 @@ import {
   checklistCache, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
   lockedDayPrescriptions, planCache, planIsOpen, readinessCache, settings, todayStr
 } from '../storage/state.js';
-import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn } from './build.js';
+import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from './build.js';
 import { activeSeasonPhase, dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
 import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, speedLostToHardDay } from './hard-days.js';
 import { hasLanding, landingDaysPerWeek, landingDrills, landsSmall } from './landing.js';
@@ -693,7 +693,7 @@ export function computeCustomWeek(dates){
     let jumpDays = info.filter(d=>d.jumps || (!d.fixed && jumpsGone(d))).length;
     const roomLeft = () => (jumpDays >= JUMP_DAYS ? JUMP_DAYS : landingDaysPerWeek(landingWeeks, info.some(landsSmall))) - taken.length;
     const jumpsFit = d => jumpDays < JUMP_DAYS && canPlanJumps(d) && d.cls === 'open' && (d.counts.red > 0 || !(d.counts.orange > 0)) && !isNearHardDay(d) && !isReentryDay(d);
-    const nextDoor = [addDays(dates[0], -1), addDays(dates[6], 1)].filter(ds=>hasLanding(planCache[ds]));
+    const nextDoor = [addDays(dates[0], -1), addDays(dates[6], 1)].filter(ds=>hasLanding(planCache[ds]) || tickedJumps(ds));
     const add = days => days.forEach(d=>{
       if(roomLeft() <= 0 || unavailable(d) || taken.concat(nextDoor).some(t=>Math.abs(daysBetween(t, d.dateStr)) < 2)) return;
       d.landing = true;
@@ -701,6 +701,12 @@ export function computeCustomWeek(dates){
       if(!jumpsFit(d)) return;
       d.jumps = jumpDoseFor(d, progWeek === 4);
       jumpDays++;
+    });
+    // Jumps already done keep their turn, even if their day has been planned again or marked off.
+    info.filter(d=>!d.jumps && tickedJumps(d.dateStr)).forEach(d=>{
+      if(!unavailable(d) && jumpsFit(d)){ d.landing = true; d.jumps = jumpDoseFor(d, progWeek === 4); }
+      if(taken.indexOf(d.dateStr) < 0) taken.push(d.dateStr);
+      if(d.fixed || !jumpsGone(d)) jumpDays++;
     });
     add(info.filter(d=>d.counts.red > 0));
     const midweek = info.filter(d=>d.idx > 0 && d.idx < 6);

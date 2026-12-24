@@ -4,7 +4,7 @@
 import { addDays, daysBetween, formatShort } from '../util.js';
 import { compliance, events, saveSettings, settings, tests, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
-import { checkedSinceLeaving } from './build.js';
+import { checkedSinceLeaving, JUMP_SESSIONS_REQUIRED, jumpSessions } from './build.js';
 import { activeSeasonPhase, getEffectiveStatus, getEventPhase } from './calendar.js';
 import { isHardDay, isNearHardDay } from './hard-days.js';
 import { isAdvanced, isBuild, legsLimited } from './limits.js';
@@ -83,9 +83,11 @@ export function gateTo(stage){
   const weeksMet = prog.gateWeeks >= weeksNeeded && (!advanced || prog.buildWeeks >= BUILD_WEEKS_REQUIRED);
   const last = lastCheck(todayStr), result = landingResult(last), left = latest((settings.advancedBefore || []).concat(advanced ? [] : settings.buildBefore || []));
   const clean = result.check === 'clean' && (!advanced || result.box === 'clean');
-  return { stage, prog, weeksNeeded, weeksMet, landings, sessionsMet, last, clean, checkMet: clean && !(left && last.date <= left) };
+  const jumps = jumpSessions();
+  return { stage, prog, weeksNeeded, weeksMet, landings, sessionsMet, jumps, jumpsMet: !advanced || jumps >= JUMP_SESSIONS_REQUIRED, last, clean, checkMet: clean && !(left && last.date <= left) };
 }
-export const ready = gate => gate.weeksMet && gate.sessionsMet;
+// Weeks in Build may have had none of its jumps, so Advanced asks for some.
+export const ready = gate => gate.weeksMet && gate.sessionsMet && gate.jumpsMet;
 // The way to the next stage. In Advanced, the one just passed.
 export const tierGateStatus = () => gateTo(isAdvanced() || isBuild() ? 'advanced' : 'build');
 // The box drills are open only to someone the weeks and sessions have made ready for them.
@@ -99,7 +101,7 @@ export async function maybeAutoUnlockTier(){
   if(isAdvanced()){
     if(!settings.tierManualOverride) return false;
     const gate = gateTo('advanced');
-    if(ready(gate) && gate.clean){ settings.tierManualOverride = false; await saveSettings(); return false; }
+    if(gate.weeksMet && gate.sessionsMet && gate.clean){ settings.tierManualOverride = false; await saveSettings(); return false; }
     await goBackTo('build');
     return 'build-instead';
   }
@@ -196,7 +198,7 @@ const DUE_NOTES = {
   season: 'It is time to repeat your landing check and tests.',
   retest: 'Your landing retest is due.',
   build: 'A clean landing check is what is left before Build\'s harder work.',
-  box: 'You have the weeks and landing sessions for Advanced. The landing check, box drills included, is what is left.',
+  box: 'You have the weeks and sessions for Advanced. The landing check, box drills included, is what is left.',
   back: 'The landing check that brings back harder jumps is due.'
 };
 export const dueNote = due => DUE_NOTES[due] || '';

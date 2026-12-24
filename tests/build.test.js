@@ -104,15 +104,47 @@ test('nothing new starts in the five days before a tournament, and started work 
   assert.deepEqual(await steps(app, MON), ['twoFeet', 'oneLeg']);
 });
 
-test('a step your limits rule out is passed over, and does not cost a week', async () => {
-  const app = await build({ inBuild: 1, did: { 6: ['r24'], 13: ['r24'] } });
-  await app.setLimits({ areas: { jumping: 'easy' } });
+test('a step your limits rule out is passed over, and never brings the next one forward', async () => {
+  const open = async (inBuild, areas, skipEx = []) => {
+    const app = await build({ inBuild, did: { 6: ['r24', ...ALL.filter(id => id !== TURNS)], 13: ['r24'] } });
+    await app.setLimits({ areas, skipEx });
+    return (await steps(app, MON)).join(' ');
+  };
+  const NO_JUMPS = { jumping: 'easy' }, NO_SPEED = { speed: 'skip' };
+  assert.equal(await open(3, NO_JUMPS), 'fast cuts');
+  assert.equal(await open(3, { ...NO_JUMPS, speed: 'easy' }), 'cuts');
+  assert.equal(await open(9, NO_SPEED), 'twoFeet oneLeg', 'neither full-speed cuts nor sharp turns');
+  assert.equal(await open(9, {}, [CUTS]), 'twoFeet oneLeg fast', 'cuts that hurt take the sharper turns out too');
+  const early = async (inBuild, areas) => {
+    const app = await build({ inBuild, did: { 6: ['r24'], 13: ['r24'] } });
+    await app.setLimits({ areas });
+    return (await steps(app, MON)).join(' ');
+  };
+  assert.deepEqual([await early(1, NO_JUMPS), await early(2, NO_JUMPS)], ['', 'fast']);
+  assert.deepEqual([await early(2, { ...NO_JUMPS, speed: 'easy' }), await early(3, { ...NO_JUMPS, speed: 'easy' })], ['', 'cuts']);
+  const app = await build({ inBuild: 2, did: { 6: ['r24'], 13: ['r24'] } });
+  await app.setLimits({ areas: NO_JUMPS });
   const w = await app.openWeek(MON);
-  assert.deepEqual(w.days[0].openSteps, ['fast']);
   assert.equal(jumpDays(w).length, 0);
   assert.ok(landingDays(w).every(d => rows(w, d).filter(r => r.catKey === 'landing').length > 1), 'Foundation\'s landing block instead');
-  await app.setLimits({ areas: { jumping: 'easy', speed: 'easy' } });
-  assert.deepEqual(await steps(app, MON), ['cuts']);
+});
+
+test('cuts swapped for the moderate ones don\'t count as done', async () => {
+  const app = await build({ inBuild: 4, did: { 6: ['r24', 'r27', 'r29', 'r25'], 13: ['r24', 'r27', 'r29', 'r25'] } }), w = await app.openWeek(MON);
+  const date = w.days.find(d => d.counts.red > 0).dateStr, slot = rows(w, date).find(r => r.ex.id === CUTS).slotKey;
+  app.set("overridesCache['" + date + "']", { [slot]: 'r10' });
+  await app.tick(date);
+  await goTo(app, add(MON, 7));
+  assert.ok(!(await steps(app, add(MON, 7))).includes('turns'));
+});
+
+test('leaving Advanced in the previous version also asks for a new check', async () => {
+  const app = await build({ settings2: { tier: 'foundation', buildSince: null, advancedBefore: [{ from: add(MON, -60), to: add(MON, -2) }] } });
+  await app.call('overrideToBuild');
+  assert.equal(app.call('stepsWait', add(MON, 1)), true);
+  const down = await build({ ...SETTLED, settings2: { tier: 'advanced', tierUnlockedAt: add(MON, -14) } });
+  await down.call('goBackTo', 'build');
+  assert.equal(down.call('stepsWait', add(MON, 1)), false, 'from Advanced to Build, Build\'s work carries on');
 });
 
 test('Foundation and Advanced have no steps, and Foundation none of the new work', async () => {
@@ -232,18 +264,55 @@ test('an unclean check takes the jumps out, and a clean one brings them back the
   assert.ok(jumpDays(await app.openWeek(add(MON, 14))).length > 0);
 });
 
-test('limits: Easier or Skip on jumping takes them out, and one skipped by name gives way to its pair', async () => {
+test('limits: Easier or Skip on jumping takes them out, and so does a jump or a landing drill that hurts', async () => {
   for(const level of ['easy', 'skip']){
     const app = await build(SETTLED);
     await app.setLimits({ areas: { jumping: level } });
     assert.deepEqual(jumpDays(await app.openWeek(MON)), [], level);
   }
-  const app = await build(SETTLED), [first] = jumpDays(await app.openWeek(MON));
-  await app.tick(first, r => r.catKey === 'warm_up');
-  const was = rows(await app.openWeek(MON), first).filter(isJump).map(r => r.ex.id);
-  await app.setLimits({ areas: {}, skipEx: [was[0]] });
-  const now = rows(await app.openWeek(MON), first).filter(isJump).map(r => r.ex.id);
-  assert.deepEqual([now[0] !== was[0] && TWO_FEET.includes(now[0]), now[1]], [true, was[1]], 'on a started day');
+  for(const hurts of ['r27', 'r30', 'g18', 'g20']) for(const started of [false, true]){
+    const app = await build(SETTLED), [first] = jumpDays(await app.openWeek(MON));
+    if(started) await app.tick(first, r => r.catKey === 'warm_up');
+    await app.setLimits({ areas: {}, skipEx: [hurts] });
+    assert.deepEqual(jumpDays(await app.openWeek(MON)), [], hurts);
+  }
+  const groin = await build(SETTLED);
+  await groin.setLimits({ areas: { groin: 'easy' } });
+  const oneLeg = idsIn(await groin.openWeek(MON)).filter(id => ONE_LEG.includes(id));
+  assert.ok(oneLeg.length && oneLeg.every(id => id === 'r29'), 'the side bound gives way to its pair');
+});
+
+test('a flying sprint that hurts takes out all of them', async () => {
+  for(const hurts of ['r24', ...FAST]){
+    const app = await build(SETTLED);
+    await app.setLimits({ areas: {}, skipEx: [hurts] });
+    assert.deepEqual(idsIn(await app.openWeek(MON)).filter(id => ['r24', ...FAST].includes(id)), [], hurts);
+  }
+});
+
+test('jumps already done are not planned again, whatever becomes of their day', async () => {
+  for(const how of ['pickup', 'practice', 'off', 'sunday']){
+    const day = how === 'sunday' ? add(MON, 6) : MON, app = await build({ ...SETTLED, seed: how === 'sunday' ? { ['check:' + day]: ['Sunday:red:build_jumps:0'] } : {} });
+    if(how !== 'sunday'){
+      assert.equal(jumpDays(await app.openWeek(MON))[0], MON);
+      await app.tick(MON);
+      if(how === 'off') await app.markOff(MON); else await app.setGame(MON, how === 'pickup' ? PICKUP : MEDIUM);
+    }
+    await goTo(app, add(day, 1));
+    const after = jumpDays(await app.openWeek(app.call('mondayOf', add(day, 1)))).filter(d => d > day);
+    assert.ok(after.length <= (how === 'sunday' ? 2 : 1), how + ' ' + after);
+    assert.ok(after.every(d => app.call('daysBetween', day, d) >= 2), how + ' ' + after);
+  }
+});
+
+test('layouts and other hard jumping for the disc stay off a jump day', async () => {
+  const app = await build(SETTLED);
+  let days = 0;
+  for(let i = 0; i < 12; i++){
+    const w = await app.openWeek(add(MON, 7 * i));
+    for(const d of jumpDays(w)){ days++; assert.ok(!rows(w, d).some(r => ['s10', 's11', 's18'].includes(r.ex.id)), d); }
+  }
+  assert.ok(days > 12);
 });
 
 test('jumps never count toward the week, and a stored plan keeps them for the previous version', async () => {
@@ -303,8 +372,8 @@ test('full-speed cuts take the place of moderate ones, which stay as a swap', as
   assert.match(text, /value="r10"/);
   app.set("overridesCache['" + date + "']", { [slot]: 'r10' });
   assert.ok(idsIn(await app.openWeek(app.call('mondayOf', date))).includes('r10'));
-  await app.setLimits({ areas: {}, skipEx: [CUTS] });
-  assert.ok(app.call('catsFor', 'red').find(c => c.key === 'multidirectional_cod').list.some(x => x.id === 'r10'), 'skipping one by name gives the other back');
+  await app.setLimits({ areas: { speed: 'skip' } });
+  assert.ok(app.call('catsFor', 'red').find(c => c.key === 'multidirectional_cod').list.some(x => x.id === 'r10'), 'a limit on top speed gives the moderate ones back');
 });
 
 test('swap menus offer nothing whose step has not opened', async () => {
@@ -312,6 +381,33 @@ test('swap menus offer nothing whose step has not opened', async () => {
   const html = w.days.map(d => app.call('exerciseRowsHtml', d, rows(w, d.dateStr))).join('');
   for(const id of [...ONE_LEG, ...FAST, CUTS, TURNS]) assert.ok(!html.includes('value="' + id + '"'), id);
   for(const id of TWO_FEET) assert.ok(html.includes('value="' + id + '"'), id);
+});
+
+// ---------- between stages ----------
+test('Advanced also needs four days with one-leg jumps in the last six weeks', async () => {
+  const BOXED = [check(add(MON, -1), YES, { box1: true, box2: true })];
+  const tier = async (days, kind = 'r29') => (await build({ weeks: 17, inBuild: 10, tests: BOXED, did: Object.fromEntries([6, 13, 20, 27].slice(0, days).map(ago => [ago, [kind]])) })).get('settings.tier');
+  assert.deepEqual([await tier(0), await tier(3), await tier(4), await tier(4, 'r27')], ['build', 'build', 'advanced', 'build']);
+  const app = await build({ weeks: 17, inBuild: 10, tests: BOXED });
+  assert.equal(app.call('boxOpen'), false);
+  assert.match(app.call('gateNote', app.call('tierGateStatus')), /4 days with Build's one-leg jumps/);
+});
+
+test('going back a stage takes its unticked work off started and locked days, and ticked work stays', async () => {
+  const left = async (from, to, pick) => {
+    const app = await build({ ...SETTLED, settings2: { tier: from, tierUnlockedAt: from === 'advanced' ? add(MON, -42) : null } });
+    const next = await app.openWeek(add(MON, 7)), locked = next.days.find(d => d.counts.red > 0);
+    await app.call('lockDay', locked.dateStr, locked, rows(next, locked.dateStr));
+    await app.openWeek(MON);
+    await app.tick(MON, pick || (r => r.catKey === 'warm_up'));
+    await app.call('goBackTo', to);
+    const w = await app.openWeek(MON), later = await app.openWeek(add(MON, 7));
+    return rows(w, MON).concat(rows(later, locked.dateStr)).filter(r => app.call('isAboveStage', app.call('findExercise', r.ex.id), app.call('findCategory', r.color, r.catKey))).map(r => r.ex.id);
+  };
+  assert.deepEqual(await left('build', 'foundation'), []);
+  assert.deepEqual(await left('advanced', 'build'), []);
+  assert.deepEqual(await left('advanced', 'foundation'), []);
+  assert.ok((await left('build', 'foundation', isJump)).length === 2, 'ticked jumps stay');
 });
 
 // ---------- on screen ----------

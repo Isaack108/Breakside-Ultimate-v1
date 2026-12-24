@@ -1,14 +1,19 @@
 // Which exercises you can be given: your stage, and what an injury or limit rules out.
-import { EASY_WARM_UP_STEP, EXERCISES, findExercise, HOW_TO, STRAIGHT_WARM_UP_STEP } from '../data.js';
+import { EASY_WARM_UP_STEP, EXERCISES, findCategory, findExercise, HOW_TO, STRAIGHT_WARM_UP_STEP } from '../data.js';
 import { isDate, isObj } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
-import { openSteps } from './build.js';
+import { ANY_FLYING, FULL_SPEED_CUTS, isJumpId, openSteps, SHARP_TURNS } from './build.js';
 
 // ---------- stages (Foundation -> Build -> Advanced) ----------
 export function isAdvanced(){ return settings.tier === 'advanced'; }
 export function isBuild(){ return settings.tier === 'build'; }
 // The stage a day was built in, for one that is started or finished, or the stage now.
 export const stageOf = d => d.plan && d.plan.tier ? d.plan.tier : settings.tier;
+// Whether an exercise belongs to a later stage than yours.
+export function isAboveStage(ex, cat){
+  const tier = ex.tier || (cat && cat.tier);
+  return !!tier && !isAdvanced() && !(tier === 'build' && isBuild());
+}
 
 // Categories and exercises tagged with a tier stay hidden until its gate is passed, so
 // the generator cannot prescribe depth-jump contrast work to somebody without a landing
@@ -32,9 +37,10 @@ export function catsFor(color, steps){
   // stands in for, in that block's own slot — a heavy-squat-to-broad-jump
   // contrast complex is how you do your squat block at this tier, not an
   // extra block bolted onto the end of the session. Without this, unlocking
-  // the tier would quietly inflate every full session by a category.
+  // the tier would quietly inflate every full session by a category. With limits that rule
+  // out all of it, the plain block stays.
   const superseded = {};
-  cats.forEach(cat=>{ if(cat.supersedes) superseded[cat.supersedes] = cat; });
+  cats.forEach(cat=>{ if(cat.supersedes && cat.list.some(ex=>!exerciseBlocked(ex))) superseded[cat.supersedes] = cat; });
   const out = [];
   cats.forEach(cat=>{
     if(cat.supersedes) return;               // placed into its target's slot below
@@ -49,7 +55,7 @@ export function catsFor(color, steps){
 // hardest and trims sets and minutes on the rest; Skip drops everything that
 // uses it. Single exercises can also be skipped by name ("this hurts").
 export const LIMIT_AREAS = [
-  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'flying sprints, accelerations, sled sprints and the sprints in disc drills',
+  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'flying sprints, accelerations, sled sprints, full-speed cuts, 5-10-5s and the sprints in disc drills',
     foundationHint:'accelerations, falling starts, flying sprints and the sprints in disc drills' },
   { key:'cutting',  group:'Running & jumping', label:'Short sprints & cutting', hint:'acceleration, cuts, stops, agility' },
   { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'landing drills, bounds, skying for the disc, layouts, calf raises' },
@@ -79,7 +85,7 @@ const LIMIT_TAGS = {
   o20:{squat:2, jumping:2}, o21:{hinge:2, jumping:2, pull:1}, o22:{squat:2, jumping:2},
   r15:{cutting:1, speed:1, groin:1}, r16:{cutting:1, speed:1, groin:1}, r23:{speed:1, groin:1}, r1:{speed:2, groin:1}, r2:{speed:2, groin:1}, r11:{cutting:1, speed:1, groin:1}, r12:{speed:2, groin:1}, r24:{speed:2, cutting:1, groin:1, hinge:2},
   r25:{speed:2, cutting:1, groin:1, hinge:2}, r26:{speed:2, cutting:1, groin:1, hinge:2}, r27:{jumping:2}, r28:{jumping:2}, r29:{jumping:2}, r30:{jumping:2, cutting:1, groin:2}, r31:{cutting:2, speed:1, groin:2},
-  r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1, groin:2}, r9:{cutting:2, groin:2}, r10:{cutting:2, groin:2},
+  r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1, groin:2}, r9:{cutting:2, speed:1, groin:2}, r10:{cutting:2, groin:2},
   r20:{jumping:2, cutting:1, speed:1, groin:1}, r21:{cutting:1, squat:1, speed:1, groin:1}, r22:{jumping:2, speed:2, groin:1}, r13:{jumping:2}, r14:{jumping:2},
   b1:{running:2, cutting:1, groin:1}, b8:{running:2, cutting:2, groin:2}, b2:{running:2, cutting:1, groin:1}, b9:{running:2, cutting:1, groin:1}, b4:{running:1}, b3:{running:1},
   b5:{squat:1}, b6:{pull:1, squat:1}, b7:{running:2, cutting:2, throwing:1, catching:1, groin:2}, b23:{running:2, cutting:1, groin:1}, b20:{running:2, cutting:1, groin:1}, b21:{running:2, cutting:2, groin:2}, b22:{running:2, cutting:1, groin:1},
@@ -127,13 +133,19 @@ export const hasAnyLimit = L => Object.keys(L.areas).length > 0 || L.skipEx.leng
 export function limitsActive(){ return hasAnyLimit(limits()); }
 // Whether a limit, or an exercise skipped by name, touches the legs.
 export const legsLimited = () => LEG_AREAS.some(a=>limits().areas[a]) || limits().skipEx.some(id=>loadsAny({ id }, LEG_AREAS));
+// Skipping one exercise with "This hurts" also takes out others that would hurt the same way:
+// one hard throw all of them, one flying sprint or harder jump all of its kind, a landing drill
+// every hard jump, and full-speed cuts the sharper turns.
+const isLandingDrill = id => findCategory('prevention', 'landing').list.some(x=>x.id === id);
+const isFlyingSprint = id => ANY_FLYING.indexOf(id) >= 0;
+const hurtsToo = (ex, id) => (loadsHard(ex, ['throwing']) && loadsHard({ id }, ['throwing'])) ||
+  (isFlyingSprint(ex.id) && isFlyingSprint(id)) || (isJumpId(ex.id) && isJumpId(id)) ||
+  (loadsHard(ex, ['jumping']) && !isLandingDrill(ex.id) && isLandingDrill(id)) || (ex.id === SHARP_TURNS && id === FULL_SPEED_CUTS);
 // Whether your limits take an exercise out of the plan.
 export function exerciseBlocked(ex, L){
   if(!ex) return false;
   L = L || limits();
-  if(L.skipEx.indexOf(ex.id) >= 0) return true;
-  // One hard throw that hurts takes out all of them.
-  if(loadsHard(ex, ['throwing']) && L.skipEx.some(id=>loadsHard({ id }, ['throwing']))) return true;
+  if(L.skipEx.some(id=>id === ex.id || hurtsToo(ex, id))) return true;
   const tags = LIMIT_TAGS[ex.id];
   if(!tags) return false;
   return Object.keys(tags).some(a=>{ const lv = limitLevel(a, L); return lv === 'skip' || (lv === 'easy' && tags[a] >= 2); });
@@ -143,9 +155,8 @@ export const loadsHard = (ex, areas) => areas.some(a=> (LIMIT_TAGS[ex.id] || {})
 // Whether an exercise loads any of these areas at all.
 export const loadsAny = (ex, areas) => areas.some(a=> !!(LIMIT_TAGS[ex.id] || {})[a]);
 // What every sprint's card says. A sprint is anything that loads top speed, hard running
-// such as shuttles and small-sided games, or the 5-10-5.
-const FIVE_TEN_FIVE = 'r9';
-export const sprintNote = ex => loadsAny(ex, ['speed']) || loadsHard(ex, ['running']) || ex.id === FIVE_TEN_FIVE
+// such as shuttles and small-sided games.
+export const sprintNote = ex => loadsAny(ex, ['speed']) || loadsHard(ex, ['running'])
   ? 'Stop at any grab or tightness. Don\'t test it.' : '';
 // The Easier areas an exercise uses lightly: it stays, with less volume.
 export function easedAreas(ex, L){
