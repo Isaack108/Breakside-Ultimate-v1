@@ -290,7 +290,7 @@ A week counts when it is over and:
 **What isn't owed**
 
 - Work a check-in or injury limit took out, and everything on a day marked off, as before.
-- Anything on a taper or recovery day, unless there is a practice. What is ticked still counts.
+- Anything on a taper or recovery day, unless there is a practice, and anything on the tournament's own days. What is ticked still counts.
 - Prevention on an Easy day counts neither way.
 - The lifts of a day logged by hand as a lift. No other activity excuses anything: a logged walk must not excuse a skipped sprint day.
 

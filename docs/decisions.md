@@ -29,7 +29,7 @@ PR 10 of the [change plan](research/change-plan.md#20-tests-and-the-gate), built
 - **Finished days store the trained weeks their doses came from,** so a changed verdict never changes the sprint distance or landings they showed.
 - **Past verdicts don't change.** A week with any day scored before this shipped keeps the 80% rule, and its sessions aren't counted.
 - **A day's saved score keeps the values the version before would write, with new fields beside them.** That version rewrites a score that differs from its own, so two signed-in devices on different versions would overwrite each other without end. Tournament windows are applied when a score is read instead. Any later change to scoring should do the same.
-- **Left for later:** Nordic sets rise with trained weeks even for someone who skips every Nordic (PR 15, with the gate). Trained weeks also grow while an injury limit removes sprints or jumps (PR 12). A lift logged on a day without planned lifts doesn't count for the wave.
+- **Left for later:** Nordic sets rise with trained weeks even for someone who skips every Nordic (PR 15, with the gate). Trained weeks also grow while an injury limit removes sprints or jumps (PR 12). A lift logged on a day without planned lifts doesn't count for the wave. A week is judged only on the days that were scored, so one that was started on a Friday, or left halfway for more than two weeks, can still count, as it could before (PR 12, with easing back).
 
 ### Practices and games start with a warm-up, and Nordics follow practice
 

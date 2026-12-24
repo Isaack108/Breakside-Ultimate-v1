@@ -66,9 +66,11 @@ export function scoreOn(d){
 // A day scored before trained weeks existed has no counts for speed and Prevention.
 const hasWorkCounts = c => c.vp !== undefined;
 // The work a trained week is judged on, as [done, owed]. An outside lift excuses only that
-// day's lifts.
+// day's lifts. A practice in a taper still owes its warm-up; the tournament's own days owe
+// nothing, even if they were set as games first.
 function workOn(d, c){
-  const owes = c.status === 'played' || !inTournamentWindow(d, c);
+  const phase = getEventPhase(d);
+  const owes = c.status === 'played' ? !phase || phase.phase !== 'event' : !inTournamentWindow(d, c);
   const pair = (done, planned) => [done || 0, owes ? planned || 0 : done || 0];
   return { lifts: c.lift ? [0, 0] : pair(c.od, c.op), speed: pair(c.sd, c.sp), prevention: pair(c.vd, c.vp) };
 }

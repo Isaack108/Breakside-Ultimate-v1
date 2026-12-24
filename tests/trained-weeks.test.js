@@ -136,6 +136,21 @@ test('deleting an old tournament does not bring back the misses it excused; dele
   assert.deepEqual(await missesAfter('2026-03-11'), ['missed', 'missed'], 'it was called off');
 });
 
+test('a weekend set as games and then entered as a tournament owes nothing', async () => {
+  const app = await open();
+  await app.setGame(SAT, 4);
+  await app.setGame(SUN, 4);
+  await app.liveThrough(MON, '2026-03-06', () => true);
+  await goTo(app, NEXT_MON);
+  assert.equal(score(app, SAT).status, 'played');
+  assert.equal(trainedBy(app, NEXT_MON), 0, 'as games, their warm-ups are owed');
+  const before = JSON.stringify([score(app, SAT), score(app, SUN)]);
+  await weekendTournament(app);
+  assert.equal(trainedBy(app, NEXT_MON), 1);
+  assert.equal(app.call('adherenceInWindow', 14), 1);
+  assert.equal(JSON.stringify([score(app, SAT), score(app, SUN)]), before, 'the saved scores stay');
+});
+
 test('a full training day still counts when a tournament added later makes it a taper day', async () => {
   const app = await open();
   const before = async () => { await app.openWeek(MON); return score(app, WED); };
