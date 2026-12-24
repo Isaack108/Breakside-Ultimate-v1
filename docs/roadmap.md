@@ -76,7 +76,7 @@ This is a new design, not a reskin.
 
 - **Loading screen:** short and branded. It goes as soon as today's workout is ready, with no minimum time, and never waits for the network.
 - **Welcome message:** personal to the player, but works without an account.
-- **Day view:** clean, with today's workout first. The landing block shows as one grouped item ([why](decisions.md#foundation-gets-landing-drills-instead-of-reactive-jumps)).
+- **Day view:** clean, with today's workout first. The landing block and the practice warm-up each show as one grouped item (why: [landing](decisions.md#foundation-gets-landing-drills-instead-of-reactive-jumps), [warm-up](decisions.md#practices-and-games-start-with-a-warm-up-and-nordics-follow-practice)).
 - **Animations:** small ones when something is tapped, opened or scrolled, or when a streak grows. They never hold up a tap. With the phone's reduce-motion setting on, movement is removed and nothing is lost.
 
 ### Streaks and training score

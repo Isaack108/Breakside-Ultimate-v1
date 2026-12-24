@@ -33,6 +33,7 @@ const FILES = [
   'js/engine/lifting.js',
   'js/engine/limits.js',
   'js/engine/planner.js',
+  'js/engine/practice.js',
   'js/engine/progression.js',
   'js/engine/readiness.js',
   'js/engine/scoring.js',

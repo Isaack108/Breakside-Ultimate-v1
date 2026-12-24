@@ -287,7 +287,7 @@ test('speed days lost to a sore spot bring build-ups, but not on a sore-spot day
 // ---------- sprint cards ----------
 test('every sprint card says to stop at any grab, and no other card does', async () => {
   const sprints = ['r1', 'r2', 'r9', 'r11', 'r12', 'r15', 'r16', 'r20', 'r21', 'r22', 'r23',
-    'b1', 'b2', 'b7', 'b8', 'b9', 'b20', 'b21', 'b22', 'b23', 's6', 's8', 's14'].sort();
+    'g27', 'b1', 'b2', 'b7', 'b8', 'b9', 'b20', 'b21', 'b22', 'b23', 's6', 's8', 's14'].sort();
   const all = ['red', 'orange', 'blue', 'skill', 'prevention', 'green'].flatMap(c => app0.get('EXERCISES')[c].flatMap(cat => cat.list));
   assert.deepEqual(all.filter(ex => app0.call('sprintNote', ex)).map(ex => ex.id).sort(), sprints);
   const app = await open(), w = await app.openWeek(MON);

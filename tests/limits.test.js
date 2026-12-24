@@ -40,8 +40,9 @@ test('exercises with no limit tag, which no area limit can remove', async () => 
   const untagged = Object.values(app.get('EXERCISES')).flat().flatMap(c => c.list).filter(ex => !tags[ex.id]).map(ex => ex.id).sort();
   // CLAUDE.md allows this only for work that is safe under every limit: easy bike or
   // swim (b10), mobility, bird dogs, breathing, balance (g13), and the gym warm-up (g16),
-  // whose how-to says to leave out whatever hurts. A new exercise that lands here needs a tag.
-  assert.deepEqual(untagged, ['b10', 'g10', 'g11', 'g12', 'g13', 'g16', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8']);
+  // whose how-to says to leave out whatever hurts. The mobility (g24) and balance (g25) parts
+  // of the practice warm-up are the same kind of work. A new exercise that lands here needs a tag.
+  assert.deepEqual(untagged, ['b10', 'g10', 'g11', 'g12', 'g13', 'g16', 'g24', 'g25', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8']);
 });
 
 test('with every area skipped, only untagged work is left: easy bike, balance and mobility', async () => {
@@ -163,7 +164,7 @@ test('the top-speed limit says what it covers in each tier', async () => {
   assert.match(shown('foundation'), /accelerations, falling starts and the sprints in disc drills/);
   assert.equal(shown('advanced'), 'flying sprints, accelerations, sled sprints and the sprints in disc drills');
   app.set('settings.tier', 'foundation');
-  assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(5\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts to 10m, Cut-Timing Cone Reads, Ladder Footwork to Cut Exit, Throw-and-Chase Continuous</);
+  assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(6\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts to 10m, Cut-Timing Cone Reads, Ladder Footwork to Cut Exit, Throw-and-Chase Continuous, Warm-Up Build-Ups</);
 });
 
 // The sprints inside skill drills: cut-timing reads, ladder exits, throw-and-chase.
@@ -192,7 +193,7 @@ test('skipping top-speed sprinting takes out skill drills with a sprint in them;
 // all-out sprints. Easy straight running, moderate stops and lifts stay.
 const BUILD_UPS = 'r23';
 const GROIN_HARD = ['g2', 'r8', 'r9', 'r10', 'b7', 'b8', 'b21', 's7', 's17'];
-const GROIN_LIGHT = ['g20', 'b1', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', BUILD_UPS, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
+const GROIN_LIGHT = ['g20', 'g26', 'g27', 'b1', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', BUILD_UPS, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
 
 test('groin: every cut, turn, shuffle, sprint and layout is tagged; moderate stops are not', async () => {
   const app = await openMonday(), tags = app.get('LIMIT_TAGS');

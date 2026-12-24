@@ -85,6 +85,19 @@ export function getEffectiveStatus(dateStr){
     chipLabel: lvl>0 ? gl.abbr + ': ' + gl.label : null, chipClass:'game', chipHex: lvl>0 ? gl.hex : null, note:null };
 }
 
+// The level the player set on a day, even one now inside a taper or recovery window, which
+// hides it from the status above. Marked off, or not set, is 0.
+export function levelSet(dateStr){
+  const manual = dateStatusCache[dateStr];
+  return manual && !manual.off ? manual.level || 0 : 0;
+}
+// 'game' on an event day, 'practice' for a Medium-or-harder day the player set, or null.
+// Only events count as games for now: a league game set by its level is a practice here.
+export function sessionOn(dateStr){
+  if(getEffectiveStatus(dateStr).source === 'event') return 'game';
+  return GAME_LEVELS[levelSet(dateStr)].blocksHeavy ? 'practice' : null;
+}
+
 // blocksHeavy is the gate, not level>2 — the flag now actually does the job it
 // was declared for, and changing a level's flag changes behavior.
 export function dayClass(status){

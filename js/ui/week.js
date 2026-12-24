@@ -5,7 +5,7 @@ import {
   compliance, dateStatusCache, daySubstitutions, events, isDayLocked, loadDateStatus, readinessCache,
   saveDateStatus, saveEvents, settings, todayStr
 } from '../storage/state.js';
-import { getEffectiveStatus } from '../engine/calendar.js';
+import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { isAdvanced } from '../engine/limits.js';
 import { changesDay, lowWeeksNote } from '../engine/readiness.js';
@@ -33,8 +33,9 @@ function renderGameSetup(dates){
   const rowsEl = $('#hp-games-rows');
   rowsEl.innerHTML = dates.map(dateStr=>{
     const status = getEffectiveStatus(dateStr);
-    const isEvent = status.source !== 'manual';
-    const current = status.isOff ? -1 : status.level;
+    // A taper or recovery day can still have a practice; only the event itself is fixed.
+    const isEvent = status.source === 'event', inWindow = !isEvent && status.source !== 'manual';
+    const current = status.isOff ? -1 : levelSet(dateStr);
     const btns = GAME_LEVELS.map(gl=>{
       const on = !isEvent && current === gl.level;
       return '<button class="hp-level-btn' + (on?' on':'') + '" style="' + (on?('background:'+gl.hex+';border-color:'+gl.hex+';'):'') +
@@ -43,7 +44,7 @@ function renderGameSetup(dates){
     }).join('');
     const label = dayOfWeekName(dateStr).slice(0,3) + ' ' + parseISODate(dateStr).getDate();
     return '<div class="hp-games-row"><div class="hp-games-day">' + label + '</div><div class="hp-level-btns">' + btns + '</div>' +
-      (isEvent?'<div style="font-family:\'JetBrains Mono\'; font-size:11px; color:var(--ink-dim); width:100%;">' + esc(status.chipLabel) + '</div>':'') + '</div>';
+      (isEvent || inWindow?'<div style="font-family:\'JetBrains Mono\'; font-size:11px; color:var(--ink-dim); width:100%;">' + esc(status.chipLabel) + '</div>':'') + '</div>';
   }).join('');
 
   $$('.hp-level-btn', rowsEl).forEach(btn=>{

@@ -5,9 +5,10 @@ import {
   checklistCache, compliance, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
   lockedDayPrescriptions, planCache, readinessCache, settings, todayStr
 } from '../storage/state.js';
-import { activeSeasonPhase, dayClass, getEffectiveStatus } from './calendar.js';
+import { activeSeasonPhase, dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
 import { hasLanding, landingDaysPerWeek, landingDrills } from './landing.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
+import { HAMSTRING_CAT, nordicSetsFor } from './practice.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
 import {
   BUILD_UPS, changesDay, getReadinessScale, isEasyScale, isTrimmed, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
@@ -171,11 +172,15 @@ const PLANNED_REST_ALLOWANCE = 2;
 // Weekly prehab. The hamstring/groin block is a Nordic plus a Copenhagen, the
 // ankle block a balance reach plus calf raises. They are placed by the week,
 // not by the day, so the dose is steady and never lands right before a hard
-// session.
+// session. In-season, one Nordic session is enough in a week with this many
+// Medium-or-harder practices, games or tournament days.
 const PREHAB_PER_WEEK = {
-  hamstring: { offseason: 2, preseason: 2, inseason: 1 },
+  hamstring: { offseason: 2, preseason: 2, inseason: 2 },
   ankle:     { offseason: 2, preseason: 2, inseason: 2 }
 };
+const BUSY_WEEK_SESSIONS = 2;
+// Days a tournament needs clear of Nordics, and between one Nordic session and the next.
+const NORDICS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
 // A prehab block is only added to a day with room for it, so a lift day does
 // not end up at a dozen exercises. A pickup day's budget is lower because the
 // pickup itself comes on top.
@@ -190,7 +195,8 @@ export function computeCustomWeek(dates){
     const readinessScale = !status.isOff && kept && kept.scale !== undefined ? settledScale(kept, band) : band;
     const comp = compliance[dateStr] || null;
     return { dateStr, day: dayOfWeekName(dateStr), idx, status, cls,
-      counts:{green:0, blue:0, orange:0, red:0, skill:0}, readiness, readinessScale, comp, prehab: [], landing: false };
+      counts:{green:0, blue:0, orange:0, red:0, skill:0}, readiness, readinessScale, comp, prehab: [], landing: false,
+      session: status.isOff ? null : sessionOn(dateStr), nordicSets: nordicSetsFor(dateStr) };
   });
 
   info.forEach(d=>{
@@ -270,7 +276,8 @@ export function computeCustomWeek(dates){
       const p = plan ? plan.counts : (lockedDayPrescriptions[d.dateStr] || {});
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
-      if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.isRest = !!plan.rest; }
+      if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.isRest = !!plan.rest;
+        d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.nordicShort = !!plan.nordicShort; }
       redTarget = Math.max(0, redTarget - d.counts.red);
       orangeTarget = Math.max(0, orangeTarget - d.counts.orange);
       blueTarget = Math.max(0, blueTarget - d.counts.blue);
@@ -600,26 +607,27 @@ export function computeCustomWeek(dates){
 
   openDays.forEach(d=>{ if(!unavailable(d) && !d.isRest && totalLoad(d)===0) d.counts.green = 1; });
 
-  // Weekly prehab. The hamstring/groin block goes on up to two days (one
-  // in-season) and never on the rest day, a Lighter, Easy or sore-spot day, a game
-  // or practice day, inside a tournament window, the day before a hard session,
-  // or within two days of a tournament: the soreness it causes is the wrong
-  // thing to carry into one. Lift days without sprints are preferred. The
+  // Weekly prehab. The hamstring/groin block goes on up to two days, after practice
+  // first and then on lift days without sprints. It is never on the rest day, a
+  // Lighter, Easy or sore-spot day, a game or recovery day, the day before a hard
+  // session, or within two days of a tournament: the soreness it causes is the
+  // wrong thing to carry into one. A taper day only has it after a practice. The
   // ankle block is low-fatigue and spreads onto other days. Blocks already on
   // fixed days count toward the week.
   // How many exercises a day will show, counted the way buildWeekRows builds them.
   // Conditioning is one or two drills (see BLUE_TEMPLATES), and a training day
-  // opens with a warm-up. The landing block is left out: it is a few short drills,
-  // and counting it pushed Nordics out of busy weeks.
+  // opens with a warm-up. The landing block and the parts of a practice warm-up are left
+  // out: they are a few short drills, and counting them pushed Nordics out of busy weeks.
   const plannedExercises = d => Object.keys(d.counts).reduce((sum, c)=> sum + (d.counts[c] <= 0 ? 0
       : c === 'blue' ? Math.min(2, d.counts.blue)
       : buildQueue(d.counts[c], catsForPlan(c), c).length), 0) +
     d.prehab.reduce((sum, k)=> sum + ((catsForPlan('prevention').find(c=>c.key === k) || {list:[]}).list.length), 0) +
-    (TRAINABLE.some(k=>d.counts[k] > 0) ? 1 : 0);
-  // Foundation's landing block: the speed day first, then the earliest field days
-  // that are not next to another landing day. Extra days are never a lift-only day
-  // (landings want grass or turf), a pickup, or the week's first or last day, where
-  // they could end up next to the neighbouring week's.
+    (TRAINABLE.some(k=>d.counts[k] > 0) || d.cls === 'semi' ? 1 : 0);
+  // Foundation's landing block: the speed day first, then the earliest practices, then
+  // the earliest other field days, never next to another landing day. Extra days are
+  // never a lift-only day (landings want grass or turf), a pickup, a practice close to a
+  // tournament, or the week's first or last day, where they could end up next to the
+  // neighbouring week's.
   function placeLanding(){
     if(isAdvanced() || !landingDrills(0).length) return;
     const taken = info.filter(d=>d.landing).map(d=>d.dateStr);
@@ -632,40 +640,61 @@ export function computeCustomWeek(dates){
       room--;
     });
     add(info.filter(d=>d.counts.red > 0));
-    const extra = info.filter(d=>d.idx > 0 && d.idx < 6 && d.cls === 'open' && !d.isRest && (d.counts.skill > 0 || d.counts.blue > 0));
+    const midweek = info.filter(d=>d.idx > 0 && d.idx < 6);
+    add(midweek.filter(isSessionDay));
+    const extra = midweek.filter(d=>d.cls === 'open' && !d.isRest && (d.counts.skill > 0 || d.counts.blue > 0));
     add(extra.filter(d=>!(d.counts.orange > 0)));   // a lift day is long enough already
     add(extra);
   }
   placeLanding();
+  // Days until the next practice, game or tournament day, up to `max`. An empty taper day
+  // is not one of them; a practice inside a taper or recovery window is.
+  function daysToNextSession(d, max){
+    for(let i = 1; i < max; i++) if(sessionOn(addDays(d.dateStr, i))) return i;
+    return max;
+  }
+  const isPractice = d => d.session === 'practice';
+  // Everything about a day that rules Nordics out, apart from the next day's session.
+  function canHaveNordics(d){
+    const toEvent = daysToNextEvent(d);
+    return !unavailable(d) && !d.isRest && !d.status.isOff && !changesDay(d) && !(toEvent !== null && toEvent <= NORDICS_BEFORE_EVENT) &&
+      (d.status.source === 'manual' || (d.status.source === 'taper' && isPractice(d)));
+  }
   function placePrehab(kind, catKey){
     const blockSize = (catsForPlan('prevention').find(c=>c.key === catKey) || {list:[]}).list.length;
     if(!blockSize) return;   // your limits skip every exercise in the block
-    const taken = info.filter(d=>d.prehab.indexOf(catKey) >= 0);
+    const taken = info.filter(d=>d.prehab.indexOf(catKey) >= 0).map(d=>d.dateStr);
     let need = ((PREHAB_PER_WEEK[kind] || {})[phase] || 0) - taken.length;
-    const eligible = info.filter(d=>{
-      if(unavailable(d) || d.isRest || d.status.isOff || isEventWindow(d.status)) return false;
-      if(plannedExercises(d) + blockSize > (d.cls === 'semi' ? DAY_EXERCISE_BUDGET.pickup : DAY_EXERCISE_BUDGET.normal)) return false;
-      if(kind === 'hamstring'){
-        if(isSessionDay(d) || hard(d.next) || changesDay(d)) return false;
-        const toEvent = daysToNextEvent(d);
-        if(toEvent !== null && toEvent <= 2) return false;
-      }
-      return true;
-    });
+    if(kind === 'hamstring'){
+      if(phase === 'inseason' && info.filter(d=>!d.status.isOff && sessionOn(d.dateStr)).length >= BUSY_WEEK_SESSIONS) need = Math.min(need, 1 - taken.length);
+      // A session on the neighbouring week's nearest day keeps this week's away from it.
+      [addDays(dates[0], -1), addDays(dates[6], 1)].forEach(ds=>{
+        if(planCache[ds] && (planCache[ds].prehab || []).indexOf(catKey) >= 0) taken.push(ds);
+      });
+    }
+    const roomFor = d => plannedExercises(d) + blockSize <= (d.cls === 'semi' ? DAY_EXERCISE_BUDGET.pickup : DAY_EXERCISE_BUDGET.normal);
+    const isClear = d => taken.every(t=>Math.abs(daysBetween(t, d.dateStr)) >= PREHAB_GAP);
+    const eligible = info.filter(d=> roomFor(d) && (kind === 'hamstring' ? canHaveNordics(d) && daysToNextSession(d, 2) >= 2
+      : !unavailable(d) && !d.isRest && !d.status.isOff && !isEventWindow(d.status)));
+    // Practices come first: the one with the most days clear after it, and not the evening
+    // before a speed day if another will do.
     const score = d => kind === 'hamstring'
-      ? (d.counts.orange > 0 ? -3 : 0) + (d.counts.red > 0 ? 2 : 0) + (hard(d.prev) ? -1 : 0)
+      ? (isPractice(d) ? -10 - daysToNextSession(d, 5) + (hasOn(1, d, 'red') ? 3 : 0) : (d.counts.orange > 0 ? -3 : 0) + (d.counts.red > 0 ? 2 : 0) + (hard(d.prev) ? -1 : 0))
       : (d.prehab.length ? 2 : 0) + (d.counts.red > 0 || d.counts.skill > 0 ? -1 : 0) + (isSessionDay(d) ? 1 : 0) +
         (d.counts.red > 0 && d.counts.orange > 0 ? 3 : 0);   // keep the long speed + lift day short
+    const place = d => { d.prehab.push(catKey); taken.push(d.dateStr); need--; };
     while(need > 0){
-      const options = eligible.filter(d=>d.prehab.indexOf(catKey) < 0 && taken.every(t=>Math.abs(daysBetween(t.dateStr, d.dateStr)) >= 2));
+      const options = eligible.filter(d=>d.prehab.indexOf(catKey) < 0 && isClear(d));
       if(!options.length) break;
-      options.sort((a,b)=> score(a) - score(b) || a.idx - b.idx);
-      options[0].prehab.push(catKey);
-      taken.push(options[0]);
-      need--;
+      place(options.sort((a,b)=> score(a) - score(b) || a.idx - b.idx)[0]);
+    }
+    // A week with no day clear of the next session gets one short set after its last practice.
+    if(kind === 'hamstring' && need > 0 && !info.some(d=>d.prehab.indexOf(catKey) >= 0)){
+      const last = info.filter(d=>isPractice(d) && canHaveNordics(d) && isClear(d)).pop();
+      if(last){ place(last); last.nordicShort = true; }
     }
   }
-  placePrehab('hamstring', 'posterior_chain_prehab');
+  placePrehab('hamstring', HAMSTRING_CAT);
   placePrehab('ankle', 'ankle_calf');
 
   const heavyWeek = openDays.length <= 1 || (unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill) > 0;

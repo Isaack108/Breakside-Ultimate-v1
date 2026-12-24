@@ -6,9 +6,11 @@
 // never comes back, and correcting the check-in brings the day back as it was.
 import { findCategory, findExercise, TRAINABLE } from '../data.js';
 import { checklistCache, overridesCache, planIsOpen } from '../storage/state.js';
+import { levelSet } from './calendar.js';
 import { LANDING_CAT } from './landing.js';
 import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, loadsAny, loadsHard } from './limits.js';
 import { makeRow } from './planner.js';
+import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
 import { findSwap } from './speed.js';
 
@@ -17,7 +19,7 @@ const HARD_AREAS = ['speed', 'cutting', 'jumping'];
 const tooHard = ex => loadsHard(ex, HARD_AREAS);
 // Any sprint, jump or cut, however easy. The field warm-up stays and is eased instead.
 const badForSpot = ex => ex.id !== FIELD_WARM_UP && loadsAny(ex, HARD_AREAS);
-const HAMSTRING_CAT = 'posterior_chain_prehab', ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
+const ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
 const BALANCE = 'g13', CALF_RAISE = 'g14', EASY_THROWING = 's19';
 // Work put in by the check-in has slots of its own, so its ticks never land on the
 // exercise it stood in for. A sore spot rules out more than a low day does, so its
@@ -31,7 +33,7 @@ function staysOnLighter(r){
   if(r.color === 'red') return r.catKey === 'acceleration' && r.ex.id !== BUILD_UPS;
   return r.catKey !== HAMSTRING_CAT;
 }
-const staysOnEasy = r => !isTraining(r) && !isWarmUp(r) && r.catKey !== LANDING_CAT && r.catKey !== HAMSTRING_CAT && r.ex.id !== CALF_RAISE;
+const staysOnEasy = r => !isTraining(r) && !isWarmUp(r) && (r.catKey !== SESSION_WARM_UP || r.ex.id === BALANCE_PART) && r.catKey !== LANDING_CAT && r.catKey !== HAMSTRING_CAT && r.ex.id !== CALF_RAISE;
 
 // The easier exercise that stands in for a hard one: another of its kind, the plain
 // lift behind an Advanced lift-and-jump pair, or an easy run for conditioning, unless
@@ -95,8 +97,8 @@ export function applyCheckIn(d, rows){
   const emptied = spot && !training && rows.some(isTraining);
   const offered = offeredRows(d, easy ? out.concat(rows.filter(r=>r.color === 'skill')) : out, overrides)
     .filter(x=> ((easy || emptied) && x.wanted) || ticked.has(x.row.slotKey)).map(x=>x.row);
-  // Nothing left to warm up for.
-  if(easy || !training) out = out.filter(r=>!isWarmUp(r) || ticked.has(r.slotKey));
+  // Nothing left to warm up for, unless there is a pickup.
+  if(easy || (!training && d.cls !== 'semi')) out = out.filter(r=>!isWarmUp(r) || ticked.has(r.slotKey));
   // Mobility first on an Easy day: it is the warm-up.
   const first = r => (easy || emptied) && r.catKey === MOBILITY_CAT && !ticked.has(r.slotKey) ? 0 : 1;
   return out.concat(offered).sort((a, b)=> first(a) - first(b));
@@ -135,7 +137,7 @@ export function swapFitsCheckIn(d, r, ex){
 // What to do at a practice or game after a low check-in or with a sore spot.
 export function practiceAdvice(d){
   if(!changesDay(d) || d.status.isOff) return '';
-  if(d.status.source !== 'event' && !(d.status.source === 'manual' && d.status.level > 0)) return '';
+  if(d.status.source !== 'event' && !levelSet(d.dateStr)) return '';
   if(isEasyScale(d.readinessScale.scale)) return 'Practice or game today: throw and walk through only, or stay home.';
   return hasSoreSpot(d)
     ? 'Practice or game today: tell your captain, and throw and walk through only. No sprinting, jumping or cutting on a sore spot.'

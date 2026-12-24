@@ -1,0 +1,58 @@
+// The warm-up before a practice or game, and the Nordics and Copenhagens after practice:
+// which parts a day gets and how much. Which days get Nordics is decided with the rest of
+// the week, in planner.js.
+import { findExercise } from '../data.js';
+import { exerciseBlocked } from './limits.js';
+import { weeksTrainedBefore } from './scoring.js';
+
+export const SESSION_WARM_UP = 'session_warm_up', HAMSTRING_CAT = 'posterior_chain_prehab';
+export const BALANCE_PART = 'g25';
+// The parts in order. Easy runs take the place of the build-ups when a limit rules those out.
+const PARTS = [['g23'], ['g24'], [BALANCE_PART], ['g26'], ['g27', 'g28']];
+const BALANCE_SLOT = 2, EASY_RUNS = 'g28';
+const partOf = id => PARTS.findIndex(ids=>ids.indexOf(id) >= 0);
+export const samePart = (a, b) => partOf(a) >= 0 && partOf(a) === partOf(b);
+
+// The parts for one day. The short version, for games and for practices close to a
+// tournament, leaves out balance.
+export function warmUpParts(d){
+  if(!d.session) return [];
+  const noBalance = d.session === 'game' || d.status.source !== 'manual';
+  return PARTS.map((ids, slot)=>({ slot, part: ids.map(findExercise).find(ex=>!exerciseBlocked(ex)) }))
+    .filter(x=>x.part && !(noBalance && x.slot === BALANCE_SLOT));
+}
+// Landing drills go in after balance and before the cuts.
+export const isBeforeLandings = slot => slot <= BALANCE_SLOT;
+
+// Sets of Nordics and Copenhagens after 0, 1, 2 and 3 or more finished weeks of training.
+const NORDIC_SETS = [1, 2, 2, 3], BANK_SETS = 3;
+export const nordicSetsFor = dateStr => NORDIC_SETS[Math.min(weeksTrainedBefore(dateStr), NORDIC_SETS.length - 1)];
+// Today's dose. A day saved before the build-up existed has no `nordicSets`, and keeps
+// the three sets it showed.
+export function doseNordic(ex, d){
+  if((ex.id !== 'g1' && ex.id !== 'g2') || !d.nordicSets) return ex;
+  const sets = d.nordicShort ? 1 : d.nordicSets;
+  const vol = sets + (ex.id === 'g2' ? 'x20-30s/side' : d.nordicShort ? 'x3-4 slow' : 'x3-5 slow');
+  return Object.assign({}, ex, { vol, timeShare: sets / BANK_SETS });
+}
+
+const TEAM_WARM_UP = ' If your team runs its own warm-up, jog first, or add the balance and any landings after the team\'s running.';
+const laterGames = runs => 'Before each later game: 4–5 minutes of jogging and mobility, then two ' + runs;
+// Puts the Nordic dose on a day's rows, and says when to do each part around the session.
+export function doseSession(rows, d){
+  const parts = rows.filter(r=>r.catKey === SESSION_WARM_UP), first = parts[0], last = parts[parts.length - 1];
+  const landing = parts.length && rows.find(r=>r.catKey === 'landing');
+  const noteFor = r => {
+    if(r === last && d.session === 'game') return (r === first ? 'Before your first game. ' : '') + laterGames(r.ex.id === EASY_RUNS ? 'easy runs' : 'build-ups');
+    if(r === first) return d.session === 'game' ? 'Before your first game' : 'Before practice.' + (landing || parts.some(p=>p.ex.id === BALANCE_PART) ? TEAM_WARM_UP : '');
+    if(r === landing) return 'Before the cuts, while fresh';
+    if(d.session !== 'practice') return r.orderNote;
+    if(r.catKey === 'warm_up') return 'After practice, before you lift';
+    if(r.catKey === HAMSTRING_CAT) return d.nordicShort ? 'After practice. One short set, because your next session is close' : 'After practice, not before';
+    return r.orderNote;
+  };
+  return rows.map(r=>{
+    const ex = r.catKey === HAMSTRING_CAT ? doseNordic(r.ex, d) : r.ex, orderNote = noteFor(r);
+    return ex === r.ex && orderNote === r.orderNote ? r : Object.assign({}, r, { ex, orderNote });
+  });
+}
