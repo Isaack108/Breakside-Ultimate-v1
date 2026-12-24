@@ -6,8 +6,9 @@ import {
   activities, checklistCache, clearReadiness, daySubstitutions, DEFAULT_READINESS, freezeDay, isDayLocked,
   readinessCache, saveDayChecklist, saveReadiness, todayStr
 } from '../storage/state.js';
+import { practiceAdvice } from '../engine/check-in.js';
 import { limitsActive } from '../engine/limits.js';
-import { bodyBatteryZone, restingHrBaseline, stressZone } from '../engine/readiness.js';
+import { bodyBatteryZone, lowWeeksNote, restingHrBaseline, stressZone } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, toast } from './dom.js';
@@ -134,6 +135,7 @@ export async function renderDay(){
       '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date">' +
     '</div>' +
     (dateStr >= todayStr ? limitsBannerHtml() : '') +
+    (dateStr >= todayStr && data.week.lowWeeks ? '<div class="hp-warning-banner">' + lowWeeksNote(data.week.lowWeeks) + '</div>' : '') +
 
     '<div class="hp-ref-card">' +
       '<div class="hp-card-head"><h3>' + planTitle + '</h3>' +
@@ -154,6 +156,7 @@ export async function renderDay(){
       (tally.total ? '<div class="hp-bar" style="margin-top:0"><div class="hp-bar-fill" style="width:' + pct + '%"></div></div>' : '') +
       (d.readinessScale.scale < 1 ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in (' +
         Math.round(d.readinessScale.scale*100) + '%): ' + readinessEffectText(d.readinessScale.scale) + '.</div>' : '') +
+      (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
       '<div id="hp-dv-rows">' + exerciseRowsHtml(d, rows) + '</div>' +
       (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
       (askEffort ? '<div class="hp-field" id="hp-dv-effort" style="margin:16px 0 0"><label>Session effort — how hard the whole session felt' +

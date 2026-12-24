@@ -17,7 +17,7 @@ export function volFor(ex){
 // was not taken to failure, which is almost all of them at RPE 6-8.
 // On a day trimmed by the check-in, the leading set or rep count comes down:
 // "4x5" at 85% shows as "3x5", "4-6x" at 67% as "3-4x". Times and distances
-// are left alone, and nothing drops below two sets except on a Touch day.
+// are left alone, and nothing drops below two sets except on an Easy day.
 export function adjustVolForReadiness(vol, scale){
   if(!vol || !(scale < 1)) return vol;
   const cut = n => Math.max(scale <= 0.4 ? 1 : 2, Math.round(n * scale));
@@ -30,7 +30,7 @@ export function adjustVolForReadiness(vol, scale){
   });
 }
 // The heaviest RPE to work up to on a trimmed day: the low end of this week's
-// range at 85%, no more than 7 at 67%, and 6 on a Touch day.
+// range at 85%, no more than 7 at 67%, and 6 for a lift already ticked on an Easy day.
 export function readinessRpeCap(rpeLabel, scale){
   const low = Number((String(rpeLabel).match(/RPE (\d+)/) || [])[1]) || 7;
   return 'RPE ' + (scale <= 0.4 ? 6 : scale <= 0.67 ? Math.min(low, 7) : low);
@@ -38,8 +38,8 @@ export function readinessRpeCap(rpeLabel, scale){
 export function readinessEffectText(scale){
   if(!(scale < 1)) return 'the full session';
   if(scale > 0.67) return 'one set fewer on the bigger exercises, lifts at the low end of the RPE range';
-  if(scale > 0.4) return 'fewer sets, lifts capped at RPE 7, and one block less of speed, conditioning and skill';
-  return 'a short session: a touch of each quality, lifts capped at RPE 6';
+  if(scale > 0.4) return 'a Lighter day. No top speed, hard jumps or hard cuts, and fewer accelerations. Lifts stop at RPE 7, with conditioning and skill at about two-thirds';
+  return 'an Easy day. No speed, jumps, lifts or conditioning, only easy work';
 }
 
 export function epley1RM(weight, reps, rpe){

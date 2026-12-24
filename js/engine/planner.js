@@ -1,15 +1,18 @@
 // Builds the week: how many units of each kind of work, and on which days.
-import { COLOR_ORDER, SEASON_PHASES, TRAINABLE } from '../data.js';
+import { COLOR_ORDER, findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
 import { addDays, dayOfWeekName, daysBetween } from '../util.js';
 import {
-  compliance, daySubstitutions, DEFAULT_READINESS, events, isDayLocked, lockedDayPrescriptions, planCache,
-  readinessCache, settings, todayStr
+  checklistCache, compliance, daySubstitutions, DEFAULT_READINESS, events, isDayLocked, lockedDayPrescriptions,
+  planCache, readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, dayClass, getEffectiveStatus } from './calendar.js';
 import { hasLanding, landingDaysPerWeek, landingDrills } from './landing.js';
-import { catsForPlan, isAdvanced } from './limits.js';
+import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
-import { getReadinessScale } from './readiness.js';
+import {
+  BUILD_UPS, getReadinessScale, isEasyScale, isTrimmed, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
+  speedDaysLostBefore
+} from './readiness.js';
 import { canSnapshot, missedLoadMultiplier } from './scoring.js';
 
 // ---------- session-building engine ----------
@@ -106,6 +109,14 @@ export function getOrderNote(color, catKey, orderIndex){
   return null;
 }
 
+// One exercise on a day, as the screens and the stored plan know it.
+export const makeRow = (color, cat, exercise, baseEx, slotKey, occurrence, orderRank, orderIndex) => ({
+  ex: exercise, baseExId: baseEx.id, color, slotKey, catLabel: cat ? cat.label : '', catKey: cat ? cat.key : '',
+  advanced: !!((cat && cat.tier === 'advanced') || exercise.tier === 'advanced'),
+  orderRank, orderIndex, orderNote: orderIndex ? getOrderNote(color, cat ? cat.key : '', orderIndex - 1) : null,
+  occurrence
+});
+
 // ---------- dynamic weekly generator ----------
 // Reads the displayed week's game/practice/event intensities and builds the rest
 // of the week around them. Buffering checks look at the *actual* calendar day
@@ -178,7 +189,8 @@ export function computeCustomWeek(dates){
     const status = getEffectiveStatus(dateStr);
     const cls = dayClass(status);
     const readiness = readinessCache[dateStr] || DEFAULT_READINESS;
-    const readinessScale = getReadinessScale(readiness, dateStr);
+    const band = getReadinessScale(readiness, dateStr), kept = planCache[dateStr];
+    const readinessScale = !status.isOff && kept && kept.scale !== undefined ? settledScale(kept.scale, band) : band;
     const comp = compliance[dateStr] || null;
     return { dateStr, day: dayOfWeekName(dateStr), idx, status, cls,
       counts:{green:0, blue:0, orange:0, red:0, skill:0}, readiness, readinessScale, comp, prehab: [], landing: false };
@@ -243,6 +255,9 @@ export function computeCustomWeek(dates){
   if(!catsForPlan('orange').length) orangeTarget = 0;
   if(!catsForPlan('blue').length) blueTarget = 0;
   if(!catsForPlan('skill').length) skillTarget = 0;
+  // Someone whose check-ins are low half the time gets half the extra conditioning.
+  const lowWeeks = lowWeeksBefore(dates[0]);
+  if(lowWeeks && blueTarget) blueTarget = Math.max(1, Math.round(blueTarget / 2));
 
   const targetsRequested = { redTarget, orangeTarget, blueTarget, skillTarget };
 
@@ -270,6 +285,13 @@ export function computeCustomWeek(dates){
       // reason to lose the session. If no safe day exists the units surface as
       // unplaced in the warning banner instead of disappearing silently.
       substitutedDaysList.push({dateStr: d.dateStr, subst});
+    }
+    // What a low check-in had already taken out of a substituted day is not owed, though.
+    if(subst && subst.removed && isTrimmed(d)){
+      redTarget = Math.max(0, redTarget - (subst.removed.red || 0));
+      orangeTarget = Math.max(0, orangeTarget - (subst.removed.orange || 0));
+      blueTarget = Math.max(0, blueTarget - (subst.removed.blue || 0));
+      skillTarget = Math.max(0, skillTarget - (subst.removed.skill || 0));
     }
   });
 
@@ -546,6 +568,36 @@ export function computeCustomWeek(dates){
     }
   });
 
+  // An Easy day has no lifting. If that was the week's only lift, it goes to a later open
+  // day that is safe for it, or is dropped if there is none. Everything else a low
+  // check-in takes out is gone: see engine/check-in.js.
+  function daysToNextEvent(d){
+    let best = null;
+    events.forEach(ev=>{ const g = daysBetween(d.dateStr, ev.start); if(g > 0 && (best === null || g < best)) best = g; });
+    return best;
+  }
+  function moveOnlyLift(){
+    const lifts = info.filter(d=>d.counts.orange > 0);
+    const from = lifts[0];
+    if(lifts.length !== 1 || !isEasyScale(from.readinessScale.scale) || (from.plan && !(from.plan.v >= 2))) return;
+    const ticked = checklistCache[from.dateStr];
+    if(from.plan && ticked && from.plan.rows.some(r=>r.color === 'orange' && ticked.has(r.slotKey))) return;
+    // Next to a full block of other work, the lift is kept short.
+    const units = d => Math.min(from.counts.orange, Math.floor(dayLoadCap(d) - totalLoad(d)),
+      d.counts.blue > 0 || d.counts.skill > 1 ? SHARED_DAY_ORANGE_MAX : ORANGE_SESSION_MAX);
+    const cost = d => liftCost(d) + PLACE_PENALTY.unplacedUnit * (from.counts.orange - units(d)) +
+      (hasOn(1, d, 'red') ? PLACE_PENALTY.liftDayBeforeSprint : 0) + (hasOn(-1, d, 'red') ? PLACE_PENALTY.liftDayAfterSprint : 0);
+    const to = info.filter(d=>{
+      const toEvent = daysToNextEvent(d);
+      return d.idx > from.idx && d.cls === 'open' && !unavailable(d) && !d.isRest && !d.counts.red && !isTrimmed(d) &&
+        canLift(d) && !hard(d.next) && !(toEvent !== null && toEvent <= 2) && units(d) > 0;
+    }).sort((a,b)=> cost(a) - cost(b) || a.idx - b.idx)[0];
+    if(!to) return;
+    to.counts.orange = units(to);
+    from.liftMoved = true;
+  }
+  moveOnlyLift();
+
   openDays.forEach(d=>{ if(!unavailable(d) && !d.isRest && totalLoad(d)===0) d.counts.green = 1; });
 
   // Weekly prehab. The hamstring/groin block goes on up to two days (one
@@ -555,11 +607,6 @@ export function computeCustomWeek(dates){
   // thing to carry into one. Lift days without sprints are preferred. The
   // ankle block is low-fatigue and spreads onto other days. Blocks already on
   // fixed days count toward the week.
-  function daysToNextEvent(d){
-    let best = null;
-    events.forEach(ev=>{ const g = daysBetween(d.dateStr, ev.start); if(g > 0 && (best === null || g < best)) best = g; });
-    return best;
-  }
   // How many exercises a day will show, counted the way buildWeekRows builds them.
   // Conditioning is one or two drills (see BLUE_TEMPLATES), and a training day
   // opens with a warm-up. The landing block is left out: it is a few short drills,
@@ -624,26 +671,27 @@ export function computeCustomWeek(dates){
 
   const heavyWeek = openDays.length <= 1 || (unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill) > 0;
 
-  // Readiness, applied last and only on days with a check-in logged. Below
-  // Full, sets come down and lifts get an RPE cap (adjustVolForReadiness,
-  // readinessRpeCap), so a rough morning keeps its exercises at less volume and
-  // intensity. At Moderate or lower, speed, conditioning and skill also lose
-  // blocks; a Touch day keeps only a touch of everything. Before, only blocks
-  // were removed, and rounding meant a 4-unit lift at 67% still showed all six
-  // exercises unchanged. Frozen and locked days were scaled when they were
-  // fixed, so they are not scaled a second time.
-  info.forEach(d=>{
-    if(d.fixed) return;
-    const f = d.readinessScale.scale;
-    if(f >= 1.0 || f > 0.67) return;
-    TRAINABLE.forEach(k=>{
-      if(k === 'orange' && f > 0.4) return;
-      d.counts[k] = Math.max(0, Math.round(d.counts[k] * f));
+  // Two trimmed speed days in a row: the next training day at full strength gets a few
+  // build-up runs, so someone who is always a bit sore still runs fast sometimes.
+  function placeBuildUps(){
+    let lost = speedDaysLostBefore(dates[0]);
+    const allowed = !exerciseBlocked(findExercise(BUILD_UPS));
+    info.forEach(d=>{
+      if(d.status.isOff) return;
+      if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !isTrimmed(d) && d.cls === 'open' && !d.isRest && !unavailable(d) &&
+        !hard(d.next) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0)){
+        d.buildUps = true;
+        lost = 0;
+      }
+      lost = speedDaysLost(lost, { red: d.counts.red, trimmed: isTrimmed(d), plan: d.plan });
     });
-  });
+  }
+  placeBuildUps();
 
+  // The counts here are the whole day. What a low check-in takes out comes off when the
+  // exercises are built (see week.js), so the week is planned as if nothing was removed.
   return { days: info, unplaced, targets:targetsRequested, totalGameLoad, highIntensityCount,
     heavyWeek, openDayCount: openDays.length, offDayRatio: effectiveOffRatio, offDayCount,
-    missedDays, missedInfo, phase, progWeek, isDeload: progWeek === 4, minLifts,
+    missedDays, missedInfo, lowWeeks, phase, progWeek, isDeload: progWeek === 4, minLifts,
     restDay: info.find(d=>d.isRest) || null };
 }

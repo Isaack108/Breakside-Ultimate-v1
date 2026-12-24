@@ -148,6 +148,8 @@ export function setCompliancePendingSave(on){ compliancePendingSave = on; }
 // optional recovery rows cannot turn it into a missed session. A casual
 // Chill/Light pickup day is still scored on its prescribed work. `op`/`od`
 // (lift exercises prescribed/done) are what the strength wave reads.
+// An Easy day only offers easy work (`extra.easy`), so with nothing ticked it is not
+// scored: resting when you feel that bad is not a missed session.
 export function snapshotCompliance(dateStr, prescribed, done, isOff, source, extra){
   if(!canSnapshot(dateStr)) return;
   // A tournament or tryout day is the hardest training of the block. Logging it
@@ -161,7 +163,9 @@ export function snapshotCompliance(dateStr, prescribed, done, isOff, source, ext
   const x = extra || {};
   const played = !!x.played && !isOff;
   const status = played ? 'played' : complianceStatus(prescribed, done, isOff, dateStr);
-  const rec = { p: prescribed, d: played ? prescribed : done, status, op: x.op || 0, od: x.od || 0 };
+  const rested = x.easy && !done && !played && !isOff;
+  const rec = rested ? { p: 0, d: 0, status: 'none', op: 0, od: 0 }
+    : { p: prescribed, d: played ? prescribed : done, status, op: x.op || 0, od: x.od || 0 };
   const prev = compliance[dateStr];
   if(prev && prev.p === rec.p && prev.d === rec.d && prev.status === rec.status && prev.op === rec.op && prev.od === rec.od) return;
   compliance[dateStr] = rec;

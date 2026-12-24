@@ -190,8 +190,9 @@ test('skipping top-speed sprinting takes out skill drills with a sprint in them;
 // ---------- groin and inner thigh ----------
 // Skip takes out Copenhagens, everything that cuts, turns or shuffles, layouts and
 // all-out sprints. Easy straight running, moderate stops and lifts stay.
+const BUILD_UPS = 'r23';
 const GROIN_HARD = ['g2', 'r8', 'r9', 'r10', 'b7', 'b8', 'b21', 's7', 's17'];
-const GROIN_LIGHT = ['g20', 'b1', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
+const GROIN_LIGHT = ['g20', 'b1', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', BUILD_UPS, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
 
 test('groin: every cut, turn, shuffle, sprint and layout is tagged; moderate stops are not', async () => {
   const app = await openMonday(), tags = app.get('LIMIT_TAGS');

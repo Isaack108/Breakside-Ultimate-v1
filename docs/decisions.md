@@ -6,6 +6,19 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### A low check-in removes the hardest work, and it stays removed
+
+PR 5 of the [change plan](research/change-plan.md#3-a-low-check-in), built: change 3, option B. The rules are in [training-principles.md](training-principles.md#readiness).
+
+- **The week is always planned at full size.** The check-in is applied on top, so removed work counts as used and correcting a check-in brings it back. Stored plans hold the full day; once a day is over, they also keep what its check-in left.
+- **85% days stay as they are until PR 7** replaces the check-in and that level goes. The owner chose this.
+- **An Easy day with nothing ticked isn't scored as missed.** The owner chose this too.
+- **"A trim" means Lighter or Easy, not 85%,** for the build-up runs and the conditioning cut. An 85% day keeps all its speed.
+- **Lighter keeps accelerations only,** as the change plan's table says. So Foundation also loses its moderate-speed stops and cuts that day.
+- **Lifts already at 2 sets stay at 2 on a Lighter day.** One set isn't worth the warm-up, and RPE is capped anyway.
+- **Changing a finished day's check-in doesn't change the day.** Otherwise it could rewrite what was missed or done.
+- **A clinician should check the suggestion to see one before v1.0.** It appears when three Mondays running follow a fortnight with at least half its days Lighter or Easy.
+
 ### Injury limits cover every exercise, and there is one for the groin
 
 PR 4 of the [change plan](research/change-plan.md#8-injury-limits), built: change 8. The rules are in [training-principles.md](training-principles.md#injury-limits).
@@ -205,15 +218,13 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 1 (logic audit) | Rules and scoring | 10 |
+| Phase 1 (logic audit) | Rules and scoring | 8 |
 | Phase 3 (day controls) | Locks and the state of a day | 6 |
 
 ### Phase 1: logic audit
 
-**Readiness and volume**
+**Weekly volume**
 
-- **[Phase 1] A low check-in on speed day adds a second speed session.** Once the day is ticked or over, the units the check-in removed count as still owed, so they are planned on a later day. At Body Battery 10, the next day gets three speed exercises. (`readiness.test.js`)
-- **[Phase 1] A 67% day still shows all three speed exercises.** The app says "one block less of speed", but 3 units give the same exercises as 5. Only the sets come down. (`readiness.test.js`)
 - **[Phase 1] A deload week has the same speed session as a normal week.** The banner says "Red −30%", but 4 units give the same three exercises as 5, and the sets are not trimmed. (`week.test.js`)
 - **[Phase 1] Recent missed sessions shrink weeks far ahead.** The 14-day trim applies to every week you open, including one three months away. (`week.test.js`)
 - **[Phase 1] A tournament week overstates trimmed skill work.** Taper-day throwing is added after the leftover is counted, so the banner can say 3 units were trimmed when 1 was. (`week.test.js`)

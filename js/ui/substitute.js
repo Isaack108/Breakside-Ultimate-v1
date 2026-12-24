@@ -1,5 +1,6 @@
 // The dialog that swaps a whole day for something else (no gym, no field).
 import { COLORS } from '../data.js';
+import { removedUnits } from '../engine/check-in.js';
 import { daySubstitutions, setDaySubstitution } from '../storage/state.js';
 import { $, $$, toast } from './dom.js';
 import { rerenderActive } from './panels.js';
@@ -85,7 +86,8 @@ export function renderSubstituteModal(dayInfo){
     if(!selectedSubstitute){ toast('Pick a substitute first.', 'warn'); return; }
     await setDaySubstitution(dateStr, {
       originalColor: primary, originalUnits: units,
-      substituteColor: selectedSubstitute, substituteUnits: units
+      substituteColor: selectedSubstitute, substituteUnits: units,
+      removed: removedUnits(dayInfo)
     });
     closeModal();
     await rerenderActive();

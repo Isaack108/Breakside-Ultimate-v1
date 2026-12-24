@@ -1,0 +1,500 @@
+'use strict';
+// What a low check-in takes out of the plan, and that it never comes back.
+// The rules are change 3 in docs/research/change-plan.md.
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { openApp, summarize, idsOn } = require('./load-app.js');
+
+const MON = '2026-03-02', TUE = '2026-03-03', WED = '2026-03-04', THU = '2026-03-05', FRI = '2026-03-06', SAT = '2026-03-07', SUN = '2026-03-08';
+const WEEK = [MON, TUE, WED, THU, FRI, SAT, SUN], NEXT_MON = '2026-03-09';
+const DELOAD = '2026-03-23', DELOAD_WED = '2026-03-25';   // in-season, this week has one lift, on Wednesday
+const FULL = 90, TRIMMED = 50, LIGHTER = 35, EASY = 10;   // Body Battery for each kind of day
+const BUILD_UPS = 'r23', EASY_THROWING = 's19', BALANCE = 'g13', CALF = 'g14';
+const NORDICS = ['g1', 'g2'];
+// Exercises that load jumping, cutting or top speed hard.
+const HARD = ['r1', 'r2', 'r12', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'r9', 'r10', 'r20', 'r22', 'r13', 'r14',
+  'o20', 'o21', 'o22', 'b7', 'b8', 'b21', 's7', 's17', 's10', 's11', 's18'];
+
+const open = (settings2, now = MON) => openApp({ now: now + 'T09:00', seed: settings2 ? { settings2 } : {} });
+const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.noticeNewDay(); };
+const ids = (w, date) => idsOn(w, date).split(' ').filter(Boolean);
+const colors = (w, date) => w.rowsByDate[date].map(r => r.color);
+const day = (w, date) => w.days.find(d => d.dateStr === date);
+const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+const monday = (app, date) => app.call('mondayOf', date);
+// Every other day's exercises and sets. Nordics may move to another day, because they
+// are never done on a low day, and a missed sprint can bring build-ups.
+const others = (w, date) => Object.fromEntries(Object.entries(w.rowsByDate).filter(([d]) => d !== date)
+  .map(([d, rows]) => [d, rows.filter(r => !NORDICS.includes(r.ex.id)).map(r => r.ex.id + ' ' + r.ex.vol).join(', ')]));
+
+// ---------- removed for good ----------
+for(const [name, settings2] of [['Foundation', { seasonPhase: 'offseason' }], ['Advanced', { seasonPhase: 'preseason', tier: 'advanced' }]]){
+  test('removed work never turns up on another day: ' + name, async () => {
+    await Promise.all(WEEK.flatMap(date => [LIGHTER, EASY].map(async bodyBattery => {
+      const seen = async low => {
+        const app = await open(settings2), out = [];
+        await goTo(app, date);
+        if(low) await app.checkIn(date, { bodyBattery });
+        out.push(others(await app.openWeek(MON), date));
+        await app.tick(date, (r, i) => i === 0);
+        out.push(others(await app.openWeek(MON), date));
+        await goTo(app, app.call('addDays', date, 1));
+        out.push(others(await app.openWeek(MON), date));
+        return out;
+      };
+      const [full, low] = [await seen(false), await seen(true)];
+      ['before a tick', 'after a tick', 'the next day'].forEach((when, i) => assert.deepEqual(low[i], full[i], date + ' at ' + bodyBattery + ', ' + when));
+    })));
+  });
+}
+
+test('the removed units count as used, whatever the week looks like', async () => {
+  const app = await open();
+  for(const date of ['2026-03-10', '2026-03-12']) await app.setGame(date, 3);
+  await goTo(app, NEXT_MON);
+  for(const date of app.call('weekDates', NEXT_MON)){
+    await goTo(app, date);
+    await app.checkIn(date, { bodyBattery: EASY });
+    await app.tick(date, (r, i) => i === 0);
+  }
+  const w = await app.openWeek(NEXT_MON);
+  for(const d of w.days) assert.deepEqual([d.counts.red, d.counts.orange, d.counts.blue], [0, 0, 0], d.day);
+});
+
+// ---------- what a Lighter day holds ----------
+test('a Lighter speed day keeps the accelerations and landing drills, and drops stops and cuts', async () => {
+  const app = await open();
+  const full = await app.openWeek(MON);
+  await app.checkIn(MON, { bodyBattery: LIGHTER });
+  const w = await app.openWeek(MON);
+  assert.equal(idsOn(full, MON), 'g15 g17 g18 g20 g22 r15 r7 r10 s3 g13 g14');
+  assert.equal(idsOn(w, MON), 'g15 g17 g18 g20 g22 r15 s3 g13 g14');
+  assert.match(html(app, w, MON), /4x10m[^·]*trimmed from 6x10m/, 'fewer accelerations');
+  assert.equal(day(w, MON).counts.red, 1);
+});
+
+test('no Lighter or Easy day has top speed, hard jumps or hard cuts, in any tier, phase or schedule', async () => {
+  await Promise.all(['foundation', 'advanced'].flatMap(tier => ['offseason', 'preseason', 'inseason'].map(async seasonPhase => {
+    const app = await open({ tier, seasonPhase });
+    for(const date of ['2026-03-10', '2026-03-12', '2026-03-17']) await app.setGame(date, 3);
+    const full = {};
+    for(const m of [MON, NEXT_MON, '2026-03-16', DELOAD]) Object.assign(full, (await app.openWeek(m)).rowsByDate);
+    for(const [bodyBattery, isEasy] of [[LIGHTER, false], [EASY, true]]){
+      for(const m of [MON, NEXT_MON, '2026-03-16', DELOAD]){
+        for(const date of app.call('weekDates', m)) await app.checkIn(date, { bodyBattery });
+        const w = await app.openWeek(m);
+        for(const d of w.days){
+          const about = [tier, seasonPhase, d.dateStr, bodyBattery].join(' '), rows = w.rowsByDate[d.dateStr], had = full[d.dateStr];
+          for(const r of rows) assert.ok(!HARD.includes(r.ex.id) && !NORDICS.includes(r.ex.id), about + ': ' + r.ex.id);
+          assert.equal(new Set(rows.map(r => r.slotKey)).size, rows.length, about + ': two rows share a slot');
+          assert.equal(new Set(rows.map(r => r.ex.id)).size, rows.length, about + ': an exercise twice');
+          if(isEasy) assert.ok(rows.every(r => r.color === 'green' || r.ex.id === EASY_THROWING), about + ': ' + rows.map(r => r.ex.id));
+          else for(const c of ['orange', 'blue', 'skill']) assert.equal(rows.some(r => r.color === c), had.some(r => r.color === c), about + ': ' + c);
+          if(!isEasy) assert.equal(rows.filter(r => r.catKey === 'landing').length, had.filter(r => r.catKey === 'landing').length, about + ': landing stays');
+        }
+        // One low week at a time: two in a row halve the next week's conditioning.
+        for(const date of app.call('weekDates', m)) await app.call('clearReadiness', date);
+      }
+    }
+  })));
+});
+
+test('on a Lighter day tempo stands in for small-sided games, and is not added twice', async () => {
+  const app = await open({ seasonPhase: 'preseason' });
+  await goTo(app, SAT);
+  assert.equal(idsOn(await app.openWeek(MON), SAT), 'g15 b7');
+  await app.checkIn(SAT, { bodyBattery: LIGHTER });
+  assert.equal(idsOn(await app.openWeek(MON), SAT), 'g15 b3');
+  const other = await open();                            // Saturday is games and then tempo
+  await goTo(other, SAT);
+  await other.checkIn(SAT, { bodyBattery: LIGHTER });
+  assert.equal(idsOn(await other.openWeek(MON), SAT), 'g15 b3');
+});
+
+test('a Lighter day trims conditioning and skill to about two-thirds, minutes included', async () => {
+  const app = await open();
+  await goTo(app, THU);
+  await app.checkIn(THU, { bodyBattery: LIGHTER });
+  const w = await app.openWeek(MON);
+  assert.deepEqual(ids(w, THU).filter(id => /^[sb]/.test(id)), ['s4', 's12', 's14', 'b4']);
+  const page = html(app, w, THU);
+  assert.deepEqual(day(w, THU).counts, { red: 0, orange: 0, blue: 3, skill: 2, green: 0 });
+  assert.match(page, /20-27 min Z2 \(trimmed from 30-40 min Z2\)/);
+  assert.match(page, /4x60s, 60s rest \(trimmed from 6x60s\)/);
+  await app.checkIn(THU, { bodyBattery: TRIMMED });
+  assert.match(html(app, await app.openWeek(MON), THU), />30-40 min Z2 ·/, 'an 85% day still leaves minutes alone');
+});
+
+test('an Advanced lift-and-jump pair becomes a plain lift on a Lighter day', async () => {
+  const app = await open({ tier: 'advanced', seasonPhase: 'offseason' });
+  await goTo(app, WED);
+  assert.equal(ids(await app.openWeek(MON), WED)[1], 'o20');
+  await app.checkIn(WED, { bodyBattery: LIGHTER });
+  const w = await app.openWeek(MON), row = w.rowsByDate[WED][1];
+  assert.ok(['o1', 'o2', 'o3'].includes(row.ex.id), row.ex.id);
+  assert.equal(row.catKey, 'squat_hinge');
+  assert.equal(w.rowsByDate[WED].filter(r => r.color === 'orange').length, 6, 'no lift is lost');
+  assert.match(html(app, w, WED).split('</select>')[1], /value="o[123]"/, 'the swap menu lists plain lifts');
+});
+
+test('swap menus on a low day do not offer what the check-in took out', async () => {
+  const offered = page => Array.from(page.matchAll(/<option value="(\w+)"/g), m => m[1]);
+  for(const tier of ['foundation', 'advanced']) for(const bodyBattery of [LIGHTER, EASY]){
+    const app = await open({ tier });
+    for(const date of WEEK) await app.checkIn(date, { bodyBattery });
+    const w = await app.openWeek(MON);
+    for(const date of WEEK) for(const id of offered(html(app, w, date))) assert.ok(!HARD.includes(id), [tier, bodyBattery, date, id].join(' '));
+  }
+});
+
+// ---------- what an Easy day holds ----------
+test('an Easy day offers mobility, balance and easy throwing, and nothing else', async () => {
+  for(const [date, want] of [[MON, 'g3 g13 s19'], [TUE, ''], [WED, 'g5 g13 s19'], [SAT, 'g4 g13 s19']]){
+    const app = await open();
+    await goTo(app, date);
+    await app.checkIn(date, { bodyBattery: EASY });
+    const w = await app.openWeek(MON);
+    assert.equal(idsOn(w, date), want, date);
+    assert.doesNotMatch(html(app, w, date), /trimmed from/);
+  }
+});
+
+test('Easy days respect injury limits', async () => {
+  const app = await open();
+  await app.setLimits({ areas: { throwing: 'skip' }, skipEx: [BALANCE] });
+  await app.checkIn(MON, { bodyBattery: EASY });
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g3');
+});
+
+test('a skipped jumping or cutting limit still holds on a Lighter day', async () => {
+  const app = await open();
+  await app.setLimits({ areas: { running: 'skip', cutting: 'skip', speed: 'skip' } });
+  for(const date of WEEK) await app.checkIn(date, { bodyBattery: LIGHTER });
+  const w = await app.openWeek(MON);
+  for(const date of WEEK) for(const r of w.rowsByDate[date]) assert.equal(app.call('exerciseBlocked', r.ex), false, date + ' ' + r.ex.id);
+});
+
+test('a tournament window keeps its recovery work, with easy throwing', async () => {
+  const app = await open();
+  await app.addEvent({ start: SAT, end: SUN });
+  await goTo(app, THU);
+  assert.deepEqual(colors(await app.openWeek(MON), THU).sort(), ['green', 'green', 'skill']);
+  await app.checkIn(THU, { bodyBattery: EASY });
+  const w = await app.openWeek(MON);
+  assert.equal(ids(w, THU).filter(id => id.startsWith('s')).join(), EASY_THROWING);
+  assert.equal(ids(w, THU).some(id => id === 'g15'), false);
+});
+
+test('easy throwing and build-ups are never planned unasked, and are fully described', async () => {
+  for(const tier of ['foundation', 'advanced']){
+    const app = await open({ tier });
+    for(let m = MON; m < '2026-06-01'; m = app.call('addDays', m, 7)){
+      const w = await app.openWeek(m);
+      for(const d of w.days) for(const id of ids(w, d.dateStr)) assert.ok(id !== BUILD_UPS && id !== EASY_THROWING, d.dateStr);
+    }
+    for(const id of [BUILD_UPS, EASY_THROWING]){
+      assert.ok(app.get('HOW_TO')[id].length >= 3, id);
+      assert.ok(app.get('EST_MIN')[id] > 0, id);
+      assert.ok(app.get('LIMIT_TAGS')[id], id);
+    }
+  }
+});
+
+test('a Lighter speed day is not called max effort', async () => {
+  const app = await open();
+  await app.checkIn(MON, { bodyBattery: LIGHTER });
+  const d = day(await app.openWeek(MON), MON);
+  const chips = app.call('dayChipsHtml', d);
+  assert.match(chips, /Red · /);
+  assert.doesNotMatch(chips, /max effort/);
+});
+
+// ---------- practices and games ----------
+test('a low check-in says what to do at practice', async () => {
+  const app = await open();
+  await app.setGame(MON, 3);
+  await app.setGame(TUE, 2);
+  const advice = async (date, bodyBattery) => { await app.checkIn(date, { bodyBattery }); return app.call('practiceAdvice', day(await app.openWeek(MON), date)); };
+  assert.equal(await advice(MON, FULL), '');
+  assert.equal(await advice(MON, TRIMMED), '');
+  assert.match(await advice(MON, LIGHTER), /warm up fully.*tell your captain.*sit out about a third.*no layouts/i);
+  assert.match(await advice(MON, EASY), /throw and walk through only, or stay home/i);
+  assert.match(await advice(TUE, EASY), /stay home/, 'pickup counts too');
+  assert.equal(await advice(WED, EASY), '', 'nothing to say with no practice');
+});
+
+// ---------- the week's only lift ----------
+const liftDays = w => w.days.filter(d => d.counts.orange).map(d => [d.day.slice(0, 3), d.counts.orange]);
+const oneLift = async () => { const app = await open({ seasonPhase: 'inseason' }); await goTo(app, DELOAD_WED); return app; };
+
+test('an Easy day moves the week\'s only lift to a later free day, with the same exercises', async () => {
+  const app = await oneLift();
+  const before = await app.openWeek(DELOAD);
+  const lifts = (w, date) => ids(w, date).filter(id => id.startsWith('o')).join(' ');
+  assert.deepEqual(liftDays(before).map(l => l[0]), ['Wed']);
+  await app.checkIn(DELOAD_WED, { bodyBattery: EASY });
+  const w = await app.openWeek(DELOAD);
+  assert.equal(liftDays(w).length, 1);
+  const to = w.days.find(d => d.counts.orange);
+  assert.ok(to.dateStr > DELOAD_WED);
+  assert.equal(lifts(w, to.dateStr), lifts(before, DELOAD_WED));
+  // It stays there once the days are ticked and over, and never moves twice.
+  await app.tick(DELOAD_WED, (r, i) => i === 0);
+  assert.deepEqual(liftDays(await app.openWeek(DELOAD)), liftDays(w));
+  await goTo(app, to.dateStr);
+  assert.deepEqual(liftDays(await app.openWeek(DELOAD)), liftDays(w));
+  await app.tick(to.dateStr);
+  assert.deepEqual(liftDays(await app.openWeek(DELOAD)), liftDays(w));
+  await app.checkIn(to.dateStr, { bodyBattery: EASY });
+  assert.deepEqual(liftDays(await app.openWeek(DELOAD)), liftDays(w), 'ticked lifts stay');
+});
+
+test('the lift goes back when the check-in is corrected', async () => {
+  const app = await oneLift();
+  const before = summarize(await app.openWeek(DELOAD));
+  await app.checkIn(DELOAD_WED, { bodyBattery: EASY });
+  assert.notDeepEqual(summarize(await app.openWeek(DELOAD)), before);
+  await app.checkIn(DELOAD_WED, { bodyBattery: FULL });
+  assert.deepEqual(summarize(await app.openWeek(DELOAD)), before);
+});
+
+test('a Lighter day keeps its lift', async () => {
+  const app = await oneLift();
+  const before = liftDays(await app.openWeek(DELOAD));
+  await app.checkIn(DELOAD_WED, { bodyBattery: LIGHTER });
+  assert.deepEqual(liftDays(await app.openWeek(DELOAD)), before);
+});
+
+test('the lift is dropped when another is planned, or no later day is safe', async () => {
+  const two = await open();
+  await goTo(two, WED);
+  await two.checkIn(WED, { bodyBattery: EASY });
+  assert.deepEqual(liftDays(await two.openWeek(MON)), [['Fri', 3]]);
+  // Two practices and a Sunday game: Friday's lift can only go on Saturday, before the game.
+  const busy = await open();
+  for(const week of [-7, 0, 7, 14]) for(const [date, level] of [['2026-03-10', 3], ['2026-03-12', 3], ['2026-03-15', 4]]) await busy.setGame(busy.call('addDays', date, week), level);
+  await goTo(busy, '2026-03-13');
+  assert.deepEqual(liftDays(await busy.openWeek(NEXT_MON)), [['Fri', 2]]);
+  await busy.checkIn('2026-03-13', { bodyBattery: EASY });
+  assert.deepEqual(liftDays(await busy.openWeek(NEXT_MON)), []);
+});
+
+test('a moved lift is never the day before a hard day, on a rest or speed day, or within two days of a tournament', async () => {
+  let moved = 0;
+  await Promise.all([0, 1, 2, 3].map(async part => {
+    const app = await open({ seasonPhase: 'inseason' });
+    for(let n = part; n < 81; n += 4){
+      const games = [1, 3, 5, 6].map((i, k) => [app.call('addDays', DELOAD, i), [0, 3, 4][Math.floor(n / 3 ** k) % 3]]);
+      for(const [date, level] of games) await app.setGame(date, level);
+      app.set('events', n % 2 ? [{ id: 'e', name: 'T', type: 'Tournament', start: '2026-03-30', end: '2026-03-30', prepDays: 0, recoveryDays: 1 }] : []);
+      const before = await app.openWeek(DELOAD), from = before.days.filter(d => d.counts.orange);
+      if(from.length === 1){
+        await app.checkIn(from[0].dateStr, { bodyBattery: EASY });
+        const w = await app.openWeek(DELOAD), to = w.days.find(d => d.counts.orange), about = games.map(g => g[1]).join('/') + ' event ' + n % 2;
+        if(to){
+          moved++;
+          const next = w.days[to.idx + 1];
+          assert.ok(to.idx > from[0].idx && to.status.level === 0 && !to.isRest && !to.counts.red, about);
+          assert.ok(!next || next.status.level < 3, about + ': the day before a hard day');
+          if(n % 2) assert.ok(to.dateStr < '2026-03-28', about + ': within two days of the tournament');
+        }
+        await app.call('clearReadiness', from[0].dateStr);
+      }
+    }
+  }));
+  assert.ok(moved > 10, 'the lift moved in ' + moved + ' schedules');
+});
+
+// ---------- always a bit sore ----------
+// Lives the first `weeks` weeks, checking in at `bodyBattery` on each speed day.
+async function speedDaysAt(...levels){
+  const app = await open();
+  let date = MON;
+  for(const bodyBattery of levels){
+    await goTo(app, date);
+    assert.ok(day(await app.openWeek(date), date).counts.red > 0, date + ' is the speed day');
+    await app.checkIn(date, { bodyBattery });
+    await app.tick(date);
+    date = app.call('addDays', date, 7);
+  }
+  return app;
+}
+const buildUpDays = w => w.days.filter(d => ids(w, d.dateStr).includes(BUILD_UPS)).map(d => d.dateStr);
+
+test('after two trimmed speed days in a row, the next untrimmed training day has build-ups, once', async () => {
+  assert.deepEqual(buildUpDays(await (await speedDaysAt(LIGHTER)).openWeek(MON)), []);
+  assert.deepEqual(buildUpDays(await (await speedDaysAt(LIGHTER, TRIMMED)).openWeek(NEXT_MON)), []);
+  const app = await speedDaysAt(LIGHTER, EASY);
+  const w = await app.openWeek(NEXT_MON);
+  assert.deepEqual(buildUpDays(w), ['2026-03-11'], 'Tuesday is the rest day');
+  assert.equal(ids(w, '2026-03-11')[0], 'g15', 'on the field, after a field warm-up');
+  assert.equal(ids(w, '2026-03-11')[1], BUILD_UPS);
+  assert.doesNotMatch(app.call('dayChipsHtml', day(w, '2026-03-11')), /max effort/);
+  assert.doesNotMatch(html(app, w, '2026-03-11'), /Accelerations only for now|value="r1[56]"/);
+  // That day is low too, so they wait for the next one.
+  await goTo(app, '2026-03-11');
+  await app.checkIn('2026-03-11', { bodyBattery: LIGHTER });
+  assert.deepEqual(buildUpDays(await app.openWeek(NEXT_MON)), ['2026-03-12']);
+  // Once done, they are not repeated.
+  await goTo(app, '2026-03-12');
+  await app.tick('2026-03-12');
+  await goTo(app, '2026-03-13');
+  assert.deepEqual(buildUpDays(await app.openWeek(NEXT_MON)), ['2026-03-12']);
+  await goTo(app, '2026-03-16');
+  assert.deepEqual(buildUpDays(await app.openWeek('2026-03-16')), []);
+});
+
+test('build-ups wait into the next week, and a full speed day makes them unnecessary', async () => {
+  const app = await speedDaysAt(EASY, EASY);
+  for(const i of [1, 2, 3, 4, 5, 6]){
+    const date = app.call('addDays', NEXT_MON, i);
+    await goTo(app, date);
+    await app.checkIn(date, { bodyBattery: LIGHTER });
+  }
+  assert.deepEqual(buildUpDays(await app.openWeek(NEXT_MON)), []);
+  await goTo(app, '2026-03-16');
+  assert.deepEqual(buildUpDays(await app.openWeek('2026-03-16')), [], 'Monday is a full speed day');
+  await app.checkIn('2026-03-16', { bodyBattery: LIGHTER });
+  assert.deepEqual(buildUpDays(await app.openWeek('2026-03-16')), ['2026-03-18']);
+});
+
+test('build-ups are left out when a limit skips sprinting', async () => {
+  const app = await speedDaysAt(LIGHTER, LIGHTER);
+  await app.setLimits({ areas: { speed: 'skip' } });
+  assert.deepEqual(buildUpDays(await app.openWeek(NEXT_MON)), []);
+});
+
+test('with half of the last 14 days trimmed, the week has half the conditioning', async () => {
+  const withLowDays = async (n, bodyBattery = LIGHTER) => {
+    const app = await open();
+    for(let i = 1; i <= n; i++) await app.checkIn(app.call('addDays', MON, -i), { bodyBattery });
+    const w = await app.openWeek(MON), later = await app.openWeek('2026-03-23');
+    return { blue: w.targets.blueTarget, later: later.targets.blueTarget, weeks: w.lowWeeks };
+  };
+  assert.deepEqual(await withLowDays(6), { blue: 6, later: 5, weeks: 0 });
+  assert.deepEqual(await withLowDays(7), { blue: 3, later: 5, weeks: 1 });
+  assert.deepEqual(await withLowDays(14, EASY), { blue: 3, later: 5, weeks: 2 });
+  assert.deepEqual(await withLowDays(14, TRIMMED), { blue: 6, later: 5, weeks: 0 }, '85% is not a trim');
+  assert.equal((await withLowDays(28)).weeks, 3);
+});
+
+test('the halving is settled on Monday and does not change midweek', async () => {
+  const app = await open();
+  for(let i = 1; i <= 6; i++) await app.checkIn(app.call('addDays', MON, -i), { bodyBattery: LIGHTER });
+  await app.checkIn(MON, { bodyBattery: LIGHTER });
+  assert.equal((await app.openWeek(MON)).targets.blueTarget, 6);
+});
+
+test('needing easier days three weeks running suggests a clinician', async () => {
+  const app = await open();
+  const said = weeks => app.call('lowWeeksNote', weeks);
+  assert.equal(said(0), '');
+  assert.match(said(1), /conditioning is halved/i);
+  assert.doesNotMatch(said(2), /clinician/i);
+  assert.match(said(3), /clinician/i);
+});
+
+// ---------- started, locked and finished days ----------
+test('a check-in after the first tick takes out hard work, keeps what is ticked, and can be undone', async () => {
+  const app = await open();
+  await app.tick(MON, r => ['g15', 'r7'].includes(r.ex.id));
+  const started = idsOn(await app.openWeek(MON), MON);
+  await app.checkIn(MON, { bodyBattery: LIGHTER });
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 g17 g18 g20 g22 r15 r7 s3 g13 g14');
+  await app.checkIn(MON, { bodyBattery: EASY });
+  assert.deepEqual(ids(await app.openWeek(MON), MON).sort(), ['g13', 'g15', 'g3', 'r7', 's19']);
+  await app.checkIn(MON, { bodyBattery: FULL });
+  assert.equal(idsOn(await app.openWeek(MON), MON), started);
+});
+
+test('easier work that is ticked stays when the check-in is raised', async () => {
+  const app = await open({ seasonPhase: 'preseason' });
+  await goTo(app, SAT);
+  await app.checkIn(SAT, { bodyBattery: LIGHTER });
+  assert.equal(await app.tick(SAT, r => r.ex.id === 'b3'), 1);
+  await app.checkIn(SAT, { bodyBattery: FULL });
+  const w = await app.openWeek(MON);
+  assert.equal(idsOn(w, SAT), 'g15 b3');
+  await goTo(app, SUN);
+  assert.equal(app.get('compliance')[SAT].d, 1);
+  const easy = await open();
+  await easy.checkIn(MON, { bodyBattery: EASY });
+  await easy.tick(MON, r => r.ex.id === EASY_THROWING);
+  await easy.checkIn(MON, { bodyBattery: FULL });
+  assert.ok(ids(await easy.openWeek(MON), MON).includes(EASY_THROWING));
+});
+
+test('a finished day keeps its exercises, sets and score when its check-in is edited later', async () => {
+  for(const [first, later] of [[LIGHTER, FULL], [EASY, FULL], [FULL, EASY], [LIGHTER, EASY]]) for(const ticks of [true, false]){
+    const app = await open();
+    await app.checkIn(MON, { bodyBattery: first });
+    if(ticks) await app.tick(MON);
+    await goTo(app, TUE);
+    const seen = async a => { const w = await a.openWeek(MON); return [html(a, w, MON), a.get('compliance')[MON], others(w, MON)]; };
+    const before = await seen(app);
+    await app.checkIn(MON, { bodyBattery: later });
+    assert.deepEqual(await seen(app), before, [first, later, ticks].join(' '));
+    const reopened = await openApp({ now: WED + 'T09:00', storage: app.storage });
+    assert.deepEqual((await seen(reopened)).slice(0, 2), before.slice(0, 2), 'reloaded: ' + [first, later, ticks].join(' '));
+  }
+});
+
+test('a locked day follows the check-in too, and unlocks unharmed', async () => {
+  const app = await open();
+  const w = await app.openWeek(MON);
+  await app.call('lockDay', MON, day(w, MON), w.rowsByDate[MON]);
+  await app.checkIn(MON, { bodyBattery: EASY });
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g3 g13 s19');
+  await app.checkIn(MON, { bodyBattery: FULL });
+  assert.equal(idsOn(await app.openWeek(MON), MON), idsOn(w, MON));
+});
+
+test('a plan frozen before this rule is shown as it was', async () => {
+  const app = await open();
+  await app.checkIn(MON, { bodyBattery: EASY });
+  const row = (color, catKey, exId) => ({ slotKey: ['Monday', color, catKey, 0].join(':'), exId, color, catKey, occurrence: 0, orderRank: 0, orderIndex: 1 });
+  app.set("planCache['" + MON + "']", { v: 1, why: 'started', tier: 'foundation', counts: { red: 2, orange: 0, blue: 0, skill: 0, green: 0 }, prehab: [], rest: false,
+    rows: [row('green', 'warm_up', 'g15'), row('red', 'acceleration', 'r15'), row('red', 'deceleration', 'r7')] });
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 r15 r7');
+  await goTo(app, TUE);
+  assert.equal(idsOn(await app.openWeek(MON), MON), 'g15 r15 r7');
+});
+
+test('swapping away a low day moves only what the check-in left', async () => {
+  const redAfterSwap = async bodyBattery => {
+    const app = await open();
+    await app.checkIn(MON, { bodyBattery });
+    const d = day(await app.openWeek(MON), MON), units = d.counts.red || d.counts.skill;
+    await app.call('setDaySubstitution', MON, { originalColor: d.counts.red ? 'red' : 'skill', originalUnits: units,
+      substituteColor: 'green', substituteUnits: units, removed: app.call('removedUnits', d) });
+    return (await app.openWeek(MON)).days.reduce((n, x) => n + x.counts.red, 0);
+  };
+  assert.equal(await redAfterSwap(FULL), 5);
+  assert.equal(await redAfterSwap(LIGHTER), 1);
+  assert.equal(await redAfterSwap(EASY), 0);
+});
+
+// ---------- scoring ----------
+test('an Easy day with nothing ticked is not scored, and anything ticked counts', async () => {
+  const scoreAfter = async (bodyBattery, pick) => {
+    const app = await open();
+    await app.checkIn(MON, { bodyBattery });
+    if(pick) await app.tick(MON, pick);
+    await goTo(app, TUE);
+    const { p, d, status } = app.get('compliance')[MON];
+    return [p, d, status];
+  };
+  assert.deepEqual(await scoreAfter(EASY), [0, 0, 'none']);
+  assert.deepEqual(await scoreAfter(EASY, r => r.ex.id === EASY_THROWING), [3, 1, 'partial']);
+  assert.deepEqual(await scoreAfter(EASY, () => true), [3, 3, 'complete']);
+  assert.deepEqual((await scoreAfter(LIGHTER))[2], 'missed');
+});
+
+test('a practice on an Easy day still counts as played', async () => {
+  const app = await open();
+  await app.setGame(MON, 3);
+  await app.checkIn(MON, { bodyBattery: EASY });
+  await goTo(app, TUE);
+  assert.equal(app.get('compliance')[MON].status, 'played');
+});

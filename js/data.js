@@ -58,7 +58,9 @@ export const EXERCISES = {
     // engine/speed.js sets how far r15 goes; `vol` here is only the range the bank shows.
     { key:'acceleration', label:'Acceleration', units:1, list:[
       {id:'r15', name:'Acceleration Sprints (10-20m)', vol:'6x10-20m, 90-120s rest', ben:'First-step quickness — most cuts in ultimate are short'},
-      {id:'r16', name:'Falling Starts to 10m', vol:'6x10m, 90-120s rest', ben:'Forward lean and first-step drive out of a stance'}
+      {id:'r16', name:'Falling Starts to 10m', vol:'6x10m, 90-120s rest', ben:'Forward lean and first-step drive out of a stance'},
+      // `swapOnly` keeps it out of the rotation: engine/check-in.js adds it after two trimmed speed days.
+      {id:'r23', name:'Build-Up Runs', vol:'3x30-40m, walk-back rest', swapOnly:true, ben:'Keeps some fast running in when low check-ins have cost you two speed days'}
     ]},
     // Advanced only until relaxed flying 10s are added for Foundation.
     { key:'top_speed', label:'Top-End Speed', units:2, tier:'advanced', list:[
@@ -132,7 +134,9 @@ export const EXERCISES = {
       {id:'s3', name:'Break-Mark Throws vs. Mark', vol:'4x10/side', ben:'Inside-out and around releases under a real mark'},
       {id:'s4', name:'Off-Hand Throw Reps', vol:'3x15 each shape', ben:'Contralateral control and shoulder balance'},
       {id:'s5', name:'Pulls / Long-Field Throws', vol:'12-15 pulls, full rest', ben:'Field-flipping pulls; loads the trunk rotationally'},
-      {id:'s16', name:'Huck Reads to a Moving Cutter', vol:'20 throws, 2 shapes', tier:'advanced', ben:'Leading a live cutter, not a cone'}
+      {id:'s16', name:'Huck Reads to a Moving Cutter', vol:'20 throws, 2 shapes', tier:'advanced', ben:'Leading a live cutter, not a cone'},
+      // Only for Easy days (see engine/check-in.js).
+      {id:'s19', name:'Easy Throwing', vol:'10-15 min, up to 20 yd', swapOnly:true, ben:'Keeps your touch on a day when your body needs a rest'}
     ]},
     { key:'footwork_cutting', label:'Footwork & Cutting Technique', units:1, list:[
       {id:'s6', name:'Cut-Timing Cone Reads', vol:'8-10 reps, walk-back rest', ben:'Times the cut to the thrower, not to the drill'},
@@ -273,6 +277,9 @@ export const HOW_TO = {
   r16: ['Stand tall on your toes and lean forward from the ankles, keeping your body straight.',
         'When you are about to fall, explode into a sprint for 10 m, driving your knees and arms.',
         'Rest 90–120 seconds between reps so every start is sharp.'],
+  r23: ['Warm up first, but skip the build-up runs at the end of the warm-up: these replace them.',
+        'Run 30–40 m, getting gradually faster: reach about 85% by the end of the first two and 90% on the last. Stay tall and relaxed, never all-out.',
+        'Slow down gradually and walk back before the next one. Stop at any grab or tightness. Don\'t test it.'],
   r1: ['Warm up fully first, including 3–4 build-up runs at 70–90% speed.',
        'Accelerate over 20–30 m, then hold top speed for another 10–20 m. Run tall and relaxed, with fast arms and feet landing under your hips.',
        'Walk back and take the full 3–5 minutes of rest. Stop at any hamstring tightness, or when you start slowing down.'],
@@ -388,6 +395,9 @@ export const HOW_TO = {
   s5: ['Warm up your shoulder first. Start at the goal line with a 3-step approach.',
        'Turn your hips and throw for height and distance, with a slight angle so the disc hangs and lands in the field.',
        'Rest fully between pulls and stop when your distance drops.'],
+  s19: ['Stand 10–20 yd from a partner, or throw into a net or an open field.',
+        'Throw relaxed backhands and forehands at about half effort. Walk to pick up the disc: no running, jumping or diving.',
+        'Stop if your shoulder or elbow hurts, or when you have had enough.'],
   s16: ['A partner runs deep cuts while you throw hucks with two different shapes, such as inside-out and outside-in.',
         'Release early as the cutter commits, and aim at space ahead of them, not at them.',
         'Needs a partner and a reliable long throw.'],
@@ -501,9 +511,9 @@ export const HOW_TO = {
 // day. Anything missing counts as 8 minutes.
 const EST_MIN = {
   o1:14, o2:14, o3:14, o4:12, o5:8, o6:8, o7:7, o8:9, o9:7, o10:9, o11:7, o12:5, o13:5, o16:6, o14:4, o15:5, o20:16, o21:16, o22:12,
-  r15:10, r16:10, r1:22, r2:16, r11:14, r12:16, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16,
+  r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16,
   b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
-  s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8,
+  s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8, s19:12,
   g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3
 };
 // `timeShare` is how much of the bank's sets a day has, for lifts with a lighter dose.
