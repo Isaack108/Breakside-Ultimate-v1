@@ -202,6 +202,10 @@ Set this for every game, practice and pickup. It drives everything else.
 | **High** | High-intensity competitive game | Counts as the day's session. No max-speed work the day before, and only a short session the day after; lifting avoids the days either side |
 | **Max** | 3hr practice + conditioning | Same as High, with more (optional) recovery work |
 
+Medium, High and Max days count as practices. Put tournaments and other big games in the
+**Calendar** as events to get the game-day warm-up.
+You can still set a practice on a taper or recovery day.
+
 Games can go on **any** day; the week re-plans around wherever you put them.
 
 **A regular schedule is entered once.** Set one week (say Tue and Sat
@@ -273,14 +277,29 @@ turf at 70–80% effort, aiming for a quiet, still landing.
 | 5 onward | 50 | 25, up to two days |
 
 A trained week is one that counts toward the Foundation clock (80% or more done).
-Practice days, pickups and lift-only days don't get landing drills yet.
+Practices between Tuesday and Saturday can be landing days too. Pickups and lift-only
+days never are.
+
+**Practices and games have their own warm-up,** with a tick for each part:
+
+| | Parts, in order |
+|---|---|
+| **Practice** (Medium or harder) | Jog and skip, mobility, balance, landing drills on a landing day, planned cuts, three build-ups |
+| **Game day,** or a practice close to a tournament | Jog and skip, mobility, planned cuts, three build-ups |
+
+It takes about 12 minutes, or a little over 20 with landing drills. If your team runs its own
+warm-up, jog first, or add the balance and landings after the team's running. Before each
+later game of the day, do 4–5 minutes and two build-ups. Pickups and light practices start
+with the ordinary field warm-up.
 
 **The rest of Prevention is placed by the week, not by the day:**
 
-- **Nordic + Copenhagen** (hamstrings and groin): twice a week, or once in-season.
-  They're preferably on lift days and never on the rest day, a game or practice
-  day, the day before one, or within two days of a tournament, because the
-  soreness they cause is the wrong thing to carry into a hard session.
+- **Nordic + Copenhagen** (hamstrings and groin): twice a week. In-season it's once in a
+  week with two or more practices (Medium or harder), games or tournament days. They go after practice first,
+  then on lift days: never before practice, on the rest day or a game day, the day before
+  a practice or game, or within two days of a tournament, because of the soreness they
+  cause. If no day is clear, one short set follows the week's last practice. You start
+  with one set and reach three in your fourth trained week.
 - **Ankle & calf** (balance reach and calf raises): twice a week on other days.
 
 Either block is only added to a day with room for it.
@@ -345,7 +364,8 @@ What each level does:
 - **Easy:** no speed, jumps, lifts or conditioning. You get mobility, balance and
   easy throwing instead.
 
-On a practice or game day, a Lighter, Easy or sore-spot check-in also says how much of it to do.
+Of the practice warm-up, Lighter keeps everything, Easy only the balance, and a sore spot
+the jog, mobility and balance. On a practice or game day, a Lighter, Easy or sore-spot check-in also says how much of it to do.
 
 **Work a check-in takes out doesn't come back later in the week.** The one
 exception is an Easy day with the week's only lift: the lift moves to a later day
@@ -388,7 +408,7 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 - **Skip** drops everything that uses the area. A pillar left empty is not
   planned at all (skip all running and jumping and there is no speed day); a
   pillar left partly empty just gets a shorter session. With top-speed sprinting
-  skipped, the field warm-up ends in easy runs under 70% instead of build-up runs.
+  skipped, warm-ups end in easy runs under 70% instead of build-up runs.
   With the groin skipped it also leaves out everything sideways.
 - **One exercise:** tap it in a workout and choose **This hurts**. Undo from
   the toast, or bring it back in the editor or the Exercise Bank.
@@ -638,6 +658,7 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | `engine/planner.js` | Ceilings on how much can land on one day |
 | `PLACE_PENALTY`, `MIN_LIFTS` | `engine/planner.js` | How the week's rest, sprint and lifting days are chosen, and the minimum lifts per week |
 | `PREHAB_PER_WEEK` | `engine/planner.js` | Weekly Nordic/Copenhagen and ankle/calf frequency |
+| `PARTS`, `NORDIC_SETS` | `engine/practice.js` | The parts of the practice and game warm-up, and the Nordic sets by trained week |
 | `LANDING_SLOTS`, `LANDING_DOSES`, `LANDING_STEPS` | `engine/landing.js` | The landing block: its drills, how much of each, and the trained weeks each step needs |
 | `EXERCISES` | `data.js` | The exercise bank itself — add your own |
 | `HOW_TO` | `data.js` | The how-to cues for each exercise, keyed by exercise id — add one for any exercise you add |

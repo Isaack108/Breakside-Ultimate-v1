@@ -37,7 +37,7 @@ test('a tournament weekend with a Tuesday practice (the Tournament Weekend prese
   const w = await app.openWeek(MON);
   assert.deepEqual(summarize(w), [
     'Mon rest: -',
-    'Tue game3: green 2',
+    'Tue game3: green 2 +hamstring',
     'Wed open: orange 4, skill 1 +ankle',
     'Thu taper: skill 1, green 1',
     'Fri taper: skill 1, green 1',
@@ -59,8 +59,8 @@ test('the week after a tournament', async () => {
     'Wed open: red 3 +ankle',
     'Thu open: skill 2',
     'Fri open: orange 2 +hamstring',
-    'Sat open: blue 3',
-    'Sun open: orange 2, skill 2 +ankle'
+    'Sat open: blue 3 +ankle',
+    'Sun open: orange 2, skill 2 +hamstring'
   ]);
 });
 
@@ -87,10 +87,10 @@ test('an in-season week: two practices and a Sunday game, every week', async () 
   const w = await app.openWeek('2026-03-09');
   assert.deepEqual(summarize(w), [
     'Mon rest: -',
-    'Tue game3: green 2',
+    'Tue game3: green 2 +hamstring',
     'Wed open: skill 2 +ankle',
     'Thu game3: green 2',
-    'Fri open: red 2, orange 2 +hamstring',
+    'Fri open: red 2, orange 2',
     'Sat open: skill 2 +ankle',
     'Sun game4: green 2'
   ]);
@@ -98,7 +98,7 @@ test('an in-season week: two practices and a Sunday game, every week', async () 
   assert.equal(w.minLifts, 1);
   assert.deepEqual(targets(w), [3, 4, 1, 4]);
   assert.deepEqual(w.unplaced, { orange: 2, red: 1, blue: 1, skill: 0 });
-  assert.equal(idsOn(w, '2026-03-13'), 'g15 g17 g18 g20 g22 r16 r7 r10 o1 o4 o8 g1 g2', 'sprints come before the lift');
+  assert.equal(idsOn(w, '2026-03-13'), 'g15 g17 g18 g20 g22 r16 r7 r10 o1 o4 o8', 'sprints come before the lift');
 });
 
 test('season phase from the calendar: event distance and number of games', async () => {

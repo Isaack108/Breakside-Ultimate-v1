@@ -7,7 +7,7 @@ import {
   loadDayPlan, loadReadiness, overridesCache, planCache, saveCompliance, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
-import { SEASON_GAME_WINDOW } from './calendar.js';
+import { levelSet, SEASON_GAME_WINDOW, sessionOn } from './calendar.js';
 import { applyCheckIn, countsLeft } from './check-in.js';
 import { doseLanding, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, liftTarget } from './lifting.js';
@@ -16,6 +16,7 @@ import {
   blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
   SKILL_ROTATION, withOccurrence
 } from './planner.js';
+import { BALANCE_PART, doseSession, HAMSTRING_CAT, isBeforeLandings, samePart, SESSION_WARM_UP, warmUpParts } from './practice.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
 import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale, SPEED_LOOKBACK_DAYS } from './readiness.js';
 import {
@@ -57,13 +58,13 @@ function buildWeekRows(days){
   let landingTurn = weekIndex(seedMonday);
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
-    d.fullRows = doseLifts(doseSpeed(doseLanding(rows, d), d), d);
+    d.fullRows = doseLifts(doseSpeed(doseSession(doseLanding(rows, d), d), d), d);
     d.planned = d.counts;
     out[d.dateStr] = applyCheckIn(d, d.fullRows);
     d.counts = countsLeft(d, out[d.dateStr]);
   };
   days.forEach(d=>{
-    const wd = d.day;
+    const wd = d.day, sessionParts = warmUpParts(d);
     const overrides = overridesCache[d.dateStr] || {};
     const rows = [];
     const choose = (cat, slotKey, usageIndex, seed)=>{
@@ -85,8 +86,9 @@ function buildWeekRows(days){
         if(live && exerciseBlocked(exercise)){
           const fits = catsForPlan(color).find(c=>c.key === p.catKey);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
-          // A landing drill only gives way to the other one in its slot.
-          const alt = fits ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
+          // A landing drill or a warm-up part only gives way to the other one in its slot.
+          const alt = fits ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+            : p.catKey === SESSION_WARM_UP ? samePart(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;
           // The swap becomes the day's planned exercise, so it is what the day
           // keeps once it is over.
@@ -119,6 +121,7 @@ function buildWeekRows(days){
         (d.prehab || []).map(k=>categories.find(c=>c.key === k)).filter(Boolean).forEach((cat, order)=>{
           const full = findCategory(color, cat.key);
           cat.list.forEach(ex=>{
+            if(ex.id === 'g13' && sessionParts.some(x=>x.part.id === BALANCE_PART)) return;   // balance is in the warm-up
             // Slots keep the exercise's place in the full block, so a limit that
             // drops one exercise does not move the other's tick onto it.
             const i = full.list.indexOf(ex);
@@ -195,34 +198,55 @@ function buildWeekRows(days){
       rows.unshift(makeRow('red', cat, ex, ex, wd + ':red:acceleration:build-ups', 0, -1, null));
     }
     // The landing block comes before everything but the warm-up, while legs are fresh.
+    let landings = [];
     if(d.landing){
       const cat = findCategory('prevention', LANDING_CAT);
-      const block = landingDrills(landingTurn++).map(({ slot, drill })=>{
+      landings = landingDrills(landingTurn++).map(({ slot, drill })=>{
         const slotKey = wd + ':prevention:' + LANDING_CAT + ':' + slot;
         const swap = catsForPlan('prevention').find(c=>c.key === LANDING_CAT).list.find(x=>x.id === overrides[slotKey]);
         return makeRow('prevention', cat, swap || drill, drill, slotKey, slot, -1, null);
       });
-      rows.unshift(...block);
     }
+    const warm = findCategory('prevention', 'warm_up');
+    const warmOk = warm ? warm.list.filter(ex=>!exerciseBlocked(ex)) : [];
+    const warmUpRow = base => {
+      const slotKey = wd + ':prevention:warm_up:0', swap = warmOk.find(x=>x.id === overrides[slotKey]);
+      return makeRow('prevention', warm, swap || base, base, slotKey, 0, -1, null);
+    };
+    // A practice or game has a warm-up of its own, in parts, with any landings between
+    // balance and the cuts. A lift after practice still opens with the gym warm-up.
+    if(d.session){
+      const lift = rows.findIndex(r=>r.color === 'orange');
+      if(lift >= 0 && warmOk.indexOf(warm.list[1]) >= 0) rows.splice(lift, 0, warmUpRow(warm.list[1]));
+      const cat = findCategory('prevention', SESSION_WARM_UP);
+      const parts = sessionParts.map(({ slot, part })=>{
+        const slotKey = wd + ':prevention:' + SESSION_WARM_UP + ':' + slot;
+        const swap = cat.list.find(x=>x.id === overrides[slotKey]);
+        return { slot, row: makeRow('prevention', cat, swap && samePart(swap.id, part.id) && !exerciseBlocked(swap) ? swap : part, part, slotKey, slot, -1, null) };
+      });
+      rows.unshift(...parts.filter(x=>isBeforeLandings(x.slot)).map(x=>x.row), ...landings, ...parts.filter(x=>!isBeforeLandings(x.slot)).map(x=>x.row));
+      finishRows(d, rows);
+      return;
+    }
+    rows.unshift(...landings);
     // Every training day opens with a warm-up: on the field for speed,
     // conditioning or disc work, in the gym for a lift-only day. Structured
     // warm-ups are among the best-supported injury-prevention habits.
     // With running or cutting skipped, the gym warm-up stands in for the field one.
-    const warm = findCategory('prevention', 'warm_up');
-    const warmOk = warm ? warm.list.filter(ex=>!exerciseBlocked(ex)) : [];
-    if(warmOk.length && rows.some(r=>TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT)){
-      const onField = d.landing || rows.some(r=>r.color === 'red' || r.color === 'blue' || r.color === 'skill');
+    // A pickup or light practice is running too, so it opens with the field warm-up even
+    // when it is all the day has.
+    const pickup = !d.status.isOff && levelSet(d.dateStr) > 0;
+    if(warmOk.length && (pickup || rows.some(r=>TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT))){
+      const onField = pickup || d.landing || rows.some(r=>r.color === 'red' || r.color === 'blue' || r.color === 'skill');
       const want = warm.list[onField ? 0 : 1] || warm.list[0];
-      const base = warmOk.indexOf(want) >= 0 ? want : warmOk[0];
-      const slotKey = wd + ':prevention:warm_up:0';
-      const overrideId = overrides[slotKey];
-      const exercise = overrideId ? (warmOk.find(x=>x.id===overrideId) || base) : base;
-      rows.unshift(makeRow('prevention', warm, exercise, base, slotKey, 0, -1, null));
+      rows.unshift(warmUpRow(warmOk.indexOf(want) >= 0 ? want : warmOk[0]));
     }
     finishRows(d, rows);
   });
   return out;
 }
+// Added around a practice in PR 9 of the change plan, and not scored there yet.
+const AROUND_PRACTICE = [SESSION_WARM_UP, LANDING_CAT, HAMSTRING_CAT];
 function countDone(dateStr, rows){
   const checked = checklistCache[dateStr] || new Set();
   return rows.reduce((s,r)=> s + (checked.has(r.slotKey) ? 1 : 0), 0);
@@ -258,10 +282,14 @@ export async function loadWeekData(mondayStr){
   let rowsByDate = buildWeekRows(week.days);
   const mode = historyMode();
   if(mode !== 'wait') week.days.forEach(d=>{
-    const rows = rowsByDate[d.dateStr] || [];
+    // A practice is the day's work, even one that a taper or recovery window hides.
+    const played = !d.status.isOff && sessionOn(d.dateStr) === 'practice';
+    // It already scores in full, so what now goes around it adds nothing until PR 10 of
+    // the change plan decides what a practice is worth.
+    const rows = (rowsByDate[d.dateStr] || []).filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
     const lifts = rows.filter(r=>r.color === 'orange');
     snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, d.status.source,
-      { played: d.cls === 'blocked' && d.status.source === 'manual', easy: isEasyScale(d.readinessScale.scale), op: lifts.length, od: countDone(d.dateStr, lifts) });
+      { played, easy: isEasyScale(d.readinessScale.scale), op: lifts.length, od: countDone(d.dateStr, lifts) });
   });
   // Finished days inside the scoring window are frozen exactly as they were
   // scored, so nothing later can rewrite them.

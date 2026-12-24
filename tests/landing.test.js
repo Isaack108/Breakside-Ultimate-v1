@@ -84,17 +84,18 @@ test('the reactive jumps can all still appear in Advanced, which has no landing 
 });
 
 // ---------- which days ----------
-test('landing days are never back to back, on a hard, rest or tournament day, or more often than the weeks trained allow', () => {
+test('landing days are never back to back, on a rest or tournament day, or more often than the weeks trained allow', () => {
   assert.ok(plans.filter(p => landingDays(p.week).length).length > 500, 'most weeks have landings');
   for(const { about, trained, week } of plans){
     const days = landingDays(week);
     assert.ok(days.length <= (trained < 4 ? 2 : 3), about + ': ' + days.length + ' landing days');
     days.forEach((d, i) => {
       if(i) assert.ok(d.idx - days[i - 1].idx >= 2, about + ': landings on ' + days[i - 1].day + ' and ' + d.day);
-      assert.ok(d.cls !== 'blocked' && !d.isRest && !d.status.isOff, about + ': landings on ' + d.day);
+      assert.ok(d.status.source === 'manual' && !d.isRest && !d.status.isOff, about + ': landings on ' + d.day);
+      if(d.counts.red) return;
       // Extra days stay off the ends of the week, so they can't meet the next week's.
-      if(!d.counts.red) assert.ok(d.idx >= 1 && d.idx <= 5 && d.cls === 'open', about + ': extra landings on ' + d.day);
-      if(!d.counts.red) assert.ok(d.counts.blue + d.counts.skill > 0, about + ': landings on a gym day, ' + d.day);
+      assert.ok(d.idx >= 1 && d.idx <= 5 && (d.cls === 'open' || d.session === 'practice'), about + ': extra landings on ' + d.day);
+      if(d.cls === 'open') assert.ok(d.counts.blue + d.counts.skill > 0, about + ': landings on a gym day, ' + d.day);
     });
   }
 });
@@ -209,8 +210,8 @@ test('with one landing day a week, the skater hop comes every second week, acros
     const got = [];
     for(let i = 0; i < 6; i++){
       const m = app.call('addDays', from, 7 * i);
-      await app.markOff(app.call('addDays', m, 1));                              // only Monday is free
-      for(let d = 2; d < 7; d++) await app.setGame(app.call('addDays', m, d), 3);
+      await app.markOff(app.call('addDays', m, 1));                              // only Monday has landings
+      for(let d = 2; d < 7; d++) await app.setGame(app.call('addDays', m, d), 1);   // pickups never have landings
       const w = await app.openWeek(m);
       assert.equal(landingDays(w).length, 1);
       got.push(drillsOn(w, m).find(id => id === HOP || id === SKATER));

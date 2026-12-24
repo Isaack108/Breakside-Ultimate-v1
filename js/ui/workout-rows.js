@@ -6,6 +6,7 @@ import {
   checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, loadReadiness, lockDay, overloadLog,
   overridesCache, saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
+import { sessionOn } from '../engine/calendar.js';
 import { removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
@@ -13,6 +14,7 @@ import {
   catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, sprintNote, trimMinutes, warmUpNote
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
+import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } from '../engine/practice.js';
 import { BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate } from '../engine/scoring.js';
 import { extraSwaps } from '../engine/speed.js';
@@ -76,10 +78,15 @@ export function dayChipsHtml(d, withTime){
 
 export function dayNoteText(d){
   if(d.status.isOff) return 'Day off — no training or games scheduled.';
-  if(d.status.note) return d.status.note;
+  const rows = d.rows || [], warmUp = rows.some(r=>r.catKey === SESSION_WARM_UP && r.ex.id !== BALANCE_PART);
+  const nordics = rows.some(r=>r.catKey === HAMSTRING_CAT);
+  if(d.status.note) return d.status.note + (d.status.source === 'event' ? (warmUp ? ' Start with the warm-up below.' : '')
+    : sessionOn(d.dateStr) !== 'practice' ? '' : ' There is a practice on this day' + (warmUp ? ': do the short warm-up below first' + (nordics ? ', and the Nordics and Copenhagens after.' : '.') : '.'));
   if(d.isRest) return 'Rest day — no training. Recovery is part of the plan. If a game comes up, set it and the week re-plans around it.';
   if(d.cls==='blocked') return 'Game or practice day — it counts as your session. ' +
-    (pillarCount(d, 'prevention') ? 'Do the Prevention work below; the Recovery work is optional.' : 'The Recovery work below is optional.') +
+    (warmUp ? 'Do the warm-up below first' + (nordics ? ', and the Nordics and Copenhagens after it ends' : '') +
+        (rows.some(r=>r.catKey === 'ankle_calf') ? '. The ankle work can follow; the Recovery work is optional.' : '. The Recovery work is optional.')
+      : pillarCount(d, 'prevention') ? 'Do the Prevention work below; the Recovery work is optional.' : 'The Recovery work below is optional.') +
     (d.counts.orange > 0 ? ' A short lift is added after it because no better day was free this week.' : '');
   if(d.cls==='semi') return 'Casual pickup day — the pickup is not the whole workout, so the work below still counts.';
   return null;
@@ -158,9 +165,9 @@ export function exerciseRowsHtml(d, rows){
         '<div class="hp-how-label">Swap exercise</div>' +
         '<select data-role="swap-select" aria-label="Swap exercise">' +
           '<option value="">— Auto (rotates weekly) —</option>' +
-          swapList(r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey !== LANDING_CAT || sameLandingSlot(ex.id, r.baseExId))
+          swapList(r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey === LANDING_CAT ? sameLandingSlot(ex.id, r.baseExId) : r.catKey !== SESSION_WARM_UP || samePart(ex.id, r.baseExId))
             .concat(extras).map(ex=>
-            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseLift(ex, d))) + '</option>').join('') +
+            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseNordic(doseLift(ex, d), d))) + '</option>').join('') +
         '</select>' +
         '<div class="hp-swap-hint">' + (extras.length ? 'Runs that need no group or equipment are listed too.' : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + ' Set back to Auto to let it rotate.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +

@@ -118,8 +118,8 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 Landing practice is among the best-supported ways to protect the knee ([research report](research/field-sports-training.md), section 3 [A]). It replaces the depth jumps, reactive bounds and single-leg bounds a new player used to get, which the report keeps for strong, experienced players [B].
 
 - **The block:** snap-down, two-foot jump and stick, one-leg landing, then small hops or low box jumps, at 70–80% effort on grass or turf. The one-leg landing alternates between a forward hop and a short sideways skater hop, because a cut loads the knee sideways.
-- **When:** right after the warm-up, before sprints, while fresh.
-- **Which days:** the speed day, then field days between Tuesday and Saturday, those without a lift first. Never on back-to-back days, a rest day, a game or practice day, or in a tournament window. Extra days are never a pickup or a lift-only day.
+- **When:** right after the warm-up, before sprints, while fresh. At practice, after balance and before the cuts.
+- **Which days:** the speed day, then field days between Tuesday and Saturday, practices first and days without a lift next. Never on back-to-back days, a rest day or a game day, or in a tournament window. Extra days are never a pickup or a lift-only day.
 - **Squeezed sessions keep it.** It is not part of the speed units, and it doesn't count toward the exercise limit below, because counting it pushed Nordics out of busy weeks.
 - **A Lighter check-in** trims its sets like the rest of the day, but leaves the drills in. An Easy one, or one sore spot in the hip, leg or foot, takes them out.
 
@@ -133,10 +133,23 @@ Landing practice is among the best-supported ways to protect the knee ([research
 - **Skill work isn't counted.** Jumping for the disc and layouts add landings on top.
 - **Advanced has no landing block yet.** Its doses come with the Build stage ([change plan](research/change-plan.md#2-reactive-jumps-out-of-foundation)).
 
+**Practice and game warm-ups**
+
+Structured warm-ups and Nordics are the best-proven protection in the [research report](research/field-sports-training.md) (section 7 [A]), so practices and games have them too.
+
+- **Before practice, about 10–12 minutes without landings, one tick for each part:** 3 minutes of jogging and skipping, mobility, single-leg balance, landing drills on a landing day, planned cuts, then 3 build-ups of 30–40 m at 80, 85 and 90%. A team with its own warm-up jogs first, or adds the balance and landings after the team's running.
+- **The short version:** jogging, mobility, cuts and build-ups. Game days get it, with 4–5 minutes and two build-ups again before each later game. So does a practice inside a taper or recovery window.
+- **What counts as what:** a calendar event is a game. A Medium-or-harder day set in the week is a practice, for now.
+- **Low check-ins:** Lighter keeps the whole warm-up. Easy keeps only balance. One sore spot keeps the jog, mobility and balance.
+- **A lift after practice** still opens with the gym warm-up. A pickup or light practice always opens with the field warm-up.
+
 **Nordics and ankle work**
 
-- Nordic curls and Copenhagen planks are defaults (tier A): twice a week, once in-season.
-- They never go on the rest day, a hard day, the day before one, a Lighter, Easy or sore-spot day, or within two days of a tournament, because of the soreness they cause.
+- Nordic curls and Copenhagen planks are defaults (tier A): twice a week. In-season, once in a week with two or more Medium-or-harder practices, games or tournament days.
+- **After practice first, then on lift days.** After, not before, because Nordics just before training leave the hamstrings weaker during it.
+- At least two days before the next practice or game, two days apart, and never within two days before a tournament. Never on the rest day, a game day, a recovery day, or a Lighter, Easy or sore-spot day. This is because of the soreness they cause.
+- **If no day in the week qualifies,** one short set of 3–4 follows the last practice, unless a tournament is within two days.
+- **Sets build up:** 1 in the first week, 2 after one or two trained weeks, then 3.
 - Ankle and calf work is twice a week in every phase.
 
 ## Injury limits
@@ -173,12 +186,13 @@ A low check-in takes out the most intense work first, because that is what carri
 | **Lifts** | About two-thirds of the sets, never below 2; RPE 7 at most. Advanced's lift-and-jump pairs become a plain squat or hinge | None |
 | **Conditioning and skill** | About two-thirds of the sets, minutes or throws. Hard cuts, jumps and layouts give way to easier work of the same kind; small-sided games give way to tempo or easy aerobic work | Easy throwing only |
 | **Nordics and Copenhagens** | None | None |
+| **Practice warm-up** | All of it, with landing sets trimmed | Balance only |
 | **Offered instead** | – | Mobility, balance, easy throwing |
 | **Practice or game** | "Warm up fully, tell your captain, sit out about a third, no layouts" | "Throw and walk through only, or stay home" |
 
 **One sore spot stops every sprint, jump and cut that day.** Soreness of 3 or lower asks "All over, or one spot?", because a tight hamstring often feels like only a 3. The change plan's coach proposed the question. What the day loses is our judgement (tier C). **A clinician should review it before v1.0.**
 
-- **Hip, leg or foot:** nothing that sprints, jumps, lands or cuts, however easy. That includes calf raises, and Nordics and Copenhagens go too. The field warm-up becomes easy running with nothing sideways.
+- **Hip, leg or foot:** nothing that sprints, jumps, lands or cuts, however easy. That includes calf raises, and Nordics and Copenhagens go too. The field warm-up becomes easy running with nothing sideways. A practice warm-up keeps only the jog, mobility and balance.
 - **What stays:** lifts, throwing, easy running and bike work, at the size the two answers give. Hard conditioning and skill work give way to easier work of the same kind. If no training is left, the day offers mobility, balance and easy throwing.
 - **At a practice or game:** "tell your captain, and throw and walk through only. No sprinting, jumping or cutting on a sore spot."
 - **Back or upper body:** the plan stays as it is.
@@ -275,7 +289,7 @@ Exceptions:
 
 - A logged activity that day makes it *logged externally*, because evidence the session happened outweighs an unticked box.
 - Tournament days are never scored, since recording the hardest training of the block as missed inverts the signal.
-- Medium-or-harder games and practices count as played.
+- Medium-or-harder games and practices count as played, inside a taper or recovery window too. Their warm-up, landings and Nordics aren't scored yet ([PR 10](research/change-plan.md#build-order)).
 - An Easy day with nothing ticked isn't scored, because resting when you feel that bad isn't a missed session.
 - Only the last 13 days can be scored.
 - Signed in, a day's score is saved only after the player's history has loaded and the server has confirmed it is current. Until then it is worked out for the screen only. This stops a device unused for weeks from recording missed days over real training.
@@ -299,6 +313,8 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Buffer around hard games | See [Placing the week](#placing-the-week) | A for the principle; current form unrated |
 | Blue categories per session | 2 at most | A |
 | Nordic and Copenhagen as defaults | Yes | A |
+| Warm-up before every practice and game | Yes | A for the warm-up, C for the exact parts and doses |
+| Nordic sets by finished trained weeks | 1, 2, 2, then 3 | C |
 | Speed on one day a week | Yes | B |
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
 | Reactive jumps kept out of Foundation | Yes | B |
@@ -344,7 +360,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | First day back | 4 weighted units; 3 of speed or strength |
 | Days off treated as ordinary rest | 2 a week |
 | Recovery-week multipliers | See [Missed sessions](#missed-sessions) |
-| Nordic/Copenhagen frequency | 2 a week, 1 in-season |
+| Nordic/Copenhagen frequency | 2 a week; 1 in an in-season week with 2 or more practices, games or tournament days |
 | Ankle and calf frequency | 2 a week |
 | Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
@@ -408,7 +424,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, easier replacements and build-ups after low check-ins, ankle and calf work, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no top speed or 180° turns in Foundation, lighter lifting in Foundation, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

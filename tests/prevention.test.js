@@ -9,7 +9,7 @@ const { openApp, summarize, idsOn } = require('./load-app.js');
 const MON = '2026-03-02', TUE = '2026-03-03', WED = '2026-03-04', SUN = '2026-03-08', NEXT_MON = '2026-03-09';
 // Recovery kept the key Green had, because saved days hold it.
 const PREVENTION = 'prevention', RECOVERY = 'green';
-const PREVENTION_CATS = ['warm_up', 'landing', 'posterior_chain_prehab', 'ankle_calf'];
+const PREVENTION_CATS = ['warm_up', 'landing', 'posterior_chain_prehab', 'ankle_calf', 'session_warm_up'];
 const RECOVERY_CATS = ['mobility_joint', 'tissue_prep', 'core_stability_iso', 'downshift'];
 const BALANCE = 'g13';
 
@@ -25,7 +25,7 @@ test('Prevention holds the work that prevents injuries, and Recovery the rest of
   assert.deepEqual(bank[PREVENTION].map(c => c.key), PREVENTION_CATS);
   assert.deepEqual(bank[RECOVERY].map(c => c.key), RECOVERY_CATS);
   assert.deepEqual(bank[PREVENTION].flatMap(c => c.list.map(ex => ex.id)).sort(),
-    ['g1', 'g13', 'g14', 'g15', 'g16', 'g17', 'g18', 'g19', 'g2', 'g20', 'g21', 'g22']);
+    ['g1', 'g13', 'g14', 'g15', 'g16', 'g17', 'g18', 'g19', 'g2', 'g20', 'g21', 'g22', 'g23', 'g24', 'g25', 'g26', 'g27', 'g28']);
   assert.deepEqual(bank[RECOVERY].flatMap(c => c.list.map(ex => ex.id)).sort(),
     ['g10', 'g11', 'g12', 'g3', 'g4', 'g5', 'g6', 'g7', 'g8', 'g9']);
 });
@@ -102,14 +102,16 @@ test('days say Prevention and Recovery, never Green', async () => {
   assert.doesNotMatch(app.call('dayChipsHtml', bare) + app.call('daySummaryText', bare), /Prevention|undefined/);
 });
 
-test('a practice day calls only its Recovery work optional', async () => {
+test('a practice day says when to do its Prevention work, and calls only Recovery optional', async () => {
   const app = await open();
   await app.setGame(TUE, 3);
   const w = await app.openWeek(MON);
-  assert.deepEqual([...new Set(Object.values(colorsOn(w, TUE)))], [RECOVERY]);
-  assert.equal(note(app, w, TUE), 'Game or practice day — it counts as your session. The Recovery work below is optional.');
-  // The same day once the week has put ankle work on it.
-  const withAnkle = { ...day(w, TUE), rows: [...w.rowsByDate[TUE], { ...w.rowsByDate[TUE][0], color: PREVENTION, catKey: 'ankle_calf' }] };
+  assert.deepEqual([...new Set(Object.values(colorsOn(w, TUE)))], [PREVENTION, RECOVERY]);
+  assert.equal(note(app, w, TUE), 'Game or practice day — it counts as your session. Do the warm-up below first, and the Nordics and Copenhagens after it ends. The Recovery work is optional.');
+  // A day saved before practices had a warm-up, without and then with ankle work.
+  const recovery = w.rowsByDate[TUE].filter(r => r.color === RECOVERY);
+  assert.equal(app.call('dayNoteText', { ...day(w, TUE), rows: recovery }), 'Game or practice day — it counts as your session. The Recovery work below is optional.');
+  const withAnkle = { ...day(w, TUE), rows: [...recovery, { ...recovery[0], color: PREVENTION, catKey: 'ankle_calf' }] };
   assert.equal(app.call('dayNoteText', withAnkle), 'Game or practice day — it counts as your session. Do the Prevention work below; the Recovery work is optional.');
 });
 

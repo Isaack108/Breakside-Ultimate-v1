@@ -163,7 +163,7 @@ export const EXERCISES = {
   // PREHAB_PER_WEEK in engine/planner.js), so Prevention has no units.
   prevention: [
     { key:'warm_up', label:'Warm-Up', units:1, list:[
-      {id:'g15', name:'Field Warm-Up', vol:'10-12 min', ben:'Raises temperature and rehearses landing and cutting; structured warm-ups cut injuries by about a third in field sports'},
+      {id:'g15', name:'Field Warm-Up', vol:'10-12 min', ben:'Raises temperature and builds up to fast running; structured warm-ups cut injuries by about a third in field sports'},
       {id:'g16', name:'Gym Warm-Up', vol:'8-10 min', ben:'Mobility and ramp-up sets before the first lift'}
     ]},
     // Foundation's landing block. Which drills a day gets, and how much of each,
@@ -183,6 +183,16 @@ export const EXERCISES = {
     { key:'ankle_calf', label:'Ankle & Calf Resilience', units:1, list:[
       {id:'g13', name:'Single-Leg Balance Reach', vol:'2x6 reaches/side', ben:'Ankle and knee control; balance training cuts ankle sprains'},
       {id:'g14', name:'Single-Leg Calf Raise (straight + bent knee)', vol:'2x12/side each', ben:'Calf and soleus strength for cutting, jumping and the Achilles'}
+    ]},
+    // Before a practice or game, one tick for each part, so a limit or a low check-in can
+    // take out one and leave the rest. Which parts a day gets is in engine/practice.js.
+    { key:'session_warm_up', label:'Practice & Game Warm-Up', units:1, list:[
+      {id:'g23', name:'Jog and Skip', vol:'3 min', ben:'Raises your temperature before any fast running'},
+      {id:'g24', name:'Dynamic Mobility', vol:'5/side each', ben:'Opens the hips, hamstrings and ankles for cutting and throwing'},
+      {id:'g25', name:'Single-Leg Balance', vol:'2x20s/side', ben:'Ankle and knee control; balance training cuts ankle sprains'},
+      {id:'g26', name:'Planned Cuts', vol:'3 each way', ben:'Rehearses stopping and turning before a defender makes you do it'},
+      {id:'g27', name:'Warm-Up Build-Ups', vol:'3x30-40m, walk-back rest', ben:'Takes you close to top speed in steps, so the first sprint of the session is not a shock'},
+      {id:'g28', name:'Easy Warm-Up Runs', vol:'3x30-40m, walk-back rest', ben:'Warms you up when sprinting is off the table'}
     ]}
   ],
   // Recovery. Its key is still the color it had with Prevention, because saved days hold it.
@@ -509,6 +519,24 @@ export const HOW_TO = {
   g22: ['Use a sturdy box 15–30 cm high. Stand just behind it with feet hip-width.',
         'Swing your arms, jump up and land softly with both whole feet on the box, knees over your toes. Hold for 2 seconds.',
         'Step down one foot at a time. Never jump down.'],
+  g23: ['Jog easily for about 2 minutes, then skip and backpedal across about 20 m until 3 minutes are up.',
+        'You should be warm and able to talk in full sentences.',
+        'If your team runs its own warm-up, do this first, or add the balance and any landings after the team\'s running.'],
+  g24: ['Do about 5 on each side: leg swings front to back, leg swings side to side, and walking lunges with a twist.',
+        'Finish with 5 slow ankle rocks on each side, knee over your toes and heel down.',
+        'Keep moving. These are not long stretches, and nothing should hurt.'],
+  g25: ['Stand on one leg with a soft knee and your hips level.',
+        'Hold for 20 seconds, then switch. Do each side twice.',
+        'If that is easy, turn your head or have a teammate toss you a disc. Put your foot down before you wobble over.'],
+  g26: ['Jog 5–8 m to a spot you have picked, plant on your outside foot and cut away at about 45 degrees.',
+        'Sink your hips, keep your knee over your toes and push off hard but under control. Do 3 to each side.',
+        'Start at about 60% and finish at about 80%. You always know which way you are going.'],
+  g27: ['Run 30–40 m, speeding up smoothly the whole way. Slow down gradually after the line.',
+        'Do the first at about 80%, the second at 85% and the third at 90%. None is all-out.',
+        'Walk back between them. Stay tall and relaxed, and skip the last one if anything feels tight.'],
+  g28: ['Run 30–40 m at under 70%, relaxed and straight ahead.',
+        'Walk back and repeat until you have done 3.',
+        'It should feel easy and pain-free. Stop if it does not.'],
   g12: ['Lie on your back with your hips close to a wall and your legs resting straight up it.',
         'Breathe slowly: about 4 seconds in through the nose and 6–8 seconds out.',
         'Stay for 8–10 minutes, then get up slowly.']
@@ -521,7 +549,7 @@ const EST_MIN = {
   r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16,
   b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8, s19:12,
-  g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3
+  g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3, g23:3, g24:3, g25:1, g26:2, g27:3, g28:3
 };
 // `timeShare` is how much of the bank's sets a day has, for lifts with a lighter dose.
 export const estMinutes = rows => Math.round(rows.reduce((sum, r)=> sum + (EST_MIN[r.ex.id] || 8) * (r.ex.timeShare || 1), 0));

@@ -6,6 +6,23 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22. "Today" describes the code on that date.
 
+### Practices and games start with a warm-up, and Nordics follow practice
+
+PR 9 of the [change plan](research/change-plan.md#1-prevention-warm-up-on-practice-days), built: change 1, option B. The rules are in [training-principles.md](training-principles.md#placing-the-week). The plan left these open:
+
+- **Calendar events are games. A Medium-or-harder day set in the week is a practice.** The owner chose this for now. A regular league game therefore gets the practice warm-up, which is a [known issue for Phase 3](#phase-3-day-controls).
+- **Nordics go on practice days first, then lift days.** Between two practices, the one with more clear days after it wins, and one the evening before sprints loses. That last part is our judgement.
+- **Landing drills go on the speed day first, then practices, then other field days.** They follow balance and come before the cuts. Practices close to a tournament have none.
+- **In-season, Nordics are twice a week, or once with two or more Medium-or-harder practices, games or tournament days.** They were once a week. The report says one is enough in a busy week; the cut-off of two is ours.
+- **Sets build up on lift days too:** 1 set in the first week, 2 after one or two trained weeks, 3 from the fourth trained week. Days saved before this keep the 3 sets they showed.
+- **A practice inside a taper or recovery window gets the short warm-up.** The level buttons now work on those days, because a practice couldn't be entered there before. An empty taper day no longer counts as a hard day when Nordics are placed.
+- **Balance is done once.** On a practice day with ankle work, the balance reach gives way to the balance in the warm-up.
+- **Skipping sprints or the groin turns the build-ups into easy runs under 70%,** as in the field warm-up. Every other part is skipped by itself.
+- **On landing days the warm-up runs longer than the plan's 10–12 minutes,** by our estimate a little over 20 with the four landing drills. Without them it is about 12.
+- **A pickup or light practice always opens with the field warm-up,** even with only a lift or nothing else on the day.
+- **Scoring doesn't change until PR 10.** A practice already scores in full, so its warm-up, landings and Nordics are left out of its score. Counting them would give free credit toward Advanced. One exception: a practice inside a taper or recovery window now counts as played, where it used to count as missed.
+- **The Phase 4 redesign should show the practice warm-up as one grouped item,** like [the landing block](#foundation-gets-landing-drills-instead-of-reactive-jumps). It is up to nine rows on a landing day.
+
 ### Prevention and Recovery are separate pillars
 
 PR 8 of the [change plan](research/change-plan.md#build-order), built: [the split of Green](#green-splits-into-prevention-and-recovery). It only regroups and relabels: no exercise, set or score changes.
@@ -15,7 +32,7 @@ PR 8 of the [change plan](research/change-plan.md#build-order), built: [the spli
 - **In the code, Recovery's key is still `green`,** because saved plans, locked days and swapped days hold it. Prevention's is `prevention`.
 - **Prevention has no units.** The week already placed all of it by its own rules, so `PLACED_CATS` is gone. Arm care (PR 14) would fit the same way.
 - **Saved days still say `green` for Prevention,** and the app takes the pillar from the category when it reads them. Otherwise the version before this one shows an error at startup, on a second signed-in device that hasn't updated yet or after a rollback. So a day started before this shipped keeps its labels and ticks. Swaps chosen ahead of time for a warm-up, landing, Nordic or ankle exercise go back to the default, and a balance drill ticked on an Easy day that morning has to be ticked again.
-- **A practice day's note says only Recovery is optional.** Its warm-up, and Nordics afterwards, are PR 9.
+- **A practice day's note says only Recovery is optional.** Its warm-up, and Nordics afterwards, came in [PR 9](#practices-and-games-start-with-a-warm-up-and-nordics-follow-practice).
 - **Skipping Prevention still counts the same as skipping anything else.** Counting it fairly is PR 10.
 
 ### Two answers set the day, and one sore spot stops sprints, jumps and cuts
@@ -256,12 +273,12 @@ v1.0 is a clean start (see [vision.md](vision.md), "Out of scope"). Storage keys
 
 ## Known issues found by the tests
 
-Recorded 2026-12-22 while writing the characterization tests. Each has a test in `tests/` whose name starts with `LOOKS WRONG` and that records the behavior as it is today. They are fixed together in the phase shown, not one at a time. When one is fixed, update its test and remove it from this list.
+Recorded 2026-12-22 while writing the characterization tests. Each has a test in `tests/` whose name starts with `LOOKS WRONG` and that records the behavior as it is today, unless it says it is only about wording. They are fixed together in the phase shown, not one at a time. When one is fixed, update its test and remove it from this list.
 
 | Fixed in | Covers | Issues |
 |---|---|---|
 | Phase 1 (logic audit) | Rules and scoring | 7 |
-| Phase 3 (day controls) | Locks and the state of a day | 7 |
+| Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 9 |
 
 ### Phase 1: logic audit
 
@@ -273,7 +290,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 **Scoring and the strength wave**
 
-- **[Phase 1] Taper and recovery days count as missed sessions.** Only the tournament days themselves are exempt. One tournament can add three missed days and trim the next week. (`scoring.test.js`)
+- **[Phase 1] Taper and recovery days count as missed sessions.** Only the tournament days themselves, and days with a practice, are exempt. One tournament can add three missed days and trim the next week. (`scoring.test.js`)
 - **[Phase 1] A tournament added after the weekend leaves its days marked missed.** Entering the same day as a game does correct it. (`scoring.test.js`)
 - **[Phase 1] Lifts logged as an outside activity count as 0% done.** The day is not marked missed, but it still pauses the wave and lowers adherence. (`progression.test.js`)
 
@@ -290,3 +307,5 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 - **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Trap Bar Deadlift, say it hurts, and Front Squat shows as done. (`limits.test.js`)
 - **[Phase 3] Undoing a limit does not restore a day you have started.** Exercises that were swapped or dropped stay that way. (`limits.test.js`)
 - **[Phase 3] Skipping an exercise you swapped in can drop its slot.** On a day you have started, the original exercise does not come back. (`limits.test.js`)
+- **[Phase 3] A regular league game gets the practice warm-up.** Only calendar events count as games. The day controls should let the player mark a day as practice or game. (`practice.test.js`)
+- **[Phase 3] The level names are confusing.** Medium and High are labelled "Game", and Max is labelled "Practice", though any of them can be either. This is only wording, so it has no test.

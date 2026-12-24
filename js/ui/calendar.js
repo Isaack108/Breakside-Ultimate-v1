@@ -2,7 +2,7 @@
 import { GAME_LEVELS } from '../data.js';
 import { esc, parseISODate, toISODate } from '../util.js';
 import { compliance, loadDateStatus, saveDateStatus, todayStr } from '../storage/state.js';
-import { getEffectiveStatus } from '../engine/calendar.js';
+import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { $, $$ } from './dom.js';
 import { showPanel } from './panels.js';
 import { calMonthAnchor, setCalMonthAnchor, setDayViewDate } from './view.js';
@@ -57,20 +57,22 @@ export async function renderCalendar(){
     editorEl.innerHTML = '';
   } else {
     const status = getEffectiveStatus(calSelectedDate);
-    const isEvent = status.source !== 'manual';
+    // A taper or recovery day can still have a practice; only the event itself is fixed.
+    const isEvent = status.source === 'event', inWindow = !isEvent && status.source !== 'manual';
     const comp = compliance[calSelectedDate];
     const btns = GAME_LEVELS.map(gl=>{
-      const on = !isEvent && !status.isOff && status.level === gl.level;
+      const on = !isEvent && !status.isOff && levelSet(calSelectedDate) === gl.level;
       return '<button class="hp-level-btn' + (on?' on':'') + '" style="' + (on?('background:'+gl.hex+';border-color:'+gl.hex+';'):'') +
         '" data-level="' + gl.level + '" ' + (isEvent?'disabled':'') + '>' + gl.abbr + '</button>';
     }).join('') +
-      (isEvent ? '' : '<button class="hp-level-btn' + (status.isOff ? ' on' : '') + '" data-off="1" aria-pressed="' + (status.isOff ? 'true' : 'false') + '"' +
+      (isEvent || inWindow ? '' : '<button class="hp-level-btn' + (status.isOff ? ' on' : '') + '" data-off="1" aria-pressed="' + (status.isOff ? 'true' : 'false') + '"' +
         (status.isOff ? ' style="background:var(--ink-dim);border-color:var(--ink-dim);"' : '') + '>Day off</button>');
     editorEl.innerHTML =
       '<div class="hp-cal-day-editor">' +
         '<div class="hp-cal-day-editor-title">' + parseISODate(calSelectedDate).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}) + '</div>' +
         '<div class="hp-level-btns">' + btns + '</div>' +
         (isEvent ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' Edit or delete the event below to change this.</div>' : '') +
+        (inWindow ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' You can still set a practice here. Edit or delete the event below to change the rest.</div>' : '') +
         (comp ? '<div class="hp-cal-day-editor-note">Logged: ' + comp.d + ' of ' + comp.p + ' prescribed — ' + comp.status + '.</div>' : '') +
         '<button class="hp-link-btn" id="hp-cal-open-day">Open this day ›</button>' +
       '</div>';

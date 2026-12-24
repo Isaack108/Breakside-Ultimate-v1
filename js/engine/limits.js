@@ -74,7 +74,8 @@ const LIMIT_TAGS = {
   s10:{catching:2, jumping:2, groin:1}, s11:{jumping:2, catching:1}, s12:{catching:1}, s13:{catching:1}, s18:{catching:2, cutting:1, jumping:2, groin:1},
   s14:{running:1, throwing:1, catching:1, speed:1, groin:1}, s15:{cutting:1, groin:1},
   g1:{hinge:2}, g2:{groin:2}, g9:{core:1}, g14:{jumping:1}, g15:{running:1, cutting:1},
-  g17:{jumping:1}, g18:{jumping:1}, g19:{jumping:2}, g20:{jumping:2, cutting:1, groin:1}, g21:{jumping:1}, g22:{jumping:1}
+  g17:{jumping:1}, g18:{jumping:1}, g19:{jumping:2}, g20:{jumping:2, cutting:1, groin:1}, g21:{jumping:1}, g22:{jumping:1},
+  g23:{running:1}, g26:{cutting:1, groin:1}, g27:{speed:1, running:1, groin:1}, g28:{running:1}
 };
 // What the editor says an area covers, at your tier.
 export const limitHint = area => (!isAdvanced() && area.foundationHint) || area.hint;
