@@ -1,7 +1,7 @@
 // The landing check and fitness tests on screen: the gate's progress, past results, when to
 // test, and the form.
 import { addDays, esc, mondayOf } from '../util.js';
-import { loadDateStatus, saveTests, tests, todayStr } from '../storage/state.js';
+import { loadDateStatus, readinessCache, saveTests, tests, todayStr } from '../storage/state.js';
 import {
   BOX_DRILLS, CHECK_DRILLS, drillsResult, dueNote, isTestDay, JUDGES, landingResult, LANDING_SESSIONS_REQUIRED, lastCheck, makeResult,
   resultToday, testsClosed, testsDue, tierGateStatus
@@ -51,7 +51,7 @@ export async function showTestsWhen(el){
 
 // The card on Today, on a good day for what is due.
 export const testDayHtml = d => !isTestDay(d) ? '' : '<div class="hp-ref-card"><h3>Good day to test</h3><div class="hp-sub" style="margin-top:0">' + esc(dueNote(testsDue(d.back))) +
-  ' Warm up as planned, then do it in place of today\'s sprints, jumps and landing drills, and tick those.</div>' +
+  (readinessCache[todayStr] && readinessCache[todayStr].logged ? '' : ' Check in first: test only if you feel fresh.') + ' Warm up as planned, then do it in place of today\'s sprints, jumps and landing drills, and tick those.</div>' +
   '<div class="hp-btn-row"><button class="hp-btn primary" id="hp-dv-tests">Open the landing check and tests</button></div></div>';
 
 // ---------- render: the landing check and tests ----------
@@ -75,8 +75,8 @@ function renderTestForm(closed, old){
   if(closed){ body.innerHTML = '<div class="hp-scale-preview" style="font-size:13px">' + esc(closed) + '</div>'; return; }
 
   const drill = (x, group) => '<div class="hp-field"><label>' + x.name + (x.legs ? ', each leg' : '') + '</label><div class="hp-readiness-note" style="margin:0 0 8px">' + x.how + '</div>' +
-    '<div class="hp-lim-seg" role="radiogroup" aria-label="' + x.name + '">' + [['true', 'Clean'], ['false', 'Not clean']].map(([v, label])=>
-      '<button type="button" role="radio" class="hp-lim-btn ' + (v === 'true' ? 'full' : 'easy') + '" data-group="' + group + '" data-drill="' + x.key + '" data-v="' + v + '">' + label + '</button>').join('') + '</div></div>';
+    '<div class="hp-readiness-buttons" role="radiogroup" aria-label="' + x.name + '">' + [['true', 'Clean'], ['false', 'Not clean']].map(([v, label])=>
+      '<button type="button" role="radio" class="hp-readiness-btn-option" data-group="' + group + '" data-drill="' + x.key + '" data-v="' + v + '">' + label + '</button>').join('') + '</div></div>';
   body.innerHTML =
     '<p class="hp-lim-intro">After your warm-up, while fresh. Leave out anything you don\'t do today.</p>' +
     '<div class="hp-lim-group">Landing check</div>' +
@@ -101,7 +101,7 @@ function renderTestForm(closed, old){
   const paint = ()=>{
     $$('[data-drill]', body).forEach(b=>{
       const on = String((b.dataset.group === 'box' ? box : answers)[b.dataset.drill]) === b.dataset.v;
-      b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.classList.toggle('selected', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
     });
     $$('[data-by]', body).forEach(b=> b.classList.toggle('selected', b.dataset.by === by));
     $('#hp-test-box', body).style.display = boxShown() ? '' : 'none';

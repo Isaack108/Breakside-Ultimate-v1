@@ -205,7 +205,7 @@ export function returnNotes(back){
   if((back.hurt || back.wait) && noRuns) out.push('Hard cuts, jumps and all-out sprints wait for accelerations, which your limits leave out for now.');
   else if(back.hurt) out.push('Hard cuts, jumps and all-out sprints wait until walking, jogging and then your accelerations are pain-free. Tick the accelerations once they are.');
   else if(back.wait) out.push('Do one acceleration session first. Then hard cuts, jumps and all-out sprints return.');
-  if(back.low) out.push('Your last landing check wasn\'t clean' + (back.noOneLeg ? ', so landings stay low and on two feet for now' : ', so landings stay short') + '. Harder jumps, jump catches and layouts wait for a clean one. Retest on a speed day from ' + formatShort(back.checkFrom) + '.');
+  if(back.low) out.push('Your last landing check wasn\'t clean' + (!back.smallLandings ? ', so from tomorrow landings are low and on two feet' : back.noOneLeg ? ', so landings stay low and on two feet for now' : ', so landings stay short') + '. Harder jumps, jump catches and layouts wait for a clean one. Retest on a speed day from ' + formatShort(back.checkFrom) + '.');
   else if(back.noJumps && !back.weeks) out.push('Reactive jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it on the Athlete tab.');
   return out;
 }
