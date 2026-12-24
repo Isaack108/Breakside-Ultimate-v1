@@ -134,10 +134,11 @@ export async function freezeDay(d, rows, why, preview){
   if(!d || d.status.isOff || (planCache[d.dateStr] && !planCache[d.dateStr].preview)) return;
   const plan = { v:2, why, tier: settings.tier, counts: Object.assign({}, d.planned || d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
     rows: storedRows(d.fullRows || rows) };
-  // The trained weeks its doses came from, what the warm-up is for, how many Nordics,
+  // The trained weeks its doses came from, its lifting step, what the warm-up is for, how many Nordics,
   // flying sprints and jumps, and whether its landings are the small dose, so nothing later rewords the day.
   if(d.weeks !== undefined) plan.weeks = d.weeks;
   ['sprintWeeks', 'landingWeeks'].forEach(k=>{ if(d[k] !== undefined && d[k] !== d.weeks) plan[k] = d[k]; });
+  if(d.lifts && plan.rows.some(r=>r.color === 'orange')) plan.lifts = d.lifts;
   if(d.session) plan.session = d.session;
   if(d.nordicSets) plan.nordicSets = d.nordicSets;
   if(d.groinSets && d.groinSets !== d.nordicSets) plan.groinSets = d.groinSets;

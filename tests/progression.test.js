@@ -31,16 +31,20 @@ test('the wave runs Monday to Sunday, whatever day it started', async () => {
   assert.deepEqual(['2026-03-08', '2026-03-09'].map(d => app.call('getProgressionWeek', d)), [1, 2]);
 });
 
-test('training every session: weeks advance, and lifts change only with a new wave', async () => {
-  const app = await openMonday();
-  await app.liveThrough(MON, '2026-04-05', everything);
-  assert.deepEqual(waveWeeks(app), [1, 2, 3, 4, 1, 2]);
-  const mainLift = [];
-  for(const m of MONDAYS.slice(0, 5)){
-    const w = await app.openWeek(m);
-    mainLift.push(w.rowsByDate[app.call('addDays', m, 2)].find(r => r.color === 'orange').ex.id);
+test('training every session: weeks advance, and only Advanced lifts change with a new wave', async () => {
+  const mainLift = {};
+  for(const tier of ['foundation', 'advanced']){
+    const app = await openMonday();
+    app.set('settings.tier', tier);
+    await app.liveThrough(MON, '2026-04-05', everything);
+    assert.deepEqual(waveWeeks(app), [1, 2, 3, 4, 1, 2]);
+    mainLift[tier] = [];
+    for(const m of MONDAYS.slice(0, 5)){
+      const w = await app.openWeek(m);
+      mainLift[tier].push(w.rowsByDate[app.call('addDays', m, 2)].find(r => r.color === 'orange').ex.id);
+    }
   }
-  assert.deepEqual(mainLift, ['o1', 'o1', 'o1', 'o1', 'o2']);
+  assert.deepEqual(mainLift, { foundation: Array(5).fill('o23'), advanced: ['o20', 'o20', 'o20', 'o20', 'o21'] });
 });
 
 test('a week of ignored sessions pauses the wave', async () => {
@@ -247,7 +251,7 @@ test('lifts logged as an outside activity move the wave on; other activities do 
     app.set('activities', ['2026-03-04', '2026-03-06'].map((date, i) => ({ id: 'a' + i, date, type, min: 60 })));
     await app.liveThrough(MON, '2026-03-09', r => !['orange', 'prevention', 'green'].includes(r.color));
     const { p, d, status, op, od } = app.get('compliance')['2026-03-04'];
-    assert.deepEqual({ p, d, status, op, od }, { p: 9, d: 0, status: 'external', op: 6, od: 0 });
+    assert.deepEqual({ p, d, status, op, od }, { p: 7, d: 0, status: 'external', op: 4, od: 0 });
     return app.call('getProgressionWeek', '2026-03-09');
   };
   assert.deepEqual([await waveAfter('Weights'), await waveAfter('Run')], [2, 1]);

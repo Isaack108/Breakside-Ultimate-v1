@@ -12,7 +12,7 @@ import { levelSet, SEASON_GAME_WINDOW, sessionOn } from './calendar.js';
 import { applyCheckIn, countsLeft } from './check-in.js';
 import { clearOfHardDays } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
-import { doseLifts, liftTarget } from './lifting.js';
+import { doseLifts, LIFT_KINDS, liftKindOf, liftKindsFor, liftSlot, liftTarget, pickLift } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAboveStage, isBuild } from './limits.js';
 import {
   blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
@@ -34,6 +34,7 @@ const storedColor = p => colorOfCategory(p.catKey) || p.color;
 const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
 
 const STAGE_SLOT = ':stage';
+const isLift = catKey => LIFT_KINDS.indexOf(catKey) >= 0;
 
 // In a return from time away, training takes less time as well (see estMinutes in data.js).
 const easeTimes = (rows, d) => !d.back || d.back.share === 1 ? rows : rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || isFlying(r.baseExId) ? r
@@ -68,6 +69,23 @@ function buildWeekRows(days){
   let landingTurn = weekIndex(seedMonday);
   // Days with easier throwing so far, which take turns.
   let easyThrows = 0;
+  // Foundation's and Build's lifts: one squat, hinge, push and pull, from two sessions that
+  // take turns within the week. `kept` is the kinds a started day has already.
+  const onlyLift = days.filter(d=>d.counts.orange > 0 && !d.liftMoved).length < 2, kindsHad = new Set();
+  let liftDays = 0;
+  const countLifts = (d, rows)=>{
+    const lifts = rows.filter(r=>r.color === 'orange');
+    if(d.liftMoved || !lifts.length) return;
+    lifts.forEach(r=>kindsHad.add(liftKindOf(r.baseExId)));
+    liftDays++;
+  };
+  const liftRows = (d, kept)=>{
+    const pick = kind => pickLift(kind, liftDays % 2, d.lifts), cats = catsForPlan('orange', d.openSteps, d.lifts);
+    return liftKindsFor(d.counts.orange, onlyLift, kindsHad, pick).filter(kind=>kept.indexOf(kind) < 0).map(kind=>{
+      const cat = cats.find(c=>c.key === kind), ex = pick(kind), slotKey = liftSlot(d.day, kind, ex.id, d.lifts), order = LIFT_KINDS.indexOf(kind);
+      return makeRow('orange', cat, findSwap(cat, (overridesCache[d.dateStr] || {})[slotKey]) || ex, ex, slotKey, 0, order, null);
+    }).map((r, i)=>Object.assign(r, { orderIndex: i + 1 }));
+  };
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
     const dose = list => easeTimes(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d), d);
@@ -96,9 +114,15 @@ function buildWeekRows(days){
     // one that fits in the same category, or dropped if none does. So is one from a stage
     // you have gone back from, unless it is ticked. Finished days stay exactly as they were scored.
     if(d.plan){
-      const live = d.dateStr >= todayStr;
+      const live = d.dateStr >= todayStr, ticked = checklistCache[d.dateStr] || new Set();
+      let liftsAt = -1;
       d.plan.rows.forEach(p=>{
         const color = storedColor(p);
+        // Back on the first lifts, or down from Advanced's: what isn't ticked is planned again below.
+        if(color === 'orange' && d.newLifts){
+          if(liftsAt < 0) liftsAt = rows.length;
+          if(!ticked.has(p.slotKey)) return;
+        }
         let cat = findCategory(color, p.catKey);
         const baseEx = plannedExercise(p);
         let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
@@ -106,28 +130,30 @@ function buildWeekRows(days){
         // A swap saved in a later stage gives way to what was planned, on finished days too.
         const stage = live ? undefined : d.plan.tier || 'advanced';
         if(exercise !== baseEx && isAboveStage(exercise, cat, stage) && !isAboveStage(baseEx, cat, stage)) exercise = baseEx;
-        const above = live && !(checklistCache[d.dateStr] || new Set()).has(p.slotKey) && (isAboveStage(exercise, cat) ||
+        const above = live && !ticked.has(p.slotKey) && (isAboveStage(exercise, cat) ||
           // From Advanced to Build, Build's own work needs its step open too.
           (d.plan.tier === 'advanced' && isBuild() && !!exercise.step && d.openSteps.indexOf(exercise.step) < 0));
         let slotKey = p.slotKey;
         if(above || (live && exerciseBlocked(exercise))){
-          const own = catsForPlan(color, d.openSteps), same = own.find(c=>c.key === p.catKey);
+          const own = catsForPlan(color, d.openSteps, d.lifts), same = own.find(c=>c.key === p.catKey);
           // A lift-and-jump pair becomes the plain lift.
           const plain = !same && cat && cat.supersedes ? own.find(c=>c.key === cat.supersedes) : null;
           if(above && cat.placed) return;
           if(plain) cat = plain;
           // The plain lift that stands in for a lift-and-jump pair is of a kind Advanced no longer plans.
-          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && p.catKey === 'squat_hinge' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
+          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && color === 'orange' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
           // and flying sprints to nothing: the rest of their category is all-out sprints.
-          const alt = fits && !isFlying(p.exId) ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+          const alt = isLift(p.catKey) ? pickLift(p.catKey, liftDays % 2, d.lifts) : fits && !isFlying(p.exId) ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
             : p.catKey === JUMPS_CAT ? sameJumpSlot(x.id, p.exId) && !exerciseBlocked(x)
             : p.catKey === SESSION_WARM_UP ? samePart(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;
           // The swap becomes the day's planned exercise, so it is what the day
           // keeps once it is over.
           exercise = alt; planned = alt;
+          // A lift already ticked keeps its slot, and with it the tick.
+          if(isLift(p.catKey) && !ticked.has(slotKey)) slotKey = liftSlot(d.day, p.catKey, alt.id, d.lifts);
           // One from a stage you have left gives its stand-in a slot of its own, so that a tick never
           // counts as the harder exercise.
           if(above){
@@ -140,6 +166,11 @@ function buildWeekRows(days){
         if(p.catKey === THROWING_CAT && !isHardThrow(planned)) easyThrows++;
         rows.push(makeRow(color, cat, exercise, planned, slotKey, p.occurrence, p.orderRank, p.orderIndex));
       });
+      if(d.newLifts){
+        const done = rows.filter(r=>r.color === 'orange').map(r=>liftKindOf(r.ex.id) || (r.catKey === 'contrast_complex' ? r.baseExId === 'o21' ? 'lift_hinge' : 'lift_squat' : ''));
+        rows.splice(liftsAt, 0, ...liftRows(d, done));
+      }
+      countLifts(d, rows);
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
       if(d.plan.rows.some(p=>p.color === 'skill')) skillSession++;
       if(d.landing) landingTurn++;
@@ -157,7 +188,12 @@ function buildWeekRows(days){
       return;
     }
     COLOR_ORDER.forEach(color=>{
-      let categories = catsForPlan(color, d.openSteps);
+      let categories = catsForPlan(color, d.openSteps, d.lifts);
+      if(color === 'orange' && d.lifts !== 'advanced'){
+        if(d.counts.orange > 0) rows.push(...liftRows(d, []));
+        countLifts(d, rows);
+        return;
+      }
       // The Nordic and ankle blocks the week put on this day (see computeCustomWeek).
       // The warm-up and landing drills are added below, because they come first.
       if(color === 'prevention'){

@@ -1,7 +1,8 @@
 // The card on Today that asks what kept the player away, and says how the plan eases them back.
 import { esc } from '../util.js';
 import { saveSettings, settings, todayStr } from '../storage/state.js';
-import { isAdvanced, limitsActive } from '../engine/limits.js';
+import { liftingStep } from '../engine/lifting.js';
+import { limitsActive } from '../engine/limits.js';
 import { adviceFor } from '../engine/readiness.js';
 import { returnNotes, tickedToday, timeAwayToday } from '../engine/time-away.js';
 import { $, $$ } from './dom.js';
@@ -54,7 +55,7 @@ export function timeAwayCardHtml(){
   if(asking && asking !== 'why') return '<div class="hp-ref-card" id="hp-away-card"><h3>How long were you away?</h3>' + buttons(LENGTHS, 'away-days') + cancel + '</div>';
   if(ask || asking) return '<div class="hp-ref-card" id="hp-away-card"><h3>What kept you away?</h3>' +
     '<div class="hp-sub" style="margin-top:0">' + (away && !(today && today.asked) ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back. Tick what you do and this won\'t ask.' +
-      (away >= 14 && isAdvanced() ? ' Whatever you answer, the lifting wave starts again at week 1.' : '') +
+      (away >= 14 && ['light', 'steady', 'heavy', 'advanced'].indexOf(liftingStep(todayStr)) >= 0 ? ' Whatever you answer, the lifting wave starts again at week 1.' : '') +
       '</div>' + (notes.length ? '<div class="hp-sub">Until you answer: ' + esc(notes.join(' ')) + '</div>' : '') +
     buttons(REASONS, 'away-why') + (ask ? '' : cancel) + '</div>';
   if(!notes.length && !(today && adviceList(today.why))) return '';

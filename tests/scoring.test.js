@@ -139,8 +139,8 @@ test('opening a recent week does write: it re-scores a past day whose setting ch
 });
 
 test('LOOKS WRONG: marking a finished day off and back on rebuilds it from today\'s rules', async () => {
-  // Two taps on the same button. The day was trap bar deadlifts; an injury limit
-  // added since turns the finished, ticked slot into front squats.
+  // Two taps on the same button. An injury limit added since takes a
+  // finished, ticked hinge out of it.
   const app = await openMonday();
   await goTo(app, WED + 'T18:00');
   await app.tick(WED);
@@ -150,8 +150,8 @@ test('LOOKS WRONG: marking a finished day off and back on rebuilds it from today
   await app.markOff(WED);
   await app.openWeek(MON);
   await app.markOff(WED);
-  assert.equal(done, 'g16 o1 o4 o8 o10 o12 o14 g1 g2');
-  assert.equal(idsOn(await app.openWeek(MON), WED), 'g16 o2 o4 o8 o10 o12 o14 g2');
+  assert.equal(done, 'g16 o23 o25 o27 o9 g1 g2');
+  assert.equal(idsOn(await app.openWeek(MON), WED), 'g16 o23 o27 o9 g2');
   assert.equal(statusOf(app, WED), 'complete');
 });
 

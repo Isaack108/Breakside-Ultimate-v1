@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 16 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 17 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -437,7 +437,7 @@ A subagent reviewed the first draft as a skeptical strength and conditioning coa
 
 ## Still open
 
-**Who checks the illness and injury wording, the groin limit, and the advice after low check-ins?** A clinician should read the advice in [change 5](#5-coming-back-after-time-away) and the pain question in [change 6](#6-the-two-tap-check-in) before release. They should also check [what the groin limit covers](../training-principles.md#injury-limits), built in PR 4, and [when the app suggests a clinician](../training-principles.md#readiness) after weeks of low check-ins, built in PR 5. PR 7 built the check-in's pain, illness and sore-spot wording, so that is ready to read now. PR 12 can be built first, but v1.0 should not ship without this check.
+**Who checks the illness and injury wording, the groin limit, and the advice after low check-ins?** A clinician should read the advice in [change 5](#5-coming-back-after-time-away) and the pain question in [change 6](#6-the-two-tap-check-in) before release. They should also check [what the groin limit covers](../training-principles.md#injury-limits), built in PR 4, and [when the app suggests a clinician](../training-principles.md#readiness) after weeks of low check-ins, built in PR 5. PR 7 built the check-in's pain, illness and sore-spot wording, so that is ready to read now. PR 17 added overhead pressing for beginners, which stays on a day with one sore spot in the shoulder: is that right? PR 12 can be built first, but v1.0 should not ship without this check.
 
 The other points raised here were settled on 22 December 2026 and are in [decisions.md](../decisions.md#decisions).
 
@@ -463,7 +463,7 @@ Each row is one small pull request. Safety comes first.
 | 14 (built) | Arm care and hard-throwing limit | 9 | Small | 8 |
 | 15 (built) | New tests, landing check and gate. Also trained weeks that grow while a limit removes sprints or jumps, and weeks judged only on the days scored | 20 | Medium | 10 |
 | 16 (built) | The Build stage; the override stops there. Repeat sprints and shuttles wait for PR 23 | Middle stage | Medium | 11, 15 |
-| 17 | Beginner lifts, and the step up to barbells | 14 | Medium | 3, 10 |
+| 17 (built) | Beginner lifts, and the step up to barbells | 14 | Medium | 3, 10 |
 | 18 | Season dates in setup | 13 | Medium | |
 | 19 | Post-season weeks | 18 | Small | 12, 18 |
 | 20 | Tapers that shrink, with main events | 11 | Medium | 18 |

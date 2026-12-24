@@ -16,6 +16,21 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Beginners lift dumbbells first, and choose when to start barbells
+
+PR 17 of the [change plan](research/change-plan.md#14-beginner-lifting), built: change 14, option B. The rules are in [training-principles.md](training-principles.md#the-lifting-steps), and the reasons in [the plan](plans/pr-17.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **Four lifts a session instead of six.** Core lifts, med-ball throws and carries wait for Advanced.
+- **The same two sessions every week.** Lifts used to change with each wave.
+- **The trap bar is a first lift,** because section 4 calls it a good choice for learning. *No barbells where I train* swaps it for dumbbells.
+- **Barbells don't start beside a tournament, under a leg limit or while easing back,** even after a yes. The week a leg limit is cleared stays on the first lifts too.
+- **3 sets with barbells,** in the wave too, where Advanced has 4.
+- **RPE 8–9 needs a finished wave as well as 8 weeks.** Weeks alone would have let tournaments skip the wave at RPE 8.
+- **"This hurts" on a barbell lift takes out every barbell lift of its kind.** The review found that a sore back from Romanian deadlifts would have been given the trap bar. Advanced's own rule is unchanged.
+- **Advanced's lifts wait for the steps,** for players who unlock it from now on. Those already in it keep their plan exactly, and keep barbells if they go back a stage.
+- **Overhead pressing is new for beginners, and stays on a day with one sore spot in the shoulder,** like all upper-body lifts there. For the clinician who reads the check-in wording.
+- **On the previous version** a started day's new lifts say "Exercise no longer in the bank", days not started have the old six lifts, and editing limits drops a "This hurts" on a new lift.
+
 ### Build opens one kind of work at a time, and the override stops there
 
 PR 16 of the [change plan](research/change-plan.md#the-middle-stage), built: the middle stage, option B. The rules are in [training-principles.md](training-principles.md#the-build-stage), and the reasons in [the plan](plans/pr-16.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
@@ -211,13 +226,14 @@ PR 4 of the [change plan](research/change-plan.md#8-injury-limits), built: chang
 
 ### Foundation lifts lighter, and steps up after four sessions
 
-PR 3 of the [change plan](research/change-plan.md#14-beginner-lifting), built: change 14, option A. The rules are in [training-principles.md](training-principles.md#foundation-lifting).
+PR 3 of the [change plan](research/change-plan.md#14-beginner-lifting), built: change 14, option A. The rules are in [training-principles.md](training-principles.md#the-lifting-steps).
 
 - **Effort rises to RPE 7–8 after four sessions,** as change 14's table says. The build order said RPE 7 at most. The owner chose the table: the report's novice template stops 1–3 reps short of failure and says novices need progressively heavier loading, and Foundation lasts 8 or more weeks, so 3–4 reps left the whole time would under-load it.
 - **Never to failure in Foundation.** The first lift of every session says so.
 - **It counts lifting sessions, not trained weeks.** A session is a finished day with at least half its lifts ticked. The count is taken on Monday, so the dose never changes partway through a week.
 - **A finished or started day keeps the dose of the tier it was built in.** The day's frozen plan now stores the tier. Otherwise unlocking Advanced would show old 2x8 days as 4x5.
-- **Left for later:** new beginner lifts, fewer lifts in a session and the step up to barbells (PR 17), and real deloads (PR 22). Until then week 4 still cuts exercises, at the same effort.
+- **Added since:** new beginner lifts, fewer lifts in a session and [the step up to barbells](#beginners-lift-dumbbells-first-and-choose-when-to-start-barbells) (PR 17).
+- **Left for later:** real deloads (PR 22). Until then week 4 still cuts exercises, at the same effort.
 
 ### Foundation has no top speed, 180° turns or repeat sprints
 
@@ -417,7 +433,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 - **[Phase 3] Unlocking a day you locked and then trained can erase the workout.** The stored plan is dropped, so if the schedule has changed since, a fully ticked day can become a rest day with no score. (`scoring.test.js`)
 - **[Phase 3] A locked day keeps its full lift after it is marked off or becomes a game day.** (`week.test.js`)
 - **[Phase 3] Marking a finished day off and back on rebuilds it from today's rules.** Its exercises can change while its ticks stay. (`scoring.test.js`)
-- **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Trap Bar Deadlift, say it hurts, and Front Squat shows as done. (`limits.test.js`)
+- **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Single-Arm DB Row, say it hurts, and Backpack Row shows as done. (`limits.test.js`)
 - **[Phase 3] Undoing a limit does not restore a day you have started.** Exercises that were swapped or dropped stay that way. (`limits.test.js`)
 - **[Phase 3] Skipping an exercise you swapped in can drop its slot.** On a day you have started, the original exercise does not come back. (`limits.test.js`)
 - **[Phase 3] A regular league game gets the practice warm-up.** Only calendar events count as games. The day controls should let the player mark a day as practice or game. (`practice.test.js`)

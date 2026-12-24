@@ -50,7 +50,7 @@ Volume is counted in units. A unit is a slot, not a set, rep, minute or load, an
 
 Counts are for the Foundation tier with no injury limits. Blue ignores this table: each session follows a season template of one or two drills.
 
-So a weekly Orange target of 6 means two full sessions. Sets and reps come from the exercise bank, or from [Foundation's own dose](#foundation-lifting), and do not change with units. **The system cannot measure how much work was done**: it cannot tell a heavy squat session from a light one.
+So a weekly Orange target of 6 means two full sessions. Sets and reps come from the exercise bank, or from [the lifting steps](#the-lifting-steps), and do not change with units. **The system cannot measure how much work was done**: it cannot tell a heavy squat session from a light one.
 
 ## Weekly targets
 
@@ -214,7 +214,7 @@ The report leaves training around an injury to clinicians, so all of this is our
 - **Groin & inner thigh, loaded hard:** Copenhagen planks, sideways bounds, and hard cuts and turns, which include small-sided games.
 - **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, repeat sprints and shuttles, and layouts.
 - **There is no shoulder area,** so *Pushing* and *Pulling & grip* also take out hard throwing and arm care, on Easier as well as Skip for hard throwing. *Pushing* leaves the grip exercise. On Easier, arm care stays. Saying that one hard throw hurts takes out all of them.
-- **"This hurts" covers what would hurt the same way:** one top-speed sprint takes out all of them, a landing drill takes out every hard jump, full-speed cuts take out 5-10-5s, and any acceleration or top-speed sprint takes out both.
+- **"This hurts" covers what would hurt the same way:** one top-speed sprint takes out all of them, a landing drill takes out every hard jump, full-speed cuts take out 5-10-5s, and any acceleration or top-speed sprint takes out both. On the lifting steps, a first lift takes out the harder ones of its kind, and a barbell lift every barbell lift of its kind. Advanced's plain lifts are still taken out one at a time.
 - **What a groin Skip keeps:** tempo and easy running, moderate-speed stops, bike work, lifts, throwing, and two-foot and forward landings.
 - **The field warm-up under a groin Skip** is straight ahead only, with easy runs under 70% instead of build-ups.
 - **All-out bike and rower work uses *Squats & lunges* lightly.** With that skipped, conditioning is running or easy aerobic work.
@@ -306,25 +306,33 @@ The app asks "What kept you away?" after five empty days, and eases the player b
 - **Taper and recovery days don't start a gap,** because rest is the plan then.
 - **A short gap leaves a practice or game alone.** Otherwise players with one league night a week would be told to sit out every week.
 
-## Foundation lifting
+## The lifting steps
 
-A beginner used to get 4x5 squats and deadlifts, at RPE 8–9 by week 3. The [research report](research/field-sports-training.md)'s novice template is 2–3 sets of 6–12, stopping 1–3 reps short of failure, with more weight once every set reaches the top of the range (section 4 [syn]).
+Foundation and Build have four lifts a session: a squat, a hinge, a push and a pull. That is the [research report](research/field-sports-training.md)'s weekly template (section 4 [syn]). Its novice dose is 2–3 sets of 6–12, stopping 1–3 reps short of failure, with more weight once every set reaches the top of the range.
 
-| | Sets and reps | RPE | Reps left |
+| Step | Lifts | Sets and reps | RPE |
 |---|---|---|---|
-| First 4 lifting sessions | 2x8 | 6–7 | 3–4 |
-| After that | 3x6-10 | 7–8 | 2–3 |
+| First 4 lifting sessions | First lifts | 2x8 | 6–7 |
+| After that | First lifts | 3x6-10 | 7–8 |
+| First 4 weeks with barbells | Barbell lifts | 3x8 | 6–7 |
+| After those | Barbell lifts | 3x6 on barbell squats and hinges and the trap bar, 3x8 on the rest | 6–7, 7–8, 8–9, 6–7 over the wave; 7–8 every week in-season |
 
-- **Why effort rises:** novices need progressively heavier loading to build strength. Foundation lasts at least 16 weeks today, so 3–4 reps left the whole time would under-load it.
-- **Never to failure.** The first lift of each session says so, and how to pick the weight.
-- **A session counts** on a finished day with at least half its lifts ticked. Sessions are counted up to the Monday of the week in question, so the dose never changes partway through a week. With one lift a week in-season, the first step lasts four weeks.
-- **Med-ball throws and carries** keep their reps or distance, because throws should stay fast and a carry has no reps to count. Only their sets change.
-- **The wave still runs underneath.** It decides which lifts you get and cuts volume in week 4, but doesn't change effort.
-- **Finished and started days keep the tier they were built in,** so unlocking Advanced doesn't change them.
+- **Why effort rises:** novices need progressively heavier loading to build strength. 3–4 reps left the whole time would under-load them.
+- **RPE 8–9 waits for 8 barbell weeks and a finished wave.** The first wave is RPE 8 at most, as [change 14](research/change-plan.md#14-beginner-lifting) says. If tournaments pause that wave, it still has to be finished.
+- **Never to failure.** The first loaded lift of each session says so, and how to pick the weight.
+- **Two sessions alternate within a week, and one lift a week is always the first.** The same squat, hinge, push and pull every week keep it familiar. It has no split squat or lunge, which section 4's template lists; one is in the swap menu.
+- **Short days** in a week with two lifts have a squat, a hinge, and a push on one and a pull on the other. A week's only lift keeps all four.
+- **The player chooses barbells,** after 8 sessions and when every rep was clean. Only they can judge that. They start on a Monday with no tournament that week or in the 7 days after, and not under a leg limit or while easing back. All of that is checked again until the first barbell session is ticked.
+- **A barbell week** has a day with at least half its lifts ticked and a barbell squat or hinge among them. Goblet squats under a limit don't count.
+- **Bodyweight lifts have more reps instead of weight:** 6–12, then 8–15, with an easier and a harder version on the card. Section 9 progresses no-gym work by harder versions, a backpack or reps; the numbers are ours.
+- **A session counts** on a finished day with at least half its lifts ticked. Sessions are counted up to the Monday of the week in question, so a step never changes partway through a week.
+- **The wave still runs underneath** and cuts volume in week 4 at every step. It changes effort only after the first 4 barbell weeks.
+- **Advanced's lifts come after the steps** for anyone who unlocks it from now on: 8 barbell weeks and a finished wave. Earlier ones keep their lifts. A player who trained in Advanced and goes back a stage keeps barbells.
+- **Finished and started days keep the step they were built in.** The exception is going back to the first lifts, which replaces the lifts still unticked.
 
 ## The 4-week strength wave
 
-The RPE column is for Advanced. Foundation uses the table above, whatever the week.
+The RPE column is for Advanced, and for barbell lifts after their first 4 weeks. Before that, [the lifting steps](#the-lifting-steps) set effort.
 
 | Week | RPE | Volume |
 |---|---|---|
@@ -337,8 +345,8 @@ The RPE column is for Advanced. Foundation uses the table above, whatever the we
 - **The wave pauses** in a week with any taper, event or recovery day, and in a finished week where under half the lift exercises were ticked or nothing is on record. A day whose lifts were logged by hand counts as done. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
 - **The wave restarts at week 1** after 14 days in a row with no training, or after two full Monday-to-Sunday weeks with no lifting. Both numbers are ours (tier C). The report says to build up gradually after a layoff (section 6 [C], about throwing and running) but has nothing on a break from lifting. Its closest finding is that lifting every second week lost strength over a season, where weekly lifting kept it (section 4 [A]).
 - **Training** is anything ticked, a Medium-or-harder game or practice, a tournament, a logged set or a logged activity. **Lifting** is a ticked lift, a logged set, or an activity logged on a lift day with nothing ticked.
-- **A restart keeps the same lifts,** because familiar ones cause less soreness. In Foundation it changes only which lifts come next and when week 4 falls, since effort doesn't follow the wave.
-- **The same lifts stay for a whole wave**, so week 1 and week 3 can be compared.
+- **A restart keeps the same lifts,** because familiar ones cause less soreness. On the first lifts it changes only when week 4 falls.
+- **The same lifts stay for a whole wave**, so week 1 and week 3 can be compared. The lifting steps keep theirs throughout.
 
 ## Season phase
 
@@ -554,7 +562,8 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Recovery-week thresholds | 0.4 and 0.6 | C |
 | Daily ceiling | 7 weighted units | C |
 | Skill load weight | 0.5 | C |
-| Foundation lifting: sets, reps, effort and the 4 sessions before the step up | See [Foundation lifting](#foundation-lifting) | C |
+| The lifting steps: sets, reps, effort, 4 and 8 sessions, 4 and 8 barbell weeks | See [The lifting steps](#the-lifting-steps) | C |
+| Barbells: days clear of a tournament after the first week, and before asking again | 7 and 14 | C |
 | Exercise choice, and sets and reps in Advanced | See the exercise bank | Provenance unknown for those inherited from version 1; not evaluated |
 
 These have no tier because they came after the dossier or were not rated in it:
@@ -633,7 +642,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, arm care, one hard throwing day a week, a throwing build-up, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, easing back after time away, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, beginner lifts and the step up to barbells, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, arm care, one hard throwing day a week, a throwing build-up, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, easing back after time away, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

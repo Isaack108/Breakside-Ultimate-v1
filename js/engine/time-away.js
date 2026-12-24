@@ -197,6 +197,12 @@ export function timeAwayToday(){
     back: returnOn(st, todayStr, sessionOn(todayStr) !== null) };
 }
 
+// Whether a return, or an injury the player told the app about, is still easing the plan.
+export function easingBackNow(){
+  const { back } = timeAwayToday();
+  return !!back && (back.weeks > 0 || back.hurt);
+}
+
 // ---------- in words ----------
 const percentOf = share => Math.round(share * 100) + '%';
 // What easing back does to a day, one sentence for each part that applies.

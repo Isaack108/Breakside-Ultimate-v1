@@ -37,8 +37,8 @@ test('a tournament weekend with a Tuesday practice (the Tournament Weekend prese
   const w = await app.openWeek(MON);
   assert.deepEqual(summarize(w), [
     'Mon rest: -',
-    'Tue game3: green 2 +hamstring +arm',
-    'Wed open: orange 4, skill 1 +ankle',
+    'Tue game3: green 2 +hamstring',
+    'Wed open: orange 4, skill 1 +ankle +arm',
     'Thu taper: skill 1, green 1',
     'Fri taper: skill 1, green 1',
     'Sat event: green 3',
@@ -98,7 +98,7 @@ test('an in-season week: two practices and a Sunday game, every week', async () 
   assert.equal(w.minLifts, 1);
   assert.deepEqual(targets(w), [3, 4, 1, 4]);
   assert.deepEqual(w.unplaced, { orange: 2, red: 2, blue: 1, skill: 0 });
-  assert.equal(idsOn(w, '2026-03-13'), 'g15 g17 g18 g20 g22 r16 o1 o4 o8', 'sprints come before the lift');
+  assert.equal(idsOn(w, '2026-03-13'), 'g15 g17 g18 g20 g22 r16 o23 o25 o27 o9', 'sprints come before the lift');
 });
 
 test('season phase from the calendar: event distance and number of games', async () => {
@@ -231,7 +231,7 @@ test('LOOKS WRONG: a locked day keeps its full lift after it is marked off, or b
   await app.markOff(WED);
   const off = await app.openWeek(MON);
   assert.equal(summarize(off)[2], 'Wed off: orange 4');
-  assert.equal(idsOn(off, WED), 'g16 o1 o4 o8 o10 o12 o14');
+  assert.equal(idsOn(off, WED), 'g16 o23 o25 o27 o9');
   await app.setGame(WED, 4);
   assert.equal(summarize(await app.openWeek(MON))[2], 'Wed game4: orange 4');
 });

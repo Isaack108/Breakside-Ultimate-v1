@@ -16,6 +16,7 @@ import { snapshotRecentWeeks } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { checkInChartHtml, wireCheckInChart } from './check-in-chart.js';
 import { $, $$, toast } from './dom.js';
+import { liftingStepsHtml, wireBarbells } from './lifting.js';
 import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
@@ -114,6 +115,8 @@ export function renderAthlete(){
       '</div>' +
     '</div>' +
 
+    liftingStepsHtml() +
+
     '<div class="hp-ref-card" id="hp-tests-card">' +
       '<h3>Landing Check &amp; Tests</h3>' +
       '<p>The landing check decides when harder jumps are safe. The 10 m sprint and broad jump only show your progress: they unlock nothing. Do them at the start of a speed day, in place of that day\'s sprints, jumps and landing drills.</p>' +
@@ -126,7 +129,7 @@ export function renderAthlete(){
 
     '<div class="hp-ref-card">' +
       '<h3>Progressive Overload Log</h3>' +
-      '<p>Every Orange exercise has a log button (&#9638;) on its row. Logging the weight, reps and RPE you actually used is what turns the 4-week wave from a displayed target into something verifiable — week 3 should be heavier than week 1 at the same RPE, and if it is not, the wave is not working. In Foundation, your weights should climb as every set reaches 10 reps.</p>' +
+      '<p>Every Orange exercise has a log button (&#9638;) on its row. Logging the weight, reps and RPE you actually used is what turns the 4-week wave from a displayed target into something verifiable — week 3 should be heavier than week 1 at the same RPE, and if it is not, the wave is not working. On the first lifts, your weights should climb as every set reaches 10 reps.</p>' +
       (Object.keys(bestByEx).length
         ? '<table class="hp-mini-table"><tr><th>Lift</th><th>Best e1RM</th><th>From</th><th>When</th></tr>' +
           Object.keys(bestByEx).sort((a,b)=>bestByEx[b].e1rm-bestByEx[a].e1rm).slice(0,10).map(id=>
@@ -226,6 +229,7 @@ export function renderAthlete(){
     renderDays();
   };
   wireCheckInChart(el);
+  wireBarbells(el);
   // settings steppers
   wireSteppers(el, settings, async ()=>{ await saveSettings(); renderDays(); });
 
