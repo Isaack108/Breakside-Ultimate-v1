@@ -39,23 +39,23 @@ export function renderSubstituteModal(dayInfo){
   $('#hp-substitute-confirm').style.display = '';
   const units = dayInfo.counts[primary];
   $('#hp-substitute-current').innerHTML = '<b>Current:</b> ' + COLORS[primary].label + ' (' + units + ' unit' + (units>1?'s':'') +
-    '), Green ' + (dayInfo.counts.green || 0) + '<br>Swapping replaces this day\'s primary block. The removed color is re-placed elsewhere in the week if a safe day exists.';
+    '), Recovery ' + (dayInfo.counts.green || 0) + '<br>Swapping replaces this day\'s primary block. The removed color is re-placed elsewhere in the week if a safe day exists.';
 
   const options = [];
   if(primary === 'orange'){
     options.push({color:'skill', label:'Skill (Disc Work)', desc:'Throwing and footwork — needs no gym'});
-    options.push({color:'green', label:'Green (Recovery)', desc:'Mobility, prehab, light stretching'});
+    options.push({color:'green', label:'Recovery', desc:'Mobility, foam rolling, light core work'});
     options.push({color:'blue', label:'Blue (Conditioning)', desc:'No equipment needed'});
   } else if(primary === 'red'){
     options.push({color:'skill', label:'Skill (Disc Work)', desc:'Keeps quality work in without CNS cost'});
     options.push({color:'blue', label:'Blue (Conditioning)', desc:'Build aerobic base instead'});
-    options.push({color:'green', label:'Green (Recovery)', desc:'Mobility, prehab, rest'});
+    options.push({color:'green', label:'Recovery', desc:'Mobility, foam rolling, light core work'});
   } else if(primary === 'blue'){
     options.push({color:'skill', label:'Skill (Disc Work)', desc:'Throwing and cutting technique'});
-    options.push({color:'green', label:'Green (Recovery)', desc:'Active recovery, low intensity'});
+    options.push({color:'green', label:'Recovery', desc:'Active recovery, low intensity'});
     if(dayInfo.counts.orange===0) options.push({color:'orange', label:'Orange (Strength)', desc:'If you have gym access'});
   } else if(primary === 'skill'){
-    options.push({color:'green', label:'Green (Recovery)', desc:'No field or partner available'});
+    options.push({color:'green', label:'Recovery', desc:'No field or partner available'});
     options.push({color:'blue', label:'Blue (Conditioning)', desc:'Solo conditioning instead'});
   }
 

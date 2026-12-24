@@ -52,7 +52,7 @@ test('with every area skipped, only untagged work is left: easy bike, balance an
     const { planned, offered } = await plannedAndOffered(app), tags = app.get('LIMIT_TAGS');
     assert.deepEqual([...planned, ...offered].filter(id => tags[id]), [], tier);
     const w = await app.openWeek(MON);
-    assert.deepEqual(w.days.flatMap(d => w.rowsByDate[d.dateStr]).filter(r => r.color !== 'green').map(r => r.ex.id), ['b10', 'b10'], tier);
+    assert.deepEqual(w.days.flatMap(d => w.rowsByDate[d.dateStr]).filter(r => !['prevention', 'green'].includes(r.color)).map(r => r.ex.id), ['b10', 'b10'], tier);
     assert.equal(idsOn(w, '2026-03-05'), 'g16 b10 g13', tier);
   }
 });

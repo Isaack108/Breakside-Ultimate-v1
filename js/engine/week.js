@@ -1,6 +1,6 @@
 // Turns a planned week into exercises, and loads a week ready to show. Loading a
 // week scores and freezes its past days, so it can write to storage.
-import { COLOR_ORDER, findCategory, findExercise, TRAINABLE } from '../data.js';
+import { COLOR_ORDER, colorOfCategory, findCategory, findExercise, TRAINABLE } from '../data.js';
 import { addDays, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
   checklistCache, clearProgressionMemo, finishDay, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
@@ -14,7 +14,7 @@ import { doseLifts, liftTarget } from './lifting.js';
 import { catsForPlan, exerciseBlocked } from './limits.js';
 import {
   blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
-  PLACED_CATS, SKILL_ROTATION, withOccurrence
+  SKILL_ROTATION, withOccurrence
 } from './planner.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
 import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale, SPEED_LOOKBACK_DAYS } from './readiness.js';
@@ -23,6 +23,8 @@ import {
 } from './scoring.js';
 import { doseSpeed, findSwap } from './speed.js';
 
+// A stored row's color: Prevention is stored as green (see storedRows in state.js).
+const storedColor = p => colorOfCategory(p.catKey) || p.color;
 // The exercise a stored row was planned with.
 const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
 
@@ -76,12 +78,12 @@ function buildWeekRows(days){
     if(d.plan){
       const live = d.dateStr >= todayStr;
       d.plan.rows.forEach(p=>{
-        const cat = findCategory(p.color, p.catKey);
+        const color = storedColor(p), cat = findCategory(color, p.catKey);
         const baseEx = plannedExercise(p);
         let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
         let planned = baseEx;
         if(live && exerciseBlocked(exercise)){
-          const fits = catsForPlan(p.color).find(c=>c.key === p.catKey);
+          const fits = catsForPlan(color).find(c=>c.key === p.catKey);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill only gives way to the other one in its slot.
           const alt = fits ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
@@ -90,8 +92,8 @@ function buildWeekRows(days){
           // keeps once it is over.
           exercise = alt; planned = alt;
         }
-        countUse(d, p.color, p.catKey);
-        rows.push(makeRow(p.color, cat, exercise, planned, p.slotKey, p.occurrence, p.orderRank, p.orderIndex));
+        countUse(d, color, p.catKey);
+        rows.push(makeRow(color, cat, exercise, planned, p.slotKey, p.occurrence, p.orderRank, p.orderIndex));
       });
       if(d.plan.rows.some(p=>p.color === 'blue')) blueSession++;
       if(d.plan.rows.some(p=>p.color === 'skill')) skillSession++;
@@ -102,23 +104,35 @@ function buildWeekRows(days){
         out[d.dateStr] = d.plan.shown.map(p=>{
           const kept = d.fullRows.find(r=>r.slotKey === p.slotKey);
           if(kept) return kept;
-          const cat = findCategory(p.color, p.catKey), baseEx = plannedExercise(p);
-          return makeRow(p.color, cat, findSwap(cat, overrides[p.slotKey]) || baseEx, baseEx, p.slotKey, p.occurrence, p.orderRank, p.orderIndex);
+          const color = storedColor(p), cat = findCategory(color, p.catKey), baseEx = plannedExercise(p);
+          return makeRow(color, cat, findSwap(cat, overrides[p.slotKey]) || baseEx, baseEx, p.slotKey, p.occurrence, p.orderRank, p.orderIndex);
         });
         d.counts = countsLeft(d, out[d.dateStr]);
       }
       return;
     }
     COLOR_ORDER.forEach(color=>{
-      // Prehab blocks are placed by the week (see computeCustomWeek) and lead
-      // the day's Green work; the day's Green count covers recovery only.
       let categories = catsForPlan(color);
-      const prehabCats = color === 'green' ? (d.prehab || []).map(k=>categories.find(c=>c.key === k)).filter(Boolean) : [];
-      if(color === 'green') categories = categories.filter(c=>!PLACED_CATS[c.key]);
+      // The Nordic and ankle blocks the week put on this day (see computeCustomWeek).
+      // The warm-up and landing drills are added below, because they come first.
+      if(color === 'prevention'){
+        (d.prehab || []).map(k=>categories.find(c=>c.key === k)).filter(Boolean).forEach((cat, order)=>{
+          const full = findCategory(color, cat.key);
+          cat.list.forEach(ex=>{
+            // Slots keep the exercise's place in the full block, so a limit that
+            // drops one exercise does not move the other's tick onto it.
+            const i = full.list.indexOf(ex);
+            const slotKey = wd + ':' + color + ':' + cat.key + ':' + i;
+            const exercise = cat.list.find(x=>x.id === overrides[slotKey]) || ex;
+            rows.push(makeRow(color, cat, exercise, ex, slotKey, i, order, order + 1));
+          });
+        });
+        return;
+      }
       const n = d.counts[color];
-      if(n <= 0 && !prehabCats.length) return;
+      if(n <= 0) return;
       const built = [];
-      if(color === 'blue' && n > 0){
+      if(color === 'blue'){
         // One conditioning session from the phase template: the hard drill
         // first, then the easy aerobic piece. When a day that already holds a
         // lift or a speed session only has room for one drill, it gets short
@@ -149,28 +163,15 @@ function buildWeekRows(days){
         built.forEach(r=>rows.push(r));
         return;
       }
-      if(color === 'skill' && n > 0){
+      if(color === 'skill'){
         const rotation = SKILL_ROTATION[skillSession % SKILL_ROTATION.length];
         skillSession++;
         const lead = categories.filter(c=>c.key === 'throwing_power');
         const picked = rotation.map(k=>categories.find(c=>c.key === k)).filter(Boolean);
         categories = lead.concat(picked, categories.filter(c=>lead.indexOf(c) < 0 && picked.indexOf(c) < 0));
       }
-      const orderKeys = prehabCats.map(c=>c.key).concat(getExerciseOrderForSession(color, categories));
-      prehabCats.forEach(cat=>{
-        const catOrder = orderKeys.indexOf(cat.key);
-        const full = findCategory(color, cat.key);
-        cat.list.forEach((ex, j)=>{
-          // Slots keep the exercise's place in the full block, so a limit that
-          // drops one exercise does not move the other's tick onto it.
-          const i = full ? full.list.indexOf(ex) : j;
-          const slotKey = wd + ':' + color + ':' + cat.key + ':' + i;
-          const overrideId = overrides[slotKey];
-          const exercise = overrideId ? (cat.list.find(x=>x.id===overrideId) || ex) : ex;
-          built.push(makeRow(color, cat, exercise, ex, slotKey, i, catOrder, catOrder + 1));
-        });
-      });
-      if(n > 0 && categories.length){
+      const orderKeys = getExerciseOrderForSession(color, categories);
+      if(categories.length){
         // One exercise per category. With injury limits a pillar can lose
         // categories, and topping the session back up from what is left gave
         // doubles like Back Squat and Front Squat on one day; a shorter session
@@ -195,11 +196,11 @@ function buildWeekRows(days){
     }
     // The landing block comes before everything but the warm-up, while legs are fresh.
     if(d.landing){
-      const cat = findCategory('green', LANDING_CAT);
+      const cat = findCategory('prevention', LANDING_CAT);
       const block = landingDrills(landingTurn++).map(({ slot, drill })=>{
-        const slotKey = wd + ':green:' + LANDING_CAT + ':' + slot;
-        const swap = catsForPlan('green').find(c=>c.key === LANDING_CAT).list.find(x=>x.id === overrides[slotKey]);
-        return makeRow('green', cat, swap || drill, drill, slotKey, slot, -1, null);
+        const slotKey = wd + ':prevention:' + LANDING_CAT + ':' + slot;
+        const swap = catsForPlan('prevention').find(c=>c.key === LANDING_CAT).list.find(x=>x.id === overrides[slotKey]);
+        return makeRow('prevention', cat, swap || drill, drill, slotKey, slot, -1, null);
       });
       rows.unshift(...block);
     }
@@ -207,16 +208,16 @@ function buildWeekRows(days){
     // conditioning or disc work, in the gym for a lift-only day. Structured
     // warm-ups are among the best-supported injury-prevention habits.
     // With running or cutting skipped, the gym warm-up stands in for the field one.
-    const warm = findCategory('green', 'warm_up');
+    const warm = findCategory('prevention', 'warm_up');
     const warmOk = warm ? warm.list.filter(ex=>!exerciseBlocked(ex)) : [];
     if(warmOk.length && rows.some(r=>TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT)){
       const onField = d.landing || rows.some(r=>r.color === 'red' || r.color === 'blue' || r.color === 'skill');
       const want = warm.list[onField ? 0 : 1] || warm.list[0];
       const base = warmOk.indexOf(want) >= 0 ? want : warmOk[0];
-      const slotKey = wd + ':green:warm_up:0';
+      const slotKey = wd + ':prevention:warm_up:0';
       const overrideId = overrides[slotKey];
       const exercise = overrideId ? (warmOk.find(x=>x.id===overrideId) || base) : base;
-      rows.unshift(makeRow('green', warm, exercise, base, slotKey, 0, -1, null));
+      rows.unshift(makeRow('prevention', warm, exercise, base, slotKey, 0, -1, null));
     }
     finishRows(d, rows);
   });

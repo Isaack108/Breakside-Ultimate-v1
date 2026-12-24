@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 7 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 8 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -450,7 +450,7 @@ Each row is one small pull request. Safety comes first.
 | 5 (built) | A low check-in removes hard work for good | 3 | Medium | |
 | 6 (built) | Two quick guards: the wave restarts after two weeks away or without lifting, and Advanced needs 16 weeks | 5 (part), 20 (part) | Small | |
 | 7 (built) | Two-tap check-in with the one-spot question; watch score charted only | 6 | Medium | 5 |
-| 8 | Green becomes Prevention and Recovery | Decision 4 | Medium | |
+| 8 (built) | Green becomes Prevention and Recovery | Decision 4 | Medium | |
 | 9 | Practice and game-day warm-ups, with Nordics after practice | 1 | Medium | 1, 8 |
 | 10 | Trained weeks and sessions counted fairly | 20 (part), 21 | Medium | 8 |
 | 11 | Relaxed flying 10s after 4 trained weeks. Tempo runs eased to under 70% ([audit](engine-audit.md#conditioning-skill-and-prehab)) | 4 | Small | 2, 10 |

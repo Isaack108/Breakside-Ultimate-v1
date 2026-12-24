@@ -1,5 +1,5 @@
 // Builds the week: how many units of each kind of work, and on which days.
-import { COLOR_ORDER, findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
+import { findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
 import { addDays, dayOfWeekName, daysBetween } from '../util.js';
 import {
   checklistCache, compliance, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
@@ -18,7 +18,7 @@ import { canSnapshot, missedLoadMultiplier } from './scoring.js';
 // ---------- session-building engine ----------
 // Blue's categories are NOT complementary — RSA, aerobic tempo and
 // game-specific work train competing energy systems, so a Blue session caps at
-// 2 categories instead of pulling every one the way Orange/Red/Green do.
+// 2 categories instead of pulling every one the way Orange/Red/Recovery do.
 const SESSION_CATEGORY_CAP = { orange: 99, red: 99, blue: 2, green: 99, skill: 3 };
 // Conditioning sessions by season phase. The week's first Blue day takes the
 // first template, the second the next, and so on. Each session holds at most
@@ -172,9 +172,6 @@ const PLANNED_REST_ALLOWANCE = 2;
 // ankle block a balance reach plus calf raises. They are placed by the week,
 // not by the day, so the dose is steady and never lands right before a hard
 // session.
-export const PREHAB_CATS = { posterior_chain_prehab: 'hamstring', ankle_calf: 'ankle' };
-// Green blocks with their own placement, which a day's recovery work never draws on.
-export const PLACED_CATS = Object.assign({ warm_up: true, landing: true }, PREHAB_CATS);
 const PREHAB_PER_WEEK = {
   hamstring: { offseason: 2, preseason: 2, inseason: 1 },
   ankle:     { offseason: 2, preseason: 2, inseason: 2 }
@@ -614,11 +611,10 @@ export function computeCustomWeek(dates){
   // Conditioning is one or two drills (see BLUE_TEMPLATES), and a training day
   // opens with a warm-up. The landing block is left out: it is a few short drills,
   // and counting it pushed Nordics out of busy weeks.
-  const recoveryCats = catsForPlan('green').filter(c=>!PLACED_CATS[c.key]);
-  const plannedExercises = d => COLOR_ORDER.reduce((sum, c)=> sum + (d.counts[c] <= 0 ? 0
+  const plannedExercises = d => Object.keys(d.counts).reduce((sum, c)=> sum + (d.counts[c] <= 0 ? 0
       : c === 'blue' ? Math.min(2, d.counts.blue)
-      : buildQueue(d.counts[c], c === 'green' ? recoveryCats : catsForPlan(c), c).length), 0) +
-    d.prehab.reduce((sum, k)=> sum + ((catsForPlan('green').find(c=>c.key === k) || {list:[]}).list.length), 0) +
+      : buildQueue(d.counts[c], catsForPlan(c), c).length), 0) +
+    d.prehab.reduce((sum, k)=> sum + ((catsForPlan('prevention').find(c=>c.key === k) || {list:[]}).list.length), 0) +
     (TRAINABLE.some(k=>d.counts[k] > 0) ? 1 : 0);
   // Foundation's landing block: the speed day first, then the earliest field days
   // that are not next to another landing day. Extra days are never a lift-only day
@@ -642,7 +638,7 @@ export function computeCustomWeek(dates){
   }
   placeLanding();
   function placePrehab(kind, catKey){
-    const blockSize = (catsForPlan('green').find(c=>c.key === catKey) || {list:[]}).list.length;
+    const blockSize = (catsForPlan('prevention').find(c=>c.key === catKey) || {list:[]}).list.length;
     if(!blockSize) return;   // your limits skip every exercise in the block
     const taken = info.filter(d=>d.prehab.indexOf(catKey) >= 0);
     let need = ((PREHAB_PER_WEEK[kind] || {})[phase] || 0) - taken.length;
