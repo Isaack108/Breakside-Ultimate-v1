@@ -56,12 +56,13 @@ function staysInReturn(r, back){
 const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && isHardWork(r.ex)) || (waitsForCheck(r.ex, back) && (back.low || r.advanced)));
 const staysOnEasy = r => r.catKey !== ARM_CARE && !isTraining(r) && !isWarmUp(r) && (r.catKey !== SESSION_WARM_UP || r.ex.id === BALANCE_PART) && r.catKey !== LANDING_CAT && r.catKey !== HAMSTRING_CAT && r.ex.id !== CALF_RAISE;
 
+const tooHardFor = slot => slot === SORE_SLOT ? badForSpot : slot === BACK_SLOT ? isHardWork : tooHard;
 // The easier exercise that stands in for a hard one: another of its kind, the plain
 // lift behind an Advanced lift-and-jump pair, or an easy run for conditioning, unless
 // the day already has one. Null when nothing fits. `tooHardNow` is what the day can't have,
 // and the planned exercise comes back if only a swap was too hard.
 export function easierRow(r, rows, overrides, slot, tooHardNow){
-  const out = tooHardNow || (slot === SORE_SLOT ? badForSpot : slot === BACK_SLOT ? isHardWork : tooHard);
+  const out = tooHardNow || tooHardFor(slot);
   const from = findCategory(r.color, r.catKey);
   if(!from) return null;
   const isEasyRun = key => key === 'tempo' || key === 'aerobic_base';
@@ -115,16 +116,16 @@ export function applyCheckIn(d, rows){
   rows.forEach(r=>{
     if(ticked.has(r.slotKey)){ out.push(r); return; }
     if(ticked.has(r.slotKey + ARM_SLOT) || (!easy && isTraining(r) && ((lighter && isHardThrow(r.ex)) || (upper && loadsThrowing(r.ex))))){
-      const stand = r.catKey === THROWING_CAT ? easyThrowingRow(r) : easierRow(r, rows.concat(out), overrides, ARM_SLOT, ex=>loadsThrowing(ex) || tooHardNearby(ex));
+      const stand = r.catKey === THROWING_CAT ? easyThrowingRow(r) : easierRow(r, rows.concat(out), overrides, ARM_SLOT, ex=>loadsThrowing(ex) || tooHardNearby(ex) || (!!back && waitsForCheck(ex, back)));
       if(stand) out.push(stand);
       return;
     }
     if(upper && r.catKey === ARM_CARE) return;
     const stays = (easy ? staysOnEasy(r) : lighter ? staysOnLighter(r) : !spot || r.catKey !== HAMSTRING_CAT) && (!back || staysInReturn(r, back));
-    const soon = !!back && tooSoon(r, back), hard = spot ? badForSpot(r.ex) : soon || (lighter && tooHard(r.ex));
+    const soon = !!back && tooSoon(r, back), hard = soon || (spot ? badForSpot(r.ex) : lighter && tooHard(r.ex));
     const slot = STAND_IN_SLOTS.find(s=>ticked.has(r.slotKey + s)) || (!easy && stays && hard && isTraining(r) ? spot ? SORE_SLOT : soon ? BACK_SLOT : EASIER_SLOT : null);
     if(slot){
-      const stand = easierRow(r, rows.concat(out), overrides, slot, slot === BACK_SLOT && back && back.low ? ex=>jumpWork(ex) || isHardWork(ex) : undefined);
+      const stand = easierRow(r, rows.concat(out), overrides, slot, back && back.low ? ex=>jumpWork(ex) || tooHardFor(slot)(ex) : undefined);
       if(stand) out.push(stand);
     } else if(stays && !(spot && hard)) out.push(back && !back.flying && r.ex.id === BUILD_UP_PART ? easyRunsRow(r) : r);
   });

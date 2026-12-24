@@ -59,13 +59,17 @@ const wasAdvanced = d => advancedSpells().some(x=>d >= x.from && (!x.to || d < x
 // week with a tournament or this many practices and games. A speed day lost to an Easy or
 // sore-spot day is excused once, or an honest check-in would cost the whole week.
 const FULL_OF_PRACTICE = 4;
-const tookSprints = d => { const band = getReadinessScale(readinessCache[d]); return !!band.spot || isEasyScale(band.scale); };
+const lowDay = d => { const band = getReadinessScale(readinessCache[d]); return !!band.spot || isEasyScale(band.scale); };
+const weekBefore = dates => weekDates(addDays(dates[0], -7));
 function hadAccelerations(dates, speedOwed){
   if(dates.some(acceleratedOn)) return true;
   if(speedOwed) return false;
   return tournamentIn(dates) || dates.filter(d=>compliance[d] && compliance[d].status === 'played').length >= FULL_OF_PRACTICE ||
-    (dates.some(tookSprints) && weekDates(addDays(dates[0], -7)).some(acceleratedOn));
+    (dates.some(lowDay) && weekBefore(dates).some(acceleratedOn));
 }
+// Landing drills are planned every week, except that a tournament or a low day can leave
+// none. One such week is excused.
+const hadLandings = dates => dates.some(d=>landedOn(d) || wasAdvanced(d)) || ((tournamentIn(dates) || dates.some(lowDay)) && weekBefore(dates).some(landedOn));
 
 const DAY_COMPLETE = 0.8, OLD_WEEK_FLOOR = 0.8;
 // Whether a finished week counts, or null when it had nothing to do, and whether it had
@@ -85,7 +89,7 @@ function judgeWeek(mondayStr){
   const trainedDays = work.filter(w=>w.lifts[0] + w.speed[0] + w.prevention[0] > 0).length;
   const trained = onRecord(dates) && done / owed >= TRAINED_WEEK.share && each.every(([a, b])=> !b || a / b >= TRAINED_WEEK.shareOfEach) &&
     trainedDays >= TRAINED_WEEK.days && each[0][0] + each[1][0] > 0;
-  return { trained, sprints: trained && hadAccelerations(dates, each[1][1]), landings: trained && dates.some(d=>landedOn(d) || wasAdvanced(d)) };
+  return { trained, sprints: trained && hadAccelerations(dates, each[1][1]), landings: trained && hadLandings(dates) };
 }
 // Weeks that are over and started before that Monday, which is this week's unless given.
 // Doses grow with the weeks that had the work they are for, and the gate with those that had

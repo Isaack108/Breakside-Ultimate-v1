@@ -84,6 +84,16 @@ test('an Easy or sore-spot day can excuse one week without sprints, not two', as
   assert.deepEqual([await seen([]), await seen([-12]), await seen([-12, -5])], [1, 2, 2]);
 });
 
+test('a tournament or a low day can excuse one week without landings, not two', async () => {
+  const seen = async (tournaments, weeksWithout, lowDays = []) => {
+    const app = await after(4, { marks: i => i > weeksWithout ? { acc: true, land: true } : { acc: true } });
+    for(const n of tournaments) await app.addEvent({ id: 'e' + n, start: add(MON, n), end: add(MON, n + 1) });
+    for(const n of lowDays) await app.checkIn(add(MON, n), 'easy');
+    return app.call('foundationProgress').landingWeeks;
+  };
+  assert.deepEqual([await seen([], 1), await seen([-2], 1), await seen([], 1, [-3]), await seen([-2, -9], 2)], [3, 4, 4, 3]);
+});
+
 test('weeks in Advanced need no landing drills, before or after going back', async () => {
   const marks = () => ({ acc: true });
   const gate = async settings2 => (await after(4, { marks, settings2 })).call('foundationProgress').gateWeeks;
@@ -191,6 +201,18 @@ test('harder jumps, jump catches and layouts wait for a clean check, at both tie
     }
     assert.ok(before > 0, 'there were some, ' + tier);
   }
+});
+
+test('a low or sore-spot day does not let a jump back in', async () => {
+  const app = await after(6, { tests: [check(add(MON, -1), NOT_HOP)] }), seen = [];
+  for(const kind of ['spot', 'lighter', { feel: 4, freshness: 3, soreWhere: 'upper' }]) for(let week = 0; week < 8; week++) for(let i = 0; i < 7; i++){
+    const date = add(MON, 7 * week + i);
+    if(date >= add(MON, 14) && kind !== 'spot') continue;
+    await app.checkIn(date, kind);
+    const w = await app.openWeek(add(MON, 7 * week));
+    seen.push(...jumps(app, { days: [day(w, date)], rowsByDate: w.rowsByDate }));
+  }
+  assert.deepEqual(seen, []);
 });
 
 test('in Advanced a check that was not clean brings the landing block', async () => {

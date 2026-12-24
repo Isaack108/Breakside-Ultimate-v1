@@ -595,7 +595,7 @@ warm-up, landings and Nordics count toward the week only when ticked.
 - **A landing session** is a day with at least half its landing drills ticked, the one-leg
   landing among them.
 - **Not held against you:** a week without sprints because of a tournament or four practices,
-  and one week whose speed day fell to an Easy or sore-spot check-in.
+  and one week whose sprints or landings fell to a tournament or a low check-in.
 - **Six of the week's seven days must be on record,** so open the app at least every two weeks.
 
 **A clean landing check:** the five drills [below](#landing-check-and-tests), and two box

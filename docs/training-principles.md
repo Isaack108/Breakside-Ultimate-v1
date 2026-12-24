@@ -412,7 +412,7 @@ A week counts when it is over and:
 | The gate and the first tests | Trained weeks with both |
 | Nordic sets, and Copenhagen sets | How many of the last 8 weeks had that exercise ticked, and never more than the trained weeks allow |
 
-- **A week with no sprints planned still counts as having them** if it had a tournament or four practices or games. So does one whose sprints fell to an Easy or sore-spot day, if the week before had a session.
+- **A week with no sprints planned still counts as having them** if it had a tournament or four practices or games. So does one whose sprints fell to an Easy or sore-spot day, if the week before had a session. Landings are excused the same way after a tournament or a low day.
 - **Weeks in Advanced don't need landing drills,** because it has none.
 
 **What isn't owed**
