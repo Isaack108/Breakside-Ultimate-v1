@@ -33,7 +33,7 @@ async function answerTimeAway(why, days){
     openLimitsEditor('Mark what hurts here and the plan works around it until you clear it. If nothing does any more, tap Cancel.');
   }
 }
-const buttons = (list, key) => '<div class="hp-readiness-buttons" role="group">' + list.map(o=>'<button type="button" class="hp-readiness-btn-option" data-' + key + '="' +
+const buttons = (list, key) => '<div class="hp-readiness-buttons stack" role="group">' + list.map(o=>'<button type="button" class="hp-readiness-btn-option" data-' + key + '="' +
   (o.value === undefined ? o.days : o.value) + '">' + esc(o.label) + '</button>').join('') + '</div>';
 const adviceList = why => { const list = adviceFor(why === 'injured' ? 'pain' : why); return list.length ? '<ul class="hp-advice">' + list.map(a=>'<li>' + esc(a) + '</li>').join('') + '</ul>' : ''; };
 
@@ -43,9 +43,9 @@ export function timeAwayCardHtml(){
   const cancel = '<button type="button" class="hp-link-btn" data-away-cancel>Cancel</button>';
   if(asking && asking !== 'why') return '<div class="hp-ref-card" id="hp-away-card"><h3>How long were you away?</h3>' + buttons(LENGTHS, 'away-days') + cancel + '</div>';
   if(ask || asking) return '<div class="hp-ref-card" id="hp-away-card"><h3>What kept you away?</h3>' +
-    '<div class="hp-sub" style="margin-top:0">' + (away ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back in. Ticking what you do keeps this from asking.' +
+    '<div class="hp-sub" style="margin-top:0">' + (away ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back. Tick what you do and this won\'t ask.' +
       (away >= 14 && isAdvanced() ? ' Whatever you answer, the lifting wave starts again at week 1.' : '') +
-      (notes.length ? ' Until you answer: ' + esc(notes.join(' ')) : '') + '</div>' +
+      '</div>' + (notes.length ? '<div class="hp-sub">Until you answer: ' + esc(notes.join(' ')) + '</div>' : '') +
     buttons(REASONS, 'away-why') + (ask ? '' : cancel) + '</div>';
   if(!notes.length && !(today && adviceList(today.why))) return '';
   return '<div class="hp-ref-card" id="hp-away-card"><h3>Easing back</h3>' + notes.map(n=>'<div class="hp-sub" style="margin-top:0">' + esc(n) + '</div>').join('') +

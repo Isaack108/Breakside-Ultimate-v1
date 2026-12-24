@@ -396,6 +396,35 @@ conditioning is halved.
 **A day with no check-in is a full session.** No data is not treated as bad data —
 you never need to log anything to get your full session.
 
+## Coming back after time away
+
+After five days with nothing ticked, Today asks **What kept you away?** You can
+also open it yourself with **Been away, ill or hurt?**
+
+| Your answer | What happens |
+|---|---|
+| **I kept training,** with sprints and heavy lifts every week | You carry on |
+| **I kept training,** but not both every week, or **rest, travel or life** | You ease back by how long you were away |
+| **I was ill** | One Easy day and one Lighter day, then by how long you were away |
+| **I was injured** | By how long you were away, and hard cuts, jumps and all-out sprints wait until you have done your accelerations without pain |
+
+If you don't answer, you ease back by how long you were away.
+
+| Time away | Easing back |
+|---|---|
+| 5–13 days | One Lighter day |
+| 2–3 weeks | A week at 50% of the sets, then one at 70% |
+| 4 weeks or more | Four weeks at 50, 70, 80 and 90% |
+
+- **Hard work comes back last.** Hard cuts, jumps and hard intervals return in week 4
+  of four, or after a two-week return. All-out sprints return when it is over.
+- **After 8 weeks or more in Advanced,** reactive jumps also wait for a landing check
+  you pass at least three weeks after coming back. Log it on the Athlete tab.
+- **A week counts once you have trained on two days.** Tick what you do, or it repeats.
+- **Practices you don't tick can't end two weeks away.** Tick your warm-up.
+- **An "I'm ill" or pain check-in, or clearing a limit on your legs,** eases the next
+  days the same way.
+
 ## Injuries and limits
 
 Hurt something? Tap **Injured or sore? Set limits** on Today (or **Athlete →

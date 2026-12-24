@@ -99,7 +99,7 @@ A 20 m run-in, 10 m fast but relaxed, and about 4 minutes between runs: the repo
 - **They start after 4 trained weeks and 4 acceleration sessions.** A week can count with little sprinting in it, so weeks alone aren't enough.
 - **Two at first, one more for every two sessions done in the last six weeks, four at most.** The report's range is 2–4. Seven or eight a week above 90% weakened hamstrings in one study, so practices have room on top.
 - **Only on fresh legs.** Not the day after a Medium-or-harder session or another speed day, because the report leaves 48 hours between hard sprint sessions [A/B]. Not on a pickup day, or in a week with a single unit of speed. The accelerations stay.
-- **Accelerations come back first after time away.** They need one session in the last two weeks and two in the last four, and one since the last five quiet days in a row, or since a check-in with pain, illness or a sore spot in the leg, or since a limit on sprints was cleared. (Undoing a limit the day it was set doesn't count.) Trained weeks never go down, so without this someone could sprint near top speed on the first day back.
+- **Accelerations come back first after time away,** on top of [easing back](#coming-back). They need one session in the last two weeks and two in the last four, and one since the last five quiet days in a row, or since a check-in with pain, illness or a sore spot in the leg, or since a limit on sprints was cleared. (Undoing a limit the day it was set doesn't count.) Trained weeks never go down, so without this someone could sprint near top speed on the first day back.
 - **They never start within five days before a tournament.** The change plan says a week for new work, but with practices twice a week and a tournament every second weekend, every speed day is six days before one.
 - **A day already started or locked is checked again.** Unticked ones go if a hard game is added next to it. They are never added to such a day, and never grow on it.
 - **Any limit that touches sprinting takes them out,** including *Deadlifts & hamstrings* and skipping one acceleration by name. They are never replaced by another exercise.
@@ -226,6 +226,39 @@ These hold for low days and sore-spot days alike:
 - **Two speed days in a row trimmed or lost to a sore spot:** the next full training day gets 3 build-up runs to 85–90%, once. They replace the build-ups in the warm-up. Never on a rest or game day, in a tournament window, on the first day back or the day before a hard one. A full speed day starts the count again, and it looks back three weeks.
 - **At least 7 of the 14 days before Monday trimmed:** conditioning is halved that week. Counting on Monday means it never changes midweek.
 - **Three Mondays running:** the app also suggests seeing a clinician. A clinician should check that wording before v1.0.
+
+## Coming back
+
+The app asks "What kept you away?" after five empty days, and eases the player back by how long they were away. Only the gradual build-up is from the report: "Build throwing volume gradually after layoffs, as with running" ([section 6](research/field-sports-training.md) [C]). The shares and lengths come from the coach in the [change plan](research/change-plan.md#5-coming-back-after-time-away), and the rest is ours. All of it is tier C.
+
+| Empty days | What the player does |
+|---|---|
+| 5–13 | One Lighter day |
+| 14–27 | Two weeks, at 50% and 70% of the sets |
+| 28 or more | Four weeks, at 50, 70, 80 and 90% |
+| 56 or more | The same. In Advanced, reactive jumps also wait for a landing check passed three weeks or more after coming back |
+
+**In a return of two or four weeks**
+
+- **Hard work waits:** hard cuts and turns, reactive jumps, layouts and hard intervals until the fourth week of four, or until a two-week return is over. Maximal sprints wait until any return is over.
+- **Accelerations stay,** at 10 m and then 15 m. Relaxed flying 10s can return in the second week of two or the third of four, in both tiers. Until then warm-ups end in easy runs.
+- **Landing drills go back to their first dose,** and Advanced gets them too. Nordics and Copenhagens go back to one set and gain one a week.
+- **Lifts stop at the low end of the week's effort,** at RPE 7 at most for two weeks and 8 after that.
+- **Shares are rounded to whole sets.** Three sets become two at both 50% and 70%, and two become one only at 50%. The lighter weights matter more there.
+- **A week counts only with training on two days,** one of them ticked or logged. Otherwise it repeats, so waiting it out never ends it.
+- **A second gap never shortens a return.**
+
+**Illness, pain and injury**
+
+- **After illness,** the next training day is Easy and the one after is Lighter, whether it came from the question or a check-in.
+- **After an injury, a pain check-in or clearing a limit on the legs,** there are no jumps, landings, hard cuts or all-out sprints until one acceleration session is done. This never expires.
+- **Skipping the question never counts as healthy.** The player is eased by the time away.
+
+**What counts as time away**
+
+- **Anything ticked, an activity or a logged set ends a gap.** An unticked practice keeps one from reaching two weeks, but can't end a longer one, because a repeating schedule goes on while its player is ill. After 14 days with only unticked practices, the app asks but changes nothing by itself.
+- **Taper and recovery days don't start a gap,** because rest is the plan then.
+- **A short gap leaves a practice or game alone.** Otherwise players with one league night a week would be told to sit out every week.
 
 ## Foundation lifting
 
@@ -407,6 +440,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Shuttle target ceiling | 75 s |
+| Easing back | See [Coming back](#coming-back) |
 | Wave pause threshold | Under half of lift exercises ticked, or nothing on record |
 | Auto season thresholds | 28 and 70 days; 3 and 5 games |
 | "Easier" injury limit | About two-thirds of sets or minutes, RPE 7 |
@@ -466,7 +500,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 
 ### Added since
 
-A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, and lifts held for a whole wave.
+A weekly rest day, minimum lifts, warm-ups on every training day, acceleration work, landing drills in Foundation, no all-out sprints or 180° turns in Foundation, relaxed flying 10s, lighter lifting in Foundation, warm-ups before practices and games, Nordics after practice, easier replacements and build-ups after low check-ins, ankle and calf work, Prevention as its own pillar, injury limits, no sprints, jumps or cuts on one sore spot, frozen past days, easing back after time away, and lifts held for a whole wave.
 
 ### Claims about the app that are out of date
 

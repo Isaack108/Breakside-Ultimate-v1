@@ -16,12 +16,26 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### A player who has been away is asked why, then eased back
+
+PR 12 of the [change plan](research/change-plan.md#5-coming-back-after-time-away), built: change 5, option C. The rules are in [training-principles.md](training-principles.md#coming-back), and the reasons in [the plan](plans/pr-12.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **One question with five answers.** The change plan asks players who kept training a second one. Both of its answers are in the first list.
+- **Practices nobody ticked can't end two weeks away,** because a repeating schedule goes on while its player is ill.
+- **An "I'm ill" check-in brings an Easy and a Lighter day,** even if the player feels fine the next morning. The change plan says this about fever, and the app can't tell a fever from a cold.
+- **Hard work waits for one acceleration session after pain, injury, clearing a limit on the legs or two weeks away.** PR 11 did this for flying 10s only, so an Advanced player could sprint flat out the day a limit was cleared. The wait has no time limit.
+- **A check-in and easing back don't multiply.** The lower one holds. The trim after missed sessions stays on top, up to 15% less.
+- **"I kept training" lasts 14 days without a tick.** It doesn't stop the wave from restarting.
+- **It is applied on top of the week, like a check-in,** so answering changes the day at once. A finished day keeps its share in its plan (`back`), and answers are in the settings (`timeAway`). Day scores gain no field, for the reason below.
+- **A device on the previous version shows the full day** until it updates. Nothing is overwritten in a loop.
+- **A clinician should check the injury and illness rules before v1.0.**
+
 ### Relaxed flying 10s wait for fresh legs and recent accelerations
 
 PR 11 of the [change plan](research/change-plan.md#4-building-up-to-top-speed), built: the rest of change 4. The rules are in [training-principles.md](training-principles.md#placing-the-week), and the reasons in [the plan](plans/pr-11.md). The change plan asked only for 4 trained weeks and 4 acceleration sessions. The rest was decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
 
 - **None the day after a hard session.** PR 13 will apply that to all hard work, but a new sprint shouldn't wait for it. A player with three hard sessions a week therefore never gets them.
-- **Accelerations come back first** after a break, five quiet days, pain, illness, a sore spot in the leg or clearing a limit on sprints. Clearing one saves its date in the settings (`sprintsBackOn`), which the previous version keeps and ignores. PR 12 can replace these checks with real easing back.
+- **Accelerations come back first** after a break, five quiet days, pain, illness, a sore spot in the leg or clearing a limit on sprints. Clearing one saves its date in the settings (`sprintsBackOn`), which the previous version keeps and ignores. PR 12 added easing back on top, and that date now covers every limit on the legs.
 - **They grow with the sessions done, not with trained weeks.** Skipping them never makes them longer.
 - **They can't start within five days before a tournament.** The change plan's week would have meant never for players with two practices a week and a tournament every second weekend.
 - **They add no units,** so they never push out a lift, conditioning or Nordics. A speed day gets 5–15 minutes longer.
@@ -44,7 +58,7 @@ PR 10 of the [change plan](research/change-plan.md#20-tests-and-the-gate), built
 - **Finished days store the trained weeks their doses came from,** so a changed verdict never changes the sprint distance or landings they showed.
 - **Past verdicts don't change.** A week with any day scored before this shipped keeps the 80% rule, and its sessions aren't counted.
 - **A day's saved score keeps the values the version before would write, with new fields beside them.** That version rewrites a score that differs from its own, so two signed-in devices on different versions would overwrite each other without end. Tournament windows are applied when a score is read instead. Any later change to scoring should do the same.
-- **Left for later:** Nordic sets rise with trained weeks even for someone who skips every Nordic (PR 15, with the gate). Trained weeks also grow while an injury limit removes sprints or jumps (PR 12). A lift logged on a day without planned lifts doesn't count for the wave. A week is judged only on the days that were scored, so one that was started on a Friday, or left halfway for more than two weeks, can still count, as it could before (PR 12, with easing back).
+- **Left for later:** Nordic sets rise with trained weeks even for someone who skips every Nordic (PR 15, with the gate). Trained weeks also grow while an injury limit removes sprints or jumps (PR 15 too). A lift logged on a day without planned lifts doesn't count for the wave. A week is judged only on the days that were scored, so one that was started on a Friday, or left halfway for more than two weeks, can still count, as it could before (PR 15).
 
 ### Practices and games start with a warm-up, and Nordics follow practice
 
@@ -85,7 +99,7 @@ PR 7 of the [change plan](research/change-plan.md#6-the-two-tap-check-in), built
 - **It adds to Lighter or Easy, and what it removes is never owed.** A speed day lost to it counts toward the build-up runs. It doesn't count as a trim for halving conditioning, because "a trim" means Lighter or Easy.
 - **The injury limits open after Save for today's check-in only, and only if none are set.** Otherwise a long-running injury would open them every morning.
 - **Save needs both taps, and the follow-up if there is one.** Half an answer would have to be guessed.
-- **Pain or illness changes the advice, not the plan.** Easing back is PR 12.
+- **Pain or illness changes the advice, not the plan.** Replaced by PR 12: they also ease the days that follow.
 - **Old check-ins are not converted.** They used other scales, so they no longer change a day. Finished days keep their Lighter or Easy level, and old 85% days show their full sets. A low check-in logged on the morning this ships has to be logged again.
 - **Not built:** comparing answers with the player's own normal (option B), which needs weeks of history.
 - **A clinician should check the pain, illness and sore-spot wording before v1.0.**
@@ -101,7 +115,7 @@ PR 6 of the [change plan](research/change-plan.md#5-coming-back-after-time-away)
 - **An activity logged by hand or by a watch counts as training, not as lifting,** unless it is on a lift day with nothing ticked. Otherwise recorded practices would hide weeks without lifting.
 - **Weeks older than 400 days are unknown, not time away.** Scores that old are deleted, and counting them as skipped would have stopped the wave for good.
 - **The strength test stays in the gate until PR 15.** Players already in Advanced stay there, and the override is unchanged until Build exists.
-- **Left for PR 12:** fewer sets and easier sprints on the way back, and asking what kept the player away. Until then, only the wave eases a return.
+- **Fewer sets and easier sprints on the way back,** and asking what kept the player away, came with PR 12.
 
 ### A low check-in removes the hardest work, and it stays removed
 
@@ -109,7 +123,7 @@ PR 5 of the [change plan](research/change-plan.md#3-a-low-check-in), built: chan
 
 - **The week is always planned at full size.** The check-in is applied on top, so removed work counts as used and correcting a check-in brings it back. Stored plans hold the full day; once a day is over, they also keep what its check-in left.
 - **Marking a low day off, or swapping it, doesn't bring the removed work back.** Only what the check-in would have left may move. The day's status stores what was removed when it is marked off. The owner asked for this, because a sick player often does both.
-- **A low speed day marked off doesn't count toward the build-up runs.** Easing back after illness is PR 12.
+- **A low speed day marked off doesn't count toward the build-up runs.** Easing back after illness came with PR 12.
 - **85% days stayed as they were until PR 7** replaced the check-in and removed that level. The owner chose this.
 - **An Easy day with nothing ticked isn't scored as missed.** The owner chose this too.
 - **"A trim" means Lighter or Easy** for the build-up runs and the conditioning cut. It never meant 85%, which kept all its speed. Since PR 7, a speed day lost to a sore spot also counts toward the build-ups.
