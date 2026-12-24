@@ -163,7 +163,7 @@ test('the top-speed limit says what it covers in each tier', async () => {
     return app.call('limitHint', app.get('LIMIT_AREAS').find(a => a.key === 'speed'));
   };
   assert.match(shown('foundation'), /accelerations, falling starts, flying sprints and the sprints in disc drills/);
-  assert.equal(shown('advanced'), 'flying sprints, accelerations, sled sprints and the sprints in disc drills');
+  assert.equal(shown('advanced'), 'flying sprints, accelerations, sled sprints, full-speed cuts, 5-10-5s and the sprints in disc drills');
   app.set('settings.tier', 'foundation');
   assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(7\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts to 10m, Cut-Timing Cone Reads, Ladder Footwork to Cut Exit, Throw-and-Chase Continuous, Warm-Up Build-Ups, Relaxed Flying 10s</);
 });
