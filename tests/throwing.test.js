@@ -242,7 +242,7 @@ test('hard throwing is only offered on its day, and a saved swap to it is ignore
   const rowsOnly = d => app.call('exerciseRowsHtml', day(w, d), throwingOn(w, d));
   assert.ok(HARD.slice(0, 3).every(id => offered(rowsOnly(date), id)));
   assert.ok(HARD.every(id => !offered(rowsOnly(other), id)));
-  assert.match(rowsOnly(other), /Hard throwing is on one day a week/);
+  assert.match(rowsOnly(other), /Hard throwing isn't offered today/);
   assert.match(rowsOnly(date), /Your one hard throwing day this week.*Swap this for Break-Mark/);
   assert.match(rowsOnly(other), /Stop if your shoulder or elbow hurts/);
   await swap(app, other, row.slotKey, 's5');
@@ -300,4 +300,79 @@ test('arm care counts in the day, but not toward a trained week', async () => {
   assert.equal(c.p - c.d, 3);
   assert.equal(c.vp, rows.filter(r => r.color === 'prevention' && r.catKey !== ARM).length);
   assert.equal(c.vd, c.vp);
+});
+
+// ---------- found in review ----------
+test('easy throws ticked on the day of an injury answer or a cleared limit count, unless they came first', async () => {
+  for(const how of ['answer', 'limit']) for(const first of [false, true]){
+    const app = await open({ weeks: 10, ...(how === 'limit' ? limit({ throwing: 'skip' }) : {}) });
+    let w = await app.openWeek(MON), date = MON;
+    while(how === 'answer' ? !throwingOn(w, date).length : date === MON && day(w, date).counts.skill > 0 && first){
+      await app.tick(date); date = add(date, 1); await goTo(app, date); w = await app.openWeek(MON);
+    }
+    if(how === 'answer'){
+      if(first) await app.tick(date, isThrowing);
+      app.set('settings.timeAway', { [date]: { why: 'injured', days: 0, ...app.call('tickedToday') } });
+      await app.call('saveSettings');
+    } else await app.setLimits({ areas: {}, skipEx: [] });
+    w = await app.openWeek(MON);
+    if(!throwingOn(w, date).length) continue;
+    assert.equal(day(w, date).throwStep, -1, how);
+    if(!first) await app.tick(date, isThrowing);
+    for(let n = 1; n < 7; n++){
+      const later = add(date, n);
+      await goTo(app, later);
+      const next = await app.openWeek(app.call('mondayOf', later));
+      if(!throwingOn(next, later).length){ await app.tick(later); continue; }
+      assert.equal(day(next, later).throwStep, first ? -1 : 0, how + ' first ' + first);
+      break;
+    }
+  }
+});
+
+test('practice advice mentions the arm whenever a sore spot is above the hip', async () => {
+  for(const answers of [UPPER, { ...UPPER, feel: 2 }, { feel: 1, freshness: 1, soreWhere: 'upper', cause: 'pain' }]) for(const back of [false, true]){
+    const app = await open({ weeks: 10, ...(back ? { timeAway: { [MON]: { why: 'injured', days: 6 } } } : {}) });
+    await app.setGame(MON, HIGH);
+    await app.checkIn(MON, answers);
+    assert.match(app.call('practiceAdvice', day(await app.openWeek(MON), MON)), /^Practice or game today: .*No hucks or pulls, and stop throwing if your shoulder or elbow hurts\.$/);
+  }
+});
+
+test('a finished day keeps what it did when its check-in says a sore arm later', async () => {
+  const app = await open({ weeks: 10 }), said = async () => day(await app.openWeek(MON), MON).readinessScale.upper;
+  await app.tick(MON);
+  await goTo(app, add(MON, 1));
+  await app.openWeek(MON);
+  await app.checkIn(MON, UPPER);
+  assert.equal(await said(), false);
+  await app.checkIn(add(MON, 1), UPPER);
+  await app.tick(add(MON, 1));
+  await goTo(app, add(MON, 2));
+  assert.equal(day(await app.openWeek(MON), add(MON, 1)).readinessScale.upper, true);
+});
+
+test('the swap menu says hard throwing is out only when it is', async () => {
+  const app = await open({ weeks: 10 });
+  let w = await app.openWeek(MON);
+  const [date] = hardDays(w), hint = () => app.call('exerciseRowsHtml', day(w, date), throwingOn(w, date)).includes('Hard throwing isn');
+  await swap(app, date, throwingOn(w, date)[0].slotKey, 's3');
+  w = await app.openWeek(MON);
+  assert.deepEqual(throwingOn(w, date).map(r => r.ex.id), ['s3']);
+  assert.equal(hint(), false);
+});
+
+test('an eased first day back that is marked off does not give its hard throwing or arm care to another day', async () => {
+  let checked = 0;
+  for(const gap of [6, 8, 12]) for(let n = 0; n < 6; n++){
+    const app = await open({ weeks: 10, now: add(MON, n - gap) }), date = add(MON, n);
+    await app.tick(add(MON, n - gap));
+    await goTo(app, date);
+    const before = await app.openWeek(MON), d = day(before, date);
+    if(!d.back || d.back.level !== 'lighter' || !d.hardThrows) continue;
+    checked++;
+    await app.markOff(date);
+    assert.deepEqual(hardDays(await app.openWeek(MON)), [], gap + ' ' + date);
+  }
+  assert.ok(checked > 1);
 });

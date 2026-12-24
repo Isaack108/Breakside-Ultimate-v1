@@ -35,7 +35,7 @@ const eased = (d, step) => d.back && d.back.weeks ? (d.back.hard ? Math.min(step
 // After a sore arm, how many throwing days have to be ticked before hard throwing, the middle
 // step and the full dose are back. One sore spot above the hip only asks for an easy day first.
 const AFTER_PAIN = [1, 3, 5], AFTER_SPOT = [1, 1, 1];
-const hasThrown = dateStr => Array.from(checklistCache[dateStr] || []).some(k=>k.indexOf(':' + THROWING_CAT + ':') >= 0);
+export const hasThrown = dateStr => Array.from(checklistCache[dateStr] || []).some(k=>k.indexOf(':' + THROWING_CAT + ':') >= 0);
 const THROWING_DAYS_A_WEEK = 2;   // assumed for weeks still to come
 // Everything on record that says the throwing arm may be hurt: a check-in, "I was injured", or
 // a limit on it that was eased or cleared. Pain counts unless it was in the hip, leg or foot.
@@ -47,8 +47,12 @@ function armTroubles(before){
     if(saidPain(r) && r.soreWhere !== 'leg') out.push({ date, needs: AFTER_PAIN });
     else if(getReadinessScale(r).upper) out.push({ date, needs: AFTER_SPOT });
   });
-  Object.keys(settings.timeAway || {}).forEach(date=>{ if(date <= before && settings.timeAway[date].why === 'injured') out.push({ date, needs: AFTER_PAIN }); });
-  if(settings.armBackOn && settings.armBackOn <= before) out.push({ date: settings.armBackOn, needs: AFTER_PAIN });
+  // Throwing ticked later that same day counts for these two.
+  Object.keys(settings.timeAway || {}).forEach(date=>{
+    const answer = settings.timeAway[date];
+    if(date <= before && answer.why === 'injured') out.push({ date, needs: AFTER_PAIN, sameDay: !answer.threw });
+  });
+  if(settings.armBackOn && settings.armBackOn <= before) out.push({ date: settings.armBackOn, needs: AFTER_PAIN, sameDay: !settings.armBackLate });
   return out;
 }
 // The step a day of the week is on, or -1 when hard throwing has to wait for an easy
@@ -58,10 +62,10 @@ export function throwStepFor(d, days){
   const troubles = armTroubles(d.dateStr);
   if(!troubles.length) return base;
   const thrown = Object.keys(checklistCache).filter(date=>date < d.dateStr && hasThrown(date));
-  const ahead = days.filter(x=>x.dateStr < d.dateStr && x.dateStr >= todayStr && x.counts.skill > 0 && !hasThrown(x.dateStr)).length +
-    Math.max(0, Math.round(daysBetween(mondayOf(todayStr), monday) / 7)) * THROWING_DAYS_A_WEEK;
-  return troubles.reduce((step, { date, needs })=>{
-    const done = thrown.filter(x=>x > date).length + ahead;
+  const ahead = days.filter(x=>x.dateStr < d.dateStr && x.dateStr >= todayStr && x.counts.skill > 0 && !hasThrown(x.dateStr)).map(x=>x.dateStr);
+  const later = Math.max(0, Math.round(daysBetween(mondayOf(todayStr), monday) / 7)) * THROWING_DAYS_A_WEEK;
+  return troubles.reduce((step, { date, needs, sameDay })=>{
+    const done = thrown.concat(ahead).filter(x=>x > date || (sameDay && x === date)).length + later;
     return Math.min(step, needs.filter(n=>done >= n).length - 1);
   }, base);
 }

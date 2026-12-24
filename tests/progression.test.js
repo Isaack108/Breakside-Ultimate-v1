@@ -186,7 +186,7 @@ test('two full weeks of practice without lifting restart the wave; one only paus
 
 test('lifts logged as an outside activity, or as sets, do not restart the wave', async () => {
   const base = { ...onDays(LIFTED, 2, 4, 9, 11), ...onDays(PLAYED, 15, 17, 22, 24) };
-  const external = await withDays(day(28), { ...base, ...onDays({ p: 12, d: 0, status: 'external', op: 6, od: 0 }, 16, 23) });
+  const external = await withDays(day(28), { ...base, ...onDays({ p: 9, d: 0, status: 'external', op: 6, od: 0 }, 16, 23) });
   assert.equal(waveOn(external, 28), 3);
   const sets = await withDays(day(28), base);
   sets.set('overloadLog', { [day(16)]: { s: { exId: 'o1', w: 100, reps: 5, rpe: 7 } } });
@@ -247,7 +247,7 @@ test('lifts logged as an outside activity move the wave on; other activities do 
     app.set('activities', ['2026-03-04', '2026-03-06'].map((date, i) => ({ id: 'a' + i, date, type, min: 60 })));
     await app.liveThrough(MON, '2026-03-09', r => !['orange', 'prevention', 'green'].includes(r.color));
     const { p, d, status, op, od } = app.get('compliance')['2026-03-04'];
-    assert.deepEqual({ p, d, status, op, od }, { p: 12, d: 0, status: 'external', op: 6, od: 0 });
+    assert.deepEqual({ p, d, status, op, od }, { p: 9, d: 0, status: 'external', op: 6, od: 0 });
     return app.call('getProgressionWeek', '2026-03-09');
   };
   assert.deepEqual([await waveAfter('Weights'), await waveAfter('Run')], [2, 1]);

@@ -7,7 +7,7 @@ import {
   overridesCache, saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
 import { sessionOn } from '../engine/calendar.js';
-import { removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
+import { noHardThrows, removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
 import { isHardWork, isNearHardDay } from '../engine/hard-days.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, liftLogDefaults, liftTarget } from '../engine/lifting.js';
@@ -180,7 +180,7 @@ export function exerciseRowsHtml(d, rows){
             '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(volFor(doseThrow(doseNordic(doseLift(ex, d), d), d.throwStep))) + '</option>').join('') +
         '</select>' +
         '<div class="hp-swap-hint">' + (extras.length ? (r.catKey === ARM_CARE ? 'One that needs no band is listed too.' : 'Runs that need no group or equipment are listed too.') : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') +
-          (live && r.catKey === THROWING_CAT && !isHardThrow(r.ex) ? ' Hard throwing is on one day a week, so it isn\'t offered here.' : '') + ' Set back to Auto to let it rotate.</div>' +
+          (live && r.catKey === THROWING_CAT && (!d.hardThrows || noHardThrows(d)) ? ' Hard throwing isn\'t offered today.' : '') + ' Set back to Auto to let it rotate.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
           '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
           '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits ›</button></div>' : '') +

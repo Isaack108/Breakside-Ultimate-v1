@@ -13,6 +13,7 @@ import { getEventPhase, sessionOn } from './calendar.js';
 import { exerciseBlocked, isAdvanced } from './limits.js';
 import { saidIll, saidPain } from './readiness.js';
 import { evaluateTest } from './scoring.js';
+import { hasThrown } from './throwing.js';
 
 // Empty days before the app asks, before a two-week return, a four-week one, and before
 // Advanced's reactive jumps also wait for a landing check.
@@ -119,7 +120,7 @@ function noteLateAnswers(st, date){
   if(answer && answer.why === 'injured' && answer.accelerated) st.hurt = 'answer';
   if(settings.sprintsBackOn === date && settings.sprintsBackLate) st.hurt = 'limit';
 }
-export const tickedToday = () => Object.assign({}, hasTicks(todayStr) ? { ticked: true } : {}, acceleratedToday() ? { accelerated: true } : {});
+export const tickedToday = () => Object.assign({}, hasTicks(todayStr) ? { ticked: true } : {}, acceleratedToday() ? { accelerated: true } : {}, hasThrown(todayStr) ? { threw: true } : {});
 export const acceleratedToday = () => Array.from(checklistCache[todayStr] || []).some(k=>k.indexOf(':acceleration:') >= 0);
 function endWeek(st, date){
   if(st.ret && date >= addDays(st.ret.from, 6)){

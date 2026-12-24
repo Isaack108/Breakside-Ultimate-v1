@@ -65,9 +65,9 @@ test('a sore hamstring: sprints go, hinges are swapped within their category and
   const after = await app.openWeek(MON);
   assert.deepEqual(summarize(after), summarize(before));
   assert.deepEqual([MON, WED, FRI].map(d => idsOn(before, d)),
-    ['g15 g17 g18 g20 g22 r15 r7 r10 s2 g13 g14', 'g16 o1 o4 o8 o10 o12 o14 g1 g2 g29 g30 g31', 'g16 o2 o5 o9 o11 o13 o15 g1 g2 g29 g30 g31']);
+    ['g15 g17 g18 g20 g22 r15 r7 r10 s2 g13 g14', 'g16 o1 o4 o8 o10 o12 o14 g1 g2', 'g16 o2 o5 o9 o11 o13 o15 g1 g2 g29 g30 g31']);
   assert.deepEqual([MON, WED, FRI].map(d => idsOn(after, d)),
-    ['g15 g17 g18 g20 g22 r7 r10 s2 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2 g29 g30 g31', 'g16 o2 o6 o9 o11 o13 o15 g2 g29 g30 g31']);
+    ['g15 g17 g18 g20 g22 r7 r10 s2 g13 g14', 'g16 o2 o4 o8 o10 o12 o14 g2', 'g16 o2 o6 o9 o11 o13 o15 g2 g29 g30 g31']);
 });
 
 // ---------- the top-speed limit covers every sprint ----------
@@ -240,7 +240,7 @@ test('a groin hurt partway through a day changes what is left, and finished days
   const monday = idsOn(await later.openWeek(MON), MON);
   await later.tick(WED, r => r.ex.id === 'o4');
   await later.setLimits({ areas: { groin: 'skip' } });
-  assert.equal(await wednesday(later), 'g16 o1 o4 o8 o10 o12 o14 g1 g29 g30 g31');
+  assert.equal(await wednesday(later), 'g16 o1 o4 o8 o10 o12 o14 g1');
   assert.equal(idsOn(await later.openWeek(MON), MON), monday);
 });
 
@@ -380,7 +380,7 @@ test('Easier keeps light work with about two-thirds of the sets', async () => {
   await app.setLimits({ areas: { squat: 'easy' } });
   const w = await app.openWeek(MON);
   // Split squats load it hard, so a single-leg RDL replaces them. The trap bar uses it lightly and stays.
-  assert.equal(idsOn(w, WED), 'g16 o1 o5 o8 o10 o12 o14 g1 g2 g29 g30 g31');
+  assert.equal(idsOn(w, WED), 'g16 o1 o5 o8 o10 o12 o14 g1 g2');
   const html = app.call('exerciseRowsHtml', w.days[2], w.rowsByDate[WED]);
   assert.match(html, /2x6-10 \(trimmed from 3x6-10\)/);
 });
@@ -391,7 +391,7 @@ test('hurt mid-workout: what is left changes, finished days do not', async () =>
   await app.tick(WED, r => r.ex.id === 'o4');
   await app.setLimits({ areas: { hinge: 'skip', jumping: 'skip' } });
   const w = await app.openWeek(MON);
-  assert.equal(idsOn(w, WED), 'g16 o2 o4 o8 o10 o12 o14 g2 g29 g30 g31', 'trap bar swapped, Nordics dropped');
+  assert.equal(idsOn(w, WED), 'g16 o2 o4 o8 o10 o12 o14 g2', 'trap bar swapped, Nordics dropped');
   assert.equal(idsOn(w, MON), monday, 'Monday keeps its landing drills');
 });
 
@@ -412,8 +412,8 @@ test('LOOKS WRONG: undoing a limit does not bring back a started day\'s exercise
     await app.setLimits({ areas: {} });
     return wednesday(app);
   };
-  assert.equal(await undone(false), 'g16 o1 o4 o8 o10 o12 o14 g1 g2 g29 g30 g31');
-  assert.equal(await undone(true), 'g16 o2 o4 o8 o10 o12 o14 g2 g29 g30 g31');
+  assert.equal(await undone(false), 'g16 o1 o4 o8 o10 o12 o14 g1 g2');
+  assert.equal(await undone(true), 'g16 o2 o4 o8 o10 o12 o14 g2');
 });
 
 test('LOOKS WRONG: skipping an exercise you swapped in drops the slot instead of restoring the original', async () => {
@@ -425,6 +425,6 @@ test('LOOKS WRONG: skipping an exercise you swapped in drops the slot instead of
     await app.call('skipExerciseNamed', 'o9');
     return wednesday(app);
   };
-  assert.equal(await afterSkip(false), 'g16 o1 o4 o8 o10 o12 o14 g1 g2 g29 g30 g31');
-  assert.equal(await afterSkip(true), 'g16 o1 o4 o10 o12 o14 g1 g2 g29 g30 g31', 'no pulling exercise at all');
+  assert.equal(await afterSkip(false), 'g16 o1 o4 o8 o10 o12 o14 g1 g2');
+  assert.equal(await afterSkip(true), 'g16 o1 o4 o10 o12 o14 g1 g2', 'no pulling exercise at all');
 });

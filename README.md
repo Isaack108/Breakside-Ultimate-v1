@@ -381,7 +381,7 @@ Some answers bring one more question:
   foot takes out every sprint, jump and cut today, plus landing drills, calf raises,
   Nordics and Copenhagens. The warm-up becomes easy running; lifts, throwing and easy
   running stay. One spot in the back or upper body leaves only easy throwing and no arm
-  care, and hard throwing waits until you have ticked an easy throwing day.
+  care, and hard throwing waits until you have ticked easy throwing on a later day.
 - **An answer of 1 asks "Is it pain or illness?"** and shows when to stop and see a
   clinician.
 
@@ -448,7 +448,7 @@ If you don't answer, you ease back by how long you were away.
 - **Tapped the wrong answer?** **Change what kept you away** corrects it.
 - **Throwing builds up again too.** It starts short after two weeks or more away. After an
   injury, pain anywhere but the hip, leg or foot, or clearing a limit on throwing, pushing or
-  pulling, hard throwing waits for one easy throwing day. The middle amounts come back after
+  pulling, hard throwing waits for one easy throwing day, after the day of a pain check-in. The middle amounts come back after
   three throwing days and the full ones after five. Tick them, or it keeps waiting.
 - **An "I'm ill" or pain check-in, or clearing a limit on your legs,** eases the next
   days the same way.

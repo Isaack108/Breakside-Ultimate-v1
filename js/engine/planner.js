@@ -191,7 +191,7 @@ const NORDICS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
 // not end up at a dozen exercises. A pickup day's budget is lower because the
 // pickup itself comes on top.
 // Arm care is three short exercises, so it may go a little over.
-const DAY_EXERCISE_BUDGET = { normal: 10, pickup: 8 }, ARM_CARE_OVER = 2;
+const DAY_EXERCISE_BUDGET = { normal: 10, pickup: 8 }, ARM_CARE_OVER = 2, LONG_DAY = 7, LANDING_DRILLS = 4;
 
 export function computeCustomWeek(dates){
   const weeks = weeksTrainedBefore(dates[0]);
@@ -725,7 +725,7 @@ export function computeCustomWeek(dates){
     // One that a low check-in took out isn't owed.
     const removed = info.some(d=>{
       const r = removedFrom(d);
-      return !!r && r.throws && lowForArm(d);
+      return !!r && r.throws && (lowForArm(d) || r.back);
     });
     if(used || planned.length || removed || !throwing) return;
     // Away from pickups, and from games and practices, where players throw hard anyway.
@@ -763,12 +763,13 @@ export function computeCustomWeek(dates){
         if(planCache[ds] && (planCache[ds].prehab || []).indexOf(catKey) >= 0) taken.push(ds);
       });
     }
-    // Arm care follows throwing on its day, and stays off the day before the hard throwing. It
-    // takes no notice of Nordics, which a low check-in can move: it would move with them.
-    const armScore = d => (info[d.idx + 1] && info[d.idx + 1].hardThrows ? 2 : 0) + (isSessionDay(d) ? 1 : 0) + (d.prehab.indexOf('ankle_calf') >= 0 ? 1 : 0) + (d.counts.red > 0 && d.counts.orange > 0 ? 3 : 0);
+    // Arm care follows throwing on its day, and stays off the day before more of it. It takes no
+    // notice of the other blocks or of which day is hard: a low check-in can move those, and
+    // arm care it took out would come back on another day.
+    const armScore = d => (info[d.idx + 1] && info[d.idx + 1].counts.skill > 0 ? 2 : 0) + (isSessionDay(d) ? 1 : 0) + (besides(d) + (d.landing ? LANDING_DRILLS : 0) > LONG_DAY ? 1 : 0) + (d.counts.red > 0 && d.counts.orange > 0 ? 3 : 0);
     // What a low check-in took out isn't owed.
-    if(kind === 'arm') need -= info.filter(d=>{ const r = removedFrom(d); return !!r && r.armCare && lowForArm(d); }).length;
-    const besides = d => plannedExercises(d) - (kind === 'arm' && d.prehab.indexOf(HAMSTRING_CAT) >= 0 ? prehabSize(HAMSTRING_CAT) : 0);
+    if(kind === 'arm') need -= info.filter(d=>{ const r = removedFrom(d); return !!r && r.armCare && (lowForArm(d) || r.back); }).length;
+    const besides = d => plannedExercises(d) - (kind === 'arm' ? d.prehab.reduce((sum, k)=> sum + prehabSize(k), 0) : 0);
     const roomFor = d => besides(d) + blockSize <= (d.cls === 'semi' ? DAY_EXERCISE_BUDGET.pickup : DAY_EXERCISE_BUDGET.normal) + (kind === 'arm' ? ARM_CARE_OVER : 0);
     const isClear = d => taken.every(t=>Math.abs(daysBetween(t, d.dateStr)) >= PREHAB_GAP);
     const eligible = info.filter(d=> roomFor(d) && (kind === 'hamstring' ? canHaveNordics(d) && daysToNextSession(d, 2) >= 2

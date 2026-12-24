@@ -22,7 +22,7 @@ PR 14 of the [change plan](research/change-plan.md#9-arm-care-and-hard-throwing)
 
 - **An arm problem holds hard throwing back by itself.** Before the plan review, ticking accelerations would have released it, whatever the injury. It now waits for ticked throwing days. The date a limit on the arm was eased or cleared is in the settings (`armBackOn`), which the previous version keeps and ignores.
 - **"I was injured" doesn't say where,** so it holds throwing back too. For a leg injury that costs a few easier throwing days.
-- ***Pushing* and *Pulling & grip* limits take out hard throwing,** because there is no shoulder area. Whether to add one is for the clinician's review, with whether upper-body lifts should stay on a day with a sore spot there.
+- ***Pushing* and *Pulling & grip* limits take out hard throwing,** because there is no shoulder area. Whether to add one is for the clinician's review, with two more questions: whether upper-body lifts should stay on a day with a sore spot there, and whether arm care and easy throwing should stop after arm pain. For now they carry on unless a limit is set, and each card says to stop if it hurts.
 - **The easier drill for a sore or tired arm is Easy Throwing,** not break-mark or off-hand throws. Those are easier but have more throws.
 - **Break-mark throws build up too.** The change plan's table leaves them out, but a new player would have had 80.
 - **Arm care doesn't count toward a trained week.** It is unproven. The previous version also couldn't count it, and two devices that disagree on a score would keep overwriting each other.

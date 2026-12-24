@@ -19,11 +19,11 @@ test('an empty off-season week', async () => {
   assert.deepEqual(summarize(w), [
     'Mon open: red 5, skill 1 +ankle',
     'Tue rest: -',
-    'Wed open: orange 4 +hamstring +arm',
+    'Wed open: orange 4 +hamstring',
     'Thu open: blue 3, skill 2 +ankle',
     'Fri open: orange 3 +hamstring +arm',
     'Sat open: blue 3',
-    'Sun open: skill 2'
+    'Sun open: skill 2 +arm'
   ]);
   assert.equal(w.phase, 'offseason');
   assert.deepEqual(targets(w), [5, 7, 6, 5]);
@@ -87,11 +87,11 @@ test('an in-season week: two practices and a Sunday game, every week', async () 
   const w = await app.openWeek('2026-03-09');
   assert.deepEqual(summarize(w), [
     'Mon rest: -',
-    'Tue game3: green 2 +hamstring +arm',
-    'Wed open: skill 2 +ankle',
-    'Thu game3: green 2 +arm',
+    'Tue game3: green 2 +hamstring',
+    'Wed open: skill 2 +ankle +arm',
+    'Thu game3: green 2',
     'Fri open: red 1, orange 2',
-    'Sat open: skill 2 +ankle',
+    'Sat open: skill 2 +ankle +arm',
     'Sun game4: green 2'
   ]);
   assert.equal(w.phase, 'inseason');
@@ -215,9 +215,9 @@ test('starting the app midweek leaves the days already gone empty', async () => 
   assert.deepEqual(summarize(await app.openWeek(MON)), [
     'Mon open: -',
     'Tue open: -',
-    'Wed open: red 5, blue 1, skill 1 +ankle',
+    'Wed open: red 5, blue 1, skill 1 +ankle +arm',
     'Thu rest: -',
-    'Fri open: orange 4 +hamstring +arm',
+    'Fri open: orange 4 +hamstring',
     'Sat open: blue 3, skill 2 +ankle',
     'Sun open: orange 3, skill 1 +hamstring +arm'
   ]);

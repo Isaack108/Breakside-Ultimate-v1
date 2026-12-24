@@ -150,8 +150,8 @@ test('LOOKS WRONG: marking a finished day off and back on rebuilds it from today
   await app.markOff(WED);
   await app.openWeek(MON);
   await app.markOff(WED);
-  assert.equal(done, 'g16 o1 o4 o8 o10 o12 o14 g1 g2 g29 g30 g31');
-  assert.equal(idsOn(await app.openWeek(MON), WED), 'g16 o2 o4 o8 o10 o12 o14 g2 g29 g30 g31');
+  assert.equal(done, 'g16 o1 o4 o8 o10 o12 o14 g1 g2');
+  assert.equal(idsOn(await app.openWeek(MON), WED), 'g16 o2 o4 o8 o10 o12 o14 g2');
   assert.equal(statusOf(app, WED), 'complete');
 });
 

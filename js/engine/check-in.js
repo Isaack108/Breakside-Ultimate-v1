@@ -178,9 +178,12 @@ export function swapFitsCheckIn(d, r, ex){
 export function practiceAdvice(d){
   if((!changesDay(d) && !hasUpperSpot(d) && !d.back) || d.status.isOff) return '';
   if(d.status.source !== 'event' && !levelSet(d.dateStr)) return '';
+  const advice = legsAdvice(d);
+  return hasUpperSpot(d) ? (advice || 'Practice or game today:') + ' No hucks or pulls, and stop throwing if your shoulder or elbow hurts.' : advice;
+}
+function legsAdvice(d){
   if(isEasyScale(d.readinessScale.scale)) return 'Practice or game today: throw and walk through only, or stay home.';
   if(!hasSoreSpot(d) && returnPracticeAdvice(d.back)) return returnPracticeAdvice(d.back);
-  if(hasUpperSpot(d) && !hasSoreSpot(d)) return 'Practice or game today: ' + (isTrimmed(d) ? 'warm up fully, tell your captain, sit out about a third, and no layouts. ' : '') + 'No hucks or pulls, and stop throwing if your shoulder or elbow hurts.';
   if(!changesDay(d)) return '';
   return hasSoreSpot(d)
     ? 'Practice or game today: tell your captain, and throw and walk through only. No sprinting, jumping or cutting on a sore spot.'

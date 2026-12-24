@@ -197,13 +197,13 @@ Shoulder and elbow injuries in ultimate mostly come on gradually: 93% did in one
 | 8 onward | 5 x 6, 20 to 45 yd backhand, 15 to 40 yd forehand | 12–15 | 20 | 3 x 15 | 4 x 10 |
 
 - **After two weeks or more away,** the first row applies until hard work returns, then the second for about a week. A taper never goes past the second.
-- **After an arm problem, hard throwing waits for one ticked day of easy throwing.** The second row returns after 3 throwing days and the third after 5. This follows "I was injured", a pain check-in unless the pain is in the hip, leg or foot, and easing or clearing a *Throwing*, *Pushing* or *Pulling & grip* limit. After one sore spot above the hip, one easy day brings everything back.
+- **After an arm problem, hard throwing waits for one ticked day of easy throwing.** The second row returns after 3 throwing days and the third after 5. This follows "I was injured", a pain check-in unless the pain is in the hip, leg or foot, and easing or clearing a *Throwing*, *Pushing* or *Pulling & grip* limit. After one sore spot above the hip, one easy day brings everything back. For a check-in it must be a later day.
 - **Every throwing and arm-care card says** "Stop if your shoulder or elbow hurts."
 
 **Arm care** is band external rotation, prone Y/T raises and a towel squeeze: 2 sets each, about 6 minutes, twice a week and two days apart. The exercises and the frequency are from section 6 [C], which calls them reasonable but unproven.
 
-- **After practice, never before,** and last on other days, so a tired shoulder never comes before throwing. It is kept off the day before hard throwing when another day will do.
-- **It is placed last,** so it never moves other work. A day may go two exercises over the usual limit for it.
+- **After practice, never before,** and last on other days, so a tired shoulder never comes before throwing. It prefers short days, and stays off the day before more throwing when another day will do.
+- **It is placed last,** so it never moves other work. A day may go two or three exercises over the usual limit for it.
 - **It doesn't count toward a [trained week](#trained-weeks),** because it is unproven.
 
 ## Injury limits
@@ -486,7 +486,7 @@ These have no tier because they came after the dossier or were not rated in it:
 | Recovery-week multipliers | See [Missed sessions](#missed-sessions) |
 | Nordic/Copenhagen frequency | 2 a week; 1 in an in-season week with 2 or more practices, games or tournament days |
 | Ankle and calf frequency | 2 a week |
-| Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day; arm care may go 2 over |
+| Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day; arm care may go 2 or 3 over |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
 | Shuttle target ceiling | 75 s |
 | Easing back | See [Coming back](#coming-back) |
