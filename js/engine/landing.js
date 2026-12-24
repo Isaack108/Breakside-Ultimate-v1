@@ -42,7 +42,7 @@ export function landingDrills(turn){
 export function doseLanding(rows, d){
   const first = rows.find(r=>r.catKey === LANDING_CAT);
   if(!first) return rows;
-  const weeks = weeksTrainedBefore(d.dateStr);
+  const weeks = d.weeks;
   const step = weeks < LANDING_STEPS[0] ? 'start' : !(d.counts.red > 0) ? 'small' : weeks < LANDING_STEPS[1] ? 'build' : 'full';
   return rows.map(r=>{
     const slot = r.catKey === LANDING_CAT ? LANDING_SLOTS.findIndex(ids=>ids.indexOf(r.ex.id) >= 0) : -1;

@@ -129,7 +129,7 @@ Landing practice is among the best-supported ways to protect the knee ([research
 | 3–4 | 40 | 25 | 2 |
 | 5 onward | 50 | 25 | Up to 3 |
 
-- **Trained weeks** are the ones that count toward the gate below, up to the Monday of the week in question. The dose never changes partway through a week.
+- **[Trained weeks](#trained-weeks)** are counted up to the Monday of the week in question. The dose never changes partway through a week, and a started, locked or finished day keeps the one it had.
 - **Skill work isn't counted.** Jumping for the disc and layouts add landings on top.
 - **Advanced has no landing block yet.** Its doses come with the Build stage ([change plan](research/change-plan.md#2-reactive-jumps-out-of-foundation)).
 
@@ -241,7 +241,7 @@ The RPE column is for Advanced. Foundation uses the table above, whatever the we
 | 4 (deload) | 6–7 | Orange ×0.6, Red ×0.7, Blue ×0.85 |
 
 - **Having a deload is tier A; the size of the cut is tier C.** Volume falls with RPE because changing only the RPE label is not a deload.
-- **The wave pauses** in a week with any taper, event or recovery day, and in a finished week where under half the lift exercises were ticked or nothing is on record. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
+- **The wave pauses** in a week with any taper, event or recovery day, and in a finished week where under half the lift exercises were ticked or nothing is on record. A day whose lifts were logged by hand counts as done. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
 - **The wave restarts at week 1** after 14 days in a row with no training, or after two full Monday-to-Sunday weeks with no lifting. Both numbers are ours (tier C). The report says to build up gradually after a layoff (section 6 [C], about throwing and running) but has nothing on a break from lifting. Its closest finding is that lifting every second week lost strength over a season, where weekly lifting kept it (section 4 [A]).
 - **Training** is anything ticked, a Medium-or-harder game or practice, a tournament, a logged set or a logged activity. **Lifting** is a ticked lift, a logged set, or an activity logged on a lift day with nothing ticked.
 - **A restart keeps the same lifts,** because familiar ones cause less soreness. In Foundation it changes only which lifts come next and when week 4 falls, since effort doesn't follow the wave.
@@ -265,7 +265,7 @@ General preparation comes before specific preparation, and advanced reactive wor
 
 | Requirement | Standard | Tier |
 |---|---|---|
-| Time served | 16 weeks at 80%+ adherence; weeks below that don't count | C: longer than the report's 6–8 weeks, and our number |
+| Time served | 16 [trained weeks](#trained-weeks) | C: longer than the report's 6–8 weeks, and our number |
 | Relative strength | Squat or trap-bar estimated 1RM ÷ bodyweight ≥ 1.5 | B |
 | Jump | Standing broad jump ÷ height ≥ 1.2 | B |
 | Landing | Quiet, no knee valgus, 3-second stable stick: all three | A as a construct, C as a self-assessment |
@@ -277,19 +277,43 @@ General preparation comes before specific preparation, and advanced reactive wor
 - A failed test is named, not met with a generic refusal. Passing everything unlocks the tier automatically. A manual override exists and warns against itself.
 - **Advanced blocks replace Foundation blocks; they don't add to them.** The exceptions are top speed, shuttles and reactive jumps, which Foundation no longer has. Reactive jumps are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
 
+## Trained weeks
+
+Doses that grow, and the gate above, count trained weeks. The report calls compliance the main factor in whether prevention work protects anyone ([section 7](research/field-sports-training.md)), so Prevention counts and is never free. It doesn't say what share of a week makes it trained: every number here is tier C.
+
+A week counts when it is over and:
+
+- **at least 75% of its lifts, speed and Prevention exercises were ticked.** Throwing, conditioning and Recovery don't matter either way.
+- **at least half of each of the three it had was ticked.** Prevention is most of the exercises, so 75% alone would let a player skip every sprint or every lift.
+- **that work was ticked on at least two days, with a lift or speed exercise among it.** Otherwise a week of tournaments, illness or one good Monday could count. A tournament week with one training day doesn't: a tournament gives no landing or Nordic practice.
+
+**What isn't owed**
+
+- Work a check-in or injury limit took out, and everything on a day marked off, as before.
+- Anything on a taper or recovery day, unless there is a practice. What is ticked still counts.
+- Prevention on an Easy day counts neither way.
+- The lifts of a day logged by hand as a lift. No other activity excuses anything: a logged walk must not excuse a skipped sprint day.
+
+**A practice** scores as played without a tick, but its warm-up, landings and Nordics count toward the week, and only when ticked. The card says to tick the parts a team's own warm-up covers.
+
+**Sessions** are counted too: days with at least half the accelerations ticked, and days with at least half the landing drills. Build-up runs aren't accelerations. The Athlete tab shows both. No rule reads them yet; relaxed flying 10s and the Build stage will ([change plan](research/change-plan.md#20-tests-and-the-gate)).
+
+**Weeks from before this rule** (PR 10) keep the old one, 80% of everything planned.
+
 ## Missed sessions
 
 A past day with prescribed work, nothing ticked and no day-off mark is recorded as missed. Without this the planner would assume perfect compliance forever. A missed day:
 
 - counts as half a day off toward a recovery week
 - trims volume on a rolling 14-day count: ×0.93 at 2–3 missed, ×0.85 at 4+
-- counts against the 80% adherence floor
+- leaves its lifts, speed and Prevention undone for the [trained week](#trained-weeks)
 
 Exceptions:
 
 - A logged activity that day makes it *logged externally*, because evidence the session happened outweighs an unticked box.
 - Tournament days are never scored, since recording the hardest training of the block as missed inverts the signal.
-- Medium-or-harder games and practices count as played, inside a taper or recovery window too. Their warm-up, landings and Nordics aren't scored yet ([PR 10](research/change-plan.md#build-order)).
+- Taper and recovery days with nothing ticked aren't missed. Doing less then is the point ([section 1](research/field-sports-training.md)). This holds when the tournament is added afterwards, and after an old one is deleted.
+- Medium-or-harder games and practices count as played, inside a taper or recovery window too.
 - An Easy day with nothing ticked isn't scored, because resting when you feel that bad isn't a missed session.
 - Only the last 13 days can be scored.
 - Signed in, a day's score is saved only after the player's history has loaded and the server has confirmed it is current. Until then it is worked out for the screen only. This stops a device unused for weeks from recording missed days over real training.
@@ -325,7 +349,8 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Foundation conditioning: the bike in-season | Yes | C |
 | Landing contacts, days a week, and the trained weeks for each step | See [Placing the week](#placing-the-week) | C |
 | Speed and strength kept apart | Preferred, not absolute | B for the original hard rule; current form unrated |
-| Gate: time | 16 weeks, 80% | C |
+| Gate: time | 16 trained weeks | C |
+| Trained week | 75% of lifts, speed and Prevention, half of each, two days | C |
 | Strength wave restart | 14 days with no training, or 2 full weeks with no lifting | C |
 | Gate: strength and jump | 1.5× bodyweight, 1.2× height | B |
 | Retest interval | Due at 5 weeks, overdue after 6 | B |
@@ -389,7 +414,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 - **4. Is skill work cheap?** The bank includes distance ladders, 12–15 full-field pulls and repeated layouts. Should throwing have its own cap? Should layouts be kept away from games, as plyometrics are?
 - **3. Speed frequency.** Would two shorter exposures beat one concentrated session, and does that change in-season?
 - **8. Maintenance for a novice.** Does two-thirds volume hold for someone still in their most productive stretch? Is a worst case of a third of base volume a problem?
-- **6. Gate standards.** Are 1.5×, 1.2×, 68 s and 16 weeks at 80% the right bars?
+- **6. Gate standards.** Are 1.5×, 1.2×, 68 s and 16 trained weeks the right bars?
 - **10. Cumulative load.** Should the app track something like acute-to-chronic workload ratio? It was left out because it needs a real load measure and its validity is contested.
 - **7. Recovery work and compliance.** A free day holding only recovery work can still be scored as missed. Useful signal or noise?
 - **9. Trim or crowd?** Work that doesn't fit is trimmed, though minimum lifts and speed are now protected. Is that the right trade in a dense month?

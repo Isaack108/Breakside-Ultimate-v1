@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 9 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 10 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -362,7 +362,7 @@ The gate is decided: trained weeks and clean landings. The tests no longer unloc
 | **B. 75% of lifts, speed and prevention only** | Lower: the work that protects players is what counts | Fair | Small |
 | **C. Any two sessions** | Higher: too easy | Fast unlocks | Small |
 
-**Recommendation: B.** Measured over four weeks, a player who did everything except recovery and prehab scored 77–81% under today's rule, passing three weeks. One who did every lift and sprint but no throwing or recovery passed none. The 75% is my number.
+**Recommendation: B.** Measured over four weeks, a player who did everything except recovery and prehab scored 77–81% under today's rule, passing three weeks. One who did every lift and sprint but no throwing or recovery passed none. The 75% is my number. PR 10 built this and [added two conditions](../decisions.md#a-trained-week-counts-lifts-speed-and-prevention), because 75% alone let a player skip every sprint.
 
 **Weeks alone can hide missing work,** so each step also needs sessions: 4 of accelerations before flying 10s, and 12 of landing work before Build (coach's numbers). The app shows the count.
 
@@ -452,7 +452,7 @@ Each row is one small pull request. Safety comes first.
 | 7 (built) | Two-tap check-in with the one-spot question; watch score charted only | 6 | Medium | 5 |
 | 8 (built) | Green becomes Prevention and Recovery | Decision 4 | Medium | |
 | 9 (built) | Practice and game-day warm-ups, with Nordics after practice | 1 | Medium | 1, 8 |
-| 10 | Trained weeks and sessions counted fairly | 20 (part), 21 | Medium | 8 |
+| 10 (built) | Trained weeks and sessions counted fairly | 20 (part), 21 | Medium | 8 |
 | 11 | Relaxed flying 10s after 4 trained weeks. Tempo runs eased to under 70% ([audit](engine-audit.md#conditioning-skill-and-prehab)) | 4 | Small | 2, 10 |
 | 12 | Easing back after time away, illness or injury | 5 | Medium | 7, 11 |
 | 13 | Hard work kept clear of hard days | 10 | Medium | |

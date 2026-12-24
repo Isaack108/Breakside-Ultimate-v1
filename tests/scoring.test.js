@@ -25,7 +25,7 @@ test('a past day is scored and its exact plan is stored', async () => {
   const shown = idsOn(await app.openWeek(MON), MON);
   await app.tick(MON, r => r.color === 'red');
   await goTo(app, TUE + 'T09:00');
-  assert.deepEqual(app.stored('compliance'), { [MON]: { p: 11, d: 3, status: 'partial', op: 0, od: 0 } });
+  assert.deepEqual(app.stored('compliance'), { [MON]: { p: 11, d: 3, status: 'partial', op: 0, od: 0, sp: 3, sd: 3, vp: 7, vd: 0, acc: true } });
   assert.equal(app.stored('plan:' + MON).rows.map(r => r.exId).join(' '), shown);
 });
 
@@ -42,32 +42,35 @@ test('games, practices, pickup, tournaments and days off', async () => {
   assert.deepEqual([statusOf(app, SAT), statusOf(app, SUN)], [undefined, undefined], 'tournament days are never scored');
 });
 
-test('LOOKS WRONG: resting before and after a tournament counts as three missed sessions', async () => {
-  // Only the tournament days themselves are exempt. Taper and recovery days are
-  // scored on their mobility and throwing touch, then trim the next week.
+// What a day counts as, once the tournaments around it are taken into account.
+const countsAs = (app, date) => (app.call('scoreOn', date) || {}).status;
+
+test('resting before and after a tournament is not a missed session', async () => {
   const app = await openMonday();
   await app.addEvent({ start: SAT, end: SUN });
   await app.tick(MON);
   await goTo(app, WED + 'T18:00');
   await app.tick(WED);
   await goTo(app, '2026-03-10T09:00');
-  assert.deepEqual([THU, '2026-03-06', '2026-03-09'].map(d => statusOf(app, d)), ['missed', 'missed', 'missed']);
-  assert.equal(app.call('missedLoadMultiplier').mult, 0.93);
+  assert.deepEqual([THU, '2026-03-06', '2026-03-09'].map(d => countsAs(app, d)), ['none', 'none', 'none']);
+  assert.deepEqual(app.call('missedLoadMultiplier'), { mult: 1, missed: 0, label: null });
+  assert.equal((await app.openWeek('2026-03-09')).days[0].comp.status, 'none');
 });
 
-test('LOOKS WRONG: adding a tournament after the weekend leaves its days marked missed', async () => {
+test('adding a tournament after the weekend clears its missed days at once', async () => {
   const app = await openMonday();
   await goTo(app, '2026-03-09T09:00');
-  assert.deepEqual([statusOf(app, SAT), statusOf(app, SUN)], ['missed', 'missed']);
+  assert.deepEqual([countsAs(app, SAT), countsAs(app, SUN)], ['missed', 'missed']);
+  const missed = app.call('missedInWindow', 14);
   await app.addEvent({ start: SAT, end: SUN });
-  await app.openWeek(MON);
-  assert.deepEqual([statusOf(app, SAT), statusOf(app, SUN)], ['missed', 'missed']);
-  // Entering the same day as a game does correct it.
+  assert.deepEqual([THU, '2026-03-06', SAT, SUN].map(d => countsAs(app, d)).filter(s => s === 'missed'), []);
+  assert.equal(app.call('missedInWindow', 14), missed - 4);
+  // Entering the same day as a game does so too, when the week is opened.
   const other = await openMonday();
   await goTo(other, '2026-03-09T09:00');
   await other.setGame(SAT, 4);
   await other.openWeek(MON);
-  assert.equal(statusOf(other, SAT), 'played');
+  assert.equal(countsAs(other, SAT), 'played');
 });
 
 test('only the last 13 days are scored, and never from before the app was installed', async () => {
@@ -163,11 +166,12 @@ test('LOOKS WRONG: unlocking a day that was locked and then trained erases the w
     if(locked) await app.call('unlockDay', MON);
     await goTo(app, TUE + 'T09:00');
     const after = await app.openWeek(MON);
-    return [summarize(after)[0], app.get('compliance')[MON]];
+    const { p, d, status } = app.get('compliance')[MON];
+    return [summarize(after)[0], { p, d, status }];
   };
-  assert.deepEqual(await afterUnlock(false), ['Mon open: red 5, skill 1 +ankle', { p: 11, d: 11, status: 'complete', op: 0, od: 0 }]);
+  assert.deepEqual(await afterUnlock(false), ['Mon open: red 5, skill 1 +ankle', { p: 11, d: 11, status: 'complete' }]);
   // Every exercise was done; now Monday is a rest day with nothing on record.
-  assert.deepEqual(await afterUnlock(true), ['Mon rest: -', { p: 0, d: 0, status: 'none', op: 0, od: 0 }]);
+  assert.deepEqual(await afterUnlock(true), ['Mon rest: -', { p: 0, d: 0, status: 'none' }]);
 });
 
 // ---- signed in: past days wait for the player's history ----

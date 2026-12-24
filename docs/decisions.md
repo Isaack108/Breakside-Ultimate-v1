@@ -16,6 +16,21 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **Today:** the tests run on every pull request. Auto-merge starts once the owner has changed the GitHub settings. PR 10 is the first to use the routine.
 
+### A trained week counts lifts, speed and Prevention
+
+PR 10 of the [change plan](research/change-plan.md#20-tests-and-the-gate), built: the counting parts of changes 20 and 21. The rules are in [training-principles.md](training-principles.md#trained-weeks), and the measurements in [the plan](plans/pr-10.md). These were decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **Half of the lifts, speed and Prevention each, as well as 75% of them together.** The change plan had only the 75%. Measured, that passed a player who skipped every sprint in 60 of 60 weeks, and every lift in 42.
+- **Two days, with a lift or speed exercise.** A week that owes nothing can't count. So a tournament week with one training day doesn't count, even done in full.
+- **A practice's warm-up counts only when ticked,** including what the team's warm-up covers. The card says so.
+- **A lift logged by hand moves the wave on, but not the four sessions before Foundation's lifts step up.** We don't know what was lifted.
+- **A day marked off still owes nothing,** even the week's only speed day. The app can't tell a skipped day from a sick one.
+- **Only finished weeks count.** Before, week 16 could unlock Advanced on its Tuesday.
+- **Finished days store the trained weeks their doses came from,** so a changed verdict never changes the sprint distance or landings they showed.
+- **Past verdicts don't change.** A week with any day scored before this shipped keeps the 80% rule, and its sessions aren't counted.
+- **A day's saved score keeps the values the version before would write, with new fields beside them.** That version rewrites a score that differs from its own, so two signed-in devices on different versions would overwrite each other without end. Tournament windows are applied when a score is read instead. Any later change to scoring should do the same.
+- **Left for later:** Nordic sets rise with trained weeks even for someone who skips every Nordic (PR 15, with the gate). Trained weeks also grow while an injury limit removes sprints or jumps (PR 12). A lift logged on a day without planned lifts doesn't count for the wave.
+
 ### Practices and games start with a warm-up, and Nordics follow practice
 
 PR 9 of the [change plan](research/change-plan.md#1-prevention-warm-up-on-practice-days), built: change 1, option B. The rules are in [training-principles.md](training-principles.md#placing-the-week). The plan left these open:
@@ -30,7 +45,7 @@ PR 9 of the [change plan](research/change-plan.md#1-prevention-warm-up-on-practi
 - **Skipping sprints or the groin turns the build-ups into easy runs under 70%,** as in the field warm-up. Every other part is skipped by itself.
 - **On landing days the warm-up runs longer than the plan's 10–12 minutes,** by our estimate a little over 20 with the four landing drills. Without them it is about 12.
 - **A pickup or light practice always opens with the field warm-up,** even with only a lift or nothing else on the day.
-- **Scoring doesn't change until PR 10.** A practice already scores in full, so its warm-up, landings and Nordics are left out of its score. Counting them would give free credit toward Advanced. One exception: a practice inside a taper or recovery window now counts as played, where it used to count as missed.
+- **Scoring didn't change until [PR 10](#a-trained-week-counts-lifts-speed-and-prevention).** A practice already scores in full, so its warm-up, landings and Nordics are left out of its score. Counting them would give free credit toward Advanced. One exception: a practice inside a taper or recovery window now counts as played, where it used to count as missed.
 - **The Phase 4 redesign should show the practice warm-up as one grouped item,** like [the landing block](#foundation-gets-landing-drills-instead-of-reactive-jumps). It is up to nine rows on a landing day.
 
 ### Prevention and Recovery are separate pillars
@@ -43,7 +58,7 @@ PR 8 of the [change plan](research/change-plan.md#build-order), built: [the spli
 - **Prevention has no units.** The week already placed all of it by its own rules, so `PLACED_CATS` is gone. Arm care (PR 14) would fit the same way.
 - **Saved days still say `green` for Prevention,** and the app takes the pillar from the category when it reads them. Otherwise the version before this one shows an error at startup, on a second signed-in device that hasn't updated yet or after a rollback. So a day started before this shipped keeps its labels and ticks. Swaps chosen ahead of time for a warm-up, landing, Nordic or ankle exercise go back to the default, and a balance drill ticked on an Easy day that morning has to be ticked again.
 - **A practice day's note says only Recovery is optional.** Its warm-up, and Nordics afterwards, came in [PR 9](#practices-and-games-start-with-a-warm-up-and-nordics-follow-practice).
-- **Skipping Prevention still counts the same as skipping anything else.** Counting it fairly is PR 10.
+- **Skipping Prevention still counts the same as skipping anything else.** [PR 10](#a-trained-week-counts-lifts-speed-and-prevention) changed that.
 
 ### Two answers set the day, and one sore spot stops sprints, jumps and cuts
 
@@ -287,7 +302,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 1 (logic audit) | Rules and scoring | 7 |
+| Phase 1 (logic audit) | Rules and scoring | 4 |
 | Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 9 |
 
 ### Phase 1: logic audit
@@ -297,12 +312,6 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 - **[Phase 1] A deload week has the same speed session as a normal week.** The banner says "Red −30%", but 4 units give the same three exercises as 5, and the sets are not trimmed. (`week.test.js`)
 - **[Phase 1] Recent missed sessions shrink weeks far ahead.** The 14-day trim applies to every week you open, including one three months away. (`week.test.js`)
 - **[Phase 1] A tournament week overstates trimmed skill work.** Taper-day throwing is added after the leftover is counted, so the banner can say 3 units were trimmed when 1 was. (`week.test.js`)
-
-**Scoring and the strength wave**
-
-- **[Phase 1] Taper and recovery days count as missed sessions.** Only the tournament days themselves, and days with a practice, are exempt. One tournament can add three missed days and trim the next week. (`scoring.test.js`)
-- **[Phase 1] A tournament added after the weekend leaves its days marked missed.** Entering the same day as a game does correct it. (`scoring.test.js`)
-- **[Phase 1] Lifts logged as an outside activity count as 0% done.** The day is not marked missed, but it still pauses the wave and lowers adherence. (`progression.test.js`)
 
 **Exercise choice**
 

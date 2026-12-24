@@ -2,7 +2,7 @@
 import { findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
 import { addDays, dayOfWeekName, daysBetween } from '../util.js';
 import {
-  checklistCache, compliance, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
+  checklistCache, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
   lockedDayPrescriptions, planCache, readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { activeSeasonPhase, dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
@@ -14,7 +14,7 @@ import {
   BUILD_UPS, changesDay, getReadinessScale, isEasyScale, isTrimmed, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
   speedDaysLostBefore
 } from './readiness.js';
-import { canSnapshot, missedLoadMultiplier } from './scoring.js';
+import { canSnapshot, missedLoadMultiplier, scoreOn, weeksTrainedBefore } from './scoring.js';
 
 // ---------- session-building engine ----------
 // Blue's categories are NOT complementary — RSA, aerobic tempo and
@@ -187,16 +187,17 @@ const NORDICS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
 const DAY_EXERCISE_BUDGET = { normal: 10, pickup: 8 };
 
 export function computeCustomWeek(dates){
+  const weeks = weeksTrainedBefore(dates[0]);
   const info = dates.map((dateStr, idx)=>{
     const status = getEffectiveStatus(dateStr);
     const cls = dayClass(status);
     const readiness = readinessCache[dateStr] || DEFAULT_READINESS;
     const band = getReadinessScale(readiness), kept = planCache[dateStr];
     const readinessScale = !status.isOff && kept && kept.scale !== undefined ? settledScale(kept, band) : band;
-    const comp = compliance[dateStr] || null;
+    const comp = scoreOn(dateStr);
     return { dateStr, day: dayOfWeekName(dateStr), idx, status, cls,
       counts:{green:0, blue:0, orange:0, red:0, skill:0}, readiness, readinessScale, comp, prehab: [], landing: false,
-      session: status.isOff ? null : sessionOn(dateStr), nordicSets: nordicSetsFor(dateStr) };
+      session: status.isOff ? null : sessionOn(dateStr), weeks, nordicSets: nordicSetsFor(weeks) };
   });
 
   info.forEach(d=>{
@@ -277,7 +278,9 @@ export function computeCustomWeek(dates){
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
       if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.isRest = !!plan.rest;
-        d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.nordicShort = !!plan.nordicShort; }
+        d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.nordicShort = !!plan.nordicShort;
+        // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
+        if(plan.weeks !== undefined) d.weeks = plan.weeks; }
       redTarget = Math.max(0, redTarget - d.counts.red);
       orangeTarget = Math.max(0, orangeTarget - d.counts.orange);
       blueTarget = Math.max(0, blueTarget - d.counts.blue);

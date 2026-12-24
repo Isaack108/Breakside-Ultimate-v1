@@ -2,13 +2,14 @@
 import { COLOR_ORDER, COLORS, GAME_LEVELS, SEASON_PHASES } from '../data.js';
 import { addDays, dayOfWeekName, esc, formatShort, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
-  compliance, dateStatusCache, daySubstitutions, events, isDayLocked, loadDateStatus, readinessCache,
+  dateStatusCache, daySubstitutions, events, isDayLocked, loadDateStatus, readinessCache,
   saveDateStatus, saveEvents, settings, todayStr
 } from '../storage/state.js';
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { isAdvanced } from '../engine/limits.js';
 import { changesDay, lowWeeksNote } from '../engine/readiness.js';
+import { scoreOn } from '../engine/scoring.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
@@ -220,7 +221,7 @@ export async function renderDays(){
     const isToday = d.dateStr === todayStr;
     const dateLabel = d.day.slice(0,3) + ' ' + parseISODate(d.dateStr).getDate();
     const rows = rowsByDate[d.dateStr] || [];
-    const comp = compliance[d.dateStr];
+    const comp = scoreOn(d.dateStr);
 
     const dayEl = document.createElement('div');
     dayEl.className = 'hp-day'

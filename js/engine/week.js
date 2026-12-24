@@ -245,8 +245,14 @@ function buildWeekRows(days){
   });
   return out;
 }
-// Added around a practice in PR 9 of the change plan, and not scored there yet.
+// Added around a practice. They count toward a trained week but not in the day's own score.
 const AROUND_PRACTICE = [SESSION_WARM_UP, LANDING_CAT, HAMSTRING_CAT];
+// Whether at least half of a day's accelerations or landing drills were done. Build-up runs
+// stand in for accelerations but aren't as fast.
+function sessionDone(rows, catKey, isDone){
+  const drills = rows.filter(r=>r.catKey === catKey && r.ex.id !== BUILD_UPS);
+  return drills.length > 0 && drills.filter(isDone).length / drills.length >= 0.5;
+}
 function countDone(dateStr, rows){
   const checked = checklistCache[dateStr] || new Set();
   return rows.reduce((s,r)=> s + (checked.has(r.slotKey) ? 1 : 0), 0);
@@ -284,12 +290,15 @@ export async function loadWeekData(mondayStr){
   if(mode !== 'wait') week.days.forEach(d=>{
     // A practice is the day's work, even one that a taper or recovery window hides.
     const played = !d.status.isOff && sessionOn(d.dateStr) === 'practice';
-    // It already scores in full, so what now goes around it adds nothing until PR 10 of
-    // the change plan decides what a practice is worth.
-    const rows = (rowsByDate[d.dateStr] || []).filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
-    const lifts = rows.filter(r=>r.color === 'orange');
+    // It scores in full, so what goes around it is left out of the day's own score.
+    const all = rowsByDate[d.dateStr] || [], rows = all.filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
+    const easy = isEasyScale(d.readinessScale.scale), isDone = r=>(checklistCache[d.dateStr] || new Set()).has(r.slotKey);
+    // The Prevention an Easy day offers is only there to keep you moving, so it counts neither way.
+    const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red'), prevention = easy ? [] : all.filter(r=>r.color === 'prevention');
     snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, d.status.source,
-      { played, easy: isEasyScale(d.readinessScale.scale), op: lifts.length, od: countDone(d.dateStr, lifts) });
+      { played, easy, op: lifts.length, od: countDone(d.dateStr, lifts), sp: speed.length, sd: countDone(d.dateStr, speed),
+        vp: prevention.length, vd: countDone(d.dateStr, prevention),
+        acc: sessionDone(all, 'acceleration', isDone), land: sessionDone(all, LANDING_CAT, isDone) });
   });
   // Finished days inside the scoring window are frozen exactly as they were
   // scored, so nothing later can rewrite them.
