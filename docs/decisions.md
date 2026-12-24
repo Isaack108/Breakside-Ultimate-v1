@@ -16,6 +16,22 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Clean landings and trained weeks unlock Advanced, and the tests unlock nothing
+
+PR 15 of the [change plan](research/change-plan.md#20-tests-and-the-gate), built: the rest of change 20, option B for both choices. The rules are in [training-principles.md](training-principles.md#the-foundation-to-advanced-gate), and the reasons in [the plan](plans/pr-15.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **The box drills are an exception to "no drops for beginners".** The change plan asks for them before Advanced. They open only after 16 weeks, 12 landing sessions and five clean drills. The app says to measure the box, and that a bench is usually too high.
+- **An unclean check takes jumps, layouts and jump catches out in Advanced too,** and gives Advanced the landing block until a check is clean. Nobody loses the tier.
+- **One-leg landings return after two weeks and two landing sessions,** not two weeks alone.
+- **Advanced starts the day after the check.** The day's workout stays put, and a mistake can still be corrected.
+- **The form closes** next to a hard day, with any limit on the legs, and in the week before a tournament. A player who never has a clear day is told to skip a practice. A lasting mild limit on the legs keeps a player in Foundation.
+- **Judging your own video is accepted,** so that a player with no partner isn't stuck. The app says someone else is better.
+- **Trained weeks are counted separately for each thing that grows,** so a knee limit doesn't keep a player on short throws. Skipping sprints or landings holds back that work and the gate.
+- **Weeks finished since PR 10 are judged again by the new conditions.** Older ones keep the 80% rule.
+- **An old landing check doesn't count for the gate:** the player judged it alone, on three points.
+- **A day's saved score is unchanged,** so devices on two versions don't overwrite each other. The previous version can read the new results, and never unlocks Advanced from them.
+- **Known gap:** a player with a sprint limit still gets gate credit for a week with a tournament or four practices, because the app can't tell why no sprints were planned. The landing check stays closed under that limit.
+
 ### One hard throwing day a week, and arm care twice
 
 PR 14 of the [change plan](research/change-plan.md#9-arm-care-and-hard-throwing), built: change 9, option A. The rules are in [training-principles.md](training-principles.md#throwing-and-arm-care), and the reasons in [the plan](plans/pr-14.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
@@ -86,7 +102,7 @@ PR 10 of the [change plan](research/change-plan.md#20-tests-and-the-gate), built
 - **Finished days store the trained weeks their doses came from,** so a changed verdict never changes the sprint distance or landings they showed.
 - **Past verdicts don't change.** A week with any day scored before this shipped keeps the 80% rule, and its sessions aren't counted.
 - **A day's saved score keeps the values the version before would write, with new fields beside them.** That version rewrites a score that differs from its own, so two signed-in devices on different versions would overwrite each other without end. Tournament windows are applied when a score is read instead. Any later change to scoring should do the same.
-- **Left for later:** Nordic sets rise with trained weeks even for someone who skips every Nordic (PR 15, with the gate). Trained weeks also grow while an injury limit removes sprints or jumps (PR 15 too). A lift logged on a day without planned lifts doesn't count for the wave. A week is judged only on the days that were scored, so one that was started on a Friday, or left halfway for more than two weeks, can still count, as it could before (PR 15).
+- **Left for later:** a lift logged on a day without planned lifts doesn't count for the wave. [PR 15](#clean-landings-and-trained-weeks-unlock-advanced-and-the-tests-unlock-nothing) fixed the other three: Nordic sets that rose for someone who skipped them, weeks that counted while a limit removed sprints or jumps, and weeks judged on only a few days.
 
 ### Practices and games start with a warm-up, and Nordics follow practice
 
@@ -96,7 +112,7 @@ PR 9 of the [change plan](research/change-plan.md#1-prevention-warm-up-on-practi
 - **Nordics go on practice days first, then lift days.** Between two practices, the one with more clear days after it wins, and one the evening before sprints loses. That last part is our judgement.
 - **Landing drills go on the speed day first, then practices, then other field days.** They follow balance and come before the cuts. Practices close to a tournament have none.
 - **In-season, Nordics are twice a week, or once with two or more Medium-or-harder practices, games or tournament days.** They were once a week. The report says one is enough in a busy week; the cut-off of two is ours.
-- **Sets build up on lift days too:** 1 set in the first week, 2 after one or two trained weeks, 3 from the fourth trained week. Days saved before this keep the 3 sets they showed.
+- **Sets build up on lift days too:** 1 set in the first week, 2 after one or two trained weeks, 3 from the fourth trained week. Since PR 15 they follow the weeks that had the exercise. Days saved before this keep the 3 sets they showed.
 - **A practice inside a taper or recovery window gets the short warm-up.** The level buttons now work on those days, because a practice couldn't be entered there before. An empty taper day no longer counts as a hard day when Nordics are placed.
 - **Balance is done once.** On a practice day with ankle work, the balance reach gives way to the balance in the warm-up.
 - **Skipping sprints or the groin turns the build-ups into easy runs under 70%,** as in the field warm-up. Every other part is skipped by itself.
@@ -142,7 +158,7 @@ PR 6 of the [change plan](research/change-plan.md#5-coming-back-after-time-away)
 - **Weeks with nothing on record pause the wave,** however short the absence.
 - **An activity logged by hand or by a watch counts as training, not as lifting,** unless it is on a lift day with nothing ticked. Otherwise recorded practices would hide weeks without lifting.
 - **Weeks older than 400 days are unknown, not time away.** Scores that old are deleted, and counting them as skipped would have stopped the wave for good.
-- **The strength test stays in the gate until PR 15.** Players already in Advanced stay there, and the override is unchanged until Build exists.
+- **The strength test stayed in the gate until [PR 15](#clean-landings-and-trained-weeks-unlock-advanced-and-the-tests-unlock-nothing).** Players already in Advanced stay there, and the override is unchanged until Build exists.
 - **Fewer sets and easier sprints on the way back,** and asking what kept the player away, came with PR 12.
 
 ### A low check-in removes the hardest work, and it stays removed
@@ -239,14 +255,14 @@ The app records and charts the watch's 0–100 score. The plan responds only to 
 Landings are judged by a partner or from reviewed video. Strength is shown as advice.
 
 - **Why:** the report calls the 1.5× bodyweight rule coach lore, and found that feedback from others lowers knee injury risk (section 3).
-- **Today:** not built. The gate still needs 1.5× bodyweight, a broad jump, a 300-yard shuttle and a landing check the player judges alone.
+- **Built in PR 15** ([details](#clean-landings-and-trained-weeks-unlock-advanced-and-the-tests-unlock-nothing)).
 
 ### The core fitness tests are a 10 m sprint and the broad jump
 
 The Yo-Yo test is added later, when the app can play its beeps.
 
 - **Why:** both need only a tape measure and a phone. The Yo-Yo is the best-supported test for ultimate, but needs timed beeps.
-- **Today:** not built. The tests are the four in the gate above, and there is no sprint test.
+- **Built in PR 15.** The 300-yard shuttle is gone.
 
 ### Green splits into Prevention and Recovery
 

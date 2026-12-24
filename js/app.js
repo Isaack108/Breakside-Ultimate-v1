@@ -13,8 +13,9 @@ import {
 } from './storage/state.js';
 import { recheckHistory, syncInit, syncLinked } from './storage/sync.js';
 import { SEASON_GAME_WINDOW } from './engine/calendar.js';
+import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
-import { maybeAutoUnlockTier, SNAPSHOT_WINDOW } from './engine/scoring.js';
+import { SNAPSHOT_WINDOW } from './engine/scoring.js';
 import { snapshotRecentWeeks } from './engine/week.js';
 import { renderAthlete } from './ui/athlete.js';
 import { renderBank, renderFilterRow } from './ui/bank.js';
@@ -64,7 +65,9 @@ function prunePlans(){
 }
 async function scorePastDays(){
   await snapshotRecentWeeks();
-  return maybeAutoUnlockTier();
+  const unlocked = await maybeAutoUnlockTier();
+  if(unlocked) toast('Advanced starts today. Sprints near top speed, reactive jumps and other harder work now join the plan.', 'success', 9000);
+  return unlocked;
 }
 // Used after a restore or when another device's changes arrive.
 async function reloadAllState(){
@@ -176,7 +179,7 @@ async function rollOverToNewDay(){
   for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, CHECK_IN_HISTORY_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
   // Overnight another device may have logged more, so ask the server again first.
   recheckHistory();
-  await snapshotRecentWeeks();
+  await scorePastDays();
   renderEvents();
   await rerenderActive();
   updateTodayJump();

@@ -15,7 +15,7 @@ import {
   BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, hasUpperSpot, isEasyScale, isTrimmed, lowerBand, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
   speedDaysLostBefore
 } from './readiness.js';
-import { canSnapshot, missedLoadMultiplier, scoreOn, weeksTrainedBefore } from './scoring.js';
+import { canSnapshot, missedLoadMultiplier, prehabWeeksBefore, progressBefore, scoreOn } from './scoring.js';
 import { FLYING, flyingFor } from './speed.js';
 import { ARM_CARE, HARD_THROW_GAP, isHardThrow, nearTournament, plansHardThrows, throwFits, THROWING_CAT, throwStepFor, tickedHardThrows } from './throwing.js';
 import { assumeDone, firstRuns, isExplained, isJustBack, returnOn, standings } from './time-away.js';
@@ -194,7 +194,8 @@ const NORDICS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
 const DAY_EXERCISE_BUDGET = { normal: 10, pickup: 8 }, ARM_CARE_OVER = 2, LONG_DAY = 7, LANDING_DRILLS = 4;
 
 export function computeCustomWeek(dates){
-  const weeks = weeksTrainedBefore(dates[0]);
+  const { adherentWeeks: weeks, sprintWeeks, landingWeeks } = progressBefore(dates[0]), prehabWeeks = prehabWeeksBefore(dates[0]);
+  const prehabSets = done => nordicSetsFor(Math.min(weeks, done));
   const info = dates.map((dateStr, idx)=>{
     const status = getEffectiveStatus(dateStr);
     const cls = dayClass(status);
@@ -204,7 +205,8 @@ export function computeCustomWeek(dates){
     const comp = scoreOn(dateStr);
     return { dateStr, day: dayOfWeekName(dateStr), idx, status, cls,
       counts:{green:0, blue:0, orange:0, red:0, skill:0}, readiness, readinessScale, comp, prehab: [], landing: false,
-      session: status.isOff ? null : sessionOn(dateStr), weeks, nordicSets: nordicSetsFor(weeks) };
+      session: status.isOff ? null : sessionOn(dateStr), weeks, sprintWeeks, landingWeeks,
+      nordicSets: prehabSets(prehabWeeks.nordic), groinSets: prehabSets(prehabWeeks.copenhagen) };
   });
 
   info.forEach(d=>{
@@ -286,9 +288,12 @@ export function computeCustomWeek(dates){
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
       if(plan){ d.plan = plan; d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.isRest = !!plan.rest;
-        d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
+        d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
         // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
-        if(plan.weeks !== undefined) d.weeks = plan.weeks; }
+        if(plan.weeks !== undefined){
+          d.weeks = plan.weeks;
+          ['sprintWeeks', 'landingWeeks'].forEach(k=>{ d[k] = plan[k] === undefined ? plan.weeks : plan[k]; });
+        } }
       d.speedGone = speedLostToHardDay(d);
       if(!d.speedGone) redTarget = Math.max(0, redTarget - d.counts.red);
       orangeTarget = Math.max(0, orangeTarget - d.counts.orange);
@@ -612,7 +617,7 @@ export function computeCustomWeek(dates){
       else d.back = returnOn(over ? known[d.dateStr] || st : st, d.dateStr, d.session !== null);
       d.justBack = isJustBack(over ? known[d.dateStr] || st : st, d.dateStr);
       if(d.back && d.back.level && planIsOpen(d.plan)) d.readinessScale = lowerBand(d.readinessScale, d.back.level);
-      if(d.back && d.back.weeks) d.nordicSets = Math.min(d.nordicSets, d.back.week + 1);
+      if(d.back && d.back.weeks) ['nordicSets', 'groinSets'].forEach(k=>{ d[k] = Math.min(d[k], d.back.week + 1); });
       // A week whose practices leave no room for speed work still gets a few short
       // accelerations, or the wait for them could never end.
       if(!over && d.back && d.back.needsRuns && firstRuns() && !d.plan && !info.some(x=>x.idx >= d.idx && accelerates(x)) &&
@@ -677,11 +682,11 @@ export function computeCustomWeek(dates){
   // tournament, or the week's first or last day, where they could end up next to the
   // neighbouring week's.
   function placeLanding(){
-    // Advanced only has it while easing back.
-    const wanted = d => !isAdvanced() || (!!d.back && d.back.weeks > 0);
+    // Advanced only has it while easing back, or after a landing check that wasn't clean.
+    const small = d => !!d.back && (d.back.weeks > 0 || !!d.back.smallLandings), wanted = d => !isAdvanced() || small(d);
     if(!info.some(wanted) || !landingDrills(0).length) return;
     const taken = info.filter(d=>d.landing).map(d=>d.dateStr);
-    let room = landingDaysPerWeek(dates[0], info.some(d=>d.back && d.back.weeks)) - taken.length;
+    let room = landingDaysPerWeek(landingWeeks, info.some(small)) - taken.length;
     const nextDoor = [addDays(dates[0], -1), addDays(dates[6], 1)].filter(ds=>hasLanding(planCache[ds]));
     const add = days => days.forEach(d=>{
       if(room <= 0 || !wanted(d) || unavailable(d) || taken.concat(nextDoor).some(t=>Math.abs(daysBetween(t, d.dateStr)) < 2)) return;
@@ -737,6 +742,8 @@ export function computeCustomWeek(dates){
   }
   placeHardThrows();
   // Next to a hard day a speed day's landings get the small dose, even once it has started.
+  const firstLanding = info.find(d=>d.landing);
+  if(firstLanding && firstLanding.dateStr >= todayStr) firstLanding.filming = true;
   info.forEach(d=>{ if(planIsOpen(d.plan)) d.landingSmall = d.landingSmall || (d.landing && d.counts.red > 0 && isNearHardDay(d)); });
   // Days until the next practice, game or tournament day, up to `max`. An empty taper day
   // is not one of them; a practice inside a taper or recovery window is.

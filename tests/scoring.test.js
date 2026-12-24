@@ -227,24 +227,25 @@ test('Advanced does not unlock on results that have not been confirmed', async (
 });
 
 // ---- the gate to Advanced ----
-const PASSED = { id: 't', date: MON, bw: 160, oneRm: 260, jump: 90, height: 70, landA: true, landB: true, landC: true, shuttle: 60, shuttleTarget: 68 };
+const YES = { snap: true, broad: true, hop: true, bound: true, stop: true }, BOX = { box2: true, box1: true };
+const PASSED = { id: 't', date: '2026-03-01', landing: { by: 'partner', drills: YES, box: BOX } };
 // The app with `n` trained weeks behind it and one set of test results.
 async function atGate(n, results = PASSED){
   const app = await openMonday();
   app.set('settings.foundationStart', '2025-06-02');
   app.set('compliance', Object.fromEntries(Array.from({ length: n }, (_, i) =>
-    [app.call('addDays', MON, -7 * (i + 1)), { p: 10, d: 8, status: 'complete', op: 5, od: 5 }])));
+    [app.call('addDays', MON, -7 * (i + 1)), { p: 10, d: 8, status: 'complete', op: 5, od: 5, land: true }])));
   app.set('tests', [results]);
   return app;
 }
 
-test('Advanced needs 16 trained weeks, even with every test passed', async () => {
+test('Advanced needs 16 trained weeks, even with a clean landing check', async () => {
   const unlocks = async n => (await atGate(n)).call('maybeAutoUnlockTier');
   assert.deepEqual([await unlocks(10), await unlocks(15), await unlocks(16)], [false, false, true]);
 });
 
-test('16 trained weeks are not enough without the strength test, or any other', async () => {
-  for(const missing of [{ oneRm: 200 }, { jump: 70 }, { landB: false }, { shuttle: 80 }]){
+test('16 trained weeks are not enough without a landing check, box drills included', async () => {
+  for(const missing of [{ landing: null }, { landing: { drills: YES, box: null } }, { landing: { drills: { ...YES, hop: false }, box: BOX } }, { landing: { drills: YES, box: { ...BOX, box1: false } } }]){
     assert.equal(await (await atGate(20, { ...PASSED, ...missing })).call('maybeAutoUnlockTier'), false, JSON.stringify(missing));
   }
 });

@@ -27,10 +27,12 @@ const practices = async app => { await app.setGame(TUE, MEDIUM); await app.setGa
 
 // ---------- the rule ----------
 // One finished week from these days' scores: lifts, speed and Prevention as [ticked, planned].
-async function counts(days){
+// The rest of `onRecord` days are on record with nothing planned.
+async function counts(days, onRecord = 7){
   const app = await open({}, NEXT_MON);
   app.set('settings.foundationStart', MON);
-  app.set('compliance', Object.fromEntries(days.map(({ lifts = [0, 0], speed = [0, 0], prevention = [0, 0], ...more }, i) => {
+  const nothing = { p: 0, d: 0, status: 'none', op: 0, od: 0, sp: 0, sd: 0, vp: 0, vd: 0 };
+  app.set('compliance', Object.fromEntries(Array.from({ length: onRecord }, (_, i) => days[i] || nothing).map(({ lifts = [0, 0], speed = [0, 0], prevention = [0, 0], ...more }, i) => {
     const p = lifts[1] + speed[1] + prevention[1], d = lifts[0] + speed[0] + prevention[0];
     return [app.call('addDays', MON, i), { p, d, status: d === p ? 'complete' : d ? 'partial' : 'missed', op: lifts[1], od: lifts[0],
       sp: speed[1], sd: speed[0], vp: prevention[1], vd: prevention[0], ...more }];
@@ -54,6 +56,11 @@ test('it needs two days, and a lift or speed exercise on one of them', async () 
   assert.equal(await counts([lift, warmUps]), true);
   assert.equal(await counts([warmUps, warmUps, warmUps]), false);
   assert.equal(await counts([lift, { status: 'played', p: 3, d: 3, prevention: [0, 0] }]), false, 'a practice with nothing ticked is not a day of this work');
+});
+
+test('six of the seven days have to be on record', async () => {
+  const days = [{ lifts: [4, 4], prevention: [1, 1] }, { speed: [3, 3], prevention: [4, 4] }];
+  assert.deepEqual([await counts(days, 5), await counts(days, 6)], [false, true]);
 });
 
 test('a week with a day scored by the previous version keeps the old rule, 80% of everything', async () => {
@@ -220,12 +227,14 @@ test('acceleration and landing sessions are counted when at least half is ticked
     return app.call('sessionsDone');
   };
   const isAccel = r => r.catKey === 'acceleration', isLanding = r => r.catKey === 'landing';
-  let n = 0;
+  const oneLeg = r => r.slotKey.endsWith(':landing:2');
   assert.deepEqual(await sessions(() => true), { accelerations: 1, landings: 1 });
   assert.deepEqual(await sessions(r => !isAccel(r) && !isLanding(r)), { accelerations: 0, landings: 0 });
-  assert.deepEqual(await sessions(r => isLanding(r) && n++ < 1), { accelerations: 0, landings: 0 }, 'one of four');
+  assert.deepEqual(await sessions(oneLeg), { accelerations: 0, landings: 0 }, 'one of four');
+  let n = 0;
+  assert.deepEqual(await sessions(r => oneLeg(r) || (isLanding(r) && n++ < 1)), { accelerations: 0, landings: 1 }, 'two of four');
   n = 0;
-  assert.deepEqual(await sessions(r => isLanding(r) && n++ < 2), { accelerations: 0, landings: 1 }, 'two of four');
+  assert.deepEqual(await sessions(r => isLanding(r) && n++ < 2), { accelerations: 0, landings: 0 }, 'two of four, both on two feet');
 });
 
 test('build-up runs after cut-short speed days are not an acceleration session', async () => {

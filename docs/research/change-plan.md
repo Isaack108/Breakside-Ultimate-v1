@@ -386,6 +386,8 @@ The gate is decided: trained weeks and clean landings. The tests no longer unloc
 - **From week 1,** the landing card suggests filming three landings a week, so faults are caught before the check.
 - **After a fail:** back to lower, two-foot landings, and retest in two weeks.
 
+**Built in PR 15** ([details](../decisions.md#clean-landings-and-trained-weeks-unlock-advanced-and-the-tests-unlock-nothing)).
+
 **When to test:** first after 4 trained weeks, then at each change of season. Test at the start of a speed day, in place of that day's sprints and jumps, best of three. Never on a trimmed day, next to a hard day, or in the first three weeks back.
 
 ## What the skeptical coach changed
@@ -459,7 +461,7 @@ Each row is one small pull request. Safety comes first.
 | 12 (built) | Easing back after time away, illness or injury | 5 | Medium | 7, 11 |
 | 13 (built) | Hard work kept clear of hard days | 10 | Medium | |
 | 14 (built) | Arm care and hard-throwing limit | 9 | Small | 8 |
-| 15 | New tests, landing check and gate. Also trained weeks that grow while a limit removes sprints or jumps, and weeks judged only on the days scored | 20 | Medium | 10 |
+| 15 (built) | New tests, landing check and gate. Also trained weeks that grow while a limit removes sprints or jumps, and weeks judged only on the days scored | 20 | Medium | 10 |
 | 16 | The Build stage; the override stops there | Middle stage | Medium | 11, 15 |
 | 17 | Beginner lifts, and the step up to barbells | 14 | Medium | 3, 10 |
 | 18 | Season dates in setup | 13 | Medium | |

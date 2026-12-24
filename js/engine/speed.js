@@ -12,7 +12,7 @@ import { activityOnDate, weeksTrainedBefore } from './scoring.js';
 import { ARM_CARE } from './throwing.js';
 import { TEST_SLOT } from './time-away.js';
 
-// Metres per acceleration sprint after 0, 1, 2 and 3 or more finished weeks of training.
+// Metres per acceleration sprint after 0, 1, 2 and 3 or more trained weeks with a session of them.
 const ACCEL_METRES = [10, 10, 15, 20];
 const ACCEL_SPRINTS = 'r15';
 const FIRST_RUNS_NOTE = 'Straight after the warm-up. Hard work comes back once these are pain-free: if anything hurts, stop and leave them unticked';
@@ -25,7 +25,7 @@ export function doseSpeed(rows, d){
   if(rows.some(r=>r.ex.id === BUILD_UPS)) rows = rows.map(r=>r.ex.id === BUILD_UPS ? Object.assign({}, r, { orderNote: BUILD_UPS_NOTE }) : r);
   const first = rows.find(isAcceleration);
   // A return from time away starts at 10 m again, and 15 m in its second week.
-  const metres = Math.min(ACCEL_METRES[Math.min(d.weeks, ACCEL_METRES.length - 1)], d.back && d.back.weeks ? ACCEL_METRES[Math.min(d.back.week + 1, ACCEL_METRES.length - 1)] : Infinity);
+  const metres = Math.min(ACCEL_METRES[Math.min(d.sprintWeeks, ACCEL_METRES.length - 1)], d.back && d.back.weeks ? ACCEL_METRES[Math.min(d.back.week + 1, ACCEL_METRES.length - 1)] : Infinity);
   return rows.map(r=>{
     if(r.ex.id === FLYING){
       const reps = d.flying || FLYING_REPS.first;

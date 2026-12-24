@@ -302,7 +302,7 @@ test('landing drills get the small dose on a speed day after a hard day, and kee
   const app = await open();
   app.set('settings.foundationStart', '2025-11-03');
   const days = {};
-  for(let i = 1; i <= 42; i++) days[add(MON, -i)] = { p: 4, d: 4, status: 'complete', op: 1, od: 1, sp: 1, sd: 1, vp: 2, vd: 2, ...(i % 7 ? {} : { acc: true }) };
+  for(let i = 1; i <= 42; i++) days[add(MON, -i)] = { p: 4, d: 4, status: 'complete', op: 1, od: 1, sp: 1, sd: 1, vp: 2, vd: 2, ...(i % 7 ? {} : { acc: true, land: true }) };
   app.set('compliance', days);
   await app.call('saveCompliance');
   const vols = (w, date) => w.rowsByDate[date].filter(r => r.catKey === 'landing').map(r => r.ex.vol.split(',')[0]);

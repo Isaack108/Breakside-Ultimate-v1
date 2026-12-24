@@ -13,6 +13,7 @@ import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, loadsAny, load
 import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
+import { ONE_LEG_SLOT } from './scoring.js';
 import { findSwap, FLYING } from './speed.js';
 import { ARM_CARE, isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
 import { returnPracticeAdvice } from './time-away.js';
@@ -23,6 +24,11 @@ const badForSpot = ex => ex.id !== FIELD_WARM_UP && loadsAny(ex, HARD_AREAS);
 const ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
 const BALANCE = 'g13', CALF_RAISE = 'g14', EASY_THROWING = 's19';
 const reactiveJump = ex => loadsHard(ex, ['jumping']);
+// Broad jumps, sideways bounds and box-outs that end in a jump, too, after a landing check
+// that wasn't clean.
+const OTHER_JUMPS = ['r6', 'r8', 's12'];
+const jumpWork = ex => reactiveJump(ex) || OTHER_JUMPS.indexOf(ex.id) >= 0;
+const waitsForCheck = (ex, back) => back.low ? jumpWork(ex) : back.noJumps && reactiveJump(ex);
 const PLANNED_CUTS = 'g26', BUILD_UP_PART = 'g27', EASY_RUNS_PART = 'g28';
 // Work put in by the check-in has slots of its own, so its ticks never land on the
 // exercise it stood in for. A sore spot rules out more than a low day does, so its
@@ -42,11 +48,12 @@ function staysInReturn(r, back){
   if(r.color === 'red'){
     if(r.catKey === 'acceleration') return r.ex.id !== BUILD_UPS || back.top;
     if(r.catKey === 'top_speed') return r.baseExId === FLYING ? back.flying : back.top;
-    return back.hard && !(back.noJumps && reactiveJump(r.ex));
+    return back.hard && !waitsForCheck(r.ex, back);
   }
+  if(back.noOneLeg && r.slotKey.endsWith(ONE_LEG_SLOT)) return false;
   return !back.hurt || (r.catKey !== LANDING_CAT && r.ex.id !== PLANNED_CUTS);
 }
-const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && isHardWork(r.ex)) || (back.noJumps && r.advanced && reactiveJump(r.ex)));
+const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && isHardWork(r.ex)) || (waitsForCheck(r.ex, back) && (back.low || r.advanced)));
 const staysOnEasy = r => r.catKey !== ARM_CARE && !isTraining(r) && !isWarmUp(r) && (r.catKey !== SESSION_WARM_UP || r.ex.id === BALANCE_PART) && r.catKey !== LANDING_CAT && r.catKey !== HAMSTRING_CAT && r.ex.id !== CALF_RAISE;
 
 // The easier exercise that stands in for a hard one: another of its kind, the plain
@@ -117,7 +124,7 @@ export function applyCheckIn(d, rows){
     const soon = !!back && tooSoon(r, back), hard = spot ? badForSpot(r.ex) : soon || (lighter && tooHard(r.ex));
     const slot = STAND_IN_SLOTS.find(s=>ticked.has(r.slotKey + s)) || (!easy && stays && hard && isTraining(r) ? spot ? SORE_SLOT : soon ? BACK_SLOT : EASIER_SLOT : null);
     if(slot){
-      const stand = easierRow(r, rows.concat(out), overrides, slot);
+      const stand = easierRow(r, rows.concat(out), overrides, slot, slot === BACK_SLOT && back && back.low ? ex=>jumpWork(ex) || isHardWork(ex) : undefined);
       if(stand) out.push(stand);
     } else if(stays && !(spot && hard)) out.push(back && !back.flying && r.ex.id === BUILD_UP_PART ? easyRunsRow(r) : r);
   });
@@ -170,7 +177,7 @@ export function swapFitsCheckIn(d, r, ex){
   if(isHardThrow(ex) && (!throwFits(d, ex) || noHardThrows(d))) return false;
   if(isTraining(r) && hasUpperSpot(d) && loadsThrowing(ex)) return false;
   if(isTraining(r) && isNearHardDay(d) && tooHardNearby(ex)) return false;
-  if(d.back && r.catKey !== LANDING_CAT && ((!d.back.hard && isHardWork(ex)) || (d.back.noJumps && reactiveJump(ex)))) return false;
+  if(d.back && r.catKey !== LANDING_CAT && ((!d.back.hard && isHardWork(ex)) || waitsForCheck(ex, d.back))) return false;
   if(isEasyScale(scale)) return !isTraining(r) && !tooHard(ex);
   return !isLighterScale(scale) || !tooHard(ex);
 }

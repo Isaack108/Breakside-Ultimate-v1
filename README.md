@@ -180,7 +180,7 @@ below. Each day has an **Open in Today view** link.
 tournaments and tryouts. The small bars under dates show completed (green) and
 missed (red) days.
 
-**Athlete** — season phase, the Foundation→Advanced gate and test battery, four
+**Athlete** — season phase, the Foundation→Advanced gate, the landing check and tests, four
 weeks of check-ins as charts, your
 lifting log and best estimated 1RMs, adherence stats, body metrics, activity log, and
 **Data, Backup & Sync**.
@@ -267,7 +267,7 @@ Prevention too, but come first. Do the numbered work in order: if you are
 cooked after ①, you know to scale the rest rather than finding out halfway in.
 
 **Foundation speed days have no all-out sprints.** You get six accelerations (10 m
-at first, 20 m from your fourth trained week), stops, and planned cuts at moderate
+at first, 20 m from your fourth trained week with sprints), stops, and planned cuts at moderate
 speed.
 
 **Relaxed flying 10s join them after four trained weeks and four acceleration
@@ -288,7 +288,7 @@ a two-foot jump and stick, a one-leg landing that alternates between a forward h
 and a sideways skater hop, and small hops or a low box jump. Do them on grass or
 turf at 70–80% effort, aiming for a quiet, still landing.
 
-| Trained weeks | Landings on the speed day | On other days |
+| Trained weeks with a landing session | Landings on the speed day | On other days |
 |---|---|---|
 | 1–2 | 28 | 28, one day |
 | 3–4 | 40 | 25, one day |
@@ -320,7 +320,7 @@ with the ordinary field warm-up.
   then on lift days: never before practice, on the rest day or a game day, the day before
   a practice or game, or within two days of a tournament, because of the soreness they
   cause. If no day is clear, one short set follows the week's last practice. You start
-  with one set and reach three in your fourth trained week.
+  with one set of each and reach three after three weeks that had them.
 - **Ankle & calf** (balance reach and calf raises): twice a week on other days.
 - **Arm care** (band external rotation, Y/T raises and a towel squeeze): about six minutes
   twice a week, at least two days apart. After practice, never before. No band? The swap
@@ -442,7 +442,7 @@ If you don't answer, you ease back by how long you were away.
 - **Hard work comes back last.** Hard cuts, jumps and hard intervals return in week 4
   of four, or after a two-week return. All-out sprints return when it is over.
 - **After 8 weeks or more in Advanced,** reactive jumps also wait for a landing check
-  you pass at least three weeks after coming back. Log it on the Athlete tab.
+  that is clean, box drills included, at least three weeks after coming back.
 - **A week counts once you have trained on two days.** Tick what you do, or it repeats.
 - **Practices you don't tick can't end two weeks away or an illness.** Tick your warm-up.
 - **Tapped the wrong answer?** **Change what kept you away** corrects it.
@@ -583,36 +583,58 @@ older is re-scored.
 ## Foundation → Advanced tier
 
 Advanced work — top-speed sprints, 5-10-5s and shuttles, depth jumps, bounds and
-contrast complexes, resisted and overspeed sprints, live layout D — assumes a strength and landing base already exists. Skipping that
-base is one of the most common avoidable injury paths, so it is gated on **both**
-of these, not either:
+contrast complexes, resisted and overspeed sprints, live layout D — is only safe on a
+base of training and clean landings. It unlocks when you have **both**:
 
-**Time served:** 16 weeks trained. A finished week counts when you tick at least 75% of its
-lifts, speed and Prevention, and at least half of each, over two days or more with a lift or
-speed exercise among them. Arm care doesn't affect it. Practices count as played without a tick, but their warm-up,
-landings and Nordics count toward the week only when ticked. The Athlete tab shows your
-trained weeks, and how many acceleration and landing sessions you have done.
+**Time served:** 16 weeks trained, each with an acceleration session and a landing session,
+and 12 landing sessions in all. A finished week counts as trained when you tick at least 75%
+of its lifts, speed and Prevention, and at least half of each, over two days or more with a
+lift or speed exercise among them. Practices count as played without a tick, but their
+warm-up, landings and Nordics count toward the week only when ticked.
 
-**Test battery** (Athlete tab → *Log test battery*, retest every 4–6 weeks):
+- **A landing session** is a day with at least half its landing drills ticked, the one-leg
+  landing among them.
+- **Not held against you:** a week without sprints because of a tournament or four practices,
+  and one week whose speed day fell to an Easy or sore-spot check-in.
+- **Six of the week's seven days must be on record,** so open the app at least every two weeks.
 
-| Test | Target |
-|---|---|
-| Squat or trap-bar estimated 1RM ÷ bodyweight | ≥ 1.5× |
-| Standing broad jump ÷ height | ≥ 1.2× |
-| Landing mechanics: quiet, no knee valgus, 3s stable stick | all three |
-| 300-yard shuttle | ≤ your target (default 68s, 75s at most) |
+**A clean landing check:** the five drills [below](#landing-check-and-tests), and two box
+drills that open once you have the weeks and sessions. Advanced starts the next day, so a
+mistake can still be corrected.
 
-Film the landing check from the front on your phone and be honest about it — that
-is the test protecting your knees. No true 1RM attempt is needed; an estimate from
-a heavy set of 3–5 is fine, and the app will suggest one from your logged sets.
-
-Fail a retest and the Athlete tab names the **specific** test that is the gap.
-Pass everything with the clock met and advanced work unlocks itself, and the
-generator keeps conditioning off lift and speed days, and skill off speed days,
-whenever another day has room.
+In Advanced the generator keeps conditioning off lift and speed days, and skill off speed
+days, whenever another day has room. *Return to Foundation* takes you back, until a new
+clean check.
 
 There is a manual override, and a real reason not to use it unless you genuinely
 have years of that base already.
+
+## Landing check and tests
+
+Athlete tab → *Landing check and tests*. They open after four trained weeks with sprints and
+landings, and Today says when it is a good day: a speed day at full size. Do them after your
+warm-up, in place of that day's sprints, jumps and landing drills, and tick those.
+
+**The landing check** is five drills: snap-down, broad jump, one-leg hop, sideways bound and
+three-step stop. Clean means three landings in a row, on each leg for the one-leg drills:
+quiet, knees over your toes, held for 3 seconds. Have someone watch, or film it in slow motion
+from the front and the side. The video stays on your phone.
+
+**If one isn't clean,** landings go low and onto two feet for two weeks and two landing
+sessions, then you check again. Harder jumps, jump catches and layouts wait until a check is
+clean, in Advanced too.
+
+**The two box drills** are stepping off something no higher than 30 cm onto two feet, and no
+higher than 15 cm onto each leg. Use something sturdy and measure it. A stair is often 15 to
+18 cm, and a bench is usually too high.
+
+**The tests** are a 10 m sprint and a standing broad jump, best of three. They show your
+progress and unlock nothing. Changes under about 5% are probably noise. The broad jump opens
+once your landing check is clean. Repeat everything when the season changes, or every 16 weeks.
+
+**The form stays closed, and says why:** on a Lighter, Easy or sore-spot day, while you ease
+back, with a limit on your legs, on or next to a hard practice or game, and from 7 days before
+a tournament until you have recovered from it.
 
 ## Strava (being removed)
 
@@ -731,12 +753,13 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `getReadinessScale` | `engine/readiness.js` | Which answers make a day Lighter or Easy |
 | `applyCheckIn` | `engine/check-in.js` | What a Lighter, Easy or sore-spot day takes out, and what it offers instead |
 | `LOW_DAYS_LIMIT`, `SPEED_DAYS_LOST` | `engine/readiness.js` | When frequent low check-ins halve conditioning, and when build-up runs appear |
-| `TEST_TARGETS`, `FOUNDATION_WEEKS_REQUIRED` | `engine/scoring.js` | The Advanced-tier gate |
+| `FOUNDATION_WEEKS_REQUIRED` | `engine/scoring.js` | Trained weeks before Advanced |
+| `CHECK_DRILLS`, `BOX_DRILLS`, `LANDING_SESSIONS_REQUIRED`, `FIRST_TEST_WEEKS` | `engine/fitness-tests.js` | The landing check, the gate and when tests are due |
 | `TRAINED_WEEK` | `engine/scoring.js` | What makes a week count as trained |
 | `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | `engine/planner.js` | Ceilings on how much can land on one day |
 | `PLACE_PENALTY`, `MIN_LIFTS` | `engine/planner.js` | How the week's rest, sprint and lifting days are chosen, and the minimum lifts per week |
 | `PREHAB_PER_WEEK` | `engine/planner.js` | Weekly Nordic/Copenhagen and ankle/calf frequency |
-| `PARTS`, `NORDIC_SETS` | `engine/practice.js` | The parts of the practice and game warm-up, and the Nordic sets by trained week |
+| `PARTS`, `NORDIC_SETS` | `engine/practice.js` | The parts of the practice and game warm-up, and the Nordic and Copenhagen sets by the weeks that had them |
 | `LANDING_SLOTS`, `LANDING_DOSES`, `LANDING_STEPS` | `engine/landing.js` | The landing block: its drills, how much of each, and the trained weeks each step needs |
 | `EXERCISES` | `data.js` | The exercise bank itself — add your own |
 | `HOW_TO` | `data.js` | The how-to cues for each exercise, keyed by exercise id — add one for any exercise you add |

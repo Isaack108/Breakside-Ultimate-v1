@@ -176,7 +176,7 @@ Structured warm-ups and Nordics are the best-proven protection in the [research 
 - **After practice first, then on lift days.** After, not before, because Nordics just before training leave the hamstrings weaker during it.
 - At least two days before the next practice or game, two days apart, and never within two days before a tournament. Never on the rest day, a game day, a recovery day, or a Lighter, Easy or sore-spot day. This is because of the soreness they cause.
 - **If no day in the week qualifies,** one short set of 3–4 follows the last practice, unless a tournament is within two days.
-- **Sets build up:** 1 in the first week, 2 after one or two trained weeks, then 3.
+- **Sets build up:** 1 at first, 2 after one or two weeks that had the exercise, then 3. Nordics and Copenhagens are counted separately, over the last 8 weeks.
 - Ankle and calf work is twice a week in every phase.
 
 ### Throwing and arm care
@@ -278,7 +278,7 @@ The app asks "What kept you away?" after five empty days, and eases the player b
 | 5–13 | One Lighter day |
 | 14–27 | Two weeks, at 50% and 70% of the sets |
 | 28 or more | Four weeks, at 50, 70, 80 and 90% |
-| 56 or more | The same. In Advanced, reactive jumps also wait for a landing check passed three weeks or more after coming back |
+| 56 or more | The same. In Advanced, reactive jumps also wait for a clean landing check, box drills included, three weeks or more after coming back |
 
 **In a return of two or four weeks**
 
@@ -353,21 +353,43 @@ Auto picks in-season when an event is within 28 days or started in the last 10, 
 
 ## The Foundation-to-Advanced gate
 
-General preparation comes before specific preparation, and advanced reactive work assumes a strength and landing base (tier A). The gate withholds top-speed sprints, 5-10-5s, shuttles, repeat sprints, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, contrast complexes, resisted and overspeed sprints, and live layout defence. **Both** time served and every test are required:
+General preparation comes before specific preparation, and advanced reactive work needs a base of training and clean landings (tier A). The gate withholds top-speed sprints, 5-10-5s, shuttles, repeat sprints, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, contrast complexes, resisted and overspeed sprints, and live layout defence. **All three** are required:
 
 | Requirement | Standard | Tier |
 |---|---|---|
-| Time served | 16 [trained weeks](#trained-weeks) | C: longer than the report's 6–8 weeks, and our number |
-| Relative strength | Squat or trap-bar estimated 1RM ÷ bodyweight ≥ 1.5 | B |
-| Jump | Standing broad jump ÷ height ≥ 1.2 | B |
-| Landing | Quiet, no knee valgus, 3-second stable stick: all three | A as a construct, C as a self-assessment |
-| Conditioning | 300-yard shuttle inside a target the player sets: 68 s by default, 75 s at most | C (see below) |
+| Time | 16 [trained weeks](#trained-weeks), each with an acceleration and a landing session | C: longer than the report's 6–8 weeks, and our number |
+| Landing practice | 12 landing sessions | C |
+| Landing check | Five drills and two low box drills, three clean landings in a row on each | A for landing practice and feedback, C for the exact check |
 
-- The dossier rates the shuttle C in its description of the gate and B in its parameter table. The more cautious rating is used here.
-- These are rules of thumb. The dossier knew of no validation of them as readiness criteria for ultimate.
-- **The landing check is the weak point.** It is self-assessed, alone, by someone who wants to pass, on the test that most directly protects the knees. Filming it is not enough.
-- A failed test is named, not met with a generic refusal. Passing everything unlocks the tier automatically. A manual override exists and warns against itself.
+No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyweight rule coach lore ([section 3](research/field-sports-training.md)).
+
+**The landing check**
+
+- **Five drills:** snap-down, broad jump, one-leg hop, sideways bound and three-step stop, on each leg for the one-leg drills. Clean is quiet, knees over the toes and held for 3 seconds.
+- **Someone else judges, or slow-motion video does,** filmed from the front and the side. Feedback from others lowers knee-injury risk (section 3). Judging your own video is allowed, so that a player with no partner isn't stuck, but it is the weak point.
+- **Two box drills,** no higher than 30 cm onto two feet and 15 cm onto one, because the five drills don't resemble a depth jump. They are drops, which beginners shouldn't do, so they open only after the weeks, the sessions and five clean drills.
+- **Advanced starts the next day,** so a result never replaces the workout under way.
+
+**A check that isn't clean** changes the plan at both tiers:
+
+- For two weeks and two landing sessions, landings are two-foot only. They stay at the smallest dose, twice a week, until a check is clean. Advanced gets this landing block too.
+- Reactive jumps, broad jumps, bounds, box-outs, jump catches and layouts wait for a clean check.
+- Nobody loses Advanced.
+
+**Other rules**
+
+- A manual override exists and warns against itself. *Return to Foundation* holds until a new clean check.
 - **Advanced blocks replace Foundation blocks; they don't add to them.** The exceptions are top speed, shuttles and reactive jumps, which Foundation no longer has. Reactive jumps are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
+
+## Fitness tests
+
+A 10 m sprint and a standing broad jump, best of three with full rest ([section 10](research/field-sports-training.md)). They show progress and unlock nothing.
+
+- **When:** first after 4 trained weeks with sprints and landings (at once in Advanced), then when the season phase changes and at least 8 weeks have passed, or after 16 weeks. The report suggests three or four times a year at changes of season.
+- **On a speed day at full size,** in place of its sprints, jumps and landing drills. The landing check comes first, and the broad jump opens only if it is clean.
+- **Closed, with the reason shown:** on a Lighter, Easy or sore-spot day, while easing back, with a limit on the legs or a leg exercise skipped, on or next to a hard day, from 7 days before a tournament until recovery from it ends, and for two weeks after an unclean check.
+- **Small changes are noise.** The app says so for anything under about 5%.
+- **The best lift ÷ bodyweight** is shown from the log, for the trend only.
 
 ## Trained weeks
 
@@ -377,7 +399,21 @@ A week counts when it is over and:
 
 - **at least 75% of its lifts, speed and Prevention exercises were ticked.** Throwing, arm care, conditioning and Recovery don't matter either way.
 - **at least half of each of the three it had was ticked.** Prevention is most of the exercises, so 75% alone would let a player skip every sprint or every lift.
+- **six of its seven days are on record.** Tournament days count as on record. Without this, a week begun on a Friday counted from two days.
 - **that work was ticked on at least two days, with a lift or speed exercise among it.** Otherwise a week of tournaments, illness or one good Monday could count. A tournament week with one training day doesn't: a tournament gives no landing or Nordic practice.
+
+**Each use has its own count,** so that a knee limit holds back jumps and not throwing:
+
+| What grows | Weeks counted |
+|---|---|
+| Throwing, solo runs, the start of flying 10s | Trained weeks |
+| Acceleration distance | Trained weeks with an acceleration session |
+| Landing dose and days | Trained weeks with a landing session |
+| The gate and the first tests | Trained weeks with both |
+| Nordic sets, and Copenhagen sets | How many of the last 8 weeks had that exercise ticked, and never more than the trained weeks allow |
+
+- **A week with no sprints planned still counts as having them** if it had a tournament or four practices or games. So does one whose sprints fell to an Easy or sore-spot day, if the week before had a session.
+- **Weeks in Advanced don't need landing drills,** because it has none.
 
 **What isn't owed**
 
@@ -388,7 +424,7 @@ A week counts when it is over and:
 
 **A practice** scores as played without a tick, but its warm-up, landings and Nordics count toward the week, and only when ticked. The card says to tick the parts a team's own warm-up covers.
 
-**Sessions** are counted too: days with at least half the accelerations ticked, and days with at least half the landing drills. Build-up runs aren't accelerations. The Athlete tab shows both. No rule reads them yet; relaxed flying 10s and the Build stage will ([change plan](research/change-plan.md#20-tests-and-the-gate)).
+**Sessions** are counted too: days with at least half the accelerations ticked, and days with at least half the landing drills. A landing session also needs its one-leg landing, unless an unclean check has taken those out: two-foot landings alone don't prepare anyone for harder jumps. Build-up runs aren't accelerations. The Athlete tab shows both.
 
 **Weeks from before this rule** (PR 10) keep the old one, 80% of everything planned.
 
@@ -430,7 +466,7 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Blue categories per session | 2 at most | A |
 | Nordic and Copenhagen as defaults | Yes | A |
 | Warm-up before every practice and game | Yes | A for the warm-up, C for the exact parts and doses |
-| Nordic sets by finished trained weeks | 1, 2, 2, then 3 | C |
+| Nordic and Copenhagen sets, by weeks that had them | 1, 2, 2, then 3 | C |
 | Speed on one day a week | Yes | B |
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
 | Reactive jumps kept out of Foundation | Yes | B |
@@ -445,16 +481,16 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Foundation conditioning: the bike in-season | Yes | C |
 | Landing contacts, days a week, and the trained weeks for each step | See [Placing the week](#placing-the-week) | C |
 | Speed and strength kept apart | Preferred, not absolute | B for the original hard rule; current form unrated |
-| Gate: time | 16 trained weeks | C |
+| Gate: time and landing practice | 16 trained weeks with both sessions; 12 landing sessions | C |
 | Hard throwing: days a week, days between, and the build-up | 1; 4; see [Throwing and arm care](#throwing-and-arm-care) | C |
 | Throwing after an arm problem | 1, 3 and 5 throwing days for each step | C |
 | Arm care | Twice a week, 2 sets each | C |
-| Trained week | 75% of lifts, speed and Prevention, half of each, two days | C |
+| Trained week | 75% of lifts, speed and Prevention, half of each, two days, six days on record | C |
 | Strength wave restart | 14 days with no training, or 2 full weeks with no lifting | C |
-| Gate: strength and jump | 1.5× bodyweight, 1.2× height | B |
-| Retest interval | Due at 5 weeks, overdue after 6 | B |
+| Landing check | Five drills, three clean in a row, 3 s; box drills at 30 and 15 cm | C |
+| Retest after an unclean check | Two weeks | C |
+| Fitness tests | From 4 trained weeks, then at a change of season (8 weeks or more) or after 16 weeks | B for the timing, C for the weeks |
 | In-season multipliers | Orange ×0.67, Red ×0.85, Blue ×0.85 | B direction, C size |
-| Gate: shuttle | 68 s default | C |
 | Deload cut | Orange ×0.6, Red ×0.7, Blue ×0.85 | C |
 | Off-season multipliers | Orange ×1.2, Skill ×1.25 | C |
 | Pre-season multipliers | Red ×1.15, Blue ×1.15 | C |
@@ -488,7 +524,6 @@ These have no tier because they came after the dossier or were not rated in it:
 | Ankle and calf frequency | 2 a week |
 | Exercises a day before Nordics or ankle work are refused | 10, or 8 on a pickup day; arm care may go 2 or 3 over |
 | Readiness RPE cap | 7 at 67%. Lifts already ticked on an Easy day show 6 |
-| Shuttle target ceiling | 75 s |
 | Easing back | See [Coming back](#coming-back) |
 | Wave pause threshold | Under half of lift exercises ticked, or nothing on record |
 | Auto season thresholds | 28 and 70 days; 3 and 5 games |
@@ -514,7 +549,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 - **4. Is skill work cheap?** Hard throwing now has a cap of one day a week, and layouts are kept away from hard days. Are the cap and the throwing build-up the right size?
 - **3. Speed frequency.** Would two shorter exposures beat one concentrated session, and does that change in-season?
 - **8. Maintenance for a novice.** Does two-thirds volume hold for someone still in their most productive stretch? Is a worst case of a third of base volume a problem?
-- **6. Gate standards.** Are 1.5×, 1.2×, 68 s and 16 trained weeks the right bars?
+- **6. Gate standards.** Are 16 trained weeks, 12 landing sessions and this landing check the right bars? Is judging your own video good enough?
 - **10. Cumulative load.** Should the app track something like acute-to-chronic workload ratio? It was left out because it needs a real load measure and its validity is contested.
 - **7. Recovery work and compliance.** A free day holding only recovery work can still be scored as missed. Useful signal or noise?
 - **9. Trim or crowd?** Work that doesn't fit is trimmed, though minimum lifts and speed are now protected. Is that the right trade in a dense month?
@@ -536,11 +571,11 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 | Readiness signal | Body Battery first, then sleep and soreness | How you feel and how sore you are; watch numbers are only charted |
 | 85% band | Did nothing to a 3-unit session | Gone: a day is Full, Lighter or Easy |
 | Wave pause | Also paused in weeks with many days off | Days off never pause it; a week of mostly unticked lifts does. Time away restarts it |
-| Gate time | 10 weeks | 16 weeks |
+| Gate time | 10 weeks | 16 weeks, each with sprints and landings |
+| Gate tests | 1.5× bodyweight, 1.2× height, landing check, 300-yard shuttle | A landing check only |
 | Recovery-week ratio | All days off counted | The first two each week don't |
 | Auto season phase | Next event only | Also counts Medium-or-harder games |
-| Shuttle target | Any value the player set | 75 s at most |
-| Retest interval | 4–6 weeks | Due at 5 weeks, overdue after 6 |
+| Retest interval | 4–6 weeks | Changes of season, or 16 weeks |
 | Missed-session window | 6 days | 13 days, because ticks are now saved by date, not weekday |
 | Game days | Only tournament days exempt from scoring | Medium-or-harder games also count as played |
 | Deload shape | One full session plus a one-exercise day | Normally two sessions of three exercises |
