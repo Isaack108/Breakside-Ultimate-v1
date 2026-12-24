@@ -621,8 +621,8 @@ quiet, knees over your toes, held for 3 seconds. Have someone watch, or film it 
 from the front and the side. The video stays on your phone.
 
 **If one isn't clean,** landings go low and onto two feet for two weeks and two landing
-sessions, then you check again. Harder jumps, jump catches and layouts wait until a check is
-clean, in Advanced too.
+sessions, then you check again. Harder jumps, jump catches and layouts come back the day
+after a clean check, in Advanced too.
 
 **The two box drills** are stepping off something no higher than 30 cm onto two feet, and no
 higher than 15 cm onto each leg. Use something sturdy and measure it. A stair is often 15 to

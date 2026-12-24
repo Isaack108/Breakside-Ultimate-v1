@@ -111,10 +111,11 @@ export function sessionsDone(){
   return { accelerations: days.filter(acceleratedOn).length, landings: days.filter(landedOn).length };
 }
 // How many of the last eight weeks had a Nordic, and a Copenhagen. Their sets follow it, so
-// they only go up for someone who does them, and start low again after a long break.
+// they only go up for someone who does them, and start low again after a long break. Weeks
+// still to come go by the last eight as they stand now.
 const PREHAB_MEMORY_WEEKS = 8, HAMSTRING_SLOT = ':posterior_chain_prehab:';
 export function prehabWeeksBefore(dateStr){
-  const monday = mondayOf(dateStr), oldest = addDays(monday, -7 * PREHAB_MEMORY_WEEKS);
+  const monday = mondayOf(dateStr < todayStr ? dateStr : todayStr), oldest = addDays(monday, -7 * PREHAB_MEMORY_WEEKS);
   const recent = Object.keys(checklistCache).filter(d=>d >= oldest && d < monday);
   const weeksWith = slot => new Set(recent.filter(d=>Array.from(checklistCache[d]).some(k=>k.endsWith(HAMSTRING_SLOT + slot))).map(mondayOf)).size;
   return { nordic: weeksWith(0), copenhagen: weeksWith(1) };

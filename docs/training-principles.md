@@ -373,7 +373,7 @@ No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyw
 **A check that isn't clean** changes the plan at both tiers:
 
 - For two weeks and two landing sessions, landings are two-foot only. They stay at the smallest dose, twice a week, until a check is clean. Advanced gets this landing block too.
-- Reactive jumps, broad jumps, bounds, box-outs, jump catches and layouts wait for a clean check.
+- Reactive jumps, broad jumps, bounds, box-outs, jump catches and layouts wait for a clean check. They return the day after it, so a pass never adds work to the day it was logged on.
 - Nobody loses Advanced.
 
 **Other rules**

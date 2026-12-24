@@ -18,7 +18,7 @@ import {
 import { canSnapshot, missedLoadMultiplier, prehabWeeksBefore, progressBefore, scoreOn } from './scoring.js';
 import { FLYING, flyingFor } from './speed.js';
 import { ARM_CARE, HARD_THROW_GAP, isHardThrow, nearTournament, plansHardThrows, throwFits, THROWING_CAT, throwStepFor, tickedHardThrows } from './throwing.js';
-import { assumeDone, firstRuns, isExplained, isJustBack, returnOn, standings } from './time-away.js';
+import { assumeDone, checksOn, firstRuns, isExplained, isJustBack, returnOn, standings } from './time-away.js';
 
 // ---------- session-building engine ----------
 // Blue's categories are NOT complementary — RSA, aerobic tempo and
@@ -613,7 +613,8 @@ export function computeCustomWeek(dates){
     info.forEach(d=>{
       const over = d.dateStr < todayStr;
       if(d.plan && !planIsOpen(d.plan)) d.back = d.plan.back || null;
-      else if(d.status.isOff || d.isRest || (over && !d.plan && !(known[d.dateStr] && isExplained(known[d.dateStr])))) d.back = null;
+      else if(d.status.isOff || d.isRest) d.back = null;
+      else if(over && !d.plan && !(known[d.dateStr] && isExplained(known[d.dateStr]))) d.back = checksOn(known[d.dateStr] || st, d.dateStr);
       else d.back = returnOn(over ? known[d.dateStr] || st : st, d.dateStr, d.session !== null);
       d.justBack = isJustBack(over ? known[d.dateStr] || st : st, d.dateStr);
       if(d.back && d.back.level && planIsOpen(d.plan)) d.readinessScale = lowerBand(d.readinessScale, d.back.level);

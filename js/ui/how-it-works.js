@@ -95,7 +95,7 @@ export function renderHowItWorks(){
     <div class="hp-ref-card">
       <h3>Landing Check &amp; Tests</h3>
       <p>Open them on the Athlete tab after four trained weeks with sprints and landings, or from Today, which says when it is a good day: a speed day at full size. Do them after your warm-up, in place of that day's sprints, jumps and landing drills. Repeat them when the season changes, or every 16 weeks.</p>
-      <p><b style="color:var(--ink)">Not every landing clean?</b> Landings go low and onto two feet for two weeks and two landing sessions, then you check again. Harder jumps, jump catches and layouts wait until a check is clean, in Advanced too.</p>
+      <p><b style="color:var(--ink)">Not every landing clean?</b> Landings go low and onto two feet for two weeks and two landing sessions, then you check again. Harder jumps, jump catches and layouts come back the day after a clean check, in Advanced too.</p>
       <p><b style="color:var(--ink)">The 10 m sprint and broad jump</b> show your progress and unlock nothing. Changes under about 5% are probably noise. The broad jump for distance opens once your landing check is clean.</p>
       <p>The form stays closed, and says why, on a Lighter, Easy or sore-spot day, while you ease back, with a limit on your legs, on or next to a hard practice or game, and in the 7 days before a tournament.</p>
     </div>

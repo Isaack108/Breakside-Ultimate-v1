@@ -9,6 +9,7 @@ import { isHardDay, isNearHardDay } from './hard-days.js';
 import { isAdvanced, legsLimited } from './limits.js';
 import { changesDay, hasUpperSpot } from './readiness.js';
 import { foundationProgress, sessionsDone } from './scoring.js';
+import { timeAwayToday } from './time-away.js';
 
 // ---------- the landing check ----------
 // `legs` marks a drill done on each leg.
@@ -51,20 +52,23 @@ export function uncleanCheck(date){
   return last && landingResult(last).check === 'unclean' ? last : null;
 }
 export const retestOn = check => addDays(check.date, RETEST_DAYS);
-// From the day after, so a result never changes the landings of the day it was logged on.
-export const landingsKeptSmall = date => !!uncleanCheck(addDays(date, -1)) && !!uncleanCheck(date);
+// What the plan goes by. A clean check gives jumps back the day after, so a pass never adds
+// work to the day it was logged on, and one that wasn't takes them out at once.
+export const uncleanFor = date => uncleanCheck(date) || uncleanCheck(addDays(date, -1));
+// Landings change the day after, either way.
+export const landingsKeptSmall = date => !!uncleanCheck(addDays(date, -1));
 // Whether Foundation's one-leg landings are out, from the day after an unclean check until
 // two weeks and two landing sessions later. A week from now, the sessions are taken as done.
 export function oneLegLandingsOff(date){
-  const check = landingsKeptSmall(date) && uncleanCheck(date);
+  const check = uncleanCheck(addDays(date, -1));
   if(!check) return false;
   if(date < retestOn(check)) return true;
   if(date >= addDays(todayStr, 7)) return false;
   return Object.keys(compliance).filter(d=>d > check.date && d < date && compliance[d].land).length < LOW_LANDING_SESSIONS;
 }
-// Whether the box drills were clean since a date. A check from before they existed was judged
+// Whether the box drills were clean since a date and before another. A check from before they existed was judged
 // on three points, and only a clean one set all three.
-export const boxCleanSince = (from, date) => tests.some(t=>t.date >= from && t.date <= date && t.landA && t.landB && t.landC);
+export const boxCleanSince = (from, before) => tests.some(t=>t.date >= from && t.date < before && t.landA && t.landB && t.landC);
 
 // ---------- the gate to Advanced ----------
 export const LANDING_SESSIONS_REQUIRED = 12;
@@ -111,8 +115,8 @@ export function makeResult(old, { sprint, jump, landing }){
 export const FIRST_TEST_WEEKS = 4;
 const NEW_SEASON_DAYS = 56, LONGEST_GAP_DAYS = 112, EVENT_CLEAR_DAYS = 7, CLEAR_DAY_SEARCH = 14;
 const earlyWeeks = () => isAdvanced() ? null : foundationProgress().gateWeeks;
-const isEarly = () => earlyWeeks() !== null && earlyWeeks() < FIRST_TEST_WEEKS;
-const waitsToReturn = back => !!back && (!!back.level || back.weeks > 0 || back.hurt || back.wait || (back.noJumps && !back.low && todayStr < back.checkFrom));
+const isEarly = () => !lastCheck(todayStr) && earlyWeeks() !== null && earlyWeeks() < FIRST_TEST_WEEKS;
+const waitsToReturn = back => !!back && (!!back.level || back.weeks > 0 || back.hurt || back.wait || (back.noJumps && todayStr < back.checkFrom && (lastCheck(todayStr) || {}).date !== todayStr));
 const nearEvent = date => !!getEventPhase(date) || events.some(ev=>ev.start > date && daysBetween(date, ev.start) <= EVENT_CLEAR_DAYS);
 // The next day with no hard day beside it and no tournament near.
 export function nextClearDay(){
@@ -123,14 +127,16 @@ export function nextClearDay(){
   return null;
 }
 // Why no test or landing check should be taken today, or ''. `d` is today in the week's plan.
+// Easing back is read from the player's history: a rest day's plan doesn't have it.
 export function testsClosed(d){
+  if(historyMode() === 'wait') return 'Your training history is still loading.';
   if(isEarly()) return 'Tests open after ' + FIRST_TEST_WEEKS + ' trained weeks with sprints and landings. You have ' + earlyWeeks() + '.';
   if(legsLimited()) return 'Tests wait while a limit is set on your legs, or a leg exercise is skipped.';
   if(d.status.isOff) return 'Today is marked off.';
   if(changesDay(d) || hasUpperSpot(d)) return 'Not today: your check-in changed the day. Test when you feel fresh.';
-  if(waitsToReturn(d.back) || d.justBack) return 'Tests wait until you have eased back in.';
   const check = uncleanCheck(todayStr);
   if(check && check.date < todayStr && todayStr < retestOn(check)) return 'Your last landing check wasn\'t clean. Retest from ' + formatShort(retestOn(check)) + '.';
+  if(waitsToReturn(timeAwayToday().back) || d.justBack) return 'Tests wait until you have eased back in.';
   if(nearEvent(todayStr)) return 'No tests in the ' + EVENT_CLEAR_DAYS + ' days before a tournament, or until you have recovered from it.';
   if(isNearHardDay(d)){
     const clear = nextClearDay();
@@ -139,15 +145,16 @@ export function testsClosed(d){
   return '';
 }
 // What is due, or null: 'retest', 'box', 'back', 'first' or 'season'.
-export function testsDue(back){
+export function testsDue(){
   if(isEarly()) return null;
+  const back = timeAwayToday().back;
   const check = lastCheck(todayStr), since = t => daysBetween(t.date, todayStr);
   if(uncleanCheck(todayStr)) return todayStr >= retestOn(check) ? 'retest' : null;
-  if(back && back.noJumps) return todayStr >= back.checkFrom ? 'back' : null;
+  if(back && back.noJumps && !back.passed) return todayStr >= back.checkFrom ? 'back' : null;
   const gate = tierGateStatus();
   if(!isAdvanced() && gate.boxOpen && !gate.checkMet && (!check || since(check) >= RETEST_DAYS)) return 'box';
   const last = newResults().pop();
-  if(!last) return 'first';
+  if(!last || !check) return 'first';
   return since(last) >= LONGEST_GAP_DAYS || (since(last) >= NEW_SEASON_DAYS && last.season && last.season !== activeSeasonPhase(todayStr)) ? 'season' : null;
 }
 const DUE_NOTES = {
@@ -159,4 +166,4 @@ const DUE_NOTES = {
 };
 export const dueNote = due => DUE_NOTES[due] || '';
 // Whether today is the day to take what is due: a speed day at full size.
-export const isTestDay = d => d.dateStr === todayStr && d.counts.red > 0 && !!testsDue(d.back) && !testsClosed(d);
+export const isTestDay = d => d.dateStr === todayStr && d.counts.red > 0 && !!testsDue() && !testsClosed(d);

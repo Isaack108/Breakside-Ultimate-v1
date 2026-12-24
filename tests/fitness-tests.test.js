@@ -35,7 +35,7 @@ async function after(weeks, { settings2 = {}, marks = () => ({ acc: true, land: 
 }
 const today = async app => { const now = app.get('todayStr'); return day(await app.openWeek(app.call('mondayOf', now)), now); };
 const closed = async app => app.call('testsClosed', await today(app));
-const due = async app => app.call('testsDue', (await today(app)).back);
+const due = async app => app.call('testsDue');
 
 // ---------- which weeks count for what ----------
 test('a week counts toward Advanced only with an acceleration and a landing session', async () => {
@@ -253,10 +253,43 @@ test('after 8 weeks away, reactive jumps need the box drills too', async () => {
   assert.ok(await reactive([BOXED(date)]) > 0);
 });
 
+test('a clean retest gives nothing back until the next day', async () => {
+  for(const tier of ['foundation', 'advanced']) for(let i = 14; i < 21; i++){
+    const date = add(MON, i), first = check(MON, NOT_HOP), monday = add(MON, 14);
+    const app = await after(6, { settings2: { tier }, tests: [first] });
+    app.set('compliance', { ...app.get('compliance'), [add(MON, 2)]: { ...done, land: true }, [add(MON, 5)]: { ...done, land: true } });
+    await goTo(app, date);
+    const shown = async () => { const w = await app.openWeek(monday); return rows(w, date).map(r => r.slotKey + r.ex.id + r.ex.vol + r.orderNote); };
+    const before = await shown();
+    app.set('tests', [first, BOXED(date)]);
+    assert.deepEqual(await shown(), before, tier + ' ' + date);
+    const back = app.call('timeAwayToday').back;
+    assert.match(app.call('returnNotes', back).join(' '), /was clean\. Harder jumps come back tomorrow/);
+    assert.equal(app.call('testsDue'), null);
+    await goTo(app, add(date, 1));
+    assert.equal(((app.call('timeAwayToday').back || {}).low) || false, false);
+  }
+});
+
+test('a day left unticked after an unclean check keeps its jumps out once it is over', async () => {
+  for(const tier of ['foundation', 'advanced']){
+    const app = await after(6, { settings2: { tier }, tests: [check(add(MON, -1), NOT_HOP)] });
+    const shown = async date => { const w = await app.openWeek(MON); return rows(w, date).map(r => r.slotKey + r.ex.id + r.ex.vol); };
+    for(let i = 0; i < 6; i++){
+      const date = add(MON, i);
+      await goTo(app, date);
+      const live = await shown(date);
+      await goTo(app, add(date, 1));
+      assert.deepEqual(await shown(date), live, tier + ' ' + date);
+    }
+  }
+});
+
 // ---------- when tests are due ----------
 test('tests are due after 4 trained weeks, at a change of season or after 16 weeks', async () => {
   assert.deepEqual([await due(await after(3)), await due(await after(4)), await due(await after(0, { settings2: { tier: 'advanced' } }))], [null, 'first', 'first']);
   const last = async (days, season = 'offseason') => due(await after(8, { tests: [{ ...check(add(MON, -days)), season }] }));
+  assert.equal(await due(await after(8, { tests: [{ id: 's', date: add(MON, -1), sprint: 1.9, season: 'offseason' }] })), 'first', 'a sprint alone is not a landing check');
   assert.deepEqual([await last(60), await last(111), await last(112)], [null, null, 'season']);
   assert.deepEqual([await last(55, 'inseason'), await last(56, 'inseason')], [null, 'season']);
 });
@@ -315,6 +348,37 @@ test('the form is closed while easing back', async () => {
   await long.tick(add(MON, 20));
   await goTo(long, add(MON, 21));
   assert.equal(await closed(long), '');
+});
+
+test('a rest day does not open the form early after pain, illness or time away', async () => {
+  const restDay = async (app, monday) => (await app.openWeek(monday)).days.find(d => d.isRest).dateStr;
+  for(const cause of ['pain', 'ill']){
+    const app = await after(6), rest = await restDay(app, MON);
+    await goTo(app, add(rest, -1));
+    await app.checkIn(add(rest, -1), { feel: 1, freshness: 5, cause });
+    await goTo(app, rest);
+    assert.equal((await today(app)).isRest, true);
+    assert.match(await closed(app), /eased back/, cause);
+  }
+  const compliance = {};
+  for(let i = 31; i <= 86; i++) compliance[add(MON, -i)] = { ...done, ...(i % 7 === 5 ? { acc: true, land: true } : {}) };
+  for(const monday of [MON, add(MON, 7), add(MON, 14)]){
+    const back = await after(0, { seed: { compliance } }), rest = await restDay(back, monday);
+    await back.liveThrough(MON, add(rest, -1), () => true);
+    await goTo(back, rest);
+    assert.match(await closed(back), /eased back/, rest);
+  }
+});
+
+test('leaving Advanced after a check that was not clean still leads to a retest', async () => {
+  const app = await after(1, { tests: [check(add(MON, -14), NOT_HOP)] });
+  assert.deepEqual([await due(app), await closed(app)], ['retest', '']);
+});
+
+test('Nordic sets do not shrink in weeks still to come', async () => {
+  const ticks = Object.fromEntries([1, 2, 3, 4].map(i => ['check:' + add(MON, -7 * i), ['Mon:prevention:posterior_chain_prehab:0', 'Mon:prevention:posterior_chain_prehab:1']]));
+  const app = await after(5, { seed: ticks });
+  for(const week of [0, 6, 12]) assert.equal((await app.openWeek(add(MON, 7 * week))).days[0].nordicSets, 3, 'week ' + week);
 });
 
 test('with a hard practice every second day it says to skip one', async () => {

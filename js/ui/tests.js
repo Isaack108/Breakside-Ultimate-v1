@@ -45,24 +45,25 @@ async function todaysPlan(){
 export async function showTestsWhen(el){
   const d = await todaysPlan(), box = $('#hp-tests-when', el);
   if(!box) return;
-  const due = testsDue(d.back), closed = testsClosed(d);
+  const due = testsDue(), closed = testsClosed(d);
   box.innerHTML = [dueNote(due), closed || (due ? (isTestDay(d) ? 'Today is a good day for it.' : 'Today will say when it is a good day: a speed day at full size.') : '')].filter(Boolean).map(esc).join(' ');
 }
 
 // The card on Today, on a good day for what is due.
-export const testDayHtml = d => !isTestDay(d) ? '' : '<div class="hp-ref-card"><h3>Good day to test</h3><div class="hp-sub" style="margin-top:0">' + esc(dueNote(testsDue(d.back))) +
+export const testDayHtml = d => !isTestDay(d) ? '' : '<div class="hp-ref-card"><h3>Good day to test</h3><div class="hp-sub" style="margin-top:0">' + esc(dueNote(testsDue())) +
   (readinessCache[todayStr] && readinessCache[todayStr].logged ? '' : ' Check in first: test only if you feel fresh.') + ' Warm up as planned, then do it in place of today\'s sprints, jumps and landing drills, and tick those.</div>' +
   '<div class="hp-btn-row"><button class="hp-btn primary" id="hp-dv-tests">Open the landing check and tests</button></div></div>';
 
 // ---------- render: the landing check and tests ----------
 export async function openTests(){
-  const d = await todaysPlan(), old = resultToday(), closed = old ? '' : testsClosed(d);
-  renderTestForm(closed, old);
+  renderTestForm(testsClosed(await todaysPlan()), resultToday());
   $('#hp-test-modal').classList.add('open');
 }
 const SPRINT_HOW = 'Three sprints from a standing start on flat grass or turf, with 2–3 minutes between. Log the best. Time it from slow-motion video or a timing app: a stopwatch is too rough over 10 m.';
 const JUMP_HOW = 'Three jumps off both feet, with a minute between, each landed and held. Measure from your toes to the back of your heels, and log the best.';
+// When the form is closed, a result logged earlier today can be corrected, but not added to.
 function renderTestForm(closed, old){
+  const openedOn = todayStr, fixing = !!closed && !!old;
   const modal = $('#hp-test-modal'), body = $('#hp-test-body'), saveBtn = $('#hp-test-save');
   const landing = (old && old.landing) || {}, gate = tierGateStatus(), before = lastCheck(addDays(todayStr, -1));
   const state = { sprint: old ? old.sprint : null, jump: old ? old.jump : null };
@@ -71,32 +72,35 @@ function renderTestForm(closed, old){
   const close = ()=> modal.classList.remove('open');
   $('#hp-test-cancel').onclick = close;
   modal.onclick = (e)=>{ if(e.target === modal) close(); };
-  saveBtn.style.display = closed ? 'none' : '';
-  if(closed){ body.innerHTML = '<div class="hp-scale-preview" style="font-size:13px">' + esc(closed) + '</div>'; return; }
+  saveBtn.style.display = closed && !fixing ? 'none' : '';
+  if(closed && !fixing){ body.innerHTML = '<div class="hp-scale-preview" style="font-size:13px">' + esc(closed) + '</div>'; return; }
 
   const drill = (x, group) => '<div class="hp-field"><label>' + x.name + (x.legs ? ', each leg' : '') + '</label><div class="hp-readiness-note" style="margin:0 0 8px">' + x.how + '</div>' +
     '<div class="hp-readiness-buttons" role="radiogroup" aria-label="' + x.name + '">' + [['true', 'Clean'], ['false', 'Not clean']].map(([v, label])=>
       '<button type="button" role="radio" class="hp-readiness-btn-option" data-group="' + group + '" data-drill="' + x.key + '" data-v="' + v + '">' + label + '</button>').join('') + '</div></div>';
-  body.innerHTML =
-    '<p class="hp-lim-intro">After your warm-up, while fresh. Leave out anything you don\'t do today.</p>' +
-    '<div class="hp-lim-group">Landing check</div>' +
+  // What is on the form: everything, or only what was logged.
+  const asks = (drills, logged) => fixing ? drills.filter(x=>logged && logged[x.key] !== undefined) : drills;
+  const five = asks(CHECK_DRILLS, landing.drills), boxes = asks(BOX_DRILLS, landing.box), hide = logged => fixing && !logged ? ' style="display:none"' : '';
+  body.innerHTML = (fixing ? '<div class="hp-scale-preview" style="font-size:13px">' + esc(closed) + ' You can still correct what you logged today.</div>' : '') +
+    '<p class="hp-lim-intro"' + hide(false) + '>After your warm-up, while fresh. Leave out anything you don\'t do today.</p>' +
+    '<div' + hide(five.length) + '><div class="hp-lim-group">Landing check</div>' +
     '<p class="hp-lim-intro"><b>Clean means three landings in a row,</b> on each leg where it says so: quiet, knees over your toes, and held for 3 seconds. Have someone watch, or film it in slow motion from the front and the side. The video stays on your phone. If one isn\'t clean, mark it and stop there.</p>' +
-    CHECK_DRILLS.map(x=>drill(x, 'five')).join('') +
+    five.map(x=>drill(x, 'five')).join('') + '</div>' +
     '<div id="hp-test-box">' + '<div class="hp-lim-group">Box drills, for Advanced</div>' +
-      '<p class="hp-lim-intro">Use something sturdy, and measure it. A stair is often 15 to 18 cm, and a bench is usually too high.</p>' + BOX_DRILLS.map(x=>drill(x, 'box')).join('') + '</div>' +
+      '<p class="hp-lim-intro">Use something sturdy, and measure it. A stair is often 15 to 18 cm, and a bench is usually too high.</p>' + boxes.map(x=>drill(x, 'box')).join('') + '</div>' +
     '<div class="hp-field" id="hp-test-by"><label>Who judged the landings?</label><div class="hp-readiness-buttons stack" role="group">' +
       JUDGES.map(j=>'<button type="button" class="hp-readiness-btn-option" data-by="' + j.key + '">' + j.label + '</button>').join('') + '</div>' +
       '<div class="hp-readiness-note">Someone else is a better judge than you are.</div></div>' +
-    '<div class="hp-lim-group">10 m sprint</div>' +
-    '<div class="hp-field"><div class="hp-readiness-note" style="margin:0 0 8px">' + SPRINT_HOW + '</div>' + stepperHtml('sprint', state.sprint, {step:0.01, min:1.3, max:4, digits:2, def:2, sub:'sec', aria:'10 metre sprint, seconds'}) + '</div>' +
-    '<div class="hp-lim-group">Broad jump for distance</div>' +
+    '<div' + hide(old && old.sprint) + '><div class="hp-lim-group">10 m sprint</div>' +
+    '<div class="hp-field"><div class="hp-readiness-note" style="margin:0 0 8px">' + SPRINT_HOW + '</div>' + stepperHtml('sprint', state.sprint, {step:0.01, min:1.3, max:4, digits:2, def:2, sub:'sec', aria:'10 metre sprint, seconds'}) + '</div></div>' +
+    '<div' + hide(old && old.jump) + '><div class="hp-lim-group">Broad jump for distance</div>' +
     '<div class="hp-field" id="hp-test-jump"><div class="hp-readiness-note" style="margin:0 0 8px">' + JUMP_HOW + '</div>' + stepperHtml('jump', state.jump, {step:1, min:20, max:150, def:84, sub:'in', aria:'Broad jump, inches'}) + '</div>' +
-    '<div class="hp-readiness-note" id="hp-test-nojump">Opens once your landing check is clean.</div>';
+    '<div class="hp-readiness-note" id="hp-test-nojump">Opens once your landing check is clean.</div></div>';
   wireSteppers(body, state);
 
   const given = ()=> Object.keys(answers).length || Object.keys(box).length;
   const result = ()=> landingResult({ landing: { drills: answers, box: boxShown() ? box : null } });
-  const boxShown = ()=> gate.boxOpen && drillsResult(CHECK_DRILLS, answers) === 'clean';
+  const boxShown = ()=> gate.boxOpen && boxes.length > 0 && drillsResult(CHECK_DRILLS, answers) === 'clean';
   const jumpOpen = ()=> (given() ? result().check : landingResult(before).check) === 'clean';
   const paint = ()=>{
     $$('[data-drill]', body).forEach(b=>{
@@ -118,13 +122,16 @@ function renderTestForm(closed, old){
   paint();
 
   saveBtn.onclick = async ()=>{
+    if(todayStr !== openedOn){ close(); toast('A new day has started. Open the form again.', 'warn'); return; }
     const boxGiven = boxShown() && Object.keys(box).length > 0;
     if(given() && (!result().check || (boxGiven && !result().box))){ toast('Answer every landing drill, or clear them all. One that wasn\'t clean is enough to stop there.', 'warn'); return; }
     if(given() && !by){ toast('Say who judged the landings.', 'warn'); return; }
     const jump = jumpOpen() ? state.jump : null;
     if(!given() && !state.sprint && !jump && !old){ toast('Nothing to save yet.', 'warn'); return; }
     const entry = makeResult(old, { sprint: state.sprint, jump, landing: given() ? { by, drills: answers, box: boxGiven ? box : null } : null });
-    if(old) tests.splice(tests.indexOf(old), 1);
+    // By id: a sync may have replaced the list while the form was open.
+    const at = tests.findIndex(t=>old && t.id === old.id);
+    if(at >= 0) tests.splice(at, 1);
     tests.push(entry);
     await saveTests();
     close();
