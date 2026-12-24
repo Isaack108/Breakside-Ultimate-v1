@@ -93,7 +93,7 @@ They reward following the plan, not training more, so they never push a player t
 | Extra work, or training on a rest day | Earns nothing |
 
 - **They change nothing in the plan.**
-- **Phase 1 must first fix [taper and recovery days counting as missed](decisions.md#phase-1-logic-audit).** Otherwise resting around a tournament would break a streak.
+- **Resting around a tournament never breaks a streak.** Taper and recovery days [no longer count as missed](decisions.md#a-trained-week-counts-lifts-speed-and-prevention); read them with `scoreOn`, not from the saved score.
 - **Past days wait for the player's history to load,** like every other score.
 
 ### Progress view

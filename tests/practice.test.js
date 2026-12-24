@@ -403,7 +403,7 @@ test('Nordics saved before they had a build-up keep the three sets they showed',
 });
 
 // ---------- scoring ----------
-test('the warm-up and Nordics add nothing to a practice\'s score yet, ticked or not', async () => {
+test('the warm-up and Nordics add nothing to a practice day\'s own score, ticked or not', async () => {
   for(const ticks of [true, false]){
     const app = await open();
     await app.setGame(MON, MEDIUM);
@@ -412,16 +412,17 @@ test('the warm-up and Nordics add nothing to a practice\'s score yet, ticked or 
     const p = w.rowsByDate[MON].filter(r => !['session_warm_up', 'landing', 'posterior_chain_prehab'].includes(r.catKey)).length;
     if(ticks) await app.tick(MON);
     await goTo(app, TUE);
-    assert.deepEqual(app.get('compliance')[MON], { p, d: p, status: 'played', op: 0, od: 0 }, 'ticks: ' + ticks);
+    const { p: planned, d, status, op, od } = app.get('compliance')[MON];
+    assert.deepEqual({ planned, d, status, op, od }, { planned: p, d: p, status: 'played', op: 0, od: 0 }, 'ticks: ' + ticks);
   }
 });
 
-test('a practice inside a taper counts as played, and an empty taper day is scored as before', async () => {
-  for(const [level, want] of [[MEDIUM, 'played'], [0, 'missed']]){
+test('a practice inside a taper counts as played, and an empty taper day is not scored', async () => {
+  for(const [level, want] of [[MEDIUM, 'played'], [0, 'none']]){
     const app = await open();
     await tournament(app, THU);
     await app.setGame(MON, level);
     await goTo(app, TUE);
-    assert.equal(app.get('compliance')[MON].status, want);
+    assert.equal(app.call('scoreOn', MON).status, want);
   }
 });

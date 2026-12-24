@@ -10,7 +10,7 @@ import { getEventPhase } from './calendar.js';
 // strength wave and the competitive calendar do not drift apart. A week pauses
 // it when it held a taper/event/recovery window, or, once finished, when its
 // lifts mostly did not happen (under half the prescribed lift exercises
-// ticked, none prescribed, or nothing on record at all). Planned rest days no
+// ticked or logged as a lift, none prescribed, or nothing on record at all). Planned rest days no
 // longer count against it: before, three rest days marked off froze the wave at
 // week 1 for good. After time away it restarts at week 1 (see restartsIn).
 // It reads only stored results, logs and events, which are always fully loaded,
@@ -32,7 +32,7 @@ function weekIsPaused(mondayStr){
       const c = compliance[d];
       if(!c) return;
       records++;
-      if(c.op != null){ scored = true; op += c.op; od += c.od || 0; }
+      if(c.op != null){ scored = true; op += c.op; od += c.lift ? c.op : c.od || 0; }
       else if(c.status === 'missed') legacyMissed++;
     });
     // Records from before lift counts were stored fall back to "most of the
@@ -62,7 +62,7 @@ function trainedOn(d){
 // recorded by a watch would otherwise hide weeks without lifting.
 function liftedOn(d){
   const c = compliance[d];
-  return setsLogged(d) || !!c && (c.od > 0 || (c.status === 'external' && c.op > 0));
+  return setsLogged(d) || !!c && (c.od > 0 || c.lift || (c.status === 'external' && c.op > 0));
 }
 // Whether a day in that week, up to today, follows 14 empty days in a row.
 function awayFrom(mondayStr){

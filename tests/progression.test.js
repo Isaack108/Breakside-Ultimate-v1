@@ -241,13 +241,14 @@ test('a signed-in device goes by the history that arrives, not by its own time u
   assert.equal(waveOn(app, 21), 4);
 });
 
-test('LOOKS WRONG: lifts logged as an outside activity pause the wave and count as 0% done', async () => {
-  // The README says a logged activity is evidence the session happened. It does
-  // stop the day counting as missed, but not these two.
-  const app = await openMonday();
-  app.set('activities', ['2026-03-04', '2026-03-06'].map((date, i) => ({ id: 'a' + i, date, type: 'Weights', min: 60 })));
-  await app.liveThrough(MON, '2026-03-09', r => !['orange', 'prevention', 'green'].includes(r.color));
-  const wed = app.get('compliance')['2026-03-04'];
-  assert.deepEqual(wed, { p: 9, d: 0, status: 'external', op: 6, od: 0 });
-  assert.equal(app.call('getProgressionWeek', '2026-03-09'), 1);
+test('lifts logged as an outside activity move the wave on; other activities do not', async () => {
+  const waveAfter = async type => {
+    const app = await openMonday();
+    app.set('activities', ['2026-03-04', '2026-03-06'].map((date, i) => ({ id: 'a' + i, date, type, min: 60 })));
+    await app.liveThrough(MON, '2026-03-09', r => !['orange', 'prevention', 'green'].includes(r.color));
+    const { p, d, status, op, od } = app.get('compliance')['2026-03-04'];
+    assert.deepEqual({ p, d, status, op, od }, { p: 9, d: 0, status: 'external', op: 6, od: 0 });
+    return app.call('getProgressionWeek', '2026-03-09');
+  };
+  assert.deepEqual([await waveAfter('Weights'), await waveAfter('Run')], [2, 1]);
 });

@@ -15,7 +15,7 @@ export let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
 export let dateStatusCache = {};  // dateStr -> {level, off, removed} manual per-date settings, persistent; `removed` is what a low check-in had taken out of a day before it was marked off
 export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength}]
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
-export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done}
+export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done, ...} (see snapshotCompliance)
 export let planCache = {};        // dateStr -> frozen prescription (see freezeDay) or null
 export let overloadLog = {};      // dateStr -> { slotKey: {exId, w, reps, rpe} }
 export let tests = [];            // [{id, date, bw, oneRm, jump, height, landA, landB, landC, shuttle, shuttleTarget}]
@@ -128,7 +128,9 @@ export async function freezeDay(d, rows, why, preview){
   if(!d || d.status.isOff || (planCache[d.dateStr] && !planCache[d.dateStr].preview)) return;
   const plan = { v:2, why, tier: settings.tier, counts: Object.assign({}, d.planned || d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
     rows: storedRows(d.fullRows || rows) };
-  // What the warm-up is for and how many Nordics, so a later edit doesn't reword the day.
+  // The trained weeks its doses came from, what the warm-up is for and how many Nordics, so
+  // nothing later rewords the day.
+  if(d.weeks !== undefined) plan.weeks = d.weeks;
   if(d.session) plan.session = d.session;
   if(d.nordicSets) plan.nordicSets = d.nordicSets;
   if(d.nordicShort) plan.nordicShort = true;

@@ -21,7 +21,7 @@ export function doseSpeed(rows, d){
   if(rows.some(r=>r.ex.id === BUILD_UPS)) rows = rows.map(r=>r.ex.id === BUILD_UPS ? Object.assign({}, r, { orderNote: BUILD_UPS_NOTE }) : r);
   const first = rows.find(r=>r.catKey === 'acceleration' && r.ex.id !== BUILD_UPS);
   if(!first) return rows;
-  const metres = ACCEL_METRES[Math.min(weeksTrainedBefore(d.dateStr), ACCEL_METRES.length - 1)];
+  const metres = ACCEL_METRES[Math.min(d.weeks, ACCEL_METRES.length - 1)];
   const explain = !isAdvanced() && !rows.some(r=>r.catKey === 'top_speed');
   return rows.map(r=>{
     if(r !== first) return r;

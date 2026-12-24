@@ -1,8 +1,9 @@
 // The month calendar and the editor for the day you tap.
 import { GAME_LEVELS } from '../data.js';
 import { esc, parseISODate, toISODate } from '../util.js';
-import { compliance, loadDateStatus, saveDateStatus, todayStr } from '../storage/state.js';
+import { loadDateStatus, saveDateStatus, todayStr } from '../storage/state.js';
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
+import { scoreOn } from '../engine/scoring.js';
 import { $, $$ } from './dom.js';
 import { showPanel } from './panels.js';
 import { calMonthAnchor, setCalMonthAnchor, setDayViewDate } from './view.js';
@@ -34,7 +35,7 @@ export async function renderCalendar(){
       const isToday = dateStr === todayStr;
       const isSelected = dateStr === calSelectedDate;
       const dotHex = status.isOff ? null : (status.chipHex || null);
-      const comp = compliance[dateStr];
+      const comp = scoreOn(dateStr);
       const label = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}) +
         (status.isOff ? ', day off' : status.chipLabel ? ', ' + status.chipLabel : '');
       return '<div class="hp-cal-cell' + (isToday?' today':'') + (isSelected?' selected':'') + (status.isOff?' off':'') + '" data-date="' + dateStr + '"' +
@@ -59,7 +60,7 @@ export async function renderCalendar(){
     const status = getEffectiveStatus(calSelectedDate);
     // A taper or recovery day can still have a practice; only the event itself is fixed.
     const isEvent = status.source === 'event', inWindow = !isEvent && status.source !== 'manual';
-    const comp = compliance[calSelectedDate];
+    const comp = scoreOn(calSelectedDate);
     const btns = GAME_LEVELS.map(gl=>{
       const on = !isEvent && !status.isOff && levelSet(calSelectedDate) === gl.level;
       return '<button class="hp-level-btn' + (on?' on':'') + '" style="' + (on?('background:'+gl.hex+';border-color:'+gl.hex+';'):'') +
@@ -73,7 +74,7 @@ export async function renderCalendar(){
         '<div class="hp-level-btns">' + btns + '</div>' +
         (isEvent ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' Edit or delete the event below to change this.</div>' : '') +
         (inWindow ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' You can still set a practice here. Edit or delete the event below to change the rest.</div>' : '') +
-        (comp ? '<div class="hp-cal-day-editor-note">Logged: ' + comp.d + ' of ' + comp.p + ' prescribed — ' + comp.status + '.</div>' : '') +
+        (comp && comp.status !== 'none' ? '<div class="hp-cal-day-editor-note">Logged: ' + comp.d + ' of ' + comp.p + ' prescribed — ' + comp.status + '.</div>' : '') +
         '<button class="hp-link-btn" id="hp-cal-open-day">Open this day ›</button>' +
       '</div>';
     $('#hp-cal-open-day', editorEl).onclick = ()=>{ setDayViewDate(calSelectedDate); showPanel('day'); };

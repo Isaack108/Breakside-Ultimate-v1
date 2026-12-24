@@ -3,7 +3,6 @@
 // the week, in planner.js.
 import { findExercise } from '../data.js';
 import { exerciseBlocked } from './limits.js';
-import { weeksTrainedBefore } from './scoring.js';
 
 export const SESSION_WARM_UP = 'session_warm_up', HAMSTRING_CAT = 'posterior_chain_prehab';
 export const BALANCE_PART = 'g25';
@@ -26,7 +25,7 @@ export const isBeforeLandings = slot => slot <= BALANCE_SLOT;
 
 // Sets of Nordics and Copenhagens after 0, 1, 2 and 3 or more finished weeks of training.
 const NORDIC_SETS = [1, 2, 2, 3], BANK_SETS = 3;
-export const nordicSetsFor = dateStr => NORDIC_SETS[Math.min(weeksTrainedBefore(dateStr), NORDIC_SETS.length - 1)];
+export const nordicSetsFor = weeks => NORDIC_SETS[Math.min(weeks, NORDIC_SETS.length - 1)];
 // Today's dose. A day saved before the build-up existed has no `nordicSets`, and keeps
 // the three sets it showed.
 export function doseNordic(ex, d){
@@ -36,7 +35,7 @@ export function doseNordic(ex, d){
   return Object.assign({}, ex, { vol, timeShare: sets / BANK_SETS });
 }
 
-const TEAM_WARM_UP = ' If your team runs its own warm-up, jog first, or add the balance and any landings after the team\'s running.';
+const TEAM_WARM_UP = ' If your team runs its own warm-up, jog first, or add the balance and any landings after the team\'s running. Tick the parts the team\'s covers.';
 const laterGames = runs => 'Before each later game: 4–5 minutes of jogging and mobility, then two ' + runs;
 // Puts the Nordic dose on a day's rows, and says when to do each part around the session.
 export function doseSession(rows, d){

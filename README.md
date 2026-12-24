@@ -182,7 +182,7 @@ missed (red) days.
 
 **Athlete** — season phase, the Foundation→Advanced gate and test battery, four
 weeks of check-ins as charts, your
-lifting log and best estimated 1RMs, adherence adherence stats, body metrics, activity log, and
+lifting log and best estimated 1RMs, adherence stats, body metrics, activity log, and
 **Data, Backup & Sync**.
 
 **Exercise Bank** — every exercise, searchable, with what it is for. Tap any
@@ -279,7 +279,9 @@ turf at 70–80% effort, aiming for a quiet, still landing.
 | 3–4 | 40 | 25, one day |
 | 5 onward | 50 | 25, up to two days |
 
-A trained week is one that counts toward the Foundation clock (80% or more done).
+**A trained week** is a finished one where you ticked at least 75% of its lifts, speed and
+Prevention, and at least half of each, over two days or more with a lift or speed exercise
+among them. Recovery, throwing and conditioning don't affect it.
 Practices between Tuesday and Saturday can be landing days too. Pickups and lift-only
 days never are.
 
@@ -291,7 +293,8 @@ days never are.
 | **Game day,** or a practice close to a tournament | Jog and skip, mobility, planned cuts, three build-ups |
 
 It takes about 12 minutes, or a little over 20 with landing drills. If your team runs its own
-warm-up, jog first, or add the balance and landings after the team's running. Before each
+warm-up, jog first, or add the balance and landings after the team's running, and tick the
+parts the team's covers: they count toward a trained week. Before each
 later game of the day, do 4–5 minutes and two build-ups. Pickups and light practices start
 with the ordinary field warm-up.
 
@@ -493,18 +496,21 @@ when an event is 4–10 weeks out; otherwise **off-season**.
 
 A prescribed day left completely unchecked past end-of-day, and never marked off,
 is logged as missed. **Games and practices rated Medium or harder count as played**
-on their own, so the optional recovery work on those days never makes them
-missed. An Easy day after a low check-in isn't scored unless you tick something.
+on their own, so they are never missed. **Neither are taper and recovery days around a
+tournament,** even if you add it afterwards: resting then is the plan. An Easy day after a low check-in isn't scored unless you tick something.
 A casual Chill/Light pickup day still has work that counts. Three
 consequences of a missed day:
 
 - Half credit toward recovery-week detection.
 - A rolling 14-day trim: 2 missed cuts volume 7%, 4+ cuts it 15%. The generator
   stops prescribing against work you did not absorb.
-- It counts against the 80% adherence floor on the Foundation clock.
+- Its lifts, speed and Prevention count as not done when the app decides whether the week
+  was a [trained one](#foundation--advanced-tier).
 
 An activity logged that day (Athlete tab → *Log an activity by hand*) downgrades it from *missed* to
-*logged externally* — evidence the session happened and just was not ticked off.
+*logged externally* — evidence the session happened and just was not ticked off. If the type
+says lift, weights, strength or gym and the plan had lifts that day, your strength wave moves
+on and those lifts stop counting against your week.
 
 The last **13 days** are scored (the checklist is stored per real date). Nothing
 older is re-scored.
@@ -516,8 +522,11 @@ contrast complexes, resisted and overspeed sprints, live layout D — assumes a 
 base is one of the most common avoidable injury paths, so it is gated on **both**
 of these, not either:
 
-**Time served:** 16 weeks of Foundation training at 80%+ adherence. Weeks below
-the floor do not advance the clock.
+**Time served:** 16 weeks trained. A finished week counts when you tick at least 75% of its
+lifts, speed and Prevention, and at least half of each, over two days or more with a lift or
+speed exercise among them. Practices count as played without a tick, but their warm-up,
+landings and Nordics count toward the week only when ticked. The Athlete tab shows your
+trained weeks, and how many acceleration and landing sessions you have done.
 
 **Test battery** (Athlete tab → *Log test battery*, retest every 4–6 weeks):
 
@@ -657,7 +666,8 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `getReadinessScale` | `engine/readiness.js` | Which answers make a day Lighter or Easy |
 | `applyCheckIn` | `engine/check-in.js` | What a Lighter, Easy or sore-spot day takes out, and what it offers instead |
 | `LOW_DAYS_LIMIT`, `SPEED_DAYS_LOST` | `engine/readiness.js` | When frequent low check-ins halve conditioning, and when build-up runs appear |
-| `TEST_TARGETS`, `FOUNDATION_WEEKS_REQUIRED`, `ADHERENCE_FLOOR` | `engine/scoring.js` | The Advanced-tier gate |
+| `TEST_TARGETS`, `FOUNDATION_WEEKS_REQUIRED` | `engine/scoring.js` | The Advanced-tier gate |
+| `TRAINED_WEEK` | `engine/scoring.js` | What makes a week count as trained |
 | `MAX_DAILY_UNITS`, `DAY_EXERCISE_BUDGET` | `engine/planner.js` | Ceilings on how much can land on one day |
 | `PLACE_PENALTY`, `MIN_LIFTS` | `engine/planner.js` | How the week's rest, sprint and lifting days are chosen, and the minimum lifts per week |
 | `PREHAB_PER_WEEK` | `engine/planner.js` | Weekly Nordic/Copenhagen and ankle/calf frequency |

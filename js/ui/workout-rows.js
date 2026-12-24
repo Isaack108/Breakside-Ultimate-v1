@@ -3,7 +3,7 @@
 import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
 import { esc, mondayOf } from '../util.js';
 import {
-  checklistCache, compliance, dateStatusCache, freezeDay, isDayLocked, loadReadiness, lockDay, overloadLog,
+  checklistCache, dateStatusCache, freezeDay, isDayLocked, loadReadiness, lockDay, overloadLog,
   overridesCache, saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
 import { sessionOn } from '../engine/calendar.js';
@@ -16,7 +16,7 @@ import {
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
 import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } from '../engine/practice.js';
 import { BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
-import { activityOnDate } from '../engine/scoring.js';
+import { activityOnDate, scoreOn } from '../engine/scoring.js';
 import { extraSwaps } from '../engine/speed.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { loadWeekData } from '../engine/week.js';
@@ -44,7 +44,7 @@ export function howHtml(ex, withBenefit, live = true, soreSpot = false){
 export const exerciseCount = n => n + ' exercise' + (n === 1 ? '' : 's');
 function pillarCount(d, color){ return d.rows ? d.rows.filter(r=>r.color === color).length : d.counts[color] || 0; }
 export function dayChipsHtml(d, withTime){
-  const comp = compliance[d.dateStr];
+  const comp = scoreOn(d.dateStr);
   let html = '';
   if(d.status.isOff){
     html += '<div class="hp-chip offchip">Day Off</div>';

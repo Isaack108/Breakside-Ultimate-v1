@@ -10,9 +10,10 @@ import { activeSeasonPhase, IN_SEASON_WEEK_GAMES, IN_SEASON_WINDOW_GAMES } from 
 import { isAdvanced, limitsActive } from '../engine/limits.js';
 import {
   adherenceInWindow, evaluateTest, FOUNDATION_WEEKS_REQUIRED, latestTest, maybeAutoUnlockTier, missedInWindow,
-  TEST_TARGETS, tierGateStatus
+  scoreOn, sessionsDone, TEST_TARGETS, tierGateStatus, TRAINED_WEEK
 } from '../engine/scoring.js';
 import { epley1RM } from '../engine/volume.js';
+import { snapshotRecentWeeks } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { checkInChartHtml, wireCheckInChart } from './check-in-chart.js';
 import { $, $$, toast } from './dom.js';
@@ -31,6 +32,7 @@ export function renderAthlete(){
   const prog = gate.prog;
   const adherence14 = adherenceInWindow(14);
   const missed14 = missedInWindow(14);
+  const sessions = sessionsDone(), percent = n => Math.round(100 * n) + '%';
   const weeksPct = Math.min(100, Math.round(100 * prog.adherentWeeks / FOUNDATION_WEEKS_REQUIRED));
 
   const testRow = (k)=>{
@@ -102,10 +104,12 @@ export function renderAthlete(){
     '<div class="hp-ref-card">' +
       '<h3>Athletic Base' + (isAdvanced() ? ' <span class="hp-badge pass">advanced unlocked</span>' : ' <span class="hp-badge locked">foundation tier</span>') + '</h3>' +
       '<p>Advanced work — top-speed sprints, 180° turns, depth-jump contrast complexes, overspeed sprints, live layout D — assumes a strength and landing-mechanics base already exists. Skipping that base is one of the most common avoidable injury paths, so it is gated on both time served and a test battery.</p>' +
-      '<div style="font-family:\'JetBrains Mono\'; font-size:12px; color:var(--ink-dim);">Adherent foundation weeks: <b style="color:var(--ink)">' +
+      '<div style="font-family:\'JetBrains Mono\'; font-size:12px; color:var(--ink-dim);">Trained weeks: <b style="color:var(--ink)">' +
         prog.adherentWeeks + ' / ' + FOUNDATION_WEEKS_REQUIRED + '</b>' +
-        (prog.weeksLogged > prog.adherentWeeks ? ' (' + (prog.weeksLogged - prog.adherentWeeks) + ' logged week(s) below the 80% floor did not count)' : '') + '</div>' +
+        (prog.weeksLogged > prog.adherentWeeks ? ' (' + (prog.weeksLogged - prog.adherentWeeks) + ' finished week(s) did not count)' : '') +
+        '<br>Sessions done: <b style="color:var(--ink)">' + sessions.accelerations + '</b> acceleration, <b style="color:var(--ink)">' + sessions.landings + '</b> landing</div>' +
       '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%; background:' + (prog.timeMet ? 'var(--green)' : 'var(--orange)') + '"></div></div>' +
+      '<div class="hp-sub">A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Recovery, throwing and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
       '<div style="margin-top:14px;">' + ['relStrength','jump','landing','conditioning'].map(testRow).join('') + '</div>' +
       '<div class="hp-sub">' +
         (gate.test ? 'Last tested ' + formatShort(gate.test.date) + ' · next retest ' + formatShort(gate.retestDue) +
@@ -121,7 +125,7 @@ export function renderAthlete(){
             : '<div class="hp-sub">Not yet unlocked — ' + (
                 !gate.test ? 'log a test battery to check the physical standards.'
                 : 'all four physical standards are met. The time minimum is what is left: <b style="color:var(--orange)">' +
-                  prog.adherentWeeks + ' of ' + FOUNDATION_WEEKS_REQUIRED + '</b> adherent weeks banked.'
+                  prog.adherentWeeks + ' of ' + FOUNDATION_WEEKS_REQUIRED + '</b> trained weeks banked.'
               ) + '</div>')) +
       '<div class="hp-btn-row">' +
         '<button class="hp-btn primary" id="hp-open-test">Log test battery</button>' +
@@ -157,17 +161,17 @@ export function renderAthlete(){
 
     '<div class="hp-ref-card">' +
       '<h3>Adherence &amp; Missed Sessions</h3>' +
-      '<p>A prescribed day left entirely unchecked past end-of-day is logged as a missed session. Missed sessions earn half credit toward recovery-week detection and trim the next week down, instead of the generator assuming you absorbed work you did not do. Medium-or-harder games and practices count as played on their own; the recovery work on those days is optional. A casual pickup day still has work that counts. Explicitly marking a day off is always cleaner than ghosting it.</p>' +
+      '<p>A prescribed day left entirely unchecked past end-of-day is logged as a missed session. Missed sessions earn half credit toward recovery-week detection and trim the next week down, instead of the generator assuming you absorbed work you did not do. Medium-or-harder games and practices count as played on their own; only the Recovery work on those days is optional. Taper and recovery days around a tournament are never missed. A casual pickup day still has work that counts. Explicitly marking a day off is always cleaner than ghosting it.</p>' +
       '<div style="font-family:\'JetBrains Mono\'; font-size:12px; color:var(--ink-dim); line-height:1.8;">' +
-        '14-day adherence: <b style="color:var(--ink)">' + (adherence14 == null ? 'no data yet' : Math.round(adherence14*100) + '%') + '</b><br>' +
+        '14-day adherence (lifts, speed and Prevention): <b style="color:var(--ink)">' + (adherence14 == null ? 'no data yet' : Math.round(adherence14*100) + '%') + '</b><br>' +
         'Missed sessions (14d): <b style="color:' + (missed14>=2?'var(--red)':'var(--ink)') + '">' + missed14 + '</b><br>' +
         'Tracking since: ' + formatShort(settings.foundationStart) +
       '</div>' +
       (Object.keys(compliance).length
         ? '<table class="hp-mini-table"><tr><th>Date</th><th>Done</th><th>Status</th></tr>' +
-          Object.keys(compliance).sort().reverse().slice(0,10).map(d=>
-            '<tr><td class="mono">' + esc(d) + '</td><td class="mono">' + esc(compliance[d].d) + '/' + esc(compliance[d].p) + '</td><td class="mono">' +
-            esc(compliance[d].status) + '</td></tr>').join('') + '</table>'
+          Object.keys(compliance).sort().reverse().slice(0,10).map(d=>[d, scoreOn(d)]).map(([d, c])=>
+            '<tr><td class="mono">' + esc(d) + '</td><td class="mono">' + (c.status === 'none' ? '—' : esc(c.d) + '/' + esc(c.p)) + '</td><td class="mono">' +
+            (c.status === 'none' ? 'not scored' : esc(c.status)) + '</td></tr>').join('') + '</table>'
         : '') +
     '</div>' +
 
@@ -209,6 +213,7 @@ export function renderAthlete(){
           '<div class="hp-field"><label>Duration (min)</label>' + stepperHtml('min', 60, {step:5, min:5, max:300, def:60, sub:'min'}) + '</div>' +
           '<div class="hp-field"><label>Avg HR (optional)</label>' + stepperHtml('hr', null, {step:5, min:60, max:220, def:150, sub:'bpm', nullable:true}) + '</div>' +
         '</div>' +
+        '<div class="hp-sub" style="margin-top:0">Lifted somewhere else? Put “Lift” or “Weights” as the type on a day the plan had lifts, and your strength wave moves on.</div>' +
         '<div class="hp-btn-row"><button class="hp-btn" id="hp-act-add">Add activity</button></div>' +
       '</div>' +
       (recentActivities.length
@@ -296,12 +301,14 @@ export function renderAthlete(){
     activities.push({ id:'mn_'+Date.now(), date, type, min: actState.min, hr: actState.hr, kcal:null, source:'manual', name:'' });
     activities.sort((a,b)=>a.date.localeCompare(b.date));
     await saveActivities();
+    await snapshotRecentWeeks();   // it can change what that day counts as
     renderAthlete(); renderDays();
   };
   $$('[data-act-del]', el).forEach(btn=>{
     btn.onclick = async ()=>{
       setActivities(activities.filter(a=>a.id !== btn.dataset.actDel));
       await saveActivities();
+      await snapshotRecentWeeks();
       renderAthlete(); renderDays();
     };
   });
@@ -365,7 +372,7 @@ function renderTestModal(){
     const unlockedNow = await maybeAutoUnlockTier();
     modal.classList.remove('open');
     renderAthlete(); renderBank(); renderDays();
-    if(unlockedNow) toast('Advanced tier unlocked — you met the ' + FOUNDATION_WEEKS_REQUIRED + '-week adherence minimum and passed every test. Top-speed sprints, contrast complexes and game-simulated RSA are now in the rotation.', 'success', 9000);
+    if(unlockedNow) toast('Advanced tier unlocked — you met the ' + FOUNDATION_WEEKS_REQUIRED + ' trained weeks and passed every test. Top-speed sprints, contrast complexes and game-simulated RSA are now in the rotation.', 'success', 9000);
     else toast('Test battery saved.', 'success');
   };
   $('#hp-test-cancel').onclick = ()=> modal.classList.remove('open');

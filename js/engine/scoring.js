@@ -1,8 +1,9 @@
 // Scoring: test results, the gate to the Advanced tier, and how much of the
 // prescribed work was done.
-import { addDays, daysBetween, mondayOf } from '../util.js';
+import { addDays, daysBetween, mondayOf, weekDates } from '../util.js';
 import { activities, compliance, saveSettings, settings, tests, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
+import { getEventPhase } from './calendar.js';
 import { isAdvanced } from './limits.js';
 
 export function latestTest(){
@@ -50,35 +51,67 @@ export function evaluateTest(t){
   };
   return out;
 }
-// Adherence gate: only weeks where >=80% of prescribed work was completed
-// advance the 16-week clock. Weeks below that do not count — the point of the
-// time requirement is time actually trained, not time elapsed.
+// ---------- trained weeks ----------
+// Taper and recovery days owe nothing, because resting then is the plan. `win` keeps a day
+// excused after its tournament is deleted; asking the calendar excuses one added later.
+const inTournamentWindow = (d, c) => !!c.win || !!getEventPhase(d);
+// What a past day counts as, for every screen and rule. The saved score stays as the version
+// before trained weeks would write it, because two signed-in devices on different versions
+// would otherwise keep overwriting each other.
+export function scoreOn(d){
+  const c = compliance[d];
+  if(!c) return null;
+  return c.status === 'missed' && inTournamentWindow(d, c) ? Object.assign({}, c, { p:0, d:0, status:'none', op:0, od:0 }) : c;
+}
+// A day scored before trained weeks existed has no counts for speed and Prevention.
+const hasWorkCounts = c => c.vp !== undefined;
+// The work a trained week is judged on, as [done, owed]. An outside lift excuses only that
+// day's lifts. A practice in a taper still owes its warm-up; the tournament's own days owe
+// nothing, even if they were set as games first.
+function workOn(d, c){
+  const phase = getEventPhase(d);
+  const owes = c.status === 'played' ? !phase || phase.phase !== 'event' : !inTournamentWindow(d, c);
+  const pair = (done, planned) => [done || 0, owes ? planned || 0 : done || 0];
+  return { lifts: c.lift ? [0, 0] : pair(c.od, c.op), speed: pair(c.sd, c.sp), prevention: pair(c.vd, c.vp) };
+}
+const sumPairs = pairs => pairs.reduce((s, [a, b])=> [s[0] + a, s[1] + b], [0, 0]);
+// Time only counts when it was trained: 75% of the week's lifts, speed and Prevention, at
+// least half of each, on two days or more, with a lift or speed exercise among them.
 export const FOUNDATION_WEEKS_REQUIRED = 16;
-const ADHERENCE_FLOOR = 0.8;
-function weeklyComplianceRollup(){
-  const byWeek = {};
-  Object.keys(compliance).forEach(d=>{
-    const c = compliance[d];
-    if(!c || !c.p) return;
-    const m = mondayOf(d);
-    if(!byWeek[m]) byWeek[m] = {p:0, d:0, missed:0};
-    byWeek[m].p += c.p;
-    byWeek[m].d += c.d;
-    if(c.status === 'missed') byWeek[m].missed++;
-  });
-  return byWeek;
+export const TRAINED_WEEK = { share: 0.75, shareOfEach: 0.5, days: 2 };
+const DAY_COMPLETE = 0.8, OLD_WEEK_FLOOR = 0.8;
+// Whether a finished week counts, or null when it had nothing to do. A week with a day from
+// before trained weeks keeps the rule it had: 80% of everything.
+function weekTrained(mondayStr){
+  const days = weekDates(mondayStr).filter(d=>compliance[d] && (compliance[d].p || compliance[d].vp));
+  if(!days.length) return null;
+  if(!days.every(d=>hasWorkCounts(compliance[d]))){
+    const [done, planned] = sumPairs(days.map(d=>[compliance[d].d, compliance[d].p]));
+    return done / planned >= OLD_WEEK_FLOOR;
+  }
+  const work = days.map(d=>workOn(d, compliance[d]));
+  const each = ['lifts', 'speed', 'prevention'].map(k=>sumPairs(work.map(w=>w[k])));
+  const [done, owed] = sumPairs(each);
+  if(!owed) return null;
+  const trainedDays = work.filter(w=>w.lifts[0] + w.speed[0] + w.prevention[0] > 0).length;
+  return done / owed >= TRAINED_WEEK.share && each.every(([a, b])=> !b || a / b >= TRAINED_WEEK.shareOfEach) &&
+    trainedDays >= TRAINED_WEEK.days && each[0][0] + each[1][0] > 0;
 }
-// `before` counts only the weeks that started earlier than that Monday.
+// Weeks that are over and started before that Monday, which is this week's unless given.
 export function foundationProgress(before){
-  const byWeek = weeklyComplianceRollup();
-  const weeks = Object.keys(byWeek).filter(m => m >= mondayOf(settings.foundationStart) && (!before || m < before)).sort();
-  let adherent = 0;
-  weeks.forEach(m=>{ if(byWeek[m].d / byWeek[m].p >= ADHERENCE_FLOOR) adherent++; });
-  return { weeksLogged: weeks.length, adherentWeeks: adherent, timeMet: adherent >= FOUNDATION_WEEKS_REQUIRED };
+  const first = mondayOf(settings.foundationStart), end = before && before < mondayOf(todayStr) ? before : mondayOf(todayStr);
+  const mondays = Array.from(new Set(Object.keys(compliance).map(mondayOf))).filter(m => m >= first && m < end);
+  const verdicts = mondays.map(weekTrained).filter(v => v !== null), adherent = verdicts.filter(Boolean).length;
+  return { weeksLogged: verdicts.length, adherentWeeks: adherent, timeMet: adherent >= FOUNDATION_WEEKS_REQUIRED };
 }
-// Finished weeks of training before the week a date is in. What it decides cannot
-// change partway through a week, and a finished day keeps what it had.
+// Finished weeks of training before the week a date is in, so what it decides cannot change
+// partway through a week. A started or finished day keeps the number it had (`weeks` in its plan).
 export const weeksTrainedBefore = dateStr => foundationProgress(mondayOf(dateStr)).adherentWeeks;
+// Days with at least half of their accelerations, or of their landing drills, done.
+export function sessionsDone(){
+  const scores = Object.values(compliance);
+  return { accelerations: scores.filter(c=>c.acc).length, landings: scores.filter(c=>c.land).length };
+}
 // Lifting days before the week a date is in, counting those with at least half the
 // lifts ticked. Like the weeks above, it never changes partway through a week.
 export function liftSessionsBefore(dateStr){
@@ -120,10 +153,12 @@ export async function maybeAutoUnlockTier(){
 export function activityOnDate(dateStr){
   return activities.find(a => a.date === dateStr) || null;
 }
+// An activity you called a lift. Its type is free text, or the watch's own word for it.
+export const isLiftActivity = a => /lifting|\blifts?\b|\bweights?\b|weight ?training|strength|\bgym\b/i.test(a.type || '');
 function complianceStatus(prescribed, done, isOff, dateStr){
   if(isOff) return 'off';
   if(!prescribed) return 'none';
-  if(done / prescribed >= ADHERENCE_FLOOR) return 'complete';
+  if(done / prescribed >= DAY_COMPLETE) return 'complete';
   if(done > 0) return 'partial';
   // Nothing checked. A synced/logged activity that day is evidence the session
   // happened and just was not ticked off, so it is not counted as missed.
@@ -150,6 +185,10 @@ export function setCompliancePendingSave(on){ compliancePendingSave = on; }
 // (lift exercises prescribed/done) are what the strength wave reads.
 // An Easy day only offers easy work (`extra.easy`), so with nothing ticked it is not
 // scored: resting when you feel that bad is not a missed session.
+// The other fields are what a trained week counts: speed (`sp`/`sd`) and Prevention
+// (`vp`/`vd`) exercises prescribed/done, and, only when true, an acceleration or landing
+// session done (`acc`, `land`), lifts done outside the app (`lift`) and a tournament window
+// (`win`). A day first scored before those existed never gets them, so its week keeps its verdict.
 export function snapshotCompliance(dateStr, prescribed, done, isOff, source, extra){
   if(!canSnapshot(dateStr)) return;
   // A tournament or tryout day is the hardest training of the block. Logging it
@@ -167,24 +206,31 @@ export function snapshotCompliance(dateStr, prescribed, done, isOff, source, ext
   const rec = rested ? { p: 0, d: 0, status: 'none', op: 0, od: 0 }
     : { p: prescribed, d: played ? prescribed : done, status, op: x.op || 0, od: x.od || 0 };
   const prev = compliance[dateStr];
-  if(prev && prev.p === rec.p && prev.d === rec.d && prev.status === rec.status && prev.op === rec.op && prev.od === rec.od) return;
+  if(!prev || hasWorkCounts(prev)){
+    ['sp', 'sd', 'vp', 'vd'].forEach(k=>{ rec[k] = isOff ? 0 : x[k] || 0; });
+    if(x.acc) rec.acc = true;
+    if(x.land) rec.land = true;
+    if(rec.op > 0 && !rec.od && activities.some(a=>a.date === dateStr && isLiftActivity(a))) rec.lift = true;
+    if(source === 'taper' || source === 'recovery') rec.win = true;
+  }
+  const keys = Object.keys(rec);
+  if(prev && keys.length === Object.keys(prev).length && keys.every(k=>prev[k] === rec[k])) return;
   compliance[dateStr] = rec;
   compliancePendingSave = true;
 }
 export function missedInWindow(days){
   const cutoff = addDays(todayStr, -days);
-  return Object.keys(compliance).filter(d => d >= cutoff && d < todayStr && compliance[d].status === 'missed').length;
+  return Object.keys(compliance).filter(d => d >= cutoff && d < todayStr && scoreOn(d).status === 'missed').length;
 }
+// How much of the work a trained week counts was done. Days logged as an outside activity are
+// left out, and days from before those counts existed go by everything they had.
 export function adherenceInWindow(days){
   const cutoff = addDays(todayStr, -days);
-  let p = 0, dn = 0;
-  Object.keys(compliance).forEach(d=>{
-    if(d < cutoff || d >= todayStr) return;
-    const c = compliance[d];
-    if(!c.p) return;
-    p += c.p; dn += c.d;
-  });
-  return p ? dn / p : null;
+  const [done, owed] = sumPairs(Object.keys(compliance).filter(d => d >= cutoff && d < todayStr && compliance[d].status !== 'external').map(d=>{
+    const c = scoreOn(d);
+    return hasWorkCounts(c) ? sumPairs(Object.values(workOn(d, c))) : [c.d || 0, c.p || 0];
+  }));
+  return owed ? done / owed : null;
 }
 // A rolling missed-session count trims volume rather than letting the generator
 // keep prescribing against an assumption of full compliance.
