@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | In progress |
 | 2 | Removing Strava support, privacy page and account deletion | Not started |
 | 3 | Day controls | Not started |
-| 4 | Ground-up UI redesign, first-run setup and progress view | Not started |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Not started |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -42,12 +42,75 @@ This phase also fixes the [Phase 3 known issues](decisions.md#phase-3-day-contro
 2. Design system
 3. Rebuild, one screen at a time
 
-Two new screens are part of this phase:
+Everything below is a must-have for v1.0.
 
-- **First-run setup**, including the check that the player is 18 or older.
-- **Progress view:** simple trends for lifts, test results and consistency.
+### First-run setup
 
-The landing block should show as one grouped item ([why](decisions.md#foundation-gets-landing-drills-instead-of-reactive-jumps)).
+Not built yet (checked 2026-12-24): a new player lands straight on Today. Setup asks for:
+
+- confirmation that the player is 18 or older
+- their schedule of games and practices
+- season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). PR 18 of the [build order](research/change-plan.md#build-order) covers how the plan uses them.
+- their watch
+- their equipment: full gym, dumbbells only or no gym
+
+It works offline and without an account, and ends on the first workout. The whole path must fit the 3-minute limit in [vision.md](vision.md#fast-first-workout).
+
+### Watch-aware check-in
+
+The player picks Garmin, WHOOP, Oura, other or none in setup, and can change it in settings.
+
+| Watch | Name of the 0–100 score field |
+|---|---|
+| Garmin | Body Battery |
+| WHOOP | Recovery |
+| Oura | Readiness |
+| Other | A general name, such as "Watch score" |
+| None | No watch fields, only the two-tap check-in |
+
+The other optional fields (sleep, overnight HRV, resting heart rate and stress) use the brand's names too. Check them against each brand's app when building. Watch numbers still [never change the plan](decisions.md#a-watch-score-is-charted-but-never-changes-the-plan).
+
+### New look and feel
+
+This is a new design, not a reskin.
+
+- **Loading screen:** short and branded. It goes as soon as today's workout is ready, with no minimum time, and never waits for the network.
+- **Welcome message:** personal to the player, but works without an account.
+- **Day view:** clean, with today's workout first. The landing block shows as one grouped item ([why](decisions.md#foundation-gets-landing-drills-instead-of-reactive-jumps)).
+- **Animations:** small ones when something is tapped, opened or scrolled, or when a streak grows. They never hold up a tap. With the phone's reduce-motion setting on, movement is removed and nothing is lost.
+
+### Streaks and training score
+
+They reward following the plan, not training more, so they never push a player to train through pain or illness.
+
+| What happens | Streak and score |
+|---|---|
+| The day's planned work is done | Counts as following the plan |
+| Rest day | Counts as following the plan |
+| Easy day, even with nothing ticked | Counts as following the plan |
+| Work removed by a check-in or an injury limit | Counts as following the plan: only the work left is expected |
+| Day marked off, such as for illness | Never breaks the streak or lowers the score |
+| Extra work, or training on a rest day | Earns nothing |
+
+- **They change nothing in the plan.**
+- **Phase 1 must first fix [taper and recovery days counting as missed](decisions.md#phase-1-logic-audit).** Otherwise resting around a tournament would break a streak.
+- **Past days wait for the player's history to load,** like every other score.
+
+### Progress view
+
+Simple trends for lifts, test results and consistency.
+
+### Haptics
+
+Not in v1.0, because a phone web app can't do them reliably. Checked 2026-12-24:
+
+| Phone | What works |
+|---|---|
+| **iPhone** | Safari has never supported the web's vibration feature ([support data](https://github.com/mdn/browser-compat-data/blob/main/api/Navigator.json)). A workaround using a hidden switch reportedly stopped working from code in iOS 26.5, and now needs a direct tap on a real switch ([developer report](https://github.com/flarum/framework/issues/4694)). |
+| **Android, Chrome and Samsung Internet** | Supported once the player has tapped the page. Silent mode or Do Not Disturb may block it ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate)). |
+| **Android, Firefox** | Turned off since version 79, though the browser still reports success. |
+
+The rest timer already vibrates where the phone allows it, as well as beeping. That stays.
 
 ## Phase 5: timer alerts and release
 

@@ -33,19 +33,28 @@ This must work offline, without an account, and without a check-in. If the rest 
 ### New or changed for v1.0
 
 1. **Hosted and installable.** One public web address that installs to the home screen and works offline.
-2. **First-run setup.** Covers schedule and equipment, confirms the player is 18 or older, and ends on their first workout.
+2. **First-run setup.** Confirms the player is 18 or older, asks for schedule, season dates, watch and equipment, and ends on their first workout.
 3. **Plans by equipment.** The player picks full gym, dumbbells only or no gym. Plans and swaps use only exercises they can do.
 4. **Beginner-safe Foundation tier.** Foundation must be safe for someone new to training.
    - Depth jumps move to the Advanced tier, and Foundation uses lighter lift variations.
    - Phase 1's research and audit will decide the exact exercises.
-5. **Simple check-in for any watch or none.** Two taps: how you feel and how sore you are.
+5. **Watch-aware check-in.** Two taps: how you feel and how sore you are.
+   - The player picks their watch in first-run setup and can change it in settings: Garmin, WHOOP, Oura, other or none.
+   - The optional watch fields use that brand's names. With no watch, there are no watch fields.
    - Soreness of 3 or lower asks one more thing: all over, or one spot? An answer of 1 asks about pain or illness.
-   - One optional field takes the watch's own 0–100 readiness score, such as Garmin Body Battery, WHOOP recovery or Oura readiness. Sleep, overnight HRV, resting heart rate and stress are optional too. The app charts them, but they never change the plan.
+   - One optional field takes the watch's own 0–100 score: Body Battery for Garmin, Recovery for WHOOP or Readiness for Oura. Sleep, overnight HRV, resting heart rate and stress are optional too. The app charts them, but they never change the plan.
    - Skipping the check-in gives the full workout.
    - The score field accepts one from any source, so automatic connections can be added later without reworking it.
 6. **Optional account and safe sync.** The whole app works without an account. Signing in keeps data the same across devices, with no Firebase setup by the player.
 7. **Progress view.** Simple trends for lifts, test results and consistency.
 8. **Player data basics.** A plain-language privacy page, data export, and account deletion that also removes the cloud copy.
+9. **Redesigned interface.** A new design, not a reskin.
+   - A short branded loading screen that never delays today's workout
+   - A personal welcome message, and a clean day view
+   - Streaks and a training score
+   - Small animations when something is tapped, opened or scrolled, or when a streak grows. They respect the phone's reduce-motion setting.
+   - No haptics: iPhone web apps can't do them reliably ([details](roadmap.md#haptics)).
+10. **Streaks and a training score that reward following the plan.** Rest days, Easy days and work skipped for injury count as following it. Neither may ever push a player to train through pain or illness.
 
 ## Hosting and cost
 
