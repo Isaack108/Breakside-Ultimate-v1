@@ -65,7 +65,7 @@ Games already supply some qualities, so training for those recedes as games incr
 
 Tournament windows count too: event days as 5, recovery days as 4, the last 3 taper days as 3. A week with earlier taper days has targets of its own ([Tapers](#tapers)).
 
-Four multipliers are then applied together: season phase, wave week, missed sessions and recovery week. **Their interaction was never modelled.** Floors stop a collapse: Orange 2, the others 1. In-season, deload and 4+ missed sessions together take Orange from 6 to about 2, a third of base.
+Three multipliers are then applied together: season phase, missed sessions and recovery week. **Their interaction was never modelled.** Floors stop a collapse: Orange 2, the others 1. In-season, a week with most days off and 4+ missed sessions together take Orange from 6 to about 2, a third of base. In a [deload](#deloads) only the season phase applies.
 
 ## Placing the week
 
@@ -326,7 +326,7 @@ Foundation and Build have four lifts a session: a squat, a hinge, a push and a p
 - **A barbell week** has a day with at least half its lifts ticked and a barbell squat or hinge among them. Goblet squats don't count, whether a limit or the player swapped them in.
 - **Bodyweight lifts have more reps instead of weight:** 6–12, then 8–15, with an easier and a harder version on the card. Section 9 progresses no-gym work by harder versions, a backpack or reps; the numbers are ours.
 - **A session counts** on a finished day with at least half its lifts ticked. Sessions are counted up to the Monday of the week in question, so a step never changes partway through a week.
-- **The wave still runs underneath** and cuts volume in week 4 at every step. It changes effort only after the first 4 barbell weeks.
+- **The wave still runs underneath,** but changes effort only after the first 4 barbell weeks.
 - **Advanced's lifts come after the steps** for anyone who unlocks it from now on: 8 barbell weeks and a finished wave. Earlier ones keep their lifts. A player who trained in Advanced and goes back a stage keeps barbells.
 - **Finished and started days keep the step they were built in.** There are two exceptions. Going back to the first lifts replaces the lifts still unticked. A day locked for a heavier week than the wave has reached gets that week's easier effort.
 
@@ -348,26 +348,49 @@ For Build and Advanced alike, and for Foundation players who chose barbells ([ch
 - **What was ticked decides which lifts are new,** not the phase, because adding or deleting an event changes the phase a past week seems to have had.
 - **A player who never ticks the season's lifts** stays at RPE 6–7, the lighter side.
 - **A main event's taper keeps the lifts of the week before it,** even if the season starts partway through.
-- **The wave still counts underneath,** and its week 4 still cuts volume. That is [change 15](research/change-plan.md#15-deloads).
+- **The wave still counts underneath,** but its week 4 is a normal week. In-season has [deloads of its own](#deloads).
 - **A player with a tournament every weekend can go without a lift** when practices take the days its taper and recovery leave. This isn't new.
 
 ## The 4-week strength wave
 
 The RPE column is for Advanced, and for barbell lifts after their first 4 weeks. Before that, [the lifting steps](#the-lifting-steps) set effort.
 
-| Week | RPE | Volume |
+| Week | RPE | Sets |
 |---|---|---|
 | 1 | 6–7 | Full |
 | 2 | 7–8 | Full |
 | 3 | 8–9 | Full |
-| 4 (deload) | 6–7 | Orange ×0.6, Red ×0.7, Blue ×0.85 |
+| 4 ([deload](#deloads)) | 6–7 | About half |
 
-- **Having a deload is tier A; the size of the cut is tier C.** Volume falls with RPE because changing only the RPE label is not a deload.
 - **The wave pauses** in a week with any [taper](#tapers), event or recovery day, and in a finished week where under half the lift exercises were ticked or nothing is on record. A day whose lifts were logged by hand counts as done. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
 - **The wave restarts at week 1** after 14 days in a row with no training, after two full Monday-to-Sunday weeks with no lifting, or after two post-season weeks. The numbers are ours (tier C). The report says to build up gradually after a layoff (section 6 [C], about throwing and running) but has nothing on a break from lifting. Its closest finding is that lifting every second week lost strength over a season, where weekly lifting kept it (section 4 [A]).
 - **Training** is anything ticked, a Medium-or-harder game or practice, a tournament, a logged set or a logged activity. **Lifting** is a ticked lift, a logged set, or an activity logged on a lift day with nothing ticked.
 - **A restart keeps the same lifts,** because familiar ones cause less soreness. On the first lifts it changes only when week 4 falls.
 - **The same lifts stay for a whole wave**, so week 1 and week 3 can be compared. The lifting steps keep theirs throughout.
+
+## Deloads
+
+[Change 15](research/change-plan.md#15-deloads), option A. The report calls the evidence mostly coach experience (section 5).
+
+| Rule | Tier |
+|---|---|
+| Every fourth week off-season and pre-season, once a player is on the wave. The report has every 4–6 weeks | B (§5) |
+| About half the sets of lifts, sprints and jumps, and every exercise kept. The report has 40–50% fewer sets and about half the sprints and jumps | §5 [syn] |
+| RPE 6–7 in the wave's week 4, and RPE 7–8 in-season. The report keeps loads moderate to heavy | §5 [syn] |
+| None in a player's first 8 trained weeks. The report says beginners rarely need one in 8–12 weeks | §5 [syn]; 8 is ours |
+| In-season, one after six full weeks in a row. Many coaches plan none, because tournaments do the job | C, coach |
+| None in the first 4 barbell weeks, or within three weeks of another deload, of easing back, of a main event and its taper, or of post-season weeks | C, ours |
+| Conditioning halved too, and jumps, cuts and conditioning in skill work | C, ours |
+| Prevention, landings and throwing in full | C, ours |
+
+- **An odd number of sets** rounds up for squats, hinges, single-leg lifts and lift-and-jump pairs, and down for everything else. Three sets become 2 and 1, so a barbell session goes from 12 sets to 6.
+- **Flying sprints** are halved, to at least one. The runs that check for pain after an injury, sharpening sprints and build-up runs keep their few.
+- **A full week** has training on at least 3 days, something logged, and no tournament, taper, recovery, easing-back or post-season day. Unticked practices alone don't count, because a repeating schedule goes on while its player is away. Any other week starts the six again. Weeks to come count as full.
+- **Players on the first lifts get them too** after 8 trained weeks, or someone who never wants barbells would never have one.
+- **A tournament takes its place in-season.** So does a main event's taper at any time, if it starts that week or the next.
+- **A sick day or two doesn't put one off,** because the rest of that week is trained in full.
+- **Never two cuts.** The bigger of a deload, a taper, easing back and a low check-in counts, and missed sessions or days off don't shrink a deload further.
+- **A deload stays one until Sunday,** and each is written down. Adding an event can change the phase of this week and of past ones.
 
 ## Season phase
 
@@ -462,12 +485,13 @@ Build sits between Foundation and Advanced. The report brings in harder jumps af
 
 **Jumps**
 
-| Foot contacts in a session, landing drills included | Off-season and pre-season | In-season, or week 4 of the strength wave |
+| Foot contacts in a session, landing drills included | Off-season and pre-season | In-season |
 |---|---|---|
 | Until one-leg jumps open, or after four weeks without jumps | 35 | 35 |
 | After that | 64 | 50 |
 | With jumps in four of the last six weeks | 74 | 50 |
 
+- **A deload halves the jumps,** not the landing drills.
 - **Below the report's 80–100 for beginners** [B], because practices add jumps nobody counts. A two-foot landing counts as one.
 - **Two days a week at most, 48 hours apart,** across weeks too [B]. They are the speed day and one field day without a lift, on open days clear of a hard day on either side. With two jump days there is no third landing day.
 - **After two landing drills and before the sprints, while fresh.** The report says no jumps when tired or as conditioning, and 10 or fewer in a set [B].
@@ -593,7 +617,6 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 
 | Parameter | Current value | Tier |
 |---|---|---|
-| Deload in week 4 of 4 | Yes | A |
 | Buffer around hard games | See [Placing the week](#placing-the-week) | A for the principle; current form unrated |
 | Blue categories per session | 2 at most | A |
 | Nordic and Copenhagen as defaults | Yes | A |
@@ -631,7 +654,8 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Taper: the size of the cut, and the same weight | About half the sets | A, borrowed |
 | Taper: lengths, last lift, sharpening sprints, 6 × 20 m, two main events 35 days apart | See [Tapers](#tapers) | C |
 | No lift before an event | 48 hours | C |
-| Deload cut | Orange ×0.6, Red ×0.7, Blue ×0.85 | C |
+| Deloads: how often | Week 4 of 4, or after six full weeks in-season | B outside the season, C in-season |
+| Deloads: the size, who gets one and the spacing | See [Deloads](#deloads) | C |
 | Off-season multipliers | Orange ×1.2, Skill ×1.25 | C |
 | Pre-season multipliers | Red ×1.15, Blue ×1.15 | C |
 | Base weekly targets | Orange 6, Red 5, Blue 6, Skill 4 | C |
@@ -687,7 +711,7 @@ These have no tier because they came after the dossier or were not rated in it:
 
 The dossier's questions for a qualified reviewer, in its order of importance and with its numbering. Wording is updated where the app has changed.
 
-- **1. Deload shape.** An off- or pre-season deload cuts Orange to 4 units, normally two shorter lifts of three exercises. Frequency is kept, but sets per exercise are not reduced. Should they be?
+- **1. Deload shape.** Deloads now halve the sets and keep every exercise. Is six full in-season weeks the right trigger, and should conditioning be halved too?
 - **2. Units.** Is a slot count defensible, or should volume be sets × load × RPE, or session-RPE minutes? This is the most expensive change possible, so a coach should say it is necessary first.
 - **5. Readiness lever.** Low readiness now cuts sets and RPE, and takes the hardest exercises out. Is that the right balance, and which error is worse for a poorly recovered player?
 - **4. Is skill work cheap?** Hard throwing now has a cap of one day a week, and layouts are kept away from hard days. Are the cap and the throwing build-up the right size?
@@ -722,7 +746,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 | Retest interval | 4–6 weeks | Changes of season, or 16 weeks |
 | Missed-session window | 6 days | 13 days, because ticks are now saved by date, not weekday |
 | Game days | Only tournament days exempt from scoring | Medium-or-harder games also count as played |
-| Deload shape | One full session plus a one-exercise day | Normally two sessions of three exercises |
+| Deload shape | One full session plus a one-exercise day | The normal week with about half the sets |
 | Nordics and ankle work | Default recovery work | Scheduled weekly, with its own placement rules |
 | Advanced tier | Conditioning and skill get their own days | A preference, and skill can still share a lift day |
 

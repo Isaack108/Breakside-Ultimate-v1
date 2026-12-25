@@ -97,10 +97,10 @@ const JUMP_DOSES = {
 };
 const RESTART_DAYS = 28, FULL_AFTER_WEEKS = 4;
 // How many jumps a jump day has: a small dose until one-leg jumps open and after a month
-// without any, and a smaller one in-season and in the strength wave's easy week.
-export function jumpDoseFor(d, easyWeek){
+// without any, and a smaller one in-season and in a taper. A deload halves whichever it is.
+export function jumpDoseFor(d){
   if((d.openSteps.indexOf('oneLeg') < 0 && !ruledOut(stepOf('oneLeg'))) || !daysDone(TWO_FEET, d.dateStr, RESTART_DAYS).length) return 'first';
-  if(d.phase === 'inseason' || easyWeek) return 'season';
+  if(d.phase === 'inseason' || d.taper) return 'season';
   return new Set(daysDone(TWO_FEET, d.dateStr).map(mondayOf)).size >= FULL_AFTER_WEEKS ? 'full' : 'base';
 }
 export const landingsBeforeJumps = d => JUMP_DOSES[d.jumps].landings;

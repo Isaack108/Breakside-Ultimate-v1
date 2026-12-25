@@ -16,6 +16,19 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Deloads halve the sets and keep every exercise
+
+PR 22 of the [change plan](research/change-plan.md#15-deloads), built: change 15, option A. The rules are in [training-principles.md](training-principles.md#deloads), and the reasons in [the plan](plans/pr-22.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
+
+- **Players on the first lifts get deloads after 8 trained weeks.** The change plan says only "once a player is on the wave", but then someone who never wants barbells would have lost theirs for good.
+- **Conditioning is halved too.** The change plan names lifts, sprints and jumps.
+- **A deload that has started stays one until Sunday.** The review found that adding a tournament on Wednesday would have brought full training back on Thursday. Each one is written down in the settings.
+- **None within three weeks of another one, of easing back, of a main event or of post-season weeks.** Easing back after five weeks away would have gone 50%, 70%, 80%, then 50% again.
+- **A main event's taper takes its place** if it starts that week or the next, so there aren't three light weeks in a row before the biggest event.
+- **The short runs that check for pain after an injury are never cut.** One 10 m run would have cleared a player for hard work.
+- **Off-season Orange ×1.2 and pre-season Red ×1.15 stay.** The audit said they change nothing, and that is true of a normal week. Compared over 256 weeks, taking them out cost Advanced about 5% of its off-season lifts, all in crowded weeks. They still soften the missed-session trim, which PR 25 looks at.
+- **The previous version shows deload days at full sets.** It doesn't know the new mark. It has the same exercises and scores.
+
 ### Barbell lifts stay the same all season
 
 PR 21 of the [change plan](research/change-plan.md#12-in-season-lifting), built: change 12, option A. The rules are in [training-principles.md](training-principles.md#lifting-in-season), and the reasons in [the plan](plans/pr-21.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
@@ -28,7 +41,6 @@ PR 21 of the [change plan](research/change-plan.md#12-in-season-lifting), built:
 - **A tournament week has a tournament day or one of the 3 days before one,** whatever taper the event has. A week with only recovery days can have a second lift.
 - **A missed lift isn't made up,** in a tournament week or any other. This isn't new.
 - **A session already started keeps its lifts** when the season starts that week.
-- **The wave's week 4 still cuts volume in-season** until PR 22 brings real easy weeks.
 - **Nothing new is saved.** The previous version shows Advanced's finished days as they were, and plans the rest its own way.
 
 ### Main events get a taper that shrinks
@@ -289,7 +301,6 @@ PR 3 of the [change plan](research/change-plan.md#14-beginner-lifting), built: c
 - **It counts lifting sessions, not trained weeks.** A session is a finished day with at least half its lifts ticked. The count is taken on Monday, so the dose never changes partway through a week.
 - **A finished or started day keeps the dose of the tier it was built in.** The day's frozen plan now stores the tier. Otherwise unlocking Advanced would show old 2x8 days as 4x5.
 - **Added since:** new beginner lifts, fewer lifts in a session and [the step up to barbells](#beginners-lift-dumbbells-first-and-choose-when-to-start-barbells) (PR 17).
-- **Left for later:** real deloads (PR 22). Until then week 4 still cuts exercises, at the same effort.
 
 ### Foundation has no top speed, 180° turns or repeat sprints
 
@@ -468,14 +479,13 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 1 (logic audit) | Rules and scoring | 4 |
+| Phase 1 (logic audit) | Rules and scoring | 3 |
 | Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 9 |
 
 ### Phase 1: logic audit
 
 **Weekly volume**
 
-- **[Phase 1] A deload week has the same speed session as a normal week.** The banner says "Red −30%", but 4 units give the same three exercises as 5, and the sets are not trimmed. (`week.test.js`)
 - **[Phase 1] Recent missed sessions shrink weeks far ahead.** The 14-day trim applies to every week you open, including one three months away. (`week.test.js`)
 - **[Phase 1] A tournament week overstates trimmed skill work.** Taper-day throwing is added after the leftover is counted, so the banner can say 3 units were trimmed when 1 was. (`week.test.js`)
 

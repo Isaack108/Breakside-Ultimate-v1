@@ -225,23 +225,23 @@ test('nothing new starts in a main taper', async () => {
   assert.equal(app.call('weekBeforeTaper', add(MON, 7)), add(MON, -7));
   assert.equal(app.call('weekBeforeTaper', add(MON, 14)), null);
 });
-test('the wave waits for a main taper, and its easy week never comes on top', async () => {
+test('the wave waits for a main taper, and its deload never comes on top', async () => {
   const app = await open({ progressionStart: undefined, seed: { progressionStart: add(MON, -21) } });
   assert.equal(app.call('getProgressionWeek', add(MON, 7)), 1);
   await main(app, { taperDays: 7 });
   app.call('clearProgressionMemo');
   const first = await app.openWeek(MON), second = await app.openWeek(add(MON, 7));
-  // A weekend of taper leaves the easy week as it is; after it the wave moves on.
+  // The taper starts this weekend and takes the place of the deload; after it the wave moves on.
   assert.deepEqual([first.progWeek, second.progWeek], [4, 1]);
-  assert.deepEqual([first.isDeload, second.isDeload], [true, false]);
+  assert.deepEqual([first.deload, second.deload], [false, false]);
 });
 
-test('a week that is mostly taper takes the place of the easy week', async () => {
+test('a week that is mostly taper takes the place of the deload', async () => {
   const app = await open({ tier: 'build', seed: { progressionStart: add(MON, -21) } });
   await main(app, { taperDays: 12 });
   const first = await app.openWeek(MON);
-  assert.deepEqual([first.progWeek, first.isDeload, first.taperFor.name], [4, false, 'Regionals']);
-  assert.equal((await app.openWeek(add(MON, 14))).progWeek, 1, 'and there is no easy week after the event');
+  assert.deepEqual([first.progWeek, first.deload, first.taperFor.name], [4, false, 'Regionals']);
+  assert.equal((await app.openWeek(add(MON, 14))).progWeek, 1, 'and there is no deload after the event');
 });
 test('Nordics and Copenhagens: only the ones already done, at no more sets, until the event', async () => {
   const rowsWith = async (done, setUp = () => {}) => {

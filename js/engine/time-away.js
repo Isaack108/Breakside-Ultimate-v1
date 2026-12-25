@@ -244,6 +244,17 @@ export function easingBackNow(from = todayStr){
   return Object.values(standings(days)).some(st=>!!returnNow(st) || !!st.hurt);
 }
 
+// The Mondays of the weeks with any day spent easing back: those on record, and those the
+// return under way still needs if the player follows the plan.
+export function easedWeeks(){
+  const days = [];
+  for(let d = firstDay(); progressionStart && d < todayStr; d = addDays(d, 1)) days.push(d);
+  const states = standings(days), weeks = new Set(Object.keys(states).filter(d=>returnNow(states[d])).map(mondayOf));
+  const ret = returnNow(states[todayStr]);
+  if(ret) for(let d = todayStr, end = addDays(ret.from || todayStr, 7 * (ret.weeks - ret.week)); d < end; d = addDays(d, 1)) weeks.add(mondayOf(d));
+  return weeks;
+}
+
 // ---------- in words ----------
 const percentOf = share => Math.round(share * 100) + '%';
 // What easing back does to a day, one sentence for each part that applies.

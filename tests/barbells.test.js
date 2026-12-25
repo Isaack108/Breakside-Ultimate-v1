@@ -36,11 +36,9 @@ const effort = (app, w, date) => app.call('liftTarget', w.days.find(d => d.dateS
 // ---------- the sessions ----------
 test('two lifts a week alternate two sessions of a squat, a hinge, a push and a pull', async () => {
   const first = await openWith([]), barbells = await onBarbells(2);
-  // Week 4 of the wave has shorter days: the push is on one and the pull on the other.
-  const short = days => [days[0].slice(0, 3), [days[1][0], days[1][1], days[1][3]]];
   for(const m of [MON, '2026-03-09', '2026-03-16', '2026-03-23']) for(const [app, days] of [[first, FIRST], [barbells, BARBELL]]){
     const w = await app.openWeek(m);
-    assert.deepEqual(liftDays(w), w.progWeek === 4 ? short(days) : days, m);
+    assert.deepEqual(liftDays(w), days, m);
   }
   const w = await first.openWeek(MON);
   assert.deepEqual(liftRows(w, WED).map(r => r.catKey), EVERY);

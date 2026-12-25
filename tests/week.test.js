@@ -102,38 +102,30 @@ test('an in-season week: two practices and a Sunday game, every week', async () 
   assert.equal(idsOn(w, '2026-03-13'), 'g15 g17 g18 g20 g22 r16 o23 o25 o27 o9', 'sprints come before the lift');
 });
 
-test('a deload week cuts strength most, and keeps two lifts', async () => {
-  const app = await openMonday();
-  const w = await app.openWeek('2026-03-23');
-  assert.equal(w.isDeload, true);
-  assert.deepEqual(summarize(w), [
-    'Mon open: red 4 +ankle',
-    'Tue rest: -',
-    'Wed open: orange 2, skill 2 +hamstring +arm',
-    'Thu open: blue 3',
-    'Fri open: orange 2, skill 1 +hamstring +arm',
-    'Sat open: blue 2',
-    'Sun open: skill 2 +ankle'
-  ]);
-  assert.deepEqual(targets(w), [4, 4, 5, 5]);
-  const lifts = w.rowsByDate['2026-03-25'].filter(r => r.color === 'orange').length;
-  assert.equal(lifts, 3, 'down from 6 in a normal week');
+const DAILY = { p:8, d:8, status:'complete', op:4, od:4, sp:2, sd:2, vp:2, vd:2, acc:true, land:true };
+// Someone who has trained every day for `weeks` weeks.
+const openTrained = (weeks, settings2 = {}) => {
+  const days = Array.from({ length: 7 * weeks }, (_, i) => new Date(Date.parse(MON) - 864e5 * (i + 1)).toISOString().slice(0, 10));
+  return openApp({ now: MON + 'T09:00', seed: { settings2: { foundationStart: days[days.length - 1], ...settings2 }, compliance: Object.fromEntries(days.map(d => [d, DAILY])), progressionStart: days[days.length - 1] } });
+};
+
+test('a deload week is planned like a normal one, exercise for exercise', async () => {
+  const deload = await (await openTrained(11)).openWeek(MON), normal = await (await openTrained(12)).openWeek(MON);
+  assert.deepEqual([deload.progWeek, deload.deload, normal.progWeek, normal.deload], [4, true, 1, false]);
+  assert.deepEqual(summarize(deload), summarize(normal));
+  assert.deepEqual(targets(deload), [5, 7, 6, 5]);
+  // How many sets each exercise keeps is in deload.test.js.
 });
 
-test('LOOKS WRONG: a deload week has the same speed session as a normal week', async () => {
-  const app = await openMonday();
-  const speedRows = w => w.days.flatMap(d => w.rowsByDate[d.dateStr]).filter(r => r.color === 'red').length;
-  // The banner says "Red -30%". Units drop from 5 to 4, but 3 or more units
-  // always give all three exercises, and nothing trims the sets.
-  assert.equal(speedRows(await app.openWeek(MON)), 3);
-  assert.equal(speedRows(await app.openWeek('2026-03-23')), 3);
+test('a new player\'s fourth week is a normal one', async () => {
+  const app = await openMonday(), w = await app.openWeek('2026-03-23');
+  assert.deepEqual([w.progWeek, w.deload], [4, false]);
+  assert.deepEqual(targets(w), targets(await app.openWeek(MON)));
 });
 
-test('an in-season deload drops to a single short lift', async () => {
-  const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { seasonPhase: 'inseason' } } });
-  const w = await app.openWeek('2026-03-23');
-  assert.deepEqual(targets(w), [3, 2, 4, 4]);
-  assert.deepEqual(w.days.filter(d => d.counts.orange).map(d => [d.day, d.counts.orange]), [['Wednesday', 2]]);
+test('in-season, week 4 of the wave is a normal week', async () => {
+  const app = await openTrained(11, { seasonPhase: 'inseason' }), w = await app.openWeek(MON);
+  assert.deepEqual([w.progWeek, w.deload, targets(w)], [4, false, [4, 4, 5, 4]]);
 });
 
 test('missed sessions: 2 in 14 days trims volume 7%, 4 trims it 15%', async () => {

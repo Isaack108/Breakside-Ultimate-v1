@@ -12,11 +12,9 @@ const openMonday = (seed) => openApp({ now: MON + 'T09:00', seed });
 const waveWeeks = app => MONDAYS.map(m => app.call('getProgressionWeek', m));
 const everything = () => true, nothing = () => false;
 
-test('effort and volume for each week of the wave', async () => {
+test('effort for each week of the wave', async () => {
   const app = await openMonday();
   assert.deepEqual([1, 2, 3, 4].map(n => app.call('getRPETargetForWeek', n).label), ['RPE 6-7', 'RPE 7-8', 'RPE 8-9', 'RPE 6-7']);
-  const full = { orange: 1, red: 1, blue: 1, skill: 1 };
-  assert.deepEqual([1, 2, 3, 4].map(n => app.call('getProgressionMultipliers', n)), [full, full, full, { orange: 0.6, red: 0.7, blue: 0.85, skill: 1 }]);
 });
 
 test('weeks still ahead are assumed to go to plan', async () => {

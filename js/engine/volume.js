@@ -22,7 +22,7 @@ export function volFor(ex){
 export function adjustVolForReadiness(vol, scale){
   if(!vol || !(scale < 1)) return vol;
   const cut = n => Math.max(scale <= 0.5 ? 1 : 2, Math.round(n * scale));
-  return String(vol).replace(/^(\d+)(?:-(\d+))?(x|\s*reps\b|\s*pulls\b)/, (m, a, b, sep)=>{
+  return String(vol).replace(/^(\d+)(?:-(\d+))?(x|\s*reps\b|\s*pulls\b|\s*jump catches\b)/, (m, a, b, sep)=>{
     const lo = Number(a), hi = b != null ? Number(b) : null;
     if(lo < 2) return m;
     const nlo = Math.min(lo, cut(lo));

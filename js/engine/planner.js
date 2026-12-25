@@ -6,20 +6,21 @@ import {
   lockedDayPrescriptions, planCache, planIsOpen, readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from './build.js';
+import { isDeloadWeek } from './deload.js';
 import { dayClass, getEffectiveStatus, isMainEvent, sessionOn, taperLength, taperOn } from './calendar.js';
 import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, liftsTicked, speedLostToHardDay } from './hard-days.js';
 import { hasLanding, landingDaysPerWeek, landingDrills, landsSmall } from './landing.js';
 import { liftCount, liftsTooHard, onBarbells, planLifts, stepForStored } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { COPENHAGEN, HAMSTRING_CAT, NORDIC, nordicSetsFor } from './practice.js';
-import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
+import { getProgressionWeek } from './progression.js';
 import {
   BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, hasUpperSpot, isEasyScale, isTrimmed, lowerBand, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
   speedDaysLostBefore
 } from './readiness.js';
 import { activeSeasonPhase, isPostDay } from './season.js';
 import { canSnapshot, missedLoadMultiplier, prehabWeeksBefore, progressBefore, scoreOn } from './scoring.js';
-import { flyingFor, halveInTaper, isFlying, sharpFlying, sprintsLately } from './speed.js';
+import { flyingFor, halveFlying, isFlying, sharpFlying, sprintsLately } from './speed.js';
 import { hasTopUp, isSharp, LAST_LIFT_DAY, SHARP_ONLY_DAYS, SHARP_RUN, sharpComing, sharpDay, sharpFirst, TAPER_SHARE, TOP_UP, topUpDays } from './taper.js';
 import { ARM_CARE, HARD_THROW_GAP, isHardThrow, nearTournament, plansHardThrows, throwFits, THROWING_CAT, throwStepFor, tickedHardThrows } from './throwing.js';
 import { assumeDone, checksOn, firstRuns, isExplained, isJustBack, returnOn, standings } from './time-away.js';
@@ -169,7 +170,6 @@ const PLACE_PENALTY = {
   restAfterHard: 1,
   restBeforeHard: 0.5
 };
-const MOSTLY_TAPER = 4;            // early taper days in a week
 // The squeezed placements above are kept short.
 const SHARED_DAY_RED_MAX = 2;     // speed and a lift on the same day
 const SHARED_DAY_ORANGE_MAX = 2;
@@ -249,8 +249,7 @@ export function computeCustomWeek(dates){
     redMultiplier = 0.75; blueMultiplier = 0.75; orangeMultiplier = 0.85; skillMultiplier = 0.9;
   }
 
-  // Season phase, 4-week wave (deload cuts volume, not just the RPE label), and
-  // the rolling missed-session nudge all fold into the same target math.
+  // Season phase and the rolling missed-session nudge fold into the same target math.
   const phase = activeSeasonPhase(dates[0]), post = phase === 'postseason';
   const seasonMult = SEASON_PHASES[phase].mult;
   const progWeek = getProgressionWeek(dates[0]);
@@ -268,10 +267,12 @@ export function computeCustomWeek(dates){
     }
   });
   const taperWeek = info.some(d=>d.taper);
-  // A week that is mostly taper takes the place of the wave's easy week, so the two never add up.
-  const easyWeek = progWeek === 4 && info.filter(d=>d.taper).length < MOSTLY_TAPER;
-  const progMult = getProgressionMultipliers(progWeek === 4 && !easyWeek ? 1 : progWeek);
+  // A deload is planned at full size, and then each exercise has about half its sets (see setShare in
+  // taper.js). Nothing else shrinks it, so no exercise goes.
+  const deload = isDeloadWeek(dates[0]);
+  info.forEach(d=>{ d.deload = deload; });
   const missedInfo = missedLoadMultiplier();
+  if(deload) redMultiplier = blueMultiplier = orangeMultiplier = skillMultiplier = missedInfo.mult = 1;
 
   const baseRed = highIntensityCount>=2 ? 3 : (highIntensityCount===1 ? 4 : 5);
   const baseOrange = 6;
@@ -282,7 +283,7 @@ export function computeCustomWeek(dates){
 
   const applyAll = (base, key, floor) => {
     const v = base * (key==='red'?redMultiplier:key==='blue'?blueMultiplier:key==='orange'?orangeMultiplier:skillMultiplier)
-      * (seasonMult[key] || 1) * (progMult[key] || 1) * missedInfo.mult;
+      * (seasonMult[key] || 1) * missedInfo.mult;
     return Math.max(floor, Math.round(v));
   };
   let redTarget = applyAll(baseRed, 'red', 1);
@@ -298,7 +299,7 @@ export function computeCustomWeek(dates){
   if(!catsForPlan('skill').length) skillTarget = 0;
   // Someone whose check-ins are low half the time gets half the extra conditioning.
   const lowWeeks = lowWeeksBefore(dates[0]);
-  if(lowWeeks && blueTarget) blueTarget = Math.max(1, Math.round(blueTarget / 2));
+  if(lowWeeks && blueTarget && !deload) blueTarget = Math.max(1, Math.round(blueTarget / 2));
 
   info.forEach(d=>{ d.prev = adjacentStatus(d.dateStr, -1); d.next = adjacentStatus(d.dateStr, 1); d.liftsClosed = !canLift(d); });
   // A week with a long taper's early days is planned smaller, so what the taper leaves out isn't
@@ -333,7 +334,7 @@ export function computeCustomWeek(dates){
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
       // A finished day is a taper day only if it was one then.
-      if(plan && !planIsOpen(plan)){ d.taperShare = plan.taper || 1; if(!plan.taper) d.taper = null; }
+      if(plan && !planIsOpen(plan)){ d.taperShare = plan.taper || 1; if(!plan.taper) d.taper = null; d.deload = !!plan.deload; }
       if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
         d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
         // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
@@ -792,12 +793,12 @@ export function computeCustomWeek(dates){
       d.landing = true;
       taken.push(d.dateStr);
       if(!jumpsFit(d)) return;
-      d.jumps = jumpDoseFor(d, progWeek === 4 || !!d.taper);
+      d.jumps = jumpDoseFor(d);
       jumpDays++;
     });
     // Jumps already done keep their turn, even if their day has been planned again or marked off.
     info.filter(d=>!d.jumps && tickedJumps(d.dateStr)).forEach(d=>{
-      if(!unavailable(d) && jumpsFit(d)){ d.landing = true; d.jumps = jumpDoseFor(d, progWeek === 4 || !!d.taper); }
+      if(!unavailable(d) && jumpsFit(d)){ d.landing = true; d.jumps = jumpDoseFor(d); }
       if(taken.indexOf(d.dateStr) < 0) taken.push(d.dateStr);
       if(d.fixed || !jumpsGone(d)) jumpDays++;
     });
@@ -941,7 +942,7 @@ export function computeCustomWeek(dates){
       if(!d.counts.red && !d.sharp) return;
       const before = d.idx ? info[d.idx - 1].counts : (planCache[addDays(d.dateStr, -1)] || {}).counts;
       const fresh = d.cls === 'open' && d.counts.red >= 2 && canSprint(d) && !hard(d.prev) && !(before && before.red > 0);
-      const { reps, ex, note } = d.sharp ? sharpFlying(d, isMainEvent(d.status.event || {}) && !d.sharpOff && !sessionOn(addDays(d.dateStr, -1))) : halveInTaper(d, flyingFor(d, { fresh, daysToEvent: daysToNextEvent(d) }));
+      const { reps, ex, note } = d.sharp ? sharpFlying(d, isMainEvent(d.status.event || {}) && !d.sharpOff && !sessionOn(addDays(d.dateStr, -1))) : halveFlying(d, flyingFor(d, { fresh, daysToEvent: daysToNextEvent(d) }));
       d.flyingEx = ex;
       const stored = d.plan ? d.plan.flying || 0 : reps, open = planIsOpen(d.plan), shown = d.plan && d.plan.shown;
       d.flying = open && reps ? Math.min(stored, reps) : stored;
@@ -955,6 +956,6 @@ export function computeCustomWeek(dates){
   // exercises are built (see week.js), so the week is planned as if nothing was removed.
   return { days: info, unplaced, targets:targetsRequested, totalGameLoad, highIntensityCount,
     heavyWeek, oneLift, openDayCount: openDays.length, offDayRatio: effectiveOffRatio, offDayCount,
-    missedDays, missedInfo, lowWeeks, phase, progWeek, taperFor: (info.map(d=>d.taper).find(Boolean) || { event: null }).event, isDeload: easyWeek && !post, minLifts,
+    missedDays, missedInfo, lowWeeks, phase, progWeek, taperFor: (info.map(d=>d.taper).find(Boolean) || { event: null }).event, deload, minLifts,
     restDay: info.find(d=>d.isRest) || null };
 }

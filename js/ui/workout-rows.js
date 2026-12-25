@@ -20,7 +20,7 @@ import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } fr
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
 import { extraSwaps, isFlying } from '../engine/speed.js';
-import { isSharp, isTopUp, setShare, taperNote } from '../engine/taper.js';
+import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '../engine/taper.js';
 import { ARM_CARE, doseThrow, isHardThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { loadWeekData } from '../engine/week.js';
@@ -74,6 +74,7 @@ export function dayChipsHtml(d, withTime){
       [isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · ') + '</div>';
   }
   if(d.taper && !d.status.isOff) html += '<div class="hp-chip taper">Taper (' + d.taper.daysOut + 'd to ' + esc(d.taper.event.name) + ')</div>';
+  if(showsDeload(d) && !d.status.isOff && !d.isRest) html += '<div class="hp-chip taper">Deload · half the sets</div>';
   if(d.back && d.back.weeks) html += '<div class="hp-chip readychip">Easing back · ' + Math.round(d.back.share * 100) + '%</div>';
   if(d.back && d.back.post) html += '<div class="hp-chip readychip">Post-season</div>';
   if(comp && comp.status === 'missed') html += '<div class="hp-chip missedchip">Missed</div>';
@@ -85,7 +86,7 @@ export function dayChipsHtml(d, withTime){
 
 export function dayNoteText(d){
   if(d.status.isOff) return 'Day off — no training or games scheduled.';
-  return [windowNote(d), d.isRest ? '' : taperNote(d)].filter(Boolean).join(' ') || null;
+  return [windowNote(d), d.isRest ? '' : taperNote(d) || deloadNote(d)].filter(Boolean).join(' ') || null;
 }
 function windowNote(d){
   const rows = d.rows || [], warmUp = rows.some(r=>r.catKey === SESSION_WARM_UP && r.ex.id !== BALANCE_PART);
