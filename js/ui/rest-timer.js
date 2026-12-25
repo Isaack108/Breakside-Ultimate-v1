@@ -34,10 +34,12 @@ const REST_CHOICES = [30, 45, 60, 90, 120, 150, 180, 240, 300];
 export function restStartHtml(ex, color){
   if(isTimedBlock(ex)) return '';
   const secs = restSecondsFor(ex, color);
-  const alts = REST_CHOICES.filter(x=>x !== secs)
+  // Repeat sprints rest longer between sets than between sprints, so both are offered.
+  const between = String(volFor(ex) || '').match(/s rest, (\d+) min between sets/);
+  const alts = between ? [Number(between[1]) * 60] : REST_CHOICES.filter(x=>x !== secs)
     .sort((a,b)=> Math.abs(Math.log(a / secs)) - Math.abs(Math.log(b / secs))).slice(0, 3).sort((a,b)=>a - b);
   const label = esc(ex.name);
-  return '<div class="hp-how-label">Rest between sets</div><div class="hp-rest-start">' +
+  return '<div class="hp-how-label">' + (between ? 'Rest between sprints, then between sets' : 'Rest between sets') + '</div><div class="hp-rest-start">' +
     '<button type="button" class="hp-btn primary" data-rest="' + secs + '" data-rest-label="' + label + '">Start ' + fmtClock(secs) + '</button>' +
     alts.map(x=>'<button type="button" class="hp-preset-btn" data-rest="' + x + '" data-rest-label="' + label + '">' + fmtClock(x) + '</button>').join('') +
     '</div>';

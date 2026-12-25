@@ -145,7 +145,7 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
       await reach('saveEvents')();
     },
     // `answers` is a kind of day from ANSWERS, or the check-in's own fields.
-    checkIn: (date, answers) => reach('saveReadiness')(date, { ...reach('DEFAULT_READINESS'), ...(ANSWERS[answers] || answers) }),
+    checkIn: (date, answers) => reach('logCheckIn')(date, { ...reach('DEFAULT_READINESS'), ...(ANSWERS[answers] || answers) }),
     setLimits: next => reach('saveLimits')(next),
     // Ticks exercises off, freezing the day first as the checkbox does.
     // `pick` chooses the rows; the default is all of them.

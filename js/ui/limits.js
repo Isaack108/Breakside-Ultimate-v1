@@ -3,7 +3,7 @@
 import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort } from '../util.js';
 import { saveSettings, settings, todayStr } from '../storage/state.js';
-import { BUILD_STEPS, isJumpId } from '../engine/build.js';
+import { BUILD_STEPS, isJumpId, REPEATS } from '../engine/build.js';
 import {
   catsFor, easedAreas, exerciseBlocked, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, isBuild, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
   limitsActive, normalizeLimits
@@ -67,8 +67,8 @@ function limitsEffectHtml(L){
     else if(cat.key !== 'warm_up' && easedAreas(ex, L).length){ lighter.push(ex.name); if(c === 'orange') lighterLift = true; }
   })));
   // Not in a rotation, so the list above misses them.
-  const added = isAdvanced() ? [] : [FLYING].concat(isBuild() ? BUILD_STEPS.reduce((all, s)=>all.concat(s.ids), []).filter(id=>isJumpId(id) || isFlying(id)) : []);
-  added.map(findExercise).forEach(ex=>{ if(exerciseBlocked(ex, L)) skipped.push(ex.name); });
+  const added = isAdvanced() ? [] : [FLYING].concat(isBuild() ? BUILD_STEPS.reduce((all, s)=>all.concat(s.ids), []).filter(id=>isJumpId(id) || isFlying(id) || id === REPEATS) : []);
+  added.map(findExercise).forEach(ex=>{ if(exerciseBlocked(ex, L) && skipped.indexOf(ex.name) < 0) skipped.push(ex.name); });
   if(!skipped.length && !lighter.length) return 'Nothing is limited: you get the full plan.';
   const gone = TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>exerciseBlocked(ex, L))));
   return (gone.length ? '<div class="gone"><b class="gone">No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.</div>' : '') +

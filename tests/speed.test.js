@@ -100,13 +100,12 @@ test('cone cuts are planned and at moderate speed', async () => {
   assert.doesNotMatch(how, /sprint at/);
 });
 
-test('Advanced keeps top speed, 5-10-5s and shuttles', async () => {
+test('Advanced keeps top speed and 5-10-5s, and has no shuttles', async () => {
   const app = await trainedFor(12, { tier: 'advanced', seasonPhase: 'preseason' });
   const seen = new Set();
   for await(const w of weeks(app, 12)) rowsOf(w).forEach(r => seen.add(r.ex.id));
-  assert.deepEqual(['r1', 'r2', 'r9', 'b2', 'b9'].filter(id => !seen.has(id)), []);
-  // Advanced's point-length intervals replace these two, as before. They wait for the Build stage.
-  assert.deepEqual(REPEAT_SPRINTS.filter(id => seen.has(id)), []);
+  assert.deepEqual(['r1', 'r2', 'r9'].filter(id => !seen.has(id)), []);
+  assert.deepEqual(['b2', 'b8', 'b9', 'b21'].filter(id => seen.has(id)), []);
 });
 
 // ---------- accelerations ----------

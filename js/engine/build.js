@@ -8,18 +8,20 @@ import { taperOn } from './calendar.js';
 import { landingResult, uncleanFor } from './fitness-tests.js';
 import { exerciseBlocked, isBuild } from './limits.js';
 import { foundationProgress, sessionsDone } from './scoring.js';
+import { activeSeasonPhase } from './season.js';
 
 export const JUMPS_CAT = 'build_jumps';
 const TWO_FEET = ['r27', 'r28'], ONE_LEG = ['r29', 'r30'], JUMP_SLOTS = [TWO_FEET, ONE_LEG];
 export const FAST_10 = 'r25', FAST_20 = 'r26', ANY_FLYING = ['r24', FAST_10, FAST_20];
-export const FULL_SPEED_CUTS = 'r31', SHARP_TURNS = 'r9';
+export const FULL_SPEED_CUTS = 'r31', SHARP_TURNS = 'r9', REPEATS = 'b1';
 // In the order they open.
 export const BUILD_STEPS = [
   { key:'twoFeet', ids:TWO_FEET, label:'two-foot jumps' },
   { key:'oneLeg', ids:ONE_LEG, label:'one-leg jumps' },
   { key:'fast', ids:[FAST_10, FAST_20], label:'faster flying sprints' },
   { key:'cuts', ids:[FULL_SPEED_CUTS], label:'90° cuts at full speed' },
-  { key:'turns', ids:[SHARP_TURNS], label:'5-10-5s, with your first 180° turns' }
+  { key:'turns', ids:[SHARP_TURNS], label:'5-10-5s, with your first 180° turns' },
+  { key:'repeats', ids:[REPEATS], label:'repeat sprints, only in pre-season and when a day is clear' }
 ];
 const HISTORY_DAYS = 42;                 // work not done for this long counts as new again
 const NOTHING_NEW_BEFORE_EVENT = 5;      // days, as for the first flying 10s
@@ -52,9 +54,9 @@ export const sprintsLimited = () => [findExercise(ANY_FLYING[0])]
 // Limits that rule out the easier kind rule out the harder one too: two feet come before one,
 // and full-speed cuts before sharp turns. Neither goes with sprinting that hurts.
 const stepOf = key => BUILD_STEPS.find(s=>s.key === key);
-const NEEDS_SPRINTS = ['fast', 'cuts', 'turns'];
+const NEEDS_SPRINTS = ['fast', 'cuts', 'turns', 'repeats'];
 const ruledOut = step => allBlocked(step.ids) || (step.key === 'oneLeg' && allBlocked(TWO_FEET)) || (NEEDS_SPRINTS.indexOf(step.key) >= 0 && sprintsLimited()) || (step.key === 'turns' && allBlocked([FULL_SPEED_CUTS]));
-const eventSoon = date => !!taperOn(date) || events.some(ev=>{ const days = daysBetween(date, ev.start); return days > 0 && days <= NOTHING_NEW_BEFORE_EVENT; });
+export const eventSoon = date => !!taperOn(date) || events.some(ev=>{ const days = daysBetween(date, ev.start); return days > 0 && days <= NOTHING_NEW_BEFORE_EVENT; });
 // Whether there was a clean landing check before a date, and since Build was last left for
 // Foundation. The version before this one leaves Advanced for Foundation too, without a note in
 // `buildBefore`; going from Advanced to Build keeps `buildSince`.
@@ -78,7 +80,8 @@ export function openStepsOn(dates){
   const limitsChanged = isDate(settings.legLimitsOn) && mondayOf(settings.legLimitsOn) === mondayOf(dates[0]);
   const ready = !!next && !limitsChanged && foundationProgress(historyEnd(dates[0])).buildWeeks >= BUILD_STEPS.indexOf(next) &&
     (next.key !== 'fast' || daysDone(ANY_FLYING, dates[0]).length >= FLYING_BEFORE_FAST);
-  return dates.map(date=> stepsWait(date) ? [] : possible.filter(s=> s === next ? ready && !eventSoon(date) && !uncleanFor(date) : done.indexOf(s) >= 0).map(s=>s.key));
+  const inPhase = s => s.key !== 'repeats' || activeSeasonPhase(dates[0]) === 'preseason';
+  return dates.map(date=> stepsWait(date) ? [] : possible.filter(inPhase).filter(s=> s === next ? ready && !eventSoon(date) && !uncleanFor(date) : done.indexOf(s) >= 0).map(s=>s.key));
 }
 export const openSteps = date => openStepsOn([date])[0];
 

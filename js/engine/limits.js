@@ -3,6 +3,7 @@ import { EASY_WARM_UP_STEP, EXERCISES, findCategory, findExercise, HOW_TO, STRAI
 import { isDate, isObj } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import { FULL_SPEED_CUTS, isJumpId, openSteps, SHARP_TURNS } from './build.js';
+import { isSprintRepeat } from './repeat-sprints.js';
 import { isFirstLift, LIFT_KINDS, liftHurtsToo, liftingStep, onBarbells, standInLifts } from './lifting.js';
 
 // ---------- stages (Foundation -> Build -> Advanced) ----------
@@ -62,15 +63,17 @@ export function catsFor(color, steps, lifts){
 // hardest and trims sets and minutes on the rest; Skip drops everything that
 // uses it. Single exercises can also be skipped by name ("this hurts").
 export const LIMIT_AREAS = [
-  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'flying sprints, accelerations, sled sprints, full-speed cuts, 5-10-5s and the sprints in disc drills',
-    foundationHint:'accelerations, falling starts, flying sprints and the sprints in disc drills' },
+  { key:'speed',    group:'Running & jumping', label:'Top-speed sprinting',     hint:'flying sprints, accelerations, sled sprints, full-speed cuts, 5-10-5s, repeat sprints and the sprints in disc drills',
+    foundationHint:'accelerations, falling starts, flying sprints and the sprints in disc drills',
+    buildHint:'accelerations, falling starts, flying sprints, full-speed cuts, 5-10-5s, repeat sprints and the sprints in disc drills' },
   { key:'cutting',  group:'Running & jumping', label:'Short sprints & cutting', hint:'acceleration, cuts, stops, agility' },
   { key:'jumping',  group:'Running & jumping', label:'Jumping & landing',       hint:'landing drills, bounds, skying for the disc, layouts, calf raises' },
-  { key:'running',  group:'Running & jumping', label:'Running conditioning',    hint:'tempo, shuttles, repeat sprints, long runs' },
+  { key:'running',  group:'Running & jumping', label:'Running conditioning',    hint:'tempo, repeat sprints, small-sided games, long runs',
+    foundationHint:'tempo, small-sided games, long runs', buildHint:'tempo, repeat sprints, small-sided games, long runs' },
   { key:'groin',    group:'Running & jumping', label:'Groin & inner thigh',     hint:'Copenhagen planks, cuts and sideways moves, all-out sprints, layouts' },
   { key:'squat',    group:'Lifting',           label:'Squats & lunges',         hint:'knee-dominant leg lifts, all-out bike work' },
-  { key:'hinge',    group:'Lifting',           label:'Deadlifts & hamstrings',  hint:'hinges, RDLs, Nordics, lower back',
-    foundationHint:'hinges, RDLs, Nordics, lower back, flying sprints' },
+  { key:'hinge',    group:'Lifting',           label:'Deadlifts & hamstrings',  hint:'hinges, RDLs, Nordics, lower back, repeat sprints',
+    foundationHint:'hinges, RDLs, Nordics, lower back, flying sprints', buildHint:'hinges, RDLs, Nordics, lower back, flying sprints, repeat sprints' },
   { key:'push',     group:'Lifting',           label:'Pushing',                 hint:'presses, hard throwing, arm care: chest and shoulders' },
   { key:'pull',     group:'Lifting',           label:'Pulling & grip',          hint:'rows, pull-ups, carries, hard throwing, arm care: back, arms, hands' },
   { key:'core',     group:'Lifting',           label:'Core & rotation',         hint:'chops, rotational throws, anti-rotation' },
@@ -95,8 +98,8 @@ const LIMIT_TAGS = {
   r25:{speed:2, cutting:1, groin:1, hinge:2}, r26:{speed:2, cutting:1, groin:1, hinge:2}, r27:{jumping:2}, r28:{jumping:2}, r29:{jumping:2}, r30:{jumping:2, cutting:1, groin:2}, r31:{cutting:2, speed:1, groin:2},
   r3:{jumping:2}, r4:{jumping:2}, r5:{jumping:2}, r6:{jumping:1}, r7:{cutting:2}, r8:{jumping:1, cutting:1, groin:2}, r9:{cutting:2, speed:1, groin:2}, r10:{cutting:2, groin:2},
   r20:{jumping:2, cutting:1, speed:1, groin:1}, r21:{cutting:1, squat:1, speed:1, groin:1}, r22:{jumping:2, speed:2, groin:1}, r13:{jumping:2}, r14:{jumping:2},
-  b1:{running:2, cutting:1, groin:1}, b8:{running:2, cutting:2, groin:2}, b2:{running:2, cutting:1, groin:1}, b9:{running:2, cutting:1, groin:1}, b4:{running:1}, b3:{running:1},
-  b5:{squat:1}, b6:{pull:1, squat:1}, b7:{running:2, cutting:2, throwing:1, catching:1, groin:2}, b23:{running:2, cutting:1, groin:1}, b20:{running:2, cutting:1, groin:1}, b21:{running:2, cutting:2, groin:2}, b22:{running:2, cutting:1, groin:1},
+  b1:{running:2, speed:2, hinge:2, cutting:2, groin:2}, b8:{running:2, cutting:2, groin:2}, b2:{running:2, cutting:1, groin:1}, b9:{running:2, cutting:1, groin:1}, b4:{running:1}, b3:{running:1},
+  b5:{squat:1}, b6:{pull:1, squat:1}, b7:{running:2, cutting:2, throwing:1, catching:1, groin:2}, b23:{running:2, cutting:1, groin:1}, b20:{running:2, speed:2, cutting:1, groin:1}, b21:{running:2, cutting:2, groin:2}, b22:{running:2, speed:2, cutting:1, groin:1},
   s1:{throwing:2, push:2, pull:2}, s2:{throwing:2, push:2, pull:2}, s3:{throwing:1}, s4:{throwing:1}, s5:{throwing:2, push:2, pull:2}, s16:{throwing:2, push:2, pull:2}, s19:{throwing:1},
   s6:{cutting:1, catching:1, speed:1, groin:1}, s7:{cutting:2, groin:2}, s8:{cutting:1, speed:1, groin:1}, s9:{cutting:1, groin:1}, s17:{cutting:2, catching:1, groin:2},
   s10:{catching:2, jumping:2, groin:1}, s11:{jumping:2, catching:1}, s12:{catching:1}, s13:{catching:1}, s18:{catching:2, cutting:1, jumping:2, groin:1},
@@ -107,7 +110,7 @@ const LIMIT_TAGS = {
   g23:{running:1}, g26:{cutting:1, groin:1}, g27:{speed:1, running:1, groin:1}, g28:{running:1}
 };
 // What the editor says an area covers, at your stage.
-export const limitHint = area => (!isAdvanced() && area.foundationHint) || area.hint;
+export const limitHint = area => (isBuild() && area.buildHint) || (!isAdvanced() && area.foundationHint) || area.hint;
 // Sets and minutes left on an exercise eased by a limit: about two-thirds.
 export const EASE_SCALE = 0.67;
 export function normalizeLimits(raw){
@@ -153,7 +156,7 @@ export const isHardJump = ex => loadsHard(ex, ['jumping']) || OTHER_JUMPS.indexO
 const hurtsToo = (ex, id) => (loadsHard(ex, ['throwing']) && loadsHard({ id }, ['throwing'])) ||
   (isTopSpeed(ex) && isTopSpeed({ id })) || (isJumpId(ex.id) && isJumpId(id)) ||
   (isHardJump(ex) && !isLandingDrill(ex.id) && isLandingDrill(id)) || (ex.id === SHARP_TURNS && id === FULL_SPEED_CUTS) ||
-  ([FULL_SPEED_CUTS, SHARP_TURNS].indexOf(ex.id) >= 0 && (isShortSprint(id) || isTopSpeed({ id }))) || liftHurtsToo(ex.id, id);
+  (([FULL_SPEED_CUTS, SHARP_TURNS].indexOf(ex.id) >= 0 || isSprintRepeat(ex.id)) && (isShortSprint(id) || isTopSpeed({ id }))) || liftHurtsToo(ex.id, id);
 // Whether your limits take an exercise out of the plan.
 export function exerciseBlocked(ex, L){
   if(!ex) return false;

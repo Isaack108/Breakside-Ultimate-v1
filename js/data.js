@@ -130,16 +130,16 @@ export const EXERCISES = {
     ]}
   ],
   blue: [
-    // Repeat sprints and shuttles are Advanced: 180° turns while tired come later.
-    // Advanced's point-length intervals take the place of the first block, so nobody is
-    // given it until repeat sprints get a longer rest (PR 23 in docs/research/change-plan.md).
-    { key:'rsa', label:'Repeat Sprint Ability', units:2, tier:'advanced', list:[
-      {id:'b1', name:'RSA Sets', vol:'10x20m, 20s rest', ben:'Trains PCr resynthesis — mirrors point demand'},
-      {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', ben:'RSA with progressive distance — mirrors variable cut lengths'}
+    // Repeat sprints come last in Build, before the season only (see engine/repeat-sprints.js).
+    // The four with 180° turns while tired are `swapOnly` and in no swap menu, so they are
+    // only seen on old days.
+    { key:'rsa', label:'Repeat Sprints', units:2, list:[
+      {id:'b1', name:'Repeat Sprints (20 m)', vol:'2x(6x20m), 30s rest, 3 min between sets', tier:'build', step:'repeats', ben:'Sprint after sprint without slowing down, as late in a long point'},
+      {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', tier:'advanced', swapOnly:true, ben:'RSA with progressive distance — mirrors variable cut lengths'}
     ]},
     { key:'shuttle_conditioning', label:'Shuttle Conditioning', units:2, tier:'advanced', list:[
-      {id:'b2', name:'Shuttle Run Ladders', vol:'4-6 reps, 90s rest', ben:'Repeated COD under fatigue'},
-      {id:'b9', name:'300-Yard Shuttle Repeats', vol:'4 reps, 3 min rest', ben:'Longer-duration RSA, builds late-point fatigue resistance'}
+      {id:'b2', name:'Shuttle Run Ladders', vol:'4-6 reps, 90s rest', swapOnly:true, ben:'Repeated COD under fatigue'},
+      {id:'b9', name:'300-Yard Shuttle Repeats', vol:'4 reps, 3 min rest', swapOnly:true, ben:'Longer-duration RSA, builds late-point fatigue resistance'}
     ]},
     { key:'aerobic_base', label:'Aerobic Base', units:1, list:[
       {id:'b4', name:'Long Aerobic Run/Bike', vol:'30-40 min Z2', ben:'Capillary density, faster between-point recovery'},
@@ -157,9 +157,9 @@ export const EXERCISES = {
       // `swapOnly`: never planned, only offered in the swap menu (see engine/speed.js).
       {id:'b23', name:'Relaxed 20 m Repeats (no group)', vol:'2x(5x20m), 40-60s rest, 3 min between sets', swapOnly:true, ben:'Straight, relaxed running for when there is nobody to play with'}
     ]},
-    { key:'game_sim_rsa', label:'Game-Simulated RSA', units:2, tier:'advanced', supersedes:'rsa', list:[
+    { key:'game_sim_rsa', label:'Game-Simulated RSA', units:2, tier:'advanced', list:[
       {id:'b20', name:'Point-Length Repeats (your logged points)', dyn:'point_repeat', vol:'', ben:'Work:rest built from your real logged point lengths, not a generic interval'},
-      {id:'b21', name:'Point-Length Shuttle Sim', dyn:'point_shuttle', vol:'', ben:'Same duration as your actual points, with COD inside every rep'},
+      {id:'b21', name:'Point-Length Shuttle Sim', dyn:'point_shuttle', vol:'', swapOnly:true, ben:'Same duration as your actual points, with COD inside every rep'},
       {id:'b22', name:'Back-to-Back Point Sim (no sub)', dyn:'point_b2b', vol:'', ben:'Two points with no line change — the worst-case tournament demand'}
     ]}
   ],
@@ -452,9 +452,9 @@ export const HOW_TO = {
         'Rest about 4 minutes between rounds.'],
 
   // Blue — conditioning
-  b1: ['Warm up well, then sprint 20 m all-out.',
-       'Walk back to the start during the 20-second rest and go again, 10 times.',
-       'Try to keep your last sprint as fast as your first. A phone interval timer helps.'],
+  b1: ['Mark 20 m in a straight line on grass or turf. Warm up fully first, then sprint it from a standing start.',
+       'Slow down gently past the line and walk back. Go again 30 seconds after you finished. Six sprints are one set.',
+       'Rest 3 minutes between sets. Every sprint should be nearly as fast as your first: if you slow down a lot, rest longer or stop there.'],
   b8: ['Set cones at 10, 20 and 30 m.',
        'Sprint to 10 m and back, 20 m and back, then 30 m and back. That is one rep.',
        'Touch each line and turn low and hard. Rest 30 seconds between reps.'],
@@ -662,7 +662,7 @@ const EST_MIN = {
   o1:14, o2:14, o3:14, o4:12, o5:8, o6:8, o7:7, o8:9, o9:7, o10:9, o11:7, o12:5, o13:5, o16:6, o14:4, o15:5, o20:16, o21:16, o22:12,
   o23:8, o24:8, o25:8, o26:6, o27:6, o28:8, o29:8, o30:7, o31:11,
   r15:10, r16:10, r23:5, r1:22, r2:16, r11:14, r12:16, r24:14, r25:17, r26:20, r3:6, r4:6, r5:6, r13:8, r14:7, r6:6, r7:8, r8:5, r9:8, r10:8, r20:12, r21:12, r22:16, r27:5, r28:5, r29:5, r30:5, r31:12,
-  b1:6, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
+  b1:10, b8:6, b2:11, b9:17, b3:12, b4:35, b10:35, b5:8, b6:6, b7:22, b23:12, b20:10, b21:9, b22:15,
   s1:12, s2:12, s3:15, s4:12, s5:15, s16:15, s6:10, s7:8, s8:8, s9:6, s17:12, s10:12, s11:8, s12:8, s13:8, s18:12, s14:12, s15:8, s19:12,
   g1:6, g2:6, g3:4, g4:4, g5:3, g6:4, g7:8, g11:7, g9:4, g10:4, g8:8, g12:9, g13:5, g14:5, g15:11, g16:9, g17:2, g18:3, g19:3, g20:3, g21:2, g22:3, g23:3, g24:3, g25:1, g26:2, g27:3, g28:3, g29:2, g30:2, g31:2, g32:2
 };

@@ -152,7 +152,7 @@ export function renderAthlete(){
       '<p>Your last four weeks. Only your two answers, how you feel and how sore you are, change a day.</p>' +
       (checkInChartHtml(todayStr) || '<div class="hp-sub">No check-ins in the last four weeks. Days without one are full sessions.</div>') +
       '<div class="hp-grid2" style="margin-top:14px;">' +
-        '<div class="hp-field"><label>Avg point length (s) — feeds advanced RSA</label>' + stepperHtml('avgPointLength', settings.avgPointLength, {step:5, min:15, max:180, def:90, sub:'sec'}) + '</div>' +
+        '<div class="hp-field"><label>Avg point length (s) — sets the length of Advanced intervals in-season</label>' + stepperHtml('avgPointLength', settings.avgPointLength, {step:5, min:15, max:180, def:90, sub:'sec'}) + '</div>' +
       '</div>' +
     '</div>' +
 

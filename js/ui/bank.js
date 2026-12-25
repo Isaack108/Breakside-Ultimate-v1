@@ -4,6 +4,7 @@ import { esc } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import { bankDate, doseLift, hasAdvancedLifts, isFirstLift, LIFT_KINDS, liftingStep, onBarbells } from '../engine/lifting.js';
 import { easedAreas, exerciseBlocked, limits } from '../engine/limits.js';
+import { isShuttle } from '../engine/repeat-sprints.js';
 import { weeksTrainedBefore } from '../engine/scoring.js';
 import { doseThrow, stepAfter } from '../engine/throwing.js';
 import { volFor } from '../engine/volume.js';
@@ -55,7 +56,7 @@ export function renderBank(){
     // The lifts come first by kind, and each one shows once.
     const seen = new Set(), isKind = cat => LIFT_KINDS.indexOf(cat.key) >= 0;
     const categories = EXERCISES[c].filter(isKind).concat(EXERCISES[c].filter(cat=>!isKind(cat))).map(cat=>Object.assign({}, cat, {
-      list: cat.list.filter(ex => !seen.has(ex.id) && seen.add(ex.id)).filter(ex => !searchTerm || ex.name.toLowerCase().includes(searchTerm) || ex.ben.toLowerCase().includes(searchTerm))
+      list: cat.list.filter(ex => !isShuttle(ex.id) && !seen.has(ex.id) && seen.add(ex.id)).filter(ex => !searchTerm || ex.name.toLowerCase().includes(searchTerm) || ex.ben.toLowerCase().includes(searchTerm))
     })).filter(cat=>cat.list.length);
     if(!categories.length) return;
     const group = document.createElement('div');

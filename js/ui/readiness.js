@@ -1,9 +1,10 @@
 // The check-in form, shared by the Today view and the week view's dialog.
 import { esc, parseISODate } from '../util.js';
-import { clearReadiness, DEFAULT_READINESS, readinessCache, saveReadiness, todayStr } from '../storage/state.js';
+import { clearReadiness, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
 import { limitsActive } from '../engine/limits.js';
 import { checkInAdvice, followUps, getReadinessScale, nextQuestion, opensLimits, rating } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
+import { logCheckIn } from '../engine/week.js';
 import { $, $$, toast } from './dom.js';
 import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
@@ -106,7 +107,7 @@ export function wireReadinessForm(ctx, state, onChange){
 export async function saveCheckIn(dateStr, state, redraw){
   const missing = nextQuestion(state);
   if(missing){ toast(QUESTIONS[missing].need, 'warn'); return false; }
-  await saveReadiness(dateStr, state);
+  await logCheckIn(dateStr, state);
   toast('Check-in saved.', 'success');
   await redraw();
   if(dateStr === todayStr && opensLimits(state) && !limitsActive()){

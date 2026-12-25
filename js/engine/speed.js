@@ -140,7 +140,7 @@ export function checkFlying(d, rows){
 // Swaps the planner never makes by itself, by the category they stand in for: solo runs
 // when there is nobody to play small-sided games with, runs when there is no bike, and arm
 // care that needs no band.
-const EXTRA_SWAPS = { game_specific: ['b23'], alt_modality: ['b3', 'b4'], [ARM_CARE]: ['g32'] };
+const EXTRA_SWAPS = { game_specific: ['b23'], rsa: ['b23'], alt_modality: ['b3', 'b4'], [ARM_CARE]: ['g32'] };
 const BAND_ROTATION = 'g29';
 const SOLO_RUNS_AFTER_WEEKS = 4;
 

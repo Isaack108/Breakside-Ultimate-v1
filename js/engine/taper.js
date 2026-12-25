@@ -8,6 +8,7 @@ import { isJump } from './build.js';
 import { getEventPhase, isMainEvent, levelSet, sessionOn, taperLength, taperOn, USUAL_TAPER } from './calendar.js';
 import { joinedSeasons } from './season.js';
 import { BUILD_UPS } from './readiness.js';
+import { isSprintRepeat } from './repeat-sprints.js';
 import { isFlying } from './speed.js';
 import { THROWING_CAT } from './throwing.js';
 import { TEST_SLOT } from './time-away.js';
@@ -20,7 +21,7 @@ const ROUND_UP = ['squat_hinge', 'unilateral', 'contrast_complex', 'lift_squat',
 // Throwing stays in full. So do the short sprints that check for pain or keep legs sharp, which are few already.
 function deloadShare(r){
   if(r.catKey === THROWING_CAT || r.slotKey.endsWith(TEST_SLOT) || isSharp(r.slotKey) || isTopUp(r.slotKey) || (r.baseExId || r.ex.id) === BUILD_UPS) return 1;
-  return r.color === 'red' || isJump(r) || (r.color === 'orange' && ROUND_UP.indexOf(r.catKey) < 0) ? HALF_DOWN : HALF_UP;
+  return r.color === 'red' || isJump(r) || isSprintRepeat(r.ex.id) || (r.color === 'orange' && ROUND_UP.indexOf(r.catKey) < 0) ? HALF_DOWN : HALF_UP;
 }
 // How much of its sets an exercise has, from easing back, a taper or a deload: the lowest one, never two.
 // Flying sprints and jumps have taper doses of their own, and throwing is one light block already.

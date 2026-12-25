@@ -16,6 +16,20 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Repeat sprints get their own day or are skipped, and shuttles go
+
+PR 23 of the [change plan](research/change-plan.md#16-repeat-sprints), built: change 16. The rules are in [training-principles.md](training-principles.md#repeat-sprints), and the reasons in [the plan](plans/pr-23.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **Shuttles are planned for nobody,** Advanced included, and no menu offers them. The change plan had put them in Build. Old days still show them.
+- **Many schedules never get repeat sprints.** With one practice they fit only some weekdays, and with practice on Tuesday and Thursday never. The change plan accepts that. The Athlete tab, guide and README say so.
+- **They usually follow a lift day.** Requiring a day of rest first would have left almost no weeks with them, so only Nordics keep off the day before.
+- **Speed day doesn't move to make room.** Moving it would have changed every pre-season plan, and PR 24 places a second one.
+- **Advanced keeps point-length repeats in-season,** without the shuttle version and only 48 hours from speed days and hard days. They now count as sprints for limits and low check-ins, and no longer come back after a sore spot took them out.
+- **In a week with repeat sprints, Build usually has one jump day** instead of two, often with landing drills on another day. 7 of the 9 such weeks we compared did.
+- **"This hurts" on repeat sprints or point-length repeats takes out every top-speed sprint.** Someone who said it before this change loses flying sprints and 5-10-5s too, until they bring it back.
+- **A low check-in writes down that it took them out,** so changing another day can't bring them back there. Correcting the check-in does.
+- **On the previous version** a day with repeat sprints shows their old name and dose, *10x20m, 20s rest*, until that device updates. Ticks and scores are the same.
+
 ### Deloads halve the sets and keep every exercise
 
 PR 22 of the [change plan](research/change-plan.md#15-deloads), built: change 15, option A. The rules are in [training-principles.md](training-principles.md#deloads), and the reasons in [the plan](plans/pr-22.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
@@ -108,7 +122,7 @@ PR 16 of the [change plan](research/change-plan.md#the-middle-stage), built: the
 - **The override skips the weeks, not the landing check,** and nothing new starts before four landing sessions.
 - **Players whom the old override put in Advanced move to Build,** unless they now meet the gate. They are told, and their weeks count.
 - **At most one kind of work is new in any week,** and again after six weeks without it. Weeks alone would have started three at once after a run of tournaments.
-- **Repeat sprints and shuttles stay in Advanced until PR 23,** though the change plan puts them last in Build. Three shuttle ladders have about 21 turns when tired, and the repeat sprints rest too little.
+- **(Replaced by PR 23)** **Repeat sprints and shuttles stay in Advanced until PR 23,** though the change plan puts them last in Build. Three shuttle ladders have about 21 turns when tired, and the repeat sprints rest too little.
 - **Jump-timing reps moved from Foundation to Advanced.** They are approach jumps with no set dose. Build has a dosed version.
 - **Jumps wait until easing back is completely over,** not only until hard work returns. The easier rule would have put them beside the return's own landing drills.
 - **Jumps shrink to 50 contacts in week 4 of the strength wave,** like the rest of that week.
@@ -306,7 +320,7 @@ PR 3 of the [change plan](research/change-plan.md#14-beginner-lifting), built: c
 
 PR 2 of the [change plan](research/change-plan.md#build-order), built: change 7, and change 4 except its flying 10s. The rules are in [training-principles.md](training-principles.md#placing-the-week).
 
-- **RSA Sets and 10-20-30s are planned for nobody.** PR 16 left them out of Build too, until PR 23. Advanced already replaced that block with intervals built from point length. The other sprints, 5-10-5s and shuttles are still in Advanced.
+- **(Replaced by PR 23)** **RSA Sets and 10-20-30s are planned for nobody.** PR 16 left them out of Build too, until PR 23. Advanced already replaced that block with intervals built from point length. The other sprints, 5-10-5s and shuttles are still in Advanced.
 - **In-season, Foundation gets the bike instead of repeat sprints.** Small-sided games would need a group on yet another day, and practices supply them.
 - **A bike session always offers a run in its swap menu.** Players without a bike are part of v1.0, and swaps by equipment come only in Phase 3. The exception is when running is skipped as an injury limit.
 - **The *Top-speed sprinting* limit covers every sprint, in both tiers:** accelerations, falling starts, sled sprints and the depth jump to sprint, as well as flying sprints. A player with a pulled hamstring picks that limit. 5-10-5s stayed under *Short sprints & cutting* alone until PR 16, and shuttles and point-length repeats under *Running conditioning*.

@@ -118,7 +118,7 @@ function renderEventForm(){
     events.push(ev);
     await saveEvents();
     // A logged point length from a real event is what the advanced
-    // game-simulated RSA work is built from, rather than a generic interval.
+    // in-season intervals are built from, rather than a generic one.
     if(pointLength){ settings.avgPointLength = pointLength; await saveSettings(); }
     toast('Added ' + name + '.', 'success');
     redraw();

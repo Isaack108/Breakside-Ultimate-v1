@@ -27,7 +27,7 @@ Its injury-mitigation features (game buffers, the Foundation gate, the landing c
 |---|---|
 | Orange | Strength and power. A lighter dose in Foundation and Build, the 4-week wave in Advanced |
 | Skill | Throwing, cutting footwork, contested disc, disc-in-hand conditioning |
-| Blue | Small-sided games, tempo, bike work, aerobic base. Repeat sprints and shuttles in Advanced only |
+| Blue | Small-sided games, tempo, bike work, aerobic base. [Repeat sprints](#repeat-sprints) before the season from Build on |
 | Red | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. Harder jumps, faster flying sprints, full-speed cuts and 180° turns in [Build](#the-build-stage). All-out sprints and depth jumps in Advanced only |
 | Prevention | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work |
 | Recovery | Mobility, foam rolling, light core work, breathing |
@@ -129,7 +129,8 @@ A 20 m run-in, 10 m fast but relaxed, and about 4 minutes between runs: the repo
 - Never the day before a Medium-or-harder session, on a pickup day, or on a day with both speed and a lift.
 - The day after a hard session it is easy aerobic work or tempo only.
 - **Tempo runs are easy, under 70% of top speed.** The report says to avoid 70–95% (section 2 [A/B]).
-- **Foundation has no repeat sprints or shuttles,** because they mean 180° turns while tired. In pre-season, small-sided games and the bike take their place. In-season it is tempo or the bike, since practices already supply the games.
+- **Every stage has the same conditioning,** apart from [repeat sprints](#repeat-sprints) and, in Advanced, point-length repeats. In pre-season it is small-sided games and the bike. In-season it is tempo or the bike, since practices already supply the games.
+- **No shuttles in any stage.** Three shuttle ladders have about 28–42 turns of 180° done tired. The report wants few and fresh ones (section 2 [syn]), and 5-10-5s supply 4–12.
 - **Nobody to play small-sided games with?** After 4 trained weeks the swap menu offers 2 sets of 5 x 20 m, straight and relaxed. The planner never picks it by itself.
 - **No bike?** Every bike session's swap menu offers a run that needs no equipment and isn't already on that day, unless running is skipped as an injury limit.
 
@@ -212,7 +213,7 @@ The report leaves training around an injury to clinicians, so all of this is our
 
 - **Every exercise belongs to the areas it uses,** lightly or hard. Skip removes both. Easier removes what loads the area hard and trims the rest to about two-thirds. The only exercises in no area are safe under every limit: mobility, bird dogs, breathing, balance, easy bike, and the gym warm-up without whatever hurts.
 - **Groin & inner thigh, loaded hard:** Copenhagen planks, sideways bounds, and hard cuts and turns, which include small-sided games.
-- **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, repeat sprints and shuttles, and layouts.
+- **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, point-length repeats, and layouts. Repeat sprints count as loaded hard, because on Easier two sets would have stayed two.
 - **There is no shoulder area,** so *Pushing* and *Pulling & grip* also take out hard throwing and arm care, on Easier as well as Skip for hard throwing. *Pushing* leaves the grip exercise. On Easier, arm care stays. Saying that one hard throw hurts takes out all of them.
 - **"This hurts" covers what would hurt the same way:** one top-speed sprint takes out all of them, a landing drill takes out every hard jump, full-speed cuts take out 5-10-5s, and any acceleration or top-speed sprint takes out both. On the lifting steps, a first lift takes out the harder ones of its kind, and a barbell lift every barbell lift of its kind. The same holds for everyone in Advanced, and one of its lift-and-jump pairs counts as a barbell lift and takes out the other pairs. When that leaves Advanced with none of a kind, the first lifts of that kind take its place, at 3x8 and RPE 8 at most.
 - **What a groin Skip keeps:** tempo and easy running, moderate-speed stops, bike work, lifts, throwing, and two-foot and forward landings.
@@ -474,6 +475,7 @@ Build sits between Foundation and Advanced. The report brings in harder jumps af
 | 2, with two flying sessions in the last six weeks | Fast flying 10s: three, then four after two sessions. Then 3 of 20 m after four sessions |
 | 3 | 90° cuts at full speed, in place of the moderate ones |
 | 4 | 5-10-5s, 2–3 a session, so 4–6 turns of 180° |
+| 5, in pre-season only | [Repeat sprints](#repeat-sprints), once a week when a day is clear |
 
 **Steps**
 
@@ -501,11 +503,23 @@ Build sits between Foundation and Advanced. The report brings in harder jumps af
 - **They wait until easing back from time away is over,** and after illness, pain or injury until hard work returns.
 - **They count in the day's score, but not toward a trained week,** so the previous version scores a day the same.
 
-**The rest of the week is Foundation's:** lifting, conditioning, throwing and how days are placed. Repeat sprints and shuttles stay in Advanced until their rests and turns are fixed (PR 23): three shuttle ladders have about 21 turns, against 4–6 here.
+**The rest of the week is Foundation's:** lifting, other conditioning, throwing and how days are placed.
+
+## Repeat sprints
+
+2 sets of 6 x 20 m, with 30 seconds between sprints and 3 minutes between sets, on one conditioning day a week before the season, in Build and Advanced. The report has 2–3 sets of 6 x 20–25 m with at least 30 seconds of rest for serious competitors in pre-season (section 2 [syn]). Sprints of 15–25 m and rests of 30 seconds or more hold speed best within a session [A], and 20 seconds or less adds fatigue. Giving them to Build is the coach's choice (tier C).
+
+- **3 sets after three sessions in the last six weeks,** and 2 again after a break (tier C).
+- **48 hours from speed days and hard days** [A/B], on both sides and across weeks. **When no day is clear, speed day wins** and they are skipped (coach, tier C). With practice on Tuesday and Thursday that is every week. Practice already has repeated sprints.
+- **On an open day of their own,** with no lift, jumps or layouts, so Build usually has one jump day that week instead of two. A day after no lift is preferred, but most weeks have none, so they often follow one. Nordics keep off the day before. Never on Sunday, because next week's speed day is often Monday.
+- **Only when sprinting is recent,** and not while easing back, near a tournament, in a week when low check-ins have halved conditioning, or after two speed days in a row were cut short. The first ones wait if a tournament is five days away or less.
+- **A Lighter, Easy or sore-spot day takes them out,** and so does any limit on sprinting, running conditioning, cutting, hamstrings or the groin. They aren't owed later, even if another day is then changed.
+- **A deload halves them:** 1 set.
+- **Advanced's point-length repeats** follow the same 48-hour, limit and check-in rules in-season, because they hold sprints and hard cuts. The report doesn't cover them. On other days the bike takes their place.
 
 ## The gates to Build and Advanced
 
-General preparation comes before specific preparation, and advanced reactive work needs a base of training and clean landings (tier A). Until Build, the plan has no fast flying sprints, 5-10-5s, full-speed cuts or jumps harder than landing drills. The gate to Advanced withholds all-out sprints, shuttles, repeat sprints, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, jump-timing reps, contrast complexes, resisted and overspeed sprints, and live layout defence. **All of these** are required:
+General preparation comes before specific preparation, and advanced reactive work needs a base of training and clean landings (tier A). Until Build, the plan has no fast flying sprints, 5-10-5s, full-speed cuts or jumps harder than landing drills. The gate to Advanced withholds all-out sprints, point-length repeats, depth jumps, reactive and single-leg bounds, maximal broad and lateral jumps, jump-timing reps, contrast complexes, resisted and overspeed sprints, and live layout defence. **All of these** are required:
 
 | Requirement | Build | Advanced | Tier |
 |---|---|---|---|
@@ -535,7 +549,7 @@ No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyw
 
 - **The override goes to Build, never to Advanced.** It skips the weeks and the 12 sessions, not the check. A player whom the old override put in Advanced without meeting this gate moves to Build and is told so.
 - **Going back** to Build or Foundation holds until a new clean check. Trained weeks still count. Harder work leaves days already started or locked too, unless it is ticked.
-- **Advanced blocks replace Foundation blocks; they don't add to them.** The exceptions are top speed, shuttles and reactive jumps, which Foundation no longer has. Reactive jumps are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
+- **Advanced blocks replace Foundation blocks; they don't add to them.** The exceptions are top speed and reactive jumps, which Foundation no longer has. Reactive jumps are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
 
 ## Fitness tests
 
@@ -626,6 +640,10 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
 | Depth jumps and long bounds kept out of Foundation and Build | Yes | B |
 | All-out sprints, 180° turns and repeat sprints kept out of Foundation | Yes | B |
+| Repeat sprints: distance and rests | 6 x 20 m; 30 s; 3 min between sets | A for distance and rest, C for the rest between sets |
+| Repeat sprints: sets, and days a week | 2, then 3 after three sessions; 1 | C |
+| Repeat sprints: distance from speed days and hard days | 48 hours, or none | A/B for the spacing, C for skipping |
+| Shuttles | None | C |
 | Relaxed flying 10s: distance, rest and number | 20 m run-in and 10 m; 4 min; 2 to 4 | B |
 | What stays off the days next to a hard day | See [Next to a hard day](#next-to-a-hard-day) | B for jumps, B/C for sprints, C for layouts |
 | When they start, grow and pause | 4 trained weeks and 4 sessions; see [Placing the week](#placing-the-week) | C |

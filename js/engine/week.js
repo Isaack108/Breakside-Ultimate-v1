@@ -4,23 +4,24 @@ import { COLOR_ORDER, colorOfCategory, findCategory, findExercise, TRAINABLE } f
 import { addDays, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
   checklistCache, clearProgressionMemo, compliance, finishDay, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
-  loadDayPlan, loadReadiness, overridesCache, planCache, saveCompliance, todayStr
+  loadDayPlan, loadReadiness, overridesCache, planCache, readinessCache, saveCompliance, saveReadiness, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { doseJumps, isJump, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
 import { getEventPhase, levelSet, sessionOn } from './calendar.js';
 import { GAMES_AROUND } from './season.js';
-import { applyCheckIn, countsLeft } from './check-in.js';
+import { applyCheckIn, countsLeft, removedUnits } from './check-in.js';
 import { clearOfHardDays, leftForTaper } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, LIFT_KINDS, liftKindOf, liftKindsFor, liftSlot, liftTarget, pickLift } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAboveStage, isBuild } from './limits.js';
 import {
-  blueTemplates, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
+  blueTemplate, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
   SKILL_ROTATION, withOccurrence
 } from './planner.js';
 import { BALANCE_PART, doseSession, HAMSTRING_CAT, isBeforeLandings, samePart, SESSION_WARM_UP, warmUpParts } from './practice.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
+import { doseRepeats } from './repeat-sprints.js';
 import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
@@ -92,7 +93,7 @@ function buildWeekRows(days){
   };
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
-    const dose = list => easeTimes(doseTopUp(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d)), d);
+    const dose = list => easeTimes(doseTopUp(doseRepeats(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d), d)), d);
     // Hard work next to a hard day never joins a new plan. A day that was already started or
     // locked keeps its plan, and what no longer fits is taken out on top of it.
     const clear = clearOfHardDays(d, rows);
@@ -230,10 +231,9 @@ function buildWeekRows(days){
         // first, then the easy aerobic piece. When a day that already holds a
         // lift or a speed session only has room for one drill, it gets short
         // tempo work, not another hard drill or a 40-minute run.
-        const tpl = blueTemplates(d.phase);
         const find = k => categories.find(c=>c.key === k) || categories.find(c=>c.supersedes === k);
         const easy = c => c.key === 'tempo' || c.key === 'aerobic_base';
-        let session = tpl[blueSession % tpl.length].map(find).filter(Boolean);
+        let session = blueTemplate(d, blueSession).map(k=>find(k) || (k === 'game_sim_rsa' ? find('alt_modality') : null)).filter(Boolean);
         blueSession++;
         // Limits can empty a template (no running): the low-impact work fills in.
         if(!session.length) session = [find('alt_modality') || find('aerobic_base') || categories[0]].filter(Boolean);
@@ -452,6 +452,14 @@ export async function loadWeekData(mondayStr){
 // Missed-session detection cannot depend on the user happening to navigate to
 // the week a skipped day lives in. Recent weeks are scored on load, oldest
 // first so their missed-session signal feeds the newer weeks' targets.
+// Saves a check-in. If it takes out the day's repeat sprints, that is written down now, so
+// changing another day later doesn't bring them back there (see placeRepeats).
+export async function logCheckIn(dateStr, state){
+  await saveReadiness(dateStr, state);
+  if(readinessCache[dateStr].repeats) return;
+  const d = (await loadWeekData(mondayOf(dateStr))).week.days.find(x=>x.dateStr === dateStr);
+  if(removedUnits(d).repeats) await saveReadiness(dateStr, Object.assign({}, readinessCache[dateStr], { repeats:true }));
+}
 export async function snapshotRecentWeeks(){
   const mondays = [];
   [addDays(todayStr, -SNAPSHOT_WINDOW), addDays(todayStr, -7), todayStr].forEach(d=>{
