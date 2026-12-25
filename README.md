@@ -581,14 +581,14 @@ Once you are on barbells, in Advanced too, every in-season week has the same fou
 ## The 4-week strength wave
 
 Four weeks after barbells start, and in Advanced, Orange sessions cycle outside the season:
-weeks 1–3 step up in RPE, week 4 deloads. [In-season](#lifting-in-season) the effort is steady. On the first lifts and in the first barbell weeks only the volume follows it.
+weeks 1–3 step up in RPE, and week 4 is a [deload](#deload-weeks). [In-season](#lifting-in-season) the effort is steady.
 
-| Week | Target | Volume |
+| Week | Target | Sets |
 |---|---|---|
 | 1 | RPE 6-7 (light, learn form) | full |
 | 2 | RPE 7-8 (moderate) | full |
 | 3 | RPE 8-9 (heavy) | full |
-| 4 | RPE 6-7 (deload) | Orange −40%, Red −30%, Blue −15% |
+| 4 | RPE 6-7 (deload) | about half |
 
 Match the **RPE**, not a fixed weight. Adjust load up or down to hit it.
 
@@ -610,6 +610,26 @@ lifting only on a day the plan had a lift.
 Log your sets with **▤** so you can check the wave is real: once your lifts follow it, week 3
 should be heavier than week 1 at the same RPE. If it is not, the wave is not working, and
 the Athlete tab will show you that.
+
+## Deload weeks
+
+A deload is a week with about half the work, so your body can catch up. Every exercise stays:
+
+- **Halved:** the sets of lifts, sprints, jumps and conditioning. With 3 sets, squats, hinges and single-leg lifts keep 2 and the rest keep 1.
+- **In full:** warm-ups, landing drills, Nordics, Copenhagens, ankle work, arm care and throwing.
+- **No added weight,** even if you feel fresh.
+
+| When | How often |
+|---|---|
+| Off-season and pre-season | Week 4 of the wave |
+| In-season | After six weeks in a row without a tournament or an easier week |
+| Your first 8 trained weeks, and first 4 barbell weeks | None: the loads are still low |
+
+Week 4 is a normal week, with lighter lifts, if one of the three weeks before it was a deload, a main event
+or its taper, easing back after time away, or an easy week after your season. A sick day changes nothing.
+A main event's taper that starts that week or the next also takes a deload's place. A deload
+stays one until Sunday, whatever you change on the calendar. On an easing-back, taper or low check-in
+day the bigger cut counts, never both.
 
 ## Season phase
 
@@ -720,8 +740,8 @@ new joins in a week when you change a limit on your legs. The Athlete tab shows 
 
 **The jumps** come up to two days a week, at least 48 hours apart: on the speed day, and on a
 field day without a lift. They follow two landing drills and come before any sprints. With the
-landing drills there are 35 landings on your first jump days, then 64, then 74, and 50 in-season
-or in the easy week of the four-week cycle. A Lighter, Easy or sore-spot day, a hard practice or
+landing drills there are 35 landings on your first jump days, then 64, then 74, and 50 in-season.
+A deload halves the jumps but not the landing drills. A Lighter, Easy or sore-spot day, a hard practice or
 game next to them, or a limit on jumping takes them out, and they aren't owed later.
 
 **Advanced adds** all-out sprints, depth jumps, long bounds, lift-and-jump pairs,
@@ -879,7 +899,8 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `SEASON_PHASES` | `data.js` | Off/pre/in-season multipliers |
 | `PRESEASON_DAYS`, `EDGE_DAYS`, `GAP_DAYS`, `POST_WEEKS`, `MOST_EXTRA_WEEKS` | `engine/season.js` | How season dates and events become a phase, and how many easy weeks follow a season |
 | `POST_LIFTS`, `POST_AEROBIC`, `POST_SHARE` | `engine/planner.js`, `engine/time-away.js` | What an easy week after a season holds |
-| `getProgressionMultipliers` | `engine/progression.js` | Deload-week volume cuts |
+| `TRAINED_WEEKS`, `FULL_WEEKS`, `WEEKS_BETWEEN`, `TRAINING_DAYS` | `engine/deload.js` | Who gets a deload and when |
+| `HALF_UP`, `HALF_DOWN`, `ROUND_UP` | `engine/taper.js` | How much each exercise keeps in a deload |
 | `getReadinessScale` | `engine/readiness.js` | Which answers make a day Lighter or Easy |
 | `applyCheckIn` | `engine/check-in.js` | What a Lighter, Easy or sore-spot day takes out, and what it offers instead |
 | `LOW_DAYS_LIMIT`, `SPEED_DAYS_LOST` | `engine/readiness.js` | When frequent low check-ins halve conditioning, and when build-up runs appear |

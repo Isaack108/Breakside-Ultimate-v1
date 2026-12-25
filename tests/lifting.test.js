@@ -56,7 +56,7 @@ before(async () => {
       for(const d of w.days){
         const rows = w.rowsByDate[d.dateStr];
         app.call('annotateRows', d, rows);
-        if(lifts(rows).length) planned.push({ about: [phase, sessions + ' sessions', d.dateStr, 'games ' + games.map(g => g[1]).join('/')].join(', '), sessions, wave: w.progWeek, lifts: lifts(rows) });
+        if(lifts(rows).length) planned.push({ about: [phase, sessions + ' sessions', d.dateStr, 'games ' + games.map(g => g[1]).join('/')].join(', '), sessions, wave: w.progWeek, deload: w.deload, lifts: lifts(rows) });
       }
       for(const [date] of games) await app.setGame(date, 0);
     }
@@ -88,7 +88,7 @@ test('the first lift of a Foundation session says how to pick the weight and nev
     assert.equal(notes.length, 1, p.about);
     assert.equal(p.lifts[0].orderNote, notes[0], p.about);
     assert.match(notes[0], NO_FAILURE);
-    assert.match(notes[0], p.sessions < 4 ? /could lift 11 or 12 times/ : /Add weight once every set reaches 10 reps/);
+    assert.match(notes[0], p.deload ? /^A deload: / : p.sessions < 4 ? /could lift 11 or 12 times/ : /Add weight once every set reaches 10 reps/);
   }
 });
 
@@ -244,5 +244,5 @@ test('the deload banner does not promise a drop in effort that Foundation does n
   const text = async tier => (await lifted(0, { tier })).call('deloadBannerHtml');
   assert.match(await text('advanced'), /RPE drops to 6-7/);
   assert.doesNotMatch(await text('foundation'), /RPE drops|week 3/);
-  assert.match(await text('foundation'), /volume/);
+  assert.match(await text('foundation'), /half the sets.*usual weights and effort/);
 });

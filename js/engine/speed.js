@@ -118,9 +118,9 @@ export function flyingFor(d, { fresh, daysToEvent }){
 }
 // Whether someone has been sprinting: enough sessions lately and nothing since that means easing back.
 export const sprintsLately = date => { const own = mondayOf(date), now = mondayOf(todayStr); return !mustEaseBack(date, own < now ? own : now); };
-// A taper has half the flying sprints, at least one.
+// A taper or a deload has half the flying sprints, at least one.
 const half = found => Object.assign({}, found, { reps: found.reps && Math.max(1, Math.floor(found.reps / 2)) });
-export const halveInTaper = (d, found) => d.taper ? half(found) : found;
+export const halveFlying = (d, found) => d.taper || d.deload ? half(found) : found;
 // The ones that go with the sharpening sprints before a main event. Advanced has its all-out
 // sprints on other days, so it gets two of the longer ones here.
 const SHARP_ADVANCED = 2;

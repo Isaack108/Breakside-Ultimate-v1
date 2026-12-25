@@ -1,21 +1,33 @@
 // Tapers before tournaments: half-size training in a long taper's early days, the short sprints
 // that keep legs sharp in the last three days of any taper, and how many main events fit in a
 // season. Which days are which is in calendar.js, and where the work goes in planner.js.
+import { TRAINABLE } from '../data.js';
 import { addDays, daysBetween, mondayOf } from '../util.js';
 import { dateStatusCache, daySubstitutions, events, planCache, settings, todayStr } from '../storage/state.js';
 import { isJump } from './build.js';
 import { getEventPhase, isMainEvent, levelSet, sessionOn, taperLength, taperOn, USUAL_TAPER } from './calendar.js';
 import { joinedSeasons } from './season.js';
+import { BUILD_UPS } from './readiness.js';
 import { isFlying } from './speed.js';
+import { THROWING_CAT } from './throwing.js';
+import { TEST_SLOT } from './time-away.js';
 
 // ---------- half-size training ----------
 export const TAPER_SHARE = 0.5;
-// How much of its sets an exercise has, from easing back or a taper: the lower one, never both.
+// A deload halves the sets. An odd number rounds up where few sets do the most, and down elsewhere.
+const HALF_UP = 0.5, HALF_DOWN = 0.45;
+const ROUND_UP = ['squat_hinge', 'unilateral', 'contrast_complex', 'lift_squat', 'lift_hinge'];
+// Throwing stays in full. So do the short sprints that check for pain or keep legs sharp, which are few already.
+function deloadShare(r){
+  if(r.catKey === THROWING_CAT || r.slotKey.endsWith(TEST_SLOT) || isSharp(r.slotKey) || isTopUp(r.slotKey) || (r.baseExId || r.ex.id) === BUILD_UPS) return 1;
+  return r.color === 'red' || isJump(r) || (r.color === 'orange' && ROUND_UP.indexOf(r.catKey) < 0) ? HALF_DOWN : HALF_UP;
+}
+// How much of its sets an exercise has, from easing back, a taper or a deload: the lowest one, never two.
 // Flying sprints and jumps have taper doses of their own, and throwing is one light block already.
 export function setShare(d, r){
-  const back = d.back ? d.back.share : 1;
   if(isFlying(r.baseExId)) return 1;
-  return isJump(r) || isTopUp(r.slotKey) || r.color === 'skill' ? back : Math.min(back, d.taperShare || 1);
+  const tapers = (d.taperShare || 1) < 1, own = isJump(r) || isTopUp(r.slotKey) || r.color === 'skill';
+  return Math.min(d.back ? d.back.share : 1, tapers && !own ? d.taperShare : 1, d.deload && !(tapers && isJump(r)) ? deloadShare(r) : 1);
 }
 // Lifts stop this many days before the event.
 export const LAST_LIFT_DAY = 5;
@@ -109,5 +121,10 @@ export function mainEventProblem(ev){
 
 // ---------- words ----------
 export const TAPER_PRACTICE = 'Ask your captain to shorten practice, and don\'t add sessions.';
+// What a deload day says, unless a taper, easing back or the weeks after a season already say more.
+export const inDeload = d => !!d.deload && !((d.taperShare || 1) < 1) && !(d.back && (d.back.weeks || d.back.post));
+// Whether it says so: only on a day away from a tournament, with something on it that is cut.
+export const showsDeload = d => inDeload(d) && !getEventPhase(d.dateStr) && (d.rows || []).some(r=>TRAINABLE.indexOf(r.color) >= 0 && deloadShare(r) < 1);
+export const deloadNote = d => showsDeload(d) ? 'Deload week: about half the sets of everything hard, and no added weight. Nothing extra, even if you feel fresh.' : '';
 // What a long taper's early day says.
 export const taperNote = d => !d.taper ? '' : d.taper.daysOut + ' days to ' + d.taper.event.name + ': about half the sets, at the same weight and speed as before. Nothing extra, even if you feel fresh.';

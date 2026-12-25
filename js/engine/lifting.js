@@ -7,7 +7,7 @@ import { addDays, isDate, mondayOf, weekDates } from '../util.js';
 import { checklistCache, compliance, events, overridesCache, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, taperOn } from './calendar.js';
-import { weekBeforeTaper } from './taper.js';
+import { inDeload, weekBeforeTaper } from './taper.js';
 import { activeSeasonPhase, isPostDay, turnedInSeason } from './season.js';
 import { exerciseBlocked, isAdvanced, legsLimited } from './limits.js';
 import { getProgressionWeek, getRPETargetForWeek, progressionCycle } from './progression.js';
@@ -289,7 +289,7 @@ export function doseLift(ex, d){
   });
 }
 // While easing back after time away, in place of the note about adding weight.
-const returnLiftNote = d => (d.taperShare || 1) < 1 && !(d.back && d.back.weeks) ? 'Tapering: the weight you used last time, fewer sets, and add nothing.' : d.back && d.back.post ? 'An easy week: stop with at least 4 reps left, and add no weight.' : !d.back || !d.back.weeks ? '' :
+const returnLiftNote = d => (d.taperShare || 1) < 1 && !(d.back && d.back.weeks) ? 'Tapering: the weight you used last time, fewer sets, and add nothing.' : inDeload(d) ? 'A deload: the weight you used last time or a little less, fewer sets, and add nothing.' + NEVER_FAIL : d.back && d.back.post ? 'An easy week: stop with at least 4 reps left, and add no weight.' : !d.back || !d.back.weeks ? '' :
   'Easing back: lift less than last time, stop with at least ' + (10 - Number(readinessRpeCap(LIFT_STEPS[stepOn(d)].label, d.back.share).slice(4))) + ' reps left, and add no weight this week.';
 // Puts the day's dose on its lifts, and says on the first one how to pick the weight.
 export function doseLifts(rows, d){
@@ -307,7 +307,7 @@ export function liftTarget(d, ex){
   if((d.taperShare || 1) < 1) return { label: step && TAPER_KEEPS.indexOf(stepOn(d)) >= 0 ? step.label : 'RPE 7-8', desc: '(same weight as last time, fewer sets)' };
   if(!step){
     const wave = getProgressionWeek(d.dateStr), week = Math.min(weeksOnOwnLifts(mondayOf(d.dateStr), !!ex && !!PAIRS[ex.id]) + 1, ex && isStandIn(ex.id) ? 2 : 3);
-    return week < wave && wave < 4 ? Object.assign(getRPETargetForWeek(week), { desc: ex && isStandIn(ex.id) ? LEFT[week === 1 ? 'easy' : 'steady'] : '(building back up to these lifts)' }) : getRPETargetForWeek(wave);
+    return week < wave && wave < 4 ? Object.assign(getRPETargetForWeek(week), { desc: ex && isStandIn(ex.id) ? LEFT[week === 1 ? 'easy' : 'steady'] : '(building back up to these lifts)' }) : wave === 4 && !d.deload ? Object.assign(getRPETargetForWeek(4), { desc:'(light week)' }) : getRPETargetForWeek(wave);
   }
   return { label: step.label, desc: ex && FIXED_AMOUNT.indexOf(ex.id) >= 0 ? '' : step.desc };
 }
@@ -317,5 +317,5 @@ const START_WEIGHTS = { o23:25, o24:0, o25:40, o26:0, o27:0, o28:30, o29:60, o30
 export const startWeight = id => START_WEIGHTS[id] === undefined ? 95 : START_WEIGHTS[id];
 // The bank shows a barbell lift with the dose it starts with.
 export const bankDate = ex => Object.assign({ dateStr: todayStr }, liftKindOf(ex.id) && !isFirstLift(ex.id) && !onBarbells(liftingStep(todayStr)) ? { lifts:'learn' } : {});
-// Whether week 4 lowers the effort, for the banner on that week.
+// Whether week 4 lowers the effort, for the banner on a deload.
 export const effortDrops = dateStr => ['advanced', 'light'].indexOf(liftingStep(dateStr)) >= 0;

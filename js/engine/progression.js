@@ -1,4 +1,5 @@
-// The four-week strength wave: which week a date falls in, and its RPE and volume.
+// The four-week strength wave: which week a date falls in, and its RPE. Its week 4 is
+// usually a deload (see deload.js).
 import { addDays, mondayOf, weekDates } from '../util.js';
 import {
   activities, compliance, overloadLog, progPauseMemo, progressionStart, progWeekMemo, RETAIN_DAYS, todayStr
@@ -22,7 +23,7 @@ import { isPostWeek, postWeeksBefore } from './season.js';
 // Scores are kept for RETAIN_DAYS. A week that has lost some of its days is unknown,
 // not skipped: it advances the wave, and its missing days are not time away.
 const oldestKept = () => addDays(todayStr, -RETAIN_DAYS);
-const firstKnownDay = () => progressionStart > oldestKept() ? progressionStart : oldestKept();
+export const firstKnownDay = () => progressionStart > oldestKept() ? progressionStart : oldestKept();
 function weekIsPaused(mondayStr){
   if(progPauseMemo[mondayStr] !== undefined) return progPauseMemo[mondayStr];
   const ds = weekDates(mondayStr);
@@ -50,12 +51,15 @@ function weekIsPaused(mondayStr){
 // Empty days in a row before the wave restarts, full weeks without lifting, and easy ones after a season.
 const AWAY_DAYS = 14, WEEKS_WITHOUT_LIFTS = 2, EASY_WEEKS = 2;
 const setsLogged = d => !!overloadLog[d] && Object.keys(overloadLog[d]).length > 0;
-// Anything ticked, a game or practice, a tournament, a logged activity or a logged
-// set. Days marked off, missed or never scored are empty.
-function trainedOn(d){
-  const c = compliance[d];
-  if(c && (c.d > 0 || c.status === 'played' || c.status === 'external')) return true;
-  if(setsLogged(d) || activities.some(a=>a.date === d)) return true;
+// Anything ticked, a logged activity or a logged set. A practice is scored as done whether or not
+// anything on it was ticked, so that alone doesn't count.
+export function loggedOn(d){
+  const c = compliance[d], played = !!c && c.status === 'played';
+  return !!c && ((c.od || 0) + (c.sd || 0) + (c.vd || 0) > 0 || (!played && c.d > 0) || c.status === 'external') || setsLogged(d) || activities.some(a=>a.date === d);
+}
+// That, or a game, practice or tournament. Days marked off, missed or never scored are empty.
+export function trainedOn(d){
+  if(loggedOn(d) || (compliance[d] || {}).status === 'played') return true;
   const phase = getEventPhase(d);
   return !!phase && phase.phase === 'event';
 }
@@ -110,11 +114,4 @@ export function getRPETargetForWeek(weekNum){
   if(weekNum === 2) return {label:'RPE 7-8', desc:'(moderate)'};
   if(weekNum === 3) return {label:'RPE 8-9', desc:'(heavy)'};
   return {label:'RPE 6-7', desc:'(deload week)'};
-}
-// Week 4 used to change only the RPE label while prescribing the same number of
-// session-blocks, which is not a deload. Volume now comes down with it.
-export function getProgressionMultipliers(weekNum){
-  if(weekNum === 4) return { orange:0.6, red:0.7, blue:0.85, skill:1.0 };
-  if(weekNum === 3) return { orange:1.0, red:1.0, blue:1.0, skill:1.0 };
-  return { orange:1.0, red:1.0, blue:1.0, skill:1.0 };
 }

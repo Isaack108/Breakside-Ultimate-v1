@@ -42,7 +42,7 @@ test('an easy week has one light lift, two easy aerobic sessions, short Nordics 
     assert.deepEqual(lifts.map(r => r.catKey), ['lift_squat', 'lift_hinge', 'lift_push', 'lift_pull'], about);
     assert.ok(rows.filter(r => r.color === 'blue').every(r => r.catKey === 'aerobic_base'), about);
     assert.deepEqual(rows.filter(r => r.catKey === 'posterior_chain_prehab').map(r => r.ex.vol), ['1x3-4 slow', '1x20-30s/side'], about);
-    assert.ok(w.restDay && !w.isDeload);
+    assert.ok(w.restDay && !w.deload);
     assert.ok(w.days.filter(d => !d.isRest).every(d => d.back.post && d.back.share === 0.67));
   }
 });

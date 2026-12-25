@@ -127,6 +127,7 @@ export async function finishDay(d, rows){
   if(d.landingSmall) plan.landingSmall = true;
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
   if((d.taperShare || 1) < 1) plan.taper = d.taperShare; else delete plan.taper;
+  if(d.deload) plan.deload = true; else delete plan.deload;
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
 }
 // `preview` keeps the plan in memory only, while the player's newest history is
@@ -158,6 +159,7 @@ export async function freezeDay(d, rows, why, preview){
   if(d.landingSmall) plan.landingSmall = true;
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
   if((d.taperShare || 1) < 1) plan.taper = d.taperShare;
+  if(d.deload) plan.deload = true;
   if(why === 'past') Object.assign(plan, finished(d, rows));
   planCache[d.dateStr] = plan;
   if(preview){ plan.preview = true; return; }

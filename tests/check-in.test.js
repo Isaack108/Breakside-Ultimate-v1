@@ -377,10 +377,10 @@ test('with half of the last 14 days trimmed, the week has half the conditioning'
     const w = await app.openWeek(MON), later = await app.openWeek('2026-03-23');
     return { blue: w.targets.blueTarget, later: later.targets.blueTarget, weeks: w.lowWeeks };
   };
-  assert.deepEqual(await withLowDays(6), { blue: 6, later: 5, weeks: 0 });
-  assert.deepEqual(await withLowDays(7), { blue: 3, later: 5, weeks: 1 });
-  assert.deepEqual(await withLowDays(14, EASY), { blue: 3, later: 5, weeks: 2 });
-  assert.deepEqual(await withLowDays(14, 'spot'), { blue: 6, later: 5, weeks: 0 }, 'a sore spot is not a trim');
+  assert.deepEqual(await withLowDays(6), { blue: 6, later: 6, weeks: 0 });
+  assert.deepEqual(await withLowDays(7), { blue: 3, later: 6, weeks: 1 });
+  assert.deepEqual(await withLowDays(14, EASY), { blue: 3, later: 6, weeks: 2 });
+  assert.deepEqual(await withLowDays(14, 'spot'), { blue: 6, later: 6, weeks: 0 }, 'a sore spot is not a trim');
   assert.equal((await withLowDays(28)).weeks, 3);
 });
 

@@ -30,6 +30,7 @@ const FILES = [
   'js/engine/build.js',
   'js/engine/calendar.js',
   'js/engine/check-in.js',
+  'js/engine/deload.js',
   'js/engine/fitness-tests.js',
   'js/engine/hard-days.js',
   'js/engine/landing.js',

@@ -151,11 +151,12 @@ $('#hp-setup-head').onclick = ()=>{ setupOpen = !setupOpen; $('#hp-setup-card').
 $('#hp-week-prev').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, -7)); renderDays(); };
 $('#hp-week-next').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, 7)); renderDays(); };
 
-// Foundation keeps its effort in week 4 and only does less.
+// Players on the first lifts, and everyone in-season, keep their effort and only do less.
 function deloadBannerHtml(){
-  return '<div class="hp-info-banner"><b>Deload week (week 4/4)</b> — ' + (effortDrops(weekAnchor)
-    ? 'RPE drops to 6-7 <i>and</i> prescribed volume comes down (Orange &minus;40%, Red &minus;30%). Adaptation happens here, not in week 3.'
-    : 'prescribed volume comes down (Orange &minus;40%, Red &minus;30%). Keep your usual weights and effort, and just do less.') + '</div>';
+  return '<div class="hp-info-banner"><b>Deload week</b> — ' + (effortDrops(weekAnchor)
+    ? 'RPE drops to 6-7 on lifts, with about half the sets of lifts, sprints, jumps and conditioning. '
+    : 'about half the sets of lifts, sprints, jumps and conditioning. Keep your usual weights and effort, and just do less. ') +
+    'Every exercise stays, and so do throwing and prevention in full. This is when your body adapts, so add nothing.</div>';
 }
 
 // ---------- render: week view ----------
@@ -164,16 +165,16 @@ export async function renderDays(){
   const { dates, week, rowsByDate } = await loadWeekData(weekAnchor);
 
   const { days, unplaced, targets, totalGameLoad, highIntensityCount, heavyWeek,
-    openDayCount, offDayRatio, offDayCount, missedDays, missedInfo, phase, progWeek, isDeload, taperFor } = week;
+    openDayCount, offDayRatio, offDayCount, missedDays, missedInfo, phase, progWeek, deload, taperFor } = week;
 
   el.innerHTML = '';
 
-  const post = phase === 'postseason', isRecoveryWeek = offDayRatio > 0.4 && !post;
+  const post = phase === 'postseason', isRecoveryWeek = offDayRatio > 0.4 && !post && !deload;
   const phaseLabel = SEASON_PHASES[phase].label;
   const season = seasonNow(weekAnchor), seasonSrc = seasonSource(season.why);
 
   $('#hp-week-explain').innerHTML =
-    '<b>' + phaseLabel + seasonSrc + ' · progression week ' + progWeek + '/4' + (isDeload ? ' (deload)' : '') + '</b><br>' +
+    '<b>' + phaseLabel + seasonSrc + ' · progression week ' + progWeek + '/4' + (deload ? ' · deload' : '') + '</b><br>' +
     (post ? 'One light lift and up to two easy aerobic sessions, and short prevention work.' : 'Targets — Orange ' + targets.orangeTarget + ' · Red ' + targets.redTarget + ' · Blue ' + targets.blueTarget +
     ' · Skill ' + targets.skillTarget + ' units. Red is set by ' + highIntensityCount + ' high-intensity game' +
     (highIntensityCount===1?'':'s') + '; Blue scales inversely to ' + totalGameLoad + ' game-load points. ' +
@@ -184,7 +185,7 @@ export async function renderDays(){
     (isRecoveryWeek ? ' <b style="color:var(--green)">Recovery week detected.</b>' : '');
 
   let phaseBanner = '';
-  if(isDeload){
+  if(deload){
     phaseBanner += deloadBannerHtml();
   }
   if(phase === 'inseason'){
@@ -193,7 +194,7 @@ export async function renderDays(){
   if(taperFor) phaseBanner += '<div class="hp-info-banner"><b>Taper for ' + esc(taperFor.name) + '</b> — about half the sets at the same weight and speed, and practices are the conditioning. ' +
     'Lifts stop ' + LAST_LIFT_DAY + ' days before. Ask your captain to shorten practice, and don\'t add sessions.</div>';
   if(post) phaseBanner += '<div class="hp-info-banner">' + postSeasonNote() + '</div>';
-  if(missedInfo.missed >= 2 && !post){
+  if(missedInfo.missed >= 2 && !post && !deload){
     phaseBanner += '<div class="hp-warning-banner"><b>' + missedInfo.missed + ' missed session' + (missedInfo.missed===1?'':'s') +
       ' in the last 14 days</b> — weekly volume ' + missedInfo.label + ' rather than assuming you absorbed the work you did not do. ' +
       'Check the boxes as you go, or mark a day off explicitly, and this clears itself.</div>';

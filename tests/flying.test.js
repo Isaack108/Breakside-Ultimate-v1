@@ -101,8 +101,9 @@ test('they grow from 2 to 4, one for every two sessions done, and not when skipp
     }
     return shown;
   };
-  assert.deepEqual(await lives(() => true), [2, 2, 3, 3, 4, 4, 4]);
-  assert.deepEqual(await lives(r => r.ex.id !== FLYING), [2, 2, 2, 2, 2, 2, 2]);
+  // The fourth week is a deload, with half of them.
+  assert.deepEqual(await lives(() => true), [2, 2, 3, 1, 4, 4, 4]);
+  assert.deepEqual(await lives(r => r.ex.id !== FLYING), [2, 2, 2, 1, 2, 2, 2]);
 });
 
 test('the count does not depend on which weeks were opened', async () => {
