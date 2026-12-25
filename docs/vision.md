@@ -33,7 +33,7 @@ This must work offline, without an account, and without a check-in. If the rest 
 ### New or changed for v1.0
 
 1. **Hosted and installable.** One public web address that installs to the home screen and works offline.
-2. **First-run setup.** Confirms the player is 18 or older, asks for schedule, season dates, watch and equipment, and ends on their first workout.
+2. **First-run setup.** Confirms the player is 18 or older, asks for training goal, schedule, season dates, watch and equipment, and ends on their first workout.
 3. **Plans by equipment.** The player picks full gym, dumbbells only or no gym. Plans and swaps use only exercises they can do.
 4. **Beginner-safe Foundation tier.** Foundation must be safe for someone new to training.
    - Depth jumps move to the Advanced tier, and Foundation uses lighter lift variations.
@@ -55,6 +55,15 @@ This must work offline, without an account, and without a check-in. If the rest 
    - Small animations when something is tapped, opened or scrolled, or when a streak grows. They respect the phone's reduce-motion setting.
    - No haptics: iPhone web apps can't do them reliably ([details](roadmap.md#haptics)).
 10. **Streaks and a training score that reward following the plan.** Rest days, Easy days and work skipped for injury count as following it. Neither may ever push a player to train through pain or illness.
+11. **Training goals.** The player chooses how much they want to train. The goal is separate from the Foundation, Build and Advanced stages.
+    - **Competitive:** today's full plan.
+    - **Regular:** fewer extra sessions a week, for players who want to improve without the full load.
+    - **Light:** a beginner-friendly, low-time plan for players who mainly want to stay healthy and play.
+    - **The goal changes how much training is planned, never which exercises a player is ready for.** Everyone still starts in Foundation, and stages are earned the same way.
+    - **Every goal keeps the prevention core** (practice warm-ups, Nordics, Copenhagens and landing work), and at least one strength session and one speed session a week. Safety rules, such as those for tournaments, injuries and low check-ins, can still remove them.
+    - **Trained weeks, streaks and the training score are judged against the chosen plan.** A player following a Light plan is never treated as missing work.
+    - First-run setup asks for the goal, and settings can change it.
+    - The proposed amounts and open questions are in the [change plan](research/change-plan.md#training-goals).
 
 ## Hosting and cost
 
@@ -67,7 +76,6 @@ v1.0 runs on Firebase's free Spark plan, under the owner's account. If a free li
 - **Native iPhone and Android apps**
 - **Payments:** subscriptions, paid tiers or ads. v1.0 is free.
 - **Strava sync.** The existing connection and its proxy will be removed.
-- **Plans by experience level.** Everyone starts in the Foundation tier.
 - **Session length limits**
 - **Players under 18**
 - **Carrying over data from the current version.** v1.0 is a clean start.
