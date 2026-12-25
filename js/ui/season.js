@@ -97,9 +97,10 @@ function whyText({ phase, why, season, event }){
   }
 }
 export const seasonSource = why => why === 'hand' ? ' (set by hand)' : why === 'held' ? ' (until Monday)' : why === 'events' ? ' (from your events)' : why === 'practices' ? ' (from your games)' : ' (from your season dates)';
-// The Week tab's note about in-season weeks.
-export const inSeasonNote = now => '<b>' + (now.why === 'after' ? 'Easing out of the season' : now.why === 'event' ? 'Lighter week around ' + esc(now.event.name) : 'In-season maintenance') + '</b> — Orange volume is cut to about two-thirds while the RPE target stays where it is. ' +
-  (now.why === 'after' ? 'Your body is still recovering from the season, so building starts again after two weeks.' : 'Games carry the load; the lifts exist to hold what you built.');
+// The Week tab's note about in-season weeks, for a player with the season's barbell lifts or without.
+export const inSeasonNote = (now, barbells) => '<b>' + (now.why === 'after' ? 'Easing out of the season' : now.why === 'event' ? 'Lighter week around ' + esc(now.event.name) : 'In-season maintenance') + '</b> — Orange volume is cut to about two-thirds while the RPE target stays where it is. ' +
+  (now.why === 'after' ? 'Your body is still recovering from the season, so building starts again after two weeks.' : 'Games carry the load; the lifts exist to hold what you built.') +
+  (barbells ? ' The barbell lifts are the same every week, so they stay familiar. A week with a tournament has one lift.' : '');
 
 function movedNote(season){
   const { start, end, startEvent, endEvent } = movedSeason(season);

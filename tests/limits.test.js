@@ -217,7 +217,7 @@ test('skipping the groin takes out planks, sideways work, sprints and layouts, a
     assert.deepEqual([...GROIN_HARD, ...GROIN_LIGHT].filter(id => planned.has(id) || offered.has(id)), [], about);
     // Moderate stops, tempo runs, a squat, a hinge and Nordics.
     ['r7', 'b3', 'g1'].forEach(id => assert.ok(planned.has(id), about + ': ' + id + ' stays'));
-    assert.ok(tier === 'advanced' ? ['o20', 'o21', 'o22'].some(id => planned.has(id)) : ['o1', 'o2', 'o3'].some(id => planned.has(id)), about + ': main lifts stay');
+    assert.ok(tier === 'advanced' && seasonPhase !== 'inseason' ? ['o20', 'o21', 'o22'].some(id => planned.has(id)) : ['o1', 'o2', 'o3'].some(id => planned.has(id)), about + ': main lifts stay');
   }
 });
 
@@ -427,7 +427,7 @@ test('LOOKS WRONG: skipping an exercise you swapped in drops the slot instead of
     await app.call('skipExerciseNamed', 'o9');
     return wednesday(app);
   };
-  assert.equal(await afterSkip(false), 'g16 o20 o4 o8 o10 o12 o14 g1 g2');
+  assert.equal(await afterSkip(false), 'g16 o20 o4 o30 o10 o12 o14 g1 g2');
   assert.equal(await afterSkip(true), 'g16 o20 o4 o10 o12 o14 g1 g2', 'no pulling exercise at all');
 });
 

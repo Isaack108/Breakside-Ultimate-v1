@@ -327,7 +327,9 @@ test('"this hurts" takes out the harder lifts of a kind, and on a barbell lift a
   assert.deepEqual(await out({}, 'o1'), ['o1', 'o31', 'o5']);
   assert.deepEqual(await out(barbells, 'o2'), ['o2', 'o3', 'o4', 'o6', 'o7']);
   assert.deepEqual(await out(barbells, 'o31'), ['o1', 'o31', 'o5'], 'the trap bar goes too');
-  assert.deepEqual(await out({ tier: 'advanced', tierUnlockedAt: '2025-12-01' }, 'o2'), ['o2'], 'Advanced keeps its own rule');
+  const old = { tier: 'advanced', tierUnlockedAt: '2025-12-01' };
+  assert.deepEqual(await out(old, 'o2'), ['o2', 'o3', 'o4', 'o6', 'o7'], 'in Advanced since before the steps too');
+  assert.deepEqual(await out(old, 'o20'), ['o2', 'o3', 'o4', 'o6', 'o7'], 'and after a squat and jump pair');
   const app = await onBarbells(6);
   await app.setLimits({ areas: {}, skipEx: ['o2'] });
   assert.deepEqual(liftDays(await app.openWeek(MON)), [['o23', 'o31', 'o10', 'o8'], ['o24', 'o1', 'o28', 'o9']]);

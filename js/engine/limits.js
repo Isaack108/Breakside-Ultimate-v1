@@ -3,7 +3,7 @@ import { EASY_WARM_UP_STEP, EXERCISES, findCategory, findExercise, HOW_TO, STRAI
 import { isDate, isObj } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import { FULL_SPEED_CUTS, isJumpId, openSteps, SHARP_TURNS } from './build.js';
-import { isFirstLift, LIFT_KINDS, liftHurtsToo, liftingStep, onBarbells } from './lifting.js';
+import { isFirstLift, LIFT_KINDS, liftHurtsToo, liftingStep, onBarbells, standInLifts } from './lifting.js';
 
 // ---------- stages (Foundation -> Build -> Advanced) ----------
 export function isAdvanced(){ return settings.tier === 'advanced'; }
@@ -36,6 +36,10 @@ export function catsFor(color, steps, lifts){
     })
     .filter(cat => cat.list.length);
   if(!adv) return cats;
+  if(color === 'orange' && limitsActive()){
+    const instead = standInLifts(cats);
+    cats = cats.map(cat=>instead[cat.key] ? Object.assign({}, cat, { list: instead[cat.key], replaced: [] }) : cat);
+  }
   // An advanced category with `supersedes` REPLACES the foundation block it
   // stands in for, in that block's own slot — a heavy-squat-to-broad-jump
   // contrast complex is how you do your squat block at this tier, not an

@@ -9,7 +9,7 @@ import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from '
 import { dayClass, getEffectiveStatus, isMainEvent, sessionOn, taperLength, taperOn } from './calendar.js';
 import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, liftsTicked, speedLostToHardDay } from './hard-days.js';
 import { hasLanding, landingDaysPerWeek, landingDrills, landsSmall } from './landing.js';
-import { liftCount, liftsTooHard, planLifts, stepForStored } from './lifting.js';
+import { liftCount, liftsTooHard, onBarbells, planLifts, stepForStored } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
 import { COPENHAGEN, HAMSTRING_CAT, NORDIC, nordicSetsFor } from './practice.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
@@ -175,7 +175,8 @@ const SHARED_DAY_RED_MAX = 2;     // speed and a lift on the same day
 const SHARED_DAY_ORANGE_MAX = 2;
 const HARD_DAY_ORANGE_MAX = 2;    // a lift after a game or practice
 const AFTER_HARD_RED_MAX = 1;     // accelerations only, the day after one
-const LAST_WEEK_ORANGE_MAX = 3;   // one session in the last week before a main event
+const ONE_LIFT_ORANGE_MAX = 3;    // one session: a main event's last week, or an in-season week with a tournament
+const TOURNAMENT_NEAR = 3;        // days before a tournament that count as its week
 const PICKUP_RED_MAX = 2;         // before a pickup, which is running too
 // The week's minimum number of lifts: two while building, one in-season,
 // since one heavy session a week is enough to hold strength.
@@ -306,11 +307,16 @@ export function computeCustomWeek(dates){
     const trains = d => d.cls === 'open' || d.cls === 'semi', normal = info.filter(d=>!d.taper && d.status.source === 'manual').length;
     const lifting = info.some(d=>trains(d) && canLift(d));
     if(!lifting) orangeTarget = 0;
-    else if(info.some(d=>d.taper && d.taper.daysOut < LAST_LIFT_DAY)) orangeTarget = Math.min(orangeTarget, LAST_WEEK_ORANGE_MAX);
+    else if(info.some(d=>d.taper && d.taper.daysOut < LAST_LIFT_DAY)) orangeTarget = Math.min(orangeTarget, ONE_LIFT_ORANGE_MAX);
     if(!info.some(d=>trains(d) && canSprint(d))) redTarget = 0;
     blueTarget = Math.round(blueTarget * normal / 7);
     skillTarget = Math.round(skillTarget * (normal + info.filter(d=>d.taper).length * TAPER_SHARE) / 7);
   }
+
+  // In-season, a second barbell session is only for weeks without a tournament day or one of the
+  // days right before one, however short its taper is.
+  const oneLift = phase === 'inseason' && onBarbells(lifts) && events.some(ev=>ev.start <= addDays(dates[6], TOURNAMENT_NEAR) && ev.end >= dates[0]);
+  if(oneLift) orangeTarget = Math.min(orangeTarget, ONE_LIFT_ORANGE_MAX);
 
   const targetsRequested = { redTarget, orangeTarget, blueTarget, skillTarget };
 
@@ -359,6 +365,9 @@ export function computeCustomWeek(dates){
       skillTarget = Math.max(0, skillTarget - (removed.skill || 0));
     }
   });
+
+  // One that was missed doesn't close the week.
+  if(oneLift && info.some(d=>d.fixed && d.counts.orange > 0 && !d.liftsGone && (d.dateStr >= todayStr || liftsTicked(d)))) orangeTarget = 0;
 
   const unplaced = {orange:0, red:0, blue:0, skill:0};
   info.forEach(d=>{ d.unplaced = unplaced; });
@@ -945,7 +954,7 @@ export function computeCustomWeek(dates){
   // The counts here are the whole day. What a low check-in takes out comes off when the
   // exercises are built (see week.js), so the week is planned as if nothing was removed.
   return { days: info, unplaced, targets:targetsRequested, totalGameLoad, highIntensityCount,
-    heavyWeek, openDayCount: openDays.length, offDayRatio: effectiveOffRatio, offDayCount,
+    heavyWeek, oneLift, openDayCount: openDays.length, offDayRatio: effectiveOffRatio, offDayCount,
     missedDays, missedInfo, lowWeeks, phase, progWeek, taperFor: (info.map(d=>d.taper).find(Boolean) || { event: null }).event, isDeload: easyWeek && !post, minLifts,
     restDay: info.find(d=>d.isRest) || null };
 }

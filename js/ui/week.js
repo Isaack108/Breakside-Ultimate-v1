@@ -9,7 +9,7 @@ import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { tookHardNote } from '../engine/hard-days.js';
 import { LAST_LIFT_DAY } from '../engine/taper.js';
-import { effortDrops } from '../engine/lifting.js';
+import { effortDrops, onBarbells } from '../engine/lifting.js';
 import { changesDay, hasUpperSpot, lowWeeksNote } from '../engine/readiness.js';
 import { scoreOn } from '../engine/scoring.js';
 import { seasonNow } from '../engine/season.js';
@@ -188,7 +188,7 @@ export async function renderDays(){
     phaseBanner += deloadBannerHtml();
   }
   if(phase === 'inseason'){
-    phaseBanner += '<div class="hp-info-banner">' + inSeasonNote(season) + '</div>';
+    phaseBanner += '<div class="hp-info-banner">' + inSeasonNote(season, onBarbells(days[0].lifts) && days[0].lifts !== 'advanced') + '</div>';
   }
   if(taperFor) phaseBanner += '<div class="hp-info-banner"><b>Taper for ' + esc(taperFor.name) + '</b> — about half the sets at the same weight and speed, and practices are the conditioning. ' +
     'Lifts stop ' + LAST_LIFT_DAY + ' days before. Ask your captain to shorten practice, and don\'t add sessions.</div>';
