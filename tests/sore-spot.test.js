@@ -230,18 +230,23 @@ test('ticked work stays, and clearing the sore spot brings the day back', async 
 });
 
 test('a stand-in that is ticked keeps its exercise and tick when the answers change', async () => {
-  const app = await open({ tier: 'advanced', seasonPhase: 'inseason' });
-  await goTo(app, THU);
-  assert.ok(ids(await app.openWeek(MON), THU).includes('b20'));
-  await app.checkIn(THU, SPOT);
-  const stand = (await app.openWeek(MON)).rowsByDate[THU].find(r => r.color === 'blue').ex.id;
+  // Trained every day for a month: point-length repeats need sprints lately.
+  const day0 = Date.parse(MON + 'T12:00Z'), before = n => new Date(day0 - n * 864e5).toISOString().slice(0, 10);
+  const compliance = Object.fromEntries(Array.from({ length: 28 }, (_, i) => [before(i + 1), { p: 8, d: 8, status: 'complete', acc: true }]));
+  const app = await openApp({ now: MON + 'T09:00', seed: { compliance, settings2: { tier: 'advanced', seasonPhase: 'inseason' } } });
+  const w0 = await app.openWeek(MON), THAT_DAY = WEEK.find(d => ids(w0, d).some(id => ['b20', 'b22'].includes(id)));
+  assert.ok(THAT_DAY, 'a day with point-length repeats');
+  await goTo(app, THAT_DAY);
+  assert.ok(ids(await app.openWeek(MON), THAT_DAY).some(id => ['b20', 'b22'].includes(id)));
+  await app.checkIn(THAT_DAY, SPOT);
+  const stand = (await app.openWeek(MON)).rowsByDate[THAT_DAY].find(r => r.color === 'blue').ex.id;
   assert.ok(!sprintsJumpsOrCuts(stand), stand);
-  assert.equal(await app.tick(THU, r => r.ex.id === stand), 1);
+  assert.equal(await app.tick(THAT_DAY, r => r.ex.id === stand), 1);
   for(const answers of [FULL, 'lighter', 'easy', LIGHTER_SPOT]){
-    await app.checkIn(THU, answers);
+    await app.checkIn(THAT_DAY, answers);
     const w = await app.openWeek(MON);
-    app.call('annotateRows', day(w, THU), w.rowsByDate[THU]);
-    assert.deepEqual(w.rowsByDate[THU].filter(r => r.color === 'blue').map(r => r.ex.id), [stand], JSON.stringify(answers));
+    app.call('annotateRows', day(w, THAT_DAY), w.rowsByDate[THAT_DAY]);
+    assert.deepEqual(w.rowsByDate[THAT_DAY].filter(r => r.color === 'blue').map(r => r.ex.id), [stand], JSON.stringify(answers));
   }
 });
 

@@ -244,9 +244,11 @@ export async function loadReadiness(dateStr){
   readinessCache[dateStr] = val;
   return val;
 }
+// `repeats` marks repeat sprints a low check-in took out (see logCheckIn in engine/week.js). It
+// outlasts a change of answers, and does nothing while they leave the day at full size.
 export async function saveReadiness(dateStr, val){
   const note = String(val.note || '').trim().slice(0, 1000);
-  readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS, val, {note, logged:true});
+  readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS, val, {note, logged:true}, (readinessCache[dateStr] || {}).repeats ? {repeats:true} : {});
   await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
 }
 export async function clearReadiness(dateStr){

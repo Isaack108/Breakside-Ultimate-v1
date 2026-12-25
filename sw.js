@@ -40,6 +40,7 @@ const FILES = [
   'js/engine/practice.js',
   'js/engine/progression.js',
   'js/engine/readiness.js',
+  'js/engine/repeat-sprints.js',
   'js/engine/scoring.js',
   'js/engine/season.js',
   'js/engine/speed.js',

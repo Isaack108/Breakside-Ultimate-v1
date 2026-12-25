@@ -163,7 +163,8 @@ test('the top-speed limit says what it covers in each tier', async () => {
     return app.call('limitHint', app.get('LIMIT_AREAS').find(a => a.key === 'speed'));
   };
   assert.match(shown('foundation'), /accelerations, falling starts, flying sprints and the sprints in disc drills/);
-  assert.equal(shown('advanced'), 'flying sprints, accelerations, sled sprints, full-speed cuts, 5-10-5s and the sprints in disc drills');
+  assert.match(shown('build'), /flying sprints, full-speed cuts, 5-10-5s, repeat sprints and the sprints in disc drills/);
+  assert.equal(shown('advanced'), 'flying sprints, accelerations, sled sprints, full-speed cuts, 5-10-5s, repeat sprints and the sprints in disc drills');
   app.set('settings.tier', 'foundation');
   assert.match(app.call('limitsEffectHtml', { areas: { speed: 'skip' }, skipEx: [] }), /Left out \(7\):<\/b> Acceleration Sprints \(10-20m\), Falling Starts to 10m, Cut-Timing Cone Reads, Ladder Footwork to Cut Exit, Throw-and-Chase Continuous, Warm-Up Build-Ups, Relaxed Flying 10s</);
 });
@@ -193,8 +194,8 @@ test('skipping top-speed sprinting takes out skill drills with a sprint in them;
 // Skip takes out Copenhagens, everything that cuts, turns or shuffles, layouts and
 // all-out sprints. Easy straight running, moderate stops and lifts stay.
 const BUILD_UPS = 'r23';
-const GROIN_HARD = ['g2', 'r8', 'r9', 'r10', 'r30', 'r31', 'b7', 'b8', 'b21', 's7', 's17'];
-const GROIN_LIGHT = ['r24', 'r25', 'r26', 'g20', 'g26', 'g27', 'b1', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', BUILD_UPS, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
+const GROIN_HARD = ['g2', 'r8', 'r9', 'r10', 'r30', 'r31', 'b1', 'b7', 'b8', 'b21', 's7', 's17'];
+const GROIN_LIGHT = ['r24', 'r25', 'r26', 'g20', 'g26', 'g27', 'b2', 'b9', 'b20', 'b22', 'b23', 's6', 's8', 's9', 's15', 's14', 's10', 's18', BUILD_UPS, ...SPRINTS, ...SLEDS, DEPTH_JUMP_SPRINT, ...FLYING];
 
 test('groin: every cut, turn, shuffle, sprint and layout is tagged; moderate stops are not', async () => {
   const app = await openMonday(), tags = app.get('LIMIT_TAGS');

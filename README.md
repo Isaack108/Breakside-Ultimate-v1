@@ -279,7 +279,7 @@ until it starts.
 |---|---|---|
 | 🟠 | **Orange** | Strength & power. Light first lifts, then barbells, then a 4-week RPE wave. |
 | 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. Hard throwing is one day a week. |
-| 🔵 | **Blue** | Conditioning — small-sided games, easy tempo runs, bike work, aerobic base. Repeat sprints and shuttles once you reach Advanced. |
+| 🔵 | **Blue** | Conditioning — small-sided games, easy tempo runs, bike work, aerobic base. [Repeat sprints](#repeat-sprints) before the season, from Build on. |
 | 🔴 | **Red** | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. Harder jumps, faster sprints, full-speed cuts and 180° turns in Build; all-out sprints and depth jumps in Advanced. Sprints and cuts are always concentrated into one day. |
 | 🟡 | **Prevention** | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work, arm care. Mostly the best-proven way to avoid injuries, so it's part of the workout. |
 | 🟢 | **Recovery** | Mobility, foam rolling, light core work and breathing. Optional on game and practice days. |
@@ -488,7 +488,7 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 | Top-speed sprinting | every sprint: accelerations, falling starts, relaxed flying sprints and the sprints in disc drills, plus full-speed cuts and 5-10-5s, and all-out and sled sprints in Advanced |
 | Short sprints & cutting | acceleration, cuts, stops, agility |
 | Jumping & landing | landing drills, bounds, skying for the disc, layouts, calf raises |
-| Running conditioning | tempo, shuttles, repeat sprints, long runs |
+| Running conditioning | tempo, repeat sprints, small-sided games, long runs |
 | Groin & inner thigh | Copenhagen planks, cuts and sideways moves, all-out sprints, layouts |
 | Squats & lunges | knee-dominant leg lifts, all-out bike work |
 | Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back, relaxed flying sprints |
@@ -732,6 +732,7 @@ toward the week only when ticked.
 | 2, with two flying sessions in the last six weeks | Faster flying 10s, then 20s after four sessions |
 | 3 | 90° cuts at full speed, in place of the moderate ones |
 | 4 | 5-10-5s, 2–3 a session: your first 180° turns |
+| 5, in pre-season only | [Repeat sprints](#repeat-sprints), when a day is clear enough |
 
 At most one joins each week, once you have done the ones before it, and none in the five days
 before a tournament. Work you haven't done for six weeks starts over. A step your limits rule
@@ -745,7 +746,8 @@ A deload halves the jumps but not the landing drills. A Lighter, Easy or sore-sp
 game next to them, or a limit on jumping takes them out, and they aren't owed later.
 
 **Advanced adds** all-out sprints, depth jumps, long bounds, lift-and-jump pairs,
-resisted and overspeed sprints, shuttles and live layout D. It does two of the four landing
+resisted and overspeed sprints, and live layout D. In-season it also has intervals as long as your
+points, on days clear enough for sprints. It does two of the four landing
 drills. It keeps conditioning off lift and speed days, and skill off speed days, whenever
 another day has room.
 
@@ -756,6 +758,22 @@ Advanced, you are now in Build, and your weeks there count.
 
 **Going back** is on the Athlete tab: *Return to Build* or *Return to Foundation*. Harder work
 leaves the plan at once, except what you have ticked. Coming up again needs a new clean check. Your trained weeks still count.
+
+### Repeat sprints
+
+**Before the season, one conditioning day a week is repeat sprints,** in Build and Advanced: 2 sets of
+6 x 20 m, with 30 seconds between sprints and 3 minutes between sets. It grows to 3 sets once you have
+done three sessions, and starts again at 2 after six weeks without them.
+
+**They need a day of their own,** 48 hours from your speed day and from any Medium or harder practice or
+game. With two or three practices a week there is often no such day. Then speed day wins, and small-sided
+games or the bike stay in the plan. Your practices already have plenty of repeated sprints.
+
+**They are left out** on a Lighter, Easy or sore-spot day, when you haven't sprinted lately, while you
+ease back after time away, and with a limit on sprinting, running, cutting, hamstrings or the groin. They
+aren't owed later, and your first ones never come in the five days before a tournament.
+
+**There are no shuttles.** They mean dozens of 180° turns while tired.
 
 ## Landing check and tests
 
@@ -905,6 +923,7 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `applyCheckIn` | `engine/check-in.js` | What a Lighter, Easy or sore-spot day takes out, and what it offers instead |
 | `LOW_DAYS_LIMIT`, `SPEED_DAYS_LOST` | `engine/readiness.js` | When frequent low check-ins halve conditioning, and when build-up runs appear |
 | `BUILD_WEEKS_REQUIRED`, `ADVANCED_WEEKS_REQUIRED` | `engine/scoring.js` | Trained weeks before Build, and before Advanced |
+| `MORE_AFTER`, `SETS` | `engine/repeat-sprints.js` | How many sets of repeat sprints, and when they grow |
 | `BUILD_STEPS`, `JUMP_DOSES`, `JUMP_DAYS` | `engine/build.js` | What Build adds and in what order, and how many jumps on how many days |
 | `FIRST_LIFTS`, `BARBELL_LIFTS`, `LIFT_STEPS`, `BARBELL_SESSIONS`, `LEARNING_WEEKS`, `STEP_WEEKS` | `engine/lifting.js` | The lifts of each session, how much and how hard at each step, and when barbells and heavy weeks come |
 | `CHECK_DRILLS`, `BOX_DRILLS`, `LANDING_SESSIONS_REQUIRED`, `FIRST_TEST_WEEKS` | `engine/fitness-tests.js` | The landing check, the gate and when tests are due |

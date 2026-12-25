@@ -15,6 +15,7 @@ import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
 import { isSharp, isTopUp, TAPER_PRACTICE } from './taper.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
+import { isSprintRepeat } from './repeat-sprints.js';
 import { ONE_LEG_SLOT } from './scoring.js';
 import { findSwap, FLYING, isFlying } from './speed.js';
 import { ARM_CARE, isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
@@ -54,7 +55,7 @@ function staysInReturn(r, back){
 }
 // Work the easy weeks after a season leave out, even on a day locked before them.
 const restsAfterSeason = r => r.color === 'red' || r.color === 'skill' || r.catKey === LANDING_CAT;
-const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && isHardWork(r.ex)) || (waitsForCheck(r.ex, back) && (back.low || r.advanced)));
+const tooSoon = (r, back) => r.color !== 'red' && ((!back.hard && isHardWork(r.ex)) || (!back.top && isSprintRepeat(r.ex.id)) || (waitsForCheck(r.ex, back) && (back.low || r.advanced)));
 const staysOnEasy = r => r.catKey !== ARM_CARE && !isTraining(r) && !isWarmUp(r) && (r.catKey !== SESSION_WARM_UP || r.ex.id === BALANCE_PART) && r.catKey !== LANDING_CAT && r.catKey !== HAMSTRING_CAT && r.ex.id !== CALF_RAISE;
 
 const tooHardFor = slot => slot === SORE_SLOT ? badForSpot : slot === BACK_SLOT ? isHardWork : tooHard;
@@ -170,6 +171,8 @@ export function removedUnits(d){
   }
   if(d.jumps && !(d.rows || []).some(isJump)) out.jumps = true;
   const gone = is => (d.fullRows || []).some(r=>is(r.slotKey)) && !(d.rows || []).some(r=>is(r.slotKey));
+  const repeats = (d.fullRows || []).filter(r=>isSprintRepeat(r.ex.id) || isSprintRepeat(r.baseExId));
+  if(repeats.length && !(d.rows || []).some(r=>repeats.some(x=>x.slotKey === r.slotKey))) out.repeats = true;
   if(gone(isSharp)) out.sharp = true;
   if(gone(isTopUp)) out.topUp = true;
   // Says so when it was the first day back, because the check-in alone wouldn't explain it.

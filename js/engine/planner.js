@@ -18,6 +18,7 @@ import {
   BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, hasUpperSpot, isEasyScale, isTrimmed, lowerBand, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
   speedDaysLostBefore
 } from './readiness.js';
+import { canRepeat, canSprintTired, firstTooClose, hasRepeats, repeatsBeside, tickedRepeats } from './repeat-sprints.js';
 import { activeSeasonPhase, isPostDay } from './season.js';
 import { canSnapshot, missedLoadMultiplier, prehabWeeksBefore, progressBefore, scoreOn } from './scoring.js';
 import { flyingFor, halveFlying, isFlying, sharpFlying, sprintsLately } from './speed.js';
@@ -34,24 +35,22 @@ const SESSION_CATEGORY_CAP = { orange: 99, red: 99, blue: 2, green: 99, skill: 3
 // first template, the second the next, and so on. Each session holds at most
 // one hard interval drill, paired with an easy aerobic piece, so the week mixes
 // energy systems instead of stacking sprint work. Off-season builds the
-// aerobic base; pre-season adds repeat sprints and game-like intervals;
-// in-season, the games carry most of it. Before, every session was repeat
-// sprints plus shuttles, and aerobic work could never appear.
+// aerobic base; pre-season adds small-sided games; in-season, practices already
+// supply those.
 const BLUE_TEMPLATES = {
   offseason: [['aerobic_base'], ['game_specific', 'tempo'], ['alt_modality', 'tempo']],
-  preseason: [['rsa', 'tempo'], ['game_specific'], ['shuttle_conditioning', 'tempo']],
-  inseason:  [['tempo'], ['rsa']],
+  preseason: [['game_specific', 'tempo'], ['game_specific'], ['alt_modality', 'tempo']],
+  inseason:  [['tempo'], ['alt_modality']],
   postseason: [['aerobic_base']]
 };
-// Foundation has no repeat sprints or shuttles. Before the season, small-sided games
-// and the bike take their place; in-season, practices already supply the games.
-const FOUNDATION_BLUE_TEMPLATES = Object.assign({}, BLUE_TEMPLATES, {
-  preseason: [['game_specific', 'tempo'], ['game_specific'], ['alt_modality', 'tempo']],
-  inseason:  [['tempo'], ['alt_modality']]
-});
-export function blueTemplates(phase){
-  const byPhase = isAdvanced() ? BLUE_TEMPLATES : FOUNDATION_BLUE_TEMPLATES;
-  return byPhase[phase] || byPhase.offseason;
+// On the one day a week that has repeat sprints (see placeRepeats).
+const REPEATS_TEMPLATE = ['rsa', 'tempo'], REPEATS_UNITS = 2;
+// The conditioning for the nth session. In-season, Advanced has intervals as long as its points
+// in place of the bike, on days clear enough for sprints.
+export function blueTemplate(d, n){
+  if(d.repeats) return REPEATS_TEMPLATE;
+  const byPhase = BLUE_TEMPLATES[d.phase] || BLUE_TEMPLATES.offseason, session = byPhase[n % byPhase.length];
+  return d.phase === 'inseason' && isAdvanced() && d.sprintsFit ? session.map(k=>k === 'alt_modality' ? 'game_sim_rsa' : k) : session;
 }
 // Skill sessions always lead with throwing; the other blocks rotate through
 // the week so footwork, contested-disc work and disc-in-hand conditioning all
@@ -198,6 +197,7 @@ const PREHAB_PER_WEEK = {
 };
 const BUSY_WEEK_SESSIONS = 2;
 // Days a tournament needs clear of Nordics, and between one Nordic session and the next.
+const BEFORE_REPEATS = 20;   // a Nordic session the day before repeat sprints, only if no other day will do
 const NORDICS_BEFORE_EVENT = 2, LIFTS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
 // A prehab block is only added to a day with room for it, so a lift day does
 // not end up at a dozen exercises. A pickup day's budget is lower because the
@@ -486,7 +486,7 @@ export function computeCustomWeek(dates){
   // hamstrings sprinting is the classic strain setup. The day after a game or
   // practice you entered is allowed for accelerations, when no clearer day is free.
   function canSprint(d){
-    if(isSessionDay(d) || isReentryDay(d)) return false;
+    if(isSessionDay(d) || isReentryDay(d) || repeatsBeside(d.dateStr)) return false;
     if(!d.next.isOff && d.next.meta.buffersRed) return false;
     if(!d.prev.isOff && d.prev.meta.buffersRed && isEventWindow(d.prev)) return false;
     // In a main event's last week the short sprints 2 or 3 days out are the only ones, also for
@@ -702,7 +702,7 @@ export function computeCustomWeek(dates){
   // Three short sprints 3 days before an event, or 2. They take no units and stand clear of
   // practices and speed days (see sharpDay in taper.js).
   function speedNextDoor(d){
-    return [-1, 1].some(n=>{ const x = info[d.idx + n], counts = x ? x.counts : (planCache[addDays(d.dateStr, n)] || {}).counts; return !!counts && counts.red > 0; });
+    return repeatsBeside(d.dateStr) || [-1, 1].some(n=>{ const x = info[d.idx + n], counts = x ? x.counts : (planCache[addDays(d.dateStr, n)] || {}).counts; return !!counts && counts.red > 0; });
   }
   function placeSharp(){
     const done = [];
@@ -786,7 +786,7 @@ export function computeCustomWeek(dates){
     const jumpsGone = d => { const r = removedFrom(d); return !!r && !!r.jumps && (changesDay(d) || !!r.back); };
     let jumpDays = info.filter(d=>d.jumps || (!d.fixed && jumpsGone(d))).length;
     const roomLeft = () => (jumpDays >= JUMP_DAYS ? JUMP_DAYS : landingDaysPerWeek(landingWeeks, info.some(landsSmall))) - taken.length;
-    const jumpsFit = d => jumpDays < JUMP_DAYS && canPlanJumps(d) && d.cls === 'open' && (d.counts.red > 0 || !(d.counts.orange > 0)) && !isNearHardDay(d) && !isReentryDay(d);
+    const jumpsFit = d => jumpDays < JUMP_DAYS && canPlanJumps(d) && !d.repeats && d.cls === 'open' && (d.counts.red > 0 || !(d.counts.orange > 0)) && !isNearHardDay(d) && !isReentryDay(d);
     const nextDoor = [addDays(dates[0], -1), addDays(dates[6], 1)].filter(ds=>hasLanding(planCache[ds]) || tickedJumps(ds));
     const add = days => days.forEach(d=>{
       if(roomLeft() <= 0 || unavailable(d) || taken.concat(nextDoor).some(t=>Math.abs(daysBetween(t, d.dateStr)) < 2)) return;
@@ -812,7 +812,37 @@ export function computeCustomWeek(dates){
   }
   // What a low check-in took out of a day before it was swapped or marked off.
   const removedFrom = d => daySubstitutions[d.dateStr] ? daySubstitutions[d.dateStr].removed : d.status.isOff ? dateStatusCache[d.dateStr].removed : null;
+  placeRepeats();
   placeLanding();
+  // Repeat sprints take over one conditioning day a week before the season, two days from any
+  // speed day or hard day. When no day is clear, speed day wins and there are none. Nothing that
+  // takes them out, a low check-in or a change of plan, gives them to another day.
+  function placeRepeats(){
+    const speedOn = d => d.counts.red > 0 || d.sharp || d.firstRuns;
+    const speedBeside = d => [-1, 1].some(n=>{
+      const x = info[d.idx + n], plan = x ? null : planCache[addDays(d.dateStr, n)];
+      return x ? speedOn(x) : !!plan && (plan.counts.red > 0 || plan.rows.some(r=>isSharp(r.slotKey)));
+    });
+    // Two speed days cut short in a row: build-up runs come first.
+    let lost = speedDaysLostBefore(dates[0]), cutShort = lost >= SPEED_DAYS_LOST;
+    info.forEach(d=>{ lost = speedDaysLost(lost, { red: d.counts.red, trimmed: changesDay(d), plan: d.plan }); cutShort = cutShort || lost >= SPEED_DAYS_LOST; });
+    const clear = d => !d.status.isOff && !d.taper && !speedOn(d) && !speedBeside(d) && !isNearHardDay(d) && !isReentryDay(d) && !cutShort && canSprintTired(d);
+    // Never on Sunday, because next week's speed day is often Monday.
+    // The day a low check-in took them from stays the only one that could have them.
+    const lowOn = d => !!(readinessCache[d.dateStr] || {}).repeats && changesDay(d);
+    const removed = info.some(d=>{ const r = removedFrom(d); return lowOn(d) || (!!r && !!r.repeats && (changesDay(d) || !!r.back)); });
+    info.forEach(d=>{
+      if(d.plan){
+        d.repeats = hasRepeats(d.plan);
+        d.repeatsOff = !clear(d) || (d.repeats && firstTooClose(d));
+      } else d.sprintsFit = d.idx < 6 && !unavailable(d) && (!removed || lowOn(d)) && clear(d);
+    });
+    if(lowWeeks || blueMultiplier < 1 || info.some(d=>d.repeats || tickedRepeats(d.dateStr))) return;
+    // Best with no lift the day before.
+    const day = info.filter(d=>d.sprintsFit && d.cls === 'open' && !d.isRest && d.counts.blue >= REPEATS_UNITS && !d.counts.orange && canRepeat(d))
+      .sort((a, b)=>(hasOn(-1, a, 'orange') ? 1 : 0) - (hasOn(-1, b, 'orange') ? 1 : 0) || b.idx - a.idx)[0];
+    if(day) day.repeats = true;
+  }
   // One day a week has hard throwing, and none near a tournament. A day already started keeps
   // its turn, even with nothing ticked.
   const lowForArm = d => isTrimmed(d) || hasUpperSpot(d);
@@ -895,7 +925,7 @@ export function computeCustomWeek(dates){
     // Practices come first: the one with the most days clear after it, and not the evening
     // before a speed day if another will do.
     const score = d => kind === 'arm' ? armScore(d) : kind === 'hamstring'
-      ? (isPractice(d) ? -10 - daysToNextSession(d, 5) + (hasOn(1, d, 'red') ? 3 : 0) : (d.counts.orange > 0 ? -3 : 0) + (d.counts.red > 0 ? 2 : 0) + (hard(d.prev) ? -1 : 0))
+      ? (info[d.idx + 1] && info[d.idx + 1].repeats ? BEFORE_REPEATS : 0) + (isPractice(d) ? -10 - daysToNextSession(d, 5) + (hasOn(1, d, 'red') ? 3 : 0) : (d.counts.orange > 0 ? -3 : 0) + (d.counts.red > 0 ? 2 : 0) + (hard(d.prev) ? -1 : 0))
       : (d.prehab.length ? 2 : 0) + (d.counts.red > 0 || d.counts.skill > 0 ? -1 : 0) + (isSessionDay(d) ? 1 : 0) +
         (d.counts.red > 0 && d.counts.orange > 0 ? 3 : 0);   // keep the long speed + lift day short
     const place = d => { d.prehab.push(catKey); taken.push(d.dateStr); need--; };
@@ -924,7 +954,7 @@ export function computeCustomWeek(dates){
     const allowed = !exerciseBlocked(findExercise(BUILD_UPS));
     info.forEach(d=>{
       if(d.status.isOff) return;
-      if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !changesDay(d) && !(d.back && !d.back.top) && !d.taper && d.cls === 'open' && !d.isRest && !unavailable(d) &&
+      if(lost >= SPEED_DAYS_LOST && allowed && !d.repeats && !d.counts.red && !changesDay(d) && !(d.back && !d.back.top) && !d.taper && d.cls === 'open' && !d.isRest && !unavailable(d) &&
         !hard(d.next) && !hard(d.prev) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0)){
         d.buildUps = true;
         lost = 0;

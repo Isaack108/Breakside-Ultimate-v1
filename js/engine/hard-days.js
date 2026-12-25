@@ -6,6 +6,7 @@ import { checklistCache, overridesCache, planIsOpen, todayStr } from '../storage
 import { easierRow } from './check-in.js';
 import { loadsHard } from './limits.js';
 import { BUILD_UPS, changesDay } from './readiness.js';
+import { isShuttle, isSprintRepeat } from './repeat-sprints.js';
 import { isFlying } from './speed.js';
 import { isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
 import { isSharp, isTopUp } from './taper.js';
@@ -22,8 +23,8 @@ export const isHardWork = ex => loadsHard(ex, HARD_AREAS) || loadsHard(ex, ['run
 const SPRINT_OR_JUMP_DRILLS = ['s6', 's8', 's12', 's14'];
 export const tooHardNearby = ex => isHardWork(ex) || SPRINT_OR_JUMP_DRILLS.indexOf(ex.id) >= 0;
 
-// Layouts and other hard jumping for the disc stay off a day with Build's jumps.
-export const tooManyJumps = (d, r, ex) => !!d.jumps && r.color === 'skill' && loadsHard(ex, ['jumping']);
+// Layouts and other hard jumping for the disc stay off a day with Build's jumps or repeat sprints.
+export const tooManyJumps = (d, r, ex) => (!!d.jumps || !!d.repeats) && r.color === 'skill' && loadsHard(ex, ['jumping']);
 
 export const isHardDay = status => !!status && !status.isOff && !!status.meta.blocksHeavy;
 export const isDayAfterHard = d => isHardDay(d.prev);
@@ -53,7 +54,8 @@ const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && !isFlying(r.baseExId) 
 const tooLate = (d, r) => (r.color === 'orange' && !!d.liftsClosed && !liftsTicked(d)) || (r.color === 'blue' && !!d.taper && !isTopUp(r.slotKey));
 // The day's exercises with hard work replaced by something easier of its kind, or left out:
 // of a speed day at most the accelerations stay. Hard throws that don't fit the day, near a
-// game or not, give way to easier throws. What is ticked stays too, and so does an
+// game or not, give way to easier throws. Shuttles, and repeat sprints that speed day has come
+// next to, give way to easy running. What is ticked stays too, and so does an
 // exercise whose stand-in for a check-in is ticked. Returns the same list when nothing changes.
 export function clearOfHardDays(d, rows){
   if(d.status.isOff || !planIsOpen(d.plan)) return rows;
@@ -61,8 +63,8 @@ export function clearOfHardDays(d, rows){
   let changed = false;
   rows.forEach(r=>{
     const throwing = isHardThrow(r.ex) && !throwFits(d, r.ex);
-    const late = leftForTaper(d, r);
-    const kept = !(late || throwing || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
+    const late = leftForTaper(d, r), tired = isShuttle(r.ex.id) || (isSprintRepeat(r.ex.id) && !!d.repeatsOff);
+    const kept = !(late || throwing || tired || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
     if(kept && !ticked.some(k=>k.startsWith(r.slotKey + CLEAR_SLOT))){ out.push(r); return; }
     changed = true;
     const stand = r.color === 'red' || late ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby);
