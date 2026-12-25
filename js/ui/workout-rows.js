@@ -61,7 +61,7 @@ export function dayChipsHtml(d, withTime){
     if(n <= 0) return;
     const c = COLORS[color];
     const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !isTrimmed(d) && !d.back && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS))) ? ' (low volume, still max effort)' : '');
-    const rpeTarget = color==='orange' ? liftTarget(d) : null;
+    const rpeTarget = color==='orange' ? liftTarget(d, ((d.rows || []).find(r=>r.catKey === 'contrast_complex') || {}).ex) : null;
     html += '<div class="hp-chip" style="background:' + c.dim + '; color:' + c.hex + '">' + c.label + ' · ' + sizeText +
       (rpeTarget ? ' · ' + (d.back && (d.back.weeks || d.back.post) ? readinessRpeCap(rpeTarget.label, d.back.share) + ' max' : rpeTarget.label) : '') + '</div>';
   });
@@ -169,7 +169,7 @@ export function exerciseRowsHtml(d, rows){
           (live && warmUpNote(r.ex, soreSpot, d.back) ? '<div class="hp-ex-limit">' + warmUpNote(r.ex, soreSpot, d.back) + '</div>' : '') +
           (live && sprintNote(r.ex) ? '<div class="hp-ex-order-note">' + esc(sprintNote(r.ex)) + '</div>' : '') +
           (live && throwNote(r.ex) ? '<div class="hp-ex-order-note">' + esc(throwNote(r.ex)) + '</div>' : '') +
-          (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>Week ' + r.progWeek + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
+          (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>' + (d.phase === 'inseason' && (d.lifts === 'steady' || d.lifts === 'light') ? 'In-season' : 'Week ' + r.progWeek) + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
             (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '') + '</div>' : '') +
           (logRec ? '<div class="hp-load-prev">Logged: ' + logRec.w + ' x ' + logRec.reps + ' @ RPE ' + logRec.rpe +
             (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · e1RM ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'

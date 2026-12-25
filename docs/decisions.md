@@ -16,6 +16,21 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Barbell lifts stay the same all season
+
+PR 21 of the [change plan](research/change-plan.md#12-in-season-lifting), built: change 12, option A. The rules are in [training-principles.md](training-principles.md#lifting-in-season), and the reasons in [the plan](plans/pr-21.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
+
+- **Advanced gets the same four lifts as Build,** with no jumps, core lifts or carries. The change plan's one squat, hinge, push and pull applies to everyone on barbells.
+- **Advanced's first week with them is at RPE 6–7,** and so is the first week back on its own lifts. The review found that an event added on a Monday would have brought new lifts at RPE 7–8 five days before it, and that the jump pairs could have come back at RPE 8–9.
+- **"This hurts" takes out the whole kind for everyone in Advanced now,** and after a lift-and-jump pair too. Before, a player in Advanced since before the steps who skipped the front squat was offered the back squat.
+- **The lift-and-jump pairs count their own two weeks.** The second review found that a return after a season holds them back, so they would still have come back at RPE 8–9.
+- **Goblet squats, dumbbell deadlifts, push-ups or rows take over in Advanced's own plan** when a limit leaves none of a kind. Before, the kind disappeared.
+- **A tournament week has a tournament day or one of the 3 days before one,** whatever taper the event has. A week with only recovery days can have a second lift.
+- **A missed lift isn't made up,** in a tournament week or any other. This isn't new.
+- **A session already started keeps its lifts** when the season starts that week.
+- **The wave's week 4 still cuts volume in-season** until PR 22 brings real easy weeks.
+- **Nothing new is saved.** The previous version shows Advanced's finished days as they were, and plans the rest its own way.
+
 ### Main events get a taper that shrinks
 
 PR 20 of the [change plan](research/change-plan.md#11-the-taper), built: change 11, option B. The rules are in [training-principles.md](training-principles.md#tapers), and the reasons in [the plan](plans/pr-20.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
@@ -67,7 +82,7 @@ PR 17 of the [change plan](research/change-plan.md#14-beginner-lifting), built: 
 - **Barbells don't start beside a tournament, under a leg limit or while easing back,** even after a yes. The week a leg limit is cleared stays on the first lifts too.
 - **3 sets with barbells,** in the wave too, where Advanced has 4.
 - **RPE 8–9 needs a finished wave as well as 8 weeks.** Weeks alone would have let tournaments skip the wave at RPE 8.
-- **"This hurts" on a barbell lift takes out every barbell lift of its kind.** The review found that a sore back from Romanian deadlifts would have been given the trap bar. That still holds once the player reaches Advanced. Players already there keep Advanced's own rule.
+- **"This hurts" on a barbell lift takes out every barbell lift of its kind.** The review found that a sore back from Romanian deadlifts would have been given the trap bar. That still holds once the player reaches Advanced. PR 21 did the same for players already there.
 - **Advanced's lifts wait for the steps,** for players who unlock it from now on. Those already in it keep their plan exactly, and keep barbells if they go back a stage.
 - **Overhead pressing is new for beginners, and stays on a day with one sore spot in the shoulder,** like all upper-body lifts there. For the clinician who reads the check-in wording.
 - **On the previous version** a started day's new lifts say "Exercise no longer in the bank", days not started have the old six lifts, and editing limits drops a "This hurts" on a new lift. A player who has never answered the question and unlocks Advanced there skips the steps.

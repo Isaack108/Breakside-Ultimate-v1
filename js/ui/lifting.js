@@ -2,7 +2,7 @@
 import { esc, formatShort } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import {
-  allSessions, answerBarbells, BARBELL_SESSIONS, barbellsClosed, barbellsDue, barbellsStart, canChooseBarbells, liftingStep, NO_BARBELLS, onBarbells
+  allSessions, answerBarbells, BARBELL_SESSIONS, barbellsClosed, barbellsDue, barbellsStart, canChooseBarbells, hasAdvancedLifts, liftingStep, NO_BARBELLS, onBarbells
 } from '../engine/lifting.js';
 import { refreezeLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
@@ -30,7 +30,7 @@ const STEP_TEXT = {
 // The part of the Athlete tab about lifting. Advanced's own lifting has no steps left.
 export function liftingStepsHtml(){
   const step = liftingStep(todayStr);
-  if(step === 'advanced') return '';
+  if(hasAdvancedLifts()) return '';
   const agreed = !canChooseBarbells(), closed = barbellsClosed();
   return '<div class="hp-ref-card" id="hp-lifting-card"><h3>Lifting Steps</h3>' +
     '<p>Four lifts a session: a squat, a hinge, a push and a pull. Barbells come after ' + BARBELL_SESSIONS + ' sessions with clean reps, and start with four easy weeks.</p>' +

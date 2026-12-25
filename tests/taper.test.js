@@ -85,7 +85,7 @@ test('half the sets at the same weight, and never half of a half', async () => {
   const app = await open({ tier: 'advanced' });
   await main(app);
   const lift = (await plan(app)).find(d => d.taper && d.rows.some(isLift)), html = await shown(app, lift);
-  assert.match(html, /2x6-8[^<]*\(trimmed from 4x6-8\)/);
+  assert.match(html, /2x6 [^<]*\(trimmed from 3x6\)/);
   assert.deepEqual(app.call('liftTarget', lift), { label: 'RPE 7-8', desc: '(same weight as last time, fewer sets)' });
   assert.doesNotMatch(html, /RPE \d+ max/);
   const eased = r => app.call('setShare', { ...lift, back: { share: r } }, lift.rows.find(isLift));

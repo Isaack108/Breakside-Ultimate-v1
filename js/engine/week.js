@@ -84,7 +84,7 @@ function buildWeekRows(days){
     liftDays++;
   };
   const liftRows = (d, kept)=>{
-    const pick = kind => pickLift(kind, liftDays % 2, d.lifts), cats = catsForPlan('orange', d.openSteps, d.lifts);
+    const pick = kind => pickLift(kind, liftDays, d.lifts, d.phase), cats = catsForPlan('orange', d.openSteps, d.lifts);
     return liftKindsFor(d.counts.orange, onlyLift, kindsHad, pick).filter(kind=>kept.indexOf(kind) < 0).map(kind=>{
       const cat = cats.find(c=>c.key === kind), ex = pick(kind), slotKey = liftSlot(d.day, kind, ex.id, d.lifts), order = LIFT_KINDS.indexOf(kind);
       return makeRow('orange', cat, findSwap(cat, (overridesCache[d.dateStr] || {})[slotKey]) || ex, ex, slotKey, 0, order, null);
@@ -150,7 +150,7 @@ function buildWeekRows(days){
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
           // and flying sprints to nothing: the rest of their category is all-out sprints.
-          const alt = isSharp(p.slotKey) || isTopUp(p.slotKey) ? null : isLift(p.catKey) ? pickLift(p.catKey, liftDays % 2, d.lifts) : fits && !isFlying(p.exId) ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+          const alt = isSharp(p.slotKey) || isTopUp(p.slotKey) ? null : isLift(p.catKey) ? pickLift(p.catKey, liftDays, d.lifts, d.phase) : fits && !isFlying(p.exId) ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
             : p.catKey === JUMPS_CAT ? sameJumpSlot(x.id, p.exId) && !exerciseBlocked(x)
             : p.catKey === SESSION_WARM_UP ? samePart(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;

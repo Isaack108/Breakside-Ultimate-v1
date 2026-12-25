@@ -214,7 +214,7 @@ The report leaves training around an injury to clinicians, so all of this is our
 - **Groin & inner thigh, loaded hard:** Copenhagen planks, sideways bounds, and hard cuts and turns, which include small-sided games.
 - **Groin & inner thigh, used lightly:** gentler cuts, shuffles and sideways hops, every all-out sprint, repeat sprints and shuttles, and layouts.
 - **There is no shoulder area,** so *Pushing* and *Pulling & grip* also take out hard throwing and arm care, on Easier as well as Skip for hard throwing. *Pushing* leaves the grip exercise. On Easier, arm care stays. Saying that one hard throw hurts takes out all of them.
-- **"This hurts" covers what would hurt the same way:** one top-speed sprint takes out all of them, a landing drill takes out every hard jump, full-speed cuts take out 5-10-5s, and any acceleration or top-speed sprint takes out both. On the lifting steps, a first lift takes out the harder ones of its kind, and a barbell lift every barbell lift of its kind. For a player who came through the steps this still holds in Advanced, lift-and-jump pairs included. For players already in Advanced when the steps came, plain lifts are still taken out one at a time.
+- **"This hurts" covers what would hurt the same way:** one top-speed sprint takes out all of them, a landing drill takes out every hard jump, full-speed cuts take out 5-10-5s, and any acceleration or top-speed sprint takes out both. On the lifting steps, a first lift takes out the harder ones of its kind, and a barbell lift every barbell lift of its kind. The same holds for everyone in Advanced, and one of its lift-and-jump pairs counts as a barbell lift and takes out the other pairs. When that leaves Advanced with none of a kind, the first lifts of that kind take its place, at 3x8 and RPE 8 at most.
 - **What a groin Skip keeps:** tempo and easy running, moderate-speed stops, bike work, lifts, throwing, and two-foot and forward landings.
 - **The field warm-up under a groin Skip** is straight ahead only, with easy runs under 70% instead of build-ups.
 - **All-out bike and rower work uses *Squats & lunges* lightly.** With that skipped, conditioning is running or easy aerobic work.
@@ -315,12 +315,12 @@ Foundation and Build have four lifts a session: a squat, a hinge, a push and a p
 | First 4 lifting sessions | First lifts | 2x8 | 6–7 |
 | After that | First lifts | 3x6-10 | 7–8 |
 | First 4 weeks with barbells | Barbell lifts | 3x8 | 6–7 |
-| After those | Barbell lifts | 3x6 on barbell squats and hinges and the trap bar, 3x8 on the rest | 6–7, 7–8, 8–9, 6–7 over the wave; 7–8 every week in-season |
+| After those | Barbell lifts | 3x6 on barbell squats and hinges and the trap bar, 3x8 on the rest | 6–7, 7–8, 8–9, 6–7 over the wave; 7–8 every week [in-season](#lifting-in-season) |
 
 - **Why effort rises:** novices need progressively heavier loading to build strength. 3–4 reps left the whole time would under-load them.
 - **RPE 8–9 waits for 8 barbell weeks and a finished wave.** The first wave is RPE 8 at most, as [change 14](research/change-plan.md#14-beginner-lifting) says. If tournaments pause that wave, it still has to be finished.
 - **Never to failure.** The first loaded lift of each session says so, and how to pick the weight.
-- **Two sessions alternate within a week, and one lift a week is always the first.** The same squat, hinge, push and pull every week keep it familiar. It has no split squat or lunge, which section 4's template lists; one is in the swap menu.
+- **Two sessions alternate within a week, except on barbells in-season, and one lift a week is always the first.** The same squat, hinge, push and pull every week keep it familiar. It has no split squat or lunge, which section 4's template lists; one is in the swap menu.
 - **Short days** in a week with two lifts have a squat, a hinge, and a push on one and a pull on the other. A week's only lift keeps all four.
 - **The player chooses barbells,** after 8 sessions and when every rep was clean. Only they can judge that. They start on a Monday with no tournament that week or in the 7 days after, and not under a leg limit or while easing back. All of that is checked again until the first barbell session is ticked. If any of it clears partway through a week, barbells still wait for the next Monday.
 - **A barbell week** has a day with at least half its lifts ticked and a barbell squat or hinge among them. Goblet squats don't count, whether a limit or the player swapped them in.
@@ -329,6 +329,27 @@ Foundation and Build have four lifts a session: a squat, a hinge, a push and a p
 - **The wave still runs underneath** and cuts volume in week 4 at every step. It changes effort only after the first 4 barbell weeks.
 - **Advanced's lifts come after the steps** for anyone who unlocks it from now on: 8 barbell weeks and a finished wave. Earlier ones keep their lifts. A player who trained in Advanced and goes back a stage keeps barbells.
 - **Finished and started days keep the step they were built in.** There are two exceptions. Going back to the first lifts replaces the lifts still unticked. A day locked for a heavier week than the wave has reached gets that week's easier effort.
+
+### Lifting in-season
+
+For Build and Advanced alike, and for Foundation players who chose barbells ([change 12](research/change-plan.md#12-in-season-lifting), option A). The first lifts keep the beginner dose.
+
+| Rule | Tier |
+|---|---|
+| At least one heavy session a week. One a week held strength and 40 m sprint for 12 in-season weeks; one every two weeks didn't | A (§4), one small study |
+| 3x6 on the front squat and the hinge. The report has 2–3 sets of 3–6 on 2–3 main lifts, at familiar loads | §4 [syn] |
+| RPE 7–8 every week, and the same lifts every week | C, coach |
+| A second, short lift only in a week with no tournament day and none of the 3 days before one | C, coach; what counts as a tournament week is ours |
+| Four lifts instead of 2–3, and 3x8 on the press and pull-ups | C, ours |
+| RPE 6–7 in Advanced's first week with these lifts. When its own come back, RPE 6–7 in the first week and 7–8 at most in the second. The lift-and-jump pairs count their own two weeks, because a return after a season holds them back | C, ours |
+
+- **Advanced drops its lift-and-jump pairs in-season.** They add 12–30 jumps a session, when the report wants fewer jumps (section 3 [B/C]). Core lifts and carries go with them.
+- **The hinge is the barbell Romanian deadlift,** or the trap bar for players in Advanced since before the steps, who never had the barbell one.
+- **What was ticked decides which lifts are new,** not the phase, because adding or deleting an event changes the phase a past week seems to have had.
+- **A player who never ticks the season's lifts** stays at RPE 6–7, the lighter side.
+- **A main event's taper keeps the lifts of the week before it,** even if the season starts partway through.
+- **The wave still counts underneath,** and its week 4 still cuts volume. That is [change 15](research/change-plan.md#15-deloads).
+- **A player with a tournament every weekend can go without a lift** when practices take the days its taper and recovery leave. This isn't new.
 
 ## The 4-week strength wave
 
@@ -356,7 +377,7 @@ The RPE column is for Advanced, and for barbell lifts after their first 4 weeks.
 | Pre-season | ×1.0 | ×1.15 | ×1.15 | ×1.0 | C |
 | In-season | ×0.67 | ×0.85 | ×0.85 | ×1.0 | B for direction, C for size |
 
-In-season cuts strength *volume* and holds intensity, on the standard maintenance rationale that games are the load (tier A). Whether that suits a novice still making fast early gains is [question 8](#open-questions).
+In-season cuts strength *volume* and holds intensity, on the standard maintenance rationale that games are the load (tier A). See [lifting in-season](#lifting-in-season). Whether that suits a novice still making fast early gains is [question 8](#open-questions).
 
 ### Which phase a week is in
 
@@ -373,7 +394,7 @@ The player gives the dates of their seasons, and events on the calendar refine t
 | Has no season ahead | From events: in-season with one in the next 28 days or that started in the last 10, pre-season at 29–70 days, else off-season | C |
 
 - **An event within 21 days of a season's first or last day moves that edge.** The distance is always from the player's own dates.
-- **New dates can make the current week post-season or in-season, but nothing harder.** Any other change starts on Monday, so extra lifts never appear halfway through a week. The same goes for switching back to Auto. A light lifting week that turns in-season keeps its RPE 6–7.
+- **New dates can make the current week post-season or in-season, but nothing harder.** Any other change starts on Monday, so extra lifts never appear halfway through a week. The same goes for switching back to Auto. A light lifting week that turns in-season through new dates or a phase set by hand keeps its RPE 6–7.
 - **Weeks up to the one in which this version first opened** keep the old rule, where three Medium-or-harder days in a week, or five in three weeks, meant in-season.
 - **A phase set by hand wins,** starts at once, and stays until the player changes it. In a post-season week it waits for Monday.
 

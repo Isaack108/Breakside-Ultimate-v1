@@ -2,7 +2,7 @@
 import { COLOR_ORDER, COLORS, EXERCISES, findExercise } from '../data.js';
 import { esc } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
-import { bankDate, doseLift, isFirstLift, LIFT_KINDS, liftingStep, onBarbells } from '../engine/lifting.js';
+import { bankDate, doseLift, hasAdvancedLifts, isFirstLift, LIFT_KINDS, liftingStep, onBarbells } from '../engine/lifting.js';
 import { easedAreas, exerciseBlocked, limits } from '../engine/limits.js';
 import { weeksTrainedBefore } from '../engine/scoring.js';
 import { doseThrow, stepAfter } from '../engine/throwing.js';
@@ -48,7 +48,7 @@ export function renderBank(){
   el.innerHTML = '';
   const step = liftingStep(todayStr), waits = (cat, ex) => LIFT_KINDS.indexOf(cat.key) >= 0 && !onBarbells(step) && !isFirstLift(ex.id);
   // Core lifts and carries are planned only with Advanced's lifting.
-  const advancedOnly = cat => step !== 'advanced' && (cat.key === 'core_power' || cat.key === 'carry_finisher');
+  const advancedOnly = cat => !hasAdvancedLifts() && (cat.key === 'core_power' || cat.key === 'carry_finisher');
   const isLocked = x => !!x.tier && STAGES.indexOf(x.tier) > STAGES.indexOf(settings.tier);
   COLOR_ORDER.forEach(c=>{
     if(!activeFilters.has(c)) return;

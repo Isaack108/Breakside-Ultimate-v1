@@ -553,15 +553,35 @@ They get harder in steps:
   a week, never partway through one.
 - **No gym?** Swap in split squats, single-leg glute bridges, push-ups and backpack rows.
 - **"This hurts" on a lift** also takes out the harder ones of its kind. On a barbell lift it
-  takes out every barbell lift of that kind, and an easier one replaces it.
+  takes out every barbell lift of that kind, and an easier one replaces it. One of
+  Advanced's lift-and-jump pairs takes out the other pairs too.
 
 **Advanced** adds lift-and-jump pairs, core work and carries. If you weren't in Advanced
 before these steps existed, they start after 8 weeks with barbells, including one whole wave.
 
+### Lifting in-season
+
+Once you are on barbells, in Advanced too, every in-season week has the same four lifts:
+
+| Lift | Sets and reps |
+|---|---|
+| Front squat | 3 sets of 6 |
+| Barbell Romanian deadlift, or trap bar deadlift if you were in Advanced before the steps | 3 sets of 6 |
+| Incline dumbbell press | 3 sets of 8 |
+| Pull-ups | 3 sets of 8 |
+
+- **RPE 7-8 every week,** so stop with 2-3 reps left. Your first four weeks with barbells stay
+  at 3 sets of 8 at RPE 6-7. Advanced's first week with these lifts is at RPE 6-7 too.
+- **One lift in a week with a tournament,** or with one in the 3 days after it. Other weeks have a second one where it fits. Both
+  are then shorter, with the push on one day and the pull on the other.
+- **Advanced's own lifts come back after the season,** at RPE 6-7 in the first week and 7-8 at
+  most in the second. The lift-and-jump pairs count their own two weeks. A main event's taper keeps the lifts you had when it started.
+- **The first lifts don't change** with the season.
+
 ## The 4-week strength wave
 
-Four weeks after barbells start, and in Advanced, Orange sessions cycle: weeks 1–3 step up in
-RPE, week 4 deloads. On the first lifts and in the first barbell weeks only the volume follows it.
+Four weeks after barbells start, and in Advanced, Orange sessions cycle outside the season:
+weeks 1–3 step up in RPE, week 4 deloads. [In-season](#lifting-in-season) the effort is steady. On the first lifts and in the first barbell weeks only the volume follows it.
 
 | Week | Target | Volume |
 |---|---|---|
@@ -620,7 +640,7 @@ Each week gets the first of these that fits:
 |---|---|
 | **Off-season** | Highest strength and skill volume (Orange ×1.2, Skill ×1.25) |
 | **Pre-season** | Speed and conditioning rise (Red and Blue ×1.15) |
-| **In-season** | Strength *volume* drops to two-thirds; RPE target unchanged. The games are the load; the lifts hold what you built. |
+| **In-season** | Strength *volume* drops to two-thirds, and [barbell lifts stay the same all season](#lifting-in-season). The games are the load; the lifts hold what you built. |
 | **Post-season** | One light lift, up to two easy runs, rides or swims, and short prevention work. No sprints, jumps or throwing drills. |
 
 ### After your season
