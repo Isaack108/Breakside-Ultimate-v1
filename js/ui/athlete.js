@@ -7,7 +7,7 @@ import {
 import { goBackTo, overrideToBuild, tierGateStatus } from '../engine/fitness-tests.js';
 import { isAdvanced, isBuild, limitsActive } from '../engine/limits.js';
 import {
-  adherenceInWindow, missedInWindow, scoreOn, sessionsDone, TRAINED_WEEK
+  adherenceInWindow, missedLoadMultiplier, scoreOn, sessionsDone, TRAINED_WEEK
 } from '../engine/scoring.js';
 import { FLYING_NEEDS } from '../engine/speed.js';
 import { epley1RM } from '../engine/volume.js';
@@ -32,7 +32,7 @@ export function renderAthlete(){
   const gate = tierGateStatus();
   const prog = gate.prog;
   const adherence14 = adherenceInWindow(14);
-  const missed14 = missedInWindow(14);
+  const missed = missedLoadMultiplier().missed;
   const sessions = sessionsDone(), percent = n => Math.round(100 * n) + '%';
   const weeksPct = Math.min(100, Math.round(100 * prog.gateWeeks / gate.weeksNeeded));
 
@@ -133,10 +133,10 @@ export function renderAthlete(){
 
     '<div class="hp-ref-card">' +
       '<h3>Adherence &amp; Missed Sessions</h3>' +
-      '<p>A prescribed day left entirely unchecked past end-of-day is logged as a missed session. Missed sessions earn half credit toward recovery-week detection and trim the next week down, instead of the generator assuming you absorbed work you did not do. Medium-or-harder games and practices count as played on their own; only the Recovery work on those days is optional. Taper and recovery days around a tournament are never missed. A casual pickup day still has work that counts. Explicitly marking a day off is always cleaner than ghosting it.</p>' +
+      '<p>A prescribed day left entirely unchecked past end-of-day is logged as a missed session. Missed sessions earn half credit toward recovery-week detection and can make their own week and the next two smaller, instead of the generator assuming you absorbed work you did not do. Medium-or-harder games and practices count as played on their own; only the Recovery work on those days is optional. Taper and recovery days around a tournament are never missed. A casual pickup day still has work that counts. Explicitly marking a day off is always cleaner than ghosting it.</p>' +
       '<div style="font-family:\'JetBrains Mono\'; font-size:12px; color:var(--ink-dim); line-height:1.8;">' +
         '14-day adherence (lifts, speed and Prevention): <b style="color:var(--ink)">' + (adherence14 == null ? 'no data yet' : Math.round(adherence14*100) + '%') + '</b><br>' +
-        'Missed sessions (14d): <b style="color:' + (missed14>=2?'var(--red)':'var(--ink)') + '">' + missed14 + '</b><br>' +
+        'Missed sessions (this week and the two before): <b style="color:' + (missed>=2?'var(--red)':'var(--ink)') + '">' + missed + '</b><br>' +
         'Tracking since: ' + formatShort(settings.foundationStart) +
       '</div>' +
       (Object.keys(compliance).length

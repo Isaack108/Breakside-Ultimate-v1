@@ -579,6 +579,78 @@ test('a locked low day marked off is taken off the week only once', async () => 
   assert.equal(await liftsElsewhere(EASY), await liftsElsewhere(FULL));
 });
 
+test('speed a low check-in took out stays out when the week\'s target goes up afterwards', async () => {
+  for(const [level, left] of [[EASY, 0], [LIGHTER, 1]]) for(const seasonPhase of ['offseason', 'preseason']){
+    // Four missed sessions lower the target. One of them is then ticked after all.
+    const missed = ['2026-02-24', '2026-02-25', '2026-02-27', '2026-02-28'];
+    const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { seasonPhase }, compliance: Object.fromEntries(missed.map(d => [d, { p: 5, d: 0, status: 'missed' }])) } });
+    assert.equal(day(await app.openWeek(MON), MON).counts.red, 4);
+    await app.checkIn(MON, level);
+    await app.openWeek(MON);
+    await app.markOff(MON);
+    assert.equal(total(await app.openWeek(MON), 'red', MON), left, level);
+    app.set('compliance', { ...app.get('compliance'), [missed[0]]: { p: 5, d: 5, status: 'complete' } });
+    const w = await app.openWeek(MON);
+    assert.equal(w.targets.redTarget, 5);
+    assert.equal(total(w, 'red', MON), left, level + ' ' + seasonPhase);
+  }
+});
+
+test('nor does conditioning or lifting, off-season or pre-season', async () => {
+  const missed = n => Object.fromEntries(['2026-02-24', '2026-02-25', '2026-02-27', '2026-02-28'].slice(0, n).map(d => [d, { p: 5, d: 0, status: 'missed' }]));
+  for(const seasonPhase of ['offseason', 'preseason']) for(const color of ['blue', 'orange']) for(const [before, after] of [[2, 0], [4, 0]]) for(const level of [EASY, LIGHTER]){
+    const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { seasonPhase }, compliance: missed(before) } });
+    const date = (await app.openWeek(MON)).days.find(d => d.counts[color]).dateStr;
+    await app.checkIn(date, level);
+    const w = await app.openWeek(MON), allowed = total(w, color, date) + day(w, date).counts[color];
+    if(day(w, date).counts[color] === day(w, date).planned[color]) continue;   // it only cut the sets
+    await app.markOff(date);
+    app.set('compliance', missed(after));
+    assert.ok(total(await app.openWeek(MON), color, date) <= allowed, [seasonPhase, color, before, after, level].join(' '));
+  }
+});
+
+// Before PR 25 a pre-season week asked for 6 Red and 7 Blue units, and took off what is saved here.
+test('what a low check-in took out of a pre-season day is saved with the unit older versions ask for', async () => {
+  for(const [color, asked] of [['red', 6], ['blue', 7]]){
+    const app = await open({ seasonPhase: 'preseason' }), date = (await app.openWeek(MON)).days.find(d => d.counts[color]).dateStr;
+    await app.checkIn(date, EASY);
+    const w = await app.openWeek(MON), planned = day(w, date).planned[color];
+    const elsewhere = w.days.reduce((n, d) => n + d.planned[color], 0) - planned;
+    assert.equal(app.call('removedUnits', day(w, date))[color], asked - elsewhere);
+    await app.markOff(date);
+    assert.equal(total(await app.openWeek(MON), color, date), elsewhere, color);
+  }
+});
+
+test('two low conditioning days marked off leave no conditioning, saved by this version or the one before', async () => {
+  for(const older of [false, true]){
+    const app = await open({ seasonPhase: 'preseason' }), dates = [];
+    for(let n = 0; n < 2; n++){
+      const date = (await app.openWeek(MON)).days.find(d => d.counts.blue).dateStr;
+      await app.checkIn(date, EASY);
+      await app.openWeek(MON);
+      await app.markOff(date);
+      dates.push(date);
+    }
+    // The first has the extra unit, and the second doesn't.
+    assert.deepEqual(dates.map(date => app.stored('daystatus2:' + date).removed.blue), [4, 3]);
+    if(older) for(const date of dates){ const { removed } = app.get('dateStatusCache')[date]; delete removed.asked; delete removed.over; }
+    assert.equal(total(await app.openWeek(MON), 'blue'), 0, older ? 'older' : 'this version');
+  }
+});
+
+test('ticking a day conditioning was swapped into doesn\'t take another conditioning day away', async () => {
+  const app = await open();
+  await app.checkIn(MON, LIGHTER);
+  const d = day(await app.openWeek(MON), MON);
+  await app.call('setDaySubstitution', MON, { originalColor: 'red', originalUnits: 1, substituteColor: 'blue', substituteUnits: 1, removed: app.call('removedUnits', d) });
+  const days = w => w.days.map(d => d.counts.blue > 0), before = days(await app.openWeek(MON));
+  assert.equal(before.filter(Boolean).length, 3);
+  await app.tick(MON);
+  assert.deepEqual(days(await app.openWeek(MON)), before);
+});
+
 test('LOOKS WRONG: a low check-in logged after the day is marked off still moves the full work', async () => {
   // An off day has no exercises left to trim. Phase 3 rebuilds days off.
   const app = await open();

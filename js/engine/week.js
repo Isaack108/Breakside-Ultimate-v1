@@ -1,7 +1,7 @@
 // Turns a planned week into exercises, and loads a week ready to show. Loading a
 // week scores and freezes its past days, so it can write to storage.
 import { COLOR_ORDER, colorOfCategory, findCategory, findExercise, TRAINABLE } from '../data.js';
-import { addDays, mondayOf, parseISODate, weekDates } from '../util.js';
+import { addDays, mondayOf, weekDates } from '../util.js';
 import {
   checklistCache, clearProgressionMemo, compliance, finishDay, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
   loadDayPlan, loadReadiness, overridesCache, planCache, readinessCache, saveCompliance, saveReadiness, todayStr
@@ -68,7 +68,9 @@ function buildWeekRows(days){
   const liftSeed = progressionCycle(rotation);
   // Session templates start one step further along each week, so over a few
   // weeks every conditioning and skill template gets its turn.
-  const weekNo = Math.round(parseISODate(seedMonday).getTime() / 604800000);
+  // weekIndex counts days, because a clock change makes a week an hour longer or shorter. The
+  // number added keeps the turns where they were when weeks were counted from 1970.
+  const weekNo = weekIndex(seedMonday) + 2818;
   let blueSession = weekNo, skillSession = weekNo;
   // One step along per landing day, starting one further each week.
   let landingTurn = weekIndex(seedMonday);

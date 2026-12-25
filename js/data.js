@@ -688,7 +688,7 @@ export const GAME_LEVELS = [
 export const SEASON_PHASES = {
   offseason: { label:'Off-Season', desc:'General prep — highest strength and skill volume, conditioning general.',
     mult:{ orange:1.2, red:1.0, blue:1.0, skill:1.25 } },
-  preseason: { label:'Pre-Season', desc:'Specific prep — speed and conditioning rise, strength held.',
+  preseason: { label:'Pre-Season', desc:'Specific prep — speed and conditioning come first, strength held.',
     mult:{ orange:1.0, red:1.15, blue:1.15, skill:1.0 } },
   inseason:  { label:'In-Season', desc:'Maintenance — strength volume drops, intensity (RPE) held. Games carry the load.',
     mult:{ orange:0.67, red:0.85, blue:0.85, skill:1.0 } },

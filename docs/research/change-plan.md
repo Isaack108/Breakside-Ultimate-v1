@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 24 of the [build order](#build-order). Change numbers are the audit's ([training goals](#training-goals) came later and have none), and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 25 of the [build order](#build-order). Change numbers are the audit's ([training goals](#training-goals) came later and have none), and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [Two points are still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician, and what each training goal holds.
 
@@ -540,7 +540,7 @@ Each row is one small pull request. Safety comes first.
 | 22 (built) | Real deloads. The two multipliers thought to do nothing stay: see [decisions](../decisions.md#deloads-halve-the-sets-and-keep-every-exercise) | 15, 22 (part) | Small | 17 |
 | 23 (built) | Repeat-sprint format. Shuttles go for everyone: see [decisions](../decisions.md#repeat-sprints-get-their-own-day-or-are-skipped-and-shuttles-go) | 16 | Small | 16, 18 |
 | 24 (built) | Second speed day: see [decisions](../decisions.md#some-advanced-weeks-have-two-short-speed-days) | 17 | Medium | 13, 16 |
-| 25 | Leftover counting bugs, with the speed unit reported as trimmed in normal pre-season weeks and the season multipliers that cancel the missed-session trim | 22 (part), 23 | Small | |
+| 25 (built) | Leftover counting bugs: work reported as trimmed in every normal pre-season week, and missed sessions that shrank the wrong weeks. See [decisions](../decisions.md#a-weeks-targets-are-what-it-can-hold-and-missed-sessions-count-for-three-weeks) | 22 (part), 23 | Small | |
 | 26 | Training goals: Competitive, Regular and Light plans, trained weeks and scores judged against the chosen one, and a setting to change it. Phase 4's setup asks the question, and its streaks and training score use the goal | [Training goals](#training-goals) | Medium | 10, 15, 22, 25, and the owner's answers |
 | Later | Strength blocks and a third lift | 19 | Large | After v1.0 |
 

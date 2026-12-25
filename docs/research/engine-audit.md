@@ -43,7 +43,7 @@ I took the report as given and did not check its citations.
 
 ## Proposed changes, ranked
 
-Injury risk comes first, then performance, then bookkeeping. Within the first group, the order weighs how strong the evidence is, how many players are affected and how often. That weighing is my judgement. **[Phase 1]** marks a known issue from [decisions.md](../decisions.md#phase-1-logic-audit); all 11 are placed here.
+Injury risk comes first, then performance, then bookkeeping. Within the first group, the order weighs how strong the evidence is, how many players are affected and how often. That weighing is my judgement. **[Phase 1]** marks a known issue from [decisions.md](../decisions.md#known-issues-found-by-the-tests); all 11 are placed here, and all are now fixed.
 
 ### Injury risk
 

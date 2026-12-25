@@ -53,7 +53,7 @@ test('resting before and after a tournament is not a missed session', async () =
   await app.tick(WED);
   await goTo(app, '2026-03-10T09:00');
   assert.deepEqual([THU, '2026-03-06', '2026-03-09'].map(d => countsAs(app, d)), ['none', 'none', 'none']);
-  assert.deepEqual(app.call('missedLoadMultiplier'), { mult: 1, missed: 0, label: null });
+  assert.deepEqual(app.call('missedLoadMultiplier'), { mult: 1, missed: 0 });
   assert.equal((await app.openWeek('2026-03-09')).days[0].comp.status, 'none');
 });
 
@@ -61,10 +61,10 @@ test('adding a tournament after the weekend clears its missed days at once', asy
   const app = await openMonday();
   await goTo(app, '2026-03-09T09:00');
   assert.deepEqual([countsAs(app, SAT), countsAs(app, SUN)], ['missed', 'missed']);
-  const missed = app.call('missedInWindow', 14);
+  const missed = app.call('missedLoadMultiplier').missed;
   await app.addEvent({ start: SAT, end: SUN });
   assert.deepEqual([THU, '2026-03-06', SAT, SUN].map(d => countsAs(app, d)).filter(s => s === 'missed'), []);
-  assert.equal(app.call('missedInWindow', 14), missed - 4);
+  assert.equal(app.call('missedLoadMultiplier').missed, missed - 4);
   // Entering the same day as a game does so too, when the week is opened.
   const other = await openMonday();
   await goTo(other, '2026-03-09T09:00');

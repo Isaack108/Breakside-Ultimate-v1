@@ -195,9 +195,10 @@ export async function renderDays(){
     'Lifts stop ' + LAST_LIFT_DAY + ' days before. Ask your captain to shorten practice, and don\'t add sessions.</div>';
   if(post) phaseBanner += '<div class="hp-info-banner">' + postSeasonNote() + '</div>';
   if(missedInfo.missed >= 2 && !post && !deload){
-    phaseBanner += '<div class="hp-warning-banner"><b>' + missedInfo.missed + ' missed session' + (missedInfo.missed===1?'':'s') +
-      ' in the last 14 days</b> — weekly volume ' + missedInfo.label + ' rather than assuming you absorbed the work you did not do. ' +
-      'Check the boxes as you go, or mark a day off explicitly, and this clears itself.</div>';
+    phaseBanner += '<div class="hp-warning-banner"><b>' + missedInfo.missed + ' missed sessions, counting this week and the two before it</b> — ' +
+      (missedInfo.cut ? 'the week\'s targets are ' + missedInfo.cut + ' unit' + (missedInfo.cut===1?'':'s') + ' lower, rather than assuming you absorbed the work you did not do. '
+        : 'the week\'s targets stay the same, but missing more can lower them. ') +
+      'If you did train, tick that day late. If you meant to rest, mark it off.</div>';
   }
   if(week.lowWeeks) phaseBanner += '<div class="hp-warning-banner">' + lowWeeksNote(week.lowWeeks) + '</div>';
   $('#hp-phase-banner').innerHTML = limitsBannerHtml() + phaseBanner;
@@ -212,7 +213,7 @@ export async function renderDays(){
       (unplacedTotal>0 ? ' ' + unplacedTotal + ' unit(s) still could not fit safely — quality over quantity this week.' : '') + '</div>';
   } else if(heavyWeek && !post && openDayCount >= 4){
     $('#hp-heavy-warning').innerHTML = '<div class="hp-info-banner"><b>' + unplacedTotal + ' unit' + (unplacedTotal===1?'':'s') + ' trimmed</b> — ' +
-      'fitting them would have meant stacking hard days (lifting the day before sprints, back-to-back lifts, or an oversized session) around your games. ' +
+      'fitting them would have meant stacking hard days (lifting the day before sprints or back-to-back lifts), an oversized session or a third conditioning day. ' +
       'Your minimum lifts and speed session are kept; fresher sessions beat a little extra volume.</div>';
   } else if(heavyWeek && !post){
     $('#hp-heavy-warning').innerHTML = '<div class="hp-warning-banner"><b>Heavy game week</b> — only ' + openDayCount + ' day' +

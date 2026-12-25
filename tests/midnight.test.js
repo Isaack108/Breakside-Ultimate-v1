@@ -92,31 +92,25 @@ test('date arithmetic across clock changes, month ends and new year', async () =
   }
 });
 
-// The conditioning exercises planned each week from 14 September 2026.
-const conditioning = async tz => {
-  const app = await openApp({ now: '2026-09-01T09:00', tz });
+// The conditioning exercises planned each week around a clock change.
+const conditioning = async (tz, mondays) => {
+  const app = await openApp({ now: mondays[0] + 'T09:00', tz });
   const out = [];
-  for(const m of ['2026-09-14', '2026-09-21', '2026-09-28', '2026-10-05']){
+  for(const m of mondays){
     const w = await app.openWeek(m);
     out.push(w.days.map(d => w.rowsByDate[d.dateStr].filter(r => r.color === 'blue').map(r => r.catKey).join('+')).filter(Boolean).join(', '));
   }
   return out;
 };
 
-test('LOOKS WRONG: in New Zealand the clock change repeats a week of conditioning', async () => {
-  // The week number is milliseconds since 1970 divided by a week, then rounded.
-  // In summer time (UTC+13) a local Monday rounds down instead of up, so the
-  // rotation repeats a step in September and skips one in April.
-  assert.deepEqual(await conditioning('America/New_York'), [
+test('the conditioning rotation takes one step a week everywhere, through every clock change', async () => {
+  const september = ['2026-09-14', '2026-09-21', '2026-09-28', '2026-10-05'], april = ['2026-03-23', '2026-03-30', '2026-04-06', '2026-04-13'];
+  assert.deepEqual(await conditioning('America/New_York', september), [
     'game_specific+tempo, alt_modality+tempo',
     'alt_modality+tempo, aerobic_base',
     'aerobic_base, game_specific+tempo',
     'game_specific+tempo, alt_modality+tempo'
   ]);
-  assert.deepEqual(await conditioning('Pacific/Auckland'), [
-    'game_specific+tempo, alt_modality+tempo',
-    'alt_modality+tempo, aerobic_base',
-    'alt_modality+tempo, aerobic_base',
-    'aerobic_base, game_specific+tempo'
-  ]);
+  for(const mondays of [september, april]) for(const tz of ['Pacific/Auckland', 'Pacific/Kiritimati', 'Europe/London'])
+    assert.deepEqual(await conditioning(tz, mondays), await conditioning('America/New_York', mondays), tz + ' ' + mondays[0]);
 });

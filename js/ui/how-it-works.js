@@ -83,7 +83,7 @@ export function renderHowItWorks(){
       <p>A prescribed day that is still entirely unchecked after end-of-day — and was never explicitly marked off — is logged as a missed session. An Easy day after a low check-in isn't scored unless you tick something. Games and practices rated Medium or harder count as <i>played</i> on their own, so they are never missed sessions. Neither are the taper and recovery days around a tournament, even if you add it afterwards: resting then is the plan. A casual Chill/Light pickup day still has work that counts. A missed day has three downstream effects:</p>
       <ul style="margin:8px 0; padding-left:20px; color:var(--ink-dim); font-size:12.5px; line-height:1.6;">
         <li>Half credit toward recovery-week detection, alongside explicit days off.</li>
-        <li>A rolling 14-day count that trims weekly volume (7% at 2 missed, 15% at 4+), so the generator stops assuming you absorbed work you did not do.</li>
+        <li>Its own week and the next two can get smaller. At 4 or more missed, targets drop about 15%, which usually means fewer lifts and throwing drills. At 2 or 3 it is 7%, which often rounds away to nothing. The Week tab says how many units came off.</li>
         <li>Its lifts, speed and Prevention count as not done when the app decides whether the week was a trained one.</li>
       </ul>
       <p>A synced or hand-logged Strava activity on that date downgrades it from <i>missed</i> to <i>logged externally</i> — evidence the session happened and just was not ticked off. If you call it a lift, that day's lifts stop counting against your week. Marking a day off explicitly is always cleaner than ghosting it.</p>

@@ -210,10 +210,6 @@ export function snapshotCompliance(dateStr, prescribed, done, isOff, source, ext
   compliance[dateStr] = rec;
   compliancePendingSave = true;
 }
-export function missedInWindow(days){
-  const cutoff = addDays(todayStr, -days);
-  return Object.keys(compliance).filter(d => d >= cutoff && d < todayStr && scoreOn(d).status === 'missed').length;
-}
 // How much of the work a trained week counts was done. Days logged as an outside activity are
 // left out, and days from before those counts existed go by everything they had.
 export function adherenceInWindow(days){
@@ -224,11 +220,14 @@ export function adherenceInWindow(days){
   }));
   return owed ? done / owed : null;
 }
-// A rolling missed-session count trims volume rather than letting the generator
-// keep prescribing against an assumption of full compliance.
-export function missedLoadMultiplier(){
-  const m = missedInWindow(14);
-  if(m >= 4) return { mult: 0.85, missed: m, label: 'trimmed 15%' };
-  if(m >= 2) return { mult: 0.93, missed: m, label: 'trimmed 7%' };
-  return { mult: 1.0, missed: m, label: null };
+// Missed sessions trim volume rather than letting the generator keep prescribing against
+// an assumption of full compliance. A week counts the ones in it and in the two weeks before
+// it. So it looks the same when opened early as on its first morning, and none drops out of the
+// count midweek, which would make the rest of the week bigger.
+export function missedLoadMultiplier(monday = mondayOf(todayStr)){
+  const from = addDays(monday, -14), end = addDays(monday, 7);
+  const m = Object.keys(compliance).filter(d => d >= from && d < end && d < todayStr && scoreOn(d).status === 'missed').length;
+  if(m >= 4) return { mult: 0.85, missed: m };
+  if(m >= 2) return { mult: 0.93, missed: m };
+  return { mult: 1.0, missed: m };
 }

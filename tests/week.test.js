@@ -64,17 +64,16 @@ test('the week after a tournament', async () => {
   ]);
 });
 
-test('LOOKS WRONG: a tournament week reports more trimmed skill work than it trimmed', async () => {
+test('a tournament week reports only the skill work it trimmed', async () => {
   const app = await openMonday();
   await app.setGame('2026-03-03', 3);
   await app.addEvent({ start: '2026-03-07', end: '2026-03-08' });
   const w = await app.openWeek(MON);
   const placed = w.days.reduce((n, d) => n + d.counts.skill, 0);
-  // 3 of the 4 target units are on the plan, so 1 was trimmed. The two taper-day
-  // touches are added after the leftover is counted, so the banner says 3.
+  // 3 of the 4 target units are on the plan, two of them the taper days' throwing.
   assert.equal(w.targets.skillTarget, 4);
   assert.equal(placed, 3);
-  assert.equal(w.unplaced.skill, 3);
+  assert.equal(w.unplaced.skill, 1);
 });
 
 test('an in-season week: two practices and a Sunday game, every week', async () => {
@@ -164,13 +163,75 @@ test('missed sessions are not moved to later in the week', async () => {
   assert.deepEqual(summarize(await app.openWeek(MON)), before);
 });
 
-test('LOOKS WRONG: this fortnight\'s missed sessions also shrink a week three months away', async () => {
+test('a week counts the sessions missed in it and in the two weeks before it', async () => {
   const app = await openMonday();
-  const planned = targets(await app.openWeek('2026-06-08'));
+  const see = async weeks => { const out = []; for(const m of weeks){ const w = await app.openWeek(m); out.push([w.missedInfo.missed, targets(w).join()]); } return out; };
+  const NORMAL = '5,7,6,5', LESS = '4,6,5,4';
+  app.setClock('2026-03-08T21:00');               // Sunday night, after ignoring the week
+  await app.noticeNewDay();
+  assert.deepEqual(await see([MON, '2026-03-09', '2026-03-16', '2026-03-23', '2026-06-08']), [[5, LESS], [5, LESS], [5, LESS], [0, NORMAL], [0, NORMAL]]);
+  // The next morning only Sunday's own session has been added.
   app.setClock('2026-03-09T09:00');
   await app.noticeNewDay();
-  assert.deepEqual(planned, [5, 7, 6, 5]);
-  assert.deepEqual(targets(await app.openWeek('2026-06-08')), [4, 6, 5, 4]);
+  assert.deepEqual(await see(['2026-03-09', '2026-03-16', '2026-03-23', '2026-06-08']), [[6, LESS], [6, LESS], [0, NORMAL], [0, NORMAL]]);
+});
+
+test('a week whose game is called off still has two conditioning days at most', async () => {
+  for(const seasonPhase of ['offseason', 'preseason']) for(const level of [3, 4, 5]){
+    const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { seasonPhase } } });
+    await app.setGame('2026-03-07', level);
+    for(let i = 0; i < 4; i++){
+      await app.openWeek(MON);
+      await app.tick(app.call('addDays', MON, i));
+      app.setClock(app.call('addDays', MON, i + 1) + 'T09:00');
+      await app.noticeNewDay();
+    }
+    await app.setGame('2026-03-07', 0);   // called off
+    const w = await app.openWeek(MON);
+    assert.ok(w.days.filter(d => d.counts.blue).length <= 2, seasonPhase + ' ' + level);
+  }
+});
+
+const missedHistory = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['2026-02-2' + (8 - i), { p: 5, d: 0, status: 'missed' }]));
+test('4 missed sessions take work off every season, and none is called trimmed in a normal week', async () => {
+  for(const tier of ['foundation', 'build', 'advanced']) for(const [seasonPhase, normal, less] of [
+    ['offseason', [5, 7, 6, 5], [4, 6, 5, 4]], ['preseason', [5, 6, 6, 4], [4, 5, 5, 3]], ['inseason', [4, 4, 5, 4], [4, 3, 4, 3]]]){
+    const week = async n => {
+      const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { tier, seasonPhase, tierUnlockedAt: '2025-10-01' }, compliance: missedHistory(n) } }), w = await app.openWeek(MON);
+      assert.deepEqual(w.unplaced, { orange: 0, red: 0, blue: 0, skill: 0 }, [tier, seasonPhase, n].join(' '));
+      return [targets(w), w.missedInfo.cut];
+    };
+    const sum = list => list.reduce((s, x) => s + x, 0);
+    assert.deepEqual(await week(0), [normal, 0], tier + ' ' + seasonPhase);
+    assert.deepEqual(await week(2), [normal, 0], tier + ' ' + seasonPhase);
+    assert.deepEqual(await week(4), [less, sum(normal) - sum(less)], tier + ' ' + seasonPhase);
+  }
+});
+
+test('the week never gets bigger partway through because an old missed session drops out of the count', async () => {
+  const compliance = Object.fromEntries(['2026-02-16', '2026-02-20', '2026-02-27', '2026-02-28'].map(d => [d, { p: 5, d: 0, status: 'missed' }]));
+  const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { seasonPhase: 'preseason' }, compliance } });
+  const before = await app.openWeek(MON);
+  assert.deepEqual([before.missedInfo.missed, targets(before)], [4, [4, 5, 5, 3]]);
+  await app.tick(MON);
+  app.setClock('2026-03-03T09:00');
+  await app.noticeNewDay();
+  const after = await app.openWeek(MON);
+  assert.deepEqual([after.missedInfo.missed, targets(after)], [4, [4, 5, 5, 3]]);
+  assert.deepEqual(summarize(after), summarize(before));
+});
+
+test('a pre-season week keeps two conditioning days once the first is done', async () => {
+  const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { seasonPhase: 'preseason' } } });
+  const blue = async () => (await app.openWeek(MON)).days.map(d => d.counts.blue);
+  const planned = await blue();
+  assert.equal(planned.filter(Boolean).length, 2);
+  for(let i = 0; i < 6; i++){
+    await app.tick(app.call('addDays', MON, i));
+    app.setClock(app.call('addDays', MON, i + 1) + 'T09:00');
+    await app.noticeNewDay();
+    assert.deepEqual(await blue(), planned, 'day ' + i);
+  }
 });
 
 test('days off: two are ordinary rest, five make a recovery week, seven a deeper one', async () => {
