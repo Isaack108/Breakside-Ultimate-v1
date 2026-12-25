@@ -4,7 +4,17 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 ## Decisions
 
-All recorded 2026-12-22. "Today" describes the code on that date.
+All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
+
+### Players choose a training goal
+
+Decided by the owner on 2026-12-25. Not built yet: it is PR 26 of the [change plan](research/change-plan.md#training-goals), which has the proposed amounts and the open questions.
+
+- **Three goals:** Competitive (today's full plan), Regular (fewer extra sessions) and Light (low-time, to stay healthy and play).
+- **This replaces the decision to leave plans by experience level out of v1.0.** [vision.md](vision.md) listed them as out of scope, and now has training goals as a must-have.
+- **The goal changes how much is planned, never which exercises a player is ready for.** Everyone still starts in Foundation, earns stages the same way and does the eight beginner lifting sessions. Nobody can skip ahead by saying they have experience.
+- **Every goal keeps the prevention core,** and at least one strength session and one speed session a week.
+- **Trained weeks, streaks and the training score are judged against the chosen plan,** so a player on a Light plan is never treated as missing work.
 
 ### Build-order pull requests are built and merged without waiting for the owner
 
@@ -357,7 +367,7 @@ Build is a new stage between Foundation and Advanced. Each step also needs clean
 
 - **Why:** without a strength requirement, time and landings are all that protect a player from depth jumps. The 16 weeks is our number, not the research's.
 - **The tests unlock nothing.** The sprint and broad jump are for tracking progress.
-- **The manual override stops at Build.** Experienced lifters do the eight beginner sessions like everyone else in v1.0, because [vision.md](vision.md) rules out plans by experience level.
+- **The manual override stops at Build.** Experienced lifters do the eight beginner sessions like everyone else in v1.0. The first reason, that the vision ruled out plans by experience level, is [replaced](#players-choose-a-training-goal), but the rule stays: a training goal never changes which exercises a player is ready for.
 - **Built in PR 16** ([details](#build-opens-one-kind-of-work-at-a-time-and-the-override-stops-there)).
 
 ### A sore player is asked "All over, or one spot?"

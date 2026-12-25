@@ -49,6 +49,7 @@ Everything below is a must-have for v1.0.
 Not built yet (checked 2026-12-24): a new player lands straight on Today. Setup asks for:
 
 - confirmation that the player is 18 or older
+- their training goal: "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds ([why](decisions.md#players-choose-a-training-goal)). It can be changed in settings. [PR 26](research/change-plan.md#training-goals) builds the plans and a setting for the goal first, so setup only has to ask.
 - their schedule of games and practices
 - season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). The plan uses them already, and a card on Today asks for them until setup exists. Setup can reuse `js/ui/season.js`.
 - their watch
@@ -92,6 +93,7 @@ They reward following the plan, not training more, so they never push a player t
 | Day marked off, such as for illness | Never breaks the streak or lowers the score |
 | Extra work, or training on a rest day | Earns nothing |
 
+- **They are judged against the player's [training goal](research/change-plan.md#training-goals).** Following a Light plan in full earns as much as following a Competitive one.
 - **They change nothing in the plan.**
 - **Resting around a tournament never breaks a streak.** Taper and recovery days [no longer count as missed](decisions.md#a-trained-week-counts-lifts-speed-and-prevention); read them with `scoreOn`, not from the saved score.
 - **Past days wait for the player's history to load,** like every other score.
