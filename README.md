@@ -660,7 +660,7 @@ Each week gets the first of these that fits:
 | Phase | Effect |
 |---|---|
 | **Off-season** | Highest strength and skill volume (Orange ×1.2, Skill ×1.25) |
-| **Pre-season** | Speed and conditioning rise (Red and Blue ×1.15) |
+| **Pre-season** | Speed and conditioning get priority in weeks with games or practices (Red and Blue ×1.15). An open week already has as much as fits: one full speed day and two conditioning days |
 | **In-season** | Strength *volume* drops to two-thirds, and [barbell lifts stay the same all season](#lifting-in-season). The games are the load; the lifts hold what you built. |
 | **Post-season** | One light lift, up to two easy runs, rides or swims, and short prevention work. No sprints, jumps or throwing drills. |
 
@@ -685,8 +685,9 @@ A casual Chill/Light pickup day still has work that counts. Three
 consequences of a missed day:
 
 - Half credit toward recovery-week detection.
-- A rolling 14-day trim: 2 missed cuts volume 7%, 4+ cuts it 15%. The generator
-  stops prescribing against work you did not absorb.
+- It can make its own week and the next two smaller. At 4 or more missed, targets drop about
+  15%, which usually means fewer lifts and throwing drills. At 2 or 3 it is 7%, which often
+  rounds away to nothing. The Week tab says how many units came off.
 - Its lifts, speed and Prevention count as not done when the app decides whether the week
   was a [trained one](#foundation-build-and-advanced).
 

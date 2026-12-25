@@ -158,12 +158,16 @@ export function countsLeft(d, rows){
 // What the check-in took out of a day, for when that day is then swapped for something
 // else (see renderSubstituteModal) or marked off (see toggleDayOff): only what was left
 // is planned on another day. Units of the same kind that never fitted the week go too,
-// or they would fill the space.
+// or they would fill the space. `asked` is what the week asked for then, because it can't ask for
+// more of the same kind afterwards, and `over` is explained in computeCustomWeek.
 export function removedUnits(d){
   const out = {};
   if(changesDay(d)) TRAINABLE.forEach(c=>{
     const gone = d.planned[c] - d.counts[c];
-    if(gone > 0) out[c] = gone - (c === 'orange' && d.liftMoved || 0) + d.unplaced[c];
+    if(gone <= 0) return;
+    out[c] = gone - (c === 'orange' && d.liftMoved || 0) + d.unplaced[c] + d.over[c];
+    out.asked = Object.assign({ [c]: d.asked[c] }, out.asked);
+    out.over = Object.assign({ [c]: d.over[c] }, out.over);
   });
   if(noHardThrows(d)){
     if(d.hardThrows) out.throws = true;

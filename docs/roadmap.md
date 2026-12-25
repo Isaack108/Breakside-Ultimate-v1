@@ -5,7 +5,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | Phase | What it covers | Status |
 |---|---|---|
 | 0 | Foundation and hosting | Done |
-| 1 | Logic research and the change-plan build order | In progress |
+| 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Not started |
 | 3 | Day controls | Not started |
 | 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Not started |
@@ -17,7 +17,7 @@ Done. The decisions behind it are in [decisions.md](decisions.md).
 
 ## Phase 1: logic research and the build order
 
-The [research report](research/field-sports-training.md) and [engine audit](research/engine-audit.md) are done. What remains is the [build order](research/change-plan.md#build-order) in the change plan, one small pull request at a time; that table shows which are built. It also fixes the [Phase 1 known issues](decisions.md#phase-1-logic-audit).
+Done. The [research report](research/field-sports-training.md), the [engine audit](research/engine-audit.md) and all 25 pull requests of the [build order](research/change-plan.md#build-order) are finished. A few open questions remain, such as a clinician's check of the injury and illness wording: see [Still open](research/change-plan.md#still-open).
 
 ## Phase 2: Strava removal, privacy and account deletion
 

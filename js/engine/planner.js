@@ -142,6 +142,7 @@ const MAX_DAILY_UNITS = 7;
 const ORANGE_SESSION_MAX = 5;
 const RED_SESSION_MAX = 5;
 const BLUE_SESSION_MAX = 3;
+const BLUE_DAYS_MAX = 2;
 const REENTRY_SESSION_MAX = 3;
 const REENTRY_DAY_LOAD = 4;
 // Placement costs used when choosing the week's rest, sprint and lifting days.
@@ -275,61 +276,67 @@ export function computeCustomWeek(dates){
   // taper.js). Nothing else shrinks it, so no exercise goes.
   const deload = isDeloadWeek(dates[0]);
   info.forEach(d=>{ d.deload = deload; });
-  const missedInfo = missedLoadMultiplier();
+  const missedInfo = missedLoadMultiplier(dates[0]);
   if(deload) redMultiplier = blueMultiplier = orangeMultiplier = skillMultiplier = missedInfo.mult = 1;
-
-  const baseRed = highIntensityCount>=2 ? 3 : (highIntensityCount===1 ? 4 : 5);
-  const baseOrange = 6;
-  // Three-plus competitive games is already a big repeated-sprint week; extra
-  // conditioning on top only adds fatigue.
-  const baseBlue = totalGameLoad>=10 ? 1 : totalGameLoad>=7 ? 2 : (totalGameLoad>=4 ? 4 : 6);
-  const baseSkill = 4;
-
-  const applyAll = (base, key, floor) => {
-    const v = base * (key==='red'?redMultiplier:key==='blue'?blueMultiplier:key==='orange'?orangeMultiplier:skillMultiplier)
-      * (seasonMult[key] || 1) * missedInfo.mult;
-    return Math.max(floor, Math.round(v));
-  };
-  let redTarget = applyAll(baseRed, 'red', 1);
-  let orangeTarget = applyAll(baseOrange, 'orange', 2);
-  let blueTarget = applyAll(baseBlue, 'blue', 1);
-  let skillTarget = applyAll(baseSkill, 'skill', 1);
-  if(post){ redTarget = skillTarget = 0; orangeTarget = POST_LIFTS; blueTarget = Math.min(POST_AEROBIC, baseBlue); }
-  // A pillar your injury limits leave empty (every exercise in it skipped)
-  // gets no target, so the week is not planned around a session with nothing in it.
-  if(!catsForPlan('red').length) redTarget = 0;
-  if(!catsForPlan('orange', undefined, lifts).length) orangeTarget = 0;
-  if(!catsForPlan('blue').length) blueTarget = 0;
-  if(!catsForPlan('skill').length) skillTarget = 0;
   // Someone whose check-ins are low half the time gets half the extra conditioning.
   const lowWeeks = lowWeeksBefore(dates[0]);
-  if(lowWeeks && blueTarget && !deload) blueTarget = Math.max(1, Math.round(blueTarget / 2));
-
   info.forEach(d=>{ d.prev = adjacentStatus(d.dateStr, -1); d.next = adjacentStatus(d.dateStr, 1); d.liftsClosed = !canLift(d); });
-  // A week with a long taper's early days is planned smaller, so what the taper leaves out isn't
-  // called trimmed: no conditioning, short throwing, and one lift at most once lifts are about to stop.
-  if(taperWeek){
-    const trains = d => d.cls === 'open' || d.cls === 'semi', normal = info.filter(d=>!d.taper && d.status.source === 'manual').length;
-    const lifting = info.some(d=>trains(d) && canLift(d));
-    if(!lifting) orangeTarget = 0;
-    else if(info.some(d=>d.taper && d.taper.daysOut < LAST_LIFT_DAY)) orangeTarget = Math.min(orangeTarget, ONE_LIFT_ORANGE_MAX);
-    if(!info.some(d=>trains(d) && canSprint(d))) redTarget = 0;
-    blueTarget = Math.round(blueTarget * normal / 7);
-    skillTarget = Math.round(skillTarget * (normal + info.filter(d=>d.taper).length * TAPER_SHARE) / 7);
-  }
-
   // In-season, a second barbell session is only for weeks without a tournament day or one of the
   // days right before one, however short its taper is.
   const oneLift = phase === 'inseason' && onBarbells(lifts) && events.some(ev=>ev.start <= addDays(dates[6], TOURNAMENT_NEAR) && ev.end >= dates[0]);
-  if(oneLift) orangeTarget = Math.min(orangeTarget, ONE_LIFT_ORANGE_MAX);
 
-  const targetsRequested = { redTarget, orangeTarget, blueTarget, skillTarget };
+  // How much the week asks for of each kind, once `missedMult` has taken its share for missed sessions.
+  // `capped` is off only to work out `over`, below.
+  function weekTargets(missedMult, capped = true){
+    const baseRed = highIntensityCount>=2 ? 3 : (highIntensityCount===1 ? 4 : 5);
+    const baseOrange = 6;
+    // Three-plus competitive games is already a big repeated-sprint week; extra
+    // conditioning on top only adds fatigue.
+    const baseBlue = totalGameLoad>=10 ? 1 : totalGameLoad>=7 ? 2 : (totalGameLoad>=4 ? 4 : 6);
+    const baseSkill = 4;
+
+    // The season can't ask for more than a week holds, or that extra would take the cuts instead.
+    const applyAll = (base, key, mult, floor, most) => Math.max(floor, Math.round(Math.min(capped && most || 99, base * (seasonMult[key] || 1)) * mult * missedMult));
+    let redTarget = applyAll(baseRed, 'red', redMultiplier, 1, RED_SESSION_MAX);
+    let orangeTarget = applyAll(baseOrange, 'orange', orangeMultiplier, 2);
+    let blueTarget = applyAll(baseBlue, 'blue', blueMultiplier, 1, BLUE_SESSION_MAX * BLUE_DAYS_MAX);
+    let skillTarget = applyAll(baseSkill, 'skill', skillMultiplier, 1);
+    if(post){ redTarget = skillTarget = 0; orangeTarget = POST_LIFTS; blueTarget = Math.min(POST_AEROBIC, baseBlue); }
+    // A pillar your injury limits leave empty (every exercise in it skipped)
+    // gets no target, so the week is not planned around a session with nothing in it.
+    if(!catsForPlan('red').length) redTarget = 0;
+    if(!catsForPlan('orange', undefined, lifts).length) orangeTarget = 0;
+    if(!catsForPlan('blue').length) blueTarget = 0;
+    if(!catsForPlan('skill').length) skillTarget = 0;
+    if(lowWeeks && blueTarget && !deload) blueTarget = Math.max(1, Math.round(blueTarget / 2));
+
+    // A week with a long taper's early days is planned smaller, so what the taper leaves out isn't
+    // called trimmed: no conditioning, short throwing, and one lift at most once lifts are about to stop.
+    if(taperWeek){
+      const trains = d => d.cls === 'open' || d.cls === 'semi', normal = info.filter(d=>!d.taper && d.status.source === 'manual').length;
+      const lifting = info.some(d=>trains(d) && canLift(d));
+      if(!lifting) orangeTarget = 0;
+      else if(info.some(d=>d.taper && d.taper.daysOut < LAST_LIFT_DAY)) orangeTarget = Math.min(orangeTarget, ONE_LIFT_ORANGE_MAX);
+      if(!info.some(d=>trains(d) && canSprint(d))) redTarget = 0;
+      blueTarget = Math.round(blueTarget * normal / 7);
+      skillTarget = Math.round(skillTarget * (normal + info.filter(d=>d.taper).length * TAPER_SHARE) / 7);
+    }
+    if(oneLift) orangeTarget = Math.min(orangeTarget, ONE_LIFT_ORANGE_MAX);
+    return { redTarget, orangeTarget, blueTarget, skillTarget };
+  }
+  const targetsRequested = weekTargets(missedInfo.mult), withoutCut = weekTargets(1);
+  // The units that missed sessions took off. Often none, because small cuts round away.
+  missedInfo.cut = Object.keys(withoutCut).reduce((sum, k)=>sum + withoutCut[k] - targetsRequested[k], 0);
+  let { redTarget, orangeTarget, blueTarget, skillTarget } = targetsRequested;
+  // Without the cap, pre-season asks for a unit more of each. The first low check-in of a week to
+  // take some out saves that unit too, as before the cap, so an older version doesn't plan it again.
+  const uncapped = weekTargets(missedInfo.mult, false), over = { orange: 0, skill: 0, red: uncapped.redTarget - redTarget, blue: uncapped.blueTarget - blueTarget };
 
   // Frozen days (past, started or locked) keep their stored prescription and
   // exact exercises; locks from before plans were stored keep their counts.
   // Either way their units come off the week's targets, so the rest of the
   // week is built around what is already fixed. Substituted days swap color.
-  const substitutedDaysList = [];
+  const substitutedDaysList = [], removals = [];
   info.forEach(d=>{
     const subst = daySubstitutions[d.dateStr];
     const plan = d.status.isOff ? null : planCache[d.dateStr];
@@ -364,13 +371,25 @@ export function computeCustomWeek(dates){
     // What a low check-in had already taken out of a day before it was swapped or marked
     // off is not owed, though. A locked day's work came off the targets above.
     const removed = subst ? subst.removed : d.status.isOff && !d.fixed ? dateStatusCache[d.dateStr].removed : null;
-    if(removed && (changesDay(d) || removed.back)){
-      redTarget = Math.max(0, redTarget - (removed.red || 0));
-      orangeTarget = Math.max(0, orangeTarget - (removed.orange || 0));
-      blueTarget = Math.max(0, blueTarget - (removed.blue || 0));
-      skillTarget = Math.max(0, skillTarget - (removed.skill || 0));
-    }
+    if(removed && (changesDay(d) || removed.back)) removals.push(removed);
   });
+  // Takes what low check-ins removed off what is still to be placed. If the week asks for more now
+  // than it did then, that isn't owed either.
+  function lessRemoved(color, left){
+    const all = removals.filter(x=>x[color]);
+    if(!all.length) return left;
+    const now = asked[color];
+    asked[color] = Math.min(now, ...all.map(x=>x.asked ? x.asked[color] : now));
+    // Older versions didn't write down which one has the extra unit, but only the first of a week does.
+    const extra = all.reduce((sum, x)=>sum + (x.over ? x.over[color] : 0), 0) + (all.some(x=>!x.over) ? over[color] : 0);
+    over[color] = 0;
+    return Math.max(0, left - (now - asked[color]) - all.reduce((sum, x)=>sum + x[color], 0) + extra);
+  }
+  const asked = { red: targetsRequested.redTarget, orange: targetsRequested.orangeTarget, blue: targetsRequested.blueTarget, skill: targetsRequested.skillTarget };
+  redTarget = lessRemoved('red', redTarget);
+  orangeTarget = lessRemoved('orange', orangeTarget);
+  blueTarget = lessRemoved('blue', blueTarget);
+  skillTarget = lessRemoved('skill', skillTarget);
 
   // The halves of a split speed day that are already done, started, locked or cut short by a low
   // check-in. Only the other half is still to be placed, and only while the week allows two. What
@@ -389,7 +408,6 @@ export function computeCustomWeek(dates){
   if(oneLift && info.some(d=>d.fixed && d.counts.orange > 0 && !d.liftsGone && (d.dateStr >= todayStr || liftsTicked(d)))) orangeTarget = 0;
 
   const unplaced = {orange:0, red:0, blue:0, skill:0};
-  info.forEach(d=>{ d.unplaced = unplaced; });
   const totalLoad = d => Object.keys(d.counts).reduce((s,k)=> s + d.counts[k] * (LOAD_WEIGHT[k]||1), 0);
 
   function adjacentStatus(dateStr, offset){
@@ -694,7 +712,10 @@ export function computeCustomWeek(dates){
   function placeBlueAndSkill(){
     lightPool = info.filter(d=>!unavailable(d) && !d.isRest && (d.cls === 'open' || d.cls === 'semi'));
     const bluePool = lightPool.filter(d=>!d.taper && blueClearOfGames(d) && d.cls !== 'semi' && !(d.counts.red > 0 && d.counts.orange > 0));
-    unplaced.blue = allocateBlocks(blueTarget, 'blue', isSafeForBlue, bluePool, {maxDaySplit:2, blockMax: post ? 1 : undefined, hardSafety:false,
+    // Days already started or locked count toward the week's two, so it never grows a third. One
+    // that conditioning was swapped into doesn't, or ticking it would take another away.
+    const blueDays = BLUE_DAYS_MAX - info.filter(d=>d.fixed && d.counts.blue > 0 && !daySubstitutions[d.dateStr]).length;
+    unplaced.blue = blueDays <= 0 ? blueTarget : allocateBlocks(blueTarget, 'blue', isSafeForBlue, bluePool, {maxDaySplit: blueDays, blockMax: post ? 1 : undefined, hardSafety:false,
       dayMaxFn: d => heavyDay(d) ? 1 : BLUE_SESSION_MAX,
       // Conditioning the day before sprints blunts the sprints; after them on the
       // same day (a high/low "high" day) is the lesser cost.
@@ -738,9 +759,13 @@ export function computeCustomWeek(dates){
   // Taper days keep a short throwing touch. They are blocked days, so they
   // never got any skill work, although their note has always said throwing
   // stays in. Taper and recovery windows stay at a touch.
+  // A low check-in goes by what didn't fit (see removedUnits). The week says less was trimmed,
+  // because this throwing makes up for some of it.
+  info.forEach(d=>{ d.unplaced = Object.assign({}, unplaced); d.asked = asked; d.over = over; });
+  const trimmed = Object.assign({}, unplaced);
   info.forEach(d=>{
     if(unavailable(d)) return;
-    if(d.status.source === 'taper' && d.counts.skill === 0 && !post) d.counts.skill = 1;
+    if(d.status.source === 'taper' && d.counts.skill === 0 && !post){ d.counts.skill = 1; trimmed.skill = Math.max(0, trimmed.skill - 1); }
     if((d.status.source === 'taper' || d.status.source === 'recovery') && d.counts.skill > 1) d.counts.skill = 1;
   });
 
@@ -1027,7 +1052,7 @@ export function computeCustomWeek(dates){
   placePrehab('ankle', 'ankle_calf');
   placePrehab('arm', ARM_CARE);   // last, so it moves nothing else
 
-  const heavyWeek = openDays.length <= 1 || (unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill) > 0;
+  const heavyWeek = openDays.length <= 1 || (trimmed.orange + trimmed.red + trimmed.blue + trimmed.skill) > 0;
 
   // Two speed days in a row trimmed or lost to a sore spot: the next training day at full
   // strength gets a few build-up runs, so someone who is always a bit sore still runs fast
@@ -1068,7 +1093,7 @@ export function computeCustomWeek(dates){
 
   // The counts here are the whole day. What a low check-in takes out comes off when the
   // exercises are built (see week.js), so the week is planned as if nothing was removed.
-  return { days: info, unplaced, targets:targetsRequested, totalGameLoad, highIntensityCount,
+  return { days: info, unplaced: trimmed, targets:targetsRequested, totalGameLoad, highIntensityCount,
     heavyWeek, oneLift, openDayCount: openDays.length, offDayRatio: effectiveOffRatio, offDayCount,
     missedDays, missedInfo, lowWeeks, phase, progWeek, taperFor: (info.map(d=>d.taper).find(Boolean) || { event: null }).event, deload, minLifts,
     restDay: info.find(d=>d.isRest) || null };

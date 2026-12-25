@@ -339,7 +339,7 @@ test('resting counts neither as missed days nor for or against trained weeks', a
   const dates = Array.from({ length: 14 }, (_, i) => plus(app, WEEK1, i));
   assert.ok(dates.some(d => (app.get('compliance')[d] || {}).status === 'missed'), 'the saved score stays as the version before writes it');
   assert.ok(dates.every(d => { const s = app.call('scoreOn', d); return !s || s.status !== 'missed'; }));
-  assert.deepEqual([app.call('missedInWindow', 14), app.call('foundationProgress').weeksLogged, app.call('timeAwayToday').ask], [0, before.weeksLogged, false]);
+  assert.deepEqual([app.call('missedLoadMultiplier').missed, app.call('foundationProgress').weeksLogged, app.call('timeAwayToday').ask], [0, before.weeksLogged, false]);
   assert.equal((await app.openWeek(WEEK2)).missedDays.length, 0);
 
   const done = await open();

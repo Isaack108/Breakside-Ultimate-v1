@@ -16,6 +16,17 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### A week's targets are what it can hold, and missed sessions count for three weeks
+
+PR 25 of the [change plan](research/change-plan.md#build-order), built: the last counting bugs, with the reasons in [the plan](plans/pr-25.md). The rules are in [training-principles.md](training-principles.md#missed-sessions). It ends Phase 1: every known issue left is for Phase 3.
+
+- **Pre-season targets stop at one full speed day and two full conditioning days.** ×1.15 asked for a unit more of each than any week holds. The week always said 2 units were trimmed, and the cut for missed sessions came off those 2.
+- **The multipliers and the cuts keep their sizes.** Two or three missed sessions still change few weeks, because small cuts round away. The report has nothing on how much to cut, so the week now says what came off instead of cutting more. Off-season Orange ×1.2 stays because 4 missed sessions already take a unit off it.
+- **A week counts the sessions missed in it and in the two weeks before it.** The audit asked for this week and next. But counting back 14 days from today let an old one drop out midweek, and the week grew: sprints that an Easy check-in had taken out came back the next day.
+- **A week has two conditioning days at most, counting any already started.** Before, work that didn't fit could become a third once the first was done.
+- **What a low check-in took out is saved with the old, higher count,** so a device on the previous version doesn't plan it again. What the week was asking for is saved too, and the week can't ask for more of that kind afterwards.
+- **Weeks are counted in days.** In New Zealand's summer time, days not yet started move one step along the conditioning and skill rotation, once.
+
 ### Some Advanced weeks have two short speed days
 
 PR 24 of the [change plan](research/change-plan.md#17-second-speed-day), built: change 17. The rules are in [training-principles.md](training-principles.md#two-short-speed-days), and the reasons in [the plan](plans/pr-24.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
@@ -54,7 +65,7 @@ PR 22 of the [change plan](research/change-plan.md#15-deloads), built: change 15
 - **None within three weeks of another one, of easing back, of a main event or of post-season weeks.** Easing back after five weeks away would have gone 50%, 70%, 80%, then 50% again.
 - **A main event's taper takes its place** if it starts that week or the next, so there aren't three light weeks in a row before the biggest event.
 - **The short runs that check for pain after an injury are never cut.** One 10 m run would have cleared a player for hard work.
-- **Off-season Orange ×1.2 and pre-season Red ×1.15 stay.** The audit said they change nothing, and that is true of a normal week. Compared over 256 weeks, taking them out cost Advanced about 5% of its off-season lifts, all in crowded weeks. They still soften the missed-session trim, which PR 25 looks at.
+- **Off-season Orange ×1.2 and pre-season Red ×1.15 stay.** The audit said they change nothing, and that is true of a normal week. Compared over 256 weeks, taking them out cost Advanced about 5% of its off-season lifts, all in crowded weeks. [PR 25](#a-weeks-targets-are-what-it-can-hold-and-missed-sessions-count-for-three-weeks) stopped pre-season's from absorbing the cut for missed sessions.
 - **The previous version shows deload days at full sets.** It doesn't know the new mark. It has the same exercises and scores.
 
 ### Barbell lifts stay the same all season
@@ -507,19 +518,7 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 1 (logic audit) | Rules and scoring | 3 |
 | Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 9 |
-
-### Phase 1: logic audit
-
-**Weekly volume**
-
-- **[Phase 1] Recent missed sessions shrink weeks far ahead.** The 14-day trim applies to every week you open, including one three months away. (`week.test.js`)
-- **[Phase 1] A tournament week overstates trimmed skill work.** Taper-day throwing is added after the leftover is counted, so the banner can say 3 units were trimmed when 1 was. (`week.test.js`)
-
-**Exercise choice**
-
-- **[Phase 1] In New Zealand the clock change disrupts the conditioning rotation.** The week number is rounded from milliseconds, and a local Monday rounds the other way in summer time. One step repeats in September and one is skipped in April; only September has a test. (`midnight.test.js`)
 
 ### Phase 3: day controls
 

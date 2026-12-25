@@ -65,9 +65,11 @@ Games already supply some qualities, so training for those recedes as games incr
 
 Tournament windows count too: event days as 5, recovery days as 4, the last 3 taper days as 3. A week with earlier taper days has targets of its own ([Tapers](#tapers)).
 
-Three multipliers are then applied together: season phase, missed sessions and recovery week. **Their interaction was never modelled.** Floors stop a collapse: Orange 2, the others 1. In-season, a week with most days off and 4+ missed sessions together take Orange from 6 to about 2, a third of base. In a [deload](#deloads) only the season phase applies.
+Three multipliers are then applied together: season phase, missed sessions and recovery week. The season's can't raise Red above 5 or Blue above 6, the most a week holds, so the other two always cut into real work. **Their interaction was never modelled.** Floors stop a collapse: Orange 2, the others 1. In-season, a week with most days off and 4+ missed sessions together take Orange from 6 to about 2, a third of base. In a [deload](#deloads) only the season phase applies.
 
 ## Placing the week
+
+**Conditioning is on two days a week at most** (tier C), counting any already started or locked but not one it was swapped into. Before, a unit that didn't fit could get a third day once the first was done.
 
 The rest day, the speed day and the lifting days are chosen together by scoring every combination. Conditioning and skill then fill the easier days, then landing drills, and Nordics and ankle work go in last.
 
@@ -416,7 +418,7 @@ The RPE column is for Advanced, and for barbell lifts after their first 4 weeks.
 | Phase | Orange | Red | Blue | Skill | Tier |
 |---|---|---|---|---|---|
 | Off-season | ×1.2 | ×1.0 | ×1.0 | ×1.25 | C |
-| Pre-season | ×1.0 | ×1.15 | ×1.15 | ×1.0 | C |
+| Pre-season | ×1.0 | ×1.15, to 5 units at most | ×1.15, to 6 at most | ×1.0 | C |
 | In-season | ×0.67 | ×0.85 | ×0.85 | ×1.0 | B for direction, C for size |
 
 In-season cuts strength *volume* and holds intensity, on the standard maintenance rationale that games are the load (tier A). See [lifting in-season](#lifting-in-season). Whether that suits a novice still making fast early gains is [question 8](#open-questions).
@@ -621,7 +623,8 @@ A week counts when it is over and:
 A past day with prescribed work, nothing ticked and no day-off mark is recorded as missed. Without this the planner would assume perfect compliance forever. A missed day:
 
 - counts as half a day off toward a recovery week
-- trims volume on a rolling 14-day count: ×0.93 at 2–3 missed, ×0.85 at 4+
+- trims the volume of its own week and the two after it: ×0.93 at 2–3 missed, ×0.85 at 4+. None drops out of the count midweek, so the rest of a week never grows because of an old one
+- changes less than it sounds. In whole units, 2–3 usually take off nothing and 4+ take one unit off most kinds. That means fewer lifts and throwing drills. Speed and conditioning keep the same exercises unless practices or games fill the week
 - leaves its lifts, speed and Prevention undone for the [trained week](#trained-weeks)
 
 Exceptions:
@@ -693,14 +696,14 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Deloads: how often | Week 4 of 4, or after six full weeks in-season | B outside the season, C in-season |
 | Deloads: the size, who gets one and the spacing | See [Deloads](#deloads) | C |
 | Off-season multipliers | Orange ×1.2, Skill ×1.25 | C |
-| Pre-season multipliers | Red ×1.15, Blue ×1.15 | C |
+| Pre-season multipliers | Red ×1.15, Blue ×1.15; no more than 5 and 6 units | C |
 | Base weekly targets | Orange 6, Red 5, Blue 6, Skill 4 | C |
 | Check-in cut-offs | Either answer 2; either 1 or both 2 | C |
 | One sore spot: when it is asked, and what it takes out | Soreness 3 or lower; see [Readiness](#readiness) | C |
 | What a Lighter and an Easy day take out | See [Readiness](#readiness) | C |
 | Build-ups after lost speed days | 3 runs to 85–90%, after 2 in a row | C |
 | Conditioning halved for frequent low check-ins | 7 of 14 days; a clinician suggested at 3 weeks | C |
-| Missed-session trim | 2 → ×0.93; 4+ → ×0.85 | C |
+| Missed-session trim | 2 → ×0.93; 4+ → ×0.85, over the week and the two before it | C |
 | Missed session toward recovery week | 0.5 | C |
 | Recovery-week thresholds | 0.4 and 0.6 | C |
 | Daily ceiling | 7 weighted units | C |
@@ -739,7 +742,8 @@ These have no tier because they came after the dossier or were not rated in it:
 - **No cumulative load.** The app cannot tell a hard month from an easy one.
 - **Volume is a slot count.** Logged sets are recorded and charted but never change the plan.
 - **Multipliers compound** without a model of how they interact.
-- **Rounding.** Small whole units make some multipliers do nothing.
+- **Rounding.** Small whole units make some multipliers do nothing. Pre-season ×1.15 counts only in weeks with games or practices, and the ×0.93 for missed sessions rarely changes a week.
+- **A small cut can cost more in a crowded week.** With two practices and 4 missed sessions, speed drops from 5 units to 2, because a smaller target makes sharing a day with a lift the better fit.
 - **Everything is self-reported**, and the gate rewards optimism.
 - **No outcome evidence.** The dossier recorded that no athlete had trained on the app.
 
