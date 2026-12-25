@@ -5,7 +5,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | Phase | What it covers | Status |
 |---|---|---|
 | 0 | Foundation and hosting | Done |
-| 1 | Logic research and the change-plan build order | Done |
+| 1 | Logic research and the change-plan build order | In progress |
 | 2 | Removing Strava support, privacy page and account deletion | Not started |
 | 3 | Day controls | Not started |
 | 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Not started |
@@ -17,7 +17,7 @@ Done. The decisions behind it are in [decisions.md](decisions.md).
 
 ## Phase 1: logic research and the build order
 
-Done. The [research report](research/field-sports-training.md), the [engine audit](research/engine-audit.md) and all 25 pull requests of the [build order](research/change-plan.md#build-order) are finished. A few open questions remain, such as a clinician's check of the injury and illness wording: see [Still open](research/change-plan.md#still-open).
+The [research report](research/field-sports-training.md) and [engine audit](research/engine-audit.md) are done, and so are all their fixes and the known issues: PRs 1 to 25 of the [build order](research/change-plan.md#build-order). What remains is PR 26, [training goals](research/change-plan.md#training-goals).
 
 ## Phase 2: Strava removal, privacy and account deletion
 
@@ -49,6 +49,7 @@ Everything below is a must-have for v1.0.
 Not built yet (checked 2026-12-24): a new player lands straight on Today. Setup asks for:
 
 - confirmation that the player is 18 or older
+- their training goal: "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds ([why](decisions.md#players-choose-a-training-goal)). It can be changed in settings. [PR 26](research/change-plan.md#training-goals) builds the plans and a setting for the goal first, so setup only has to ask.
 - their schedule of games and practices
 - season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). The plan uses them already, and a card on Today asks for them until setup exists. Setup can reuse `js/ui/season.js`.
 - their watch
@@ -92,6 +93,7 @@ They reward following the plan, not training more, so they never push a player t
 | Day marked off, such as for illness | Never breaks the streak or lowers the score |
 | Extra work, or training on a rest day | Earns nothing |
 
+- **They are judged against the player's [training goal](research/change-plan.md#training-goals).** Following a Light plan in full earns as much as following a Competitive one.
 - **They change nothing in the plan.**
 - **Resting around a tournament never breaks a streak.** Taper and recovery days [no longer count as missed](decisions.md#a-trained-week-counts-lifts-speed-and-prevention); read them with `scoreOn`, not from the saved score.
 - **Past days wait for the player's history to load,** like every other score.
