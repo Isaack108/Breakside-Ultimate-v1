@@ -175,7 +175,8 @@ test('every exercise stays, with about half the sets', async () => {
       for(const d of x.days){ const s = shown(a, x, d.dateStr); for(const r of x.rowsByDate[d.dateStr]) if(r.color in out && r.catKey !== 'throwing_power') out[r.color] += Number((s[r.ex.id].match(/^\d+(?:-(\d+))?/) || [])[1] || (s[r.ex.id].match(/^\d+/) || [0])[0]); }
       return out;
     };
-    const rows = x => ['orange', 'red', 'blue', 'skill'].map(c => rowsOf(x).filter(r => r.color === c).length);
+    // Speed is counted by exercise, because Advanced's full weeks can share it between two days.
+    const rows = x => ['orange', 'red', 'blue', 'skill'].map(c => { const ids = rowsOf(x).filter(r => r.color === c).map(r => r.ex.id); return c === 'red' ? new Set(ids).size : ids.length; });
     assert.deepEqual(rows(w), rows(n), player + ' ' + phase + ': no exercise goes');
     const half = sets(app, w), full = sets(plain, n);
     for(const c of ['orange', 'red']) assert.ok(half[c] / full[c] >= 0.38 && half[c] / full[c] <= 0.6, [player, phase, c, half[c], full[c]].join(' '));

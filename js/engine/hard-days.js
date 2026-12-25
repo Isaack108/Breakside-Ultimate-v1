@@ -64,7 +64,8 @@ export function clearOfHardDays(d, rows){
   rows.forEach(r=>{
     const throwing = isHardThrow(r.ex) && !throwFits(d, r.ex);
     const late = leftForTaper(d, r), tired = isShuttle(r.ex.id) || (isSprintRepeat(r.ex.id) && !!d.repeatsOff);
-    const kept = !(late || throwing || tired || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
+    const eased = !!d.speedEased && r.color === 'red' && r.catKey !== 'acceleration';   // see speed-split.js
+    const kept = !(late || eased || throwing || tired || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
     if(kept && !ticked.some(k=>k.startsWith(r.slotKey + CLEAR_SLOT))){ out.push(r); return; }
     changed = true;
     const stand = r.color === 'red' || late ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby);

@@ -10,6 +10,7 @@ import { ANY_FLYING, daysDone, doseTurns, FAST_10, FAST_20, sprintsLimited } fro
 import { isAdvanced, isBuild, stageOf } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
+import { accelerationsOn, doseHalf, HALF_NOTE } from './speed-split.js';
 import { ARM_CARE } from './throwing.js';
 import { isSharp, isTopUp } from './taper.js';
 import { TEST_SLOT } from './time-away.js';
@@ -26,6 +27,7 @@ const BUILD_UPS_NOTE = 'In place of the warm-up\'s build-up runs. Your last two 
 // unlocking Advanced never changes a finished day.
 export function doseSpeed(rows, d){
   if(rows.some(r=>r.ex.id === BUILD_UPS)) rows = rows.map(r=>r.ex.id === BUILD_UPS ? Object.assign({}, r, { orderNote: BUILD_UPS_NOTE }) : r);
+  rows = rows.map(r=>doseHalf(r, d));
   const first = rows.find(isAcceleration);
   // A return from time away starts at 10 m again, and 15 m in its second week.
   const metres = Math.min(ACCEL_METRES[Math.min(d.sprintWeeks, ACCEL_METRES.length - 1)], d.back && d.back.weeks ? ACCEL_METRES[Math.min(d.back.week + 1, ACCEL_METRES.length - 1)] : Infinity);
@@ -42,8 +44,8 @@ export function doseSpeed(rows, d){
     if(r.slotKey.endsWith(TEST_SLOT)) return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: '3x10m, 90-120s rest', timeShare: 0.5 }), orderNote: FIRST_RUNS_NOTE });
     if(isSharp(r.slotKey)) return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: '3x' + metres + 'm, 90-120s rest', timeShare: 0.5 }), orderNote: SHARP_NOTE });
     return Object.assign({}, r, {
-      ex: r.ex.id === ACCEL_SPRINTS ? Object.assign({}, r.ex, { vol: '6x' + metres + 'm, 90-120s rest' }) : r.ex,
-      orderNote: [r.orderNote, afterHardNote(d) || d.flyingNote].filter(Boolean).join('. ') || null
+      ex: r.ex.id === ACCEL_SPRINTS ? Object.assign({}, r.ex, { vol: accelerationsOn(d) + 'x' + metres + 'm, 90-120s rest' }) : r.ex,
+      orderNote: [r.orderNote, afterHardNote(d) || d.flyingNote || (d.speedPart ? HALF_NOTE : '')].filter(Boolean).join('. ') || null
     });
   });
 }

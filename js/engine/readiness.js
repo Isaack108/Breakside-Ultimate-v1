@@ -110,9 +110,10 @@ export const BUILD_UPS = 'r23';
 export const SPEED_DAYS_LOST = 2;
 const hasBuildUps = plan => plan.rows.some(r=>r.exId === BUILD_UPS);
 // How many of the latest speed days in a row were trimmed, going into a day. Pass the
-// count so far and the day; build-ups or an untrimmed speed day start it again.
-export function speedDaysLost(lost, { red, trimmed, plan }){
-  if(red > 0) return trimmed ? lost + 1 : 0;
+// count so far and the day; build-ups or an untrimmed speed day start it again. Each half of a
+// split speed day counts as half.
+export function speedDaysLost(lost, { red, trimmed, plan, half }){
+  if(red > 0) return trimmed ? lost + (half ? 0.5 : 1) : 0;
   return plan && hasBuildUps(plan) && !trimmed ? 0 : lost;
 }
 const SPEED_LOOKBACK_DAYS = 21;
@@ -122,7 +123,7 @@ export function speedDaysLostBefore(mondayStr){
     const date = addDays(mondayStr, -i), plan = planCache[date];
     if(!plan) continue;
     const readinessScale = plan.scale === undefined ? getReadinessScale(readinessCache[date]) : plan;
-    lost = speedDaysLost(lost, { red: plan.counts.red || 0, trimmed: changesDay({ readinessScale }), plan });
+    lost = speedDaysLost(lost, { red: plan.counts.red || 0, trimmed: changesDay({ readinessScale }), plan, half: plan.speedPart });
   }
   return lost;
 }
