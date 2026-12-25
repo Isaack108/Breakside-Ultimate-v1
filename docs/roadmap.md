@@ -17,7 +17,7 @@ Done. The decisions behind it are in [decisions.md](decisions.md).
 
 ## Phase 1: logic research and the build order
 
-The [research report](research/field-sports-training.md) and [engine audit](research/engine-audit.md) are done, and so are all their fixes and the known issues: PRs 1 to 25 of the [build order](research/change-plan.md#build-order). What remains is PR 26, [training goals](research/change-plan.md#training-goals).
+The [research report](research/field-sports-training.md) and [engine audit](research/engine-audit.md) are done. So are PRs 1 to 25 of the [build order](research/change-plan.md#build-order), which fixed all the Phase 1 known issues. What remains is PR 26, [training goals](research/change-plan.md#training-goals).
 
 ## Phase 2: Strava removal, privacy and account deletion
 
