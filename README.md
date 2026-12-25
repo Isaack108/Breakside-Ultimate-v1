@@ -225,7 +225,8 @@ together: the app scores every combination and keeps:
   preferred rest day in the Athlete tab, or leave it on Auto; a game on that day
   always wins and the rest day moves.
 - **A minimum dose:** at least two lifts a week while building (one in-season)
-  and one speed session, even in a crowded week. Before, two hard practices and
+  and one speed session, even in a crowded week. Some Advanced weeks
+  [split it over two days](#two-short-speed-days). Before, two hard practices and
   a game a week left no lift at all.
 - **Distance from hard sessions:** lifts go as far from games and hard practices
   as the week allows. The day after one is better than the day before, and a
@@ -758,6 +759,21 @@ Advanced, you are now in Build, and your weeks there count.
 
 **Going back** is on the Athlete tab: *Return to Build* or *Return to Foundation*. Harder work
 leaves the plan at once, except what you have ticked. Coming up again needs a new clean check. Your trained weeks still count.
+
+### Two short speed days
+
+**Some Advanced weeks split speed over two days,** off-season and in-season. You do the same exercises and as
+many sprints as on one speed day, in two shorter sessions: 3 accelerations and half the top-speed sprints each
+day, with the jumps and stops on the first and the cuts on the second.
+
+**The week needs room for it:** two days at least 48 hours apart, neither of them the day after a lift or next to a
+Medium or harder practice or game. One hard practice usually takes that room, and then you have one speed
+day as before. You also have one with more than two days of playing, a tournament close by, a deload, a limit on
+sprinting, or while you ease back. Before the season, repeat sprints need the same clear days.
+If you add a game or practice after the first short day, the second may be dropped.
+
+**What a Lighter, Easy or sore-spot day takes out isn't owed later.** After a sore spot in the leg, pain or illness,
+a second speed day that week has accelerations only.
 
 ### Repeat sprints
 

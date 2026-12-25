@@ -39,7 +39,7 @@ test('training every session: weeks advance, and only Advanced lifts change with
     mainLift[tier] = [];
     for(const m of MONDAYS.slice(0, 5)){
       const w = await app.openWeek(m);
-      mainLift[tier].push(w.rowsByDate[app.call('addDays', m, 2)].find(r => r.color === 'orange').ex.id);
+      mainLift[tier].push(w.days.flatMap(d => w.rowsByDate[d.dateStr]).find(r => r.color === 'orange').ex.id);
     }
   }
   assert.deepEqual(mainLift, { foundation: Array(5).fill('o23'), advanced: ['o20', 'o20', 'o20', 'o20', 'o21'] });

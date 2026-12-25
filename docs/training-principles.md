@@ -78,7 +78,7 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 
 **Speed**
 
-- All on one day a week, never split (tier B).
+- All on one day a week (tier B). Some Advanced weeks have [two short days](#two-short-speed-days) instead.
 - Never on a Medium-or-harder game or practice day, the day before one, the day after a tournament window, or the first day back after two or more days off. Sprinting on fatigued hamstrings is the classic strain setup.
 - The day after an ordinary hard day, accelerations and the small landing dose only, and only when no clearer day is free. See [Next to a hard day](#next-to-a-hard-day).
 - On a pickup day, no more than 2 units, done before playing (tier C).
@@ -180,6 +180,24 @@ Structured warm-ups and Nordics are the best-proven protection in the [research 
 - **Sets build up:** 1 at first, 2 after one or two weeks that had the exercise, then 3. Nordics and Copenhagens are counted separately, over the last 8 weeks.
 - Ankle and calf work is twice a week in every phase.
 
+### Two short speed days
+
+Advanced only, off-season and in-season. The week's one speed day is shared between two, at least 48 hours apart. Two sprint sessions a week gave small gains in elite players (section 2 [A]), but by adding sprints. Splitting the same work is the change plan's idea (coach, tier C), and the rules below are ours (tier C) except the spacing.
+
+| First day | Second day |
+|---|---|
+| 3 accelerations | 3 accelerations |
+| The jump drill, and stops | Cuts or 5-10-5s |
+| Half the top-speed sprints | The other half, and the odd one |
+
+- **The week's exercises and sprints stay the same.** In one study 7–8 runs a week above 90% weakened hamstrings, and nobody counts the ones at practice, so none are added.
+- **Which weeks:** two lift days or none, because an Easy day's only lift needs a day to move to; at most one Medium-or-harder day and two days of playing, with no tournament window, deload or recovery week. A Medium-or-harder day usually leaves no clear pair of days, so most weeks with two have none. Not in pre-season, when repeat sprints need the same clear days.
+- **Which players:** those who have sprinted lately, with no limit on sprints, not easing back, and without two speed days in a row cut short.
+- **Which days:** 48 hours apart and clear of hard days on both sides [A/B]. Neither is a lift day, the day after one, a pickup day, the first day back, Sunday, or in the five days before a tournament. There is no lift on Sunday either, because next week's speed day is often Monday.
+- **Nothing else pays for it.** The rest day and lifts are chosen again with both days, but the week keeps one speed day (or only the half already done) if a second would lose a lift day, conditioning or disc work, bring lifts closer to hard days or each other, or put more conditioning on speed or lift days.
+- **After a sore spot in the leg, pain or illness, a half still to come has accelerations only.**
+- **If the week stops qualifying once one half is done,** the other goes and nothing replaces it.
+
 ### Throwing and arm care
 
 Shoulder and elbow injuries in ultimate mostly come on gradually: 93% did in one elite sample ([section 6](research/field-sports-training.md) [A], thin). No safe amount of throwing is known, so the report's advice is general (tier C): build up gradually after a layoff, break up long hard sessions, and cut volume when a shoulder or elbow gets worse. The numbers below are ours or the [change plan](research/change-plan.md#9-arm-care-and-hard-throwing)'s.
@@ -259,7 +277,7 @@ A low check-in takes out the most intense work first, because that is what carri
 
 These hold for low days and sore-spot days alike:
 
-- **Removed work is never owed.** The week is planned and stored at full size and the check-in is applied on top, so what it takes out counts as used. Before, a low check-in on a speed day could add a second speed session the next day.
+- **Removed work is never owed.** The week is planned and stored at full size and the check-in is applied on top, so what it takes out counts as used. The check-in also writes down which speed day it cut short, so a change to another day doesn't bring that speed back in full.
 - **One exception: the week's only lift.** If an Easy day takes it out, it moves to a later open day. That day can't hold speed or a lift, be the rest day or a Lighter or Easy day, come right before a hard day or within two days before a tournament, or be the day after one. It is cut to 2 units if the day also has conditioning or more than one unit of skill. With no such day, it is dropped.
 - **Marking a low day off, or swapping it, moves only what the check-in left.** The rest stays gone, unless the check-in is raised. The check-in has to come first: marking the day off and then checking in low still moves the full day ([known issue](decisions.md#phase-3-day-controls)).
 - **Checking in after starting still counts.** Ticked work always stays, and raising the check-in brings the rest back.
@@ -267,7 +285,7 @@ These hold for low days and sore-spot days alike:
 
 **Someone who is always a bit sore must still sprint sometimes.** Here a trim means Lighter or Easy.
 
-- **Two speed days in a row trimmed or lost to a sore spot:** the next full training day gets 3 build-up runs to 85–90%, once. They replace the build-ups in the warm-up. Never on a rest or game day, in a tournament window, on the first day back or the day before or after a hard one. A full speed day starts the count again, and it looks back three weeks.
+- **Two speed days in a row trimmed or lost to a sore spot:** the next full training day gets 3 build-up runs to 85–90%, once. They replace the build-ups in the warm-up. Never on a rest or game day, in a tournament window, on the first day back or the day before or after a hard one. A full speed day starts the count again, and it looks back three weeks. Each of [two short speed days](#two-short-speed-days) counts as half.
 - **At least 7 of the 14 days before Monday trimmed:** conditioning is halved that week. Counting on Monday means it never changes midweek.
 - **Three Mondays running:** the app also suggests seeing a clinician. A clinician should check that wording before v1.0.
 
@@ -636,7 +654,7 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Nordic and Copenhagen as defaults | Yes | A |
 | Warm-up before every practice and game | Yes | A for the warm-up, C for the exact parts and doses |
 | Nordic and Copenhagen sets, by weeks that had them | 1, 2, 2, then 3 | C |
-| Speed on one day a week | Yes | B |
+| Speed on one day a week | Yes, or the same work over two short days in some Advanced weeks | B; C for the split |
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
 | Depth jumps and long bounds kept out of Foundation and Build | Yes | B |
 | All-out sprints, 180° turns and repeat sprints kept out of Foundation | Yes | B |
@@ -733,7 +751,7 @@ The dossier's questions for a qualified reviewer, in its order of importance and
 - **2. Units.** Is a slot count defensible, or should volume be sets × load × RPE, or session-RPE minutes? This is the most expensive change possible, so a coach should say it is necessary first.
 - **5. Readiness lever.** Low readiness now cuts sets and RPE, and takes the hardest exercises out. Is that the right balance, and which error is worse for a poorly recovered player?
 - **4. Is skill work cheap?** Hard throwing now has a cap of one day a week, and layouts are kept away from hard days. Are the cap and the throwing build-up the right size?
-- **3. Speed frequency.** Would two shorter exposures beat one concentrated session, and does that change in-season?
+- **3. Speed frequency.** Do two shorter exposures of the same work beat one concentrated session? Advanced now has them when there is room, but no study here tests that.
 - **8. Maintenance for a novice.** Does two-thirds volume hold for someone still in their most productive stretch? Is a worst case of a third of base volume a problem?
 - **6. Gate standards.** Are 16 trained weeks, 12 landing sessions and this landing check the right bars? Is judging your own video good enough?
 - **10. Cumulative load.** Should the app track something like acute-to-chronic workload ratio? It was left out because it needs a real load measure and its validity is contested.

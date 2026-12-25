@@ -1,6 +1,6 @@
 # Change plan
 
-How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 23 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
+How to build the changes proposed in the [training engine audit](engine-audit.md). Built so far: PRs 1 to 24 of the [build order](#build-order). Change numbers are the audit's, and § numbers are sections of the [research report](field-sports-training.md).
 
 The owner's decisions are in [decisions.md](../decisions.md#decisions) and are treated as fixed here. The recommendations below already include what survived [a skeptical coach's review](#what-the-skeptical-coach-changed). [One point is still open](#still-open): who checks the medical wording, the groin limit and the advice to see a clinician.
 
@@ -470,7 +470,7 @@ Each row is one small pull request. Safety comes first.
 | 21 (built) | Steady heavy lifting in-season | 12 | Small | 17, 18 |
 | 22 (built) | Real deloads. The two multipliers thought to do nothing stay: see [decisions](../decisions.md#deloads-halve-the-sets-and-keep-every-exercise) | 15, 22 (part) | Small | 17 |
 | 23 (built) | Repeat-sprint format. Shuttles go for everyone: see [decisions](../decisions.md#repeat-sprints-get-their-own-day-or-are-skipped-and-shuttles-go) | 16 | Small | 16, 18 |
-| 24 | Second speed day | 17 | Medium | 13, 16 |
+| 24 (built) | Second speed day: see [decisions](../decisions.md#some-advanced-weeks-have-two-short-speed-days) | 17 | Medium | 13, 16 |
 | 25 | Leftover counting bugs, with the speed unit reported as trimmed in normal pre-season weeks and the season multipliers that cancel the missed-session trim | 22 (part), 23 | Small | |
 | Later | Strength blocks and a third lift | 19 | Large | After v1.0 |
 

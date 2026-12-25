@@ -22,6 +22,7 @@ import { canRepeat, canSprintTired, firstTooClose, hasRepeats, repeatsBeside, ti
 import { activeSeasonPhase, isPostDay } from './season.js';
 import { canSnapshot, missedLoadMultiplier, prehabWeeksBefore, progressBefore, scoreOn } from './scoring.js';
 import { flyingFor, halveFlying, isFlying, sharpFlying, sprintsLately } from './speed.js';
+import { clearForHalf, cutShort, halfCategories, halfUnits, otherHalf, readyToSplit, weekCanSplit } from './speed-split.js';
 import { hasTopUp, isSharp, LAST_LIFT_DAY, SHARP_ONLY_DAYS, SHARP_RUN, sharpComing, sharpDay, sharpFirst, TAPER_SHARE, TOP_UP, topUpDays } from './taper.js';
 import { ARM_CARE, HARD_THROW_GAP, isHardThrow, nearTournament, plansHardThrows, throwFits, THROWING_CAT, throwStepFor, tickedHardThrows } from './throwing.js';
 import { assumeDone, checksOn, firstRuns, isExplained, isJustBack, returnOn, standings } from './time-away.js';
@@ -69,6 +70,8 @@ export function buildQueue(n, categories, colorKey){
   while(extra > 0){ queue.push(categories[i % total]); i++; extra--; }
   return queue;
 }
+// Speed's part of a day. A half has all of its own exercises, however few units it is.
+export const speedQueue = (d, categories) => d.speedPart ? halfCategories(d, categories) : buildQueue(d.counts.red, categories, 'red');
 export function withOccurrence(queue){
   const seen = {};
   return queue.map(cat=>{
@@ -156,6 +159,7 @@ const PLACE_PENALTY = {
   backToBackLift: 6,
   liftDayBeforeSprint: 6,   // sprinting on legs sore from yesterday's lift
   liftDayAfterSprint: 3,
+  busyDayBeforeHalf: 4,     // a short speed day is best after the rest day
   sandwich: 4,              // lift / sprint / lift
   sprintWithLift: 2,        // one long high day: sprint first, then lift
   liftBeforeHard: 10,       // heavy legs at tomorrow's game or practice
@@ -333,6 +337,7 @@ export function computeCustomWeek(dates){
       const p = plan ? plan.counts : (lockedDayPrescriptions[d.dateStr] || {});
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
+      d.speedPart = (plan && plan.speedPart) || 0;
       // A finished day is a taper day only if it was one then.
       if(plan && !planIsOpen(plan)){ d.taperShare = plan.taper || 1; if(!plan.taper) d.taper = null; d.deload = !!plan.deload; }
       if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
@@ -366,6 +371,19 @@ export function computeCustomWeek(dates){
       skillTarget = Math.max(0, skillTarget - (removed.skill || 0));
     }
   });
+
+  // The halves of a split speed day that are already done, started, locked or cut short by a low
+  // check-in. Only the other half is still to be placed, and only while the week allows two. What
+  // a low check-in cut short stays on its own day, a whole speed day too.
+  const canSplit = weekCanSplit(info, { units: targetsRequested.redTarget, phase, smaller: deload || lowWeeks > 0 || redMultiplier < 1 });
+  // Low, marked off or changed, or started with no speed left on it: the day's speed is used up.
+  const lowSpeed = info.filter(d=>!(d.fixed && d.counts.red > 0) && cutShort(d) !== undefined).map(d=>({ d, part: cutShort(d), here: !d.fixed && !d.status.isOff && !daySubstitutions[d.dateStr] }));
+  const lowWhole = (lowSpeed.find(x=>x.here && !x.part) || { d: null }).d, lowHalves = lowSpeed.filter(x=>x.here && x.part);
+  const speedFixed = info.filter(d=>d.fixed && d.counts.red > 0 && !d.speedGone);
+  const started = speedFixed.some(d=>!d.speedPart) ? [] : speedFixed.map(d=>({ d, part: d.speedPart })).concat(lowSpeed.filter(x=>x.part));
+  const halvesLeft = !started.length ? 0 : lowHalves.length + (canSplit && started.every(x=>x.part === started[0].part) ? 1 : 0);
+  if(started.length) redTarget = lowHalves.concat(halvesLeft > lowHalves.length ? { part: otherHalf(started[0].part) } : []).reduce((s, x)=>s + halfUnits(targetsRequested.redTarget, x.part), 0);
+  else if(lowSpeed.some(x=>x.here ? !canSprint(x.d) : redTarget === targetsRequested.redTarget)) redTarget = 0;
 
   // One that was missed doesn't close the week.
   if(oneLift && info.some(d=>d.fixed && d.counts.orange > 0 && !d.liftsGone && (d.dateStr >= todayStr || liftsTicked(d)))) orangeTarget = 0;
@@ -414,7 +432,7 @@ export function computeCustomWeek(dates){
   }
   // On a day with a full lift or speed session (or both), extra conditioning
   // or skill is kept to a one-block touch so the day stays one session long.
-  const heavyDay = d => d.counts.orange >= 3 || d.counts.red >= 3 || (d.counts.orange > 0 && d.counts.red > 0);
+  const heavyDay = d => d.counts.orange >= 3 || d.counts.red >= 3 || !!d.speedPart || (d.counts.orange > 0 && d.counts.red > 0);
   function isSafeForSkill(d){
     // Throwing is low-CNS and belongs near game days; layout/contested work is
     // the part that needs a buffer, which the taper note calls out.
@@ -547,13 +565,15 @@ export function computeCustomWeek(dates){
   // combination of a rest day, one Red day and one or two Orange days is scored
   // and the best kept (a few hundred options). Placing them one after another
   // let the first claim the slot the next needed.
-  function placeRestRedAndOrange(){
+  // `split` tries two short speed days (see speed-split.js). It returns whether it placed them.
+  function placeRestRedAndOrange(split){
     const room = d => Math.max(0, Math.min(Math.floor(dayLoadCap(d) - totalLoad(d)), isReentryDay(d) ? REENTRY_SESSION_MAX : 99));
     // The day after a hard day only has accelerations, so it is used only when no clearer
-    // day is free. Speed is never split: a day that already has some is the week's speed day.
+    // day is free. Speed is never split: a day that already has some is the week's speed day,
+    // unless it is one half of a pair.
     const fixedRed = info.filter(d=>d.fixed && d.counts.red > 0 && !d.speedGone);
     const canRun = catsForPlan('red').some(c=>c.key === 'acceleration');
-    const speedDays = redTarget > 0 && !fixedRed.length ? trainPool.filter(d=>canSprint(d) && room(d) > 0) : [];
+    const speedDays = redTarget > 0 && !fixedRed.length ? trainPool.filter(d=>canSprint(d) && room(d) > 0 && (!lowWhole || d === lowWhole)) : [];
     const orangeDays = orangeTarget > 0 ? trainPool.filter(canLift) : [];
     const fixedOrange = info.filter(d=>d.fixed && d.counts.orange > 0 && !d.liftsGone);
     const isLastLift = d => !!d.taper && isMainEvent(d.taper.event) && d.taper.daysOut <= LAST_LIFT_DAY + 2;
@@ -563,19 +583,30 @@ export function computeCustomWeek(dates){
       orangeOptions.push([a]);
       if(orangeTarget >= 4) orangeDays.slice(i+1).forEach(b=>orangeOptions.push([a, b]));
     });
-    const search = redDays=>{
+    // Each option is the days that would have speed: none, one, or the halves of a split.
+    const whole = days => [[]].concat(days.map(d=>[{ d, part: 0 }]));
+    const half = (d, part) => ({ d, part, units: halfUnits(targetsRequested.redTarget, part) });
+    const halfFits = x => trainPool.indexOf(x.d) >= 0 && canSprint(x.d) && clearForHalf(x.d) && room(x.d) >= x.units;
+    const apart = (a, b) => Math.abs(daysBetween(a.dateStr, b.dateStr)) >= 2;
+    const liftOn = (date, opt) => fixedOrange.concat(opt).some(o=>o.dateStr === date);
+    // With `than`, only plans that lift as much, on as many days and no closer to hard days or to each other.
+    const search = (options, than)=>{
       let best = null;
       restOptions.forEach(rest=>{
-        [null].concat(redDays).forEach(r=>{
-          if(r && r === rest) return;
+        options.forEach(speed=>{
+          const r = speed.length ? speed[0].d : null, halves = !!r && !!speed[0].part;
+          if(speed.some(x=>x.d === rest)) return;
           orangeOptions.forEach(opt=>{
             if(rest && opt.indexOf(rest) >= 0) return;
             const shared = !!r && opt.indexOf(r) >= 0;
+            // Never on or after a lift. Nor is there one on Sunday, because next week's speed day is often Monday.
+            const sunday = opt.some(o=>o.idx === 6);
+            if(halves && (sunday || speed.some(x=>[0, -1].some(n=>liftOn(addDays(x.d.dateStr, n), opt))))) return;
             let redCap = RED_SESSION_MAX;
             if(r && hard(r.prev)) redCap = Math.min(redCap, AFTER_HARD_RED_MAX);
             if(r && r.cls === 'semi') redCap = Math.min(redCap, PICKUP_RED_MAX);
             if(shared) redCap = Math.min(redCap, SHARED_DAY_RED_MAX);
-            const redPlaced = r ? Math.max(0, Math.min(redTarget, room(r), redCap)) : 0;
+            const redPlaced = halves ? speed.reduce((s, x)=>s + x.units, 0) : r ? Math.max(0, Math.min(redTarget, room(r), redCap)) : 0;
             const caps = opt.map(o=>{
               let cap = Math.min(ORANGE_SESSION_MAX, room(o) - (o === r ? redPlaced : 0));
               if(isSessionDay(o)) cap = Math.min(cap, HARD_DAY_ORANGE_MAX);
@@ -589,19 +620,24 @@ export function computeCustomWeek(dates){
             const lifts = fixedOrange.length + liftDays.length;
             if(lifts < minLifts) score += PLACE_PENALTY.missedLift * (minLifts - lifts);
             if(redTarget > 0 && !fixedRed.length && !redPlaced) score += PLACE_PENALTY.missedSpeed;
-            if(liftDays.length === 1 && !fixedOrange.length && orangeTarget >= 4) score += PLACE_PENALTY.singleLiftDay;
+            if(liftDays.length === 1 && !fixedOrange.length && orangeTarget >= 4) score += PLACE_PENALTY.singleLiftDay * (started.length ? 2 : 1);
             if(rest) score += restCost(rest);
             // A short speed day after a hard one is still the week's speed session, so its size
             // doesn't count against it.
             if(redPlaced) score += sprintCost(r) - (isDayAfterHard(r) && redPlaced < redTarget ? PLACE_PENALTY.unplacedUnit : 0);
-            liftDays.forEach(o=>{ score += liftCost(o); });
+            // Once a half is done the week keeps to the plan it was in: two lifts, and none on Sunday.
+            if(started.length && sunday) score += PLACE_PENALTY.liftBeforeHard;
+            let strain = liftDays.reduce((s, o)=>s + liftCost(o), 0);
             if(wantsLastLift && !liftDays.some(isLastLift)) score += PLACE_PENALTY.noLastLift;
             if(redPlaced && liftDays.indexOf(r) >= 0) score += PLACE_PENALTY.sprintWithLift;
-            const reds = fixedRed.concat(redPlaced ? [r] : []);
+            const reds = fixedRed.concat(redPlaced ? speed.map(x=>x.d) : []);
             const oranges = fixedOrange.concat(liftDays);
             oranges.forEach((a, i)=> oranges.slice(i+1).forEach(b=>{
-              if(Math.abs(daysBetween(a.dateStr, b.dateStr)) === 1) score += PLACE_PENALTY.backToBackLift;
+              if(Math.abs(daysBetween(a.dateStr, b.dateStr)) === 1) strain += PLACE_PENALTY.backToBackLift;
             }));
+            if(than && (orangePlaced < than.orangePlaced || lifts < than.lifts || strain > than.strain)) return;
+            score += strain;
+            if(halves) speed.forEach(x=>{ const y = info[x.d.idx - 1]; if(y && y !== rest && y.cls !== 'off') score += PLACE_PENALTY.busyDayBeforeHalf; });
             reds.forEach(rd=>{
               let before = false, after = false;
               oranges.forEach(o=>{
@@ -612,40 +648,86 @@ export function computeCustomWeek(dates){
               if(before && after) score += PLACE_PENALTY.sandwich;
             });
             // Ties go to the earlier sprint day, then the earlier lifts, then the earlier rest day.
-            const tie = (r ? r.idx : 9) * 100 + opt.reduce((s,o)=>s + o.idx, 0) + (rest ? rest.idx : 9) / 10;
+            const tie = (started.length ? 0 : r ? r.idx : 9) * 100 + opt.reduce((s,o)=>s + o.idx, 0) + (rest ? rest.idx : 9) / 10;
             if(!best || score < best.score - 1e-9 || (Math.abs(score - best.score) < 1e-9 && tie < best.tie)){
-              best = { score, tie, rest, r, redPlaced, opt, amts };
+              best = { score, tie, rest, r, speed, redPlaced, opt, amts, orangePlaced, lifts, strain };
             }
           });
         });
       });
       return best;
     };
-    let best = search(speedDays.filter(d=>!isDayAfterHard(d)));
-    if(!best.redPlaced && canRun && speedDays.some(isDayAfterHard)) best = search(speedDays.filter(isDayAfterHard));
+    let best;
+    if(started.length){
+      // A half that is low stays where it is, and the other goes on any day clear of it, or nowhere.
+      const low = lowHalves.map(x=>half(x.d, x.part)).filter(halfFits), had = started.map(x=>x.d);
+      const others = halvesLeft > low.length ? info.map(d=>half(d, otherHalf(started[0].part))).filter(x=>halfFits(x) && had.every(d=>apart(d, x.d))) : [];
+      best = (low.length ? search([low]) : null) || search([[]]);
+      const both = split && others.length ? search(others.map(x=>low.concat(x)), best) : null;
+      if(split && !both) return false;
+      best = both || best;
+    } else {
+      best = search(whole(speedDays.filter(d=>!isDayAfterHard(d))));
+      if(!best.redPlaced && canRun && speedDays.some(isDayAfterHard)) best = search(whole(speedDays.filter(isDayAfterHard)));
+      if(split){
+        const firsts = speedDays.map(d=>half(d, 1)).filter(halfFits), pairs = [];
+        firsts.forEach(a=>speedDays.map(d=>half(d, 2)).forEach(b=>{ if(b.d.idx - a.d.idx >= 2 && halfFits(b)) pairs.push([a, b]); }));
+        // One lift day a week leaves nowhere to move it after an Easy check-in.
+        const two = pairs.length && best.lifts !== 1 ? search(pairs, best) : null;
+        if(!two) return false;
+        best = two;
+      }
+    }
     if(best.rest) best.rest.isRest = true;
-    if(best.r) best.r.counts.red += best.redPlaced;
+    best.speed.forEach(x=>{ x.d.counts.red += x.part ? x.units : best.redPlaced; x.d.speedPart = x.part; });
     best.opt.forEach((d, i)=>{ d.counts.orange += best.amts[i]; });
-    unplaced.red = redTarget - best.redPlaced;
+    unplaced.red = started.length ? 0 : redTarget - best.redPlaced;   // a half that goes is left out on purpose
     unplaced.orange = orangeTarget - best.amts.reduce((s,x)=>s+x, 0);
+    return true;
   }
-  placeRestRedAndOrange();
 
   // Conditioning and skill fill the easier days: open and pickup days that are
   // not the rest day. Conditioning also stays off pickup days (the pickup is
   // the running) and off the one long day that holds both sprints and a lift;
   // these are pool rules, so the fallback below cannot override them.
-  const lightPool = info.filter(d=>!unavailable(d) && !d.isRest && (d.cls === 'open' || d.cls === 'semi'));
-  const bluePool = lightPool.filter(d=>!d.taper && blueClearOfGames(d) && d.cls !== 'semi' && !(d.counts.red > 0 && d.counts.orange > 0));
-  unplaced.blue = allocateBlocks(blueTarget, 'blue', isSafeForBlue, bluePool, {maxDaySplit:2, blockMax: post ? 1 : undefined, hardSafety:false,
-    dayMaxFn: d => heavyDay(d) ? 1 : BLUE_SESSION_MAX,
-    // Conditioning the day before sprints blunts the sprints; after them on the
-    // same day (a high/low "high" day) is the lesser cost.
-    extraPenalty: d => (hasOn(1, d, 'red') ? 5 : 0) + (d.counts.red > 0 ? 2 : 0) + (hasOn(-1, d, 'red') ? 2 : 0) + (hard(d.prev) ? 3 : 0)});
-  // Skill work is the cheapest quality to fit — low CNS cost, no equipment —
-  // so it spreads across up to three days and can share pickup days.
-  unplaced.skill = allocateBlocks(skillTarget, 'skill', isSafeForSkill, lightPool, {maxDaySplit:3, blockMax:2, avoidAdjacentTo:[], hardSafety:false,
-    dayMaxFn: d => (d.counts.red > 0 && d.counts.orange > 0) ? 0 : heavyDay(d) || d.taper ? 1 : d.cls === 'semi' ? 2 : 3});
+  let lightPool;
+  function placeBlueAndSkill(){
+    lightPool = info.filter(d=>!unavailable(d) && !d.isRest && (d.cls === 'open' || d.cls === 'semi'));
+    const bluePool = lightPool.filter(d=>!d.taper && blueClearOfGames(d) && d.cls !== 'semi' && !(d.counts.red > 0 && d.counts.orange > 0));
+    unplaced.blue = allocateBlocks(blueTarget, 'blue', isSafeForBlue, bluePool, {maxDaySplit:2, blockMax: post ? 1 : undefined, hardSafety:false,
+      dayMaxFn: d => heavyDay(d) ? 1 : BLUE_SESSION_MAX,
+      // Conditioning the day before sprints blunts the sprints; after them on the
+      // same day (a high/low "high" day) is the lesser cost.
+      extraPenalty: d => (hasOn(1, d, 'red') ? 5 : 0) + (d.counts.red > 0 ? 2 : 0) + (hasOn(-1, d, 'red') ? 2 : 0) + (hard(d.prev) ? 3 : 0)});
+    // Skill work is the cheapest quality to fit — low CNS cost, no equipment —
+    // so it spreads across up to three days and can share pickup days.
+    unplaced.skill = allocateBlocks(skillTarget, 'skill', isSafeForSkill, lightPool, {maxDaySplit:3, blockMax:2, avoidAdjacentTo:[], hardSafety:false,
+      dayMaxFn: d => (d.counts.red > 0 && d.counts.orange > 0) ? 0 : heavyDay(d) || d.taper ? 1 : d.cls === 'semi' ? 2 : 3});
+  }
+  // The second short speed day is kept only if no conditioning or disc work is lost for it, or
+  // moves onto a speed day, and no conditioning moves onto a lift day.
+  function placeTraining(){
+    const take = () => ({ unplaced: Object.assign({}, unplaced), days: info.map(d=>({ counts: Object.assign({}, d.counts), isRest: !!d.isRest, speedPart: d.speedPart || 0 })) });
+    const put = kept => { Object.assign(unplaced, kept.unplaced); info.forEach((d, i)=>{ Object.assign(d, kept.days[i], { counts: Object.assign({}, kept.days[i].counts) }); }); };
+    const place = split => placeRestRedAndOrange(split) && (placeBlueAndSkill(), true);
+    const total = of => info.reduce((s, d)=>s + of(d.counts), 0);
+    // Conditioning drills are counted too, because a day has two at most.
+    const costs = () => [unplaced.blue, unplaced.skill, total(c=>c.red > 0 ? c.blue : 0), total(c=>c.red > 0 ? c.skill : 0), total(c=>c.orange > 0 ? c.blue : 0), -total(c=>Math.min(2, c.blue))];
+    const empty = take();
+    place(false);
+    if(started.length ? halvesLeft === lowHalves.length : !canSplit || lowSpeed.length || redTarget < targetsRequested.redTarget || !readyToSplit(dates[0])) return;
+    const one = take(), before = costs();
+    put(empty);
+    if(!place(true) || costs().some((cost, i)=>cost > before[i])) put(one);
+  }
+  placeTraining();
+  // A sore spot, pain or illness since the last accelerations: a half still to come has only those.
+  // On a day already started or locked the rest is taken out later (see clearOfHardDays).
+  info.forEach(d=>{
+    if(!d.speedPart || (d.fixed && !planIsOpen(d.plan)) || sprintsLately(d.dateStr)) return;
+    d.speedEased = true;
+    if(!d.fixed) d.counts.red = 1;
+  });
 
   // A main taper without a practice has one short running session instead.
   const topUpDay = info.some(d=>d.plan && hasTopUp(d.plan)) ? null : topUpDays(info.filter(d=>lightPool.indexOf(d) >= 0 && d.taper && !d.counts.blue && !hard(d.next) && !exerciseBlocked(findExercise(TOP_UP))))[0];
@@ -770,6 +852,7 @@ export function computeCustomWeek(dates){
   const plannedExercises = d => Object.keys(d.counts).reduce((sum, c)=> sum + (d.counts[c] <= 0 ? 0
       : c === 'blue' ? Math.min(2, d.counts.blue)
       : c === 'orange' && d.lifts !== 'advanced' ? liftCount(d.counts.orange, onlyLift(d), catsForPlan(c, undefined, d.lifts).length)
+      : c === 'red' ? speedQueue(d, catsForPlan(c)).length
       : buildQueue(d.counts[c], catsForPlan(c), c).length), 0) +
     d.prehab.reduce((sum, k)=> sum + prehabSize(k), 0) +
     (TRAINABLE.some(k=>d.counts[k] > 0) || d.cls === 'semi' ? 1 : 0);
@@ -824,9 +907,9 @@ export function computeCustomWeek(dates){
       return x ? speedOn(x) : !!plan && (plan.counts.red > 0 || plan.rows.some(r=>isSharp(r.slotKey)));
     });
     // Two speed days cut short in a row: build-up runs come first.
-    let lost = speedDaysLostBefore(dates[0]), cutShort = lost >= SPEED_DAYS_LOST;
-    info.forEach(d=>{ lost = speedDaysLost(lost, { red: d.counts.red, trimmed: changesDay(d), plan: d.plan }); cutShort = cutShort || lost >= SPEED_DAYS_LOST; });
-    const clear = d => !d.status.isOff && !d.taper && !speedOn(d) && !speedBeside(d) && !isNearHardDay(d) && !isReentryDay(d) && !cutShort && canSprintTired(d);
+    let lost = speedDaysLostBefore(dates[0]), tooManyLost = lost >= SPEED_DAYS_LOST;
+    info.forEach(d=>{ lost = speedDaysLost(lost, { red: d.counts.red, trimmed: changesDay(d), plan: d.plan, half: d.speedPart }); tooManyLost = tooManyLost || lost >= SPEED_DAYS_LOST; });
+    const clear = d => !d.status.isOff && !d.taper && !speedOn(d) && !speedBeside(d) && !isNearHardDay(d) && !isReentryDay(d) && !tooManyLost && canSprintTired(d);
     // Never on Sunday, because next week's speed day is often Monday.
     // The day a low check-in took them from stays the only one that could have them.
     const lowOn = d => !!(readinessCache[d.dateStr] || {}).repeats && changesDay(d);
@@ -955,11 +1038,12 @@ export function computeCustomWeek(dates){
     info.forEach(d=>{
       if(d.status.isOff) return;
       if(lost >= SPEED_DAYS_LOST && allowed && !d.repeats && !d.counts.red && !changesDay(d) && !(d.back && !d.back.top) && !d.taper && d.cls === 'open' && !d.isRest && !unavailable(d) &&
-        !hard(d.next) && !hard(d.prev) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0)){
+        !hard(d.next) && !hard(d.prev) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0) &&
+        !info.some(x=>x.idx > d.idx && x.speedPart && x.counts.red > 0)){   // the week's other half comes first
         d.buildUps = true;
         lost = 0;
       }
-      lost = speedDaysLost(lost, { red: d.counts.red, trimmed: changesDay(d), plan: d.plan });
+      lost = speedDaysLost(lost, { red: d.counts.red, trimmed: changesDay(d), plan: d.plan, half: d.speedPart });
     });
   }
   placeBuildUps();

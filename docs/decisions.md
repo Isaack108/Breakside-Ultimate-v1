@@ -16,6 +16,20 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Some Advanced weeks have two short speed days
+
+PR 24 of the [change plan](research/change-plan.md#17-second-speed-day), built: change 17. The rules are in [training-principles.md](training-principles.md#two-short-speed-days), and the reasons in [the plan](plans/pr-24.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
+
+- **The same work is split, and none is added.** Nobody counts the fast runs at practice, and 7–8 a week can already tire hamstrings.
+- **Not in pre-season.** Repeat sprints need the same clear days, and three hard sprint days are more than the evidence covers.
+- **The second day never costs anything else.** The first design always put it the day after a lift, so the two days are now chosen together with the lifts and the rest day, or the week keeps one. If a game or practice added later in the week takes that room, the second half is dropped and nothing replaces it.
+- **Few weeks with a hard practice have room.** The change plan allows one hard day, but that day, the days either side of it and two lifts rarely leave two clear days.
+- **All the jumps and stops are on the first day,** so the second has no jumps from the speed exercises.
+- **A later half has accelerations only after a sore spot in the leg, pain or illness,** the same order as elsewhere in the app.
+- **In-season, point-length repeats give way** to the bike or tempo when they would fall next to either day.
+- **A low check-in writes down which speed day it cut short,** at every stage. Before, a practice added the day after a Lighter speed day brought the whole session back later in the week.
+- **On the previous version** a short speed day shows full sets, so twice the sprints, until that device updates. Exercises, ticks and scores are the same.
+
 ### Repeat sprints get their own day or are skipped, and shuttles go
 
 PR 23 of the [change plan](research/change-plan.md#16-repeat-sprints), built: change 16. The rules are in [training-principles.md](training-principles.md#repeat-sprints), and the reasons in [the plan](plans/pr-23.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer option each time:
@@ -171,7 +185,7 @@ PR 13 of the [change plan](research/change-plan.md#10-hard-work-next-to-hard-day
 - **Hard drills are left out the day after too,** and on the hard day itself. Option B names only the day before.
 - **Four drills count as hard although their limit tags are lighter:** cone reads, ladder exits, box-outs and throw-and-chase all end in a sprint or a jump. That leaves one easy drill of each kind, so these days vary less.
 - **Speed on a pickup day is at most 2 units,** in every week. More of it lands there now that the day after a hard day is avoided, and the pickup is running too. In weeks with several pickups this can also move lifts, and some in-season weeks have one shorter lift.
-- **Speed is never split.** With 1 unit on the day after a hard day, the rest would otherwise have come back as a second speed day.
+- **Speed is never split.** (Replaced for some Advanced weeks: see [two short speed days](#some-advanced-weeks-have-two-short-speed-days).) With 1 unit on the day after a hard day, the rest would otherwise have come back as a second speed day.
 - **Speed that a new game takes off a started day moves to a clearer day.** Speed that a low check-in took never does.
 - **A stand-in has a slot of its own,** like the check-in's, so a tick stays with its drill.
 - **On the previous version, a started day still shows the hard work.** Nothing is overwritten in a loop.

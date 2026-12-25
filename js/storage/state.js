@@ -155,6 +155,7 @@ export async function freezeDay(d, rows, why, preview){
   if(d.groinSets && d.groinSets !== d.nordicSets) plan.groinSets = d.groinSets;
   if(d.nordicShort) plan.nordicShort = true;
   if(d.flying) plan.flying = d.flying;
+  if(d.speedPart) plan.speedPart = d.speedPart;
   if(d.jumps) plan.jumps = d.jumps;
   if(d.landingSmall) plan.landingSmall = true;
   if(throwsOn(plan)) plan.throwStep = d.throwStep;

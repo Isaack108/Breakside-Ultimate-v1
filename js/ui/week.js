@@ -178,7 +178,7 @@ export async function renderDays(){
     (post ? 'One light lift and up to two easy aerobic sessions, and short prevention work.' : 'Targets — Orange ' + targets.orangeTarget + ' · Red ' + targets.redTarget + ' · Blue ' + targets.blueTarget +
     ' · Skill ' + targets.skillTarget + ' units. Red is set by ' + highIntensityCount + ' high-intensity game' +
     (highIntensityCount===1?'':'s') + '; Blue scales inversely to ' + totalGameLoad + ' game-load points. ' +
-    (taperFor ? 'This is a taper week, so both are smaller; ' : week.minLifts > 0 && targets.redTarget > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?'':'s') + ' and one speed session are kept every week; '
+    (taperFor ? 'This is a taper week, so both are smaller; ' : week.minLifts > 0 && targets.redTarget > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?'':'s') + ' and one speed session are kept every week' + (days.some(d=>d.speedPart) ? ', and this week the speed session is split over two short days; ' : '; ')
       : week.minLifts > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?' is':'s are') + ' kept every week (your limits leave no speed work); '
       : targets.redTarget > 0 ? 'One speed session is kept every week (your limits leave no lifting); ' : '') +
     (week.restDay ? 'rest day: ' + week.restDay.day + '.' : 'rest: a day you marked off.')) +

@@ -17,12 +17,12 @@ import { doseLifts, LIFT_KINDS, liftKindOf, liftKindsFor, liftSlot, liftTarget, 
 import { catsForPlan, exerciseBlocked, isAboveStage, isBuild } from './limits.js';
 import {
   blueTemplate, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
-  SKILL_ROTATION, withOccurrence
+  SKILL_ROTATION, speedQueue, withOccurrence
 } from './planner.js';
 import { BALANCE_PART, doseSession, HAMSTRING_CAT, isBeforeLandings, samePart, SESSION_WARM_UP, warmUpParts } from './practice.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
 import { doseRepeats } from './repeat-sprints.js';
-import { BUILD_UPS, CHECK_IN_HISTORY_DAYS, isEasyScale } from './readiness.js';
+import { BUILD_UPS, changesDay, CHECK_IN_HISTORY_DAYS, getReadinessScale, isEasyScale } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
@@ -270,10 +270,10 @@ function buildWeekRows(days){
         // categories, and topping the session back up from what is left gave
         // doubles like Back Squat and Front Squat on one day; a shorter session
         // is the point. (Without limits no plan repeats a category anyway.)
-        withOccurrence(buildQueue(n, categories, color)).filter(item=> item.occurrence === 0).forEach(item=>{
+        withOccurrence(color === 'red' ? speedQueue(d, categories) : buildQueue(n, categories, color)).filter(item=> item.occurrence === 0).forEach(item=>{
           const slotKey = wd + ':' + color + ':' + item.cat.key + ':' + item.occurrence + (item.cat.key === THROWING_CAT && d.hardThrows ? HARD_SLOT : '');
           const usageKey = color + ':' + item.cat.key;
-          const usageIndex = categoryUsage[usageKey] || 0;
+          const usageIndex = color === 'red' && d.speedPart ? 0 : categoryUsage[usageKey] || 0;   // both halves have the same sprints
           countUse(d, color, item.cat.key);
           const pick = choose(item.cat, slotKey, usageIndex, color === 'orange' ? liftSeed : weekSeed);
           if(!pick.defaultEx) return;
@@ -453,12 +453,17 @@ export async function loadWeekData(mondayStr){
 // the week a skipped day lives in. Recent weeks are scored on load, oldest
 // first so their missed-session signal feeds the newer weeks' targets.
 // Saves a check-in. If it takes out the day's repeat sprints, that is written down now, so
-// changing another day later doesn't bring them back there (see placeRepeats).
+// changing another day later doesn't bring them back there (see placeRepeats). The same goes for
+// a speed day, with which half it was, or 0 for a whole one (see cutShort in speed-split.js). If the
+// day has lost its speed since an earlier low check-in, what that one wrote down still holds.
 export async function logCheckIn(dateStr, state){
-  await saveReadiness(dateStr, state);
-  if(readinessCache[dateStr].repeats) return;
-  const d = (await loadWeekData(mondayOf(dateStr))).week.days.find(x=>x.dateStr === dateStr);
-  if(removedUnits(d).repeats) await saveReadiness(dateStr, Object.assign({}, readinessCache[dateStr], { repeats:true }));
+  const dayNow = async () => (await loadWeekData(mondayOf(dateStr))).week.days.find(x=>x.dateStr === dateStr);
+  // Read first, because the answers can change what the rest of the week allows.
+  const before = await dayNow(), low = changesDay({ readinessScale: getReadinessScale(Object.assign({}, state, { logged:true })) });
+  const speedPart = (before.planned || {}).red > 0 ? before.speedPart || 0 : changesDay(before) ? (readinessCache[dateStr] || {}).speedPart : undefined;
+  await saveReadiness(dateStr, Object.assign({}, state, low && speedPart !== undefined ? { speedPart } : {}));
+  if(readinessCache[dateStr].repeats || !removedUnits(await dayNow()).repeats) return;
+  await saveReadiness(dateStr, Object.assign({}, readinessCache[dateStr], { repeats:true }));
 }
 export async function snapshotRecentWeeks(){
   const mondays = [];

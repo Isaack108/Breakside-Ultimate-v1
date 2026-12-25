@@ -440,7 +440,7 @@ test('ticking what stands in for harder work keeps it, and never counts as the h
 test('from Advanced to Build, a locked day keeps only what Build has open, at Build\'s dose', async () => {
   for(const tests of [[], CLEAN]) for(const week of [7, 14]){
     const app = await build({ ...SETTLED, tests, settings2: { tier: 'advanced', tierUnlockedAt: add(MON, -42) } });
-    const w = await app.openWeek(add(MON, week)), d = w.days.find(x => x.counts.red > 0);
+    const w = await app.openWeek(add(MON, week)), d = w.days.find(x => rows(w, x.dateStr).some(r => r.catKey === 'multidirectional_cod'));
     await app.call('lockDay', d.dateStr, d, rows(w, d.dateStr));
     await app.call('goBackTo', 'build');
     const cut = rows(await app.openWeek(add(MON, week)), d.dateStr).find(r => r.catKey === 'multidirectional_cod');
