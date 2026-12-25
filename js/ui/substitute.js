@@ -60,7 +60,8 @@ export function renderSubstituteModal(dayInfo){
   }
 
   // No throwing or footwork in the easy weeks after a season.
-  const offered = options.filter(o=>o.color !== 'skill' || dayInfo.phase !== 'postseason');
+  // Nor conditioning in a long taper, or lifts close to a tournament.
+  const offered = options.filter(o=>(o.color !== 'skill' || dayInfo.phase !== 'postseason') && (o.color !== 'blue' || !dayInfo.taper) && (o.color !== 'orange' || !dayInfo.liftsClosed));
   let selectedSubstitute = null;
   $('#hp-substitute-options').innerHTML = offered.map(opt=>
     '<div class="hp-substitute-option" data-color="' + opt.color + '">' +

@@ -1,17 +1,17 @@
 // Builds the week: how many units of each kind of work, and on which days.
 import { findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
-import { addDays, dayOfWeekName, daysBetween } from '../util.js';
+import { addDays, dayOfWeekName, daysBetween, mondayOf } from '../util.js';
 import {
   checklistCache, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
   lockedDayPrescriptions, planCache, planIsOpen, readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from './build.js';
-import { dayClass, getEffectiveStatus, sessionOn } from './calendar.js';
-import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, speedLostToHardDay } from './hard-days.js';
+import { dayClass, getEffectiveStatus, isMainEvent, sessionOn, taperLength, taperOn } from './calendar.js';
+import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, liftsTicked, speedLostToHardDay } from './hard-days.js';
 import { hasLanding, landingDaysPerWeek, landingDrills, landsSmall } from './landing.js';
 import { liftCount, liftsTooHard, planLifts, stepForStored } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAdvanced } from './limits.js';
-import { HAMSTRING_CAT, nordicSetsFor } from './practice.js';
+import { COPENHAGEN, HAMSTRING_CAT, NORDIC, nordicSetsFor } from './practice.js';
 import { getProgressionMultipliers, getProgressionWeek } from './progression.js';
 import {
   BUILD_UPS, changesDay, getReadinessScale, hasSoreSpot, hasUpperSpot, isEasyScale, isTrimmed, lowerBand, lowWeeksBefore, settledScale, SPEED_DAYS_LOST, speedDaysLost,
@@ -19,7 +19,8 @@ import {
 } from './readiness.js';
 import { activeSeasonPhase, isPostDay } from './season.js';
 import { canSnapshot, missedLoadMultiplier, prehabWeeksBefore, progressBefore, scoreOn } from './scoring.js';
-import { flyingFor, isFlying } from './speed.js';
+import { flyingFor, halveInTaper, isFlying, sharpFlying, sprintsLately } from './speed.js';
+import { hasTopUp, isSharp, LAST_LIFT_DAY, SHARP_ONLY_DAYS, SHARP_RUN, sharpComing, sharpDay, sharpFirst, TAPER_SHARE, TOP_UP, topUpDays } from './taper.js';
 import { ARM_CARE, HARD_THROW_GAP, isHardThrow, nearTournament, plansHardThrows, throwFits, THROWING_CAT, throwStepFor, tickedHardThrows } from './throwing.js';
 import { assumeDone, checksOn, firstRuns, isExplained, isJustBack, returnOn, standings } from './time-away.js';
 
@@ -161,17 +162,20 @@ const PLACE_PENALTY = {
   liftAfterHard: 3,
   liftBetweenHard: 6,       // on top of both, for a day with a hard session either side
   liftOnHardDay: 12,        // after practice, only when nothing else fits
+  noLastLift: 6,            // no lift 5-7 days before a main event, when a day is free for it
   sprintAfterHard: 5,
   sprintOnPickupDay: 7,     // the pickup is already running; sprints go elsewhere when they can
   restOnCleanDay: 3,        // a day clear of hard sessions is a good training day
   restAfterHard: 1,
   restBeforeHard: 0.5
 };
+const MOSTLY_TAPER = 4;            // early taper days in a week
 // The squeezed placements above are kept short.
 const SHARED_DAY_RED_MAX = 2;     // speed and a lift on the same day
 const SHARED_DAY_ORANGE_MAX = 2;
 const HARD_DAY_ORANGE_MAX = 2;    // a lift after a game or practice
 const AFTER_HARD_RED_MAX = 1;     // accelerations only, the day after one
+const LAST_WEEK_ORANGE_MAX = 3;   // one session in the last week before a main event
 const PICKUP_RED_MAX = 2;         // before a pickup, which is running too
 // The week's minimum number of lifts: two while building, one in-season,
 // since one heavy session a week is enough to hold strength.
@@ -193,7 +197,7 @@ const PREHAB_PER_WEEK = {
 };
 const BUSY_WEEK_SESSIONS = 2;
 // Days a tournament needs clear of Nordics, and between one Nordic session and the next.
-const NORDICS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
+const NORDICS_BEFORE_EVENT = 2, LIFTS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
 // A prehab block is only added to a day with room for it, so a lift day does
 // not end up at a dozen exercises. A pickup day's budget is lower because the
 // pickup itself comes on top.
@@ -249,10 +253,23 @@ export function computeCustomWeek(dates){
   const phase = activeSeasonPhase(dates[0]), post = phase === 'postseason';
   const seasonMult = SEASON_PHASES[phase].mult;
   const progWeek = getProgressionWeek(dates[0]);
-  const progMult = getProgressionMultipliers(progWeek);
   const steps = openStepsOn(dates);
   const lifts = planLifts(dates[0]);
-  info.forEach((d, i)=>{ d.phase = phase; d.openSteps = steps[i]; d.lifts = lifts; });
+  info.forEach((d, i)=>{ d.phase = phase; d.openSteps = steps[i]; d.lifts = lifts; d.taper = post ? null : taperOn(d.dateStr); d.taperShare = d.taper ? TAPER_SHARE : 1;
+    // The sharpening sprints are only for someone who has been sprinting.
+    d.canSharpen = !post && !exerciseBlocked(findExercise(SHARP_RUN)) && sprintsLately(d.dateStr);
+    // Nordics and Copenhagens never start, or gain a set, in a long taper.
+    const tapersFor = post ? null : d.taper ? d.taper.event : d.status.source === 'taper' && isMainEvent(d.status.event) ? d.status.event : null;
+    if(tapersFor){
+      const before = prehabWeeksBefore(mondayOf(addDays(tapersFor.start, -taperLength(tapersFor))));
+      d.nordicSets = Math.min(d.nordicSets, prehabSets(before.nordic)); d.groinSets = Math.min(d.groinSets, prehabSets(before.copenhagen));
+      d.newPrehab = [before.nordic ? null : NORDIC, before.copenhagen ? null : COPENHAGEN].filter(Boolean);
+    }
+  });
+  const taperWeek = info.some(d=>d.taper);
+  // A week that is mostly taper takes the place of the wave's easy week, so the two never add up.
+  const easyWeek = progWeek === 4 && info.filter(d=>d.taper).length < MOSTLY_TAPER;
+  const progMult = getProgressionMultipliers(progWeek === 4 && !easyWeek ? 1 : progWeek);
   const missedInfo = missedLoadMultiplier();
 
   const baseRed = highIntensityCount>=2 ? 3 : (highIntensityCount===1 ? 4 : 5);
@@ -282,6 +299,19 @@ export function computeCustomWeek(dates){
   const lowWeeks = lowWeeksBefore(dates[0]);
   if(lowWeeks && blueTarget) blueTarget = Math.max(1, Math.round(blueTarget / 2));
 
+  info.forEach(d=>{ d.prev = adjacentStatus(d.dateStr, -1); d.next = adjacentStatus(d.dateStr, 1); d.liftsClosed = !canLift(d); });
+  // A week with a long taper's early days is planned smaller, so what the taper leaves out isn't
+  // called trimmed: no conditioning, short throwing, and one lift at most once lifts are about to stop.
+  if(taperWeek){
+    const trains = d => d.cls === 'open' || d.cls === 'semi', normal = info.filter(d=>!d.taper && d.status.source === 'manual').length;
+    const lifting = info.some(d=>trains(d) && canLift(d));
+    if(!lifting) orangeTarget = 0;
+    else if(info.some(d=>d.taper && d.taper.daysOut < LAST_LIFT_DAY)) orangeTarget = Math.min(orangeTarget, LAST_WEEK_ORANGE_MAX);
+    if(!info.some(d=>trains(d) && canSprint(d))) redTarget = 0;
+    blueTarget = Math.round(blueTarget * normal / 7);
+    skillTarget = Math.round(skillTarget * (normal + info.filter(d=>d.taper).length * TAPER_SHARE) / 7);
+  }
+
   const targetsRequested = { redTarget, orangeTarget, blueTarget, skillTarget };
 
   // Frozen days (past, started or locked) keep their stored prescription and
@@ -289,7 +319,6 @@ export function computeCustomWeek(dates){
   // Either way their units come off the week's targets, so the rest of the
   // week is built around what is already fixed. Substituted days swap color.
   const substitutedDaysList = [];
-  info.forEach(d=>{ d.prev = adjacentStatus(d.dateStr, -1); d.next = adjacentStatus(d.dateStr, 1); });
   info.forEach(d=>{
     const subst = daySubstitutions[d.dateStr];
     const plan = d.status.isOff ? null : planCache[d.dateStr];
@@ -297,6 +326,8 @@ export function computeCustomWeek(dates){
       const p = plan ? plan.counts : (lockedDayPrescriptions[d.dateStr] || {});
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
+      // A finished day is a taper day only if it was one then.
+      if(plan && !planIsOpen(plan)){ d.taperShare = plan.taper || 1; if(!plan.taper) d.taper = null; }
       if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
         d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
         // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
@@ -306,7 +337,8 @@ export function computeCustomWeek(dates){
         } }
       d.speedGone = speedLostToHardDay(d);
       if(!d.speedGone) redTarget = Math.max(0, redTarget - d.counts.red);
-      orangeTarget = Math.max(0, orangeTarget - d.counts.orange);
+      d.liftsGone = d.liftsClosed && planIsOpen(plan) && !liftsTicked(d);
+      if(!d.liftsGone) orangeTarget = Math.max(0, orangeTarget - d.counts.orange);
       blueTarget = Math.max(0, blueTarget - d.counts.blue);
       skillTarget = Math.max(0, skillTarget - d.counts.skill);
     } else if(subst){
@@ -338,10 +370,10 @@ export function computeCustomWeek(dates){
     const st = idx >= 0 ? info[idx].status : getEffectiveStatus(neighborDate);
     return { meta: st.meta, isOff: st.isOff, source: st.source };
   }
-  const hard = isHardDay;
-  const isEventWindow = s => s.source === 'event' || s.source === 'taper' || s.source === 'recovery';
+  function hard(status){ return isHardDay(status); }
+  function isEventWindow(s){ return s.source === 'event' || s.source === 'taper' || s.source === 'recovery'; }
   // A game or hard practice you entered yourself, as opposed to a tournament window.
-  const isSessionDay = d => d.cls === 'blocked' && d.status.source === 'manual';
+  function isSessionDay(d){ return d.cls === 'blocked' && d.status.source === 'manual'; }
   const isFixed = d => !!d.fixed || !!daySubstitutions[d.dateStr];
   // In the week that holds today, a past day the app can never score (from
   // before you started using it) is history, not a place to put new work.
@@ -447,11 +479,17 @@ export function computeCustomWeek(dates){
     if(isSessionDay(d) || isReentryDay(d)) return false;
     if(!d.next.isOff && d.next.meta.buffersRed) return false;
     if(!d.prev.isOff && d.prev.meta.buffersRed && isEventWindow(d.prev)) return false;
+    // In a main event's last week the short sprints 2 or 3 days out are the only ones, also for
+    // someone who can't have those, such as after a sore leg.
+    if(d.taper && isMainEvent(d.taper.event) && d.taper.daysOut < SHARP_ONLY_DAYS && sharpComing(d.taper.event)) return false;
     return true;
   }
   // No lifting on the day either side of a tournament or tryout day itself;
-  // the taper and recovery windows are already off-limits.
+  // the taper and recovery windows are already off-limits. Nor in the 48 hours before one,
+  // however short its taper, or in the last days of a long taper.
   function canLift(d){
+    const toEvent = daysToNextEvent(d);
+    if((toEvent !== null && toEvent <= LIFTS_BEFORE_EVENT) || (d.taper && d.taper.daysOut < LAST_LIFT_DAY)) return false;
     return !(hard(d.next) && d.next.source === 'event') && !(hard(d.prev) && d.prev.source === 'event');
   }
   function liftCost(d){
@@ -461,6 +499,8 @@ export function computeCustomWeek(dates){
     if(before) c += PLACE_PENALTY.liftBeforeHard;
     if(after) c += PLACE_PENALTY.liftAfterHard;
     if(before && hard(d.prev)) c += PLACE_PENALTY.liftBetweenHard;
+    // Monday is a long taper's last chance to lift, so Sunday leaves it free.
+    if(d.idx === 6 && d.taper && d.taper.daysOut > LAST_LIFT_DAY) c += PLACE_PENALTY.backToBackLift;
     return c;
   }
   function sprintCost(d){
@@ -505,7 +545,9 @@ export function computeCustomWeek(dates){
     const canRun = catsForPlan('red').some(c=>c.key === 'acceleration');
     const speedDays = redTarget > 0 && !fixedRed.length ? trainPool.filter(d=>canSprint(d) && room(d) > 0) : [];
     const orangeDays = orangeTarget > 0 ? trainPool.filter(canLift) : [];
-    const fixedOrange = info.filter(d=>d.fixed && d.counts.orange > 0);
+    const fixedOrange = info.filter(d=>d.fixed && d.counts.orange > 0 && !d.liftsGone);
+    const isLastLift = d => !!d.taper && isMainEvent(d.taper.event) && d.taper.daysOut <= LAST_LIFT_DAY + 2;
+    const wantsLastLift = orangeDays.some(isLastLift) && !fixedOrange.some(isLastLift);
     const orangeOptions = [[]];
     orangeDays.forEach((a, i)=>{
       orangeOptions.push([a]);
@@ -543,6 +585,7 @@ export function computeCustomWeek(dates){
             // doesn't count against it.
             if(redPlaced) score += sprintCost(r) - (isDayAfterHard(r) && redPlaced < redTarget ? PLACE_PENALTY.unplacedUnit : 0);
             liftDays.forEach(o=>{ score += liftCost(o); });
+            if(wantsLastLift && !liftDays.some(isLastLift)) score += PLACE_PENALTY.noLastLift;
             if(redPlaced && liftDays.indexOf(r) >= 0) score += PLACE_PENALTY.sprintWithLift;
             const reds = fixedRed.concat(redPlaced ? [r] : []);
             const oranges = fixedOrange.concat(liftDays);
@@ -583,7 +626,7 @@ export function computeCustomWeek(dates){
   // the running) and off the one long day that holds both sprints and a lift;
   // these are pool rules, so the fallback below cannot override them.
   const lightPool = info.filter(d=>!unavailable(d) && !d.isRest && (d.cls === 'open' || d.cls === 'semi'));
-  const bluePool = lightPool.filter(d=>blueClearOfGames(d) && d.cls !== 'semi' && !(d.counts.red > 0 && d.counts.orange > 0));
+  const bluePool = lightPool.filter(d=>!d.taper && blueClearOfGames(d) && d.cls !== 'semi' && !(d.counts.red > 0 && d.counts.orange > 0));
   unplaced.blue = allocateBlocks(blueTarget, 'blue', isSafeForBlue, bluePool, {maxDaySplit:2, blockMax: post ? 1 : undefined, hardSafety:false,
     dayMaxFn: d => heavyDay(d) ? 1 : BLUE_SESSION_MAX,
     // Conditioning the day before sprints blunts the sprints; after them on the
@@ -592,7 +635,13 @@ export function computeCustomWeek(dates){
   // Skill work is the cheapest quality to fit — low CNS cost, no equipment —
   // so it spreads across up to three days and can share pickup days.
   unplaced.skill = allocateBlocks(skillTarget, 'skill', isSafeForSkill, lightPool, {maxDaySplit:3, blockMax:2, avoidAdjacentTo:[], hardSafety:false,
-    dayMaxFn: d => (d.counts.red > 0 && d.counts.orange > 0) ? 0 : heavyDay(d) ? 1 : d.cls === 'semi' ? 2 : 3});
+    dayMaxFn: d => (d.counts.red > 0 && d.counts.orange > 0) ? 0 : heavyDay(d) || d.taper ? 1 : d.cls === 'semi' ? 2 : 3});
+
+  // A main taper without a practice has one short running session instead.
+  const topUpDay = info.some(d=>d.plan && hasTopUp(d.plan)) ? null : topUpDays(info.filter(d=>lightPool.indexOf(d) >= 0 && d.taper && !d.counts.blue && !hard(d.next) && !exerciseBlocked(findExercise(TOP_UP))))[0];
+  if(topUpDay){ topUpDay.topUp = true; topUpDay.counts.blue = 1; }
+  // What has no safe day in a taper is left out on purpose.
+  if(taperWeek) Object.keys(unplaced).forEach(k=>{ unplaced[k] = 0; });
 
   // Taper days keep a short throwing touch. They are blocked days, so they
   // never got any skill work, although their note has always said throwing
@@ -607,7 +656,7 @@ export function computeCustomWeek(dates){
     const d = info.find(x=>x.dateStr === dateStr);
     if(d){
       d.counts[subst.originalColor] = 0;
-      d.counts[subst.substituteColor] = (subst.substituteUnits || 3);
+      d.counts[subst.substituteColor] = d.taper && subst.substituteColor === 'skill' ? 1 : (subst.substituteUnits || 3);
     }
   });
 
@@ -626,6 +675,7 @@ export function computeCustomWeek(dates){
       else if(d.status.isOff || d.isRest) d.back = null;
       else if(over && !d.plan && !(known[d.dateStr] && isExplained(known[d.dateStr]))) d.back = checksOn(known[d.dateStr] || st, d.dateStr);
       else d.back = returnOn(over ? known[d.dateStr] || st : st, d.dateStr, d.session !== null);
+      if(d.topUp && d.back){ d.topUp = false; d.counts.blue = 0; }
       d.justBack = isJustBack(over ? known[d.dateStr] || st : st, d.dateStr);
       if(d.back && d.back.level && planIsOpen(d.plan)) d.readinessScale = lowerBand(d.readinessScale, d.back.level);
       if(d.back && d.back.weeks) ['nordicSets', 'groinSets'].forEach(k=>{ d[k] = Math.min(d[k], d.back.week + 1); });
@@ -638,6 +688,29 @@ export function computeCustomWeek(dates){
     });
   }
   placeReturn();
+
+  // Three short sprints 3 days before an event, or 2. They take no units and stand clear of
+  // practices and speed days (see sharpDay in taper.js).
+  function speedNextDoor(d){
+    return [-1, 1].some(n=>{ const x = info[d.idx + n], counts = x ? x.counts : (planCache[addDays(d.dateStr, n)] || {}).counts; return !!counts && counts.red > 0; });
+  }
+  function placeSharp(){
+    const done = [];
+    info.forEach(d=>{
+      if(!d.plan || !d.plan.rows.some(r=>isSharp(r.slotKey))) return;
+      d.sharp = true;
+      d.sharpOff = !sharpDay(d.dateStr) || speedNextDoor(d);
+      if(!d.sharpOff) done.push(d.status.event);
+    });
+    const open = info.filter(d=>!unavailable(d) && sharpDay(d.dateStr) && d.canSharpen && !d.firstRuns && !speedNextDoor(d) && !(d.back && (d.back.needsRuns || d.back.post)));
+    sharpFirst(open).forEach(d=>{
+      // Two events can share their days.
+      if(done.indexOf(d.status.event) >= 0 || [-1, 1].some(n=>(info[d.idx + n] || {}).sharp && !info[d.idx + n].sharpOff)) return;
+      d.sharp = true;
+      done.push(d.status.event);
+    });
+  }
+  placeSharp();
 
   // An Easy day has no lifting. If that was the week's only lift, it goes to a later open
   // day that is safe for it, or is dropped if there is none. Everything else a low
@@ -710,12 +783,12 @@ export function computeCustomWeek(dates){
       d.landing = true;
       taken.push(d.dateStr);
       if(!jumpsFit(d)) return;
-      d.jumps = jumpDoseFor(d, progWeek === 4);
+      d.jumps = jumpDoseFor(d, progWeek === 4 || !!d.taper);
       jumpDays++;
     });
     // Jumps already done keep their turn, even if their day has been planned again or marked off.
     info.filter(d=>!d.jumps && tickedJumps(d.dateStr)).forEach(d=>{
-      if(!unavailable(d) && jumpsFit(d)){ d.landing = true; d.jumps = jumpDoseFor(d, progWeek === 4); }
+      if(!unavailable(d) && jumpsFit(d)){ d.landing = true; d.jumps = jumpDoseFor(d, progWeek === 4 || !!d.taper); }
       if(taken.indexOf(d.dateStr) < 0) taken.push(d.dateStr);
       if(d.fixed || !jumpsGone(d)) jumpDays++;
     });
@@ -779,10 +852,11 @@ export function computeCustomWeek(dates){
     return max;
   }
   const isPractice = d => d.session === 'practice';
+  const noOldPrehab = d => !!d.newPrehab && !catsForPlan('prevention').some(c=>c.key === HAMSTRING_CAT && c.list.some(ex=>d.newPrehab.indexOf(ex.id) < 0));
   // Everything about a day that rules Nordics out, apart from the next day's session.
   function canHaveNordics(d){
     const toEvent = daysToNextEvent(d);
-    return !unavailable(d) && !d.isRest && !d.status.isOff && !changesDay(d) && !(toEvent !== null && toEvent <= NORDICS_BEFORE_EVENT) &&
+    return !unavailable(d) && !d.isRest && !d.status.isOff && !changesDay(d) && !noOldPrehab(d) && !(toEvent !== null && toEvent <= NORDICS_BEFORE_EVENT) &&
       (d.status.source === 'manual' || (d.status.source === 'taper' && isPractice(d)));
   }
   function placePrehab(kind, catKey){
@@ -840,7 +914,7 @@ export function computeCustomWeek(dates){
     const allowed = !exerciseBlocked(findExercise(BUILD_UPS));
     info.forEach(d=>{
       if(d.status.isOff) return;
-      if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !changesDay(d) && !(d.back && !d.back.top) && d.cls === 'open' && !d.isRest && !unavailable(d) &&
+      if(lost >= SPEED_DAYS_LOST && allowed && !d.counts.red && !changesDay(d) && !(d.back && !d.back.top) && !d.taper && d.cls === 'open' && !d.isRest && !unavailable(d) &&
         !hard(d.next) && !hard(d.prev) && !isReentryDay(d) && TRAINABLE.some(k=>d.counts[k] > 0)){
         d.buildUps = true;
         lost = 0;
@@ -855,10 +929,10 @@ export function computeCustomWeek(dates){
   // never given any or more of them, and one that is over keeps what it had.
   function placeFlying(){
     info.forEach(d=>{
-      if(!d.counts.red) return;
+      if(!d.counts.red && !d.sharp) return;
       const before = d.idx ? info[d.idx - 1].counts : (planCache[addDays(d.dateStr, -1)] || {}).counts;
       const fresh = d.cls === 'open' && d.counts.red >= 2 && canSprint(d) && !hard(d.prev) && !(before && before.red > 0);
-      const { reps, ex, note } = flyingFor(d, { fresh, daysToEvent: daysToNextEvent(d) });
+      const { reps, ex, note } = d.sharp ? sharpFlying(d, isMainEvent(d.status.event || {}) && !d.sharpOff && !sessionOn(addDays(d.dateStr, -1))) : halveInTaper(d, flyingFor(d, { fresh, daysToEvent: daysToNextEvent(d) }));
       d.flyingEx = ex;
       const stored = d.plan ? d.plan.flying || 0 : reps, open = planIsOpen(d.plan), shown = d.plan && d.plan.shown;
       d.flying = open && reps ? Math.min(stored, reps) : stored;
@@ -872,6 +946,6 @@ export function computeCustomWeek(dates){
   // exercises are built (see week.js), so the week is planned as if nothing was removed.
   return { days: info, unplaced, targets:targetsRequested, totalGameLoad, highIntensityCount,
     heavyWeek, openDayCount: openDays.length, offDayRatio: effectiveOffRatio, offDayCount,
-    missedDays, missedInfo, lowWeeks, phase, progWeek, isDeload: progWeek === 4 && !post, minLifts,
+    missedDays, missedInfo, lowWeeks, phase, progWeek, taperFor: (info.map(d=>d.taper).find(Boolean) || { event: null }).event, isDeload: easyWeek && !post, minLifts,
     restDay: info.find(d=>d.isRest) || null };
 }

@@ -42,6 +42,7 @@ const FILES = [
   'js/engine/scoring.js',
   'js/engine/season.js',
   'js/engine/speed.js',
+  'js/engine/taper.js',
   'js/engine/throwing.js',
   'js/engine/time-away.js',
   'js/engine/volume.js',

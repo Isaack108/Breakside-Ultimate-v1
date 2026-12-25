@@ -8,6 +8,7 @@ import { loadsHard } from './limits.js';
 import { BUILD_UPS, changesDay } from './readiness.js';
 import { isFlying } from './speed.js';
 import { isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
+import { isSharp, isTopUp } from './taper.js';
 import { TEST_SLOT } from './time-away.js';
 
 // Top speed, hard cuts and turns, reactive jumps, layouts.
@@ -33,6 +34,7 @@ export const isNearHardDay = d => !d.status.isOff && [d.status, d.prev, d.next].
 export const accelerationsFit = d => !isHardDay(d.status) && !isHardDay(d.next) && !(isHardDay(d.prev) && d.prev.source !== 'manual');
 
 export const isTicked = (d, r) => !!checklistCache[d.dateStr] && checklistCache[d.dateStr].has(r.slotKey);
+export const liftsTicked = d => !!d.plan && d.plan.rows.some(r=>r.color === 'orange' && isTicked(d, r));
 // Whether a started, locked or finished day lost all its speed to a hard day next to it, so
 // another day may have the week's speed. Not when a low check-in took it: that is never owed.
 export function speedLostToHardDay(d){
@@ -43,8 +45,12 @@ export function speedLostToHardDay(d){
 
 // What stands in has a slot of its own, so a tick never lands on the exercise it stood in for.
 const CLEAR_SLOT = ':clear';
-const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && !isFlying(r.baseExId) && !r.slotKey.endsWith(TEST_SLOT) &&   // flying sprints: see checkFlying
+export const leftForTaper = (d, r) => tooLate(d, r) || (isSharp(r.slotKey) && !!d.sharpOff);
+const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && !isFlying(r.baseExId) && !isSharp(r.slotKey) && !r.slotKey.endsWith(TEST_SLOT) &&   // flying sprints: see checkFlying
   (r.color === 'red' ? r.catKey !== 'acceleration' || r.ex.id === BUILD_UPS || !accelerationsFit(d) : tooHardNearby(r.ex));
+// Work that a tournament added later rules out on a started, locked or swapped day: lifts too close
+// to it, and conditioning in a long taper.
+const tooLate = (d, r) => (r.color === 'orange' && !!d.liftsClosed && !liftsTicked(d)) || (r.color === 'blue' && !!d.taper && !isTopUp(r.slotKey));
 // The day's exercises with hard work replaced by something easier of its kind, or left out:
 // of a speed day at most the accelerations stay. Hard throws that don't fit the day, near a
 // game or not, give way to easier throws. What is ticked stays too, and so does an
@@ -55,10 +61,11 @@ export function clearOfHardDays(d, rows){
   let changed = false;
   rows.forEach(r=>{
     const throwing = isHardThrow(r.ex) && !throwFits(d, r.ex);
-    const kept = !(throwing || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
+    const late = leftForTaper(d, r);
+    const kept = !(late || throwing || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
     if(kept && !ticked.some(k=>k.startsWith(r.slotKey + CLEAR_SLOT))){ out.push(r); return; }
     changed = true;
-    const stand = r.color === 'red' ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby);
+    const stand = r.color === 'red' || late ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby);
     if(stand) out.push(stand);
   });
   return changed ? out : rows;
@@ -68,5 +75,5 @@ const AFTER_HARD_NOTE = 'Accelerations only, the day after a hard day. If your l
 // What the acceleration card says the day after a hard day. A day that is over keeps its own note.
 export const afterHardNote = d => isDayAfterHard(d) && d.dateStr >= todayStr ? AFTER_HARD_NOTE : '';
 // What the day says when a hard day turned up next to it after it was started or locked.
-export const tookHardNote = d => d.tookHard && isNearHardDay(d) && d.dateStr >= todayStr
-  ? 'There is a hard day next to this one now, so hard sprints, cuts and jumps are out.' : '';
+export const tookHardNote = d => d.tookLate && d.dateStr >= todayStr ? 'A tournament is close now, so what no longer fits before it is out.'
+  : d.tookHard && isNearHardDay(d) && d.dateStr >= todayStr ? 'There is a hard day next to this one now, so hard sprints, cuts and jumps are out.' : '';

@@ -3,15 +3,15 @@
 import { COLOR_ORDER, colorOfCategory, findCategory, findExercise, TRAINABLE } from '../data.js';
 import { addDays, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
-  checklistCache, clearProgressionMemo, finishDay, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
+  checklistCache, clearProgressionMemo, compliance, finishDay, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
   loadDayPlan, loadReadiness, overridesCache, planCache, saveCompliance, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { doseJumps, isJump, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
-import { levelSet, sessionOn } from './calendar.js';
+import { getEventPhase, levelSet, sessionOn } from './calendar.js';
 import { GAMES_AROUND } from './season.js';
 import { applyCheckIn, countsLeft } from './check-in.js';
-import { clearOfHardDays } from './hard-days.js';
+import { clearOfHardDays, leftForTaper } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, LIFT_KINDS, liftKindOf, liftKindsFor, liftSlot, liftTarget, pickLift } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAboveStage, isBuild } from './limits.js';
@@ -27,6 +27,7 @@ import {
 } from './scoring.js';
 import { checkFlying, doseSpeed, findSwap, FLYING_HISTORY_DAYS, isFlying } from './speed.js';
 import { ARM_CARE, doseThrowing, HARD_SLOT, HARD_THROW_GAP, isHardThrow, pickThrow, THROWING_CAT } from './throwing.js';
+import { doseTopUp, isSharp, isTopUp, setShare, SHARP_RUN, SHARP_SLOT, TOP_UP, TOP_UP_SLOT, weekBeforeTaper } from './taper.js';
 import { firstRuns, TEST_SLOT } from './time-away.js';
 
 // A stored row's color: Prevention is stored as green (see storedRows in state.js).
@@ -37,9 +38,9 @@ const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exerci
 const STAGE_SLOT = ':stage';
 const isLift = catKey => LIFT_KINDS.indexOf(catKey) >= 0;
 
-// In a return from time away, training takes less time as well (see estMinutes in data.js).
-const easeTimes = (rows, d) => !d.back || d.back.share === 1 ? rows : rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || isFlying(r.baseExId) ? r
-  : Object.assign({}, r, { ex: Object.assign({}, r.ex, { timeShare: (r.ex.timeShare || 1) * d.back.share }) }));
+// In a return from time away and a taper, training takes less time as well (see estMinutes in data.js).
+const easeTimes = (rows, d) => rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || setShare(d, r) === 1 ? r
+  : Object.assign({}, r, { ex: Object.assign({}, r.ex, { timeShare: (r.ex.timeShare || 1) * setShare(d, r) }) }));
 
 // ---------- build the week's exercise rows ----------
 // Rows are built once for the whole week so exercise rotation stays consistent
@@ -60,8 +61,10 @@ function buildWeekRows(days){
   // whole 4-week wave: the app's own check (week 3 heavier than week 1 at the
   // same RPE) needs the same exercise both weeks. They change with each wave.
   const seedMonday = days.length ? mondayOf(days[0].dateStr) : todayStr;
-  const weekSeed = parseInt(seedMonday.replace(/-/g,''), 10) || 0;
-  const liftSeed = progressionCycle(seedMonday);
+  // A long taper keeps the exercises of the week before it, so nothing in it is new.
+  const rotation = weekBeforeTaper(seedMonday) || seedMonday;
+  const weekSeed = parseInt(rotation.replace(/-/g,''), 10) || 0;
+  const liftSeed = progressionCycle(rotation);
   // Session templates start one step further along each week, so over a few
   // weeks every conditioning and skill template gets its turn.
   const weekNo = Math.round(parseISODate(seedMonday).getTime() / 604800000);
@@ -89,14 +92,15 @@ function buildWeekRows(days){
   };
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
-    const dose = list => easeTimes(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d), d);
+    const dose = list => easeTimes(doseTopUp(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d)), d);
     // Hard work next to a hard day never joins a new plan. A day that was already started or
     // locked keeps its plan, and what no longer fits is taken out on top of it.
     const clear = clearOfHardDays(d, rows);
     d.fullRows = dose(d.plan ? rows : clear);
     const cleared = !!d.plan && clear !== rows, gone = cleared ? rows.filter(r=>clear.indexOf(r) < 0) : [];
     d.tookThrows = gone.some(r=>isHardThrow(r.ex));
-    d.tookHard = gone.some(r=>!isHardThrow(r.ex));
+    d.tookLate = gone.some(r=>leftForTaper(d, r));
+    d.tookHard = gone.some(r=>!isHardThrow(r.ex) && !leftForTaper(d, r));
     d.planned = d.counts;
     out[d.dateStr] = checkFlying(d, applyCheckIn(d, cleared ? dose(clear) : d.fullRows));
     d.counts = countsLeft(d, out[d.dateStr]);
@@ -146,7 +150,7 @@ function buildWeekRows(days){
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
           // and flying sprints to nothing: the rest of their category is all-out sprints.
-          const alt = isLift(p.catKey) ? pickLift(p.catKey, liftDays % 2, d.lifts) : fits && !isFlying(p.exId) ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
+          const alt = isSharp(p.slotKey) || isTopUp(p.slotKey) ? null : isLift(p.catKey) ? pickLift(p.catKey, liftDays % 2, d.lifts) : fits && !isFlying(p.exId) ? fits.list.find(x=>p.catKey === LANDING_CAT ? sameLandingSlot(x.id, p.exId)
             : p.catKey === JUMPS_CAT ? sameJumpSlot(x.id, p.exId) && !exerciseBlocked(x)
             : p.catKey === SESSION_WARM_UP ? samePart(x.id, p.exId) : used.indexOf(x.id) < 0) : null;
           if(!alt) return;
@@ -202,6 +206,7 @@ function buildWeekRows(days){
           const full = findCategory(color, cat.key);
           cat.list.forEach(ex=>{
             if(ex.id === 'g13' && sessionParts.some(x=>x.part.id === BALANCE_PART)) return;   // balance is in the warm-up
+            if((d.newPrehab || []).indexOf(ex.id) >= 0) return;   // never first in a taper
             // Slots keep the exercise's place in the full block, so a limit that
             // drops one exercise does not move the other's tick onto it.
             const i = full.list.indexOf(ex);
@@ -215,6 +220,11 @@ function buildWeekRows(days){
       const n = d.counts[color];
       if(n <= 0) return;
       const built = [];
+      if(d.topUp && color === 'blue'){
+        const cat = findCategory('blue', 'game_specific'), ex = findExercise(TOP_UP);
+        rows.push(makeRow('blue', cat, ex, ex, wd + ':blue:' + cat.key + TOP_UP_SLOT, 0, 0, null));
+        return;
+      }
       if(color === 'blue'){
         // One conditioning session from the phase template: the hard drill
         // first, then the easy aerobic piece. When a day that already holds a
@@ -284,6 +294,11 @@ function buildWeekRows(days){
     if(d.buildUps){
       const cat = findCategory('red', 'acceleration'), ex = findExercise(BUILD_UPS);
       rows.unshift(makeRow('red', cat, ex, ex, wd + ':red:acceleration:build-ups', 0, -1, null));
+    }
+    if(d.sharp){
+      const cat = findCategory('red', 'acceleration'), ex = findExercise(SHARP_RUN), fly = d.flying ? findExercise(d.flyingEx) : null;
+      rows.unshift(makeRow('red', cat, ex, ex, wd + ':red:' + cat.key + SHARP_SLOT, 0, 0, null));
+      if(fly) rows.splice(1, 0, makeRow('red', findCategory('red', 'top_speed'), fly, fly, wd + ':red:top_speed:flying', 0, 1, null));
     }
     if(d.firstRuns){
       const cat = findCategory('red', 'acceleration'), ex = firstRuns();
@@ -405,7 +420,9 @@ export async function loadWeekData(mondayStr){
     // Nor do arm care, which is unproven, and Build's jumps. The version before it can't count it, and two signed-in
     // devices that disagree on a score would keep overwriting each other.
     const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red' && !isJump(r)), prevention = easy ? [] : all.filter(r=>r.color === 'prevention' && r.catKey !== ARM_CARE);
-    snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, d.status.source,
+    // On the previous version an older event's long taper hides a day off, so its score stands.
+    const early = d.status.isOff && (getEventPhase(d.dateStr) || {}).phase === 'taper';
+    if(!(early && compliance[d.dateStr])) snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, (getEventPhase(d.dateStr) || { phase: d.status.source }).phase,
       { played, easy, op: lifts.length, od: countDone(d.dateStr, lifts), sp: speed.length, sd: countDone(d.dateStr, speed),
         vp: prevention.length, vd: countDone(d.dateStr, prevention),
         acc: sessionDone(all, 'acceleration', isDone), land: sessionDone(all, LANDING_CAT, isDone) });

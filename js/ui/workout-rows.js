@@ -20,6 +20,7 @@ import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } fr
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
 import { extraSwaps, isFlying } from '../engine/speed.js';
+import { isSharp, isTopUp, setShare, taperNote } from '../engine/taper.js';
 import { ARM_CARE, doseThrow, isHardThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { loadWeekData } from '../engine/week.js';
@@ -52,7 +53,7 @@ export function dayChipsHtml(d, withTime){
   if(d.status.isOff){
     html += '<div class="hp-chip offchip">Day Off</div>';
   } else if(d.status.chipLabel){
-    html += '<div class="hp-chip ' + d.status.chipClass + '" style="background:' + d.status.chipHex + '">' + esc(d.status.chipLabel) + '</div>';
+    html += '<div class="hp-chip ' + d.status.chipClass + '"' + (d.status.chipClass === 'game' ? ' style="background:' + d.status.chipHex + '"' : '') + '>' + esc(d.status.chipLabel) + '</div>';
   }
   if(d.isRest && !d.status.isOff) html += '<div class="hp-chip offchip">Rest day</div>';
   COLOR_ORDER.forEach(color=>{
@@ -72,6 +73,7 @@ export function dayChipsHtml(d, withTime){
     html += '<div class="hp-chip readychip" style="color:' + d.readinessScale.color + '">' +
       [isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · ') + '</div>';
   }
+  if(d.taper && !d.status.isOff) html += '<div class="hp-chip taper">Taper (' + d.taper.daysOut + 'd to ' + esc(d.taper.event.name) + ')</div>';
   if(d.back && d.back.weeks) html += '<div class="hp-chip readychip">Easing back · ' + Math.round(d.back.share * 100) + '%</div>';
   if(d.back && d.back.post) html += '<div class="hp-chip readychip">Post-season</div>';
   if(comp && comp.status === 'missed') html += '<div class="hp-chip missedchip">Missed</div>';
@@ -83,6 +85,9 @@ export function dayChipsHtml(d, withTime){
 
 export function dayNoteText(d){
   if(d.status.isOff) return 'Day off — no training or games scheduled.';
+  return [windowNote(d), d.isRest ? '' : taperNote(d)].filter(Boolean).join(' ') || null;
+}
+function windowNote(d){
   const rows = d.rows || [], warmUp = rows.some(r=>r.catKey === SESSION_WARM_UP && r.ex.id !== BALANCE_PART);
   const nordics = rows.some(r=>r.catKey === HAMSTRING_CAT);
   if(d.status.note) return d.status.note + (d.status.source === 'event' ? (warmUp ? ' Start with the warm-up below.' : '')
@@ -115,6 +120,7 @@ export function daySummaryText(d){
 function swapList(d, r, live){
   const cat = (live ? catsForPlan : catsFor)(r.color, d.openSteps, d.lifts).find(c=>c.key === r.catKey);
   if(r.catKey === ARM_CARE) return [];   // all three are on the day already
+  if(isSharp(r.slotKey) || isTopUp(r.slotKey)) return [];   // nothing else fits so close to an event
   if(cat) return cat.list.concat(cat.replaced.filter(ex=>!live || !exerciseBlocked(ex)));
   const bank = findCategory(r.color, r.catKey);
   if(isJump(r)) return bank.list.filter(ex=>sameJumpSlot(ex.id, r.baseExId) && (!live || !exerciseBlocked(ex)));
@@ -128,19 +134,20 @@ export function exerciseRowsHtml(d, rows){
   // full volume back after the first tick. Injury limits apply from today on.
   const live = d.dateStr >= todayStr;
   const readinessScale = d.readinessScale ? d.readinessScale.scale : 1, soreSpot = !!d.readinessScale && hasSoreSpot(d);
-  // After time away, training is cut to the week's share of the sets (landings have a dose of their own).
-  const share = d.back ? d.back.share : 1;
+  // After time away and in a taper, training is cut to a share of the sets (landings have a dose of their own).
+  const backShare = d.back ? d.back.share : 1;
   const logDef = liftLogDefaults(d), near = live && isNearHardDay(d);
   return rows.map(r=>{
     const baseVol = volFor(r.ex);
     const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
-    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, TRAINABLE.indexOf(r.color) >= 0 && !isFlying(r.baseExId) ? share : 1, eased.length ? EASE_SCALE : 1);
+    const share = TRAINABLE.indexOf(r.color) >= 0 ? setShare(d, r) : 1;
+    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, share, eased.length ? EASE_SCALE : 1);
     let shownVol = setScale < 1 ? adjustVolForReadiness(baseVol, setScale) : baseVol;
     // A Lighter day also shortens timed conditioning and skill work.
     const timed = r.color === 'blue' || r.color === 'skill';
     const minutes = Math.min(eased.length || (isLighterScale(readinessScale) && timed) ? EASE_SCALE : 1, timed ? share : 1);
     if(minutes < 1) shownVol = trimMinutes(shownVol, minutes);
-    const rpeScale = Math.min(readinessScale, share, eased.length ? EASE_SCALE : 1);
+    const rpeScale = Math.min(readinessScale, backShare, eased.length ? EASE_SCALE : 1);
     const logRec = (overloadLog[d.dateStr] || {})[r.slotKey];
     const prevLog = lastLoadFor(r.ex.id, d.dateStr);
     const loggable = r.color === 'orange';

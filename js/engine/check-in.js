@@ -13,6 +13,7 @@ import { LANDING_CAT } from './landing.js';
 import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, isHardJump, loadsAny, loadsHard } from './limits.js';
 import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
+import { isSharp, isTopUp, TAPER_PRACTICE } from './taper.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
 import { ONE_LEG_SLOT } from './scoring.js';
 import { findSwap, FLYING, isFlying } from './speed.js';
@@ -124,6 +125,7 @@ export function applyCheckIn(d, rows){
     if(upper && r.catKey === ARM_CARE) return;
     const stays = (easy ? staysOnEasy(r) : lighter ? staysOnLighter(r) : !spot || r.catKey !== HAMSTRING_CAT) && (!back || staysInReturn(r, back));
     const soon = !!back && tooSoon(r, back), hard = soon || (spot ? badForSpot(r.ex) : lighter && tooHard(r.ex));
+    if(isTopUp(r.slotKey) && hard) return;   // every stand-in is more running
     const slot = STAND_IN_SLOTS.find(s=>ticked.has(r.slotKey + s)) || (!easy && stays && hard && isTraining(r) ? spot ? SORE_SLOT : soon ? BACK_SLOT : EASIER_SLOT : null);
     if(slot){
       const stand = easierRow(r, rows.concat(out), overrides, slot, back && back.low ? ex=>isHardJump(ex) || tooHardFor(slot)(ex) : undefined);
@@ -167,6 +169,9 @@ export function removedUnits(d){
     if(d.prehab.indexOf(ARM_CARE) >= 0 && !(d.rows || []).some(r=>r.catKey === ARM_CARE)) out.armCare = true;
   }
   if(d.jumps && !(d.rows || []).some(isJump)) out.jumps = true;
+  const gone = is => (d.fullRows || []).some(r=>is(r.slotKey)) && !(d.rows || []).some(r=>is(r.slotKey));
+  if(gone(isSharp)) out.sharp = true;
+  if(gone(isTopUp)) out.topUp = true;
   // Says so when it was the first day back, because the check-in alone wouldn't explain it.
   if(d.readinessScale.source === 'back') out.back = true;
   return out;
@@ -175,7 +180,7 @@ export function removedUnits(d){
 export const noHardThrows = d => isTrimmed(d) || hasUpperSpot(d);
 // Whether the swap menu may offer an exercise for a row today.
 export function swapFitsCheckIn(d, r, ex){
-  if(r.baseExId === BUILD_UPS) return false;
+  if(r.baseExId === BUILD_UPS || isTopUp(r.slotKey)) return false;
   const scale = d.readinessScale.scale;
   if(hasSoreSpot(d) && badForSpot(ex)) return false;
   if(isHardThrow(ex) && (!throwFits(d, ex) || noHardThrows(d))) return false;
@@ -187,6 +192,10 @@ export function swapFitsCheckIn(d, r, ex){
 }
 // What to do at a practice or game after a low check-in or with a sore spot.
 export function practiceAdvice(d){
+  const advice = lowDayAdvice(d), tapers = !d.status.isOff && planIsOpen(d.plan) && d.session === 'practice' && (d.taper || d.status.source === 'taper');
+  return [advice, tapers ? TAPER_PRACTICE : ''].filter(Boolean).join(' ');
+}
+function lowDayAdvice(d){
   if((!changesDay(d) && !hasUpperSpot(d) && !d.back) || d.status.isOff) return '';
   if(d.status.source !== 'event' && !levelSet(d.dateStr)) return '';
   const advice = legsAdvice(d);

@@ -5,13 +5,14 @@ import { addDays, daysBetween, formatShort } from '../util.js';
 import { compliance, events, saveSettings, settings, tests, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { checkedSinceLeaving, JUMP_SESSIONS_REQUIRED, jumpSessions } from './build.js';
-import { getEffectiveStatus, getEventPhase } from './calendar.js';
+import { getEffectiveStatus, getEventPhase, taperOn } from './calendar.js';
 import { activeSeasonPhase, isPostDay } from './season.js';
 import { isHardDay, isNearHardDay } from './hard-days.js';
 import { liftByStep } from './lifting.js';
 import { isAdvanced, isBuild, legsLimited } from './limits.js';
 import { changesDay, hasUpperSpot } from './readiness.js';
 import { ADVANCED_WEEKS_REQUIRED, BUILD_WEEKS_REQUIRED, foundationProgress, sessionsDone } from './scoring.js';
+import { inMainTaper } from './taper.js';
 import { afterSeason, timeAwayToday } from './time-away.js';
 import { refreezeLiveDays } from './week.js';
 
@@ -109,7 +110,7 @@ export async function maybeAutoUnlockTier(){
     return 'build-instead';
   }
   const gate = tierGateStatus();
-  if(!ready(gate) || !gate.checkMet || gate.last.date >= todayStr || afterSeason()) return false;
+  if(!ready(gate) || !gate.checkMet || gate.last.date >= todayStr || afterSeason() || inMainTaper(todayStr)) return false;
   if(gate.stage === 'advanced'){ liftByStep(); settings.tierUnlockedAt = todayStr; }
   else settings.buildSince = todayStr;
   settings.tier = gate.stage;
@@ -154,7 +155,7 @@ const NEW_SEASON_DAYS = 56, LONGEST_GAP_DAYS = 112, EVENT_CLEAR_DAYS = 7, CLEAR_
 const earlyWeeks = () => isAdvanced() || isBuild() ? null : foundationProgress().gateWeeks;
 const isEarly = () => !lastCheck(todayStr) && earlyWeeks() !== null && earlyWeeks() < FIRST_TEST_WEEKS;
 const waitsToReturn = back => !!back && (!!back.level || back.weeks > 0 || back.hurt || back.wait || (back.noJumps && todayStr < back.checkFrom && (lastCheck(todayStr) || {}).date !== todayStr));
-const nearEvent = date => !!getEventPhase(date) || events.some(ev=>ev.start > date && daysBetween(date, ev.start) <= EVENT_CLEAR_DAYS);
+const nearEvent = date => !!getEventPhase(date) || !!taperOn(date) || events.some(ev=>ev.start > date && daysBetween(date, ev.start) <= EVENT_CLEAR_DAYS);
 // The next day with no hard day beside it and no tournament near.
 export function nextClearDay(){
   for(let i = 1; i <= CLEAR_DAY_SEARCH; i++){
@@ -175,7 +176,7 @@ export function testsClosed(d){
   if(check && check.date < todayStr && todayStr < retestOn(check)) return 'Your last landing check wasn\'t clean. Retest from ' + formatShort(retestOn(check)) + '.';
   if(isPostDay(todayStr)) return 'Tests wait until your easy weeks are over and you have eased back in.';
   if(waitsToReturn(timeAwayToday().back) || d.justBack) return 'Tests wait until you have eased back in.';
-  if(nearEvent(todayStr)) return 'No tests in the ' + EVENT_CLEAR_DAYS + ' days before a tournament, or until you have recovered from it.';
+  if(nearEvent(todayStr)) return 'No tests in the ' + EVENT_CLEAR_DAYS + ' days before a tournament or in its taper, or until you have recovered from it.';
   if(isNearHardDay(d)){
     const clear = nextClearDay();
     return 'Not on or next to a hard practice or game: tired legs land badly. ' + (clear ? 'Your next clear day is ' + formatShort(clear) + '.' : 'You have no clear day in the next two weeks. Skip a practice to make one.');

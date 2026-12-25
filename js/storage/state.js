@@ -13,7 +13,7 @@ export function setToday(date){ todayDate = date; todayStr = toISODate(date); }
 export let checklistCache = {};   // dateStr -> Set of slotKeys
 export let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
 export let dateStatusCache = {};  // dateStr -> {level, off, removed} manual per-date settings, persistent; `removed` is what a low check-in had taken out of a day before it was marked off
-export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength}]
+export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength, main, taperDays}], see engine/calendar.js
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done, ...} (see snapshotCompliance)
 export let planCache = {};        // dateStr -> frozen prescription (see freezeDay) or null
@@ -126,6 +126,7 @@ export async function finishDay(d, rows){
   if(plan.flying && d.flying) plan.flying = d.flying;   // may be fewer than when it was locked
   if(d.landingSmall) plan.landingSmall = true;
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
+  if((d.taperShare || 1) < 1) plan.taper = d.taperShare; else delete plan.taper;
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
 }
 // `preview` keeps the plan in memory only, while the player's newest history is
@@ -156,6 +157,7 @@ export async function freezeDay(d, rows, why, preview){
   if(d.jumps) plan.jumps = d.jumps;
   if(d.landingSmall) plan.landingSmall = true;
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
+  if((d.taperShare || 1) < 1) plan.taper = d.taperShare;
   if(why === 'past') Object.assign(plan, finished(d, rows));
   planCache[d.dateStr] = plan;
   if(preview){ plan.preview = true; return; }

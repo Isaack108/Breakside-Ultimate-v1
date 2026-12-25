@@ -16,6 +16,19 @@ Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), wh
 - **Branches don't have to be up to date with `main` to merge,** because a waiting pull request could otherwise wait forever. The tests run again on `main` before anything is published.
 - **PR 10 was the first to use the routine.** It merged itself, and that started the deploy.
 
+### Main events get a taper that shrinks
+
+PR 20 of the [change plan](research/change-plan.md#11-the-taper), built: change 11, option B. The rules are in [training-principles.md](training-principles.md#tapers), and the reasons in [the plan](plans/pr-20.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:
+
+- **A third main event, or one within five weeks, is refused** with a message that names the other one. A warning alone would be easy to tap past.
+- **Only someone who has sprinted lately gets the sharpening sprints.** Otherwise a tournament would bring the first sprint in weeks.
+- **They stay off a practice and the day before one,** so some tapers have none.
+- **No lift within 48 hours of any event,** even with a taper of 0 days, and on days already started or locked unless it is ticked.
+- **6 × 20 m waits for 4 trained weeks,** as those runs do everywhere else.
+- **Prevention work stays at full size** more than 3 days out.
+- **The last three days are saved as the event's taper, and the longer part beside it** (`main`, `taperDays`). The previous version shows a normal 3-day taper and gives every day the same score.
+- **An older event with a taper over 3 days** gets half-size training on the earlier days instead of nothing. Those days still don't count as missed, because the previous version doesn't count them.
+
 ### Two easy weeks follow a season, then a return
 
 PR 19 of the [change plan](research/change-plan.md#18-post-season), built: change 18, option A. The rules are in [training-principles.md](training-principles.md#post-season-weeks), and the reasons in [the plan](plans/pr-19.md). Decided from [owner-preferences.md](owner-preferences.md), taking the safer choice where the change plan left one open:

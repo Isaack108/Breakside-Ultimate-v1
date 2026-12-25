@@ -3,6 +3,7 @@
 import { addDays, daysBetween, isDate, isObj, mondayOf } from '../util.js';
 import { clearProgressionMemo, dateStatusCache, events, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
+import { taperLength } from './calendar.js';
 
 const PRESEASON_DAYS = 56;          // training before a season
 const EDGE_DAYS = 21;               // an event this close to a season is part of it
@@ -63,7 +64,7 @@ function inferSeason(monday, list){
 }
 // An event outside every season whose light days reach into the week.
 const eventAround = (monday, seasons) => events.find(ev => outside(ev, seasons) &&
-  addDays(ev.start, -Math.max(ev.prepDays || 0, AWAY_EVENT_DAYS.before)) <= addDays(monday, 6) && addDays(ev.end, Math.max(ev.recoveryDays || 0, AWAY_EVENT_DAYS.after)) >= monday);
+  addDays(ev.start, -Math.max(taperLength(ev), AWAY_EVENT_DAYS.before)) <= addDays(monday, 6) && addDays(ev.end, Math.max(ev.recoveryDays || 0, AWAY_EVENT_DAYS.after)) >= monday);
 const extraWeeks = first => isObj(settings.postExtra) && settings.postExtra.from === first ? Math.max(0, Math.min(MOST_EXTRA_WEEKS, Math.floor(settings.postExtra.weeks) || 0)) : 0;
 function phaseFromDates(monday, list = settings.seasons, extra){
   const sunday = addDays(monday, 6), seasons = joinedSeasons(list);
