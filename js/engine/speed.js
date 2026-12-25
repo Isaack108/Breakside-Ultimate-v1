@@ -11,12 +11,14 @@ import { isAdvanced, isBuild, stageOf } from './limits.js';
 import { BUILD_UPS, holdsBackSprints } from './readiness.js';
 import { activityOnDate, weeksTrainedBefore } from './scoring.js';
 import { ARM_CARE } from './throwing.js';
+import { isSharp, isTopUp } from './taper.js';
 import { TEST_SLOT } from './time-away.js';
 
 // Metres per acceleration sprint after 0, 1, 2 and 3 or more trained weeks with a session of them.
 const ACCEL_METRES = [10, 10, 15, 20];
 const ACCEL_SPRINTS = 'r15';
 const FIRST_RUNS_NOTE = 'Straight after the warm-up. Hard work comes back once these are pain-free: if anything hurts, stop and leave them unticked';
+const SHARP_NOTE = 'To stay sharp, not to train: full speed, full rest, then stop';
 const BUILD_UPS_NOTE = 'In place of the warm-up\'s build-up runs. Your last two speed days were cut short.';
 
 // Puts the day's distance on its acceleration sprints and its number of flying 10s on
@@ -38,6 +40,7 @@ export function doseSpeed(rows, d){
     }
     if(r !== first) return r;
     if(r.slotKey.endsWith(TEST_SLOT)) return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: '3x10m, 90-120s rest', timeShare: 0.5 }), orderNote: FIRST_RUNS_NOTE });
+    if(isSharp(r.slotKey)) return Object.assign({}, r, { ex: Object.assign({}, r.ex, { vol: '3x' + metres + 'm, 90-120s rest', timeShare: 0.5 }), orderNote: SHARP_NOTE });
     return Object.assign({}, r, {
       ex: r.ex.id === ACCEL_SPRINTS ? Object.assign({}, r.ex, { vol: '6x' + metres + 'm, 90-120s rest' }) : r.ex,
       orderNote: [r.orderNote, afterHardNote(d) || d.flyingNote].filter(Boolean).join('. ') || null
@@ -104,7 +107,7 @@ export function flyingFor(d, { fresh, daysToEvent }){
   if(d.weeks < FLYING_NEEDS.weeks || accelerationDays('', monday).length < FLYING_NEEDS.sessions) return none(instead ? 'easing' : 'early');
   if(mustEaseBack(d.dateStr, monday)) return none('easing');
   const done = flyingSessions(monday, ANY_FLYING);
-  if(!done && daysToEvent !== null && daysToEvent <= NO_START_BEFORE_EVENT) return none('event');
+  if(!done && ((daysToEvent !== null && daysToEvent <= NO_START_BEFORE_EVENT) || d.taper)) return none('event');
   if(!fresh) return none('tired');
   // Relaxed again while easing back, like Advanced's.
   if(d.openSteps.indexOf('fast') >= 0 && (!d.back || d.back.top)){
@@ -112,6 +115,19 @@ export function flyingFor(d, { fresh, daysToEvent }){
     return { reps: Math.min(FLYING_REPS.most, FAST_FIRST + Math.floor((longer ? fast - FAST_LONGER_AFTER : fast) / FLYING_REPS.sessionsPerStep)), ex: longer ? FAST_20 : FAST_10, note: '' };
   }
   return { reps: Math.min(FLYING_REPS.most, FLYING_REPS.first + Math.floor(done / FLYING_REPS.sessionsPerStep)), ex: FLYING, note: '' };
+}
+// Whether someone has been sprinting: enough sessions lately and nothing since that means easing back.
+export const sprintsLately = date => { const own = mondayOf(date), now = mondayOf(todayStr); return !mustEaseBack(date, own < now ? own : now); };
+// A taper has half the flying sprints, at least one.
+const half = found => Object.assign({}, found, { reps: found.reps && Math.max(1, Math.floor(found.reps / 2)) });
+export const halveInTaper = (d, found) => d.taper ? half(found) : found;
+// The ones that go with the sharpening sprints before a main event. Advanced has its all-out
+// sprints on other days, so it gets two of the longer ones here.
+const SHARP_ADVANCED = 2;
+export function sharpFlying(d, fits){
+  if(!fits) return { reps: 0, ex: FLYING, note: '' };
+  if(isAdvanced() && !(d.back && !d.back.top)) return { reps: sprintsLimited() ? 0 : SHARP_ADVANCED, ex: FAST_20, note: '' };
+  return Object.assign(half(flyingFor(d, { fresh: true, daysToEvent: d.status.daysOut })), { note: '' });
 }
 // Takes flying 10s off a day that isn't over when they no longer fit it: the schedule changed
 // after it was started, or its accelerations are gone. Ticked ones stay.
@@ -135,6 +151,7 @@ export function findSwap(cat, id){
 }
 // The extra swaps to offer for one of a day's rows, leaving out what the day already has.
 export function extraSwaps(row, rows, dateStr){
+  if(isTopUp(row.slotKey)) return [];
   if(row.catKey === 'game_specific' && weeksTrainedBefore(dateStr) < SOLO_RUNS_AFTER_WEEKS) return [];
   if(row.catKey === ARM_CARE && row.baseExId !== BAND_ROTATION) return [];
   return (EXTRA_SWAPS[row.catKey] || []).filter(id=>!rows.some(r=>r.slotKey !== row.slotKey && r.ex.id === id)).map(findExercise);

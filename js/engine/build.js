@@ -4,6 +4,7 @@
 import { findCategory, findExercise } from '../data.js';
 import { addDays, daysBetween, isDate, mondayOf } from '../util.js';
 import { checklistCache, events, overridesCache, planCache, settings, tests, todayStr } from '../storage/state.js';
+import { taperOn } from './calendar.js';
 import { landingResult, uncleanFor } from './fitness-tests.js';
 import { exerciseBlocked, isBuild } from './limits.js';
 import { foundationProgress, sessionsDone } from './scoring.js';
@@ -53,7 +54,7 @@ export const sprintsLimited = () => [findExercise(ANY_FLYING[0])]
 const stepOf = key => BUILD_STEPS.find(s=>s.key === key);
 const NEEDS_SPRINTS = ['fast', 'cuts', 'turns'];
 const ruledOut = step => allBlocked(step.ids) || (step.key === 'oneLeg' && allBlocked(TWO_FEET)) || (NEEDS_SPRINTS.indexOf(step.key) >= 0 && sprintsLimited()) || (step.key === 'turns' && allBlocked([FULL_SPEED_CUTS]));
-const eventSoon = date => events.some(ev=>{ const days = daysBetween(date, ev.start); return days > 0 && days <= NOTHING_NEW_BEFORE_EVENT; });
+const eventSoon = date => !!taperOn(date) || events.some(ev=>{ const days = daysBetween(date, ev.start); return days > 0 && days <= NOTHING_NEW_BEFORE_EVENT; });
 // Whether there was a clean landing check before a date, and since Build was last left for
 // Foundation. The version before this one leaves Advanced for Foundation too, without a note in
 // `buildBefore`; going from Advanced to Build keeps `buildSince`.

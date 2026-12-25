@@ -4,6 +4,7 @@
 import { findExercise } from '../data.js';
 import { daysBetween, mondayOf } from '../util.js';
 import { checklistCache, events, overridesCache, readinessCache, settings, todayStr } from '../storage/state.js';
+import { taperOn } from './calendar.js';
 import { exerciseBlocked, loadsAny, loadsHard } from './limits.js';
 import { getReadinessScale, saidPain } from './readiness.js';
 
@@ -31,7 +32,7 @@ const THROW_TIMES = { s1: [0.8, 1], s2: [0.8, 1], s3: [0.4, 0.6], s4: [0.4, 0.7]
 // A two-week return is followed by a week on the middle step (see time-away.js); a longer
 // one already ends with it. A taper keeps throwing short.
 export const stepAfter = weeks => THROW_STEPS.filter(n=>weeks >= n).length;
-const eased = (d, step) => d.back && d.back.weeks ? (d.back.hard ? Math.min(step, 1) : 0) : d.justBack || d.status.source === 'taper' ? Math.min(step, 1) : step;
+const eased = (d, step) => d.back && d.back.weeks ? (d.back.hard ? Math.min(step, 1) : 0) : d.justBack || d.taper || d.status.source === 'taper' ? Math.min(step, 1) : step;
 // After a sore arm, how many throwing days have to be ticked before hard throwing, the middle
 // step and the full dose are back. One sore spot above the hip only asks for an easy day first.
 const AFTER_PAIN = [1, 3, 5], AFTER_SPOT = [1, 1, 1];
@@ -111,8 +112,8 @@ export function plansHardThrows(dateStr, plan){
 // ---------- when ----------
 // Days from one hard throwing day, or a tournament, to the next.
 export const HARD_THROW_GAP = 4;
-// A tournament is its week's hard throwing.
-export const nearTournament = dateStr => events.some(ev=>
+// A tournament is its week's hard throwing, and a long taper has none.
+export const nearTournament = dateStr => !!taperOn(dateStr) || events.some(ev=>
   (mondayOf(ev.start) <= dateStr && mondayOf(ev.end) >= mondayOf(dateStr)) ||
   (daysBetween(ev.end, dateStr) < HARD_THROW_GAP && daysBetween(dateStr, ev.start) < HARD_THROW_GAP));
 const OFF_NOTES = {

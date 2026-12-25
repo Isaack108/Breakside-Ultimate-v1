@@ -132,6 +132,8 @@ export function renderHowItWorks(){
     <div class="hp-ref-card">
       <h3>Tryouts &amp; Tournaments (Calendar tab)</h3>
       <p>High-load events get three automatic windows: a <b style="color:var(--orange)">taper</b> before (heavy work backs off; throwing stays in, layout and contested work does not), the <b style="color:var(--red)">event</b> itself (max intensity, recovery-only training), and a <b style="color:var(--green)">recovery</b> window after. These override manual game settings on the days they touch, and they pause the strength wave.</p>
+      <p>A <b style="color:var(--ink)">main event</b> gets a longer taper: 7 days in Foundation and 10 later, unless you pick another length. Until 3 days out you train with about half the sets at the same weight and speed, with the last lift at least 5 days out and practice as the only conditioning. Nothing new starts. Two a season at most, five weeks apart, because a taper is time not spent building.</p>
+      <p>Before <b style="color:var(--ink)">any</b> event, lifting stops 48 hours out, and three short sprints 3 days out (or 2) keep your legs sharp if you have been sprinting lately and no practice is in the way.</p>
       <p>Logging an event's average point length feeds the advanced game-simulated RSA work, so those intervals are built from your real points rather than a generic 20-second template.</p>
     </div>
     <div class="hp-ref-card">

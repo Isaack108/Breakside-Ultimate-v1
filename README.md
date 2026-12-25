@@ -247,8 +247,31 @@ session long: extra throwing or conditioning on a lift or speed day is one block
 A **Tournament or Tryout** (added in the Calendar tab) is different from several
 Max days in a row, and you should use it for anything multi-day. Only an Event
 adds the full arc: a **taper** before it, the event itself, and a **recovery**
-window after — each as long as you set. Events also pause your strength cycle
-(see below) and override manual settings on the days they touch.
+window after. Events also pause your strength cycle (see below) and override manual
+settings on the days they touch.
+
+### Tapers and main events
+
+When you add an event, say whether it is a **main event**. That is for the one or two you most
+want to peak for: two a season at most, five weeks apart. In a series such as sectionals,
+regionals and nationals, pick only the last. You can switch an event either way from its card
+until it starts.
+
+| | Main event | Normal event |
+|---|---|---|
+| **Taper** | 7 days in Foundation (5–7), 10 after that (5–14) | 3 days (0–3) |
+| **More than 3 days out** | About half the sets, at the same weight and speed. Last lift at least 5 days out. No extra conditioning, and only short, easy throwing | Normal training |
+| **3 days out, or 2** | Three short sprints to stay sharp, plus half your flying sprints if you do them | Three short sprints |
+| **The other last days** | Easy throwing and recovery work | Same |
+
+- **No lifting in the 48 hours before any event.**
+- **The short sprints** never fall on a practice, the day before one, or a day off. You get them
+  only if you have been sprinting lately, and a sore spot or an Easy day takes them out.
+- **Nothing new starts before a main event:** no new exercises, barbells, fitness tests or stage.
+- **Practices are the conditioning.** With none in the whole taper you get one short set of
+  6 × 20 m runs, 5 or 6 days out. Ask your captain to shorten practice, and don't add sessions.
+- **An event you added before this version** keeps its taper length. If that was more than 3
+  days, the earlier days now have half-size training instead of none.
 
 ## The six pillars
 

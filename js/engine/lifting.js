@@ -6,7 +6,7 @@ import { EXERCISES, findCategory, findExercise } from '../data.js';
 import { addDays, isDate, mondayOf, weekDates } from '../util.js';
 import { checklistCache, compliance, events, overridesCache, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
-import { getEventPhase } from './calendar.js';
+import { getEventPhase, taperOn } from './calendar.js';
 import { activeSeasonPhase, isPostDay, turnedInSeason } from './season.js';
 import { exerciseBlocked, isAdvanced, legsLimited } from './limits.js';
 import { getProgressionWeek, getRPETargetForWeek, progressionCycle } from './progression.js';
@@ -98,7 +98,7 @@ function barbellDay(date){
 const barbellWeeks = (from, monday) => Array.from(new Set(Object.keys(compliance).filter(d=>d >= from && d < monday && barbellDay(d)).map(mondayOf))).sort();
 const barbellsBegun = from => Object.keys(compliance).some(d=>d >= from && barbellDay(d)) || Object.keys(checklistCache).some(d=>d >= from && barbellsTicked(d));
 // Whether a week is too close to a tournament to start something new.
-const startsNearEvent = monday => weekDates(monday).some(getEventPhase) ||
+const startsNearEvent = monday => weekDates(monday).some(d=>getEventPhase(d) || taperOn(d)) ||
   events.some(ev=>ev.start > addDays(monday, 6) && ev.start <= addDays(monday, 6 + EVENT_CLEAR));
 // What else holds barbells back until the first session with them is done. A limit on the legs
 // also holds them for the rest of the week it was cleared in, and so does easing back, or a day
@@ -223,7 +223,7 @@ export function doseLift(ex, d){
   });
 }
 // While easing back after time away, in place of the note about adding weight.
-const returnLiftNote = d => d.back && d.back.post ? 'An easy week: stop with at least 4 reps left, and add no weight.' : !d.back || !d.back.weeks ? '' :
+const returnLiftNote = d => (d.taperShare || 1) < 1 && !(d.back && d.back.weeks) ? 'Tapering: the weight you used last time, fewer sets, and add nothing.' : d.back && d.back.post ? 'An easy week: stop with at least 4 reps left, and add no weight.' : !d.back || !d.back.weeks ? '' :
   'Easing back: lift less than last time, stop with at least ' + (10 - Number(readinessRpeCap(LIFT_STEPS[stepOn(d)].label, d.back.share).slice(4))) + ' reps left, and add no weight this week.';
 // Puts the day's dose on its lifts, and says on the first one how to pick the weight.
 export function doseLifts(rows, d){
@@ -233,9 +233,12 @@ export function doseLifts(rows, d){
   const first = rows.find(r=>dosed(r) && FIXED_AMOUNT.indexOf(r.ex.id) < 0 && !BODYWEIGHT_NOTES[r.ex.id]);
   return rows.map(r=>dosed(r) ? Object.assign({}, r, { ex: doseLift(r.ex, d), orderNote: r === first ? returnLiftNote(d) || step.note : BODYWEIGHT_NOTES[r.ex.id] || r.orderNote }) : r);
 }
+const TAPER_KEEPS = ['first', 'later', 'learn'];
 // The effort to aim for on a day's lifts, or on one of them.
 export function liftTarget(d, ex){
   const step = LIFT_STEPS[stepOn(d)];
+  // A taper keeps the weight and cuts the sets, whichever week the wave is in.
+  if((d.taperShare || 1) < 1) return { label: step && TAPER_KEEPS.indexOf(stepOn(d)) >= 0 ? step.label : 'RPE 7-8', desc: '(same weight as last time, fewer sets)' };
   if(!step) return getRPETargetForWeek(getProgressionWeek(d.dateStr));
   return { label: step.label, desc: ex && FIXED_AMOUNT.indexOf(ex.id) >= 0 ? '' : step.desc };
 }

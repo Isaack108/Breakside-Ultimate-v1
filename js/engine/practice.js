@@ -6,7 +6,7 @@ import { filmingNote } from './landing.js';
 import { exerciseBlocked } from './limits.js';
 import { ARM_CARE } from './throwing.js';
 
-export const SESSION_WARM_UP = 'session_warm_up', HAMSTRING_CAT = 'posterior_chain_prehab';
+export const SESSION_WARM_UP = 'session_warm_up', HAMSTRING_CAT = 'posterior_chain_prehab', NORDIC = 'g1', COPENHAGEN = 'g2';
 export const BALANCE_PART = 'g25';
 // The parts in order. Easy runs take the place of the build-ups when a limit rules those out.
 const PARTS = [['g23'], ['g24'], [BALANCE_PART], ['g26'], ['g27', 'g28']];
@@ -31,9 +31,9 @@ export const nordicSetsFor = weeks => NORDIC_SETS[Math.min(weeks, NORDIC_SETS.le
 // Today's dose. A day saved before the build-up existed has no `nordicSets`, and keeps
 // the three sets it showed. `groinSets` is only there when Copenhagens have a dose of their own.
 export function doseNordic(ex, d){
-  if((ex.id !== 'g1' && ex.id !== 'g2') || !d.nordicSets) return ex;
-  const sets = d.nordicShort ? 1 : ex.id === 'g2' && d.groinSets ? d.groinSets : d.nordicSets;
-  const vol = sets + (ex.id === 'g2' ? 'x20-30s/side' : d.nordicShort ? 'x3-4 slow' : 'x3-5 slow');
+  if((ex.id !== NORDIC && ex.id !== COPENHAGEN) || !d.nordicSets) return ex;
+  const sets = d.nordicShort ? 1 : ex.id === COPENHAGEN && d.groinSets ? d.groinSets : d.nordicSets;
+  const vol = sets + (ex.id === COPENHAGEN ? 'x20-30s/side' : d.nordicShort ? 'x3-4 slow' : 'x3-5 slow');
   return Object.assign({}, ex, { vol, timeShare: sets / BANK_SETS });
 }
 

@@ -8,6 +8,7 @@ import {
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { tookHardNote } from '../engine/hard-days.js';
+import { LAST_LIFT_DAY } from '../engine/taper.js';
 import { effortDrops } from '../engine/lifting.js';
 import { changesDay, hasUpperSpot, lowWeeksNote } from '../engine/readiness.js';
 import { scoreOn } from '../engine/scoring.js';
@@ -65,7 +66,7 @@ function renderGameSetup(dates){
 
   const presets = [
     { name:'Standard Week', type:'manual', map:{Tuesday:3, Sunday:4} },
-    { name:'Tournament Weekend', type:'event', eventName:'Weekend Tournament', eventType:'Tournament', prepDays:2, recoveryDays:1, extraMap:{Tuesday:3} },
+    { name:'Tournament Weekend', type:'event', eventName:'Weekend Tournament', eventType:'Tournament', prepDays:3, recoveryDays:1, extraMap:{Tuesday:3} },
     { name:'Academic / Pickup Week', type:'manual', map:{Saturday:2} }
   ];
   $('#hp-presets').innerHTML = presets.map((p,i)=>'<button class="hp-preset-btn" data-preset="'+i+'">'+p.name+'</button>').join('');
@@ -163,7 +164,7 @@ export async function renderDays(){
   const { dates, week, rowsByDate } = await loadWeekData(weekAnchor);
 
   const { days, unplaced, targets, totalGameLoad, highIntensityCount, heavyWeek,
-    openDayCount, offDayRatio, offDayCount, missedDays, missedInfo, phase, progWeek, isDeload } = week;
+    openDayCount, offDayRatio, offDayCount, missedDays, missedInfo, phase, progWeek, isDeload, taperFor } = week;
 
   el.innerHTML = '';
 
@@ -176,7 +177,7 @@ export async function renderDays(){
     (post ? 'One light lift and up to two easy aerobic sessions, and short prevention work.' : 'Targets — Orange ' + targets.orangeTarget + ' · Red ' + targets.redTarget + ' · Blue ' + targets.blueTarget +
     ' · Skill ' + targets.skillTarget + ' units. Red is set by ' + highIntensityCount + ' high-intensity game' +
     (highIntensityCount===1?'':'s') + '; Blue scales inversely to ' + totalGameLoad + ' game-load points. ' +
-    (week.minLifts > 0 && targets.redTarget > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?'':'s') + ' and one speed session are kept every week; '
+    (taperFor ? 'This is a taper week, so both are smaller; ' : week.minLifts > 0 && targets.redTarget > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?'':'s') + ' and one speed session are kept every week; '
       : week.minLifts > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?' is':'s are') + ' kept every week (your limits leave no speed work); '
       : targets.redTarget > 0 ? 'One speed session is kept every week (your limits leave no lifting); ' : '') +
     (week.restDay ? 'rest day: ' + week.restDay.day + '.' : 'rest: a day you marked off.')) +
@@ -189,6 +190,8 @@ export async function renderDays(){
   if(phase === 'inseason'){
     phaseBanner += '<div class="hp-info-banner">' + inSeasonNote(season) + '</div>';
   }
+  if(taperFor) phaseBanner += '<div class="hp-info-banner"><b>Taper for ' + esc(taperFor.name) + '</b> — about half the sets at the same weight and speed, and practices are the conditioning. ' +
+    'Lifts stop ' + LAST_LIFT_DAY + ' days before. Ask your captain to shorten practice, and don\'t add sessions.</div>';
   if(post) phaseBanner += '<div class="hp-info-banner">' + postSeasonNote() + '</div>';
   if(missedInfo.missed >= 2 && !post){
     phaseBanner += '<div class="hp-warning-banner"><b>' + missedInfo.missed + ' missed session' + (missedInfo.missed===1?'':'s') +

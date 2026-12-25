@@ -63,7 +63,7 @@ Games already supply some qualities, so training for those recedes as games incr
 | Orange | 6 | Nothing |
 | Skill | 4 | Nothing |
 
-Tournament windows count too: event days as 5, recovery days as 4, taper days as 3.
+Tournament windows count too: event days as 5, recovery days as 4, the last 3 taper days as 3. A week with earlier taper days has targets of its own ([Tapers](#tapers)).
 
 Four multipliers are then applied together: season phase, wave week, missed sessions and recovery week. **Their interaction was never modelled.** Floors stop a collapse: Orange 2, the others 1. In-season, deload and 4+ missed sessions together take Orange from 6 to about 2, a third of base.
 
@@ -85,7 +85,7 @@ The rest day, the speed day and the lifting days are chosen together by scoring 
 
 <a id="next-to-a-hard-day"></a>**Next to a hard day**
 
-A hard day is a Medium-or-harder game or practice, or any day in a tournament's taper, event or recovery window. These rules cover that day itself, the day before and the day after, in both tiers.
+A hard day is a Medium-or-harder game or practice, or any day in a tournament's last 3 taper days, event or recovery window. These rules cover that day itself, the day before and the day after, in both tiers.
 
 - **No layouts, jump catches, hard cutting or sprinting drills.** An easier drill takes the place: mirror shuffles, one-hand catches or the marking ladder. Throwing stays.
 - **Advanced's lift-and-jump pairs become the plain lift.**
@@ -186,7 +186,7 @@ Shoulder and elbow injuries in ultimate mostly come on gradually: 93% did in one
 **Hard throwing** is the two distance ladders, pulls and, in Advanced, huck reads.
 
 - **One day a week,** Monday to Sunday, at least 4 days from the last one. Other skill days have break-mark or off-hand throws. It prefers a day away from pickups, practices and games, where players throw hard anyway.
-- **None near a tournament:** not in its week, the taper, or fewer than 4 days either side. The tournament is that week's hard throwing.
+- **None near a tournament:** not in its week, any day of the taper, or fewer than 4 days either side. The tournament is that week's hard throwing.
 - **A missed one isn't moved,** and neither is one a check-in took out.
 - **The card says** to swap it for break-mark throws after a practice with a lot of hucking. The app can't see that.
 
@@ -342,7 +342,7 @@ The RPE column is for Advanced, and for barbell lifts after their first 4 weeks.
 | 4 (deload) | 6–7 | Orange ×0.6, Red ×0.7, Blue ×0.85 |
 
 - **Having a deload is tier A; the size of the cut is tier C.** Volume falls with RPE because changing only the RPE label is not a deload.
-- **The wave pauses** in a week with any taper, event or recovery day, and in a finished week where under half the lift exercises were ticked or nothing is on record. A day whose lifts were logged by hand counts as done. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
+- **The wave pauses** in a week with any [taper](#tapers), event or recovery day, and in a finished week where under half the lift exercises were ticked or nothing is on record. A day whose lifts were logged by hand counts as done. Otherwise the strength cycle and the competition calendar drift apart, and a player reaches a tournament in what the app thinks is week 3.
 - **The wave restarts at week 1** after 14 days in a row with no training, after two full Monday-to-Sunday weeks with no lifting, or after two post-season weeks. The numbers are ours (tier C). The report says to build up gradually after a layoff (section 6 [C], about throwing and running) but has nothing on a break from lifting. Its closest finding is that lifting every second week lost strength over a season, where weekly lifting kept it (section 4 [A]).
 - **Training** is anything ticked, a Medium-or-harder game or practice, a tournament, a logged set or a logged activity. **Lifting** is a ticked lift, a logged set, or an activity logged on a lift day with nothing ticked.
 - **A restart keeps the same lifts,** because familiar ones cause less soreness. On the first lifts it changes only when week 4 falls.
@@ -376,6 +376,28 @@ The player gives the dates of their seasons, and events on the calendar refine t
 - **New dates can make the current week post-season or in-season, but nothing harder.** Any other change starts on Monday, so extra lifts never appear halfway through a week. The same goes for switching back to Auto. A light lifting week that turns in-season keeps its RPE 6–7.
 - **Weeks up to the one in which this version first opened** keep the old rule, where three Medium-or-harder days in a week, or five in three weeks, meant in-season.
 - **A phase set by hand wins,** starts at once, and stays until the player changes it. In a post-season week it waits for Monday.
+
+### Tapers
+
+The report's best evidence for a taper is about two weeks with 41–60% less volume at the same intensity and frequency ([section 1](research/field-sports-training.md) [A], borrowed from other sports). For beginners it suggests 5–7 days and nothing extra in the last week. The rest comes from the coach in the [change plan](research/change-plan.md#11-the-taper) (tier C).
+
+| | Main event | Other events |
+|---|---|---|
+| Length | 7 days in Foundation (5–7), 10 in Build and Advanced (5–14) | 3 days (0–3) |
+| More than 3 days out | Half the sets of lifts and sprints at the same weight. No lifts under 5 days out. No conditioning. One short, easy throwing block a day | Normal training |
+| 3 days out, or 2 | Three accelerations of up to 20 m; half the flying sprints for those who have them | Three accelerations |
+| The other last days | Easy throwing and recovery work | Same |
+
+- **Half is of the sets, never of a half.** A return, a check-in or a limit can cut more; the lowest share holds. Whole sets are rounded, so 3 become 2. **Measured** over 16 schedules, lifts and sprints fall 28–71%, typically about half, and more once conditioning is counted.
+- **No lift in the 48 hours before any event** (section 4). One on a started or locked day comes off too, unless it is ticked.
+- **The last lift goes 5–7 days out** when a day is free for it.
+- **The sharpening sprints** never fall on a practice or pickup, the day before one, a day off, next to a speed day, or within 2 days of another event. They need sprints in recent weeks. A sore spot or an Easy day removes them, and marking that day off doesn't bring them back.
+- **In a main event's last week they are the only speed session.** If the calendar has no day for them, the usual speed day stays at half size. Someone who can't have them, such as after a sore leg, gets no speed that week.
+- **Practice is the conditioning.** A main taper with no practice has one session of 6 × 20 m relaxed runs, 5 or 6 days out, for a player with 4 trained weeks.
+- **Nothing new starts in a main taper:** exercises, Build steps, flying sprints, barbells, Nordic sets, fitness tests and stages wait. The wave pauses. A week that is mostly taper takes the place of the wave's easy week, and the wave then moves on, so there isn't a second one after the event.
+- **Landings, Nordics, balance work and arm care stay** more than 3 days out, because they are familiar and protect.
+- **Two main events a season, 35 days apart.** More would leave too little normal training: with a tournament every second weekend, 10-day tapers would leave none. Two devices can each add one offline, so the card warns when there are too many.
+- **Early taper days owe their work** like any training day. The last 3 owe nothing.
 
 ### Post-season weeks
 
@@ -529,7 +551,7 @@ Exceptions:
 
 - A logged activity that day makes it *logged externally*, because evidence the session happened outweighs an unticked box.
 - Tournament days are never scored, since recording the hardest training of the block as missed inverts the signal.
-- Taper and recovery days with nothing ticked aren't missed. Doing less then is the point ([section 1](research/field-sports-training.md)). This holds when the tournament is added afterwards, and after an old one is deleted.
+- The last 3 [taper](#tapers) days and recovery days with nothing ticked aren't missed. Doing less then is the point ([section 1](research/field-sports-training.md)). This holds when the tournament is added afterwards, and after an old one is deleted.
 - Medium-or-harder games and practices count as played, inside a taper or recovery window too.
 - An Easy day with nothing ticked isn't scored, because resting when you feel that bad isn't a missed session.
 - Only the last 13 days can be scored.
@@ -585,6 +607,9 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Retest after an unclean check | Two weeks | C |
 | Fitness tests | From 4 trained weeks, then at a change of season (8 weeks or more) or after 16 weeks | B for the timing, C for the weeks |
 | In-season multipliers | Orange ×0.67, Red ×0.85, Blue ×0.85 | B direction, C size |
+| Taper: the size of the cut, and the same weight | About half the sets | A, borrowed |
+| Taper: lengths, last lift, sharpening sprints, 6 × 20 m, two main events 35 days apart | See [Tapers](#tapers) | C |
+| No lift before an event | 48 hours | C |
 | Deload cut | Orange ×0.6, Red ×0.7, Blue ×0.85 | C |
 | Off-season multipliers | Orange ×1.2, Skill ×1.25 | C |
 | Pre-season multipliers | Red ×1.15, Blue ×1.15 | C |

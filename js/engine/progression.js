@@ -3,13 +3,13 @@ import { addDays, mondayOf, weekDates } from '../util.js';
 import {
   activities, compliance, overloadLog, progPauseMemo, progressionStart, progWeekMemo, RETAIN_DAYS, todayStr
 } from '../storage/state.js';
-import { getEventPhase } from './calendar.js';
+import { getEventPhase, taperOn } from './calendar.js';
 import { isPostWeek, postWeeksBefore } from './season.js';
 
 // ---------- progression cycle (4-week strength wave, taper-aware) ----------
 // The wave advances only through weeks that were real strength weeks, so the
 // strength wave and the competitive calendar do not drift apart. A week pauses
-// it when it came right after a season, when it held a taper/event/recovery window, or, once finished, when its
+// it when it came right after a season, when it held a taper/event/recovery window (a long taper's early days too), or, once finished, when its
 // lifts mostly did not happen (under half the prescribed lift exercises
 // ticked or logged as a lift, none prescribed, or nothing on record at all). Planned rest days no
 // longer count against it: before, three rest days marked off froze the wave at
@@ -26,7 +26,7 @@ const firstKnownDay = () => progressionStart > oldestKept() ? progressionStart :
 function weekIsPaused(mondayStr){
   if(progPauseMemo[mondayStr] !== undefined) return progPauseMemo[mondayStr];
   const ds = weekDates(mondayStr);
-  let paused = isPostWeek(mondayStr) || ds.some(d=>getEventPhase(d));
+  let paused = isPostWeek(mondayStr) || ds.some(d=>getEventPhase(d) || taperOn(d));
   if(!paused && ds[6] < todayStr && ds[0] >= oldestKept()){
     let op = 0, od = 0, scored = false, records = 0, legacyMissed = 0;
     ds.forEach(d=>{
@@ -85,6 +85,9 @@ function restartsIn(mondayStr){
   return true;
 }
 
+// A long taper is the wave's easy week when it falls on one, so there isn't another after the event.
+const easedByTaper = (mondayStr, advanced) => advanced % 4 === 3 && weekDates(mondayStr).some(d=>taperOn(d));
+
 // How many real strength weeks have passed since the wave started (paused
 // weeks do not count). The wave week is that count mod 4, plus one. The wave
 // number, which 4-week cycle you are in, picks the lifts (see buildWeekRows).
@@ -96,7 +99,7 @@ function progressionAdvance(dateStr){
   for(let mon = mondayOf(progressionStart); mon <= targetMon && guard++ < 520; mon = addDays(mon, 7)){
     if(progWeekMemo[mon] === undefined) progWeekMemo[mon] = restartsIn(mon) ? advanced - advanced % 4 : advanced;
     advanced = progWeekMemo[mon];
-    if(mon < targetMon && !weekIsPaused(mon)) advanced++;
+    if(mon < targetMon && (!weekIsPaused(mon) || easedByTaper(mon, advanced))) advanced++;
   }
   return advanced;
 }
