@@ -165,6 +165,8 @@ export function renderHowItWorks(){
       <h3>Install It as an App</h3>
       <p>Added to the home screen, the app opens full screen from its own icon. On an iPhone, open it in Safari and choose <i>Share → Add to Home Screen</i>. Then open it from the icon once while you have signal and wait for <i>Saved for offline use</i>: from then on it opens and works with no connection. It tells you when a newer version is ready; tap the message to load it, or close the app and open it again.</p>
       <p>The installed app keeps its own saved data, separate from the browser tab you had before. Move your log across once with <i>Download backup</i> in the old one and <i>Restore</i> in the new one, or turn on cloud sync. Without sync, the app reminds you now and then to download a backup.</p>
+      <h3>Privacy</h3>
+      <p>Without an account, your training data stays on your device. <a href="privacy.html" style="color:var(--blue)">What the app saves, who can see it and how to delete it</a>.</p>
     </div>
   `;
 }

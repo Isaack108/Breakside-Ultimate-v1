@@ -1,6 +1,6 @@
 # Breakside
 
-Ultimate frisbee training app: one HTML page and plain ES modules, with no build step. The only library is Firebase, copied into `vendor/firebase/`.
+Ultimate frisbee training app: one HTML page (plus `privacy.html`, which has no script) and plain ES modules, with no build step. The only library is Firebase, copied into `vendor/firebase/`.
 
 ## Layout
 
@@ -107,6 +107,7 @@ Leave those for the owner, and say why in the pull request.
 - **A new file in `js/` needs a `modulepreload` line** in `breakside.html` **and a line in `FILES`** in `sw.js`, and top-level names must be unique across all modules. The tests check all three.
 - **A file that isn't in `FILES` is not published.** That goes for icons and fonts too.
 - **Nothing the app needs to start may come from another site.** It would fail offline, or hold up the page on a weak signal.
+- **New saved data, or a new address the app contacts, has to be on `privacy.html`.** `tests/privacy.test.js` catches new keys, addresses, settings, and check-in, event, test, activity and limit fields, but not every nested one.
 - **Every exercise needs a `LIMIT_TAGS` entry**, or injury limits won't remove it. Leave one out only on purpose, for work that is safe under every limit (mobility, easy bike).
 
 ## Decisions
