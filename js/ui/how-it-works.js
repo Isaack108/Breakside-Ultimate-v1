@@ -86,7 +86,7 @@ export function renderHowItWorks(){
         <li>Its own week and the next two can get smaller. At 4 or more missed, targets drop about 15%, which usually means fewer lifts and throwing drills. At 2 or 3 it is 7%, which often rounds away to nothing. The Week tab says how many units came off.</li>
         <li>Its lifts, speed and Prevention count as not done when the app decides whether the week was a trained one.</li>
       </ul>
-      <p>A synced or hand-logged Strava activity on that date downgrades it from <i>missed</i> to <i>logged externally</i> — evidence the session happened and just was not ticked off. If you call it a lift, that day's lifts stop counting against your week. Marking a day off explicitly is always cleaner than ghosting it.</p>
+      <p>An activity you log on that date (Athlete tab) downgrades it from <i>missed</i> to <i>logged externally</i> — evidence the session happened and just was not ticked off. If you call it a lift, that day's lifts stop counting against your week. Marking a day off explicitly is always cleaner than ghosting it.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Training Goal</h3>
@@ -149,8 +149,6 @@ export function renderHowItWorks(){
     <div class="hp-ref-card">
       <h3>Wearables: What Is and Is Not Possible</h3>
       <p>Garmin has no accessible personal API — the Connect Developer Program is business/partner-gated, and community workarounds broke against Garmin's bot detection and are not a stable foundation. So a watch's numbers are typed in by hand, if you want them charted.</p>
-      <p>Strava's API does provide per-activity duration, pace, heart rate and calories, which is enough to verify a prescribed session happened and how hard it was. It does <b style="color:var(--ink)">not</b> carry a watch's readiness score, sleep, HRV or stress.</p>
-      <p>Strava's OAuth needs a client secret for the code-to-token exchange, which cannot safely live in a single-file client-side app. Three paths, in the Athlete tab: paste a short-lived access token (no backend, expires in hours), deploy the included proxy worker and point the app at it, or log activities by hand. Sandboxed artifact frames also block outbound network calls, so live sync requires opening this file directly in a browser.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Built for a Phone, Mid-Workout</h3>

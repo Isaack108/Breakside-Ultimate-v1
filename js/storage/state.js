@@ -2,7 +2,7 @@
 // ticks, frozen plans and logs, with the functions that load and save each one.
 import { ORDERED_DAYS } from '../data.js';
 import { addDays, dayOfWeekName, isDate, isObj, toISODate } from '../util.js';
-import { hasClaudeStorage, metaSet, safeParse, storageAPI } from './local.js';
+import { dropStravaCopies, hasClaudeStorage, isStravaKey, metaSet, safeParse, storageAPI } from './local.js';
 
 // Both move forward when the app is left open past midnight (rollOverToNewDay).
 export let todayDate = new Date();
@@ -44,12 +44,6 @@ const DEFAULT_SETTINGS = {
   height: 70,
   avgPointLength: 90,       // measured on-field stints run about two minutes; 45 s undershot
   restDay: 'auto',          // 'auto' or a weekday name; a game on that day always wins
-  stravaClientId: '',
-  stravaProxy: '',
-  stravaToken: '',
-  stravaTokenExp: 0,
-  stravaRefresh: '',
-  stravaLastSync: null,
   checklistDateKeyedSince: null
 };
 export let settings = Object.assign({}, DEFAULT_SETTINGS);
@@ -61,10 +55,20 @@ export let settings = Object.assign({}, DEFAULT_SETTINGS);
 export const DEFAULT_READINESS = { logged:false, feel:null, freshness:null, soreWhere:null, cause:null,
   watchScore:null, sleep:null, hrv:null, restingHr:null, avgStress:null, sessionRpe:null, note:'' };
 
+// A device on the previous version writes Strava's keys back empty, so empty ones go with the next
+// save, or the two devices would take turns.
+function dropStravaKeys(){
+  const keys = Object.keys(settings).filter(isStravaKey), inUse = keys.some(k=>settings[k]);
+  keys.forEach(k=>{ delete settings[k]; });
+  return inUse;
+}
 export async function loadSettings(){
   const r = await storageAPI.get('settings2');
   settings = Object.assign({}, DEFAULT_SETTINGS, safeParse(r, {}, 'settings2', isObj));
-  if(!isDate(settings.foundationStart)){ settings.foundationStart = todayStr; await saveSettings(); }
+  dropStravaCopies();   // after reading, which keeps a copy of settings it can't read
+  const hadKeys = dropStravaKeys(), isNew = !isDate(settings.foundationStart);
+  if(isNew) settings.foundationStart = todayStr;
+  if(isNew || hadKeys) await saveSettings();
 }
 export async function saveSettings(){ await storageAPI.set('settings2', JSON.stringify(settings)); }
 

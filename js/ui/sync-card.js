@@ -64,7 +64,7 @@ export function renderSyncCard(){
     '</div>' +
     '<div style="border-top:1px solid var(--line); margin-top:16px; padding-top:14px;">' +
       '<h3 style="font-size:14px">Backup</h3>' +
-      '<p>Download everything as one file, or restore from one. The file includes your Strava token, so keep it private.</p>' +
+      '<p>Download everything as one file, or restore from one. The file holds your training history and check-ins, so keep it private.</p>' +
       '<div class="hp-btn-row">' +
         '<button class="hp-btn" id="hp-export">Download backup</button>' +
         '<button class="hp-btn" id="hp-import-btn">Restore from file</button>' +

@@ -34,7 +34,6 @@ import {
   setOpenSwapSlotKey, setWeekAnchor, weekAnchor
 } from './ui/view.js';
 import { renderDays, updateTodayJump } from './ui/week.js';
-import { captureStravaRedirect, stravaCanRefresh, stravaSync } from './strava.js';
 
 function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
 paintTodayLabel();
@@ -196,7 +195,6 @@ async function rollOverToNewDay(){
   renderEvents();
   await rerenderActive();
   updateTodayJump();
-  if(stravaCanRefresh() && settings.stravaLastSync !== todayStr) stravaSync(null, {silent:true});
 }
 function checkDateRollover(){
   if(document.visibilityState === 'hidden' || toISODate(new Date()) === todayStr) return;
@@ -286,7 +284,6 @@ Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloa
 (async function init(){
   try {
     await loadCoreState();
-    await captureStravaRedirect();
     await migrateWeekdayChecklists();
     await scorePastDays();
     await renderDay();
@@ -308,7 +305,4 @@ Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloa
   syncInit();
   requestPersistentStorage();
   maybeRemindBackup();
-  // The proxy path refreshes itself, so a once-a-day background sync keeps
-  // "did I actually train?" evidence current without a button press.
-  if(stravaCanRefresh() && settings.stravaLastSync !== todayStr) stravaSync(null, {silent:true});
 })();

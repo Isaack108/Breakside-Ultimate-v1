@@ -56,7 +56,6 @@ const FILES = [
   'js/storage/local.js',
   'js/storage/state.js',
   'js/storage/sync.js',
-  'js/strava.js',
   'js/ui/athlete.js',
   'js/ui/bank.js',
   'js/ui/calendar.js',

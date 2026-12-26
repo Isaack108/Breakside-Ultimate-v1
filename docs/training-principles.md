@@ -832,4 +832,4 @@ A weekly rest day, minimum lifts, warm-ups on every training day, acceleration w
 
 ### Where the code and the plan disagree
 
-- **Strava.** The dossier's Strava rules still work in the code, but [Strava support will be removed](decisions.md#the-strava-proxy-and-strava-support-will-be-removed). An activity logged by hand has the same effect.
+- **Strava.** [Strava support is gone](decisions.md#the-strava-proxy-and-strava-support-will-be-removed). An activity logged by hand has the same effect.
