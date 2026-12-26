@@ -95,7 +95,7 @@ test('hard throwing is days apart across weeks, and one done is remembered when 
   const other = await open({ weeks: 10 });
   for(const n of [0, 1, 2, 3, 4, 5]) await other.setGame(add(MON, n), HIGH);
   await goTo(other, add(MON, 6));
-  await other.call('setDaySubstitution', add(MON, 6), { originalColor: 'orange', originalUnits: 2, substituteColor: 'skill', substituteUnits: 2 });
+  await other.call('changeDay', add(MON, 6), { swap: { originalColor: 'orange', originalUnits: 2, substituteColor: 'skill', substituteUnits: 2 } });
   assert.deepEqual(hardDays(await other.openWeek(MON)), [add(MON, 6)]);
   await other.tick(add(MON, 6), isThrowing);
   await goTo(other, add(MON, 7));

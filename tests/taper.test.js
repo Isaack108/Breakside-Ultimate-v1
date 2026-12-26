@@ -357,7 +357,7 @@ test('a lift day swapped for skill in a taper has one light throwing block', asy
   const app = await open({ tier: 'advanced' });
   await main(app);
   const lift = (await plan(app)).find(d => d.taper && d.rows.some(isLift));
-  await app.call('setDaySubstitution', lift.dateStr, { originalColor: 'orange', originalUnits: 3, substituteColor: 'skill', substituteUnits: 3 });
+  await app.call('changeDay', lift.dateStr, { swap: { originalColor: 'orange', originalUnits: 3, substituteColor: 'skill', substituteUnits: 3 } });
   assert.equal(rowsOf(on(await plan(app), lift.dateStr), 'skill').length, 1);
 });
 test('early days owe their work, and an older long taper keeps its mark in the score', async () => {

@@ -400,8 +400,8 @@ Each day header has four buttons:
 |---|---|
 | **○ / ✓** | Check-in: how you feel and how sore you are. ✓ means logged. |
 | **⇄** | Substitute the day (no gym, no field). Pick a replacement; the swapped-out work gets re-placed on another day that week if a safe one exists. Game and practice days have nothing to swap. |
-| **🔓 / 🔒** | Lock a future day so it keeps its exact workout even if the rest of the week changes. You don't need to lock past days: they, and today once you tick anything, are kept automatically. Marking the day off, swapping it or changing its game setting unlocks it. |
-| **✕** | Mark the day off. Tap again to turn it back on: a day you had started, locked or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. |
+| **🔓 / 🔒** | Lock a future day so it keeps its exact workout even if the rest of the week changes. You don't need to lock past days: they, and today once you tick anything, are kept automatically. Marking the day off, swapping it or changing its game setting unlocks it. Changing it back locks it again. |
+| **✕** | Mark the day off. Tap again to turn it back on: a day you had started, locked or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. The same goes for a game setting or a swap chosen by mistake: change it back and the workout returns. |
 
 **Mark days off explicitly.** A day you simply ignore is recorded as a *missed
 session*, which pulls next week's volume down. A day marked off is understood as

@@ -140,7 +140,12 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
     },
     setGame: async (date, level) => { await reach('loadDateStatus')(date); await reach('saveDateStatus')(date, { level, off: false }); },
     // The level buttons, 0 for None.
-    tapLevel: (date, level) => reach('setDayLevel')(date, level),
+    tapLevel: (date, level) => reach('changeDay')(date, { level, off: false }),
+    // Swapping a day's work, as the dialog does. null clears the swap.
+    swapDay: async (date, color) => {
+      const d = (await reach('loadWeekData')(reach('mondayOf')(date))).week.days.find(x => x.dateStr === date), primary = ['orange', 'red', 'blue', 'skill'].find(c => d.counts[c] > 0);
+      await reach('changeDay')(date, { swap: color && { originalColor: primary, originalUnits: d.counts[primary], substituteColor: color, substituteUnits: d.counts[primary] } });
+    },
     markOff: async date => { await reach('loadDateStatus')(date); await reach('toggleDayOff')(date); },
     addEvent: async ev => {
       reach('events').push({ id: 'ev', name: 'Regionals', type: 'Tournament', prepDays: 2, recoveryDays: 1, pointLength: null, ...ev });

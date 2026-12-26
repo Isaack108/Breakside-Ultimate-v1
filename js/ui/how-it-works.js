@@ -122,7 +122,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Lock Days</h3>
-      <p>Finished days keep their workout automatically: once a day is in the past, or you have ticked anything on it, its exact exercises are stored, so a new tournament, next week's games or a tier change re-plan only the days still ahead. Lock (🔒) is for a <i>future</i> day you want kept as it is. Kept and locked days are excluded from reallocation, and their units come off the week's targets so the remaining days are built around what is already fixed. Marking a day off, swapping it or changing its game setting unlocks it. Turn a day off back on and a started, locked or finished workout is the same as before. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after.</p>
+      <p>Finished days keep their workout automatically: once a day is in the past, or you have ticked anything on it, its exact exercises are stored, so a new tournament, next week's games or a tier change re-plan only the days still ahead. Lock (🔒) is for a <i>future</i> day you want kept as it is. Kept and locked days are excluded from reallocation, and their units come off the week's targets so the remaining days are built around what is already fixed. Marking a day off, swapping it or changing its game setting unlocks it. Change it back, or turn the day off back on, and a started, locked or finished workout is the same as before. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Exercise Ordering (CNS-Aware Sequencing)</h3>

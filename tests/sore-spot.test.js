@@ -214,7 +214,7 @@ test('marking a sore-spot day off, or swapping it, moves only what was left', as
   const swapped = await open();
   await swapped.checkIn(MON, SPOT);
   const d = day(await swapped.openWeek(MON), MON);
-  await swapped.call('setDaySubstitution', MON, { originalColor: 'skill', originalUnits: d.counts.skill, substituteColor: 'green', substituteUnits: 1, removed: swapped.call('removedUnits', d) });
+  await swapped.call('changeDay', MON, { swap: { originalColor: 'skill', originalUnits: d.counts.skill, substituteColor: 'green', substituteUnits: 1 } });
   assert.equal(red(await swapped.openWeek(MON)), 0);
 });
 

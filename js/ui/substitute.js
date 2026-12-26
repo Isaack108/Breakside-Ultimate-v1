@@ -1,7 +1,7 @@
 // The dialog that swaps a whole day for something else (no gym, no field).
 import { COLORS } from '../data.js';
-import { removedUnits } from '../engine/check-in.js';
-import { daySubstitutions, setDaySubstitution } from '../storage/state.js';
+import { changeDay } from '../engine/week.js';
+import { daySubstitutions } from '../storage/state.js';
 import { $, $$, toast } from './dom.js';
 import { rerenderActive } from './panels.js';
 import { openSubstituteDate, setOpenSubstituteDate } from './view.js';
@@ -18,7 +18,7 @@ export function renderSubstituteModal(dayInfo){
   $('#hp-substitute-cancel').onclick = (e)=>{ e.stopPropagation(); closeModal(); };
   $('#hp-substitute-clear').onclick = async (e)=>{
     e.stopPropagation();
-    await setDaySubstitution(dateStr, null);
+    await changeDay(dateStr, { swap: null });
     closeModal();
     await rerenderActive();
   };
@@ -87,11 +87,10 @@ export function renderSubstituteModal(dayInfo){
   $('#hp-substitute-confirm').onclick = async (e)=>{
     e.stopPropagation();
     if(!selectedSubstitute){ toast('Pick a substitute first.', 'warn'); return; }
-    await setDaySubstitution(dateStr, {
+    await changeDay(dateStr, { swap: {
       originalColor: primary, originalUnits: units,
-      substituteColor: selectedSubstitute, substituteUnits: units,
-      removed: removedUnits(dayInfo)
-    });
+      substituteColor: selectedSubstitute, substituteUnits: units
+    } });
     closeModal();
     await rerenderActive();
   };

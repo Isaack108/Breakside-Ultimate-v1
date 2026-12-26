@@ -23,7 +23,7 @@ import { extraSwaps } from '../engine/speed.js';
 import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '../engine/taper.js';
 import { ARM_CARE, doseThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
-import { setDayOff, tickRows } from '../engine/week.js';
+import { changeDay, tickRows } from '../engine/week.js';
 import { $$, toast } from './dom.js';
 import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
@@ -294,7 +294,7 @@ export function wireExerciseRows(container, d, rows, rerender){
   });
 }
 
-export const toggleDayOff = dateStr => setDayOff(dateStr, !(dateStatusCache[dateStr] || {}).off);
+export const toggleDayOff = dateStr => changeDay(dateStr, { off: !(dateStatusCache[dateStr] || {}).off });
 export async function toggleDayLock(d, rows){
   if(isDayLocked(d.dateStr)) await unlockDay(d.dateStr);
   else await lockDay(d.dateStr, d, rows);

@@ -3,7 +3,7 @@ import { COLOR_ORDER, COLORS, GAME_LEVELS, SEASON_PHASES } from '../data.js';
 import { addDays, dayOfWeekName, esc, formatShort, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
   dateStatusCache, daySubstitutions, events, isDayLocked, loadDateStatus, readinessCache,
-  saveDateStatus, saveEvents, todayStr
+  saveEvents, todayStr
 } from '../storage/state.js';
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
@@ -17,7 +17,7 @@ import { seasonNow } from '../engine/season.js';
 import { tookThrowsNote } from '../engine/throwing.js';
 import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
-import { annotateRows, loadWeekData, setDayLevel } from '../engine/week.js';
+import { annotateRows, changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { showPanel } from './panels.js';
@@ -58,7 +58,7 @@ function renderGameSetup(dates){
   $$('.hp-level-btn', rowsEl).forEach(btn=>{
     if(btn.disabled) return;
     btn.onclick = async ()=>{
-      await setDayLevel(btn.dataset.date, parseInt(btn.dataset.level,10));
+      await changeDay(btn.dataset.date, { level: parseInt(btn.dataset.level,10), off: false });
       renderDays();
     };
   });
@@ -80,9 +80,7 @@ function renderGameSetup(dates){
         // A day you marked off stays off unless the preset puts a game on it.
         for(const dateStr of dates){
           const lvl = p.map[dayOfWeekName(dateStr)] || 0;
-          const wasOff = !!(dateStatusCache[dateStr] && dateStatusCache[dateStr].off);
-          if(lvl) await setDayLevel(dateStr, lvl);
-          else await saveDateStatus(dateStr, {level: 0, off: wasOff});
+          await changeDay(dateStr, lvl ? { level: lvl, off: false } : { level: 0 });
         }
       } else if(p.type === 'event'){
         const satDate = dates.find(d=>dayOfWeekName(d)==='Saturday');
@@ -98,7 +96,7 @@ function renderGameSetup(dates){
         if(p.extraMap){
           for(const dateStr of dates){
             const wd = dayOfWeekName(dateStr);
-            if(p.extraMap[wd]) await setDayLevel(dateStr, p.extraMap[wd]);
+            if(p.extraMap[wd]) await changeDay(dateStr, { level: p.extraMap[wd], off: false });
           }
         }
       }
@@ -142,7 +140,7 @@ async function repeatWeekSchedule(dates, weeks){
       if(!levels[i] && mode === 'add') continue;
       const cur = await loadDateStatus(target);
       if((cur.level || 0) === levels[i]) continue;
-      await saveDateStatus(target, {level: levels[i], off: !!cur.off});
+      await changeDay(target, { level: levels[i] });
       written++;
     }
   }

@@ -370,7 +370,7 @@ test('swapping the day before a hard day to conditioning gives easy running', as
   for(const tier of TIERS) for(const seasonPhase of PHASES) for(let week = 0; week < 3; week++){
     const app = await open({ tier, seasonPhase }), monday = add(MON, 7 * week), date = add(monday, 2);
     await app.setGame(add(date, 1), HIGH);
-    await app.call('setDaySubstitution', date, { originalColor: 'orange', originalUnits: 3, substituteColor: 'blue', substituteUnits: 3 });
+    await app.call('changeDay', date, { swap: { originalColor: 'orange', originalUnits: 3, substituteColor: 'blue', substituteUnits: 3 } });
     const rows = (await app.openWeek(monday)).rowsByDate[date].filter(r => r.color === 'blue');
     assert.ok(rows.length && rows.every(r => ['tempo', 'aerobic_base'].includes(r.catKey)), tier + ' ' + seasonPhase + ' ' + rows.map(r => r.ex.id));
   }

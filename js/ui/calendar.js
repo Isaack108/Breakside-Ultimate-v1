@@ -4,7 +4,7 @@ import { esc, parseISODate, toISODate } from '../util.js';
 import { loadDateStatus, todayStr } from '../storage/state.js';
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { scoreOn } from '../engine/scoring.js';
-import { setDayLevel } from '../engine/week.js';
+import { changeDay } from '../engine/week.js';
 import { $, $$ } from './dom.js';
 import { showPanel } from './panels.js';
 import { calMonthAnchor, setCalMonthAnchor, setDayViewDate } from './view.js';
@@ -83,7 +83,7 @@ export async function renderCalendar(){
       $$('.hp-level-btn', editorEl).forEach(btn=>{
         btn.onclick = async ()=>{
           if(btn.dataset.off) await toggleDayOff(calSelectedDate);
-          else await setDayLevel(calSelectedDate, parseInt(btn.dataset.level,10));
+          else await changeDay(calSelectedDate, { level: parseInt(btn.dataset.level,10), off: false });
           renderCalendar();
         };
       });
