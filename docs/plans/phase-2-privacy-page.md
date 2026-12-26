@@ -24,7 +24,7 @@ Checked in the code, and against [Google's page on Firebase](https://firebase.go
 | Sign-in data is handled in the US only | Google's page |
 | Deleted data leaves all of Google's systems within 180 days | Google's page for Authentication, and [Google Cloud's data terms](https://cloud.google.com/terms/data-processing-addendum), section 6.1, for Firestore |
 | The app drops scores, lift logs and old plans after 400 days, and keeps 250 activities | `RETAIN_DAYS` and `loadActivities` in `js/storage/state.js` |
-| The owner can see saved data in the Firebase console. Other players can't | `firestore.rules` |
+| Google Firebase stores the data. Apart from that, only the owner can see it, in the Firebase console. Other players can't | `firestore.rules`, and the owner |
 | After an account is deleted, an empty record with a random ID stays | [Account deletion](phase-2-account-deletion.md) |
 | No ads, no analytics, no tracking, nothing sold | No such code. The Firebase settings file is only used to connect |
 
@@ -33,7 +33,7 @@ Checked in the code, and against [Google's page on Firebase](https://firebase.go
 - **A separate file, with no script,** so it has its own address to link to and opens even if the app doesn't. It joins the offline copy.
 - **It carries a date,** changed whenever the text changes.
 - **It says the app is for adults (18+),** as vision.md does. The 18+ question itself is Phase 4's.
-- **Contact:** needs the owner. The draft uses the project's public GitHub issues page, which is already public, and warns players not to post personal details there.
+- **Contact:** an email address the owner chose, 2026-12-26. The owner also approved what the page says for them: who can see the data and when they look, that nothing is sold or shared for marketing, and that the app is free, for adults and run by one person.
 
 ## Tests
 
@@ -65,3 +65,5 @@ It also found gaps in what Google receives and in the list of saved data, and th
 ## Review of the change
 
 A second fresh reviewer found the page, links and offline opening working, and one sentence that could be read as Google using training data to improve its services. It uses technical records for that, and the page now says so. The reviewer also changed the code on a copy to see what the tests miss. They now catch other ways of saving, a script added to the page, and new fields in check-ins, events, tests and limits. Fields nested deeper can still slip through.
+
+**The Firebase tests once hung on GitHub** for 13 minutes in the test that uses Google's real sign-in window, until GitHub cancelled the run. It passed before that, and 217 tries here with a stand-in for Google's script didn't hang, so the cause isn't known. The steps that could wait forever now have a time limit and name themselves when they fail.
