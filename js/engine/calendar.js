@@ -77,7 +77,7 @@ export function getEffectiveStatus(dateStr){
   const lvl = manual.level || 0;
   const gl = GAME_LEVELS[lvl];
   return { level:lvl, isOff:false, meta:gl, source:'manual',
-    chipLabel: lvl>0 ? gl.abbr + ': ' + gl.label : null, chipClass:'game', chipHex: lvl>0 ? gl.hex : null, note:null };
+    chipLabel: lvl>0 ? (manual.kind === 'game' ? 'Game' : 'Practice') + ': ' + gl.abbr : null, chipClass:'game', chipHex: lvl>0 ? gl.hex : null, note:null };
 }
 
 // The level the player set on a day, even one now inside a taper or recovery window, which
@@ -86,11 +86,18 @@ export function levelSet(dateStr){
   const manual = dateStatusCache[dateStr];
   return manual && !manual.off ? manual.level || 0 : 0;
 }
-// 'game' on an event day, 'practice' for a Medium-or-harder day the player set, or null.
-// Only events count as games for now: a league game set by its level is a practice here.
+// Whether the player set a day as a practice or game that is the day's work: Medium or harder.
+export const playsOn = dateStr => getEffectiveStatus(dateStr).source !== 'event' && GAME_LEVELS[levelSet(dateStr)].blocksHeavy;
+// What kind of day the player made it: 'training', 'practice', 'game' or 'off', or 'event' on an event's own days.
+export function dayState(dateStr){
+  const { level, kind, off } = dateStatusCache[dateStr] || {};
+  if(getEffectiveStatus(dateStr).source === 'event') return 'event';
+  return off ? 'off' : !level ? 'training' : kind === 'game' ? 'game' : 'practice';
+}
+// 'game' on an event day or a game the player set, 'practice' for any other session, or null.
 export function sessionOn(dateStr){
   if(getEffectiveStatus(dateStr).source === 'event') return 'game';
-  return GAME_LEVELS[levelSet(dateStr)].blocksHeavy ? 'practice' : null;
+  return !playsOn(dateStr) ? null : dateStatusCache[dateStr].kind === 'game' ? 'game' : 'practice';
 }
 
 // The same, counting a session on a day that was then marked off: resting from it is no reason to

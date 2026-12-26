@@ -50,6 +50,7 @@
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/calendar.js">
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
+<link rel="modulepreload" href="js/ui/day-state.js">
 <link rel="modulepreload" href="js/ui/dom.js">
 <link rel="modulepreload" href="js/ui/events.js">
 <link rel="modulepreload" href="js/ui/how-it-works.js">
@@ -159,6 +160,18 @@ body { margin:0; background:#12161A; }
 .hp-level-btn { font-family:'JetBrains Mono'; font-size:10.5px; padding:6px 10px; border-radius:16px; border:1px solid var(--line); background:transparent; color:var(--ink-dim); cursor:pointer; white-space:nowrap; min-height:34px; }
 .hp-level-btn.on { color:#0d1410; font-weight:700; border-color:transparent; }
 .hp-level-btn:active { border-color: var(--ink); color: var(--ink); }
+.hp-day-state { display:flex; flex-direction:column; gap:8px; flex:1; min-width:0; }
+.hp-day-state .hp-level-btns { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:5px; flex:none; }
+.hp-day-state .hp-level-btn { min-height:44px; padding:4px 2px; border-radius:10px; font-family:'Inter'; font-size:12.5px; color:var(--ink); }
+.hp-day-state .hp-level-btn.on { color:#0d1410; }
+@media (max-width:340px) { .hp-day-state .hp-level-btn { font-size:11px; } }
+.hp-day-state-note { font-size:12.5px; line-height:1.5; color:var(--ink-dim); }
+.hp-day-keep { display:flex; gap:10px; align-items:flex-start; margin-top:6px; font-size:12.5px; line-height:1.5; color:var(--ink-dim); cursor:pointer; }
+.hp-day-keep b { color:var(--ink); }
+.hp-day-keep input { width:22px; height:22px; flex-shrink:0; margin:0; accent-color:var(--green); }
+.hp-state-btn { height:34px; padding:0 12px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; font-size:12.5px; white-space:nowrap; }
+.hp-state-btn.locked { border-color:var(--green); }
+.hp-state-btn:active { border-color:var(--ink); background:var(--surface-2); }
 .hp-presets { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
 .hp-repeat { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:14px; }
 .hp-repeat-label { flex-basis:100%; font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-dim); }
@@ -195,7 +208,7 @@ body { margin:0; background:#12161A; }
 
 .hp-cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
 .hp-cal-nav-label { font-family:'Oswald'; font-size:17px; letter-spacing:0.02em; }
-.hp-cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-bottom:20px; }
+.hp-cal-grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:5px; margin-bottom:20px; }
 .hp-cal-dow { font-family:'JetBrains Mono'; font-size:10px; color:var(--ink-dim); text-align:center; padding-bottom:4px; text-transform:uppercase; }
 .hp-cal-cell { aspect-ratio:1; border-radius:8px; background:var(--surface); border:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; position:relative; font-family:'JetBrains Mono'; font-size:12px; min-height:40px; }
 .hp-cal-cell.empty { background:transparent; border:none; cursor:default; }
@@ -568,11 +581,13 @@ body { margin:0; background:#12161A; }
   .hp-day-chips { flex-basis:100%; order:4; flex:0 0 100%; }
   .hp-status-btns { flex-basis:100%; order:5; justify-content:flex-start; gap:10px; padding-top:2px; }
   .hp-status-btn, .hp-readiness-btn { width:40px; height:40px; font-size:15px; }
+  .hp-state-btn { height:40px; font-size:13px; }
   .hp-day-pct { order:2; }
   .hp-day-caret { order:3; font-size:18px; padding:0 4px; }
   .hp-bank-table td.ben { display:none; }
   .hp-bank-table td.vol { white-space:normal; }
-  .hp-games-day { width:64px; font-size:12.5px; }
+  .hp-games-day { width:100%; font-size:14px; }
+  .hp-games-row { gap:6px; }
   .hp-color-tally { gap:10px; margin-left:0; flex:1 1 100%; justify-content:space-between; }
   .hp-substitute-options { grid-template-columns:1fr; }
   .hp-grid2, .hp-event-form-grid { grid-template-columns:1fr; }
@@ -633,7 +648,7 @@ body { margin:0; background:#12161A; }
       <div class="hp-setup-card" id="hp-setup-card">
         <div class="hp-setup-head" id="hp-setup-head">
           <div class="hp-setup-title">Set This Week's Games &amp; Practices
-            <span>Tap an intensity for each day — training auto-generates around it. Settings persist beyond this week.</span>
+            <span>Say which days have a practice or game. Training is planned around them. Settings persist beyond this week.</span>
           </div>
           <div class="hp-setup-caret">›</div>
         </div>
@@ -714,6 +729,14 @@ body { margin:0; background:#12161A; }
       <div class="hp-modal-head"><div class="hp-modal-title" id="hp-choice-title"></div></div>
       <div class="hp-modal-body" id="hp-choice-body" style="font-size:13px; line-height:1.6; color:var(--ink-dim); padding-bottom:14px;"></div>
       <div class="hp-modal-foot" id="hp-choice-foot"></div>
+    </div>
+  </div>
+
+  <div class="hp-modal" id="hp-day-state-modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hp-day-state-title">
+    <div class="hp-modal-content">
+      <div class="hp-modal-head"><div class="hp-modal-title" id="hp-day-state-title"></div></div>
+      <div class="hp-modal-body" id="hp-day-state-body" style="padding-bottom:16px"></div>
+      <div class="hp-modal-foot"><button type="button" class="save" id="hp-day-state-done">Done</button></div>
     </div>
   </div>
 

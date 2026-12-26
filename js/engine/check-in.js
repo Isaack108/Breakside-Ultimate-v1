@@ -13,7 +13,7 @@ import { LANDING_CAT } from './landing.js';
 import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, isHardJump, loadsAny, loadsHard } from './limits.js';
 import { makeRow } from './planner.js';
 import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from './practice.js';
-import { isSharp, isTopUp, TAPER_PRACTICE } from './taper.js';
+import { isSharp, isTopUp, TAPER_GAME, TAPER_PRACTICE } from './taper.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isLighterScale, isTrimmed } from './readiness.js';
 import { isSprintRepeat } from './repeat-sprints.js';
 import { ONE_LEG_SLOT } from './scoring.js';
@@ -225,8 +225,8 @@ export function swapFitsCheckIn(d, r, ex){
 }
 // What to do at a practice or game after a low check-in or with a sore spot.
 export function practiceAdvice(d){
-  const advice = lowDayAdvice(d), tapers = !d.status.isOff && planIsOpen(d.plan) && d.session === 'practice' && (d.taper || d.status.source === 'taper');
-  return [advice, tapers ? TAPER_PRACTICE : ''].filter(Boolean).join(' ');
+  const advice = lowDayAdvice(d), tapers = !d.status.isOff && planIsOpen(d.plan) && d.session && d.status.source !== 'event' && (d.taper || d.status.source === 'taper');
+  return [advice, tapers ? d.session === 'game' ? TAPER_GAME : TAPER_PRACTICE : ''].filter(Boolean).join(' ');
 }
 function lowDayAdvice(d){
   if((!changesDay(d) && !hasUpperSpot(d) && !d.back) || d.status.isOff) return '';

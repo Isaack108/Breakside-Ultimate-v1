@@ -274,7 +274,7 @@ PR 10 of the [change plan](research/change-plan.md#20-tests-and-the-gate), built
 
 PR 9 of the [change plan](research/change-plan.md#1-prevention-warm-up-on-practice-days), built: change 1, option B. The rules are in [training-principles.md](training-principles.md#placing-the-week). The plan left these open:
 
-- **Calendar events are games. A Medium-or-harder day set in the week is a practice.** The owner chose this for now. A regular league game therefore gets the practice warm-up, which is a [known issue for Phase 3](#phase-3-day-controls).
+- **Calendar events are games.** Since [Phase 3](#one-control-says-what-kind-of-day-it-is), so is a day the player sets as a game.
 - **Nordics go on practice days first, then lift days.** Between two practices, the one with more clear days after it wins, and one the evening before sprints loses. That last part is our judgement.
 - **Landing drills go on the speed day first, then practices, then other field days.** They follow balance and come before the cuts. Practices close to a tournament have none.
 - **In-season, Nordics are twice a week, or once with two or more Medium-or-harder practices, games or tournament days.** They were once a week. The report says one is enough in a busy week; the cut-off of two is ours.
@@ -363,6 +363,20 @@ Phase 3, part 3 ([plan](plans/phase-3-changing-a-day.md)), built. The review of 
 - **`was` is a new field, not `kept`.** The version before this one gives `kept` back whatever the level is now, which would put a full lift on a game day.
 - **What a low check-in took out stays out when the day's level changes,** as when it is marked off. Before, checking in Easy and then setting a practice moved the full original work to later days. It is always worked out from the workout the day had when the check-in applied, so the route taken makes no difference, and work the check-in also takes out of the day as it is now isn't counted twice.
 - **Two quick taps wait for each other.** Before, the second could save over the first.
+
+### One control says what kind of day it is
+
+Phase 3, part 4 ([plan](plans/phase-3-day-states.md)), built. Training, Practice, Game or Day off replaces the lock and ✕ buttons and the row of levels.
+
+- **A game differs from a practice only in its prevention work.** Compared over 784 weeks with one to four games in four setups, sprints, lifts, conditioning and rest days were identical, and every week kept its Nordics.
+- **Fewer Nordics and ankle blocks in weeks full of games.** Practices can have Nordics after each one; games can't, so an off-season or pre-season week with three or four games often has one session instead of two. With four games, 4 weeks in 70 have no ankle block. We chose this over soreness or balance work around games.
+- **Landing drills keep two days a week** with one or two games, on every goal. Checked over four weeks in a row for 51 schedules in six setups. With three or four games a week often has one, because its free days are side by side or the only pair is a Sunday and the next Monday.
+- **A game is Medium or harder.** Pickup is a Chill or Light practice, so there is one way to enter it.
+- **A new practice starts at Medium and a new game at High** (tier C). A day set too easy would let sprints land next to it.
+- **A game is saved as a level plus `kind: 'game'`.** The previous version ignores `kind` and shows a practice. Whichever version stores the day first, the other shows and scores the same workout, so two devices don't overwrite each other. Both count it as played.
+- **Games entered before this stay practices.** The app can't tell which they were, and guessing would change finished weeks.
+- **A tournament's own days can't be changed there,** only released if their workout was kept before the event was added.
+- **Day off in a taper or recovery window leaves the easy work listed,** as before, and the control now says it is optional. Hiding it would change how those days score between versions.
 
 ### Limits on a day already started
 
@@ -595,9 +609,8 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 3 (day controls) | What kind of day it is | 2 |
+| Phase 3 (day controls) | What kind of day it is | None left |
 
 ### Phase 3: day controls
 
-- **[Phase 3] A regular league game gets the practice warm-up.** Only calendar events count as games. The day controls should let the player mark a day as practice or game. (`practice.test.js`)
-- **[Phase 3] The level names are confusing.** Medium and High are labelled "Game", and Max is labelled "Practice", though any of them can be either. This is only wording, so it has no test.
+All fixed.

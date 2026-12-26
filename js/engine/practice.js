@@ -2,6 +2,7 @@
 // which parts a day gets and how much. Which days get Nordics is decided with the rest of
 // the week, in planner.js.
 import { findExercise } from '../data.js';
+import { playsOn } from './calendar.js';
 import { filmingNote } from './landing.js';
 import { exerciseBlocked } from './limits.js';
 import { ARM_CARE } from './throwing.js';
@@ -44,14 +45,17 @@ export function doseSession(rows, d){
   const parts = rows.filter(r=>r.catKey === SESSION_WARM_UP), first = parts[0], last = parts[parts.length - 1];
   const landing = parts.length && rows.find(r=>r.catKey === 'landing');
   const armCare = rows.find(r=>r.catKey === ARM_CARE);
+  // A tournament has several games. A game the player set is one session, like a practice.
+  // One whose event was deleted since still reads as a tournament.
+  const event = d.session === 'game' && !playsOn(d.dateStr), session = d.session === 'game' ? 'the game' : 'practice';
   const noteFor = r => {
-    if(r === last && d.session === 'game') return (r === first ? 'Before your first game. ' : '') + laterGames(r.ex.id === EASY_RUNS ? 'easy runs' : 'build-ups');
-    if(r === first) return d.session === 'game' ? 'Before your first game' : 'Before practice.' + (landing || parts.some(p=>p.ex.id === BALANCE_PART) ? TEAM_WARM_UP : '');
+    if(r === last && event) return (r === first ? 'Before your first game. ' : '') + laterGames(r.ex.id === EASY_RUNS ? 'easy runs' : 'build-ups');
+    if(r === first) return event ? 'Before your first game' : 'Before ' + session + '.' + (landing || parts.some(p=>p.ex.id === BALANCE_PART) ? TEAM_WARM_UP : '');
     if(r === landing) return 'Before the cuts, while fresh' + filmingNote(d);
-    if(d.session !== 'practice') return r.orderNote;
-    if(r.catKey === 'warm_up') return 'After practice, before you lift';
-    if(r.catKey === ARM_CARE) return r === armCare ? 'After practice, not before' : r.orderNote;
-    if(r.catKey === HAMSTRING_CAT) return d.nordicShort ? 'After practice. One short set' + (d.back && d.back.post ? '' : ', because your next session is close') : 'After practice, not before';
+    if(!d.session || event) return r.orderNote;
+    if(r.catKey === 'warm_up') return 'After ' + session + ', before you lift';
+    if(r.catKey === ARM_CARE) return r === armCare ? 'After ' + session + ', not before' : r.orderNote;
+    if(r.catKey === HAMSTRING_CAT) return d.nordicShort ? 'After ' + session + '. One short set' + (d.back && d.back.post ? '' : ', because your next session is close') : 'After ' + session + ', not before';
     return r.orderNote;
   };
   return rows.map(r=>{

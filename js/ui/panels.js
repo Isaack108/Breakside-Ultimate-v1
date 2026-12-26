@@ -3,6 +3,7 @@ import { weekDates } from '../util.js';
 import { readinessCache, todayStr } from '../storage/state.js';
 import { renderAthlete } from './athlete.js';
 import { renderCalendar } from './calendar.js';
+import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
 import { renderDay } from './today.js';
 import { weekAnchor } from './view.js';
@@ -38,11 +39,13 @@ export async function showPanel(name){
   updateTodayJump();
   updateTabBadge();
 }
+// Also redraws the open day dialog, whose day may have changed on another device.
 export async function rerenderActive(){
   const p = activePanel();
   if(p === 'day') await renderDay();
   else if(p === 'week') await renderDays();
   else if(p === 'calendar') await renderCalendar();
   else if(p === 'athlete') renderAthlete();
+  refreshDayState();
   updateTabBadge();
 }

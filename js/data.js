@@ -678,11 +678,11 @@ export const estMinutes = rows => Math.round(rows.reduce((sum, r)=> sum + (EST_M
 // before — the day after a medium game is a normal in-season lift day.
 export const GAME_LEVELS = [
   { level:0, label:'No Game',                          abbr:'None',  hex:'#3a4145', green:0, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
-  { level:1, label:'Chill Pickup (easy jog / social)',  abbr:'Chill', hex:'#4C9A6A', green:1, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
-  { level:2, label:'Light Practice / Easy Scrimmage',   abbr:'Light', hex:'#3E7CB8', green:1, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
-  { level:3, label:'Medium Competitive Game',           abbr:'Medium',hex:'#E08A34', green:2, blocksHeavy:true,  buffersRed:true,  buffersOrange:false, buffersOrangeEve:true },
-  { level:4, label:'High-Intensity Competitive Game',   abbr:'High',  hex:'#C6413E', green:2, blocksHeavy:true,  buffersRed:true,  buffersOrange:true,  buffersOrangeEve:true },
-  { level:5, label:'Max: 3hr Practice + Conditioning',  abbr:'Max',   hex:'#8A1F22', green:3, blocksHeavy:true,  buffersRed:true,  buffersOrange:true,  buffersOrangeEve:true }
+  { level:1, label:'Easy jog or social pickup',  abbr:'Chill', hex:'#4C9A6A', green:1, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
+  { level:2, label:'Easy, almost no sprinting',   abbr:'Light', hex:'#3E7CB8', green:1, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
+  { level:3, label:'A normal practice or game, with some sprinting', abbr:'Medium',hex:'#E08A34', green:2, blocksHeavy:true,  buffersRed:true,  buffersOrange:false, buffersOrangeEve:true },
+  { level:4, label:'Hard for most of it',   abbr:'High',  hex:'#C6413E', green:2, blocksHeavy:true,  buffersRed:true,  buffersOrange:true,  buffersOrangeEve:true },
+  { level:5, label:'About 3 hours, several games, or conditioning added',  abbr:'Max',   hex:'#8A1F22', green:3, blocksHeavy:true,  buffersRed:true,  buffersOrange:true,  buffersOrangeEve:true }
 ];
 
 export const SEASON_PHASES = {

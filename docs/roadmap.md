@@ -41,7 +41,7 @@ Six pull requests, in this order. The fixes come first, because the new controls
 1. **A day keeps its workout** when it is marked off and back on, locked or unlocked, and a low check-in counts the same before or after marking the day off ([plan](plans/phase-3-days-keep-their-workout.md)).
 2. **Limits on a started day:** skipping, undoing and swapped-in exercises ([plan](plans/phase-3-limits-on-a-started-day.md)).
 3. **Changing a day** and changing it back never loses its workout or brings back what a low check-in took out ([plan](plans/phase-3-changing-a-day.md)).
-4. **Day states:** one control that says what kind of day it is (training, practice, game or off), with clearer level names.
+4. **Day states:** one control that says what kind of day it is (training, practice, game or off), with clearer level names ([plan](plans/phase-3-day-states.md)).
 5. **Plans by equipment:** full gym, dumbbells only or no gym, with the exercises that needs.
 6. **Swaps for today:** no gym, no field, or something hurts.
 

@@ -9,7 +9,7 @@ import {
   RETAIN_DAYS, settings, todayStr
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
-import { getEventPhase, sessionOn } from './calendar.js';
+import { getEventPhase, playsOn, sessionOn } from './calendar.js';
 import { goalLeavesFree } from './goals.js';
 import { exerciseBlocked, isAdvanced, isBuild } from './limits.js';
 import { getReadinessScale, isTrimmed, saidIll, saidPain } from './readiness.js';
@@ -70,7 +70,7 @@ function pastDay(date, active){
   const ticked = hasTicks(date) || (!!c && (c.od || 0) + (c.sd || 0) + (c.vd || 0) > 0);
   const isEvent = !!phase && phase.phase === 'event';
   return { logged: ticked || active.has(date) || (!!c && (c.status === 'external' || (c.status !== 'played' && c.d > 0))),
-    session: isEvent || (c ? c.status === 'played' : sessionOn(date) === 'practice'), rest: isPostDay(date) || (!!phase && !isEvent), free: !!c && c.status === 'none' && !c.p && !((readinessCache[date] || {}).logged && isTrimmed({ readinessScale: getReadinessScale(readinessCache[date]) })) && goalLeavesFree(mondayOf(date)), accelerated: !!c && !!c.acc };
+    session: isEvent || (c ? c.status === 'played' : playsOn(date)), rest: isPostDay(date) || (!!phase && !isEvent), free: !!c && c.status === 'none' && !c.p && !((readinessCache[date] || {}).logged && isTrimmed({ readinessScale: getReadinessScale(readinessCache[date]) })) && goalLeavesFree(mondayOf(date)), accelerated: !!c && !!c.acc };
 }
 // The Monday after the easy weeks at the end of a season starts a return, however much of them
 // the player did, because none of them had a sprint or a jump.

@@ -138,15 +138,16 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
       const { week, rowsByDate } = await reach('loadWeekData')(monday);
       return { ...copy(week), rowsByDate: copy(rowsByDate) };
     },
-    setGame: async (date, level) => { await reach('loadDateStatus')(date); await reach('saveDateStatus')(date, { level, off: false }); },
-    // The level buttons, 0 for None.
-    tapLevel: (date, level) => reach('changeDay')(date, { level, off: false }),
+    // `kind` is 'game' for a game; without it the day is a practice.
+    setGame: async (date, level, kind) => { await reach('loadDateStatus')(date); await reach('saveDateStatus')(date, { level, ...(kind ? { kind } : {}), off: false }); },
+    // The day control: a practice or a game (`kind`) at a level, or 0 for a training day.
+    tapLevel: (date, level, kind) => reach('changeDay')(date, { level, kind, off: false }),
     // Swapping a day's work, as the dialog does. null clears the swap.
     swapDay: async (date, color) => {
       const d = (await reach('loadWeekData')(reach('mondayOf')(date))).week.days.find(x => x.dateStr === date), primary = ['orange', 'red', 'blue', 'skill'].find(c => d.counts[c] > 0);
       await reach('changeDay')(date, { swap: color && { originalColor: primary, originalUnits: d.counts[primary], substituteColor: color, substituteUnits: d.counts[primary] } });
     },
-    markOff: async date => { await reach('loadDateStatus')(date); await reach('toggleDayOff')(date); },
+    markOff: async date => { await reach('loadDateStatus')(date); await reach('changeDay')(date, { off: !(reach('dateStatusCache')[date] || {}).off }); },
     addEvent: async ev => {
       reach('events').push({ id: 'ev', name: 'Regionals', type: 'Tournament', prepDays: 2, recoveryDays: 1, pointLength: null, ...ev });
       await reach('saveEvents')();

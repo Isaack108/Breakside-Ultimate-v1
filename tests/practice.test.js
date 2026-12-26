@@ -172,13 +172,88 @@ test('a practice in a taper can be told apart from a day marked off', async () =
   assert.deepEqual(partsOn(await app.openWeek(MON), THU), []);
 });
 
-test('LOOKS WRONG: a regular league game gets the practice warm-up', async () => {
-  // Only events count as games. Phase 3's day controls should let the player say which it is.
+test('a league game gets the game warm-up, with no balance or landings, and its notes say "game"', async () => {
+  for(const [level, kind, parts, word] of [[4, 'game', GAME, 'the game'], [4, undefined, PARTS.slice(0, 5), 'practice']]){
+    const app = await open({ seasonPhase: 'inseason' });
+    await app.setGame(THU, level, kind);
+    const w = await app.openWeek(MON), rows = w.rowsByDate[THU];
+    assert.deepEqual(partsOn(w, THU), parts);
+    assert.ok(rows[0].orderNote.startsWith('Before ' + word + '.'), rows[0].orderNote);
+    assert.doesNotMatch(rows.map(r => r.orderNote).join(' '), /first game|later game/);
+    assert.match(note(app, w, THU), kind ? /^Game day/ : /^Practice day/);
+    if(kind) assert.deepEqual(landingOn(w, THU), []);
+  }
+});
+
+test('a lift or arm care on a game day comes after the game', async () => {
+  const app = await trainedFor(4, { seasonPhase: 'offseason' }), seen = [];
+  // With games most days, a lift and arm care have to share one.
+  for(const i of [0, 1, 2, 6]) await app.setGame(add(NEXT_MON, i), MEDIUM, 'game');
+  const w = await app.openWeek(NEXT_MON);
+  w.days.filter(d => d.session === 'game').forEach(d => w.rowsByDate[d.dateStr].forEach(r => {
+    if(r.ex.id === GYM_WARM_UP){ assert.equal(r.orderNote, 'After the game, before you lift'); seen.push('lift'); }
+    if(r.catKey === 'arm_care' && r.orderNote){ assert.equal(r.orderNote, 'After the game, not before'); seen.push('arm'); }
+  }));
+  assert.ok(seen.includes('lift') && seen.includes('arm'), seen.join());
+});
+
+test('games change the prevention work around them and nothing else', async () => {
+  const app = await open({ seasonPhase: 'inseason' }), without = {};
+  for(const days of [[1], [5], [1, 3], [2, 5], [1, 3, 5], [0, 2, 4], [1, 2, 5, 6], [0, 1, 2, 3]]) for(const level of [3, 4]){
+    const plan = async kind => { for(let i = 0; i < 7; i++) await app.setGame(add(NEXT_MON, i), days.includes(i) ? level : 0, days.includes(i) ? kind : undefined); return app.openWeek(NEXT_MON); };
+    const practice = await plan(), game = await plan('game'), about = days + ' at ' + level;
+    const work = w => w.days.map(d => [d.counts.red, d.counts.orange, d.counts.blue, d.counts.skill, d.isRest].join());
+    assert.deepEqual(work(game), work(practice), about);
+    const has = (w, cat) => w.days.filter(d => d.prehab.includes(cat)).length;
+    assert.ok(has(game, 'posterior_chain_prehab') >= 1 && has(game, 'ankle_calf') >= 1, about);
+    game.days.filter(d => d.session === 'game').forEach(d => {
+      assert.ok(!d.landing && !d.prehab.includes('ankle_calf'), about);
+      if(d.prehab.includes('posterior_chain_prehab')) assert.equal(d.nordicShort, true, about);
+    });
+    // Two landing days, unless no two open training days are far enough apart.
+    const lands = game.days.filter(d => d.landing), open2 = game.days.filter(d => d.cls === 'open' && !d.isRest);
+    if(!open2.some(a => open2.some(b => b.idx - a.idx >= 2))) without[about] = true;
+    else assert.ok(lands.length >= 2, about + ': ' + lands.map(d => d.day));
+  }
+  assert.ok(Object.keys(without).length < 8);
+});
+
+test('a regular game schedule keeps two landing days week after week, on every goal', async () => {
+  // [game days, what the goal is]
+  for(const [days, goal] of [[[4, 5]], [[1, 4]], [[1, 3], 'light'], [[0, 5], 'regular']]){
+    const app = await open({ seasonPhase: 'inseason', ...(goal ? { goalPicks: [{ from: '2026-01-05', goal }] } : {}) });
+    for(let w = 0; w < 4; w++) for(const i of days) await app.setGame(add(MON, 7 * w + i), 4, 'game');
+    for(let w = 0; w < 3; w++){
+      const mon = add(MON, 7 * w), about = days + ' ' + goal + ', week ' + (w + 1);
+      await goTo(app, mon);
+      const first = await app.openWeek(mon), next = await app.openWeek(add(mon, 7));
+      assert.ok(!(first.days[6].landing && next.days[0].landing), about + ': Sunday and Monday');
+      await goTo(app, add(mon, 6));
+      const lived = (await app.openWeek(mon)).days;
+      assert.ok(lived.filter(d => d.landing).length >= 2, about);
+      assert.ok(!lived.some(d => d.cls === 'open' && d.counts.red > 0 && !d.landing), about + ': a speed day without landings');
+    }
+  }
+});
+
+test('a finished tournament day still says "first game" after its event is deleted', async () => {
   const app = await open();
-  await app.setGame(SAT, 4);
+  await tournament(app, TUE);
+  await app.openWeek(MON);
+  await goTo(app, THU);
+  await app.openWeek(MON);
+  app.set('events', []);
+  assert.equal((await app.openWeek(MON)).rowsByDate[TUE][0].orderNote, 'Before your first game');
+});
+
+test('a game inside a taper has its warm-up, and advice for a game', async () => {
+  const app = await open();
+  await tournament(app, SAT, SUN);
+  await app.setGame(THU, MEDIUM, 'game');
   const w = await app.openWeek(MON);
-  assert.ok(partsOn(w, SAT).includes(BALANCE));
-  assert.match(w.rowsByDate[SAT][0].orderNote, /before practice/i);
+  assert.deepEqual(partsOn(w, THU), GAME);
+  assert.match(note(app, w, THU), /There is a game on this day/);
+  assert.match(app.call('practiceAdvice', day(w, THU)), /Play fewer points/);
 });
 
 // ---------- Nordics ----------
