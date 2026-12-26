@@ -4,6 +4,7 @@ import { settings, todayStr } from '../storage/state.js';
 import {
   allSessions, answerBarbells, BARBELL_SESSIONS, barbellsClosed, barbellsDue, barbellsStart, canChooseBarbells, hasAdvancedLifts, liftingStep, NO_BARBELLS, onBarbells
 } from '../engine/lifting.js';
+import { hasGym } from '../engine/equipment.js';
 import { refreezeLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $$, toast } from './dom.js';
@@ -34,9 +35,9 @@ export function liftingStepsHtml(){
   const agreed = !canChooseBarbells(), closed = barbellsClosed();
   return '<div class="hp-ref-card" id="hp-lifting-card"><h3>Lifting Steps</h3>' +
     '<p>Four lifts a session: a squat, a hinge, a push and a pull. Barbells come after ' + BARBELL_SESSIONS + ' sessions with clean reps, and start with four easy weeks.</p>' +
-    '<div class="hp-sub">' + STEP_TEXT[step] + (agreed && !onBarbells(step) ? ' Barbell lifts start on <b>' + formatShort(barbellsStart()) + '</b>' + (closed ? ', once this is over: ' + esc(closed) : '.')
+    '<div class="hp-sub">' + STEP_TEXT[step] + (!hasGym() ? ' ' + esc(closed) + (agreed ? ' They come back once you have one: see Equipment.' : ' You can change that under Equipment.') : agreed && !onBarbells(step) ? ' Barbell lifts start on <b>' + formatShort(barbellsStart()) + '</b>' + (closed ? ', once this is over: ' + esc(closed) : '.')
       : !agreed && closed ? ' ' + esc(closed) : !agreed && settings.barbellsAsked === NO_BARBELLS ? ' You said there are no barbells where you train.' : '') + '</div>' +
-    '<div class="hp-btn-row">' + (agreed ? button('back', onBarbells(step) ? 'Go back to the first lifts' : 'Stay on the first lifts', 'hp-btn danger') : closed ? '' : button('yes', 'Start barbell lifts', 'hp-btn primary')) + '</div></div>';
+    '<div class="hp-btn-row">' + (agreed && hasGym() ? button('back', onBarbells(step) ? 'Go back to the first lifts' : 'Stay on the first lifts', 'hp-btn danger') : closed ? '' : button('yes', 'Start barbell lifts', 'hp-btn primary')) + '</div></div>';
 }
 const CONFIRM = {
   yes: 'Start barbell lifts?\n\nOnly if every rep has been clean lately: back flat, knees over your toes, no grinding.',

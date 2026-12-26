@@ -2,8 +2,9 @@
 import { COLOR_ORDER, COLORS, EXERCISES, findExercise } from '../data.js';
 import { esc, mondayOf } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
+import { equipmentNeeded, hasGym, lacksEquipment } from '../engine/equipment.js';
 import { bankDate, doseLift, hasAdvancedLifts, isFirstLift, LIFT_KINDS, liftingStep, onBarbells } from '../engine/lifting.js';
-import { easedAreas, exerciseBlocked, limits, STAGES } from '../engine/limits.js';
+import { easedAreas, isAdvanced, limitBlocks, limits, STAGES } from '../engine/limits.js';
 import { throwWeeksBefore } from '../engine/goals.js';
 import { isShuttle } from '../engine/repeat-sprints.js';
 import { weeksTrainedBefore } from '../engine/scoring.js';
@@ -49,7 +50,9 @@ export function renderBank(){
   el.innerHTML = '';
   const step = liftingStep(todayStr), waits = (cat, ex) => LIFT_KINDS.indexOf(cat.key) >= 0 && !onBarbells(step) && !isFirstLift(ex.id);
   // Core lifts and carries are planned only with Advanced's lifting.
-  const advancedOnly = cat => !hasAdvancedLifts() && (cat.key === 'core_power' || cat.key === 'carry_finisher');
+  // Without a full gym everyone has the first lifts.
+  const needsGym = (c, ex) => !hasGym() && c === 'orange' && !isFirstLift(ex.id), leftOut = (c, ex) => lacksEquipment(ex) || needsGym(c, ex);
+  const advancedOnly = cat => !hasAdvancedLifts() && (hasGym() || !isAdvanced()) && (cat.key === 'core_power' || cat.key === 'carry_finisher');
   const isLocked = x => !!x.tier && STAGES.indexOf(x.tier) > STAGES.indexOf(settings.tier);
   COLOR_ORDER.forEach(c=>{
     if(!activeFilters.has(c)) return;
@@ -77,13 +80,14 @@ export function renderBank(){
               return '<tr class="hp-bank-ex' + (locked?' locked':'') + (open?' open':'') + '" data-how-id="' + ex.id + '"><td>' +
                 '<button type="button" class="hp-how-toggle" aria-expanded="' + open + '" aria-controls="hp-how-' + ex.id + '">' +
                   '<span class="hp-how-caret" aria-hidden="true">›</span><span>' + esc(ex.name) +
-                  (ex.tier && !cat.tier ? stageBadge(ex.tier, locked) : '') + (waits(cat, ex) ? ' <span class="hp-adv-badge">🔒 BARBELL STEP</span>' : '') +
-                  (exerciseBlocked(ex) ? '<span class="hp-lim-badge skip">SKIPPED</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? '<span class="hp-lim-badge easy">LIGHTER</span>' : '') +
+                  (ex.tier && !cat.tier ? stageBadge(ex.tier, locked) : '') + (waits(cat, ex) && !leftOut(c, ex) ? ' <span class="hp-adv-badge">🔒 BARBELL STEP</span>' : '') +
+                  (leftOut(c, ex) ? '<span class="hp-lim-badge skip">' + (needsGym(c, ex) || equipmentNeeded(ex) === 'gym' ? 'NEEDS A GYM' : 'NEEDS DUMBBELLS') + '</span>' : limitBlocks(ex) ? '<span class="hp-lim-badge skip">SKIPPED</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? '<span class="hp-lim-badge easy">LIGHTER</span>' : '') +
                 '</span></button>' +
                 '</td><td class="vol">' + esc(bankVol(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +
                 '<tr class="hp-how-row" id="hp-how-' + ex.id + '"' + (open ? '' : ' hidden') + '><td colspan="3">' + howHtml(ex, true) +
                   (limits().skipEx.indexOf(ex.id) >= 0 ? '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">Skipped: bring it back</button>'
-                    : exerciseBlocked(ex) ? '<div class="hp-swap-hint">Left out while your injury limits are on.</div>'
+                    : leftOut(c, ex) ? '<div class="hp-swap-hint">Left out because of what you have to train with. You can change that on the Athlete tab, under Equipment.</div>'
+                    : limitBlocks(ex) ? '<div class="hp-swap-hint">Left out while your injury limits are on.</div>'
                     : '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">This hurts: skip it from now on</button>') +
                 '</td></tr>';
             }).join('') +

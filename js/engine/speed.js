@@ -156,5 +156,5 @@ export function extraSwaps(row, rows, dateStr){
   if(isTopUp(row.slotKey)) return [];
   if(row.catKey === 'game_specific' && weeksTrainedBefore(dateStr) < SOLO_RUNS_AFTER_WEEKS) return [];
   if(row.catKey === ARM_CARE && row.baseExId !== BAND_ROTATION) return [];
-  return (EXTRA_SWAPS[row.catKey] || []).filter(id=>!rows.some(r=>r.slotKey !== row.slotKey && r.ex.id === id)).map(findExercise);
+  return (EXTRA_SWAPS[row.catKey] || []).filter(id=>id !== row.baseExId && !rows.some(r=>r.slotKey !== row.slotKey && r.ex.id === id)).map(findExercise);
 }

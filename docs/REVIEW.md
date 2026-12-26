@@ -39,7 +39,7 @@ If a choice needs the owner, say so. If you find nothing, say that in one line.
 - [ ] The cited section really says that.
 - [ ] Foundation has nothing from the beginner leave-out table, and nothing it includes has been lost.
 - [ ] Injury limits, Lighter and Easy days and sore spots cover any new exercise, in both tiers and in swap menus.
-- [ ] New or changed sessions have a no-equipment option. Existing gaps are left to Phase 3.
+- [ ] New or changed sessions work with a full gym, dumbbells only and no gym, in plans, swaps and how-tos.
 
 **Data**
 

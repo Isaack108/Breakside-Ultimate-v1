@@ -4,6 +4,7 @@ import { esc, formatShort, isDate } from '../util.js';
 import {
   activities, compliance, overloadLog, saveActivities, saveSettings, setActivities, settings, todayStr
 } from '../storage/state.js';
+import { hasGym } from '../engine/equipment.js';
 import { goBackTo, overrideToBuild, tierGateStatus } from '../engine/fitness-tests.js';
 import { isAdvanced, isBuild, limitsActive } from '../engine/limits.js';
 import {
@@ -17,6 +18,7 @@ import { checkInChartHtml, wireCheckInChart } from './check-in-chart.js';
 import { $, $$, toast } from './dom.js';
 import { barbellsAgreed } from '../engine/lifting.js';
 import { liftingStepsHtml, wireBarbells } from './lifting.js';
+import { equipmentSectionHtml, wireEquipmentSection } from './equipment.js';
 import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
 import { seasonSectionHtml, wireSeasonSection } from './season.js';
@@ -65,6 +67,7 @@ export function renderAthlete(){
 
   el.innerHTML =
     goalSectionHtml() +
+    equipmentSectionHtml() +
     seasonSectionHtml() +
 
     '<div class="hp-ref-card">' +
@@ -186,6 +189,7 @@ export function renderAthlete(){
 
   wireSeasonSection(el, ()=>{ renderAthlete(); renderDays(); });
   wireGoalSection(el, ()=>{ renderAthlete(); renderDays(); });
+  wireEquipmentSection(el, ()=>{ renderAthlete(); renderBank(); renderDays(); });
   $('#hp-rest-day', el).onchange = async (e)=>{
     settings.restDay = e.target.value;
     await saveSettings();
@@ -209,7 +213,7 @@ export function renderAthlete(){
     const stage = b.dataset.stageDown;
     if(!confirm((stage === 'build' ? 'Return to Build? Advanced exercises leave the plan. To come back you will need a new clean landing check, with the box drills.'
       : 'Return to Foundation? Harder jumps, sprints and cuts leave the plan. To come back you will need a new clean landing check.') +
-      (barbellsAgreed() ? '\n\nYour lifts stay on barbells, with a heavy week in most waves. You can go back to the first lifts under Lifting Steps.' : ''))) return;
+      (barbellsAgreed() && hasGym() ? '\n\nYour lifts stay on barbells, with a heavy week in most waves. You can go back to the first lifts under Lifting Steps.' : ''))) return;
     await goBackTo(stage);
     renderAthlete(); renderBank(); renderDays();
   }; });

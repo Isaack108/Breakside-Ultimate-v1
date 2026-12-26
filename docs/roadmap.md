@@ -42,7 +42,7 @@ Six pull requests, in this order. The fixes come first, because the new controls
 2. **Limits on a started day:** skipping, undoing and swapped-in exercises ([plan](plans/phase-3-limits-on-a-started-day.md)).
 3. **Changing a day** and changing it back never loses its workout or brings back what a low check-in took out ([plan](plans/phase-3-changing-a-day.md)).
 4. **Day states:** one control that says what kind of day it is (training, practice, game or off), with clearer level names ([plan](plans/phase-3-day-states.md)).
-5. **Plans by equipment:** full gym, dumbbells only or no gym, with the exercises that needs.
+5. **Plans by equipment:** full gym, dumbbells only or no gym ([plan](plans/phase-3-equipment.md)).
 6. **Swaps for today:** no gym, no field, or something hurts.
 
 Between them they fix the [Phase 3 known issues](decisions.md#phase-3-day-controls).
@@ -64,7 +64,7 @@ Not built yet (checked 2026-12-24): a new player lands straight on Today. Setup 
 - their schedule of games and practices
 - season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). The plan uses them already, and a card on Today asks for them until setup exists. Setup can reuse `js/ui/season.js`.
 - their watch
-- their equipment: full gym, dumbbells only or no gym
+- their equipment: full gym, dumbbells only or no gym. Phase 3 built the plans and the setting, so setup only has to ask.
 
 It works offline and without an account, and ends on the first workout. The whole path must fit the 3-minute limit in [vision.md](vision.md#fast-first-workout).
 

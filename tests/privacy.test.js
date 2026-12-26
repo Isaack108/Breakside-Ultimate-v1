@@ -54,7 +54,7 @@ test('the page has been checked against what the app saves', () => {
   assert.deepEqual(fieldsOf(between('DEFAULT_READINESS = {', '}')), ['avgStress', 'cause', 'feel', 'freshness', 'hrv', 'logged', 'note', 'restingHr', 'sessionRpe', 'sleep',
     'soreWhere', 'watchScore']);
   assert.deepEqual(Array.from(new Set(fieldsOf(between('DEFAULT_SETTINGS = {', '};')).concat(names(/\bsettings\.(\w+)\s*=[^=]/g)))).sort(), ['advancedBefore', 'armBackLate', 'armBackOn', 'avgPointLength', 'barbellsAsked', 'barbellsFrom',
-    'bodyweight', 'buildBefore', 'buildSince', 'checklistDateKeyedSince', 'deloadWeeks', 'foundationStart',
+    'bodyweight', 'buildBefore', 'buildSince', 'checklistDateKeyedSince', 'deloadWeeks', 'equipment', 'foundationStart',
     'goalPicks', 'goalSteps', 'height', 'legLimitsOn', 'liftsByStep', 'limits', 'limitsRaisedOn',
     'plansSince', 'postExtra', 'postWeeks', 'restDay', 'seasonAskOn', 'seasonHeld', 'seasonPhase', 'seasons',
     'seasonsSince', 'sprintsBackLate', 'sprintsBackOn', 'tier', 'tierManualOverride', 'tierUnlockedAt',
