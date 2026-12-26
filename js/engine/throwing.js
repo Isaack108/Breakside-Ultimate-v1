@@ -3,7 +3,7 @@
 // care"). Which day is the hard one is decided with the rest of the week, in planner.js.
 import { findExercise } from '../data.js';
 import { daysBetween, mondayOf } from '../util.js';
-import { checklistCache, events, overridesCache, readinessCache, settings, todayStr } from '../storage/state.js';
+import { checklistCache, didOn, events, overridesCache, readinessCache, settings, todayStr } from '../storage/state.js';
 import { taperOn } from './calendar.js';
 import { throwWeeksBefore } from './goals.js';
 import { exerciseBlocked, loadsAny, loadsHard } from './limits.js';
@@ -108,7 +108,7 @@ export function pickThrow(d, cat, week, turn){
 // Whether a stored plan has hard throwing, planned or swapped in.
 export function plansHardThrows(dateStr, plan){
   const swaps = overridesCache[dateStr] || {};
-  return !!plan && plan.rows.some(r=>r.catKey === THROWING_CAT && [r.exId, swaps[r.slotKey]].some(id=>isHardThrow({ id })));
+  return !!plan && plan.rows.some(r=>r.catKey === THROWING_CAT && [r.exId, swaps[r.slotKey], didOn(dateStr, r.slotKey)].some(id=>isHardThrow({ id })));
 }
 
 // ---------- when ----------

@@ -5,10 +5,10 @@
 // stored at full size and this is applied on top, so removed work counts as used and
 // never comes back, and correcting the check-in brings the day back as it was.
 import { findCategory, findExercise, TRAINABLE } from '../data.js';
-import { checklistCache, overridesCache, planIsOpen } from '../storage/state.js';
+import { checklistCache, didOn, overridesCache, planIsOpen } from '../storage/state.js';
 import { isJump } from './build.js';
 import { levelSet } from './calendar.js';
-import { HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby, tooManyJumps } from './hard-days.js';
+import { CLEAR_SLOT, HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby, tooManyJumps } from './hard-days.js';
 import { LANDING_CAT } from './landing.js';
 import { catsForPlan, exerciseBlocked, FIELD_WARM_UP, isAdvanced, isHardJump, loadsAny, loadsHard } from './limits.js';
 import { makeRow } from './planner.js';
@@ -35,6 +35,8 @@ const PLANNED_CUTS = 'g26', BUILD_UP_PART = 'g27', EASY_RUNS_PART = 'g28';
 // stand-ins have their own slot and a tick keeps its exercise if the answers change.
 const EASIER_SLOT = ':easier', SORE_SLOT = ':sore', BACK_SLOT = ':back', ARM_SLOT = ':arm', OFFERED_SLOT = ':easy';
 const STAND_IN_SLOTS = [EASIER_SLOT, SORE_SLOT, BACK_SLOT], ALL_SLOTS = STAND_IN_SLOTS.concat(ARM_SLOT, OFFERED_SLOT);
+// Whether a stored row, or the easier exercise that stood in for it that day, is ticked.
+export const isHeld = (dateStr, slotKey) => { const ticked = checklistCache[dateStr] || new Set(); return ['', CLEAR_SLOT].concat(ALL_SLOTS).some(s=>ticked.has(slotKey + s)); };
 
 const isWarmUp = r => r.catKey === 'warm_up';
 // Speed, lifts, conditioning and skill, as opposed to Prevention and Recovery.
@@ -63,12 +65,18 @@ const tooHardFor = slot => slot === SORE_SLOT ? badForSpot : slot === BACK_SLOT 
 // lift behind an Advanced lift-and-jump pair, or an easy run for conditioning, unless
 // the day already has one. Null when nothing fits. `tooHardNow` is what the day can't have,
 // and the planned exercise comes back if only a swap was too hard.
-export function easierRow(r, rows, overrides, slot, tooHardNow){
+// `done` is the exercise it was already ticked for, which it stays. If that was a swap, Auto goes back to the one planned.
+export function easierRow(r, rows, overrides, slot, tooHardNow, done){
   const out = tooHardNow || tooHardFor(slot);
   const from = findCategory(r.color, r.catKey);
   if(!from) return null;
   const isEasyRun = key => key === 'tempo' || key === 'aerobic_base';
   const keys = [from.key].concat(from.supersedes || [], r.color === 'blue' && !rows.some(x=>isEasyRun(x.catKey)) ? ['tempo', 'aerobic_base'] : []);
+  if(done){
+    const cat = keys.map(key=>findCategory(r.color, key)).find(c=>c && findSwap(c, done)) || from, ex = findExercise(done);
+    const auto = overrides[r.slotKey + slot] === done && easierRow(r, rows, {}, slot, tooHardNow);
+    return Object.assign({}, r, makeRow(r.color, cat, ex, auto ? auto.ex : ex, r.slotKey + slot, r.occurrence, r.orderRank, r.orderIndex), r.color === 'blue' ? { orderNote: null } : {});
+  }
   const turn = Math.max(0, from.list.findIndex(ex=>ex.id === r.baseExId));
   for(const key of keys){
     const cat = findCategory(r.color, key);
@@ -88,8 +96,9 @@ function offeredRows(d, rows, overrides){
   const open = (d.cls === 'open' || d.cls === 'semi') && !d.isRest;
   const mobility = catsForPlan('green').find(c=>c.key === MOBILITY_CAT);
   const offer = (color, key, ex) => {
+    const cat = findCategory(color, key), slotKey = [d.day, color, key].join(':') + OFFERED_SLOT, done = findExercise(didOn(d.dateStr, slotKey));
+    if(done) return makeRow(color, cat, done, ex && overrides[slotKey] === done.id && !exerciseBlocked(ex) ? ex : done, slotKey, 0, 0, null);
     if(!ex || exerciseBlocked(ex)) return null;
-    const cat = findCategory(color, key), slotKey = [d.day, color, key].join(':') + OFFERED_SLOT;
     const swapped = color !== 'skill' ? findSwap(cat, overrides[slotKey]) : null;
     return makeRow(color, cat, swapped && !exerciseBlocked(swapped) ? swapped : ex, ex, slotKey, 0, 0, null);
   };
@@ -103,7 +112,7 @@ function offeredRows(d, rows, overrides){
 const loadsThrowing = ex => loadsAny(ex, ['throwing']);
 // Easy throwing in place of hard throws, or of any on a day with a sore arm. The other
 // throwing drills would be easier but have far more throws.
-const easyThrowingRow = r => exerciseBlocked(findExercise(EASY_THROWING)) ? null
+const easyThrowingRow = (r, ticked) => !ticked && exerciseBlocked(findExercise(EASY_THROWING)) ? null
   : makeRow(r.color, findCategory(r.color, r.catKey), findExercise(EASY_THROWING), findExercise(EASY_THROWING), r.slotKey + ARM_SLOT, r.occurrence, r.orderRank, r.orderIndex);
 // Easy runs in a practice warm-up, in place of its build-ups to 90%.
 const easyRunsRow = r => makeRow(r.color, findCategory(r.color, r.catKey), findExercise(EASY_RUNS_PART), findExercise(EASY_RUNS_PART), r.slotKey, r.occurrence, r.orderRank, r.orderIndex);
@@ -119,7 +128,7 @@ export function applyCheckIn(d, rows){
     if(ticked.has(r.slotKey)){ out.push(r); return; }
     if(back && back.post && restsAfterSeason(r) && !ALL_SLOTS.some(s=>ticked.has(r.slotKey + s))) return;
     if(ticked.has(r.slotKey + ARM_SLOT) || (!easy && isTraining(r) && ((lighter && isHardThrow(r.ex)) || (upper && loadsThrowing(r.ex))))){
-      const stand = r.catKey === THROWING_CAT ? easyThrowingRow(r) : easierRow(r, rows.concat(out), overrides, ARM_SLOT, ex=>loadsThrowing(ex) || tooHardNearby(ex) || (!!back && waitsForCheck(ex, back)));
+      const stand = r.catKey === THROWING_CAT ? easyThrowingRow(r, ticked.has(r.slotKey + ARM_SLOT)) : easierRow(r, rows.concat(out), overrides, ARM_SLOT, ex=>loadsThrowing(ex) || tooHardNearby(ex) || (!!back && waitsForCheck(ex, back)), didOn(d.dateStr, r.slotKey + ARM_SLOT));
       if(stand) out.push(stand);
       return;
     }
@@ -129,7 +138,7 @@ export function applyCheckIn(d, rows){
     if(isTopUp(r.slotKey) && hard) return;   // every stand-in is more running
     const slot = STAND_IN_SLOTS.find(s=>ticked.has(r.slotKey + s)) || (!easy && stays && hard && isTraining(r) ? spot ? SORE_SLOT : soon ? BACK_SLOT : EASIER_SLOT : null);
     if(slot){
-      const stand = easierRow(r, rows.concat(out), overrides, slot, back && back.low ? ex=>isHardJump(ex) || tooHardFor(slot)(ex) : undefined);
+      const stand = easierRow(r, rows.concat(out), overrides, slot, back && back.low ? ex=>isHardJump(ex) || tooHardFor(slot)(ex) : undefined, didOn(d.dateStr, r.slotKey + slot));
       if(stand) out.push(stand);
     } else if(stays && !(spot && hard)) out.push(back && !back.flying && r.ex.id === BUILD_UP_PART ? easyRunsRow(r) : r);
   });

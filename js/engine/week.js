@@ -3,20 +3,20 @@
 import { COLOR_ORDER, colorOfCategory, findCategory, findExercise, TRAINABLE } from '../data.js';
 import { addDays, mondayOf, weekDates } from '../util.js';
 import {
-  checklistCache, clearProgressionMemo, compliance, dateStatusCache, dayStarted, finishDay, freezeDay, isDayLocked, loadDateStatus, loadDayChecklist, loadDayOverrides,
+  checklistCache, clearProgressionMemo, compliance, dateStatusCache, dayStarted, didOn, finishDay, freezeDay, isDayLocked, loadDateStatus, loadDayChecklist, loadDayOverrides,
   loadDayPlan, loadReadiness, overloadLog, overridesCache, planCache, planFor, planIsOpen, readinessCache, saveCompliance, saveDateStatus,
-  saveReadiness, todayStr, turnDayOn
+  savePlan, saveReadiness, saveTicks, setLogged, settings, storedRows, todayStr, turnDayOn, withLiftsOf
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
-import { doseJumps, isJump, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
+import { doseJumps, isJump, isStepShut, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
 import { getEffectiveStatus, getEventPhase, levelSet, sessionOn } from './calendar.js';
 import { goalLimits, plannedWithoutGoal } from './goals.js';
 import { GAMES_AROUND } from './season.js';
-import { applyCheckIn, countsLeft, removedUnits } from './check-in.js';
+import { applyCheckIn, countsLeft, isHeld, removedUnits } from './check-in.js';
 import { clearOfHardDays, leftForTaper } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
 import { doseLifts, LIFT_KINDS, liftKindOf, liftKindsFor, liftSlot, liftTarget, pickLift } from './lifting.js';
-import { catsForPlan, exerciseBlocked, isAboveStage, isBuild } from './limits.js';
+import { catsForPlan, exerciseBlocked, isAboveStage, isBuild, limitsActive, STAGES } from './limits.js';
 import {
   blueTemplate, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
   SKILL_ROTATION, speedQueue, withOccurrence
@@ -97,6 +97,8 @@ function buildWeekRows(days){
   };
   // The day at full size is kept (it is what gets frozen), and shown with the check-in applied.
   const finishRows = (d, rows)=>{
+    const swaps = overridesCache[d.dateStr] || {}, noteUnused = r=>{ if(swaps[r.slotKey] && swaps[r.slotKey] !== r.ex.id) r.not = swaps[r.slotKey]; };
+    rows.forEach(noteUnused);
     const dose = list => easeTimes(doseTopUp(doseRepeats(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d), d)), d);
     // Hard work next to a hard day never joins a new plan. A day that was already started or
     // locked keeps its plan, and what no longer fits is taken out on top of it.
@@ -108,6 +110,7 @@ function buildWeekRows(days){
     d.tookHard = gone.some(r=>!isHardThrow(r.ex) && !leftForTaper(d, r));
     d.planned = d.counts;
     out[d.dateStr] = checkFlying(d, applyCheckIn(d, cleared ? dose(clear) : d.fullRows));
+    out[d.dateStr].forEach(noteUnused);
     d.counts = countsLeft(d, out[d.dateStr]);
   };
   days.forEach(d=>{
@@ -135,23 +138,28 @@ function buildWeekRows(days){
         }
         let cat = findCategory(color, p.catKey);
         const baseEx = plannedExercise(p);
-        let exercise = findSwap(cat, overrides[p.slotKey]) || baseEx;
-        let planned = baseEx;
+        const done = findExercise(didOn(d.dateStr, p.slotKey));
+        let exercise = done || findSwap(cat, !live && p.not === overrides[p.slotKey] ? null : overrides[p.slotKey]) || baseEx;
+        const held = isHeld(d.dateStr, p.slotKey);
+        // What was ticked for is what the day had, unless it is only a swap of it.
+        let planned = done && done.id !== overrides[p.slotKey] ? done : baseEx;
         // A swap saved in a later stage gives way to what was planned, on finished days too.
         const stage = live ? undefined : d.plan.tier || 'advanced';
-        if(exercise !== baseEx && isAboveStage(exercise, cat, stage) && !isAboveStage(baseEx, cat, stage)) exercise = baseEx;
+        if(!done && exercise !== baseEx && isAboveStage(exercise, cat, stage) && !isAboveStage(baseEx, cat, stage)) exercise = baseEx;
+        // So does one a limit rules out now, if the planned one is still allowed.
+        if(live && !held && exercise !== baseEx && exerciseBlocked(exercise) && !exerciseBlocked(baseEx) && !isAboveStage(baseEx, cat) && !(isBuild() && isStepShut(baseEx, d.openSteps))) exercise = baseEx;
         const above = live && !ticked.has(p.slotKey) && (isAboveStage(exercise, cat) ||
-          // From Advanced to Build, Build's own work needs its step open too.
-          (d.plan.tier === 'advanced' && isBuild() && !!exercise.step && d.openSteps.indexOf(exercise.step) < 0));
+          // From Advanced to Build, Build's own work needs its step open too, and so does work an undone limit gives back.
+          ((d.plan.tier === 'advanced' || p.back) && isBuild() && isStepShut(exercise, d.openSteps)));
         let slotKey = p.slotKey;
-        if(above || (live && exerciseBlocked(exercise))){
+        if(above || (live && !held && exerciseBlocked(exercise))){
           const own = catsForPlan(color, d.openSteps, d.lifts), same = own.find(c=>c.key === p.catKey);
           // A lift-and-jump pair becomes the plain lift.
           const plain = !same && cat && cat.supersedes ? own.find(c=>c.key === cat.supersedes) : null;
           if(above && cat.placed) return;
           if(plain) cat = plain;
           // The plain lift that stands in for a lift-and-jump pair is of a kind Advanced no longer plans.
-          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && color === 'orange' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
+          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && color === 'orange' ? { list: cat.list.filter(x=>!exerciseBlocked(x) && !isAboveStage(x, cat)) } : null);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
           // and flying sprints to nothing: the rest of their category is all-out sprints.
@@ -174,7 +182,7 @@ function buildWeekRows(days){
         }
         countUse(d, color, p.catKey);
         if(p.catKey === THROWING_CAT && !isHardThrow(planned)) easyThrows++;
-        rows.push(makeRow(color, cat, exercise, planned, slotKey, p.occurrence, p.orderRank, p.orderIndex));
+        rows.push(Object.assign(makeRow(color, cat, exercise, planned, slotKey, p.occurrence, p.orderRank, p.orderIndex), { from: p.from || p.slotKey }));
       });
       if(d.newLifts){
         const done = rows.filter(r=>r.color === 'orange').map(r=>liftKindOf(r.ex.id) || (r.catKey === 'contrast_complex' ? r.baseExId === 'o21' ? 'lift_hinge' : 'lift_squat' : ''));
@@ -191,7 +199,7 @@ function buildWeekRows(days){
           const kept = d.fullRows.find(r=>r.slotKey === p.slotKey);
           if(kept) return kept;
           const color = storedColor(p), cat = findCategory(color, p.catKey), baseEx = plannedExercise(p);
-          return makeRow(color, cat, findSwap(cat, overrides[p.slotKey]) || baseEx, baseEx, p.slotKey, p.occurrence, p.orderRank, p.orderIndex);
+          return makeRow(color, cat, findExercise(didOn(d.dateStr, p.slotKey)) || findSwap(cat, p.not === overrides[p.slotKey] ? null : overrides[p.slotKey]) || baseEx, baseEx, p.slotKey, p.occurrence, p.orderRank, p.orderIndex);
         });
         d.counts = countsLeft(d, out[d.dateStr]);
       }
@@ -510,7 +518,11 @@ export async function setDayOff(dateStr, off){
   if(!off){
     // One stored since, such as by another device that ticked the day offline, stays.
     const { kept, locked } = status, own = stored && !stored.preview, unticked = kept && kept.why === 'started' && dateStr >= todayStr && !dayStarted(dateStr);
-    if(own || (kept && kept.why !== 'open' && !unticked && fitsAgain(d, status, week.days))) await turnDayOn(dateStr, kept, locked);
+    if(own || (kept && kept.why !== 'open' && !unticked && fitsAgain(d, status, week.days))){
+      await turnDayOn(dateStr, kept, locked);
+      // Limits, or a stage gone back from, that came while it was off.
+      if(dateStr >= todayStr) await (STAGES.indexOf(planCache[dateStr].tier) > STAGES.indexOf(settings.tier) ? refreezeLiveDays(dateStr) : limitLiveDays([mondayOf(dateStr)]));
+    }
     else await saveDateStatus(dateStr, { level, off });
     return;
   }
@@ -547,7 +559,7 @@ function strainOn(date, days, storedOnly){
 // both would be more than the week asks for, or if a day next to it has since got sprints or a lift.
 function fitsAgain(d, { kept, beside }, days){
   const ticked = checklistCache[d.dateStr] || new Set(), logged = overloadLog[d.dateStr] || {}, kinds = ['red', 'orange', 'blue'];
-  if(!planIsOpen(kept) || kept.rows.some(r=>kinds.indexOf(r.color) >= 0 && (ticked.has(r.slotKey) || logged[r.slotKey]))) return true;
+  if(!planIsOpen(kept) || kept.rows.some(r=>kinds.indexOf(r.color) >= 0 && (ticked.has(r.slotKey) || logged[r.slotKey] || setLogged(d.dateStr, r.slotKey, r.exId)))) return true;
   if((kept.counts.red || kept.counts.orange) && BESIDE.some((n, i)=>strainOn(addDays(d.dateStr, n), days, true).some(c=>beside[i].indexOf(c) < 0))) return false;
   return kinds.every(c=>{
     const elsewhere = days.reduce((sum, x)=>sum + (x !== d && x.plan && !wasMissed(x.dateStr) ? x.counts[c] : 0), 0);
@@ -577,21 +589,64 @@ export function annotateRows(d, rows){
   return { total: rows.length, done };
 }
 
-// Started and locked days from today on take new limits, or a stage you have gone back to, into
-// their stored plan too (exercises swapped within their category, or dropped), so once such a
-// day is over it keeps what you could actually do.
+// Ticks exercises, or takes ticks back. The first tick stores the day.
+export async function tickRows(d, rows, picked, on){
+  await freezeDay(d, rows, 'started');
+  await saveTicks(d.dateStr, Object.fromEntries(picked.map(r=>[r.slotKey, on ? r.ex.id : null])));
+  // Taking a tick back brings in the stand-in while a limit or the player's stage rules the exercise
+  // out, and the original once none does. The day has to hold it.
+  if(!on || limitsActive() || (planCache[d.dateStr] || {}).whole) await limitLiveDays([mondayOf(d.dateStr)]);
+}
+
 const DAYS_LOCKED_AHEAD = 28;
-export async function refreezeLiveDays(){
+// The Mondays of the weeks with a started or locked day from today on.
+async function liveMondays(){
   for(let i = 0; i < DAYS_LOCKED_AHEAD; i++) await loadDayPlan(addDays(todayStr, i));
-  const mondays = Object.keys(planCache).filter(ds=> ds >= todayStr && planCache[ds]).map(mondayOf)
+  return Object.keys(planCache).filter(ds=> ds >= todayStr && planCache[ds]).map(mondayOf)
     .filter((m, i, arr)=> arr.indexOf(m) === i).sort();
-  for(const m of mondays){
+}
+// Started and locked days from today on take changed injury limits into their stored plan
+// (exercises swapped within their category, dropped, or brought back), so once such a day is
+// over it keeps what you could actually do. Each time they are worked out from the day's whole
+// plan. A stand-in already ticked or logged stays.
+export async function limitLiveDays(mondays){
+  for(const m of mondays || await liveMondays()){
+    await loadWeekData(m);
+    const live = weekDates(m).filter(ds=>ds >= todayStr && planCache[ds]), was = {}, whole = {};
+    live.forEach(ds=>{
+      const plan = planCache[ds], swaps = overridesCache[ds] || {};
+      was[ds] = JSON.stringify(plan);
+      whole[ds] = plan.whole || plan.rows;
+      const stays = r => isHeld(ds, r.slotKey) || setLogged(ds, r.slotKey, r.exId) || (swaps[r.slotKey] && setLogged(ds, r.slotKey, swaps[r.slotKey]));
+      plan.rows = whole[ds].map(w=>{
+        const now = plan.rows.find(r=>(r.from || r.slotKey) === w.slotKey), same = now && now.slotKey === w.slotKey && now.exId === w.exId;
+        return same ? w : now && stays(now) ? Object.assign({}, now, { from: w.slotKey }) : Object.assign({}, w, { back:true });
+      });
+    });
+    const { week } = await loadWeekData(m);
+    for(const d of week.days.filter(x=>live.indexOf(x.dateStr) >= 0 && x.plan)){
+      const plan = d.plan;
+      plan.rows = storedRows(d.fullRows);
+      if(d.newLifts) plan.lifts = d.lifts;
+      plan.whole = d.newLifts ? withLiftsOf(whole[d.dateStr], plan.rows) : whole[d.dateStr];
+      if(JSON.stringify(plan.whole) === JSON.stringify(plan.rows)) delete plan.whole;
+      if(JSON.stringify(plan) !== was[d.dateStr]) await savePlan(d.dateStr);
+    }
+  }
+}
+// The same days take a stage, or the first lifts, that you have gone back to. Their whole plan goes, because
+// undoing a limit must not bring the harder work back. `only` is the one day to do it for.
+export async function refreezeLiveDays(only){
+  for(const m of only ? [mondayOf(only)] : await liveMondays()){
     const data = await loadWeekData(m);
     for(const d of data.week.days){
       const plan = planCache[d.dateStr];
-      if(!plan || d.dateStr < todayStr) continue;
+      if(!plan || d.dateStr < todayStr || (only && d.dateStr !== only)) continue;
       planCache[d.dateStr] = null;   // freezeDay only writes a day that is not already frozen
       await freezeDay(d, data.rowsByDate[d.dateStr] || [], plan.why);
+      if(!plan.did || !planCache[d.dateStr]) continue;
+      planCache[d.dateStr].did = plan.did;
+      await savePlan(d.dateStr);
     }
   }
 }

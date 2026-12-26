@@ -3,8 +3,8 @@ import { estMinutes, TRAINABLE } from '../data.js';
 import { addDays, esc, formatShort, isDate, mondayOf, parseISODate } from '../util.js';
 import { storageAPI } from '../storage/local.js';
 import {
-  activities, checklistCache, clearReadiness, daySubstitutions, DEFAULT_READINESS, freezeDay, isDayLocked,
-  readinessCache, saveDayChecklist, todayStr
+  activities, clearReadiness, daySubstitutions, DEFAULT_READINESS, isDayLocked,
+  readinessCache, todayStr
 } from '../storage/state.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { tookHardNote } from '../engine/hard-days.js';
@@ -13,7 +13,7 @@ import { changesDay, hasUpperSpot, lowWeeksNote } from '../engine/readiness.js';
 import { tookThrowsNote } from '../engine/throwing.js';
 import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
-import { annotateRows, loadWeekData } from '../engine/week.js';
+import { annotateRows, loadWeekData, tickRows } from '../engine/week.js';
 import { $, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { updateTabBadge } from './panels.js';
@@ -230,10 +230,7 @@ export async function renderDay(){
   wireExerciseRows($('#hp-dv-rows', el), d, rows, renderDay);
   const allBtn = $('#hp-dv-all', el);
   if(allBtn) allBtn.onclick = async ()=>{
-    await freezeDay(d, rows, 'started');
-    const set = checklistCache[dateStr] || (checklistCache[dateStr] = new Set());
-    rows.forEach(r=> set.add(r.slotKey));
-    await saveDayChecklist(dateStr);
+    await tickRows(d, rows, rows, true);
     toast('Nice work — day complete.', 'success');
     renderDay();
   };

@@ -4,7 +4,7 @@
 // docs/training-principles.md ("The lifting steps").
 import { EXERCISES, findCategory, findExercise } from '../data.js';
 import { addDays, isDate, mondayOf, weekDates } from '../util.js';
-import { checklistCache, compliance, events, overridesCache, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
+import { checklistCache, compliance, didOn, events, overridesCache, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, taperOn } from './calendar.js';
 import { inDeload, weekBeforeTaper } from './taper.js';
@@ -100,9 +100,9 @@ const LEG_SLOT = /:orange:(lift_squat|lift_hinge|squat_hinge|unilateral|contrast
 const FIRST_SLOT = ':first';
 const standsIn = (kind, id) => (kind === SQUAT || kind === HINGE) && isFirstLift(id) && id !== TRAP_BAR;
 export const liftSlot = (day, kind, id, step) => day + ':orange:' + kind + ':0' + (onBarbells(step) && !standsIn(kind, id) ? '' : FIRST_SLOT);
-// What was swapped in counts, not what was planned.
+// What was done or swapped in counts, not what was planned.
 const barbellsTicked = date => Array.from(checklistCache[date] || []).some(k=>{
-  const swap = (overridesCache[date] || {})[k], first = k.endsWith(FIRST_SLOT);
+  const swap = didOn(date, k) || (overridesCache[date] || {})[k], first = k.endsWith(FIRST_SLOT);
   if(!LEG_SLOT.test(k)) return false;
   // The trap bar is a first lift too, so in a first lift's slot it says nothing about barbells.
   return !swap ? !first : first ? !isFirstLift(swap) : !standsIn(liftKindOf(swap) || SQUAT, swap);

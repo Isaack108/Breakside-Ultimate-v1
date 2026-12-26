@@ -2,7 +2,7 @@
 // or practice, or a day in a tournament's taper, event or recovery window. Throwing, lifts,
 // easy running, accelerations and landing drills stay.
 import { TRAINABLE } from '../data.js';
-import { checklistCache, overridesCache, planIsOpen, todayStr } from '../storage/state.js';
+import { checklistCache, didOn, overridesCache, planIsOpen, todayStr } from '../storage/state.js';
 import { easierRow } from './check-in.js';
 import { loadsHard } from './limits.js';
 import { BUILD_UPS, changesDay } from './readiness.js';
@@ -45,7 +45,7 @@ export function speedLostToHardDay(d){
 }
 
 // What stands in has a slot of its own, so a tick never lands on the exercise it stood in for.
-const CLEAR_SLOT = ':clear';
+export const CLEAR_SLOT = ':clear';
 export const leftForTaper = (d, r) => tooLate(d, r) || (isSharp(r.slotKey) && !!d.sharpOff);
 const goes = (d, r) => TRAINABLE.indexOf(r.color) >= 0 && !isFlying(r.baseExId) && !isSharp(r.slotKey) && !r.slotKey.endsWith(TEST_SLOT) &&   // flying sprints: see checkFlying
   (r.color === 'red' ? r.catKey !== 'acceleration' || r.ex.id === BUILD_UPS || !accelerationsFit(d) : tooHardNearby(r.ex));
@@ -68,7 +68,7 @@ export function clearOfHardDays(d, rows){
     const kept = !(late || eased || throwing || tired || (near && goes(d, r)) || tooManyJumps(d, r, r.ex)) || ticked.some(k=>k === r.slotKey || k.startsWith(r.slotKey + ':'));
     if(kept && !ticked.some(k=>k.startsWith(r.slotKey + CLEAR_SLOT))){ out.push(r); return; }
     changed = true;
-    const stand = r.color === 'red' || late ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby);
+    const stand = r.color === 'red' || late ? null : easierRow(r, rows.concat(out), overridesCache[d.dateStr] || {}, CLEAR_SLOT, throwing || r.catKey === THROWING_CAT ? ex=>!throwFits(d, ex) : tooHardNearby, didOn(d.dateStr, r.slotKey + CLEAR_SLOT));
     if(stand) out.push(stand);
   });
   return changed ? out : rows;
