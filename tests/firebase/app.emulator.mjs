@@ -855,6 +855,8 @@ test('with storage full, nothing is deleted', async t => {
 const googleReachable = !!process.env.CI || await fetch('https://apis.google.com/js/api.js').then(r => r.ok, () => false);
 const needsGoogle = { skip: googleReachable ? false : 'apis.google.com is blocked here' };
 async function chooseGoogle(page, player){
+  // The page lists the accounts before its script has loaded, and a click before then does nothing.
+  await page.waitForLoadState();
   await page.locator('.js-reuse-account', { hasText: player + '@example.com' }).first().click();
 }
 
