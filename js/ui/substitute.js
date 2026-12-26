@@ -29,7 +29,7 @@ export function renderSubstituteModal(dayInfo){
   // offered a full lift, which put six strength exercises on a High game day.
   if(!primary || (dayInfo.cls === 'blocked' && !currentSubst)){
     $('#hp-substitute-current').innerHTML = dayInfo.cls === 'blocked'
-      ? '<b>This is a game, practice or tournament day.</b> The session is the training, so there is nothing to swap. Use ✕ if you are not playing.'
+      ? '<b>This is a game, practice or tournament day.</b> The session is the training, so there is nothing to swap. If you are not playing, change the day to Training or Day off.'
       : '<b>No training is planned on this day,</b> so there is nothing to swap.';
     $('#hp-substitute-options').innerHTML = '';
     $('#hp-substitute-confirm').style.display = 'none';

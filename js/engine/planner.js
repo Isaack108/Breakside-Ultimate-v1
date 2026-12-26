@@ -436,6 +436,7 @@ export function computeCustomWeek(dates){
   function isEventWindow(s){ return s.source === 'event' || s.source === 'taper' || s.source === 'recovery'; }
   // A game or hard practice you entered yourself, as opposed to a tournament window.
   function isSessionDay(d){ return d.cls === 'blocked' && d.status.source === 'manual'; }
+  const isLeagueGame = d => d.session === 'game' && d.status.source !== 'event';   // one the player set
   const isFixed = d => !!d.fixed || !!daySubstitutions[d.dateStr];
   // In the week that holds today, a past day the app can never score (from
   // before you started using it) is history, not a place to put new work.
@@ -919,7 +920,7 @@ export function computeCustomWeek(dates){
   // the earliest other field days, never next to another landing day. Extra days are
   // never a lift-only day (landings want grass or turf), a pickup, a practice close to a
   // tournament, or the week's first or last day, where they could end up next to the
-  // neighbouring week's. Jumps go only on open days clear of hard days, up to two of them,
+  // neighbouring week's. Too few landing days allows the exceptions below. Jumps go only on open days clear of hard days, up to two of them,
   // and then there is no third landing day.
   function placeLanding(){
     if(post || !landingDrills(0).length) return;
@@ -948,12 +949,21 @@ export function computeCustomWeek(dates){
     const midweek = info.filter(d=>d.idx > 0 && d.idx < 6);
     const extra = midweek.filter(d=>d.cls === 'open' && !d.isRest && (d.counts.skill > 0 || d.counts.blue > 0));
     extra.forEach(d=>{ if(jumpsFit(d)) add([d]); });
-    add(midweek.filter(isSessionDay));
+    add(midweek.filter(d=>isSessionDay(d) && !isLeagueGame(d)));
     add(extra.filter(d=>!(d.counts.orange > 0)));   // a lift day is long enough already
     add(extra);
     // A goal with few sessions can leave one landing day. The second has a day of its own if it must.
     if(goal && taken.length < LEAST_LANDING_DAYS) [d=>inUse(d), ()=>true].forEach(fits=>{
       midweek.filter(d=>d.cls === 'open' && !d.isRest && fits(d)).forEach(d=>{ if(taken.length < LEAST_LANDING_DAYS) add([d]); });
+    });
+    // So can games, which leave landings to the other days: any open day will do, a lift day last. The
+    // week's first and last day come after the others, and never both: every week often has the same
+    // schedule, so this week's Sunday says what the one before Monday will hold.
+    if(info.some(isLeagueGame)) [midweek, info.filter(d=>midweek.indexOf(d) < 0)].forEach((days, ends)=>{
+      const usable = days.filter(d=>d.cls === 'open' && !d.isRest && (goal || inUse(d)));
+      [d=>!(d.counts.orange > 0), ()=>true].forEach(fits=>usable.filter(fits).forEach(d=>{
+        if(taken.length < LEAST_LANDING_DAYS && !(ends && info[6 - d.idx].landing)) add([d]);
+      }));
     });
   }
   // What a low check-in took out of a day before it was swapped, marked off or given another level.
@@ -1043,7 +1053,7 @@ export function computeCustomWeek(dates){
   function canHaveNordics(d){
     const toEvent = daysToNextEvent(d);
     return !unavailable(d) && !d.isRest && !d.status.isOff && !changesDay(d) && !noOldPrehab(d) && !(toEvent !== null && toEvent <= NORDICS_BEFORE_EVENT) &&
-      (d.status.source === 'manual' || (d.status.source === 'taper' && isPractice(d)));
+      (d.status.source === 'manual' || (d.status.source === 'taper' && (isPractice(d) || isLeagueGame(d))));
   }
   function placePrehab(kind, catKey){
     const blockSize = prehabSize(catKey);
@@ -1066,8 +1076,8 @@ export function computeCustomWeek(dates){
     const besides = d => plannedExercises(d) - (kind === 'arm' ? d.prehab.reduce((sum, k)=> sum + prehabSize(k), 0) : 0);
     const roomFor = d => besides(d) + blockSize <= (d.cls === 'semi' ? DAY_EXERCISE_BUDGET.pickup : DAY_EXERCISE_BUDGET.normal) + (kind === 'arm' ? ARM_CARE_OVER : 0);
     const isClear = d => taken.every(t=>Math.abs(daysBetween(t, d.dateStr)) >= PREHAB_GAP);
-    const eligible = info.filter(d=> roomFor(d) && (kind === 'hamstring' ? canHaveNordics(d) && daysToNextSession(d, 2) >= 2
-      : inUse(d) && !unavailable(d) && !d.isRest && !d.status.isOff && !isEventWindow(d.status)));
+    const eligible = info.filter(d=> roomFor(d) && (kind === 'hamstring' ? canHaveNordics(d) && !isLeagueGame(d) && daysToNextSession(d, 2) >= 2
+      : inUse(d) && !unavailable(d) && !d.isRest && !d.status.isOff && !isEventWindow(d.status) && !(kind === 'ankle' && isLeagueGame(d))));
     // Practices come first: the one with the most days clear after it, and not the evening
     // before a speed day if another will do.
     const score = d => kind === 'arm' ? armScore(d) : kind === 'hamstring'
@@ -1080,9 +1090,9 @@ export function computeCustomWeek(dates){
       if(!options.length) break;
       place(options.sort((a,b)=> score(a) - score(b) || a.idx - b.idx)[0]);
     }
-    // A week with no day clear of the next session gets one short set after its last practice.
+    // A week with no day clear of the next session gets one short set after its last practice, or after its last game.
     if(kind === 'hamstring' && need > 0 && !info.some(d=>d.prehab.indexOf(catKey) >= 0)){
-      const last = info.filter(d=>isPractice(d) && canHaveNordics(d) && isClear(d)).pop();
+      const last = [isPractice, isLeagueGame].map(is=>info.filter(d=>is(d) && canHaveNordics(d) && isClear(d)).pop()).find(Boolean);
       if(last){ place(last); last.nordicShort = true; }
     }
   }

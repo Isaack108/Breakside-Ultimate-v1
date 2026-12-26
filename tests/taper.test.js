@@ -139,7 +139,7 @@ test('a lift locked before the event was added comes off, unless it is ticked', 
     const app = await open({ now: add(MON, 7) });
     const first = (await app.openWeek(add(MON, 7))), date = first.days.find(d => first.rowsByDate[d.dateStr].some(isLift)).dateStr;
     if(ticked) await app.tick(date, isLift);
-    else await app.call('toggleDayLock', first.days.find(d => d.dateStr === date), first.rowsByDate[date]);
+    else await app.call('keepDay', date, true);
     await app.addEvent({ start: add(date, 2), end: add(date, 2), prepDays: 0, recoveryDays: 0 });
     const w = await app.openWeek(add(MON, 7)), d = w.days.find(x => x.dateStr === date);
     assert.equal(w.rowsByDate[date].some(isLift), ticked);
@@ -205,7 +205,7 @@ test('a locked day loses its sharpening when a practice is added the day after',
   app.set('compliance', { ...trained(10), ...Object.fromEntries(Object.entries(trained(1)).map(([d, c]) => [add(d, 7), c])) });
   await normal(app);
   const w = await app.openWeek(add(MON, 7));
-  await app.call('toggleDayLock', w.days.find(d => d.dateStr === out(3)), w.rowsByDate[out(3)]);
+  await app.call('keepDay', out(3), true);
   assert.deepEqual(datesWith(await plan(app), isSharp), [out(3)]);
   await app.setGame(out(2), MEDIUM);
   assert.deepEqual(datesWith(await plan(app), isSharp), []);
@@ -275,11 +275,11 @@ test('what a low check-in took out does not come back when the day is marked off
   const app = await near(3);
   assert.deepEqual(datesWith(await plan(app), isSharp), [out(3)]);
   await app.checkIn(out(3), 'easy');
-  await app.call('toggleDayOff', out(3));
+  await app.markOff(out(3));
   assert.deepEqual(datesWith(await plan(app), isSharp), []);
   // Without the check-in the sprints move to the next day.
   const well = await near(3);
-  await well.call('toggleDayOff', out(3));
+  await well.markOff(out(3));
   assert.deepEqual(datesWith(await plan(well), isSharp), [out(2)]);
 });
 test('the 6 x 20 m run is not moved by an Easy day, and a sore leg takes it out', async () => {
@@ -289,7 +289,7 @@ test('the 6 x 20 m run is not moved by an Easy day, and a sore leg takes it out'
     await app.addEvent({ start: '2026-04-23', end: '2026-04-23', prepDays: 3, recoveryDays: 0, main: true });
     const before = datesWith(await plan(app), isTopUp);
     await app.checkIn('2026-04-17', answers);
-    if(answers === 'easy') await app.call('toggleDayOff', '2026-04-17');
+    if(answers === 'easy') await app.markOff('2026-04-17');
     return [before, datesWith(await plan(app), r => r.color === 'blue' && r.slotKey.includes(':top-up'))];
   };
   assert.deepEqual(await runs('easy'), [['2026-04-17'], []]);
@@ -345,7 +345,7 @@ test('a finished day is no taper day when the event is added later', async () =>
 test('a day off in an old long taper keeps the score the previous version gave it', async () => {
   const app = await open({ now: out(6) });
   await normal(app, { prepDays: 9 });
-  await app.call('toggleDayOff', out(6));
+  await app.markOff(out(6));
   const old = { p: 3, d: 0, status: 'missed', op: 0, od: 0, sp: 0, sd: 0, vp: 1, vd: 0, win: true };
   app.set("compliance['" + out(6) + "']", old);
   await goTo(app, out(5));

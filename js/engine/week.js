@@ -9,7 +9,7 @@ import {
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { doseJumps, isJump, isStepShut, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
-import { getEffectiveStatus, getEventPhase, levelSet, sessionOn } from './calendar.js';
+import { getEffectiveStatus, getEventPhase, levelSet, playsOn } from './calendar.js';
 import { goalLimits, plannedWithoutGoal } from './goals.js';
 import { GAMES_AROUND } from './season.js';
 import { applyCheckIn, countsLeft, isHeld, stillRemoved, removedUnits } from './check-in.js';
@@ -426,7 +426,7 @@ export async function loadWeekData(mondayStr){
   let rowsByDate = buildWeekRows(week.days);
   if(mode !== 'wait') week.days.forEach(d=>{
     // A practice is the day's work, even one that a taper or recovery window hides.
-    const played = !d.status.isOff && sessionOn(d.dateStr) === 'practice';
+    const played = !d.status.isOff && playsOn(d.dateStr);
     // It scores in full, so what goes around it is left out of the day's own score.
     const all = rowsByDate[d.dateStr] || [], rows = all.filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
     const easy = isEasyScale(d.readinessScale.scale), isDone = r=>(checklistCache[d.dateStr] || new Set()).has(r.slotKey);
@@ -472,11 +472,11 @@ export async function loadWeekData(mondayStr){
 // day has lost its speed since an earlier low check-in, what that one wrote down still holds.
 // On a day already marked off it goes by the workout the day had, so the order doesn't matter.
 export async function logCheckIn(dateStr, state){
-  const status = await loadDateStatus(dateStr), level = status.level || 0;
-  const had = status.lowOn || (getEffectiveStatus(dateStr).isOff && status.kept ? { level, kept: status.kept, keptWeek: status.keptWeek } : null);
+  const status = await loadDateStatus(dateStr), mark = markOf(status);
+  const had = status.lowOn || (getEffectiveStatus(dateStr).isOff && status.kept ? Object.assign({}, mark, { kept: status.kept, keptWeek: status.keptWeek }) : null);
   const dayNow = async () => {
     const { week } = await loadWeekData(mondayOf(dateStr));
-    return had ? dayAs(dateStr, had.level, null, had.kept, had.keptWeek) : week.days.find(x=>x.dateStr === dateStr);
+    return had ? dayAs(dateStr, markOf(had), null, had.kept, had.keptWeek) : week.days.find(x=>x.dateStr === dateStr);
   };
   // Read first, because the answers can change what the rest of the week allows.
   const before = await dayNow(), low = changesDay({ readinessScale: getReadinessScale(Object.assign({}, state, { logged:true })) });
@@ -485,7 +485,7 @@ export async function logCheckIn(dateStr, state){
   const after = await dayNow();
   if(had){
     const out = takenOut(after), whole = status.off || daySubstitutions[dateStr];
-    await saveRemoved(dateStr, isLow(after) ? had : status.lowOn, whole ? out : stillRemoved(out, takenOut(dayAs(dateStr, level, null, planCache[dateStr] || null))));
+    await saveRemoved(dateStr, isLow(after) ? had : status.lowOn, whole ? out : stillRemoved(out, takenOut(dayAs(dateStr, mark, null, planCache[dateStr] || null))));
   }
   if(readinessCache[dateStr].repeats || !removedUnits(after).repeats) return;
   await saveReadiness(dateStr, Object.assign({}, readinessCache[dateStr], { repeats:true }));
@@ -493,15 +493,17 @@ export async function logCheckIn(dateStr, state){
 // What a low check-in, or a first day back, takes out of a day. It stays gone when the day is
 // marked off: only the rest may move.
 const isLow = d => changesDay(d) || hasUpperSpot(d), takenOut = d => isLow(d) ? removedUnits(d) : null;
-// How a day would look with another level, swap or stored workout, and the check-in it has now. `asOf`
+// What the player set a day as: its level, and `kind` when it is a game rather than a practice.
+const markOf = ({ level, kind }) => Object.assign({ level: level || 0 }, level && kind === 'game' ? { kind } : {});
+// How a day would look with another `mark`, swap or stored workout, and the check-in it has now. `asOf`
 // is what its week had left to place when it had that workout. Nothing is saved, and nothing here
 // waits, so the rest of the app never sees the day that way.
-function dayAs(dateStr, level, swap, plan, asOf){
+function dayAs(dateStr, mark, swap, plan, asOf){
   const status = dateStatusCache[dateStr], stored = planCache[dateStr], swapped = daySubstitutions[dateStr], dates = weekDates(mondayOf(dateStr));
   const open = plan && Object.assign({}, plan, { v:2 });
   if(open) ['scale', 'spot', 'upper', 'back', 'shown'].forEach(k=>{ delete open[k]; });
   clearProgressionMemo();
-  dateStatusCache[dateStr] = { level, off:false };
+  dateStatusCache[dateStr] = Object.assign({}, mark, { off:false });
   planCache[dateStr] = open;
   if(swap) daySubstitutions[dateStr] = Object.assign({}, swap, { removed: null }); else delete daySubstitutions[dateStr];
   try {
@@ -515,7 +517,8 @@ function dayAs(dateStr, level, swap, plan, asOf){
     clearProgressionMemo();
   }
 }
-// Changes what kind of day it is. `to` has any of `level`, `off` and `swap` (null clears it).
+// Changes what kind of day it is. `to` has any of `level` (with `kind` for a game), `off` and
+// `swap` (null clears it).
 // One change at a time, so a second quick tap goes by what the first one left.
 let changing = Promise.resolve();
 export function changeDay(dateStr, to){
@@ -523,22 +526,22 @@ export function changeDay(dateStr, to){
   changing = work.catch(()=>{});
   return work;
 }
-// A workout that was started, locked or finished belongs to the level and swap the day had then. The
-// day's status keeps it: as `kept` while the day is off, or in `was` while it has another level or
+// A workout that was started, locked or finished belongs to the mark and swap the day had then. The
+// day's status keeps it: as `kept` while the day is off, or in `was` while it has another mark or
 // swap. So a wrong tap put right brings the day back as it was. Any other day is planned again, and one
 // marked off keeps its workout (`why` is 'open') only for a check-in logged later.
 // What a low check-in took out of a day before it was changed is never owed later. `lowOn` is the
 // workout the day had when the check-in applied, so any number of changes, or a later check-in, go by
 // that one and not by what the day held in between.
-const lowTook = (dateStr, { level, kept, keptWeek }) => takenOut(dayAs(dateStr, level, null, kept, keptWeek));
-const kindOf = (level, swap) => level + (swap ? ':' + swap.substituteColor : '');
+const lowTook = (dateStr, low) => takenOut(dayAs(dateStr, markOf(low), null, low.kept, low.keptWeek));
+const kindOf = ({ level, kind }, swap) => level + (kind || '') + (swap ? ':' + swap.substituteColor : '');
 async function makeChange(dateStr, to){
-  const status = await loadDateStatus(dateStr), wasSwap = daySubstitutions[dateStr] || null, wasLevel = status.level || 0, wasOff = !!status.off;
-  const { level, off, swap } = Object.assign({ level: wasLevel, off: wasOff, swap: wasSwap }, to);
-  const from = kindOf(wasLevel, wasSwap), kind = kindOf(level, swap), same = kind === from;
+  const status = await loadDateStatus(dateStr), wasSwap = daySubstitutions[dateStr] || null, wasMark = markOf(status), wasOff = !!status.off;
+  const { off, swap } = Object.assign({ off: wasOff, swap: wasSwap }, to), mark = 'level' in to ? markOf(to) : wasMark;
+  const from = kindOf(wasMark, wasSwap), kind = kindOf(mark, swap), same = kind === from;
   if(same && off === wasOff) return;
   // Copying a schedule forward changes many days that have nothing on them yet.
-  if(dateStr > addDays(todayStr, 7) && !off && !wasOff && !swap && !wasSwap && !status.was && !status.lowOn && !status.removed && !await loadDayPlan(dateStr)) return saveDateStatus(dateStr, { level, off });
+  if(dateStr > addDays(todayStr, 7) && !off && !wasOff && !swap && !wasSwap && !status.was && !status.lowOn && !status.removed && !await loadDayPlan(dateStr)) return saveDateStatus(dateStr, Object.assign({}, mark, { off }));
 
   const { week } = await loadWeekData(mondayOf(dateStr)), d = week.days.find(x=>x.dateStr === dateStr);
   // A past day's plan worked out only for the screen isn't the player's history, so it isn't kept.
@@ -560,21 +563,21 @@ async function makeChange(dateStr, to){
   delete was[kind];
 
   let plan = null;
-  const planned = off ? null : dayAs(dateStr, level, swap, null);
+  const planned = off ? null : dayAs(dateStr, mark, swap, null);
   if(back && !off){
     const { kept } = back, unticked = kept.why === 'started' && dateStr >= todayStr && !dayStarted(dateStr);
     if((same && stored) || (kept.why !== 'open' && !unticked && fitsAgain(planned, back, week.days))) plan = kept;
   }
   // Once the day is back as it was when it was checked in low, it is whole again, with the check-in on top.
   let { lowOn } = status;
-  if(!lowOn && workout && !wasSwap && isLow(d)) lowOn = { level: wasLevel, kept: workout.kept,
+  if(!lowOn && workout && !wasSwap && isLow(d)) lowOn = Object.assign({}, wasMark, { kept: workout.kept,
     // How much of an Easy day's only lift had moved can't be worked out again once the week has changed.
-    keptWeek: Object.assign({}, workout.keptWeek, !wasOff && isEasyScale(d.readinessScale.scale) ? { liftMoved: d.liftMoved || 0 } : {}) };
-  if(lowOn && !off && !swap && level === lowOn.level) lowOn = undefined;
+    keptWeek: Object.assign({}, workout.keptWeek, !wasOff && isEasyScale(d.readinessScale.scale) ? { liftMoved: d.liftMoved || 0 } : {}) });
+  if(lowOn && !off && !swap && kindOf(mark) === kindOf(markOf(lowOn))) lowOn = undefined;
   // Older versions saved only what was gone.
   const out = lowOn ? lowTook(dateStr, lowOn) : !status.lowOn && isLow(d) ? removedOn(dateStr) : null;
-  const gone = off || swap ? out : stillRemoved(out, takenOut(plan ? dayAs(dateStr, level, null, plan, back.keptWeek) : planned));
-  const next = Object.assign({ level, off }, off && back, lowOn && { lowOn });
+  const gone = off || swap ? out : stillRemoved(out, takenOut(plan ? dayAs(dateStr, mark, null, plan, back.keptWeek) : planned));
+  const next = Object.assign({}, mark, { off }, off && back, lowOn && { lowOn });
   if(Object.keys(was).length) next.was = was;
   if(!swap && gone) next.removed = gone;
   await saveDay(dateStr, next, swap && Object.assign({}, swap, { removed: gone || {} }), plan, !!plan && !!back.locked);

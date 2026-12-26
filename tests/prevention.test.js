@@ -107,12 +107,12 @@ test('a practice day says when to do its Prevention work, and calls only Recover
   await app.setGame(TUE, 3);
   const w = await app.openWeek(MON);
   assert.deepEqual([...new Set(Object.values(colorsOn(w, TUE)))], [PREVENTION, RECOVERY]);
-  assert.equal(note(app, w, TUE), 'Game or practice day — it counts as your session. Do the warm-up below first, and the Nordics and Copenhagens after it ends. The Recovery work is optional.');
+  assert.equal(note(app, w, TUE), 'Practice day — it counts as your session. Do the warm-up below first, and the Nordics and Copenhagens after it ends. The Recovery work is optional.');
   // A day saved before practices had a warm-up, without and then with ankle work.
   const recovery = w.rowsByDate[TUE].filter(r => r.color === RECOVERY);
-  assert.equal(app.call('dayNoteText', { ...day(w, TUE), rows: recovery }), 'Game or practice day — it counts as your session. The Recovery work below is optional.');
+  assert.equal(app.call('dayNoteText', { ...day(w, TUE), rows: recovery }), 'Practice day — it counts as your session. The Recovery work below is optional.');
   const withAnkle = { ...day(w, TUE), rows: [...recovery, { ...recovery[0], color: PREVENTION, catKey: 'ankle_calf' }] };
-  assert.equal(app.call('dayNoteText', withAnkle), 'Game or practice day — it counts as your session. Do the Prevention work below; the Recovery work is optional.');
+  assert.equal(app.call('dayNoteText', withAnkle), 'Practice day — it counts as your session. Do the Prevention work below; the Recovery work is optional.');
 });
 
 // ---------- check-ins ----------

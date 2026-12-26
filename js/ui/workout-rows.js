@@ -3,11 +3,11 @@
 import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
 import {
-  checklistCache, dateStatusCache, freezeDay, isDayLocked, lockDay, logSet, overloadLog,
-  overridesCache, saveSwap, setLogged, todayStr, unlockDay
+  checklistCache, freezeDay, logSet, overloadLog,
+  overridesCache, saveSwap, setLogged, todayStr
 } from '../storage/state.js';
 import { doseTurns, isJump, sameJumpSlot } from '../engine/build.js';
-import { sessionOn } from '../engine/calendar.js';
+import { playsOn, sessionOn } from '../engine/calendar.js';
 import { noHardThrows, swapFitsCheckIn } from '../engine/check-in.js';
 import { isHardWork, isNearHardDay } from '../engine/hard-days.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
@@ -23,7 +23,7 @@ import { extraSwaps } from '../engine/speed.js';
 import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '../engine/taper.js';
 import { ARM_CARE, doseThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
-import { changeDay, tickRows } from '../engine/week.js';
+import { tickRows } from '../engine/week.js';
 import { $$, toast } from './dom.js';
 import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
@@ -92,9 +92,9 @@ function windowNote(d){
   const rows = d.rows || [], warmUp = rows.some(r=>r.catKey === SESSION_WARM_UP && r.ex.id !== BALANCE_PART);
   const nordics = rows.some(r=>r.catKey === HAMSTRING_CAT);
   if(d.status.note) return d.status.note + (d.status.source === 'event' ? (warmUp ? ' Start with the warm-up below.' : '')
-    : sessionOn(d.dateStr) !== 'practice' ? '' : ' There is a practice on this day' + (warmUp ? ': do the short warm-up below first' + (nordics ? ', and the Nordics and Copenhagens after.' : '.') : '.'));
+    : !playsOn(d.dateStr) ? '' : ' There is a ' + sessionOn(d.dateStr) + ' on this day' + (warmUp ? ': do the short warm-up below first' + (nordics ? ', and the Nordics and Copenhagens after.' : '.') : '.'));
   if(d.isRest) return 'Rest day — no training. Recovery is part of the plan. If a game comes up, set it and the week re-plans around it.';
-  if(d.cls==='blocked') return 'Game or practice day — it counts as your session. ' +
+  if(d.cls==='blocked') return (d.session === 'game' ? 'Game' : d.session === 'practice' ? 'Practice' : 'Game or practice') + ' day — it counts as your session. ' +
     (warmUp ? 'Do the warm-up below first' + (nordics ? ', and the Nordics and Copenhagens after it ends' : '') +
         (rows.some(r=>r.catKey === 'ankle_calf') ? '. The ankle work can follow; the Recovery work is optional.' : '. The Recovery work is optional.')
       : pillarCount(d, 'prevention') ? 'Do the Prevention work below; the Recovery work is optional.' : 'The Recovery work below is optional.') +
@@ -292,12 +292,6 @@ export function wireExerciseRows(container, d, rows, rerender){
       rerender();
     };
   });
-}
-
-export const toggleDayOff = dateStr => changeDay(dateStr, { off: !(dateStatusCache[dateStr] || {}).off });
-export async function toggleDayLock(d, rows){
-  if(isDayLocked(d.dateStr)) await unlockDay(d.dateStr);
-  else await lockDay(d.dateStr, d, rows);
 }
 
 function lastLoadFor(exId, beforeDate){

@@ -15,6 +15,7 @@ import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData, tickRows } from '../engine/week.js';
 import { $, toast } from './dom.js';
+import { dayStateButton, openDayState } from './day-state.js';
 import { limitsBannerHtml } from './limits.js';
 import { updateTabBadge } from './panels.js';
 import { adviceHtml, answerText, readinessFormHtml, readinessState, saveCheckIn, wireReadinessForm } from './readiness.js';
@@ -26,7 +27,7 @@ import { timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js
 import { renderSubstituteModal } from './substitute.js';
 import { dayViewDate, setDayViewDate, setOpenLoadSlotKey, setOpenSubstituteDate, setOpenSwapSlotKey } from './view.js';
 import {
-  dayChipsHtml, dayNoteText, daySummaryText, exerciseCount, exerciseRowsHtml, toggleDayLock, toggleDayOff,
+  dayChipsHtml, dayNoteText, daySummaryText, exerciseCount, exerciseRowsHtml,
   wireExerciseRows
 } from './workout-rows.js';
 
@@ -135,8 +136,7 @@ export async function renderDay(){
       '<div class="hp-card-head"><h3>' + planTitle + '</h3>' +
         '<div class="hp-status-btns">' +
           '<button class="hp-status-btn' + (hasSub?' substituted':'') + '" data-role="substitute-day" title="Substitute this day (no gym, no field)" aria-label="Substitute this day">&#8646;</button>' +
-          '<button class="hp-status-btn' + (isLocked?' locked':'') + '"' + (d.status.isOff ? ' disabled' : '') + ' data-role="lock-day" title="Lock this day so it will not recalculate" aria-label="' + (isLocked ? 'Unlock this day' : 'Lock this day') + '">' + (isLocked?'🔒':'🔓') + '</button>' +
-          '<button class="hp-status-btn' + (d.status.isOff?' on-off':'') + '" data-role="mark-off" title="Mark day off" aria-label="' + (d.status.isOff ? 'Unmark day off' : 'Mark day off') + '">✕</button>' +
+          dayStateButton(dateStr, 'This day') +
         '</div></div>' +
       '<div class="hp-day-chips">' + dayChipsHtml(d) + '</div>' +
       (note ? '<div class="hp-day-note" style="padding:10px 0 0">' + esc(note) + '</div>' : '') +
@@ -194,8 +194,7 @@ export async function renderDay(){
     const testBtn = $('#hp-dv-tests', el);
     if(testBtn) testBtn.onclick = openTests;
   }
-  $('[data-role="mark-off"]', el).onclick = async ()=>{ await toggleDayOff(dateStr); renderDay(); };
-  $('[data-role="lock-day"]', el).onclick = async ()=>{ await toggleDayLock(d, rows); renderDay(); };
+  $('[data-role="day-state"]', el).onclick = ()=> openDayState(dateStr, renderDay);
   $('[data-role="substitute-day"]', el).onclick = ()=>{ setOpenSubstituteDate(dateStr); renderSubstituteModal(d); };
 
   const openForm = async ()=>{

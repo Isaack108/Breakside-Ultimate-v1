@@ -12,7 +12,7 @@ export function setToday(date){ todayDate = date; todayStr = toISODate(date); }
 // ---------- state ----------
 export let checklistCache = {};   // dateStr -> Set of slotKeys
 export let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
-export let dateStatusCache = {};  // dateStr -> {level, off, removed, lowOn, was, kept, keptWeek, beside, locked} manual per-date settings, persistent (the last four only on a day marked off, see changeDay in engine/week.js)
+export let dateStatusCache = {};  // dateStr -> {level, kind, off, removed, lowOn, was, kept, keptWeek, beside, locked} manual per-date settings, persistent (the last four only on a day marked off, see changeDay in engine/week.js)
 export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength, main, taperDays}], see engine/calendar.js
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done, ...} (see snapshotCompliance)
@@ -266,7 +266,7 @@ export async function saveDateStatus(dateStr, val){
   await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(val));
   // Changing a day's own game or day-off setting is an explicit edit of that
   // day, so its frozen plan gives way and the day is rebuilt from the new setting.
-  if((prev.level || 0) !== (val.level || 0) || !!prev.off !== !!val.off){
+  if((prev.level || 0) !== (val.level || 0) || prev.kind !== val.kind || !!prev.off !== !!val.off){
     await loadDayPlan(dateStr);
     await unfreezeDay(dateStr);
     await dropLock(dateStr);

@@ -122,6 +122,7 @@ export function mainEventProblem(ev){
 
 // ---------- words ----------
 export const TAPER_PRACTICE = 'Ask your captain to shorten practice, and don\'t add sessions.';
+export const TAPER_GAME = 'Play fewer points than usual, and don\'t add sessions.';
 // What a deload day says, unless a taper, easing back or the weeks after a season already say more.
 export const inDeload = d => !!d.deload && !((d.taperShare || 1) < 1) && !(d.back && (d.back.weeks || d.back.post));
 // Whether it says so: only on a day away from a tournament, with something on it that is cut.

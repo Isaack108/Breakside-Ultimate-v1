@@ -79,7 +79,7 @@ The player chooses how much a week holds. The goal never changes which exercises
 | Disc work | About 10 minutes of easy throwing | 1 block | 2–3 blocks |
 | Hard throwing | None | 1 day at most | 1 day at most |
 
-- **Every goal keeps the prevention core:** practice warm-ups, Nordics, Copenhagens and landings (tier A, [sections 3 and 7](research/field-sports-training.md)). Landings are on at least two days, one of them a day of its own if nothing else is planned.
+- **Every goal keeps the prevention core:** practice warm-ups, Nordics, Copenhagens and landings (tier A, [sections 3 and 7](research/field-sports-training.md)). Landings are on at least two days, one of them a day of its own if nothing else is planned. A week with three or more league games can have one, when its free days are next to each other.
 - **Sessions go, effort doesn't.** What stays keeps its exercises, sets and effort.
 - **The goal is a limit applied last, not a multiplier,** so it never stacks with missed sessions, tapers or low check-ins to take the last lift or speed session.
 - **Two lifts a week outside the season for every goal,** because the report gives beginners 2–3 ([section 4](research/field-sports-training.md)). Light's second has three lifts instead of four: a squat, a hinge, and a push or a pull (tier C). It never takes the place of the speed day. One a week in-season holds strength (tier A for 12 weeks).
@@ -173,7 +173,7 @@ Landing practice is among the best-supported ways to protect the knee ([research
 
 - **The block:** snap-down, two-foot jump and stick, one-leg landing, then small hops or low box jumps, at 70–80% effort on grass or turf. The one-leg landing alternates between a forward hop and a short sideways skater hop, because a cut loads the knee sideways.
 - **When:** right after the warm-up, before sprints, while fresh. At practice, after balance and before the cuts.
-- **Which days:** the speed day, then field days between Tuesday and Saturday, practices first and days without a lift next. Never on back-to-back days, a rest day or a game day, or in a tournament window. Extra days are never a pickup or a lift-only day.
+- **Which days:** the speed day, then field days between Tuesday and Saturday, practices first and days without a lift next. Never on back-to-back days, a rest day or a game day, or in a tournament window. Extra days are never a pickup or a lift-only day. The exception is a week with league games that would otherwise have one landing day: then any open day will do, a lift day later and the Monday or Sunday last. It never uses both, so two weeks with the same schedule don't put landings on Sunday and then Monday.
 - **Squeezed sessions keep it.** It is not part of the speed units, and it doesn't count toward the exercise limit below, because counting it pushed Nordics out of busy weeks.
 - **A Lighter check-in** trims its sets like the rest of the day, but leaves the drills in. An Easy one, or one sore spot in the hip, leg or foot, takes them out.
 
@@ -192,8 +192,9 @@ Landing practice is among the best-supported ways to protect the knee ([research
 Structured warm-ups and Nordics are the best-proven protection in the [research report](research/field-sports-training.md) (section 7 [A]), so practices and games have them too.
 
 - **Before practice, about 10–12 minutes without landings, one tick for each part:** 3 minutes of jogging and skipping, mobility, single-leg balance, landing drills on a landing day, planned cuts, then 3 build-ups of 30–40 m at 80, 85 and 90%. A team with its own warm-up jogs first, or adds the balance and landings after the team's running.
-- **The short version:** jogging, mobility, cuts and build-ups. Game days get it, with 4–5 minutes and two build-ups again before each later game. So does a practice inside a taper or recovery window.
-- **What counts as what:** a calendar event is a game. A Medium-or-harder day set in the week is a practice, for now.
+- **The short version:** jogging, mobility, cuts and build-ups. Game days get it, with 4–5 minutes and two build-ups again before each later game. So does a practice inside a taper or recovery window. A league game is one session, so it has no later-game notes.
+- **What counts as what:** a calendar event is a game, and so is a day the player sets as *Game*, which is always Medium or harder. Any other Medium-or-harder day is a practice.
+- **A league game changes only the prevention work.** Sprints, lifts, conditioning and the day's score are the same as for a practice at that level.
 - **Low check-ins:** Lighter keeps the whole warm-up. Easy keeps only balance. One sore spot keeps the jog, mobility and balance.
 - **A lift after practice** still opens with the gym warm-up. A pickup or light practice always opens with the field warm-up.
 
@@ -202,9 +203,9 @@ Structured warm-ups and Nordics are the best-proven protection in the [research 
 - Nordic curls and Copenhagen planks are defaults (tier A): twice a week. In-season, once in a week with two or more Medium-or-harder practices, games or tournament days.
 - **After practice first, then on lift days.** After, not before, because Nordics just before training leave the hamstrings weaker during it.
 - At least two days before the next practice or game, two days apart, and never within two days before a tournament. Never on the rest day, a game day, a recovery day, or a Lighter, Easy or sore-spot day. This is because of the soreness they cause.
-- **If no day in the week qualifies,** one short set of 3–4 follows the last practice, unless a tournament is within two days.
+- **If no day in the week qualifies,** one short set of 3–4 follows the last practice, or the last league game if no practice will do, unless a tournament is within two days.
 - **Sets build up:** 1 at first, 2 after one or two weeks that had the exercise, then 3. Nordics and Copenhagens are counted separately, over the last 8 weeks.
-- Ankle and calf work is twice a week in every phase.
+- Ankle and calf work is twice a week in every phase, but not on a game day, where its balance reach would bring back what the game warm-up leaves out.
 
 ### Two short speed days
 

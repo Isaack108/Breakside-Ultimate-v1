@@ -412,6 +412,60 @@ test('a wrong tap put right gives a started, locked or finished day back as it w
   }
 });
 
+test('a practice and a game each keep their own workout, and a game scores as a practice does', async () => {
+  const app = await openMonday();
+  await app.tapLevel(WED, 4);
+  app.setClock(WED + 'T09:00');
+  await app.noticeNewDay();
+  await app.tick(WED, r => r.catKey === 'session_warm_up');
+  const practice = await dayNow(app, WED);
+  await app.tapLevel(WED, 4, 'game');
+  assert.deepEqual([app.stored('daystatus2:' + WED).kind, app.call('dayState', WED)], ['game', 'game']);
+  await app.openWeek(MON);
+  await app.tapLevel(WED, 4);
+  assert.deepEqual(await dayNow(app, WED), practice);
+  // The previous version reads a game as a practice, so both must give it the same score.
+  const scores = [];
+  for(const kind of ['game', undefined]){
+    const other = await openMonday();
+    await other.tapLevel(WED, 4, kind);
+    other.setClock(FRI + 'T09:00');
+    await other.noticeNewDay();
+    await other.openWeek(MON);
+    const { vp, ...score } = other.stored('compliance')[WED];   // a game has less Prevention to do
+    scores.push(score);
+  }
+  assert.equal(scores[0].status, 'played');
+  assert.deepEqual(scores[0], scores[1]);
+});
+
+test('the day control offers what a day can be, and remembers each level', async () => {
+  const app = await openMonday(), on = html => [...html.matchAll(/data-(?:state|level)="(\w+)" aria-pressed="true"/g)].map(m => m[1]);
+  const draw = () => app.call('dayStateHtml', WED, true);
+  assert.deepEqual(on(draw()), ['training']);
+  assert.deepEqual({ ...app.call('changeFor', WED, 'practice') }, { level: 3, kind: 'practice', off: false });
+  assert.deepEqual({ ...app.call('changeFor', WED, 'game') }, { level: 4, kind: 'game', off: false });
+  await app.tapLevel(WED, 5);
+  assert.deepEqual(on(draw()), ['practice', '5']);
+  assert.match(draw(), /data-level="1"/);
+  await app.tapLevel(WED, 4, 'game');
+  assert.deepEqual(on(draw()), ['game', '4']);
+  assert.doesNotMatch(draw(), /data-level="[12]"/);
+  await app.markOff(WED);
+  assert.deepEqual(on(draw()), ['off']);
+  assert.doesNotMatch(draw(), /keep-day/);
+  assert.equal(app.call('changeFor', WED, 'game').level, 4);
+  // An event decides its own days, but a workout kept before it was added can be let go.
+  await app.tapLevel(WED, 0);
+  await app.call('keepDay', WED, true);
+  await app.addEvent({ start: WED, end: WED });
+  assert.equal(app.call('dayState', WED), 'event');
+  assert.doesNotMatch(draw(), /data-state="/);
+  assert.match(draw(), /keep-day" checked/);
+  await app.call('keepDay', WED, false);
+  assert.doesNotMatch(draw(), /keep-day/);
+});
+
 test('a day not started is planned again after a wrong tap, and nothing is put by for it', async () => {
   const app = await openMonday(), was = await dayNow(app, WED);
   await app.tapLevel(WED, 3);

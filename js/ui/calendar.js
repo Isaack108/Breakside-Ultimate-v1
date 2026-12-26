@@ -1,14 +1,12 @@
 // The month calendar and the editor for the day you tap.
-import { GAME_LEVELS } from '../data.js';
 import { esc, parseISODate, toISODate } from '../util.js';
-import { loadDateStatus, todayStr } from '../storage/state.js';
-import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
+import { loadDateStatus, loadDayPlan, todayStr } from '../storage/state.js';
+import { getEffectiveStatus } from '../engine/calendar.js';
 import { scoreOn } from '../engine/scoring.js';
-import { changeDay } from '../engine/week.js';
 import { $, $$ } from './dom.js';
+import { dayStateHtml, wireDayStates } from './day-state.js';
 import { showPanel } from './panels.js';
 import { calMonthAnchor, setCalMonthAnchor, setDayViewDate } from './view.js';
-import { toggleDayOff } from './workout-rows.js';
 
 let calSelectedDate = null;
 
@@ -58,36 +56,22 @@ export async function renderCalendar(){
   if(!calSelectedDate){
     editorEl.innerHTML = '';
   } else {
+    await loadDayPlan(calSelectedDate);   // whether its workout is kept
     const status = getEffectiveStatus(calSelectedDate);
-    // A taper or recovery day can still have a practice; only the event itself is fixed.
+    // A taper or recovery day can still have a practice or game; only the event itself is fixed.
     const isEvent = status.source === 'event', inWindow = !isEvent && status.source !== 'manual';
     const comp = scoreOn(calSelectedDate);
-    const btns = GAME_LEVELS.map(gl=>{
-      const on = !isEvent && !status.isOff && levelSet(calSelectedDate) === gl.level;
-      return '<button class="hp-level-btn' + (on?' on':'') + '" style="' + (on?('background:'+gl.hex+';border-color:'+gl.hex+';'):'') +
-        '" data-level="' + gl.level + '" ' + (isEvent?'disabled':'') + '>' + gl.abbr + '</button>';
-    }).join('') +
-      (isEvent || inWindow ? '' : '<button class="hp-level-btn' + (status.isOff ? ' on' : '') + '" data-off="1" aria-pressed="' + (status.isOff ? 'true' : 'false') + '"' +
-        (status.isOff ? ' style="background:var(--ink-dim);border-color:var(--ink-dim);"' : '') + '>Day off</button>');
     editorEl.innerHTML =
       '<div class="hp-cal-day-editor">' +
         '<div class="hp-cal-day-editor-title">' + parseISODate(calSelectedDate).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}) + '</div>' +
-        '<div class="hp-level-btns">' + btns + '</div>' +
+        dayStateHtml(calSelectedDate, true) +
         (isEvent ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' Edit or delete the event below to change this.</div>' : '') +
-        (inWindow ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' You can still set a practice here. Edit or delete the event below to change the rest.</div>' : '') +
+        (inWindow ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' You can still set a practice or game here. Edit or delete the event below to change the rest.</div>' : '') +
         (comp && comp.status !== 'none' ? '<div class="hp-cal-day-editor-note">Logged: ' + comp.d + ' of ' + comp.p + ' prescribed — ' + comp.status + '.</div>' : '') +
         '<button class="hp-link-btn" id="hp-cal-open-day">Open this day ›</button>' +
       '</div>';
     $('#hp-cal-open-day', editorEl).onclick = ()=>{ setDayViewDate(calSelectedDate); showPanel('day'); };
-    if(!isEvent){
-      $$('.hp-level-btn', editorEl).forEach(btn=>{
-        btn.onclick = async ()=>{
-          if(btn.dataset.off) await toggleDayOff(calSelectedDate);
-          else await changeDay(calSelectedDate, { level: parseInt(btn.dataset.level,10), off: false });
-          renderCalendar();
-        };
-      });
-    }
+    wireDayStates(editorEl, renderCalendar);
   }
 }
 $('#hp-cal-prev').onclick = ()=>{ const d=parseISODate(calMonthAnchor); d.setMonth(d.getMonth()-1); setCalMonthAnchor(toISODate(d)); renderCalendar(); };

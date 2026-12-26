@@ -2,10 +2,10 @@
 import { COLOR_ORDER, COLORS, GAME_LEVELS, SEASON_PHASES } from '../data.js';
 import { addDays, dayOfWeekName, esc, formatShort, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
-  dateStatusCache, daySubstitutions, events, isDayLocked, loadDateStatus, readinessCache,
+  dateStatusCache, daySubstitutions, events, loadDateStatus, readinessCache,
   saveEvents, todayStr
 } from '../storage/state.js';
-import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
+import { getEffectiveStatus } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { goalLimits, goalOn, GOALS } from '../engine/goals.js';
 import { tookHardNote } from '../engine/hard-days.js';
@@ -19,6 +19,7 @@ import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
+import { dayStateButton, dayStateHtml, openDayState, wireDayStates } from './day-state.js';
 import { limitsBannerHtml } from './limits.js';
 import { showPanel } from './panels.js';
 import { renderReadinessModal } from './readiness.js';
@@ -29,7 +30,7 @@ import {
   setOpenSwapSlotKey, setWeekAnchor, weekAnchor
 } from './view.js';
 import {
-  dayChipsHtml, dayNoteText, exerciseRowsHtml, toggleDayLock, toggleDayOff, wireExerciseRows
+  dayChipsHtml, dayNoteText, exerciseRowsHtml, wireExerciseRows
 } from './workout-rows.js';
 
 let setupOpen = false;
@@ -40,35 +41,19 @@ function renderGameSetup(dates){
 
   const rowsEl = $('#hp-games-rows');
   rowsEl.innerHTML = dates.map(dateStr=>{
-    const status = getEffectiveStatus(dateStr);
-    // A taper or recovery day can still have a practice; only the event itself is fixed.
-    const isEvent = status.source === 'event', inWindow = !isEvent && status.source !== 'manual';
-    const current = status.isOff ? -1 : levelSet(dateStr);
-    const btns = GAME_LEVELS.map(gl=>{
-      const on = !isEvent && current === gl.level;
-      return '<button class="hp-level-btn' + (on?' on':'') + '" style="' + (on?('background:'+gl.hex+';border-color:'+gl.hex+';'):'') +
-        '" data-date="' + dateStr + '" data-level="' + gl.level + '" ' +
-        (isEvent?'disabled title="Controlled by an event — edit it in the Calendar tab"':'') + '>' + gl.abbr + '</button>';
-    }).join('');
-    const label = dayOfWeekName(dateStr).slice(0,3) + ' ' + parseISODate(dateStr).getDate();
-    return '<div class="hp-games-row"><div class="hp-games-day">' + label + '</div><div class="hp-level-btns">' + btns + '</div>' +
-      (isEvent || inWindow?'<div style="font-family:\'JetBrains Mono\'; font-size:11px; color:var(--ink-dim); width:100%;">' + esc(status.chipLabel) + '</div>':'') + '</div>';
+    // A taper or recovery day can still have a practice or game; only the event itself is fixed.
+    const status = getEffectiveStatus(dateStr), label = dayOfWeekName(dateStr).slice(0,3) + ' ' + parseISODate(dateStr).getDate();
+    return '<div class="hp-games-row"><div class="hp-games-day">' + label + '</div>' + dayStateHtml(dateStr) +
+      (status.source !== 'manual' ? '<div class="hp-day-state-note" style="width:100%">' + esc(status.chipLabel) + '</div>' : '') + '</div>';
   }).join('');
+  wireDayStates(rowsEl, renderDays);
 
-  $$('.hp-level-btn', rowsEl).forEach(btn=>{
-    if(btn.disabled) return;
-    btn.onclick = async ()=>{
-      await changeDay(btn.dataset.date, { level: parseInt(btn.dataset.level,10), off: false });
-      renderDays();
-    };
-  });
-
-  $('#hp-scale-key').innerHTML = GAME_LEVELS.map(gl=>'<span><span class="hp-scale-dot" style="background:'+gl.hex+'"></span>'+gl.abbr+' — '+gl.label+'</span>').join('');
+  $('#hp-scale-key').innerHTML = GAME_LEVELS.slice(1).map(gl=>'<span><span class="hp-scale-dot" style="background:'+gl.hex+'"></span>'+gl.abbr+' — '+gl.label+'</span>').join('');
 
   const presets = [
-    { name:'Standard Week', type:'manual', map:{Tuesday:3, Sunday:4} },
-    { name:'Tournament Weekend', type:'event', eventName:'Weekend Tournament', eventType:'Tournament', prepDays:3, recoveryDays:1, extraMap:{Tuesday:3} },
-    { name:'Academic / Pickup Week', type:'manual', map:{Saturday:2} }
+    { name:'Standard Week', type:'manual', map:{Tuesday:{ level:3 }, Sunday:{ level:4, kind:'game' }} },
+    { name:'Tournament Weekend', type:'event', eventName:'Weekend Tournament', eventType:'Tournament', prepDays:3, recoveryDays:1, extraMap:{Tuesday:{ level:3 }} },
+    { name:'Academic / Pickup Week', type:'manual', map:{Saturday:{ level:2 }} }
   ];
   $('#hp-presets').innerHTML = presets.map((p,i)=>'<button class="hp-preset-btn" data-preset="'+i+'">'+p.name+'</button>').join('');
   // Scoped to the preset row: other buttons share the class (Back to today, the
@@ -79,8 +64,8 @@ function renderGameSetup(dates){
       if(p.type === 'manual'){
         // A day you marked off stays off unless the preset puts a game on it.
         for(const dateStr of dates){
-          const lvl = p.map[dayOfWeekName(dateStr)] || 0;
-          await changeDay(dateStr, lvl ? { level: lvl, off: false } : { level: 0 });
+          const set = p.map[dayOfWeekName(dateStr)];
+          await changeDay(dateStr, set ? Object.assign({ off: false }, set) : { level: 0 });
         }
       } else if(p.type === 'event'){
         const satDate = dates.find(d=>dayOfWeekName(d)==='Saturday');
@@ -96,7 +81,7 @@ function renderGameSetup(dates){
         if(p.extraMap){
           for(const dateStr of dates){
             const wd = dayOfWeekName(dateStr);
-            if(p.extraMap[wd]) await changeDay(dateStr, { level: p.extraMap[wd], off: false });
+            if(p.extraMap[wd]) await changeDay(dateStr, Object.assign({ off: false }, p.extraMap[wd]));
           }
         }
       }
@@ -122,8 +107,8 @@ function renderGameSetup(dates){
 // changed. Nothing stays tied to a weekday: any single day can still change.
 async function repeatWeekSchedule(dates, weeks){
   for(const dateStr of dates) await loadDateStatus(dateStr);
-  const levels = dates.map(dateStr=> (dateStatusCache[dateStr] || {}).level || 0);
-  const summary = dates.map((dateStr, i)=> levels[i] ? dayOfWeekName(dateStr).slice(0,3) + ' ' + GAME_LEVELS[levels[i]].abbr : null).filter(Boolean);
+  const sets = dates.map(dateStr=>{ const { level, kind } = dateStatusCache[dateStr] || {}; return { level: level || 0, kind: level ? kind : undefined }; });
+  const summary = dates.map((dateStr, i)=> sets[i].level ? dayOfWeekName(dateStr).slice(0,3) + ' ' + GAME_LEVELS[sets[i].level].abbr + (sets[i].kind === 'game' ? ' game' : ' practice') : null).filter(Boolean);
   if(!summary.length){ toast('This week has no games or practices set to copy.', 'warn'); return; }
   const first = addDays(dates[0], 7), last = addDays(dates[6], 7 * weeks);
   const mode = await choose('Repeat for the next ' + weeks + ' weeks?',
@@ -137,10 +122,10 @@ async function repeatWeekSchedule(dates, weeks){
     for(let i = 0; i < 7; i++){
       const target = addDays(dates[i], 7 * w);
       if(target <= todayStr) continue;
-      if(!levels[i] && mode === 'add') continue;
+      if(!sets[i].level && mode === 'add') continue;
       const cur = await loadDateStatus(target);
-      if((cur.level || 0) === levels[i]) continue;
-      await changeDay(target, { level: levels[i] });
+      if((cur.level || 0) === sets[i].level && cur.kind === sets[i].kind) continue;
+      await changeDay(target, sets[i]);
       written++;
     }
   }
@@ -252,7 +237,6 @@ export async function renderDays(){
     const pct = tally.total ? Math.round(100*tally.done/tally.total) : 0;
     const note = dayNoteText(d);
     const readinessLogged = !!(readinessCache[d.dateStr] && readinessCache[d.dateStr].logged);
-    const isLocked = isDayLocked(d.dateStr);
     const hasSubstitution = daySubstitutions[d.dateStr] !== undefined;
 
     dayEl.innerHTML =
@@ -264,8 +248,7 @@ export async function renderDays(){
         '<div class="hp-status-btns">' +
           '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + (readinessLogged?'✓':'○') + '</button>' +
           '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="Substitute this day (no gym, no field)" aria-label="Substitute ' + dateLabel + '">&#8646;</button>' +
-          '<button class="hp-status-btn' + (isLocked?' locked':'') + '"' + (d.status.isOff ? ' disabled' : '') + ' data-role="lock-day" title="Lock this day so it will not recalculate" aria-label="' + (isLocked ? 'Unlock ' : 'Lock ') + dateLabel + '">' + (isLocked?'🔒':'🔓') + '</button>' +
-          '<button class="hp-status-btn' + (d.status.isOff?' on-off':'') + '" data-role="mark-off" title="Mark day off" aria-label="' + (d.status.isOff ? 'Unmark day off, ' : 'Mark day off, ') + dateLabel + '">✕</button>' +
+          dayStateButton(d.dateStr, dateLabel) +
         '</div>' +
       '</div>' +
       '<div class="hp-day-body">' +
@@ -280,21 +263,12 @@ export async function renderDays(){
         '<button class="hp-link-btn" data-role="open-day">Open in Today view ›</button>' +
       '</div>';
 
-    dayEl.querySelector('[data-role="mark-off"]').onclick = async (ev)=>{
-      ev.stopPropagation();
-      await toggleDayOff(d.dateStr);
-      renderDays();
-    };
     dayEl.querySelector('[data-role="substitute-day"]').onclick = (ev)=>{
       ev.stopPropagation();
       setOpenSubstituteDate(d.dateStr);
       renderSubstituteModal(d);
     };
-    dayEl.querySelector('[data-role="lock-day"]').onclick = async (ev)=>{
-      ev.stopPropagation();
-      await toggleDayLock(d, rows);
-      renderDays();
-    };
+    dayEl.querySelector('[data-role="day-state"]').onclick = (ev)=>{ ev.stopPropagation(); openDayState(d.dateStr, renderDays); };
     dayEl.querySelector('[data-role="readiness"]').onclick = (ev)=>{
       ev.stopPropagation();
       // Same rule as the Today tab: a check-in describes a morning that has happened.

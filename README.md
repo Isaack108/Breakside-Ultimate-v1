@@ -158,8 +158,8 @@ is saved, who can see it and how to delete it. In the app it is linked from
 1. Open it. It lands on **Today**. (A red dot on the tab means today's check-in
    is not logged yet.)
 2. First, tell it about your schedule: on **This Week**, open **Set This Week's
-   Games & Practices** and tap an intensity for any day you have a game,
-   practice or pickup. Everything else is built around those.
+   Games & Practices** and say which days have a practice or a game, and how
+   hard. Pickup is a Chill or Light practice. Everything else is built around those.
 3. On **Today**, below the workout, tap how you feel and how sore you are, then
    **Save check-in**. Watch numbers and a note are optional.
 4. Train. The workout is at the top, in the order to do it. Tap an exercise
@@ -200,20 +200,26 @@ what you are working toward.
 
 ## The intensity scale
 
-Set this for every game, practice and pickup. It drives everything else.
+Each day is **Training** (planned for you), **Practice**, **Game** or **Day off**. Tap the
+day's button on Today or This Week to change it, or tap the day in the Calendar. A practice
+or game also has a level, which drives everything else. A game is Medium, High or Max.
+Pickup is a Chill or Light practice.
 
 | | Meaning | Effect |
 |---|---|---|
-| **None** | No game | Day is free for training |
-| **Chill** | Easy jog / social pickup | A casual day: training still goes here and still counts, kept to a short session. Do sprints, landings and jumps before you play |
-| **Light** | Light practice / easy scrimmage | Same as Chill |
-| **Medium** | Competitive game | Counts as the day's session. No sprints, jumps, layouts or hard cuts the day before, and only accelerations the day after; lifting the day before is avoided |
-| **High** | High-intensity competitive game | Counts as the day's session. No sprints, jumps, layouts or hard cuts the day before, and only accelerations the day after; lifting avoids the days either side |
-| **Max** | 3hr practice + conditioning | Same as High, with more (optional) recovery work |
+| **Chill** | Easy jog or social pickup | A casual day: training still goes here and still counts, kept to a short session. Do sprints, landings and jumps before you play |
+| **Light** | Easy, almost no sprinting | Same as Chill |
+| **Medium** | A normal practice or game, with some sprinting | Counts as the day's session. No sprints, jumps, layouts or hard cuts the day before, and only accelerations the day after; lifting the day before is avoided |
+| **High** | Hard for most of it | Counts as the day's session. No sprints, jumps, layouts or hard cuts the day before, and only accelerations the day after; lifting avoids the days either side |
+| **Max** | About 3 hours, several games, or conditioning added | Same as High, with more (optional) recovery work |
 
-Medium, High and Max days count as practices. Put tournaments and other big games in the
-**Calendar** as events to get the game-day warm-up.
-You can still set a practice on a taper or recovery day.
+A practice and a game at the same level change the rest of the week's training in the same
+way. A game gets the shorter [game warm-up](#the-six-pillars), and landing drills, ankle work
+and Nordics go on other days. Put tournaments in the **Calendar** as events, so you taper
+for them. You can still set a practice or game on a taper or recovery day.
+
+Games you entered before this control existed are still practices. Change the ones ahead
+to **Game** if you like.
 
 Games can go on **any** day; the week re-plans around wherever you put them.
 
@@ -357,12 +363,12 @@ days never are.
 | | Parts, in order |
 |---|---|
 | **Practice** (Medium or harder) | Jog and skip, mobility, balance, landing drills on a landing day, planned cuts, three build-ups |
-| **Game day,** or a practice close to a tournament | Jog and skip, mobility, planned cuts, three build-ups |
+| **Game** (Medium or harder), tournament day, or a practice close to a tournament | Jog and skip, mobility, planned cuts, three build-ups |
 
 It takes about 12 minutes, or a little over 20 with landing drills. If your team runs its own
 warm-up, jog first, or add the balance and landings after the team's running, and tick the
 parts the team's covers: they count toward a trained week. Before each
-later game of the day, do 4–5 minutes and two build-ups. Pickups and light practices start
+later game of a tournament day, do 4–5 minutes and two build-ups. Pickups and light practices start
 with the ordinary field warm-up.
 
 **The rest of Prevention is placed by the week, not by the day:**
@@ -371,7 +377,7 @@ with the ordinary field warm-up.
   week with two or more practices (Medium or harder), games or tournament days. They go after practice first,
   then on lift days: never before practice, on the rest day or a game day, the day before
   a practice or game, or within two days of a tournament, because of the soreness they
-  cause. If no day is clear, one short set follows the week's last practice. You start
+  cause. If no day is clear, one short set follows the week's last practice, or its last game if you had no practice. You start
   with one set of each and reach three after three weeks that had them.
 - **Ankle & calf** (balance reach and calf raises): twice a week on other days.
 - **Arm care** (band external rotation, Y/T raises and a towel squeeze): about six minutes
@@ -394,14 +400,15 @@ a lot at practice, swap it for break-mark throws: the app can't see that.
 
 ## Day controls
 
-Each day header has four buttons:
+Each day header has these buttons:
 
 | Button | Does |
 |---|---|
 | **○ / ✓** | Check-in: how you feel and how sore you are. ✓ means logged. |
 | **⇄** | Substitute the day (no gym, no field). Pick a replacement; the swapped-out work gets re-placed on another day that week if a safe one exists. Game and practice days have nothing to swap. |
-| **🔓 / 🔒** | Lock a future day so it keeps its exact workout even if the rest of the week changes. You don't need to lock past days: they, and today once you tick anything, are kept automatically. Marking the day off, swapping it or changing its game setting unlocks it. Changing it back locks it again. |
-| **✕** | Mark the day off. Tap again to turn it back on: a day you had started, locked or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. The same goes for a game setting or a swap chosen by mistake: change it back and the workout returns. |
+| **Training ▾** (or Practice, Game, Day off) | Change what kind of day it is, and how hard a practice or game is. Chosen by mistake? Change it back: a day you had started, kept or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. The same goes for a swap. |
+
+The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows 🔒. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
 
 **Mark days off explicitly.** A day you simply ignore is recorded as a *missed
 session*, which pulls next week's volume down. A day marked off is understood as
@@ -960,7 +967,7 @@ Pick one and stick to it, and move data with Download backup / Restore from file
 
 **Every day says "Missed".**
 You are not ticking the checkboxes, or you are leaving days you do not intend to
-train un-marked. Use **✕** to mark real rest days off — that stops them counting
+train un-marked. Set real rest days to **Day off** — that stops them counting
 against you.
 
 **Everything says Blue and nothing else.**
