@@ -456,6 +456,16 @@ Replaces "Firestore is the source of truth, with an offline cache" below, and sa
 - **Signing out unlinks the device.** Its data stays, and it carries on as one without an account.
 - **Checked on a real iPhone by the owner, 2026-12-22:** Google sign-in reached "Synced", and an exercise ticked in airplane mode survived a restart and appeared on a second device after reconnecting.
 
+### Deleting an account deletes the cloud data first
+
+The account goes last, because nobody could reach the data without it. The [plan](plans/phase-2-account-deletion.md) says how each step can fail.
+
+- **The step reached is kept on the device,** and nothing syncs from the moment the data may be going. Otherwise a device closed part-way would upload everything again when it next opened.
+- **An empty marker stays in the cloud,** `users/{uid}/data/deleted`. A linked device fills an empty cloud copy again from its own data, and its sign-in still works for up to an hour after the account is deleted. The marker tells it to stop. It holds no training data, name or email.
+- **Other devices keep their data.** Deleting the account doesn't delete anything from another device without asking there.
+- **Google asks who it is again,** on a second Firebase app. Firebase requires a recent sign-in, and a redirect that is cancelled on the main one can sign the player out.
+- **Given up:** two small gaps that only a check in `firestore.rules` would close. A device on a version from before this one can upload again within that hour, and so can a device that uploads just after the last check and closes before it sees the marker. The rule would need another read for every save, and publishing by hand.
+
 ### The app finds its Firebase project by itself
 
 Players never paste config. The app reads `/__/firebase/init.json`, which Firebase Hosting serves, and keeps a copy for starting offline. On localhost there is no sync except with the emulators (`?emulators=1`).

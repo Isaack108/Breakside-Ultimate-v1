@@ -181,6 +181,22 @@ test('empty Strava keys from a device on the previous version cause no save', as
   assert.deepEqual(outbox(app), []);
   assert.deepEqual(stravaIn(app.get('settings')), []);
 });
+test('deleting this device\'s data leaves nothing of the player\'s, and keeping it only unlinks the device', async () => {
+  const seed = { overload: { '2026-03-02': { 'Monday:orange:hinge:0': { exId: 'o1', w: 200, reps: 5 } } }, settings2: { tier: 'advanced', bodyweight: 150 } };
+  const wiped = await openApp({ now: NOW, seed, storage: new Map(Object.entries({
+    husky__deleting: JSON.stringify({ step: 'cleanup', wipe: true }), husky__linkedUid: '"player"', husky__backup_other: '{"keys":{}}'
+  })) });
+  assert.deepEqual([...wiped.storage.keys()].filter(k => /linkedUid|backup|deleting|overload/.test(k)), []);
+  assert.notEqual(wiped.stored('settings2').bodyweight, 150);
+  // Kept: only the link to the account goes.
+  const kept = await openApp({ now: NOW, seed, storage: new Map(Object.entries({
+    husky__deleting: JSON.stringify({ step: 'cleanup', wipe: false }), husky__linkedUid: '"player"', husky__outbox: '["other/x"]'
+  })) });
+  assert.equal(kept.stored('settings2').bodyweight, 150);
+  assert.ok(kept.stored('overload')['2026-03-02']);
+  assert.deepEqual([...kept.storage.keys()].filter(k => /linkedUid|outbox|deleting/.test(k)), []);
+});
+
 test('nothing the app publishes contacts Strava', () => {
   const files = Array.from(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').matchAll(/'([\w./-]+\.(?:js|html))'/g), m => m[1]).filter(f => !f.startsWith('vendor/'));
   assert.ok(files.length > 40);

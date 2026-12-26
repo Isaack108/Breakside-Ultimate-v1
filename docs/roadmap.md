@@ -24,7 +24,7 @@ The [research report](research/field-sports-training.md) and [engine audit](rese
 Three pull requests, in this order:
 
 1. **Remove Strava sync and its proxy** ([decision](decisions.md#the-strava-proxy-and-strava-support-will-be-removed)). Logging an activity by hand stays. Done.
-2. **Account deletion** that also deletes the player's cloud data.
+2. **Account deletion** that also deletes the player's cloud data ([decision](decisions.md#deleting-an-account-deletes-the-cloud-data-first)). Done.
 3. **Privacy page** in plain language, matching what the app stores and sends. It comes last so that it describes the finished app.
 
 The privacy page and account deletion are here so they are done well before Phase 5's audit.

@@ -1,6 +1,7 @@
 // Starts the app: loads saved data, draws the first screen, wires the tabs, and
 // handles midnight, installing and errors. Nothing imports this file.
 import { addDays, esc, isDate, mondayOf, toISODate, weekDates } from './util.js';
+import { finishCleanUp } from './storage/account.js';
 import { exportBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
 import { allLocalKeys, corruptKeys, forgetReads, hasClaudeStorage, metaGet, metaSet, storageAPI } from './storage/local.js';
@@ -282,7 +283,9 @@ function maybeRemindBackup(){
 Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloadAllState, historyLoaded: scoreLoadedHistory });
 
 (async function init(){
+  let deleted = '';
   try {
+    deleted = await finishCleanUp();
     await loadCoreState();
     await migrateWeekdayChecklists();
     await scorePastDays();
@@ -293,6 +296,7 @@ Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloa
     renderEvents();
     renderAthlete();
     updateTabBadge();
+    if(deleted) toast(deleted, 'success', 12000);
     if(corruptKeys.length){
       toast('Some saved data could not be read and was reset (' + corruptKeys.slice(0,4).join(', ') +
         (corruptKeys.length > 4 ? '…' : '') + '). A copy of the unreadable data was kept on this device.', 'warn', 10000);
