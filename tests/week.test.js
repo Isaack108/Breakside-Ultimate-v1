@@ -283,7 +283,7 @@ test('a locked day that is marked off, swapped or made a game day is no longer l
   assert.deepEqual(lockedDates(game), []);
 
   const swapped = await lockWednesday();
-  await swapped.call('setDaySubstitution', WED, { originalColor: 'orange', originalUnits: 4, substituteColor: 'skill', substituteUnits: 4, removed: {} });
+  await swapped.call('changeDay', WED, { swap: { originalColor: 'orange', originalUnits: 4, substituteColor: 'skill', substituteUnits: 4 } });
   const w = await swapped.openWeek(MON);
   assert.equal(w.days[2].counts.orange, 0);
   assert.equal(swapped.call('isDayLocked', WED), false);
@@ -304,13 +304,13 @@ test('a locked or started day marked off and back on is as it was', async () => 
   const was = started.stored('plan:' + WED), rows = idsOn(await started.openWeek(MON), WED);
   await started.markOff(WED);
   // Clearing game settings and choosing a preset leave days off as they are.
-  await started.call('saveDateStatus', WED, { level: 0, off: true });
+  await started.call('changeDay', WED, { level: 0 });
   await started.markOff(WED);
   assert.deepEqual([started.stored('plan:' + WED), idsOn(await started.openWeek(MON), WED)], [was, rows]);
 });
 
 test('a day off that becomes another kind of day, or is swapped, is planned again', async () => {
-  for(const change of [app => app.call('saveDateStatus', WED, { level: 3, off: true }), app => app.call('setDaySubstitution', WED, null)]){
+  for(const change of [app => app.call('changeDay', WED, { level: 3 }), app => app.swapDay(WED, 'skill')]){
     const app = await lockWednesday();
     await app.markOff(WED);
     await change(app);
@@ -347,25 +347,28 @@ test('a workout whose work was done on another day does not come back as a secon
 test('a workout does not come back next to a lift or sprints done since', async () => {
   // Thursday's lift moves to Wednesday and is done there. Thursday must not bring back a second one.
   const TUE = '2026-03-03', THU = '2026-03-05', SAT = '2026-03-07';
-  const run = async (settings2, games, locked, moved, ticks) => {
+  const OFF = [(app, d) => app.markOff(d), (app, d) => app.markOff(d)], SWAP = [(app, d) => app.swapDay(d, 'skill'), (app, d) => app.swapDay(d, null)];
+  const run = async (settings2, games, locked, moved, ticks, [leave, back] = OFF) => {
     const app = await openApp({ now: MON + 'T09:00', seed: { settings2 } });
     for(const [date, level] of games) await app.setGame(date, level);
     const at = (w, date) => w.days.find(d => d.dateStr === date), w = await app.openWeek(MON);
     await app.call('lockDay', locked, at(w, locked), w.rowsByDate[locked]);
     const had = at(w, locked).counts;
-    await app.markOff(locked);
+    await leave(app, locked);
     assert.ok(at(await app.openWeek(MON), moved).counts.orange, 'the lift moved');
     app.setClock(moved + 'T09:00');
     await app.noticeNewDay();
     if(ticks) await app.tick(moved); else { app.setClock(FRI + 'T09:00'); await app.noticeNewDay(); await app.openWeek(MON); }
-    await app.markOff(locked);
+    await back(app, locked);
     const now = at(await app.openWeek(MON), locked).counts;
     return [had.red > 0 || had.orange > 0, now.red > 0 || now.orange > 0];
   };
   assert.deepEqual(await run({ seasonPhase: 'offseason' }, [[SAT, 4]], THU, WED, true), [true, false]);
+  assert.deepEqual(await run({ seasonPhase: 'offseason' }, [[SAT, 4]], THU, WED, true, SWAP), [true, false]);
   assert.deepEqual(await run({ seasonPhase: 'inseason' }, [[TUE, 3], [WED, 3]], FRI, THU, true), [true, false]);
   // Missed on Wednesday, so Thursday can have it back.
   assert.deepEqual(await run({ seasonPhase: 'offseason' }, [[SAT, 4]], THU, WED, false), [true, true]);
+  assert.deepEqual(await run({ seasonPhase: 'offseason' }, [[SAT, 4]], THU, WED, false, SWAP), [true, true]);
 });
 
 test('the level a day off already has turns it back on with its workout', async () => {
@@ -375,7 +378,59 @@ test('the level a day off already has turns it back on with its workout', async 
   assert.deepEqual([app.stored('plan:' + WED), app.call('isDayLocked', WED)], [plan, true]);
   await app.markOff(WED);
   await app.tapLevel(WED, 3);
-  assert.deepEqual([app.stored('plan:' + WED), app.stored('daystatus2:' + WED)], [undefined, { level: 3, off: false }]);
+  assert.deepEqual([app.stored('plan:' + WED), app.stored('daystatus2:' + WED).level], [undefined, 3]);
+  await app.tapLevel(WED, 0);
+  assert.deepEqual([app.stored('plan:' + WED), app.call('isDayLocked', WED)], [plan, true]);
+});
+
+// ---------- a wrong tap ----------
+// Everything about a day that a wrong tap could cost.
+const dayNow = async (app, date) => {
+  const w = await app.openWeek(MON);
+  return JSON.parse(JSON.stringify([app.stored('plan:' + date), app.stored('check:' + date), app.call('isDayLocked', date), idsOn(w, date), summarize(w), app.stored('compliance')]));
+};
+const DAYS = {
+  started: async () => { const app = await openMonday(); app.setClock(WED + 'T09:00'); await app.noticeNewDay(); await app.tick(WED, r => r.color === 'orange'); return app; },
+  locked: lockWednesday,
+  finished: async () => { const app = await DAYS.started(); app.setClock(FRI + 'T09:00'); await app.noticeNewDay(); await app.openWeek(MON); return app; },
+  missed: async () => { const app = await openMonday(); await app.openWeek(MON); app.setClock(FRI + 'T09:00'); await app.noticeNewDay(); await app.openWeek(MON); return app; }
+};
+test('a wrong tap put right gives a started, locked or finished day back as it was', async () => {
+  const wrong = {
+    'a practice and back': async (app, look) => { await app.tapLevel(WED, 3); await look(); await app.tapLevel(WED, 0); },
+    'two levels': async (app, look) => { await app.tapLevel(WED, 5); await look(); await app.tapLevel(WED, 2); await look(); await app.tapLevel(WED, 0); },
+    'a pickup, a day off and back': async (app, look) => { await app.tapLevel(WED, 1); await look(); await app.markOff(WED); await look(); await app.tapLevel(WED, 0); },
+    'a day off, a practice and back': async (app, look) => { await app.markOff(WED); await look(); await app.tapLevel(WED, 4); await look(); await app.tapLevel(WED, 0); },
+    'a swap cleared': async (app, look) => { await app.swapDay(WED, 'skill'); await look(); await app.swapDay(WED, null); },
+    'a swap, a game, and both undone': async (app, look) => { await app.swapDay(WED, 'skill'); await look(); await app.tapLevel(WED, 4); await look(); await app.tapLevel(WED, 0); await look(); await app.swapDay(WED, null); },
+    'two taps at once': async app => { await Promise.all([app.tapLevel(WED, 3), app.tapLevel(WED, 0)]); }
+  };
+  for(const [kind, start] of Object.entries(DAYS)) for(const [name, taps] of Object.entries(wrong)){
+    const app = await start(), was = await dayNow(app, WED);
+    await taps(app, () => app.openWeek(MON));
+    assert.deepEqual(await dayNow(app, WED), was, kind + ', ' + name);
+  }
+});
+
+test('a day not started is planned again after a wrong tap, and nothing is put by for it', async () => {
+  const app = await openMonday(), was = await dayNow(app, WED);
+  await app.tapLevel(WED, 3);
+  assert.deepEqual(app.stored('daystatus2:' + WED), { level: 3, off: false });
+  await app.tapLevel(WED, 0);
+  assert.deepEqual(await dayNow(app, WED), was);
+});
+
+test('two days of locked conditioning both survive a wrong tap on one', async () => {
+  // A game makes its week ask for less conditioning than the two days hold.
+  const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { seasonPhase: 'preseason' } } });
+  const w = await app.openWeek(MON), blue = w.days.filter(d => d.counts.blue > 0);
+  assert.ok(blue.length >= 2);
+  for(const d of blue) await app.call('lockDay', d.dateStr, d, w.rowsByDate[d.dateStr]);
+  const date = blue[1].dateStr, was = await dayNow(app, date);
+  await app.tapLevel(date, 4);
+  await app.openWeek(MON);
+  await app.tapLevel(date, 0);
+  assert.deepEqual(await dayNow(app, date), was);
 });
 
 test('a workout another device ticked while the day was off stays', async () => {

@@ -165,7 +165,7 @@ export function countsLeft(d, rows){
   return left;
 }
 // What the check-in took out of a day, for when that day is then swapped for something
-// else (see renderSubstituteModal) or marked off (see toggleDayOff): only what was left
+// else (see renderSubstituteModal) or marked off or given another level (see changeDay): only what was left
 // is planned on another day. Units of the same kind that never fitted the week go too,
 // or they would fill the space. `asked` is what the week asked for then, because it can't ask for
 // more of the same kind afterwards, and `over` is explained in computeCustomWeek.
@@ -190,6 +190,23 @@ export function removedUnits(d){
   if(gone(isTopUp)) out.topUp = true;
   // Says so when it was the first day back, because the check-in alone wouldn't explain it.
   if(d.readinessScale.source === 'back') out.back = true;
+  return out;
+}
+// What a low check-in took out of a day before it was changed, less what it takes (`now`) out of the
+// day as it is planned today.
+export function stillRemoved(a, now){
+  if(!a || !now) return a;
+  const out = {}, units = (r, c) => (r[c] || 0) - (r.over && r.over[c] || 0);
+  TRAINABLE.forEach(c=>{
+    const n = units(a, c) - units(now, c);
+    if(n <= 0) return;
+    out[c] = n;
+    out.over = Object.assign({ [c]: 0 }, out.over);
+    if(a.asked && c in a.asked) out.asked = Object.assign({ [c]: a.asked[c] }, out.asked);
+  });
+  ['throws', 'armCare', 'jumps', 'repeats', 'sharp', 'topUp'].forEach(k=>{ if(a[k] && !now[k]) out[k] = true; });
+  if(!Object.keys(out).length) return null;
+  if(a.back) out.back = true;
   return out;
 }
 // Whether a check-in rules out hard throwing.

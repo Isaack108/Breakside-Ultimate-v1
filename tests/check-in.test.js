@@ -471,8 +471,8 @@ test('swapping away a low day moves only what the check-in left', async () => {
     const app = await open();
     await app.checkIn(MON, level);
     const d = day(await app.openWeek(MON), MON), units = d.counts.red || d.counts.skill;
-    await app.call('setDaySubstitution', MON, { originalColor: d.counts.red ? 'red' : 'skill', originalUnits: units,
-      substituteColor: 'green', substituteUnits: units, removed: app.call('removedUnits', d) });
+    await app.call('changeDay', MON, { swap: { originalColor: d.counts.red ? 'red' : 'skill', originalUnits: units,
+      substituteColor: 'green', substituteUnits: units } });
     return (await app.openWeek(MON)).days.reduce((n, x) => n + x.counts.red, 0);
   };
   assert.equal(await redAfterSwap(FULL), 5);
@@ -539,7 +539,7 @@ test('a low day marked off can be corrected, unmarked and saved again', async ()
   await app.markOff(MON);
   const off = summarize(await app.openWeek(MON));
   // "Clear games" and the week presets save an off day again as off.
-  await app.call('saveDateStatus', MON, { level: 0, off: true });
+  await app.call('changeDay', MON, { level: 0 });
   assert.deepEqual(summarize(await app.openWeek(MON)), off, 'saved again');
   await goTo(app, TUE);
   app.call('resetDayCaches');
@@ -644,7 +644,7 @@ test('ticking a day conditioning was swapped into doesn\'t take another conditio
   const app = await open();
   await app.checkIn(MON, LIGHTER);
   const d = day(await app.openWeek(MON), MON);
-  await app.call('setDaySubstitution', MON, { originalColor: 'red', originalUnits: 1, substituteColor: 'blue', substituteUnits: 1, removed: app.call('removedUnits', d) });
+  await app.call('changeDay', MON, { swap: { originalColor: 'red', originalUnits: 1, substituteColor: 'blue', substituteUnits: 1 } });
   const days = w => w.days.map(d => d.counts.blue > 0), before = days(await app.openWeek(MON));
   assert.equal(before.filter(Boolean).length, 3);
   await app.tick(MON);
@@ -669,6 +669,61 @@ test('a low check-in counts the same before or after the day is marked off', asy
     };
     assert.deepEqual(await run(true), await run(false), date + ' ' + JSON.stringify([settings2, answers]));
   }))));
+});
+
+test('what a low check-in took out stays out when the day becomes a practice, a game or a pickup', async () => {
+  for(const settings2 of [{ seasonPhase: 'offseason' }, { seasonPhase: 'preseason' }, { seasonPhase: 'inseason' }, { seasonPhase: 'offseason', tier: 'advanced' }]){
+    for(const date of [MON, TUE, WED, THU]) for(const answers of [LIGHTER, EASY]) for(const level of [2, 3, 4]){
+      const app = await open(settings2);
+      await goTo(app, date);
+      await app.checkIn(date, answers);
+      const before = await app.openWeek(MON);
+      await app.tapLevel(date, level);
+      const after = await app.openWeek(MON), about = JSON.stringify([settings2, date, answers, level]);
+      // Only what the check-in left may move to another day.
+      for(const c of ['red', 'orange', 'blue']) assert.ok(total(after, c, date) <= total(before, c, date) + day(before, date).counts[c], about + ' ' + c + ': ' + [total(before, c, date), day(before, date).counts[c], total(after, c, date)]);
+      // Marked off as well, and then put right.
+      await app.markOff(date);
+      const off = await app.openWeek(MON);
+      for(const c of ['red', 'orange', 'blue']) assert.ok(total(off, c, date) <= total(before, c, date) + day(before, date).counts[c], about + ' off ' + c);
+      await app.tapLevel(date, 0);
+      assert.deepEqual(summarize(await app.openWeek(MON)), summarize(before), about);
+      assert.deepEqual(app.stored('daystatus2:' + date), { level: 0, off: false });
+    }
+  }
+});
+
+test('after a low check-in, the way a day was changed makes no difference', async () => {
+  // [season, the week's games, the day, the taps, the direct way to the same place]
+  const off = { off: true }, on = { off: false }, to = level => ({ level, off: false });
+  const cases = [
+    [WED, {}, [EASY, to(3), off, EASY], [EASY, off]],
+    [WED, {}, [EASY, to(3), off, EASY, on], [EASY, to(3)]],
+    [WED, {}, [EASY, to(3), FULL, off, EASY], [EASY, off]],
+    [WED, {}, [EASY, to(3), FULL, EASY], [EASY, to(3)]],
+    [WED, {}, [EASY, to(3), FULL], [FULL, to(3)]],
+    [WED, {}, [LIGHTER, to(3), to(0), EASY, to(3)], [EASY, to(3)]],
+    [WED, {}, [LIGHTER, to(3), EASY], [EASY, to(3)]],
+    [MON, { [SAT]: 4 }, [EASY, to(1), to(3)], [EASY, to(3)]],
+    [MON, { [SAT]: 4 }, [EASY, to(1), off], [EASY, off]],
+    [WED, {}, [EASY, to(3), to(0), [THU, to(3)], to(3)], [EASY, [THU, to(3)], to(3)]],
+    [TUE, {}, [EASY, to(3), to(0), [THU, off], to(3)], [EASY, [THU, off], to(3)]]
+  ];
+  for(const seasonPhase of ['offseason', 'inseason']) for(const [date, games, taps, direct] of cases){
+    const run = async list => {
+      const app = await open({ seasonPhase });
+      for(const [d, level] of Object.entries(games)) await app.setGame(d, level);
+      await goTo(app, date);
+      for(const x of list){
+        if(Array.isArray(x)) await app.call('changeDay', ...x);
+        else if('level' in Object(x) || 'off' in Object(x)) await app.call('changeDay', date, x);
+        else await app.checkIn(date, x);
+        await app.openWeek(MON);
+      }
+      return summarize(await app.openWeek(MON));
+    };
+    assert.deepEqual(await run(taps), await run(direct), JSON.stringify([seasonPhase, date, taps]));
+  }
 });
 
 test('a low check-in logged days later goes by the workout the day had', async () => {

@@ -31,7 +31,7 @@ const gap = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
 const drop = async (app, date, how) => {
   const d = (await app.openWeek(MON)).days.find(x => x.dateStr === date), removed = app.call('removedUnits', d);
   if(how === 'off') await app.call('saveDateStatus', date, { level: 0, off: true, removed });
-  else await app.call('setDaySubstitution', date, { originalColor: 'red', originalUnits: d.counts.red, substituteColor: 'skill', substituteUnits: 1, removed });
+  else await app.call('changeDay', date, { swap: { originalColor: 'red', originalUnits: d.counts.red, substituteColor: 'skill', substituteUnits: 1 } });
 };
 // Where the free week's two days fall.
 const [ONE, TWO] = [MON, SAT];

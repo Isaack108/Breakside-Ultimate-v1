@@ -346,15 +346,23 @@ PR 5 of the [change plan](research/change-plan.md#3-a-low-check-in), built: chan
 
 Phase 3, part 1 ([plan](plans/phase-3-days-keep-their-workout.md)), built. Decided from the [owner's preferences](owner-preferences.md), taking the safer option each time.
 
-- **A started, locked or finished day marked off and back on is the same day.** Its status stores the workout as `kept` while it is off. Changing the day's level or swapping its work drops it, because that makes it another kind of day.
+- **A started, locked or finished day marked off and back on is the same day.** Its status stores the workout as `kept` while it is off. Since [part 3](#changing-a-day-and-changing-it-back), one whose level or swap changed comes back too.
 - **Unless its work now sits on another day.** If the sprints, lifts or conditioning have since been started, locked or finished elsewhere, and both would be more than the week asks for, the day is planned again. It also is if a day next to it has since got sprints or a lift, and it holds either. Otherwise a player could get two full speed days, or two lifts, in a row. A missed day doesn't count. Work already ticked always comes back, because it happened.
 - **The order of a low check-in and marking the day off no longer matters.** The check-in is applied to the workout the day had when it was marked off, not to one planned later, which could have taken other days' work away.
 - **A finished day marked off goes by the check-in as it is now.** A player who was ill and says so the next day shouldn't owe that day's sprints.
 - **Choosing the level a day off already has turns it back on,** the same as tapping ✕.
 - **Unlocking only releases a day that is still ahead with nothing ticked or logged.**
 - **A lock needs a stored workout.** Marking a day off, swapping it or changing its level unlocks it, and a day off can't be locked.
-- **Left for part 3:** choosing a level by mistake and then None still rebuilds a finished day, and so does swapping a day and clearing the swap.
-- **Left for part 5:** a low check-in after *swapping* a day still moves the full original work. Checking in first moves only what is left.
+- **Left for the swaps part:** a low check-in after *swapping* a day still moves the full original work. Checking in first moves only what is left.
+
+### Changing a day and changing it back
+
+Phase 3, part 3 ([plan](plans/phase-3-changing-a-day.md)), built. The review of the day-states plan found that its new control would rest on two bugs, so they were fixed first. That made Phase 3 six parts.
+
+- **Each kind of day keeps its own workout.** A kind is the day's level plus its swap. The day's status keeps the others in `was`, so going through several wrong ones, or a day off, still ends where it began. The rule from part 1 applies: the workout is planned again if its work now sits on another day.
+- **`was` is a new field, not `kept`.** The version before this one gives `kept` back whatever the level is now, which would put a full lift on a game day.
+- **What a low check-in took out stays out when the day's level changes,** as when it is marked off. Before, checking in Easy and then setting a practice moved the full original work to later days. It is always worked out from the workout the day had when the check-in applied, so the route taken makes no difference, and work the check-in also takes out of the day as it is now isn't counted twice.
+- **Two quick taps wait for each other.** Before, the second could save over the first.
 
 ### Limits on a day already started
 

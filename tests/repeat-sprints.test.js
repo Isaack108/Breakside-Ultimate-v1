@@ -158,7 +158,7 @@ test('a low check-in or a sore spot takes them out, and they are not owed later'
     assert.ok(!allIds(w).includes(REPEATS), answers);
     const removed = app.call('removedUnits', d);
     assert.equal(removed.repeats, true, answers);
-    if(then === 'swap') await app.call('setDaySubstitution', day, { originalColor: 'blue', originalUnits: d.counts.blue, substituteColor: 'green', substituteUnits: 1, removed });
+    if(then === 'swap') await app.call('changeDay', day, { swap: { originalColor: 'blue', originalUnits: d.counts.blue, substituteColor: 'green', substituteUnits: 1 } });
     if(then === 'off') await app.call('saveDateStatus', day, { level: 0, off: true, removed });
     if(then) assert.ok(!allIds(await app.openWeek(MON)).includes(REPEATS), answers + ' then ' + then);
   }

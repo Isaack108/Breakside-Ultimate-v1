@@ -12,7 +12,7 @@ export function setToday(date){ todayDate = date; todayStr = toISODate(date); }
 // ---------- state ----------
 export let checklistCache = {};   // dateStr -> Set of slotKeys
 export let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
-export let dateStatusCache = {};  // dateStr -> {level, off, removed, kept, keptWeek, beside, locked} manual per-date settings, persistent (the last five only on a day marked off, see setDayOff in engine/week.js)
+export let dateStatusCache = {};  // dateStr -> {level, off, removed, lowOn, was, kept, keptWeek, beside, locked} manual per-date settings, persistent (the last four only on a day marked off, see changeDay in engine/week.js)
 export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength, main, taperDays}], see engine/calendar.js
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done, ...} (see snapshotCompliance)
@@ -260,33 +260,42 @@ export async function loadDateStatus(dateStr){
   return val;
 }
 export async function saveDateStatus(dateStr, val){
-  const prev = dateStatusCache[dateStr] || {level:0, off:false}, sameLevel = (prev.level || 0) === (val.level || 0);
-  // A day that stays off keeps what setDayOff put by, except its workout once it is another kind of day.
-  if(val.off && prev.off) (sameLevel ? ['removed', 'kept', 'keptWeek', 'beside', 'locked'] : ['removed']).forEach(k=>{ if(prev[k] && val[k] === undefined) val = Object.assign({ [k]: prev[k] }, val); });
+  const prev = dateStatusCache[dateStr] || {level:0, off:false};
   dateStatusCache[dateStr] = val;
   clearProgressionMemo();
   await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(val));
   // Changing a day's own game or day-off setting is an explicit edit of that
   // day, so its frozen plan gives way and the day is rebuilt from the new setting.
-  if(!sameLevel || !!prev.off !== !!val.off){
+  if((prev.level || 0) !== (val.level || 0) || !!prev.off !== !!val.off){
     await loadDayPlan(dateStr);
     await unfreezeDay(dateStr);
     await dropLock(dateStr);
   }
 }
-// Turns a day marked off back on with a workout it had. One already stored, such as by another
-// device that ticked it offline, stays.
-export async function turnDayOn(dateStr, plan, locked){
-  await loadDayPlan(dateStr);
-  if(!planCache[dateStr] || planCache[dateStr].preview){
-    planCache[dateStr] = plan;
-    await storageAPI.set('plan:' + dateStr, JSON.stringify(plan));
-    if(locked) await setLock(dateStr, plan.counts);
-  }
-  dateStatusCache[dateStr] = { level: (dateStatusCache[dateStr] || {}).level || 0, off:false };
+// Saves a changed day whole: its status, its swap or null, and the workout it goes back to, or null to
+// plan it again (see changeDay in engine/week.js).
+export async function saveDay(dateStr, status, swap, plan, locked){
+  dateStatusCache[dateStr] = status;
   clearProgressionMemo();
-  await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(dateStatusCache[dateStr]));
+  if(swap || daySubstitutions[dateStr]){
+    if(swap) daySubstitutions[dateStr] = swap; else delete daySubstitutions[dateStr];
+    await saveDaySubstitutions();
+  }
+  await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(status));
+  if(plan){ planCache[dateStr] = plan; await savePlan(dateStr); } else await unfreezeDay(dateStr);
+  if(locked) await setLock(dateStr, plan.counts); else await dropLock(dateStr);
 }
+// Saves what a new check-in takes out of a day already changed.
+export async function saveRemoved(dateStr, lowOn, removed){
+  const swap = daySubstitutions[dateStr], status = Object.assign({}, dateStatusCache[dateStr]);
+  delete status.lowOn; delete status.removed;
+  if(lowOn) status.lowOn = lowOn;
+  if(swap){ daySubstitutions[dateStr] = Object.assign({}, swap, { removed: removed || {} }); await saveDaySubstitutions(); }
+  else if(removed) status.removed = removed;
+  await saveDateStatus(dateStr, status);
+}
+// What a low check-in took out of a day before it was swapped, marked off or given another level.
+export const removedOn = dateStr => (daySubstitutions[dateStr] || dateStatusCache[dateStr] || {}).removed || null;
 export async function loadEvents(){
   const res = await storageAPI.get('events');
   events = safeParse(res, [], 'events', Array.isArray).filter(e => isObj(e) && isDate(e.start) && isDate(e.end));
@@ -340,18 +349,6 @@ export async function loadDaySubstitutions(){
 }
 async function saveDaySubstitutions(){
   await storageAPI.set('daySubstitutions', JSON.stringify(daySubstitutions));
-}
-export async function setDaySubstitution(dateStr, substitution){
-  if(substitution === null) delete daySubstitutions[dateStr];
-  else daySubstitutions[dateStr] = substitution;
-  await saveDaySubstitutions();
-  await loadDayPlan(dateStr);
-  await unfreezeDay(dateStr);
-  await dropLock(dateStr);
-  const status = await loadDateStatus(dateStr);
-  if(!status.kept) return;
-  ['kept', 'keptWeek', 'beside', 'locked'].forEach(k=>{ delete status[k]; });
-  await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(status));
 }
 // Locking stores the day's exact exercises (a frozen plan), not just its
 // counts, so a locked day keeps the same workout as well as the same size.

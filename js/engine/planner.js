@@ -2,8 +2,8 @@
 import { findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
 import { addDays, dayOfWeekName, daysBetween, mondayOf } from '../util.js';
 import {
-  checklistCache, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events,
-  planCache, planIsOpen, readinessCache, settings, todayStr
+  checklistCache, daySubstitutions, DEFAULT_READINESS, events,
+  planCache, planIsOpen, readinessCache, removedOn, settings, todayStr
 } from '../storage/state.js';
 import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from './build.js';
 import { isDeloadWeek } from './deload.js';
@@ -384,9 +384,9 @@ export function computeCustomWeek(dates){
       // unplaced in the warning banner instead of disappearing silently.
       substitutedDaysList.push({dateStr: d.dateStr, subst});
     }
-    // What a low check-in had already taken out of a day before it was swapped or marked
-    // off is not owed, though.
-    const removed = subst ? subst.removed : d.status.isOff ? dateStatusCache[d.dateStr].removed : null;
+    // What a low check-in had already taken out of a day before it was swapped, marked off or
+    // given another level is not owed, though.
+    const removed = removedOn(d.dateStr);
     if(removed && (changesDay(d) || removed.back)) removals.push(removed);
   });
   // Takes what low check-ins removed off what is still to be placed. If the week asks for more now
@@ -956,8 +956,8 @@ export function computeCustomWeek(dates){
       midweek.filter(d=>d.cls === 'open' && !d.isRest && fits(d)).forEach(d=>{ if(taken.length < LEAST_LANDING_DAYS) add([d]); });
     });
   }
-  // What a low check-in took out of a day before it was swapped or marked off.
-  const removedFrom = d => daySubstitutions[d.dateStr] ? daySubstitutions[d.dateStr].removed : d.status.isOff ? dateStatusCache[d.dateStr].removed : null;
+  // What a low check-in took out of a day before it was swapped, marked off or given another level.
+  const removedFrom = d => removedOn(d.dateStr);
   placeRepeats();
   placeLanding();
   // Repeat sprints take over one conditioning day a week before the season, two days from any

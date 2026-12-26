@@ -6,10 +6,10 @@ import { exportBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
 import { allLocalKeys, corruptKeys, forgetReads, hasClaudeStorage, metaGet, metaSet, storageAPI } from './storage/local.js';
 import {
-  checklistCache, clearProgressionMemo, compliance, dateStatusCache, dropPreviews, isDayLocked, loadActivities, loadCompliance,
+  checklistCache, clearProgressionMemo, compliance, dropPreviews, isDayLocked, loadActivities, loadCompliance,
   loadDateStatus, loadDayPlan, loadDaySubstitutions, loadEvents, loadLockedDays, loadOverload,
   loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, overridesCache,
-  planCache, resetDayCaches, RETAIN_DAYS, saveDateStatus, saveDayChecklist, saveDayOverrides, saveSettings,
+  planCache, resetDayCaches, RETAIN_DAYS, saveDayChecklist, saveDayOverrides, saveSettings,
   settings, setToday, todayDate, todayStr, unfreezeDay
 } from './storage/state.js';
 import { historyMode, recheckHistory, syncInit, syncLinked } from './storage/sync.js';
@@ -19,7 +19,7 @@ import { GAMES_AROUND, notePostWeeks } from './engine/season.js';
 import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { SNAPSHOT_WINDOW } from './engine/scoring.js';
-import { snapshotRecentWeeks } from './engine/week.js';
+import { changeDay, snapshotRecentWeeks } from './engine/week.js';
 import { renderAthlete } from './ui/athlete.js';
 import { renderBank, renderFilterRow } from './ui/bank.js';
 import { $, $$, choose, toast } from './ui/dom.js';
@@ -149,7 +149,7 @@ $('#hp-reset-btn').onclick = async ()=>{
 $('#hp-reset-games-btn').onclick = async ()=>{
   if(!confirm('Clear manual game/practice settings for the 7 days currently shown? Days you marked off stay off. Events and other weeks are unaffected.')) return;
   for(const dateStr of weekDates(weekAnchor)){
-    await saveDateStatus(dateStr, {level:0, off: !!(dateStatusCache[dateStr] && dateStatusCache[dateStr].off)});
+    await changeDay(dateStr, { level: 0 });
   }
   renderDays();
 };
