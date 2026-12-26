@@ -1,7 +1,7 @@
 // Puts the files to publish in dist/. "firebase deploy" runs this first.
 //
-// It copies the files listed in sw.js and nothing else, so docs, tests and the
-// Strava proxy stay off the site. The published sw.js gets each file's hash and a
+// It copies the files listed in sw.js and nothing else, so docs and tests
+// stay off the site. The published sw.js gets each file's hash and a
 // release name made from all of them: the same files always give the same name,
 // and any change gives a new one.
 //

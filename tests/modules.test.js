@@ -21,7 +21,7 @@ function layer(file){
   if(file === 'js/data.js' || file === 'js/util.js') return 0;
   if(file.startsWith('js/storage/')) return 1;
   if(file.startsWith('js/engine/')) return 2;
-  return 3;   // the UI, Strava and js/app.js
+  return 3;   // the UI and js/app.js
 }
 
 test('the engine and storage never import the UI, and storage never imports the engine', () => {

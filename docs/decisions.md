@@ -529,7 +529,9 @@ The app must still work with no signal and, per [vision.md](vision.md), without 
 
 Logging an activity by hand is not part of Strava support.
 
-- **Today:** both are still in the code.
+- **Done** in the first part of [Phase 2](plans/phase-2-strava.md).
+- **Saved Strava keys are deleted** when the app opens, on the device and in the cloud, because they still give access to a player's Strava account. Only revoking it in Strava's settings ends that access.
+- **Activities that came from Strava stay,** because they mark days as trained. They look like ones logged by hand.
 
 ### Old data doesn't need to be kept or migrated
 

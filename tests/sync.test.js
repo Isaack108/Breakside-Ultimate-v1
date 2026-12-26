@@ -127,3 +127,56 @@ test('settings that could not be read are not replaced in the cloud by the defau
   const app = await openApp({ now: NOW, storage });
   assert.deepEqual(outbox(app).filter(id => id === 'settings2/height' || id === 'settings2/seasonPhase'), []);
 });
+
+// ---------- what is left from Strava ----------
+const EMPTY_KEYS = { stravaClientId: '', stravaProxy: '', stravaToken: '', stravaTokenExp: 0, stravaRefresh: '', stravaLastSync: null };
+const KEYS = { ...EMPTY_KEYS, stravaClientId: '123', stravaToken: 'secret', stravaTokenExp: 1770000000, stravaRefresh: 'secret2', stravaLastSync: '2026-03-01' };
+const PLAYER = { tier: 'foundation', seasonPhase: 'offseason', bodyweight: 150, foundationStart: '2026-01-05', somethingNewer: { a: 1 } };
+const stravaIn = settings => Object.keys(settings).filter(k => /strava/i.test(k));
+
+test('saved Strava keys are deleted when the app opens, and the other settings stay', async () => {
+  const app = await openApp({ now: NOW, seed: { settings2: { ...PLAYER, ...KEYS } } });
+  assert.deepEqual(stravaIn(app.stored('settings2')), []);
+  assert.deepEqual(stravaIn(app.get('settings')), []);
+  for(const [k, v] of Object.entries(PLAYER)) assert.deepEqual(app.stored('settings2')[k], v, k);
+});
+test('signed in, only the Strava keys are queued to go from the cloud', async () => {
+  const app = await linkedApp({ settings2: PLAYER });
+  app.storage.set('husky_settings2', JSON.stringify({ ...app.stored('settings2'), ...KEYS }));
+  await app.call('loadSettings');
+  assert.deepEqual(outbox(app), Object.keys(KEYS).map(k => 'settings2/' + k).sort());
+});
+test('restoring an old backup does not bring the Strava keys back', async () => {
+  const app = await openApp({ now: NOW, seed: { settings2: PLAYER } });
+  const keys = { settings2: JSON.stringify({ ...PLAYER, bodyweight: 170, ...KEYS }), 'check:2026-03-02': '["a"]' };
+  await app.restore({ app: 'husky-pipeline', version: 1, keys });
+  assert.equal(app.stored('settings2').bodyweight, 170);
+  assert.deepEqual(stravaIn(app.stored('settings2')), []);
+});
+test('copies kept on this device lose their Strava keys and nothing else', async () => {
+  const app = await openApp({ now: NOW, seed: { settings2: PLAYER } });
+  const old = { savedAt: '2026-01-01', keys: { settings2: JSON.stringify({ ...PLAYER, ...KEYS }), 'check:2026-01-02': '["a"]' } };
+  const broken = '{"tier":"build","stravaToken":"se\\"cret","stravaTokenExp":177,"bodyweight":150,"stravaRefresh":"cut of';
+  app.storage.set('husky__backup_pre-sync', JSON.stringify(old));
+  app.storage.set('husky__corrupt_settings2_1', broken);
+  app.storage.set('husky__corrupt_events_1', '[{');
+  await app.call('loadSettings');
+  const kept = JSON.parse(app.storage.get('husky__backup_pre-sync'));
+  assert.deepEqual(JSON.parse(kept.keys.settings2), PLAYER);
+  assert.deepEqual({ ...kept, keys: { ...kept.keys, settings2: 0 } }, { ...old, keys: { ...old.keys, settings2: 0 } });
+  assert.equal(app.storage.get('husky__corrupt_settings2_1'), '{"tier":"build","stravaToken":"","stravaTokenExp":"","bodyweight":150,"stravaRefresh":""');
+  assert.equal(app.storage.get('husky__corrupt_events_1'), '[{');
+});
+test('empty Strava keys from a device on the previous version cause no save', async () => {
+  // It writes them back with every setting it saves, so the two would take turns.
+  const app = await linkedApp({ settings2: PLAYER });
+  app.storage.set('husky_settings2', JSON.stringify({ ...app.stored('settings2'), ...EMPTY_KEYS }));
+  await app.call('loadSettings');
+  assert.deepEqual(outbox(app), []);
+  assert.deepEqual(stravaIn(app.get('settings')), []);
+});
+test('nothing the app publishes contacts Strava', () => {
+  const files = Array.from(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').matchAll(/'([\w./-]+\.(?:js|html))'/g), m => m[1]).filter(f => !f.startsWith('vendor/'));
+  assert.ok(files.length > 40);
+  assert.deepEqual(files.filter(f => /strava\.com|strava-proxy/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), []);
+});

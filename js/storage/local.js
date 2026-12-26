@@ -111,6 +111,28 @@ export function stashLocalBackup(label){
     return true;
   } catch(e){ console.warn('Local backup failed', e); return false; }
 }
+// Strava support is gone, but its keys would still work there, so they go from settings and from the
+// copies kept on this device: before a sign-in or a restore, and settings that couldn't be read.
+export const isStravaKey = k => /^strava/.test(k);
+const STRAVA_VALUE = /("strava\w*"\s*:\s*)(?:"(?:\\.|[^"\\])*(?:"|$)|[^,}\s]+)/g;
+function withoutStravaKeys(name, text){
+  if(name.indexOf('husky__corrupt_') === 0) return text.replace(STRAVA_VALUE, '$1""');
+  const copy = JSON.parse(text), saved = JSON.parse(copy.keys.settings2);
+  Object.keys(saved).filter(isStravaKey).forEach(k=>{ delete saved[k]; });
+  copy.keys.settings2 = JSON.stringify(saved);
+  return JSON.stringify(copy);
+}
+export function dropStravaCopies(){
+  if(hasClaudeStorage) return;
+  const names = [];
+  try { for(let i=0; i<localStorage.length; i++) names.push(localStorage.key(i)); } catch(e){ return; }
+  names.filter(n=> /^husky__(?:backup_|corrupt_settings2_)/.test(n)).forEach(n=>{
+    try {
+      const text = localStorage.getItem(n), next = /strava/.test(text) ? withoutStravaKeys(n, text) : text;
+      if(next !== text) localStorage.setItem(n, next);
+    } catch(e){ console.warn('Could not clean an old copy', e); }
+  });
+}
 // Makes this device's saved data exactly `keys`. If the browser runs out of space
 // part-way, the previous data is put back rather than leaving a mix, and it throws.
 export function replaceLocalData(keys){

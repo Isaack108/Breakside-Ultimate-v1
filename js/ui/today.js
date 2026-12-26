@@ -29,7 +29,6 @@ import {
   dayChipsHtml, dayNoteText, daySummaryText, exerciseCount, exerciseRowsHtml, toggleDayLock, toggleDayOff,
   wireExerciseRows
 } from './workout-rows.js';
-import { stravaConnected } from '../strava.js';
 
 // ---------- render: Today (single-day) view ----------
 // Unsaved check-in edits survive re-renders (including ones triggered by sync).
@@ -173,12 +172,10 @@ export async function renderDay(){
     '<div class="hp-ref-card">' +
       '<h3>Activity</h3>' +
       (dayActs.length
-        ? '<table class="hp-mini-table"><tr><th>Activity</th><th>Min</th><th>HR</th><th>kcal</th><th>Effort</th></tr>' +
+        ? '<table class="hp-mini-table"><tr><th>Activity</th><th>Min</th><th>HR</th></tr>' +
           dayActs.map(a=>'<tr><td>' + esc(a.type) + (a.name ? '<div style="color:var(--ink-dim); font-size:11px">' + esc(a.name) + '</div>' : '') +
-            '</td><td class="mono">' + esc(a.min ?? '—') + '</td><td class="mono">' + esc(a.hr ?? '—') + '</td><td class="mono">' + esc(a.kcal ?? '—') +
-            '</td><td class="mono">' + esc(a.suffer ?? '—') + '</td></tr>').join('') + '</table>'
-        : '<div class="hp-sub" style="margin-top:0">No Strava or hand-logged activity on this day.' +
-            (stravaConnected() ? '' : ' Connect Strava or log one by hand in the Athlete tab.') + '</div>') +
+            '</td><td class="mono">' + esc(a.min ?? '—') + '</td><td class="mono">' + esc(a.hr ?? '—') + '</td></tr>').join('') + '</table>'
+        : '<div class="hp-sub" style="margin-top:0">No activity logged on this day. You can log one in the Athlete tab.</div>') +
     '</div>' +
 
     (td ? '<div class="hp-legend" style="text-align:center">Up next — <b>' + formatShort(tmr) + '</b>: ' + esc(daySummaryText(td)) + '</div>' : '');

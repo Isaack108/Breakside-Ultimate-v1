@@ -7,7 +7,7 @@ Ultimate frisbee training app: one HTML page and plain ES modules, with no build
 `breakside.html` has the markup and styles and loads `js/app.js`. Imports only go down this list:
 
 1. `js/app.js` starts the app. Nothing imports it.
-2. `js/ui/` draws the screens and handles taps. `js/strava.js` sits here too, until it is removed.
+2. `js/ui/` draws the screens and handles taps.
 3. `js/engine/` plans, scores and scales training.
 4. `js/storage/` holds all state (`state.js`), saving, sync and backup. It reaches the screen only through `host.js`.
 5. `js/data.js` (exercise bank, fixed tables) and `js/util.js` (dates, escaping).
@@ -111,12 +111,12 @@ Leave those for the owner, and say why in the pull request.
 
 ## Decisions
 
-Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, storage, backup or Strava. In short:
+Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, storage or backup. In short:
 
 - Raspberry Pi is retired. Hosting is Firebase Hosting on the free Spark plan, at `breakside-ultimate-v1.firebaseapp.com` and `breakside-ultimate-v1.web.app`.
 - It must work offline as an installed PWA, so `sw.js` caches the page and every file in `js/` as one versioned set.
 - Firestore is the source of truth for signed-in players, with its offline cache on. `localStorage` is the copy the screen reads.
-- Strava support and its proxy are being removed: don't extend them.
+- Strava support is gone. Activities are logged by hand.
 - Old data doesn't need to be kept or migrated. This doesn't override the ground rule that new data must open in the previous version.
 
 ## Where things are written down
@@ -124,7 +124,7 @@ Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, stora
 - [docs/vision.md](docs/vision.md): v1.0 scope and release criteria.
 - [docs/owner-preferences.md](docs/owner-preferences.md): what the owner wants, for deciding as they would. Change it only when they say so.
 - [docs/REVIEW.md](docs/REVIEW.md): what the reviewer subagent checks.
-- `docs/plans/`: the plan for each build-order pull request, from PR 10 on.
+- `docs/plans/`: the plan for each build-order pull request, from PR 10 on, and for each part of Phase 2.
 - [docs/roadmap.md](docs/roadmap.md): the phases that lead to v1.0, and which are done. Update it when a phase starts or finishes.
 - [docs/training-principles.md](docs/training-principles.md): why each training rule exists and how sure we are of it. Update it whenever a rule or number changes.
 - [README.md](README.md): user guide. Keep it matching the app.

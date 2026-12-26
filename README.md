@@ -16,7 +16,6 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | `manifest.json`, `icons/` | The name, colors and icons phones use when the app is installed. |
 | `fonts/` | The app's fonts and their licences. |
 | `firebase.json`, `.firebaserc`, `tools/`, `.github/` | How the app is [published](#publishing-changes). |
-| `strava-proxy-worker.js` | Unused going forward. Strava support is [being removed](#strava-being-removed). |
 | `docs/vision.md` | What v1.0 is for and what it must do. |
 | `docs/training-principles.md` | Why each training rule exists, its current numbers, and how much evidence is behind each one. |
 | `docs/decisions.md` | Decisions made so far, and known issues to fix. |
@@ -714,7 +713,7 @@ consequences of a missed day:
 - Its lifts, speed and Prevention count as not done when the app decides whether the week
   was a [trained one](#foundation-build-and-advanced).
 
-An activity logged that day (Athlete tab → *Log an activity by hand*) downgrades it from *missed* to
+An activity logged that day (Athlete tab → *Activity Log*) downgrades it from *missed* to
 *logged externally* — evidence the session happened and just was not ticked off. If the type
 says lift, weights, strength or gym and the plan had lifts that day, your strength wave moves
 on and those lifts stop counting against your week.
@@ -844,10 +843,10 @@ once your landing check is clean. Repeat everything when the season changes, or 
 back, with a limit on your legs, on or next to a hard practice or game, and from 7 days before
 a tournament until you have recovered from it.
 
-## Strava (being removed)
+## Logging other training
 
-Strava sync and its proxy are still in the app but will be removed, so don't set
-them up. To record an activity, use Athlete tab → *Log an activity by hand*.
+To record training outside the plan, use Athlete tab → *Activity Log*. The app doesn't connect to
+Strava or a watch.
 
 ---
 

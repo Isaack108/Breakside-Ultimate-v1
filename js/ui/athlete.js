@@ -25,7 +25,6 @@ import { renderSyncCard } from './sync-card.js';
 import { buildStepsHtml, gateNote, gateRowsHtml, openTests, showTestsWhen, testsTableHtml } from './tests.js';
 import { goalSectionHtml, wireGoalSection } from './training-goal.js';
 import { renderDays } from './week.js';
-import { stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '../strava.js';
 
 // ---------- render: athlete panel ----------
 export function renderAthlete(){
@@ -159,40 +158,22 @@ export function renderAthlete(){
     '</div>' +
 
     '<div class="hp-ref-card">' +
-      '<h3>Activity Log &amp; Strava</h3>' +
-      '<p>Strava carries per-activity duration, heart rate and calories, which is enough to confirm a prescribed session actually happened and how hard it was. An activity logged on a day you never checked off downgrades that day from <i>missed</i> to <i>logged externally</i>. Strava does <b style="color:var(--ink)">not</b> carry your watch\'s readiness score, sleep, HRV or stress.</p>' +
-      '<p><b style="color:var(--ink)">The OAuth constraint:</b> the code-to-token exchange needs a client secret, which cannot live in a client-side file. Paste a short-lived access token for a one-off sync, or deploy the included <code>strava-proxy-worker.js</code> and point the proxy field at it for a durable connection. Sandboxed artifact frames also block outbound requests — sync works when this file is opened directly in a browser.</p>' +
-      '<div class="hp-field"><label>Strava access token (expires in ~6h)</label><input type="password" id="hp-strava-token" placeholder="paste token for a one-off sync" value="' + esc(settings.stravaToken) + '"></div>' +
+      '<h3>Activity Log</h3>' +
+      '<p>Log training you did outside the plan. If you ticked nothing that day, it changes from <i>missed</i> to <i>logged externally</i>.</p>' +
+      '<div class="hp-grid2" style="margin-top:10px;">' +
+        '<div class="hp-field"><label>Date</label><input type="date" id="hp-act-date" value="' + todayStr + '"></div>' +
+        '<div class="hp-field"><label>Type</label><input type="text" id="hp-act-type" placeholder="e.g. Ultimate, Lift, Run"></div>' +
+      '</div>' +
       '<div class="hp-grid2">' +
-        '<div class="hp-field"><label>Strava client ID (for proxy flow)</label><input type="text" id="hp-strava-client" value="' + esc(settings.stravaClientId) + '" placeholder="12345"></div>' +
-        '<div class="hp-field"><label>Token-exchange proxy base URL</label><input type="text" id="hp-strava-proxy" value="' + esc(settings.stravaProxy) + '" placeholder="https://your-worker.workers.dev"></div>' +
+        '<div class="hp-field"><label>Duration (min)</label>' + stepperHtml('min', 60, {step:5, min:5, max:300, def:60, sub:'min'}) + '</div>' +
+        '<div class="hp-field"><label>Avg HR (optional)</label>' + stepperHtml('hr', null, {step:5, min:60, max:220, def:150, sub:'bpm', nullable:true}) + '</div>' +
       '</div>' +
-      '<div class="hp-btn-row">' +
-        '<button class="hp-btn" id="hp-strava-save">Save credentials</button>' +
-        '<button class="hp-btn" id="hp-strava-connect">Connect via proxy</button>' +
-        '<button class="hp-btn primary" id="hp-strava-sync">Sync activities</button>' +
-      '</div>' +
-      '<div class="hp-sub" id="hp-strava-status">' + (stravaConnected()
-        ? (stravaCanRefresh() ? 'Connected via proxy — the token refreshes automatically' : 'Token present') +
-          (settings.stravaLastSync ? ' · last sync ' + formatShort(settings.stravaLastSync) : '') + '.'
-        : 'Not connected.') + '</div>' +
-      '<div style="border-top:1px solid var(--line); margin-top:16px; padding-top:14px;">' +
-        '<label style="font-family:\'JetBrains Mono\'; font-size:11px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.05em;">Log an activity by hand</label>' +
-        '<div class="hp-grid2" style="margin-top:10px;">' +
-          '<div class="hp-field"><label>Date</label><input type="date" id="hp-act-date" value="' + todayStr + '"></div>' +
-          '<div class="hp-field"><label>Type</label><input type="text" id="hp-act-type" placeholder="e.g. Ultimate, Lift, Run"></div>' +
-        '</div>' +
-        '<div class="hp-grid2">' +
-          '<div class="hp-field"><label>Duration (min)</label>' + stepperHtml('min', 60, {step:5, min:5, max:300, def:60, sub:'min'}) + '</div>' +
-          '<div class="hp-field"><label>Avg HR (optional)</label>' + stepperHtml('hr', null, {step:5, min:60, max:220, def:150, sub:'bpm', nullable:true}) + '</div>' +
-        '</div>' +
-        '<div class="hp-sub" style="margin-top:0">Lifted somewhere else? Put “Lift” or “Weights” as the type on a day the plan had lifts, and your strength wave moves on.</div>' +
-        '<div class="hp-btn-row"><button class="hp-btn" id="hp-act-add">Add activity</button></div>' +
-      '</div>' +
+      '<div class="hp-sub" style="margin-top:0">Lifted somewhere else? Put “Lift” or “Weights” as the type on a day the plan had lifts, and your strength wave moves on.</div>' +
+      '<div class="hp-btn-row"><button class="hp-btn" id="hp-act-add">Add activity</button></div>' +
       (recentActivities.length
-        ? '<table class="hp-mini-table"><tr><th>Date</th><th>Type</th><th>Min</th><th>HR</th><th>Src</th><th></th></tr>' +
+        ? '<table class="hp-mini-table"><tr><th>Date</th><th>Type</th><th>Min</th><th>HR</th><th></th></tr>' +
           recentActivities.map(a=>'<tr><td class="mono">' + esc(a.date) + '</td><td>' + esc(a.type) + '</td><td class="mono">' + esc(a.min ?? '—') +
-            '</td><td class="mono">' + esc(a.hr ?? '—') + '</td><td class="mono">' + esc(a.source) + '</td>' +
+            '</td><td class="mono">' + esc(a.hr ?? '—') + '</td>' +
             '<td><button class="hp-event-delete" data-act-del="' + esc(a.id) + '" title="Delete" aria-label="Delete ' + esc(a.type) + ' on ' + esc(a.date) + '">✕</button></td></tr>').join('') + '</table>'
         : '') +
     '</div>' +
@@ -232,30 +213,6 @@ export function renderAthlete(){
     await goBackTo(stage);
     renderAthlete(); renderBank(); renderDays();
   }; });
-
-  $('#hp-strava-save', el).onclick = async ()=>{
-    const token = $('#hp-strava-token', el).value.trim();
-    // A newly pasted token gets a fresh ~6h window; before, a new token pasted
-    // over an expired one inherited the old expiry and read as expired at once.
-    if(token !== settings.stravaToken){
-      settings.stravaToken = token;
-      settings.stravaTokenExp = token ? Math.floor(Date.now()/1000) + 6*3600 : 0;
-    }
-    settings.stravaClientId = $('#hp-strava-client', el).value.trim();
-    settings.stravaProxy = $('#hp-strava-proxy', el).value.trim();
-    if(settings.stravaProxy && !/^https:\/\//i.test(settings.stravaProxy)){
-      toast('The proxy URL should start with https://', 'warn');
-    }
-    await saveSettings();
-    $('#hp-strava-status', el).textContent = 'Saved.';
-  };
-  $('#hp-strava-connect', el).onclick = ()=>{
-    const url = stravaAuthUrl();
-    if(!url){ $('#hp-strava-status', el).textContent = 'Set both a client ID and a proxy base URL first (then Save credentials).'; return; }
-    if(!confirm('Open Strava authorization in this tab? Your proxy must be deployed and reachable first.')) return;
-    location.href = url;
-  };
-  $('#hp-strava-sync', el).onclick = ()=> stravaSync($('#hp-strava-status', el));
 
   const actState = { min: 60, hr: null };
   wireSteppers($('#hp-act-add', el).closest('.hp-ref-card'), actState);

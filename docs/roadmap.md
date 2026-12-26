@@ -6,7 +6,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 |---|---|---|
 | 0 | Foundation and hosting | Done |
 | 1 | Logic research and the change-plan build order | Done |
-| 2 | Removing Strava support, privacy page and account deletion | Not started |
+| 2 | Removing Strava support, privacy page and account deletion | In progress |
 | 3 | Day controls | Not started |
 | 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Not started |
 | 5 | Timer alerts and release | Not started |
@@ -21,9 +21,11 @@ The [research report](research/field-sports-training.md) and [engine audit](rese
 
 ## Phase 2: Strava removal, privacy and account deletion
 
-- **Remove Strava sync and its proxy** ([decision](decisions.md#the-strava-proxy-and-strava-support-will-be-removed)). Logging an activity by hand stays.
-- **Privacy page** in plain language, matching what the app stores and sends.
-- **Account deletion** that also deletes the player's cloud data.
+Three pull requests, in this order:
+
+1. **Remove Strava sync and its proxy** ([decision](decisions.md#the-strava-proxy-and-strava-support-will-be-removed)). Logging an activity by hand stays. Done.
+2. **Account deletion** that also deletes the player's cloud data.
+3. **Privacy page** in plain language, matching what the app stores and sends. It comes last so that it describes the finished app.
 
 The privacy page and account deletion are here so they are done well before Phase 5's audit.
 
