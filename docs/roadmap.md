@@ -7,7 +7,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 0 | Foundation and hosting | Done |
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
-| 3 | Day controls | Not started |
+| 3 | Day controls | In progress |
 | 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Not started |
 | 5 | Timer alerts and release | Not started |
 
@@ -36,7 +36,15 @@ Automatic watch connections are not part of this phase. They come after v1.0.
 - **Day states** replace the lock and the X (day off) buttons.
 - **Swaps** for location, equipment and injury.
 
-This phase also fixes the [Phase 3 known issues](decisions.md#phase-3-day-controls).
+Five pull requests, in this order. The fixes come first, because the new controls rest on them:
+
+1. **A day keeps its workout** when it is marked off and back on, locked or unlocked, and a low check-in counts the same before or after marking the day off ([plan](plans/phase-3-days-keep-their-workout.md)).
+2. **Limits on a started day:** skipping, undoing and swapped-in exercises.
+3. **Day states:** one control that says what kind of day it is (training, practice, game or off), with clearer level names.
+4. **Plans by equipment:** full gym, dumbbells only or no gym, with the exercises that needs.
+5. **Swaps for today:** no gym, no field, or something hurts.
+
+Between them they fix the [Phase 3 known issues](decisions.md#phase-3-day-controls).
 
 ## Phase 4: ground-up UI redesign
 

@@ -12,7 +12,7 @@ export function setToday(date){ todayDate = date; todayStr = toISODate(date); }
 // ---------- state ----------
 export let checklistCache = {};   // dateStr -> Set of slotKeys
 export let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
-export let dateStatusCache = {};  // dateStr -> {level, off, removed} manual per-date settings, persistent; `removed` is what a low check-in had taken out of a day before it was marked off
+export let dateStatusCache = {};  // dateStr -> {level, off, removed, kept, keptWeek, beside, locked} manual per-date settings, persistent (the last five only on a day marked off, see setDayOff in engine/week.js)
 export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength, main, taperDays}], see engine/calendar.js
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done, ...} (see snapshotCompliance)
@@ -147,6 +147,13 @@ export async function freezeDay(d, rows, why, preview){
     await storageAPI.set('plan:' + d.dateStr, JSON.stringify(stored));
     return;
   }
+  const plan = planFor(d, rows, why);
+  planCache[d.dateStr] = plan;
+  if(preview){ plan.preview = true; return; }
+  await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
+}
+// The prescription to store for a day.
+export function planFor(d, rows, why){
   const plan = { v:2, why, tier: settings.tier, counts: Object.assign({}, d.planned || d.counts), prehab: (d.prehab || []).slice(), rest: !!d.isRest,
     rows: storedRows(d.fullRows || rows) };
   // The trained weeks its doses came from, its lifting step, what the warm-up is for, how many Nordics,
@@ -168,9 +175,7 @@ export async function freezeDay(d, rows, why, preview){
   if(d.goal !== undefined) plan.goal = d.goal;   // the step up to Competitive it was planned on (see engine/goals.js)
   if(d.free) plan.free = true;                    // a rest day only because the goal left it empty
   if(why === 'past') Object.assign(plan, finished(d, rows));
-  planCache[d.dateStr] = plan;
-  if(preview){ plan.preview = true; return; }
-  await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
+  return plan;
 }
 // Forgets results that were only worked out for the screen, before scoring for real.
 export async function dropPreviews(){
@@ -220,17 +225,32 @@ export async function loadDateStatus(dateStr){
   return val;
 }
 export async function saveDateStatus(dateStr, val){
-  const prev = dateStatusCache[dateStr] || {level:0, off:false};
-  if(val.off && prev.off && prev.removed) val = Object.assign({ removed: prev.removed }, val);
+  const prev = dateStatusCache[dateStr] || {level:0, off:false}, sameLevel = (prev.level || 0) === (val.level || 0);
+  // A day that stays off keeps what setDayOff put by, except its workout once it is another kind of day.
+  if(val.off && prev.off) (sameLevel ? ['removed', 'kept', 'keptWeek', 'beside', 'locked'] : ['removed']).forEach(k=>{ if(prev[k] && val[k] === undefined) val = Object.assign({ [k]: prev[k] }, val); });
   dateStatusCache[dateStr] = val;
   clearProgressionMemo();
   await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(val));
   // Changing a day's own game or day-off setting is an explicit edit of that
   // day, so its frozen plan gives way and the day is rebuilt from the new setting.
-  if((prev.level || 0) !== (val.level || 0) || !!prev.off !== !!val.off){
+  if(!sameLevel || !!prev.off !== !!val.off){
     await loadDayPlan(dateStr);
     await unfreezeDay(dateStr);
+    await dropLock(dateStr);
   }
+}
+// Turns a day marked off back on with a workout it had. One already stored, such as by another
+// device that ticked it offline, stays.
+export async function turnDayOn(dateStr, plan, locked){
+  await loadDayPlan(dateStr);
+  if(!planCache[dateStr] || planCache[dateStr].preview){
+    planCache[dateStr] = plan;
+    await storageAPI.set('plan:' + dateStr, JSON.stringify(plan));
+    if(locked) await setLock(dateStr, plan.counts);
+  }
+  dateStatusCache[dateStr] = { level: (dateStatusCache[dateStr] || {}).level || 0, off:false };
+  clearProgressionMemo();
+  await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(dateStatusCache[dateStr]));
 }
 export async function loadEvents(){
   const res = await storageAPI.get('events');
@@ -292,12 +312,22 @@ export async function setDaySubstitution(dateStr, substitution){
   await saveDaySubstitutions();
   await loadDayPlan(dateStr);
   await unfreezeDay(dateStr);
+  await dropLock(dateStr);
+  const status = await loadDateStatus(dateStr);
+  if(!status.kept) return;
+  ['kept', 'keptWeek', 'beside', 'locked'].forEach(k=>{ delete status[k]; });
+  await storageAPI.set('daystatus2:' + dateStr, JSON.stringify(status));
 }
 // Locking stores the day's exact exercises (a frozen plan), not just its
 // counts, so a locked day keeps the same workout as well as the same size.
+// The counts are for the version before this one, which still reads them.
 export async function lockDay(dateStr, dayInfo, rows){
+  if(dayInfo.status.isOff) return;
+  await setLock(dateStr, dayInfo.planned || dayInfo.counts);
+  await freezeDay(dayInfo, rows, 'locked');
+}
+async function setLock(dateStr, counts){
   lockedDays[dateStr] = true;
-  const counts = dayInfo.planned || dayInfo.counts;
   lockedDayPrescriptions[dateStr] = {
     orange: counts.orange || 0,
     red: counts.red || 0,
@@ -306,17 +336,23 @@ export async function lockDay(dateStr, dayInfo, rows){
     green: counts.green || 0
   };
   await saveLockedDays();
-  if(rows) await freezeDay(dayInfo, rows, 'locked');
 }
-// Unlocking releases only a plan the lock itself froze; a day that is past or
-// already started stays as it was.
-export async function unlockDay(dateStr){
+async function dropLock(dateStr){
+  if(!lockedDays[dateStr] && !lockedDayPrescriptions[dateStr]) return;
   delete lockedDays[dateStr];
   delete lockedDayPrescriptions[dateStr];
   await saveLockedDays();
-  if(planCache[dateStr] && planCache[dateStr].why === 'locked') await unfreezeDay(dateStr);
 }
-export function isDayLocked(dateStr){ return lockedDays[dateStr] === true; }
+// Whether anything on a day is ticked or has a logged set.
+export const dayStarted = dateStr => (checklistCache[dateStr] || new Set()).size > 0 || Object.keys(overloadLog[dateStr] || {}).length > 0;
+// Unlocking releases only a plan the lock itself froze, on a day still ahead with nothing done;
+// a day that is past or already started stays as it was.
+export async function unlockDay(dateStr){
+  await dropLock(dateStr);
+  if(planCache[dateStr] && planCache[dateStr].why === 'locked' && dateStr >= todayStr && !dayStarted(dateStr)) await unfreezeDay(dateStr);
+}
+// Only with a stored workout: without one there is nothing to keep, and the day is still planned.
+export function isDayLocked(dateStr){ return lockedDays[dateStr] === true && !!planCache[dateStr]; }
 
 // Compliance, overload, tests and activities are each ONE stored document
 // keyed by date, rather than one record per date — a 16-week adherence gate

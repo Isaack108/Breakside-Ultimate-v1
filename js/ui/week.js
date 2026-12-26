@@ -17,7 +17,7 @@ import { seasonNow } from '../engine/season.js';
 import { tookThrowsNote } from '../engine/throwing.js';
 import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
-import { annotateRows, loadWeekData } from '../engine/week.js';
+import { annotateRows, loadWeekData, setDayLevel } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
 import { limitsBannerHtml } from './limits.js';
 import { showPanel } from './panels.js';
@@ -58,7 +58,7 @@ function renderGameSetup(dates){
   $$('.hp-level-btn', rowsEl).forEach(btn=>{
     if(btn.disabled) return;
     btn.onclick = async ()=>{
-      await saveDateStatus(btn.dataset.date, {level: parseInt(btn.dataset.level,10), off:false});
+      await setDayLevel(btn.dataset.date, parseInt(btn.dataset.level,10));
       renderDays();
     };
   });
@@ -81,7 +81,8 @@ function renderGameSetup(dates){
         for(const dateStr of dates){
           const lvl = p.map[dayOfWeekName(dateStr)] || 0;
           const wasOff = !!(dateStatusCache[dateStr] && dateStatusCache[dateStr].off);
-          await saveDateStatus(dateStr, {level: lvl, off: lvl ? false : wasOff});
+          if(lvl) await setDayLevel(dateStr, lvl);
+          else await saveDateStatus(dateStr, {level: 0, off: wasOff});
         }
       } else if(p.type === 'event'){
         const satDate = dates.find(d=>dayOfWeekName(d)==='Saturday');
@@ -97,7 +98,7 @@ function renderGameSetup(dates){
         if(p.extraMap){
           for(const dateStr of dates){
             const wd = dayOfWeekName(dateStr);
-            if(p.extraMap[wd]) await saveDateStatus(dateStr, {level:p.extraMap[wd], off:false});
+            if(p.extraMap[wd]) await setDayLevel(dateStr, p.extraMap[wd]);
           }
         }
       }
@@ -265,7 +266,7 @@ export async function renderDays(){
         '<div class="hp-status-btns">' +
           '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + (readinessLogged?'✓':'○') + '</button>' +
           '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="Substitute this day (no gym, no field)" aria-label="Substitute ' + dateLabel + '">&#8646;</button>' +
-          '<button class="hp-status-btn' + (isLocked?' locked':'') + '" data-role="lock-day" title="Lock this day so it will not recalculate" aria-label="' + (isLocked ? 'Unlock ' : 'Lock ') + dateLabel + '">' + (isLocked?'🔒':'🔓') + '</button>' +
+          '<button class="hp-status-btn' + (isLocked?' locked':'') + '"' + (d.status.isOff ? ' disabled' : '') + ' data-role="lock-day" title="Lock this day so it will not recalculate" aria-label="' + (isLocked ? 'Unlock ' : 'Lock ') + dateLabel + '">' + (isLocked?'🔒':'🔓') + '</button>' +
           '<button class="hp-status-btn' + (d.status.isOff?' on-off':'') + '" data-role="mark-off" title="Mark day off" aria-label="' + (d.status.isOff ? 'Unmark day off, ' : 'Mark day off, ') + dateLabel + '">✕</button>' +
         '</div>' +
       '</div>' +

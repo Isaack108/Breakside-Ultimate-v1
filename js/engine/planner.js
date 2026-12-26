@@ -2,8 +2,8 @@
 import { findExercise, SEASON_PHASES, TRAINABLE } from '../data.js';
 import { addDays, dayOfWeekName, daysBetween, mondayOf } from '../util.js';
 import {
-  checklistCache, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events, isDayLocked,
-  lockedDayPrescriptions, planCache, planIsOpen, readinessCache, settings, todayStr
+  checklistCache, dateStatusCache, daySubstitutions, DEFAULT_READINESS, events,
+  planCache, planIsOpen, readinessCache, settings, todayStr
 } from '../storage/state.js';
 import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from './build.js';
 import { isDeloadWeek } from './deload.js';
@@ -350,27 +350,26 @@ export function computeCustomWeek(dates){
   const uncapped = weekTargets(missedInfo.mult, false), over = { orange: 0, skill: 0, red: uncapped.redTarget - redTarget, blue: uncapped.blueTarget - blueTarget };
 
   // Frozen days (past, started or locked) keep their stored prescription and
-  // exact exercises; locks from before plans were stored keep their counts.
-  // Either way their units come off the week's targets, so the rest of the
+  // exact exercises. Their units come off the week's targets, so the rest of the
   // week is built around what is already fixed. Substituted days swap color.
   const substitutedDaysList = [], removals = [];
   info.forEach(d=>{
     const subst = daySubstitutions[d.dateStr];
     const plan = d.status.isOff ? null : planCache[d.dateStr];
-    if(plan || isDayLocked(d.dateStr)){
-      const p = plan ? plan.counts : (lockedDayPrescriptions[d.dateStr] || {});
+    if(plan){
+      const p = plan.counts;
       d.counts = { orange:p.orange||0, red:p.red||0, blue:p.blue||0, skill:p.skill||0, green:p.green||0 };
       d.fixed = true;
-      d.speedPart = (plan && plan.speedPart) || 0;
+      d.speedPart = plan.speedPart || 0;
       // A finished day is a taper day only if it was one then.
-      if(plan && !planIsOpen(plan)){ d.taperShare = plan.taper || 1; if(!plan.taper) d.taper = null; d.deload = !!plan.deload; }
-      if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest; d.free = !!plan.free;
-        d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
-        // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
-        if(plan.weeks !== undefined){
-          d.weeks = plan.weeks;
-          ['sprintWeeks', 'landingWeeks'].forEach(k=>{ d[k] = plan[k] === undefined ? plan.weeks : plan[k]; });
-        } }
+      if(!planIsOpen(plan)){ d.taperShare = plan.taper || 1; if(!plan.taper) d.taper = null; d.deload = !!plan.deload; }
+      d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest; d.free = !!plan.free;
+      d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
+      // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
+      if(plan.weeks !== undefined){
+        d.weeks = plan.weeks;
+        ['sprintWeeks', 'landingWeeks'].forEach(k=>{ d[k] = plan[k] === undefined ? plan.weeks : plan[k]; });
+      }
       d.speedGone = speedLostToHardDay(d);
       if(!d.speedGone) redTarget = Math.max(0, redTarget - d.counts.red);
       d.liftsGone = d.liftsClosed && planIsOpen(plan) && !liftsTicked(d);
@@ -386,8 +385,8 @@ export function computeCustomWeek(dates){
       substitutedDaysList.push({dateStr: d.dateStr, subst});
     }
     // What a low check-in had already taken out of a day before it was swapped or marked
-    // off is not owed, though. A locked day's work came off the targets above.
-    const removed = subst ? subst.removed : d.status.isOff && !d.fixed ? dateStatusCache[d.dateStr].removed : null;
+    // off is not owed, though.
+    const removed = subst ? subst.removed : d.status.isOff ? dateStatusCache[d.dateStr].removed : null;
     if(removed && (changesDay(d) || removed.back)) removals.push(removed);
   });
   // Takes what low check-ins removed off what is still to be placed. If the week asks for more now

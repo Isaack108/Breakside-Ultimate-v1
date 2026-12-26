@@ -6,7 +6,7 @@ import { exportBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
 import { allLocalKeys, corruptKeys, forgetReads, hasClaudeStorage, metaGet, metaSet, storageAPI } from './storage/local.js';
 import {
-  checklistCache, clearProgressionMemo, compliance, dateStatusCache, dropPreviews, loadActivities, loadCompliance,
+  checklistCache, clearProgressionMemo, compliance, dateStatusCache, dropPreviews, isDayLocked, loadActivities, loadCompliance,
   loadDateStatus, loadDayPlan, loadDaySubstitutions, loadEvents, loadLockedDays, loadOverload,
   loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, overridesCache,
   planCache, resetDayCaches, RETAIN_DAYS, saveDateStatus, saveDayChecklist, saveDayOverrides, saveSettings,
@@ -140,7 +140,8 @@ $('#hp-reset-btn').onclick = async ()=>{
     // Today and later were frozen only because something was ticked; with the
     // ticks gone they can re-plan again. Finished days stay as they were.
     await loadDayPlan(dateStr);
-    if(dateStr >= todayStr && planCache[dateStr] && planCache[dateStr].why === 'started') await unfreezeDay(dateStr);
+    // One trained while it was locked, and unlocked since, still says 'locked'.
+    if(dateStr >= todayStr && planCache[dateStr] && planCache[dateStr].why !== 'past' && !isDayLocked(dateStr)) await unfreezeDay(dateStr);
   }
   renderDays();
 };
