@@ -292,6 +292,7 @@ ready for.
   time, one a week at most. A step waits during a taper, tournament or deload week, in easy
   weeks after a season, while you are ill, hurt or easing back, after two weeks with mostly low
   check-ins, and after a week you didn't train. An injury limit holds it back for four weeks at most.
+- **Light's second lift never replaces the speed day.** In a week too crowded for both, the lift goes.
 - **Light has no hucks or pulls.** Build those up at practice before a tournament. After a spell of
   Light, hard throwing starts short again.
 

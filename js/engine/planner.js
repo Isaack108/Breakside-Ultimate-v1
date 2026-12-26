@@ -160,6 +160,8 @@ const PLACE_PENALTY = {
   unplacedUnit: 3,          // volume that does not fit is trimmed, not crammed
   missedLift: 20,           // per lift below the week's minimum
   missedSpeed: 14,
+  missedShortLift: 13,      // Light's second lift, which comes after the speed day
+  shortLiftLeft: 3,         // the same once the first is done: with its 2 units, as much as a full one
   singleLiftDay: 3,         // lifting twice a week beats one long session
   backToBackLift: 6,
   liftDayBeforeSprint: 6,   // sprinting on legs sore from yesterday's lift
@@ -585,8 +587,9 @@ export function computeCustomWeek(dates){
   const preferredRest = settings.restDay && settings.restDay !== 'auto' ? restCandidates.find(d=>d.day === settings.restDay) : null;
   const restOptions = preferredRest ? [preferredRest] : (restCandidates.length ? restCandidates : [null]);
 
-  // With a goal it goes by the whole week, or Light's short second lift would go once the first is done.
-  const minLifts = orangeTarget > 0 ? Math.min(MIN_LIFTS[phase] || 1, goal ? goal.lifts : 2, (goal ? targetsRequested.orangeTarget : orangeTarget) >= 4 ? 2 : 1) : 0;
+  // Whether the week has Light's short second lift.
+  const shortSecond = !!goal && goal.liftUnits < 99 && goal.lifts === 2 && targetsRequested.orangeTarget >= 4;
+  const minLifts = orangeTarget > 0 ? Math.min(MIN_LIFTS[phase] || 1, goal ? goal.lifts : 2, orangeTarget >= 4 ? 2 : 1) : 0;
   // Shares `total` units across days with the given caps, as evenly as the caps allow.
   function splitUnits(total, caps){
     const amts = caps.map(()=>0);
@@ -651,10 +654,13 @@ export function computeCustomWeek(dates){
             const amts = splitUnits(orangeTarget, caps);
             const liftDays = opt.filter((o, i)=>amts[i] > 0);
             const orangePlaced = amts.reduce((s,x)=>s+x, 0);
-            let score = PLACE_PENALTY.unplacedUnit * ((redTarget - redPlaced) + (orangeTarget - orangePlaced));
             const lifts = fixedOrange.length + liftDays.length;
-            if(lifts < minLifts) score += PLACE_PENALTY.missedLift * (minLifts - lifts);
+            let score = PLACE_PENALTY.unplacedUnit * ((redTarget - redPlaced) + (orangeTarget - orangePlaced));
+            if(lifts < minLifts) score += shortSecond && lifts === 1 ? PLACE_PENALTY.missedShortLift : PLACE_PENALTY.missedLift * (minLifts - lifts);
             if(redTarget > 0 && !fixedRed.length && !redPlaced) score += PLACE_PENALTY.missedSpeed;
+            // That lift never takes the place of the speed day.
+            if(shortSecond && lifts > 1 && speedDays.length && !redPlaced) score += PLACE_PENALTY.missedLift;
+            if(shortSecond && lifts === 1 && fixedOrange.length && orangeTarget > 0) score += PLACE_PENALTY.shortLiftLeft;
             if(liftDays.length === 1 && !fixedOrange.length && orangeTarget >= 4) score += PLACE_PENALTY.singleLiftDay * (started.length ? 2 : 1);
             if(rest) score += restCost(rest);
             // A short speed day after a hard one is still the week's speed session, so its size

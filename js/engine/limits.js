@@ -131,6 +131,8 @@ function givesBack(before, after, areas, exAreas){
   return areas.some(a=>rank(after)(a) < rank(before)(a)) ||
     before.skipEx.some(id=>after.skipEx.indexOf(id) < 0 && loadsAny({ id }, exAreas));
 }
+// Whether a change limits an area more or skips another exercise.
+export const limitsMore = (before, after) => givesBack(after, before, LIMIT_AREAS.map(a=>a.key), []) || after.skipEx.some(id=>before.skipEx.indexOf(id) < 0);
 export const givesLegsBack = (before, after) => givesBack(before, after, LEG_AREAS, LEG_AREAS);
 // The same for the throwing arm.
 export const givesArmBack = (before, after) => givesBack(before, after, ARM_AREAS, ['throwing']);

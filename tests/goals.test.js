@@ -65,6 +65,24 @@ test('Light has two lifts outside the season, the second a short one, and one in
     assert.deepEqual(w.days.map(d => w.rowsByDate[d.dateStr].filter(r => r.color === 'orange').length).filter(Boolean), sizes, tier + ' ' + phase);
   }
 });
+test('the short second lift never costs Light its speed day or lands on a hard day or before one', async () => {
+  const liftDays = w => w.days.filter(d => d.counts.orange > 0).map(d => d.idx);
+  const events = [{ id: 'e', name: 'Regionals', type: 'Tournament', start: add(MON, 5), end: add(MON, 6), prepDays: 2, recoveryDays: 2, pointLength: null }];
+  const busy = await openApp({ now: MON + 'T09:00', seed: { ...seed({ step: LIGHT }), events } });
+  await busy.setGame(MON, 3);
+  const w = await busy.openWeek(MON);
+  assert.equal(having(w, 'red'), 1);
+  assert.equal(liftDays(w).length, 1);
+  // The first lift is done, then practices fill the days round the second.
+  for(const step of [LIGHT, REGULAR]){
+    const app = await open({ step });
+    const first = liftDays(await app.openWeek(MON))[0];
+    await app.liveThrough(MON, add(MON, first));
+    for(const k of [4, 6]) await app.setGame(add(MON, k), 3);
+    const after = await app.openWeek(MON);
+    assert.deepEqual(liftDays(after).filter(k => k >= 3), [], 'practices on Friday and Sunday, on ' + step);
+  }
+});
 test('the exercises, sets and effort of a session that stays are the same', async () => {
   const key = r => [r.ex.id, r.ex.vol].join('|');
   const week = async step => { const app = await open({ step }); return app.openWeek(MON); };
@@ -187,7 +205,19 @@ test('a step waits for illness, pain, a short gap, a deload and the days after a
   const limit = since => ({ limits: { areas: { jumping: 'skip' }, skipEx: [], note: '', since } });
   assert.equal(await steppingUp(() => {}, limit(day(-4))), LIGHT, 'a new limit');
   assert.equal(await steppingUp(() => {}, limit(day(-40))), 1, 'a limit kept for good');
+  assert.equal(await steppingUp(() => {}, { ...limit(day(-90)), limitsRaisedOn: day(-1) }), LIGHT, 'a new injury on top of an old one');
   assert.equal(await steppingUp(() => {}, { seasonPhase: 'inseason', deloadWeeks: { noted: MON, weeks: [MON] } }), LIGHT, 'a deload');
+});
+test('only a new or tighter limit starts the wait again', async () => {
+  const app = await open({ step: LIGHT }), day = add(MON, 1), raised = () => app.get('settings').limitsRaisedOn;
+  const set = (areas, skipEx = []) => app.setLimits({ areas, skipEx, note: '' });
+  await set({ squat: 'skip' });
+  assert.equal(raised(), MON);
+  await app.setClock(day + 'T09:00'); await app.noticeNewDay();
+  await set({ squat: 'easy' });
+  assert.equal(raised(), MON);
+  await set({ squat: 'easy', push: 'skip' });
+  assert.equal(raised(), day);
 });
 test('a device that wrote down a week without knowing the choice does not undo it', async () => {
   const app = await open({ extra: saved([[-70, 'light'], [-14, 'competitive']], [[-70, LIGHT]], add(MON, -14)) });

@@ -6,7 +6,7 @@ import { saveSettings, settings, todayStr } from '../storage/state.js';
 import { BUILD_STEPS, isJumpId, REPEATS } from '../engine/build.js';
 import {
   catsFor, easedAreas, exerciseBlocked, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, isBuild, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
-  limitsActive, normalizeLimits
+  limitsActive, limitsMore, normalizeLimits
 } from '../engine/limits.js';
 import { hasThrown } from '../engine/throwing.js';
 import { acceleratedToday } from '../engine/time-away.js';
@@ -31,6 +31,7 @@ export async function saveLimits(next){
   const clean = normalizeLimits(next);
   if(!hasAnyLimit(clean)){ delete clean.since; clean.note = ''; }
   else if(!wasActive || !clean.since) clean.since = todayStr;
+  if(limitsMore(before, clean)) settings.limitsRaisedOn = todayStr;   // see stepWaits in goals.js
   settings.limits = clean;
   if(givesLegsBack(before, clean) || givesLegsBack(clean, before)) settings.legLimitsOn = todayStr;   // see openStepsOn in build.js
   // Accelerations come back before any other hard work on the legs does (see time-away.js). A limit undone the day it was set was a mis-tap.

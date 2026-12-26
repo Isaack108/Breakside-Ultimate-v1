@@ -82,7 +82,7 @@ The player chooses how much a week holds. The goal never changes which exercises
 - **Every goal keeps the prevention core:** practice warm-ups, Nordics, Copenhagens and landings (tier A, [sections 3 and 7](research/field-sports-training.md)). Landings are on at least two days, one of them a day of its own if nothing else is planned.
 - **Sessions go, effort doesn't.** What stays keeps its exercises, sets and effort.
 - **The goal is a limit applied last, not a multiplier,** so it never stacks with missed sessions, tapers or low check-ins to take the last lift or speed session.
-- **Two lifts a week outside the season for every goal,** because the report gives beginners 2–3 ([section 4](research/field-sports-training.md)). Light's second has three lifts instead of four: a squat, a hinge, and a push or a pull (tier C). One a week in-season holds strength (tier A for 12 weeks).
+- **Two lifts a week outside the season for every goal,** because the report gives beginners 2–3 ([section 4](research/field-sports-training.md)). Light's second has three lifts instead of four: a squat, a hinge, and a push or a pull (tier C). It never takes the place of the speed day. One a week in-season holds strength (tier A for 12 weeks).
 - **Resting from a practice adds nothing.** A practice on a day marked off still counts when deciding on conditioning.
 - **A day with nothing planned is a rest day,** so there is nothing to miss. It counts toward [time away](#coming-back) only once a week has passed with nothing done, and it doesn't replace the rest day the player chose.
 - **Taper days** keep their short throwing. Light's is easy throwing.

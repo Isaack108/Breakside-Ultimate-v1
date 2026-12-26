@@ -70,7 +70,7 @@ function stepWaits(monday, since, walk){
   if(phases.includes('recovery') && !trained) return 'the days after a tournament to pass';
   if(isPostWeek(monday)) return 'the easy weeks after your season to pass';
   if(monday <= addDays(now, 7) && limitsActive()){
-    const set = [limits().since, settings.legLimitsOn].filter(isDate).sort().pop();
+    const set = [limits().since, settings.limitsRaisedOn].filter(isDate).sort().pop();
     if(!set || addDays(set, LIMIT_WAITS) > monday) return 'your injury limits to be cleared, or four weeks with the same ones';
   }
   if(lowWeeksBefore(monday) > 0) return 'fewer low check-ins';
