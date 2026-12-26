@@ -139,6 +139,8 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
       return { ...copy(week), rowsByDate: copy(rowsByDate) };
     },
     setGame: async (date, level) => { await reach('loadDateStatus')(date); await reach('saveDateStatus')(date, { level, off: false }); },
+    // The level buttons, 0 for None.
+    tapLevel: (date, level) => reach('setDayLevel')(date, level),
     markOff: async date => { await reach('loadDateStatus')(date); await reach('toggleDayOff')(date); },
     addEvent: async ev => {
       reach('events').push({ id: 'ev', name: 'Regionals', type: 'Tournament', prepDays: 2, recoveryDays: 1, pointLength: null, ...ev });

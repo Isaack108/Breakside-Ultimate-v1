@@ -3,12 +3,13 @@
 import { COLOR_ORDER, colorOfCategory, findCategory, findExercise, TRAINABLE } from '../data.js';
 import { addDays, mondayOf, weekDates } from '../util.js';
 import {
-  checklistCache, clearProgressionMemo, compliance, finishDay, freezeDay, loadDateStatus, loadDayChecklist, loadDayOverrides,
-  loadDayPlan, loadReadiness, overridesCache, planCache, readinessCache, saveCompliance, saveReadiness, todayStr
+  checklistCache, clearProgressionMemo, compliance, dateStatusCache, dayStarted, finishDay, freezeDay, isDayLocked, loadDateStatus, loadDayChecklist, loadDayOverrides,
+  loadDayPlan, loadReadiness, overloadLog, overridesCache, planCache, planFor, planIsOpen, readinessCache, saveCompliance, saveDateStatus,
+  saveReadiness, todayStr, turnDayOn
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { doseJumps, isJump, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
-import { getEventPhase, levelSet, sessionOn } from './calendar.js';
+import { getEffectiveStatus, getEventPhase, levelSet, sessionOn } from './calendar.js';
 import { goalLimits, plannedWithoutGoal } from './goals.js';
 import { GAMES_AROUND } from './season.js';
 import { applyCheckIn, countsLeft, removedUnits } from './check-in.js';
@@ -23,7 +24,7 @@ import {
 import { BALANCE_PART, doseSession, HAMSTRING_CAT, isBeforeLandings, samePart, SESSION_WARM_UP, warmUpParts } from './practice.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
 import { doseRepeats } from './repeat-sprints.js';
-import { BUILD_UPS, changesDay, CHECK_IN_HISTORY_DAYS, getReadinessScale, isEasyScale } from './readiness.js';
+import { BUILD_UPS, changesDay, CHECK_IN_HISTORY_DAYS, getReadinessScale, hasUpperSpot, isEasyScale } from './readiness.js';
 import {
   canSnapshot, compliancePendingSave, setCompliancePendingSave, SNAPSHOT_WINDOW, snapshotCompliance
 } from './scoring.js';
@@ -461,14 +462,97 @@ export async function loadWeekData(mondayStr){
 // changing another day later doesn't bring them back there (see placeRepeats). The same goes for
 // a speed day, with which half it was, or 0 for a whole one (see cutShort in speed-split.js). If the
 // day has lost its speed since an earlier low check-in, what that one wrote down still holds.
+// On a day already marked off it goes by the workout the day had, so the order doesn't matter.
 export async function logCheckIn(dateStr, state){
-  const dayNow = async () => (await loadWeekData(mondayOf(dateStr))).week.days.find(x=>x.dateStr === dateStr);
+  const status = await loadDateStatus(dateStr), kept = getEffectiveStatus(dateStr).isOff && status.kept;
+  const dayNow = async () => {
+    const { week } = await loadWeekData(mondayOf(dateStr));
+    return kept ? dayIfOn(dateStr, kept, status.keptWeek) : week.days.find(x=>x.dateStr === dateStr);
+  };
   // Read first, because the answers can change what the rest of the week allows.
   const before = await dayNow(), low = changesDay({ readinessScale: getReadinessScale(Object.assign({}, state, { logged:true })) });
   const speedPart = (before.planned || {}).red > 0 ? before.speedPart || 0 : changesDay(before) ? (readinessCache[dateStr] || {}).speedPart : undefined;
   await saveReadiness(dateStr, Object.assign({}, state, low && speedPart !== undefined ? { speedPart } : {}));
-  if(readinessCache[dateStr].repeats || !removedUnits(await dayNow()).repeats) return;
+  const after = await dayNow();
+  if(kept) await saveDateStatus(dateStr, Object.assign({}, status, { removed: takenOut(after) }));
+  if(readinessCache[dateStr].repeats || !removedUnits(after).repeats) return;
   await saveReadiness(dateStr, Object.assign({}, readinessCache[dateStr], { repeats:true }));
+}
+// What a low check-in, or a first day back, takes out of a day. It stays gone when the day is
+// marked off: only the rest may move.
+const takenOut = d => changesDay(d) || hasUpperSpot(d) ? removedUnits(d) : null;
+// How a day marked off would look if it were on, with the workout it had and the check-in it has
+// now. `asOf` is what its week had left to place then. Nothing is saved, and nothing here waits,
+// so the rest of the app never sees the day as on.
+function dayIfOn(dateStr, plan, asOf){
+  const status = dateStatusCache[dateStr], stored = planCache[dateStr], dates = weekDates(mondayOf(dateStr));
+  const open = Object.assign({}, plan, { v:2 });
+  ['scale', 'spot', 'upper', 'back', 'shown'].forEach(k=>{ delete open[k]; });
+  clearProgressionMemo();
+  dateStatusCache[dateStr] = { level: status.level || 0, off:false };
+  planCache[dateStr] = open;
+  try {
+    const days = computeCustomWeek(dates).days, rows = buildWeekRows(days), d = days.find(x=>x.dateStr === dateStr);
+    d.rows = rows[dateStr] || [];
+    return Object.assign(d, asOf);
+  } finally {
+    dateStatusCache[dateStr] = status;
+    planCache[dateStr] = stored;
+    clearProgressionMemo();
+  }
+}
+// Marks a day off, or turns it back on. The day's status keeps the workout it had, so a day that
+// was started, locked or finished comes back as it was. One that wasn't (`why` is 'open') is planned
+// again, and its workout is kept only for a check-in logged later.
+export async function setDayOff(dateStr, off){
+  const { week } = await loadWeekData(mondayOf(dateStr)), d = week.days.find(x=>x.dateStr === dateStr);
+  const status = await loadDateStatus(dateStr), level = status.level || 0, stored = planCache[dateStr];
+  if(!off){
+    // One stored since, such as by another device that ticked the day offline, stays.
+    const { kept, locked } = status, own = stored && !stored.preview, unticked = kept && kept.why === 'started' && dateStr >= todayStr && !dayStarted(dateStr);
+    if(own || (kept && kept.why !== 'open' && !unticked && fitsAgain(d, status, week.days))) await turnDayOn(dateStr, kept, locked);
+    else await saveDateStatus(dateStr, { level, off });
+    return;
+  }
+  const next = { level, off };
+  // A past day's plan worked out only for the screen isn't the player's history, so it isn't kept.
+  if(stored && !stored.preview) next.kept = stored;
+  else if(dateStr >= todayStr && !d.status.isOff) next.kept = planFor(d, d.rows, 'open');
+  if(next.kept){
+    next.keptWeek = { unplaced: Object.assign({}, d.unplaced), asked: Object.assign({}, d.asked), over: Object.assign({}, d.over) };
+    next.beside = BESIDE.map(n=>strainOn(addDays(dateStr, n), week.days));
+    if(isDayLocked(dateStr)) next.locked = true;
+  }
+  // A finished day's check-in is settled, but the player may have logged a low one since.
+  const removed = takenOut(next.kept && !planIsOpen(next.kept) ? dayIfOn(dateStr, next.kept, next.keptWeek) : d);
+  if(removed) next.removed = removed;
+  await saveDateStatus(dateStr, next);
+}
+// Sets a day's level, as the level buttons do. The level a day off already has only turns it back on.
+export async function setDayLevel(dateStr, level){
+  const status = await loadDateStatus(dateStr);
+  if(status.off && (status.level || 0) === level) await setDayOff(dateStr, false);
+  else await saveDateStatus(dateStr, { level, off:false });
+}
+// The sprints and lifts on a day next to one marked off. `storedOnly` leaves out what may still move,
+// and what was missed.
+const BESIDE = [-1, 1], wasMissed = date => date < todayStr && (compliance[date] || {}).status === 'missed';
+function strainOn(date, days, storedOnly){
+  const d = days.find(x=>x.dateStr === date), plan = planCache[date];
+  const counts = storedOnly || !d ? !getEffectiveStatus(date).isOff && plan && !(storedOnly && wasMissed(date)) ? plan.counts : {} : d.planned;
+  return ['red', 'orange'].filter(c=>counts[c] > 0);
+}
+// Whether a day marked off can have its workout back. What is finished or ticked is what happened, so
+// it always can. Otherwise not if its sprints, lifts or conditioning are now stored on another day and
+// both would be more than the week asks for, or if a day next to it has since got sprints or a lift.
+function fitsAgain(d, { kept, beside }, days){
+  const ticked = checklistCache[d.dateStr] || new Set(), logged = overloadLog[d.dateStr] || {}, kinds = ['red', 'orange', 'blue'];
+  if(!planIsOpen(kept) || kept.rows.some(r=>kinds.indexOf(r.color) >= 0 && (ticked.has(r.slotKey) || logged[r.slotKey]))) return true;
+  if((kept.counts.red || kept.counts.orange) && BESIDE.some((n, i)=>strainOn(addDays(d.dateStr, n), days, true).some(c=>beside[i].indexOf(c) < 0))) return false;
+  return kinds.every(c=>{
+    const elsewhere = days.reduce((sum, x)=>sum + (x !== d && x.plan && !wasMissed(x.dateStr) ? x.counts[c] : 0), 0);
+    return !kept.counts[c] || !elsewhere || kept.counts[c] + elsewhere <= d.asked[c];
+  });
 }
 export async function snapshotRecentWeeks(){
   const mondays = [];

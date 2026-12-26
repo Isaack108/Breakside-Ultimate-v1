@@ -1,14 +1,14 @@
 // One day's exercises: the rows with their ticks, swaps, how-tos and logged sets, and
 // the chips and notes about the day. Shared by the Today and week views.
 import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
-import { esc, mondayOf } from '../util.js';
+import { esc } from '../util.js';
 import {
   checklistCache, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog,
-  overridesCache, saveDateStatus, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
+  overridesCache, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
 } from '../storage/state.js';
 import { doseTurns, isJump, sameJumpSlot } from '../engine/build.js';
 import { sessionOn } from '../engine/calendar.js';
-import { noHardThrows, removedUnits, swapFitsCheckIn } from '../engine/check-in.js';
+import { noHardThrows, swapFitsCheckIn } from '../engine/check-in.js';
 import { isHardWork, isNearHardDay } from '../engine/hard-days.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, LIFT_KINDS, liftLogDefaults, liftTarget, startWeight } from '../engine/lifting.js';
@@ -17,13 +17,13 @@ import {
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
 import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } from '../engine/practice.js';
-import { BUILD_UPS, changesDay, hasSoreSpot, hasUpperSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
+import { BUILD_UPS, changesDay, hasSoreSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
 import { extraSwaps, isFlying } from '../engine/speed.js';
 import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '../engine/taper.js';
 import { ARM_CARE, doseThrow, isHardThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
-import { loadWeekData } from '../engine/week.js';
+import { setDayOff } from '../engine/week.js';
 import { $$, toast } from './dom.js';
 import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
@@ -305,16 +305,7 @@ export function wireExerciseRows(container, d, rows, rerender){
   });
 }
 
-export async function toggleDayOff(dateStr){
-  const current = dateStatusCache[dateStr] || {level:0, off:false};
-  const status = {level: current.level, off: !current.off};
-  // What a low check-in, or a first day back, took out of the day stays gone; only the rest may move.
-  if(status.off){
-    const { week } = await loadWeekData(mondayOf(dateStr)), d = week.days.find(x=>x.dateStr === dateStr);
-    if(changesDay(d) || hasUpperSpot(d)) status.removed = removedUnits(d);
-  }
-  await saveDateStatus(dateStr, status);
-}
+export const toggleDayOff = dateStr => setDayOff(dateStr, !(dateStatusCache[dateStr] || {}).off);
 export async function toggleDayLock(d, rows){
   if(isDayLocked(d.dateStr)) await unlockDay(d.dateStr);
   else await lockDay(d.dateStr, d, rows);

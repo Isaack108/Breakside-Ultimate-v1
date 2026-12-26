@@ -50,7 +50,7 @@ export function renderHowItWorks(){
       <p><b style="color:var(--ink)">An answer of 1</b> asks whether it is pain or illness, and shows when to stop and see a clinician.</p>
       <p><b style="color:var(--ink)">Lighter</b> takes out the hardest work first: no top speed, hard jumps, hard cuts, layouts or hard throwing, and fewer accelerations. Landing drills stay. Lifts lose about a set and stop at RPE 7, and conditioning and skill drop to about two-thirds.</p>
       <p><b style="color:var(--ink)">Easy</b> has no speed, jumps, lifts or conditioning. You get mobility, balance and easy throwing instead, and with nothing ticked the day isn't scored as missed.</p>
-      <p><b style="color:var(--ink)">Work a check-in takes out doesn't come back later in the week.</b> The one exception is an Easy day with the week's only lift: the lift moves to a later day that is safe for it, if there is one. Feeling ill? Check in before you mark the day off: then only what the check-in left can move to another day. You can check in or change it after you start. Anything ticked stays, and raising the check-in brings the rest back.</p>
+      <p><b style="color:var(--ink)">Work a check-in takes out doesn't come back later in the week.</b> The one exception is an Easy day with the week's only lift: the lift moves to a later day that is safe for it, if there is one. Feeling ill? Check in as well as marking the day off, in either order: then only what the check-in left can move to another day. You can check in or change it after you start. Anything ticked stays, and raising the check-in brings the rest back.</p>
       <p><b style="color:var(--ink)">Often a bit sore?</b> After two speed days in a row that were Lighter, Easy or lost to a sore spot, your next full training day gets three build-up runs, so you still run fast sometimes. If at least half of the 14 days before Monday were Lighter or Easy, that week's conditioning is halved.</p>
     </div>
     <div class="hp-ref-card">
@@ -122,7 +122,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Lock Days</h3>
-      <p>Finished days keep their workout automatically: once a day is in the past, or you have ticked anything on it, its exact exercises are stored, so a new tournament, next week's games or a tier change re-plan only the days still ahead. Lock (🔒) is for a <i>future</i> day you want kept as it is. Kept and locked days are excluded from reallocation, and their units come off the week's targets so the remaining days are built around what is already fixed.</p>
+      <p>Finished days keep their workout automatically: once a day is in the past, or you have ticked anything on it, its exact exercises are stored, so a new tournament, next week's games or a tier change re-plan only the days still ahead. Lock (🔒) is for a <i>future</i> day you want kept as it is. Kept and locked days are excluded from reallocation, and their units come off the week's targets so the remaining days are built around what is already fixed. Marking a day off, swapping it or changing its game setting unlocks it. Turn a day off back on and a started, locked or finished workout is the same as before. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Exercise Ordering (CNS-Aware Sequencing)</h3>

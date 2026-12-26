@@ -398,8 +398,8 @@ Each day header has four buttons:
 |---|---|
 | **○ / ✓** | Check-in: how you feel and how sore you are. ✓ means logged. |
 | **⇄** | Substitute the day (no gym, no field). Pick a replacement; the swapped-out work gets re-placed on another day that week if a safe one exists. Game and practice days have nothing to swap. |
-| **🔓 / 🔒** | Lock a future day so it keeps its exact workout even if the rest of the week changes. You don't need to lock past days: they, and today once you tick anything, are kept automatically. |
-| **✕** | Mark the day off. |
+| **🔓 / 🔒** | Lock a future day so it keeps its exact workout even if the rest of the week changes. You don't need to lock past days: they, and today once you tick anything, are kept automatically. Marking the day off, swapping it or changing its game setting unlocks it. |
+| **✕** | Mark the day off. Tap again to turn it back on: a day you had started, locked or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. |
 
 **Mark days off explicitly.** A day you simply ignore is recorded as a *missed
 session*, which pulls next week's volume down. A day marked off is understood as
@@ -456,8 +456,8 @@ the jog, mobility and balance. On a practice or game day, a Lighter, Easy or sor
 
 **Work a check-in takes out doesn't come back later in the week.** The one
 exception is an Easy day with the week's only lift: the lift moves to a later day
-that is safe for it, if there is one. If you also mark the day off, only what the
-check-in left can move to another day, so check in first. You can check in, or change it,
+that is safe for it, if there is one. If you also mark the day off, before or after
+checking in, only what the check-in left can move to another day. You can check in, or change it,
 after you have started. Anything ticked stays, and raising it brings the rest back.
 
 **If you are often a bit sore,** two things change. After two speed days

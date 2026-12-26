@@ -342,6 +342,20 @@ PR 5 of the [change plan](research/change-plan.md#3-a-low-check-in), built: chan
 - **Changing a finished day's check-in doesn't change the day.** Otherwise it could rewrite what was missed or done.
 - **A clinician should check the suggestion to see one before v1.0.** It appears when three Mondays running follow a fortnight with at least half its days Lighter or Easy.
 
+### A day keeps its workout when it is marked off, locked or unlocked
+
+Phase 3, part 1 ([plan](plans/phase-3-days-keep-their-workout.md)), built. Decided from the [owner's preferences](owner-preferences.md), taking the safer option each time.
+
+- **A started, locked or finished day marked off and back on is the same day.** Its status stores the workout as `kept` while it is off. Changing the day's level or swapping its work drops it, because that makes it another kind of day.
+- **Unless its work now sits on another day.** If the sprints, lifts or conditioning have since been started, locked or finished elsewhere, and both would be more than the week asks for, the day is planned again. It also is if a day next to it has since got sprints or a lift, and it holds either. Otherwise a player could get two full speed days, or two lifts, in a row. A missed day doesn't count. Work already ticked always comes back, because it happened.
+- **The order of a low check-in and marking the day off no longer matters.** The check-in is applied to the workout the day had when it was marked off, not to one planned later, which could have taken other days' work away.
+- **A finished day marked off goes by the check-in as it is now.** A player who was ill and says so the next day shouldn't owe that day's sprints.
+- **Choosing the level a day off already has turns it back on,** the same as tapping ✕.
+- **Unlocking only releases a day that is still ahead with nothing ticked or logged.**
+- **A lock needs a stored workout.** Marking a day off, swapping it or changing its level unlocks it, and a day off can't be locked.
+- **Left for part 3:** choosing a level by mistake and then None still rebuilds a finished day, and so does swapping a day and clearing the swap.
+- **Left for part 5:** a low check-in after *swapping* a day still moves the full original work. Checking in first moves only what is left.
+
 ### Injury limits cover every exercise, and there is one for the groin
 
 PR 4 of the [change plan](research/change-plan.md#8-injury-limits), built: change 8. The rules are in [training-principles.md](training-principles.md#injury-limits).
@@ -561,14 +575,10 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 3 (day controls) | Locks, the state of a day and what kind of day it is | 9 |
+| Phase 3 (day controls) | Injury limits on a started day, and what kind of day it is | 5 |
 
 ### Phase 3: day controls
 
-- **[Phase 3] Marking a day off before checking in low still moves its full work.** An off day has no exercises left to trim, so sprints can land on another day. Checking in first works. (`check-in.test.js`)
-- **[Phase 3] Unlocking a day you locked and then trained can erase the workout.** The stored plan is dropped, so if the schedule has changed since, a fully ticked day can become a rest day with no score. (`scoring.test.js`)
-- **[Phase 3] A locked day keeps its full lift after it is marked off or becomes a game day.** (`week.test.js`)
-- **[Phase 3] Marking a finished day off and back on rebuilds it from today's rules.** Its exercises can change while its ticks stay. (`scoring.test.js`)
 - **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Single-Arm DB Row, say it hurts, and Backpack Row shows as done. (`limits.test.js`)
 - **[Phase 3] Undoing a limit does not restore a day you have started.** Exercises that were swapped or dropped stay that way. (`limits.test.js`)
 - **[Phase 3] Skipping an exercise you swapped in can drop its slot.** On a day you have started, the original exercise does not come back. (`limits.test.js`)

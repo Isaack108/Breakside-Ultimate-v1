@@ -135,7 +135,7 @@ export async function renderDay(){
       '<div class="hp-card-head"><h3>' + planTitle + '</h3>' +
         '<div class="hp-status-btns">' +
           '<button class="hp-status-btn' + (hasSub?' substituted':'') + '" data-role="substitute-day" title="Substitute this day (no gym, no field)" aria-label="Substitute this day">&#8646;</button>' +
-          '<button class="hp-status-btn' + (isLocked?' locked':'') + '" data-role="lock-day" title="Lock this day so it will not recalculate" aria-label="' + (isLocked ? 'Unlock this day' : 'Lock this day') + '">' + (isLocked?'🔒':'🔓') + '</button>' +
+          '<button class="hp-status-btn' + (isLocked?' locked':'') + '"' + (d.status.isOff ? ' disabled' : '') + ' data-role="lock-day" title="Lock this day so it will not recalculate" aria-label="' + (isLocked ? 'Unlock this day' : 'Lock this day') + '">' + (isLocked?'🔒':'🔓') + '</button>' +
           '<button class="hp-status-btn' + (d.status.isOff?' on-off':'') + '" data-role="mark-off" title="Mark day off" aria-label="' + (d.status.isOff ? 'Unmark day off' : 'Mark day off') + '">✕</button>' +
         '</div></div>' +
       '<div class="hp-day-chips">' + dayChipsHtml(d) + '</div>' +

@@ -138,46 +138,67 @@ test('opening a recent week does write: it re-scores a past day whose setting ch
   assert.equal(app.stored('compliance')[MON].status, 'off');
 });
 
-test('LOOKS WRONG: marking a finished day off and back on rebuilds it from today\'s rules', async () => {
-  // Two taps on the same button. An injury limit added since takes a
-  // finished, ticked hinge out of it.
+test('a finished day marked off and back on is the same day', async () => {
+  // Two taps on the same button. An injury limit added since leaves it alone.
   const app = await openMonday();
   await goTo(app, WED + 'T18:00');
   await app.tick(WED);
   await goTo(app, THU + 'T09:00');
-  const done = idsOn(await app.openWeek(MON), WED);
+  const done = idsOn(await app.openWeek(MON), WED), plan = app.stored('plan:' + WED), score = app.get('compliance')[WED];
   await app.setLimits({ areas: { hinge: 'skip' } });
   await app.markOff(WED);
   await app.openWeek(MON);
+  assert.equal(statusOf(app, WED), 'off');
+  assert.equal(app.stored('plan:' + WED), undefined);
   await app.markOff(WED);
   assert.equal(done, 'g16 o23 o25 o27 o9 g1 g2');
-  assert.equal(idsOn(await app.openWeek(MON), WED), 'g16 o23 o27 o9 g2');
-  assert.equal(statusOf(app, WED), 'complete');
+  assert.equal(idsOn(await app.openWeek(MON), WED), done);
+  assert.deepEqual(app.stored('plan:' + WED), plan);
+  assert.deepEqual(app.stored('daystatus2:' + WED), { level: 0, off: false });
+  assert.deepEqual(app.get('compliance')[WED], score);
 });
 
-test('LOOKS WRONG: unlocking a day that was locked and then trained erases the workout', async () => {
-  // The comment on unlockDay says a past or started day stays as it was. But the
-  // plan keeps the reason it was first frozen for ("locked"), so unlocking drops it.
-  const afterUnlock = async locked => {
+test('unlocking a day you trained keeps the workout', async () => {
+  const afterUnlock = async (locked, when) => {
     const app = await openMonday();
     const w = await app.openWeek(MON);
     if(locked) await app.call('lockDay', MON, w.days[0], w.rowsByDate[MON]);
     await app.tick(MON);
     await app.setGame(TUE, 4);
-    if(locked) await app.call('unlockDay', MON);
+    if(locked && when === MON) await app.call('unlockDay', MON);
     await goTo(app, TUE + 'T09:00');
+    await app.openWeek(MON);
+    if(locked && when === TUE) await app.call('unlockDay', MON);
     const after = await app.openWeek(MON);
     const { p, d, status } = app.get('compliance')[MON];
     return [summarize(after)[0], { p, d, status }];
   };
-  assert.deepEqual(await afterUnlock(false), ['Mon open: red 5, skill 1 +ankle', { p: 11, d: 11, status: 'complete' }]);
-  // Every exercise was done; now Monday is a rest day with nothing on record.
-  assert.deepEqual(await afterUnlock(true), ['Mon rest: -', { p: 0, d: 0, status: 'none' }]);
+  const kept = ['Mon open: red 5, skill 1 +ankle', { p: 11, d: 11, status: 'complete' }];
+  for(const [locked, when] of [[false], [true, MON], [true, TUE]]) assert.deepEqual(await afterUnlock(locked, when), kept);
+});
+
+test('a past day that was locked and missed keeps its workout when unlocked', async () => {
+  const app = await openMonday();
+  const w = await app.openWeek(MON);
+  await app.call('lockDay', MON, w.days[0], w.rowsByDate[MON]);
+  await goTo(app, TUE + 'T09:00');
+  const plan = app.stored('plan:' + MON);
+  await app.call('unlockDay', MON);
+  assert.deepEqual(app.stored('plan:' + MON), plan);
 });
 
 // ---- signed in: past days wait for the player's history ----
 const linked = storage => { storage.set('husky__linkedUid', '"player"'); return storage; };
 const savedResults = app => Array.from(app.storage.keys()).filter(k => /^husky_(compliance|plan:|_outbox)/.test(k)).sort();
+
+test('a past plan worked out before the history has loaded is not kept when the day is marked off', async () => {
+  const first = await openMonday();
+  const app = await openApp({ now: WED + 'T09:00', storage: linked(first.storage) });
+  await app.historyArrives('cache');
+  await app.openWeek(MON);
+  await app.markOff(MON);
+  assert.deepEqual([app.call('historyMode'), app.stored('daystatus2:' + MON)], ['preview', { level: 0, off: true }]);
+});
 
 test('a signed-in device unused for two weeks scores nothing before its history has loaded', async () => {
   const first = await openMonday();

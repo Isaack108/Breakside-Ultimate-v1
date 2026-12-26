@@ -566,17 +566,17 @@ test('a low day that was started, then marked off, moves only what the check-in 
   assert.equal(total(await app.openWeek(MON), 'red', MON), 0);
 });
 
-test('a locked low day marked off is taken off the week only once', async () => {
-  const liftsElsewhere = async level => {
+test('a locked day marked off is planned around like any other day off, low or not', async () => {
+  const liftsElsewhere = async (level, locked) => {
     const app = await open();
     await goTo(app, WED);
     const w = await app.openWeek(MON);
-    await app.call('lockDay', WED, day(w, WED), w.rowsByDate[WED]);
+    if(locked) await app.call('lockDay', WED, day(w, WED), w.rowsByDate[WED]);
     await app.checkIn(WED, level);
     await app.markOff(WED);
     return total(await app.openWeek(MON), 'orange', WED);
   };
-  assert.equal(await liftsElsewhere(EASY), await liftsElsewhere(FULL));
+  for(const [level, left] of [[EASY, 3], [FULL, 7]]) assert.deepEqual([await liftsElsewhere(level, true), await liftsElsewhere(level, false)], [left, left], level);
 });
 
 test('speed a low check-in took out stays out when the week\'s target goes up afterwards', async () => {
@@ -651,12 +651,67 @@ test('ticking a day conditioning was swapped into doesn\'t take another conditio
   assert.deepEqual(days(await app.openWeek(MON)), before);
 });
 
-test('LOOKS WRONG: a low check-in logged after the day is marked off still moves the full work', async () => {
-  // An off day has no exercises left to trim. Phase 3 rebuilds days off.
+// ---------- the day is marked off first, then checked in low ----------
+test('a low check-in counts the same before or after the day is marked off', async () => {
+  const low = [LIGHTER, EASY, { feel: 3, freshness: 1, soreWhere: 'legs' }];
+  const setups = [[{ seasonPhase: 'offseason' }, {}], [{ seasonPhase: 'preseason', tier: 'advanced' }, {}], [{ seasonPhase: 'inseason' }, { [TUE]: 3, [SAT]: 4 }]];
+  await Promise.all(setups.flatMap(([settings2, games]) => WEEK.flatMap(date => low.map(async answers => {
+    const run = async offFirst => {
+      const app = await open(settings2);
+      for(const [d, level] of Object.entries(games)) await app.setGame(d, level);
+      await goTo(app, date);
+      await app.openWeek(MON);
+      if(offFirst) await app.markOff(date);
+      await app.checkIn(date, answers);
+      if(!offFirst) await app.markOff(date);
+      const w = await app.openWeek(MON), { repeats, speedPart } = app.stored('readiness:' + date);
+      return [summarize(w), WEEK.map(d => idsOn(w, d)), app.stored('daystatus2:' + date).removed || null, repeats, speedPart];
+    };
+    assert.deepEqual(await run(true), await run(false), date + ' ' + JSON.stringify([settings2, answers]));
+  }))));
+});
+
+test('a low check-in logged days later goes by the workout the day had', async () => {
+  // Wednesday's lift moved to Thursday and was done there. Sunday's work was never Wednesday's.
+  const app = await open();
+  await goTo(app, WED);
+  await app.markOff(WED);
+  await goTo(app, THU);
+  await app.tick(THU);
+  await goTo(app, FRI);
+  const colorsLeft = w => ['red', 'blue', 'skill'].map(c => total(w, c, WED));
+  const before = colorsLeft(await app.openWeek(MON));
+  await app.checkIn(WED, EASY);
+  assert.deepEqual(colorsLeft(await app.openWeek(MON)), before);
+  assert.deepEqual(Object.keys(app.stored('daystatus2:' + WED).removed).filter(k => k === 'red' || k === 'blue' || k === 'skill'), []);
+  assert.ok(app.stored('daystatus2:' + WED).removed.orange >= 4);
+  assert.deepEqual(app.get('planCache')[WED], null, 'the day is still off');
+});
+
+test('raising the check-in on a day off lets its work move, and a note changes nothing', async () => {
   const app = await open();
   await app.markOff(MON);
+  const full = summarize(await app.openWeek(MON));
   await app.checkIn(MON, EASY);
-  assert.equal(total(await app.openWeek(MON), 'red', MON), 5);
+  const easy = summarize(await app.openWeek(MON));
+  assert.notDeepEqual(easy, full);
+  await app.checkIn(MON, { ...app.get('readinessCache')[MON], note: 'headache' });
+  assert.deepEqual(summarize(await app.openWeek(MON)), easy);
+  await app.checkIn(MON, FULL);
+  assert.deepEqual(summarize(await app.openWeek(MON)), full);
+});
+
+test('a finished day that was missed, then checked in low and marked off, owes nothing it couldn\'t have done', async () => {
+  for(const offFirst of [false, true]){
+    const app = await open();
+    await goTo(app, TUE);
+    await app.openWeek(MON);
+    if(offFirst) await app.markOff(MON);
+    await app.checkIn(MON, EASY);
+    if(!offFirst) await app.markOff(MON);
+    assert.equal(total(await app.openWeek(MON), 'red', MON), 0, offFirst ? 'off first' : 'check-in first');
+    assert.equal(app.get('compliance')[MON].status, 'off');
+  }
 });
 
 // ---------- scoring ----------
