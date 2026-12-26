@@ -8,6 +8,7 @@
 // the outbox. The screen never waits for any of this, because on a weak signal
 // Firebase can take a minute to start; only scoring past days does (historyMode).
 import { isObj } from '../util.js';
+import { deletionUnderway, finishOnThisDevice, resumeDeletion } from './account.js';
 import { exportBackup } from './backup.js';
 import { changedEntries, docOf, joinDoc, splitValue, toDocs } from './cloud-docs.js';
 import { host } from './host.js';
@@ -26,10 +27,17 @@ export const Sync = {
   starting: false,    // Firebase is loading, or checking who is signed in
   available: true,    // false where the app has no cloud to connect to
   error: '',
+  accountGone: false, // another device deleted this account
   refused: '',        // why the server turned down a save, until one goes through
   fb: null, auth: null, db: null, stopListening: null, flushTimer: null
 };
+// An empty document that account deletion leaves behind. It tells the player's other
+// devices not to fill the cloud again. A device on an older version ignores it.
+export const MARKER = 'deleted';
+export const hasMarker = snap=> snap.docs.some(d=> d.id === MARKER);
 let startup = null;
+// Documents this device has sent since the app opened.
+const sentDocs = new Set();
 // Entries handed to Firestore since the app opened and not yet accepted: 'doc/entry' -> text or null.
 const sending = new Map();
 
@@ -50,6 +58,7 @@ export function historyMode(){
 // Worked out from the facts each time, so it can't be left showing an old state.
 export function syncState(){
   if(hasClaudeStorage) return 'off';
+  if(deletionUnderway()) return 'deleting';
   if(syncError() && navigator.onLine !== false) return 'error';
   if(!Sync.available) return 'unconfigured';
   if(!Sync.user) return navigator.onLine === false ? 'offline' : Sync.starting ? 'connecting' : 'signed-out';
@@ -96,11 +105,18 @@ export function queueReplacement(before, after){
   if(syncLinked()) addToOutbox(changedEntries(toDocs(before), toDocs(after)));
 }
 
-function dataCollection(uid){ return Sync.fb.fs.collection(Sync.db, 'users', uid, 'data'); }
+export function dataCollection(uid){ return Sync.fb.fs.collection(Sync.db, 'users', uid, 'data'); }
 function signedInAndLinked(){ return !!Sync.user && metaGet('linkedUid', null) === Sync.user.uid; }
+// False while an account is being deleted, here or on another device.
+function maySync(){ return signedInAndLinked() && !Sync.accountGone && !deletionUnderway(); }
+// Deletes documents at once or not at all: with no signal it fails, and isn't kept for later.
+export function cloudWrite(ids){
+  const F = Sync.fb.fs, all = dataCollection(Sync.user.uid);
+  return F.runTransaction(Sync.db, async tx=>{ ids.forEach(id=> tx.delete(F.doc(all, id))); }, { maxAttempts: 1 });
+}
 
 export function syncFlush(){
-  if(!signedInAndLinked()) return;
+  if(!maySync()) return;
   const F = Sync.fb.fs, uid = Sync.user.uid;
   const docs = toDocs(snapshotLocalData());
   const writes = {};
@@ -114,6 +130,7 @@ export function syncFlush(){
   });
   // One write per document, so one the server refuses doesn't hold up the others.
   Object.keys(writes).forEach(doc=>{
+    sentDocs.add(doc);
     const e = {};
     Object.keys(writes[doc]).forEach(k=>{ e[k] = writes[doc][k] === null ? F.deleteField() : writes[doc][k]; });
     // Offline this is saved in Firestore's cache, and settles once the server answers.
@@ -181,12 +198,35 @@ function applyCloud(cloud, confirmed){
   });
 }
 
+// The account was deleted on another device. What this one sent since then goes
+// too; its own data stays here, and it carries on without an account.
+async function leaveDeletedAccount(snap){
+  if(Sync.accountGone) return;
+  Sync.accountGone = true;
+  clearTimeout(Sync.flushTimer);
+  const mine = snap.docs.map(d=> d.id).filter(id=> sentDocs.has(id));
+  try { if(mine.length) await cloudWrite(mine); }
+  catch(e){
+    console.error(e);
+    if(e && e.code === 'unavailable'){ Sync.accountGone = false; stopListening(); repaint(); return; }   // tried again when it is back
+  }
+  await unlink();
+  await host.choose('Your account was deleted', 'It was deleted on another device, so this one has stopped syncing. Your data on this device is still here. You can keep using the app without an account.',
+    [{ label:'OK', value:true, cls:'save' }]);
+}
+
 function listen(){
   stopListening();
+  if(!maySync()) return;
   const uid = Sync.user.uid;
   // Metadata changes say when the connection is lost and when it is back.
   Sync.stopListening = Sync.fb.fs.onSnapshot(dataCollection(uid), { includeMetadataChanges: true }, snap=>{
-    if(!signedInAndLinked() || Sync.user.uid !== uid) return;
+    if(!maySync() || Sync.user.uid !== uid) return;
+    if(hasMarker(snap)){
+      // Never applied: this device's copy may be the only one left.
+      if(!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) leaveDeletedAccount(snap).catch(syncFail);
+      return;
+    }
     try {
       const confirmed = !snap.metadata.fromCache, had = Sync.loaded;
       const cloud = entriesIn(snap);
@@ -205,7 +245,7 @@ function listen(){
     } catch(e){ syncFail(e); }
   }, e=>{ Sync.stopListening = null; Sync.loaded = null; syncFail(e); });
 }
-function stopListening(){
+export function stopListening(){
   if(Sync.stopListening) Sync.stopListening();
   Sync.stopListening = null;
   Sync.loaded = null;
@@ -213,7 +253,7 @@ function stopListening(){
 // The app was asleep or a new day began: what was confirmed earlier may be old, so
 // scores wait for the server to confirm it again.
 export function recheckHistory(){
-  if(!signedInAndLinked()) return;
+  if(!maySync()) return;
   const had = Sync.loaded;
   listen();
   if(had) Sync.loaded = 'cache';
@@ -221,7 +261,8 @@ export function recheckHistory(){
 }
 export function syncNow(){
   Sync.error = Sync.refused = '';
-  if(signedInAndLinked()){ recheckHistory(); syncFlush(); }
+  if(deletionUnderway()) resumeDeletion().catch(syncFail);
+  else if(signedInAndLinked()){ recheckHistory(); syncFlush(); }
   else if(Sync.user) onUser(Sync.user).catch(syncFail);
   else syncInit();
   repaint();
@@ -259,6 +300,12 @@ async function loadConfig(){
   return fetched;
 }
 
+export function connectEmulators(auth, db){
+  if(!usingEmulators()) return;
+  Sync.fb.auth.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  Sync.fb.fs.connectFirestoreEmulator(db, '127.0.0.1', 8085);
+}
+
 export function syncInit(){
   if(hasClaudeStorage || Sync.auth) return Promise.resolve();
   if(!startup) startup = connect().catch(syncFail).finally(()=>{ startup = null; repaint(); });
@@ -285,31 +332,30 @@ async function connect(){
     // A linked device doesn't need it to start, and must not wait for it offline.
     const auth = A.initializeAuth(firebaseApp, Object.assign({ persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] },
       syncLinked() ? {} : { popupRedirectResolver: A.browserPopupRedirectResolver }));
-    if(usingEmulators()){
-      A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
-      F.connectFirestoreEmulator(Sync.db, '127.0.0.1', 8085);
-    }
+    connectEmulators(auth, Sync.db);
     Sync.auth = auth;
-    let first = true;
+    let first = true, startedUp = false;
     await new Promise(resolve=>{
       A.onAuthStateChanged(auth, user=>{
         Sync.starting = false;
         // Coming back from Google's page, and any error it returned with.
         if(first && !user) A.getRedirectResult(auth, A.browserPopupRedirectResolver).catch(syncFail);
         first = false;
-        onUser(user).catch(syncFail);
+        onUser(user).then(startedUp ? null : resumeDeletion).catch(syncFail);
+        startedUp = true;
         resolve();
       });
     });
   } finally { Sync.starting = false; }
 }
 
-async function onUser(user){
+export async function onUser(user){
   stopListening();
   sending.clear();
   Sync.user = user;
   Sync.linking = false;
-  if(user){
+  Sync.accountGone = false;
+  if(user && !deletionUnderway()){
     Sync.error = '';
     if(!signedInAndLinked()) await linkDevice(user);
     if(Sync.user !== user || !signedInAndLinked()) return;
@@ -334,7 +380,15 @@ async function linkDevice(user){
   try {
     // Asked of the server, never the offline cache: with no signal the cache would
     // make an account full of history look empty.
-    const cloud = entriesIn(await Sync.fb.fs.getDocsFromServer(dataCollection(user.uid)));
+    const found = await Sync.fb.fs.getDocsFromServer(dataCollection(user.uid));
+    const cloud = entriesIn(found);
+    if(hasMarker(found)){
+      const next = await host.choose('This account was being deleted', 'Its cloud data was deleted, but the account wasn\'t. You can finish deleting it, or start using it again.',
+        [{ label:'Finish deleting', value:'finish', cls:'save' }, { label:'Use this account again', value:'again', cls:'cancel' }]);
+      if(Sync.user !== user) return;
+      if(next === 'finish'){ finishOnThisDevice(user).catch(syncFail); return; }
+      await cloudWrite([MARKER]);
+    }
     let use = 'device';
     if(Object.keys(cloud).length){
       if(!localHasUserData()) use = 'cloud';
@@ -347,7 +401,7 @@ async function linkDevice(user){
       }
     }
     // Signed out, or already linked from another tab, while the question was open.
-    if(Sync.user !== user || signedInAndLinked()) return;
+    if(Sync.user !== user || signedInAndLinked() || deletionUnderway()) return;
     if(!stashLocalBackup('pre-sync')) exportBackup();
     if(use === 'cloud'){
       replaceLocalData(Object.assign({}, ...Object.keys(cloud).map(doc=> joinDoc(doc, cloud[doc]))));
@@ -384,24 +438,31 @@ export async function syncSignIn(){
 }
 // Signing out unlinks the device, which then carries on as one without an account.
 export async function syncSignOut(){
-  const n = getOutbox().length;
+  const n = getOutbox().length, wasSignedIn = !!Sync.user;
   if(n && !await host.choose('Some changes haven\'t uploaded yet',
     n + ' saved ' + (n === 1 ? 'item has' : 'items have') + ' not reached your account. Signed out, they stay on this device only. To keep them in your account, connect to the internet and wait for <b style="color:var(--ink)">Synced</b> first.',
-    [{label:'Stay signed in', value:false, cls:'save'}, {label:'Sign out anyway', value:true, cls:'cancel'}])) return;
+    [{label: wasSignedIn ? 'Stay signed in' : 'Cancel', value:false, cls:'save'}, {label: wasSignedIn ? 'Sign out anyway' : 'Continue anyway', value:true, cls:'cancel'}])) return;
+  await unlink();
+  host.toast(wasSignedIn ? 'Signed out. Your data stays on this device.' : 'This device no longer syncs. Your data stays on it.');
+}
+// Signed out first. The other way round, a device that closed in between would be
+// signed in but not linked, and would link itself and upload everything.
+async function unlink(){
   stopListening();
   clearTimeout(Sync.flushTimer);
   sending.clear();
-  try { ['linkedUid', 'outbox'].forEach(k=> localStorage.removeItem('husky__' + k)); } catch(e){ console.error(e); }
   if(Sync.auth) await Sync.fb.auth.signOut(Sync.auth);
+  try { ['linkedUid', 'outbox', 'deleting'].forEach(k=> localStorage.removeItem('husky__' + k)); } catch(e){ console.error(e); }
   Sync.user = null;
+  Sync.accountGone = false;
   Sync.error = Sync.refused = '';
   await host.historyLoaded();
   repaint();
-  host.toast('Signed out. Your data stays on this device.');
 }
 
 window.addEventListener('online', ()=>{
   if(!Sync.auth) syncInit();
+  else if(deletionUnderway()) resumeDeletion().catch(syncFail);
   else if(signedInAndLinked()){
     if(!Sync.stopListening) listen();
     syncFlush();

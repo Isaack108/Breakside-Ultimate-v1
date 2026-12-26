@@ -58,17 +58,20 @@ async function newDevice(t, { offlineCopy = false } = {}){
       if(this.page) await this.page.close();
       this.page = await context.newPage();
       this.page.on('dialog', d => d.accept());
-      await this.page.addInitScript(noon => {
+      await this.setClock(this.page, date);
+      await this.page.goto('http://localhost:' + server.address().port + '/breakside.html?emulators=1' + (offlineCopy ? '&sw=1' : ''));
+      if(wait) await this.drawn();
+      if(offlineCopy) await this.page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
+      return this;
+    },
+    setClock(page, date){
+      return page.addInitScript(noon => {
         const shift = new Date(noon).getTime() - Date.now(), Real = Date;
         window.Date = class extends Real {
           constructor(...a){ if(a.length) super(...a); else super(Real.now() + shift); }
           static now(){ return Real.now() + shift; }
         };
       }, date + 'T12:00');
-      await this.page.goto('http://localhost:' + server.address().port + '/breakside.html?emulators=1' + (offlineCopy ? '&sw=1' : ''));
-      if(wait) await this.drawn();
-      if(offlineCopy) await this.page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
-      return this;
     },
     drawn(){ return this.page.waitForSelector('#hp-dv-rows'); },
     async signIn(player){
@@ -429,4 +432,304 @@ test('left open overnight, the app asks the server again before it saves yesterd
   await phone.context.unroute('http://127.0.0.1:8085/**');
   await phone.offline(false);
   await until('Monday to be scored', async () => allDone(await cloudOf(phone.uid), MON));
+});
+
+// ---------- deleting the account ----------
+const ACCOUNTS = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-breakside/accounts:query';
+async function accountNamed(player){
+  const res = await fetch(ACCOUNTS, { method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: '{}' });
+  return ((await res.json()).userInfo || []).find(u => u.email === player + '@example.com') || null;
+}
+const DATA_HOST = 'http://127.0.0.1:8085/**';
+const onlyMarker = async uid => { const c = await cloudOf(uid); return Object.keys(c).join() === 'deleted' && !Object.keys(c.deleted).length; };
+const step = d => d.evaluate(() => JSON.parse(localStorage.getItem('husky__deleting') || '{}').step || null);
+
+// A signed-in device with one exercise ticked, everything uploaded.
+async function trained(t, player, options){
+  const d = await newDevice(t, options);
+  await d.open(MON);
+  await d.signIn(player);
+  await d.tick(0);
+  await d.label('Synced');
+  return d;
+}
+async function askToDelete(d, choice = 'keep data on this device'){
+  await d.page.click('#hp-sync-pill');
+  await d.page.click('#hp-delete-account');
+  await d.page.click('#hp-choice-foot >> text=' + choice);
+}
+// Stands in for Google's window, which needs apis.google.com. The answer is a real
+// sign-in to the emulator. null is a closed window.
+function googleAnswers(d, player){
+  return d.evaluate(async who => {
+    const { Sync, syncInit } = await import('/js/storage/sync.js');
+    await syncInit();
+    const A = Sync.fb.auth;
+    const signInWithPopup = async auth => {
+      if(!who) throw Object.assign(new Error('closed'), { code: 'auth/popup-closed-by-user' });
+      return A.signInWithCredential(auth, A.GoogleAuthProvider.credential(JSON.stringify({ sub: who, email: who + '@example.com', email_verified: true })));
+    };
+    Sync.fb = { ...Sync.fb, auth: { ...A, signInWithPopup } };
+  }, player);
+}
+async function deleteWithGoogle(d, player, choice, as = player){
+  await googleAnswers(d, as);
+  await askToDelete(d, choice);
+}
+const toastSays = (d, text) => d.page.waitForSelector('.hp-toast:has-text("' + text + '")', { timeout: 40000 });
+
+test('deleting an account removes the cloud data and the account, and keeps this device\'s data', async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  await deleteWithGoogle(phone, player);
+  await toastSays(phone, 'Your data stays on this device');
+  await phone.label('Sign in to sync');
+  assert.ok(await onlyMarker(phone.uid));
+  assert.equal(await accountNamed(player), null);
+  assert.equal(await phone.ticked(), 1);
+  assert.equal(await step(phone), null);
+  await phone.tick(1);
+  assert.deepEqual(await phone.outbox(), []);
+  // Signing up again is a new account, which takes this device's data.
+  await phone.signIn(player);
+  await phone.label('Synced');
+  assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 2);
+});
+
+test('deleting this device\'s data too leaves nothing of the player\'s in the browser', async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  await deleteWithGoogle(phone, player, 'and data on this device');
+  await toastSays(phone, 'the data on this device are deleted');
+  await phone.label('Sign in to sync');
+  assert.ok(await onlyMarker(phone.uid));
+  assert.equal(await phone.ticked(), 0);
+  const left = await phone.evaluate(() => Object.values(localStorage).join() + Object.keys(localStorage).join());
+  assert.ok(!left.includes(phone.uid) && !left.includes(player));
+  assert.deepEqual(await phone.evaluate(async uid => {
+    const found = [];
+    for(const { name } of await indexedDB.databases()){
+      const db = await new Promise((ok, no) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); r.onerror = no; });
+      for(const store of db.objectStoreNames){
+        const all = await new Promise((ok, no) => { const r = db.transaction(store).objectStore(store).getAll(); r.onsuccess = () => ok(r.result); r.onerror = no; });
+        if(JSON.stringify(all).includes(uid)) found.push(name + '/' + store);
+      }
+      db.close();
+    }
+    return found;
+  }, phone.uid), []);
+});
+
+test('without an account, this device\'s data can be deleted', async t => {
+  const phone = await newDevice(t);
+  await phone.open(MON);
+  await phone.tick(0);
+  await phone.page.click('#hp-sync-pill');
+  await phone.page.click('#hp-delete-device');
+  await phone.page.click('#hp-choice-foot >> text=Cancel');
+  assert.equal((await phone.stored('check:' + MON)).length, 1);
+  await phone.page.click('#hp-delete-device');
+  await phone.page.click('#hp-choice-foot >> text=Delete everything here');
+  await toastSays(phone, 'All data on this device is deleted');
+  assert.equal(await phone.ticked(), 0);
+});
+
+test('the wrong Google account, a closed window, no signal or unsynced changes delete nothing', async t => {
+  const player = newPlayer(), other = newPlayer();
+  const phone = await trained(t, player);
+  await deleteWithGoogle(phone, player, undefined, other);
+  await toastSays(phone, 'different Google account');
+  assert.equal(await accountNamed(other), null, 'no account is left behind for it');
+  assert.equal(await step(phone), null);
+
+  await deleteWithGoogle(phone, player, undefined, null);
+  await toastSays(phone, 'You didn\'t sign in');
+  assert.equal(await step(phone), null);
+
+  await phone.context.route(DATA_HOST, r => r.abort());
+  await phone.offline(true);
+  await phone.page.click('#hp-delete-account');
+  await toastSays(phone, 'needs a connection');
+  await phone.context.unroute(DATA_HOST);
+  await phone.offline(false);
+  await phone.page.click('.hp-tab[data-panel="day"]');
+  await phone.tick(1);
+  await phone.label('Synced');
+  assert.ok(await accountNamed(player));
+  assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 2);
+});
+
+test('other devices stop syncing, keep their data and put nothing back', async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  const devices = [];
+  for(let i = 0; i < 3; i++){
+    const d = await newDevice(t);
+    await d.open(MON);
+    await d.signIn(player);
+    await d.label('Synced');
+    await until('the tick', async () => await d.ticked() === 1);
+    devices.push(d);
+  }
+  const [open, closed, unsent] = devices;
+  await closed.page.close(); closed.page = null;
+  await unsent.context.route(DATA_HOST, r => r.abort());
+  await unsent.offline(true);
+  await unsent.tick(1);
+  await deleteWithGoogle(phone, player);
+  await toastSays(phone, 'Your data stays on this device');
+
+  await open.page.click('#hp-choice-foot >> text=OK');
+  await open.label('Sign in to sync');
+  assert.equal(await open.ticked(), 1);
+  assert.equal(await open.evaluate(() => localStorage.getItem('husky__linkedUid')), null);
+
+  await unsent.context.unroute(DATA_HOST);
+  await unsent.offline(false);
+  await until('the third device to notice', async () => /Sign in/.test(await unsent.labelNow()));
+  assert.equal(await unsent.ticked(), 2);
+
+  // Reopened the same day: the emulator answers an expired sign-in for a deleted account differently from Google.
+  await closed.open(MON);
+  await closed.label('Sign in to sync');
+  await closed.page.click('#hp-sync-pill');
+  await closed.page.click('text=Use without an account >> nth=-1');
+  await until('it to unlink', () => closed.evaluate(() => localStorage.getItem('husky__linkedUid') === null));
+  await closed.open(TUE);
+  await until('it to carry on alone', async () => (await closed.stored('compliance'))[MON]?.status === 'partial');
+  assert.ok(await onlyMarker(phone.uid));
+});
+
+test('closing the app part-way never brings the cloud copy back, and it can be finished or undone', async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  // The account can't be deleted: the data goes, the account stays.
+  await phone.context.route('**/accounts:delete**', r => r.abort());
+  await deleteWithGoogle(phone, player);
+  await toastSays(phone, 'the account isn');
+  assert.equal(await step(phone), 'account');
+  assert.ok(await onlyMarker(phone.uid));
+  // Reopened, and used: still nothing goes up.
+  await phone.open(MON);
+  await phone.label('Deleting account');
+  await phone.tick(1);
+  await phone.page.waitForTimeout(1500);
+  assert.ok(await onlyMarker(phone.uid));
+  // Another device signs in and is told, rather than filling the account again.
+  const laptop = await newDevice(t);
+  await laptop.open(MON);
+  await laptop.tick(0);
+  await laptop.signIn(player);
+  await laptop.page.waitForSelector('#hp-choice-foot >> text=Use this account again');
+  assert.ok(await onlyMarker(phone.uid));
+  await laptop.page.close(); laptop.page = null;
+  // Undone.
+  await phone.page.click('#hp-sync-pill');
+  await phone.page.click('#hp-delete-keep');
+  await phone.label('Synced');
+  const back = await cloudOf(phone.uid);
+  assert.equal(back['days-2026-03']['check:' + MON].length, 2);
+  assert.equal(back.deleted, undefined);
+  // Again, and finished after reopening.
+  await deleteWithGoogle(phone, player);
+  await toastSays(phone, 'the account isn');
+  await phone.context.unroute('**/accounts:delete**');
+  await phone.open(MON);
+  await phone.page.click('#hp-sync-pill');
+  await googleAnswers(phone, player);
+  await phone.page.click('#hp-delete-finish');
+  await toastSays(phone, 'Your data stays on this device');
+  assert.equal(await accountNamed(player), null);
+  assert.ok(await onlyMarker(phone.uid));
+});
+
+test('if signal is lost as the data is deleted, the server decides what is said', async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  // The delete is refused before it reaches the server.
+  await phone.context.route('**:commit', r => r.abort());
+  await phone.context.route('**/Write/**', r => r.abort());
+  await phone.evaluate(uid => localStorage.setItem('husky__deleting', JSON.stringify({ uid, google: '', wipe: false, step: 'data', at: Date.now() })), phone.uid);
+  await phone.open(MON);
+  await toastSays(phone, 'Nothing was deleted');
+  await phone.context.unroute('**:commit');
+  await phone.context.unroute('**/Write/**');
+  await phone.label('Synced');
+  assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 1);
+  // It reached the server, and the app closed before the answer.
+  const gone = await cloudOf(phone.uid);
+  await phone.page.close(); phone.page = null;
+  for(const doc of Object.keys(gone)) await fetch(DOCS + '/users/' + phone.uid + '/data/' + doc, { method: 'DELETE', headers: { Authorization: 'Bearer owner' } });
+  await fetch(DOCS + '/users/' + phone.uid + '/data/deleted', { method: 'PATCH', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify({ fields: { e: { mapValue: { fields: {} } } } }) });
+  const blank = await phone.context.newPage();
+  await blank.goto('http://localhost:' + server.address().port + '/icons/icon.svg');
+  await blank.evaluate(uid => localStorage.setItem('husky__deleting', JSON.stringify({ uid, google: '', wipe: false, step: 'data', at: Date.now() })), phone.uid);
+  await blank.close();
+  await phone.open(MON);
+  await toastSays(phone, 'Your cloud data is deleted');
+  assert.equal(await step(phone), 'account');
+  assert.ok(await onlyMarker(phone.uid));
+});
+
+test('a second tab stops with the first', async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  const tab = await phone.context.newPage();
+  await phone.setClock(tab, MON);
+  await tab.goto(phone.page.url());
+  await until('the second tab: Synced', async () => (await tab.textContent('#hp-sync-pill')).includes('Synced'));
+  await deleteWithGoogle(phone, player);
+  await toastSays(phone, 'Your data stays on this device');
+  await until('the second tab: Sign in to sync', async () => (await tab.textContent('#hp-sync-pill')).includes('Sign in to sync'));
+  await phone.page.waitForTimeout(1000);
+  assert.ok(await onlyMarker(phone.uid));
+  assert.equal(await accountNamed(player), null);
+});
+
+// The rest use Google's real window, or real page change, up to the emulator's own
+// account chooser. Firebase loads a script from apis.google.com for them. Where that
+// is blocked they are skipped, except on GitHub, where nothing may be skipped.
+const googleReachable = !!process.env.CI || await fetch('https://apis.google.com/js/api.js').then(r => r.ok, () => false);
+const needsGoogle = { skip: googleReachable ? false : 'apis.google.com is blocked here' };
+async function chooseGoogle(page, player){
+  await page.locator('.js-reuse-account', { hasText: player + '@example.com' }).first().click();
+}
+
+test('deleting an account through Google\'s real window', needsGoogle, async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  const opened = phone.page.waitForEvent('popup');
+  await askToDelete(phone);
+  await (await opened).close();
+  await toastSays(phone, 'You didn\'t sign in');
+  await phone.label('Synced');
+  const popup = phone.page.waitForEvent('popup');
+  await askToDelete(phone);
+  await chooseGoogle(await popup, player);
+  await toastSays(phone, 'Your data stays on this device');
+  assert.equal(await accountNamed(player), null);
+  assert.ok(await onlyMarker(phone.uid));
+});
+
+test('the installed iPhone app deletes through Google\'s page in the same window', needsGoogle, async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  await phone.context.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await phone.open(MON);
+  await phone.label('Synced');
+  // Back without choosing: nothing is deleted, and syncing goes on.
+  await askToDelete(phone);
+  await phone.page.waitForURL(/9099/);
+  await phone.page.goBack();
+  await until('the record to go', async () => await step(phone).catch(() => 'wait') === null);
+  await phone.label('Synced');
+  assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 1);
+  await phone.open(MON);
+  await phone.label('Synced');
+  await askToDelete(phone);
+  await phone.page.waitForURL(/9099/);
+  await chooseGoogle(phone.page, player);
+  await toastSays(phone, 'Your data stays on this device');
+  assert.equal(await accountNamed(player), null);
+  assert.ok(await onlyMarker(phone.uid));
 });

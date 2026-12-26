@@ -50,6 +50,7 @@ const FILES = [
   'js/engine/time-away.js',
   'js/engine/volume.js',
   'js/engine/week.js',
+  'js/storage/account.js',
   'js/storage/backup.js',
   'js/storage/cloud-docs.js',
   'js/storage/host.js',
