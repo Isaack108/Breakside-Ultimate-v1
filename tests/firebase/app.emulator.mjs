@@ -868,7 +868,10 @@ test('deleting an account through Google\'s real window', needsGoogle, async t =
   const phone = await trained(t, player);
   const opened = phone.page.waitForEvent('popup');
   await askToDelete(phone);
-  await limited('closing Google\'s window', (await opened).close());
+  const google = await opened;
+  // Closing it at once has hung on GitHub, perhaps because it was still loading.
+  await google.waitForLoadState();
+  await limited('closing Google\'s window', google.close());
   await toastSays(phone, 'You didn\'t sign in');
   await phone.label('Synced');
   const popup = phone.page.waitForEvent('popup');
