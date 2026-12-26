@@ -27,7 +27,7 @@ export function renderHowItWorks(){
       <p>Put games and practices on any day; everything else is planned around them. The app scores every combination of a rest day, a sprint day and one or two lifting days and keeps the best:</p>
       <ul style="margin:8px 0; padding-left:20px; color:var(--ink-dim); font-size:12.5px; line-height:1.6;">
         <li><b style="color:var(--ink)">One rest day a week</b>, with no training. A day you marked off counts. Set a preferred rest day in the Athlete tab; a game on it always wins and the rest day moves.</li>
-        <li><b style="color:var(--ink)">A minimum dose:</b> at least two lifts a week while building (one in-season, and one all year on Light) and one speed session, even in a crowded week. One heavy session a week is enough to hold strength; none for a season is not.</li>
+        <li><b style="color:var(--ink)">A minimum dose:</b> at least two lifts a week while building (one in-season) and one speed session, even in a crowded week. One heavy session a week is enough to hold strength; none for a season is not.</li>
         <li><b style="color:var(--ink)">Distance from hard sessions:</b> lifts go as far from games and hard practices as the week allows. The day after one beats the day before, and a short lift after practice on the same day is the last resort.</li>
         <li><b style="color:var(--ink)">Hard work stays clear of hard days:</b> layouts, jump catches, hard cutting drills and Advanced's lift-and-jump pairs give way to easier work the day before and the day after a Medium-or-harder game or practice. Speed never goes the day before one. It goes the day after only when no clearer day is free, and then it is accelerations only, with a small set of landing drills in Foundation and no harder jumps in Build. On a pickup day speed is short: do it, and any landings and jumps, before you play.</li>
         <li><b style="color:var(--ink)">Spacing:</b> no lifting the day before sprints, no back-to-back lifts, no lift / sprint / lift runs where avoidable. When days are scarce, sprints and a short lift share one day, sprints first.</li>
@@ -90,9 +90,9 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Training Goal</h3>
-      <p>Competitive is the full plan. Regular has fewer extra sessions, and Light has one lift, one speed day and a little easy throwing. You choose in the Athlete tab. The goal changes how much a week holds, never which exercises you are ready for, and every goal keeps practice warm-ups, landing drills, Nordics and Copenhagens.</p>
+      <p>Competitive is the full plan. Regular has fewer extra sessions, and Light has two lifts (the second a short one, and one in-season), one speed day and a little easy throwing. You choose in the Athlete tab. The goal changes how much a week holds, never which exercises you are ready for, and every goal keeps practice warm-ups, landing drills, Nordics and Copenhagens.</p>
       <p>Your week is scored against your own plan, and days with nothing planned are rest days. A change starts on a Monday. Moving up adds sessions a step at a time, one a week at most, and waits during a taper, tournament or deload week, while you are ill, hurt or easing back, after two weeks with mostly low check-ins, and after a week you didn't train.</p>
-      <p><b style="color:var(--ink)">One lift a week keeps strength but builds it slowly.</b> If you are new to lifting, two a week builds more. Build and Advanced ask for the same number of finished lifts whatever your goal, so Light takes longer to reach them.</p>
+      <p>Build and Advanced ask for the same number of finished lifts whatever your goal, so weeks with one lift take you there more slowly.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Foundation, Build and Advanced</h3>

@@ -37,7 +37,7 @@ for(const tier of ['foundation', 'build', 'advanced']) test('Regular and Light h
       for(const [i, level] of games) await app.setGame(add(MON, i), level);
       const w = weeks[step] = await app.openWeek(MON), at = [phase, name, step].join(' ');
       if(step === undefined) continue;
-      const full = weeks[undefined], lifts = step === LIGHT || phase === 'inseason' ? 1 : 2;
+      const full = weeks[undefined], lifts = phase === 'inseason' ? 1 : 2;
       // At least one lift and one speed day, and no more than the goal's.
       assert.equal(having(w, 'orange'), Math.min(lifts, having(full, 'orange')), 'lifts ' + at);
       assert.equal(having(w, 'red'), 1, 'speed ' + at);
@@ -59,6 +59,12 @@ for(const tier of ['foundation', 'build', 'advanced']) test('Regular and Light h
   }
 });
 
+test('Light has two lifts outside the season, the second a short one, and one in-season', async () => {
+  for(const tier of ['foundation', 'build']) for(const [phase, sizes] of [['offseason', [4, 3]], ['preseason', [4, 3]], ['inseason', [4]]]){
+    const app = await open({ tier, phase, step: LIGHT }), w = await app.openWeek(MON);
+    assert.deepEqual(w.days.map(d => w.rowsByDate[d.dateStr].filter(r => r.color === 'orange').length).filter(Boolean), sizes, tier + ' ' + phase);
+  }
+});
 test('the exercises, sets and effort of a session that stays are the same', async () => {
   const key = r => [r.ex.id, r.ex.vol].join('|');
   const week = async step => { const app = await open({ step }); return app.openWeek(MON); };
@@ -285,7 +291,7 @@ test('a rest day another device scored as missed is put right', async () => {
   for(const k of Object.keys(Object.fromEntries(full.storage))) if(k.startsWith('husky_plan:')) app.storage.set(k, full.storage.get(k));
   const reopened = await openApp({ now: add(MON, 7) + 'T09:00', storage: app.storage });
   const w = await reopened.openWeek(MON);
-  assert.equal(having(w, 'orange'), 1);
+  assert.equal(having(w, 'orange'), 2);
   const rest = w.days.filter(d => d.isRest).map(d => d.dateStr);
   assert.ok(rest.length >= 3);
   for(const d of rest) assert.notEqual((reopened.get('compliance')[d] || {}).status, 'missed');

@@ -333,6 +333,7 @@ export function computeCustomWeek(dates){
     if(oneLift) orangeTarget = Math.min(orangeTarget, ONE_LIFT_ORANGE_MAX);
     // The goal comes last, as the most a week holds, so that it never adds to another cut.
     if(goal){
+      orangeTarget = Math.min(orangeTarget, goal.liftUnits);
       blueTarget = info.filter(d=>sessionSet(d.dateStr)).length >= goal.busy ? 0 : Math.min(blueTarget, goal.blueUnits);
       skillTarget = Math.min(skillTarget, goal.skillUnits);
     }
@@ -584,7 +585,8 @@ export function computeCustomWeek(dates){
   const preferredRest = settings.restDay && settings.restDay !== 'auto' ? restCandidates.find(d=>d.day === settings.restDay) : null;
   const restOptions = preferredRest ? [preferredRest] : (restCandidates.length ? restCandidates : [null]);
 
-  const minLifts = orangeTarget > 0 ? Math.min(MIN_LIFTS[phase] || 1, goal ? goal.lifts : 2, orangeTarget >= 4 ? 2 : 1) : 0;
+  // With a goal it goes by the whole week, or Light's short second lift would go once the first is done.
+  const minLifts = orangeTarget > 0 ? Math.min(MIN_LIFTS[phase] || 1, goal ? goal.lifts : 2, (goal ? targetsRequested.orangeTarget : orangeTarget) >= 4 ? 2 : 1) : 0;
   // Shares `total` units across days with the given caps, as evenly as the caps allow.
   function splitUnits(total, caps){
     const amts = caps.map(()=>0);

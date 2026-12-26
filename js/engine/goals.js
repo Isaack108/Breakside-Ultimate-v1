@@ -13,9 +13,10 @@ import { isPostWeek } from './season.js';
 import { easedWeeks, isAway, standings } from './time-away.js';
 
 // The most a week holds at each step up to Competitive, which has none of these limits. `busy` is how
-// many days with a practice, game or tournament leave no conditioning.
+// many days with a practice, game or tournament leave no conditioning. Light's second lift, outside the season,
+// is a short one: 5 units are a session of 3 and one of 2 (see liftKindsFor in lifting.js).
 const GOAL_STEPS = [
-  { lifts: 1, inSeasonLifts: 1, blueUnits: 1, busy: 1, easy: true },    // Light
+  { lifts: 2, liftUnits: 5, inSeasonLifts: 1, blueUnits: 1, busy: 1, easy: true },    // Light
   { lifts: 2, inSeasonLifts: 1, blueUnits: 1, busy: 1, easy: true },
   { lifts: 2, inSeasonLifts: 1, blueUnits: 3, busy: 2, skillUnits: 2, skillDays: 1 },   // Regular
   { lifts: 2, inSeasonLifts: 2, blueUnits: 3, busy: 2 }
@@ -126,7 +127,7 @@ export async function chooseGoal(key){
 // The limits for a week, or null for all of Competitive.
 export function goalLimits(monday, inSeason){
   const step = goalStepOn(monday), s = GOAL_STEPS[step];
-  return s ? { step, lifts: inSeason ? s.inSeasonLifts : s.lifts, blueUnits: s.blueUnits, busy: s.busy, easy: !!s.easy, skillUnits: s.easy ? 1 : s.skillUnits || 99, skillDays: s.easy ? 1 : s.skillDays || 99 } : null;
+  return s ? { step, lifts: inSeason ? s.inSeasonLifts : s.lifts, liftUnits: s.liftUnits || 99, blueUnits: s.blueUnits, busy: s.busy, easy: !!s.easy, skillUnits: s.easy ? 1 : s.skillUnits || 99, skillDays: s.easy ? 1 : s.skillDays || 99 } : null;
 }
 // Trained weeks as throwing counts them. Light has no hard throwing, so only the weeks since the last
 // spell of it do.

@@ -224,8 +224,8 @@ together: the app scores every combination and keeps:
 - **One rest day a week** with no training. A day you marked off counts. Pick a
   preferred rest day in the Athlete tab, or leave it on Auto; a game on that day
   always wins and the rest day moves.
-- **A minimum dose:** at least two lifts a week while building (one in-season,
-  and one all year on Light) and one speed session, even in a crowded week. Some Advanced weeks
+- **A minimum dose:** at least two lifts a week while building (one in-season)
+  and one speed session, even in a crowded week. Some Advanced weeks
   [split it over two days](#two-short-speed-days). Before, two hard practices and
   a game a week left no lift at all.
 - **Distance from hard sessions:** lifts go as far from games and hard practices
@@ -281,15 +281,13 @@ ready for.
 
 | Each week | Light | Regular | Competitive |
 |---|---|---|---|
-| **Lifts** | 1 | 2; 1 in-season | 2; 1 or 2 in-season |
+| **Lifts** | 2, the second a short one; 1 in-season | 2; 1 in-season | 2; 1 or 2 in-season |
 | **Speed** | 1 day | 1 day | 1 day, sometimes split in Advanced |
 | **Conditioning** | None with a Medium or harder practice or game; otherwise 1 easy run, ride or small-sided game session | 1; none with two of those days | Up to 2 |
 | **Throwing** | About 10 easy minutes | 1 block | 2 or 3 blocks |
 
 - **Every goal keeps** practice warm-ups, landing drills, Nordics and Copenhagens.
 - **Your score goes by your own plan.** Days with nothing planned are rest days, so you can't miss them.
-- **Light builds strength slowly.** One lift a week keeps what you have. If you are new to lifting,
-  two a week builds more.
 - **A change starts on a Monday.** Moving down is at once. Moving up adds sessions a step at a
   time, one a week at most. A step waits during a taper, tournament or deload week, in easy
   weeks after a season, while you are ill, hurt or easing back, after two weeks with mostly low

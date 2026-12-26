@@ -73,7 +73,7 @@ The player chooses how much a week holds. The goal never changes which exercises
 
 | Each week | Light | Regular | Competitive |
 |---|---|---|---|
-| Lifts | 1 all year | 2; 1 in-season | The full plan |
+| Lifts | 2, the second a short one; 1 in-season | 2; 1 in-season | The full plan |
 | Speed | 1 day | 1 day | 1, sometimes split |
 | Conditioning | None with a Medium-or-harder day; otherwise 1 easy session or small-sided games | 1; none with two of those days | Up to 2 |
 | Disc work | About 10 minutes of easy throwing | 1 block | 2–3 blocks |
@@ -82,12 +82,12 @@ The player chooses how much a week holds. The goal never changes which exercises
 - **Every goal keeps the prevention core:** practice warm-ups, Nordics, Copenhagens and landings (tier A, [sections 3 and 7](research/field-sports-training.md)). Landings are on at least two days, one of them a day of its own if nothing else is planned.
 - **Sessions go, effort doesn't.** What stays keeps its exercises, sets and effort.
 - **The goal is a limit applied last, not a multiplier,** so it never stacks with missed sessions, tapers or low check-ins to take the last lift or speed session.
-- **One lift a week holds strength** (tier A for 12 weeks in-season, [section 4](research/field-sports-training.md)). It is below the beginner's 2–3 off-season, so the app says strength builds slowly.
+- **Two lifts a week outside the season for every goal,** because the report gives beginners 2–3 ([section 4](research/field-sports-training.md)). Light's second has three lifts instead of four: a squat, a hinge, and a push or a pull (tier C). One a week in-season holds strength (tier A for 12 weeks).
 - **Resting from a practice adds nothing.** A practice on a day marked off still counts when deciding on conditioning.
 - **A day with nothing planned is a rest day,** so there is nothing to miss. It counts toward [time away](#coming-back) only once a week has passed with nothing done, and it doesn't replace the rest day the player chose.
 - **Taper days** keep their short throwing. Light's is easy throwing.
 
-**Moving up** starts on a Monday, one step a week at most: a second lift, then Regular's conditioning and disc block, then full lifting and disc work, then Competitive. A step waits in a taper, tournament or deload week, in easy weeks after a season, while the player is ill, hurt or easing back, when at least half of the last 14 days were Lighter or Easy, and after a week that wasn't trained. An injury limit holds a step back for its first four weeks, so that a permanent one doesn't stop it for good (tier C). Moving down happens at once.
+**Moving up** starts on a Monday, one step a week at most: a full second lift, then Regular's conditioning and disc block, then full lifting and disc work, then Competitive. A step waits in a taper, tournament or deload week, in easy weeks after a season, while the player is ill, hurt or easing back, when at least half of the last 14 days were Lighter or Easy, and after a week that wasn't trained. An injury limit holds a step back for its first four weeks, so that a permanent one doesn't stop it for good (tier C). Moving down happens at once.
 
 **After Light, hard throwing starts at its short dose again,** however long the player has trained (tier C, from [section 6](research/field-sports-training.md)'s advice to build up).
 
@@ -363,7 +363,7 @@ Foundation and Build have four lifts a session: a squat, a hinge, a push and a p
 | After those | Barbell lifts | 3x6 on barbell squats and hinges and the trap bar, 3x8 on the rest | 6–7, 7–8, 8–9, 6–7 over the wave; 7–8 every week [in-season](#lifting-in-season) |
 
 - **Why effort rises:** novices need progressively heavier loading to build strength. 3–4 reps left the whole time would under-load them.
-- **RPE 8–9 waits for 8 barbell weeks and a finished wave.** Players who have chosen a training goal also need 12 barbell sessions, because Light has only one a week (tier C). The first wave is RPE 8 at most, as [change 14](research/change-plan.md#14-beginner-lifting) says. If tournaments pause that wave, it still has to be finished.
+- **RPE 8–9 waits for 8 barbell weeks and a finished wave.** Players who have chosen a training goal also need 12 barbell sessions, because weeks with one lift would reach it on 8 (tier C). The first wave is RPE 8 at most, as [change 14](research/change-plan.md#14-beginner-lifting) says. If tournaments pause that wave, it still has to be finished.
 - **Never to failure.** The first loaded lift of each session says so, and how to pick the weight.
 - **Two sessions alternate within a week, except on barbells in-season, and one lift a week is always the first.** The same squat, hinge, push and pull every week keep it familiar. It has no split squat or lunge, which section 4's template lists; one is in the swap menu.
 - **Short days** in a week with two lifts have a squat, a hinge, and a push on one and a pull on the other. A week's only lift keeps all four.

@@ -404,19 +404,22 @@ The player chooses **Competitive**, **Regular** or **Light**. The goal is separa
 - **Every goal has at least one strength session and one speed session a week.**
 - **Trained weeks, streaks and the training score are judged against the chosen plan.** A player on a Light plan is never treated as missing work.
 - **Setup asks for the goal, and settings can change it.**
+- **Light has two lifts a week off-season** (decided 2026-12-26), because the report gives beginners 2–3. One a week is only known to hold strength.
+- **Every goal unlocks Build and Advanced after the same number of trained weeks** (decided 2026-12-26). Light's weeks hold less work, so both stages also need finished lifts, 12 and 24, the same for every goal. The landing sessions, jump days and landing checks apply to every goal too.
+- **Moving up a goal is gradual** (decided 2026-12-26). It starts on a Monday and adds sessions over a few weeks. It never starts during a taper, a return from time away or a week already under way.
 
 **Amounts for a normal week,** as built in [PR 26](../plans/pr-26.md)
 
 | Each week | Competitive (today) | Regular | Light |
 |---|---|---|---|
-| **Strength** | 2 sessions; 1–2 in-season | 2; 1 in-season | 1 all year |
+| **Strength** | 2 sessions; 1–2 in-season | 2; 1 in-season | 2 off-season, the second a short one; 1 in-season |
 | **Speed** | 1 session, sometimes split over two days in Advanced | 1 | 1 |
 | **Conditioning** | Up to 2 sessions; 1 or none in weeks full of practices | 1; none with two or more hard days | None with a hard day; otherwise 1 easy session or small-sided game |
 | **Disc skills** | 2–3 blocks | 1 block | 10 minutes of easy throwing, added to another session |
 | **Hard throwing** | 1 day at most | 1 day at most, as the week's disc block | None |
 | **Prevention core** | Today's rules | Same | Same |
 | **Ankle work and arm care** | Twice each | Same | Same, only on days already in use |
-| **Time, without practices** | About 5 hours | About 4¼ hours | About 3 hours |
+| **Time, without practices** | About 5 hours | About 4¼ hours | About 3½ hours |
 
 - **A hard day** is a Medium-or-harder game or practice, as [elsewhere](../training-principles.md#next-to-a-hard-day).
 - **Cut sessions, not effort.** A session that stays keeps its exercises, sets and effort for the player's stage and lifting step.
@@ -429,26 +432,24 @@ The report compares beginners with serious competitors. It has no trial of plans
 
 | Amount | Basis |
 |---|---|
-| **Two lifts a week off-season** (Competitive, Regular) | The report's beginner dose is 2–3 off-season (§4 [syn]) |
+| **Two lifts a week off-season** (every goal) | The report's beginner dose is 2–3 off-season (§4 [syn]) |
 | **One lift a week in-season** | One a week kept strength and 40 m sprint for 12 weeks, and one every two weeks didn't (§4 [A]). That was 14 professional soccer players keeping gains they already had |
-| **One lift a week all year** (Light) | Below the report's 2–3 off-season. It is the least that is known to hold strength, and no study here shows how much a beginner gains from it |
 | **One speed session a week** | The beginner dose is accelerations 1–2 times a week (§2 [syn]) |
 | **Conditioning goes first** | Practices and small-sided games can do much of that work (§2 [syn]) |
 | **The full prevention core** | Structured warm-ups at least twice a week, landing and strength work 2–3 times a week, and Nordics 1–2 times a week in-season (§7). Benefits grow with how consistently they are done, and pre-season alone didn't work (§3, §7) |
 | **No hard throwing in Light** | The report gives no safe amount, only to build up gradually (§6 [C]) |
 
-**The open questions,** answered by the owner on 2026-12-26 (1–3) and in the [PR 26 plan](../plans/pr-26.md) (4–10)
+**Settled in the [PR 26 plan](../plans/pr-26.md)**
 
-1. **Light has one lift a week off-season too,** and the app says strength builds slowly.
-2. **Build and Advanced also need finished lifts,** 12 and 24, the same for every goal.
-3. **Moving up starts on a Monday, a step a week at most,** and waits for tapers, returns and untrained weeks.
-4. **Light can be low-time with the full prevention core:** about 3 hours, because warm-ups shrink with fewer training days.
-5. **The second Nordics go with the lift or practice, or the easy session.** The second landing day has a day of its own if nothing else is planned.
-6. **Trained weeks and deloads keep their rules.** Work is counted against what was planned. Missing Light's only lift loses the week, as it does in-season for everyone.
-7. **The goal is a limit applied last,** not another multiplier.
-8. **Regular may have repeat sprints, and Light has none.** Only Competitive splits speed.
-9. **Each day keeps the goal it was planned with.** Existing players stay on Competitive. Phase 4's setup gives Regular to a new player who skips the question.
-10. **A device on the previous version plans the full week.** Finished days it stored without a tick are planned again for the player's goal, so rest days don't stay missed.
+1. **Light can be low-time with the full prevention core:** about 3½ hours, because warm-ups shrink with fewer training days.
+2. **The second Nordics go with the lift or practice, or the easy session.** The second landing day has a day of its own if nothing else is planned.
+3. **Trained weeks and deloads keep their rules.** Work is counted against what was planned. Missing Light's only in-season lift loses the week, as it does for everyone.
+4. **The goal is a limit applied last,** not another multiplier.
+5. **Regular may have repeat sprints, and Light has none.** Only Competitive splits speed.
+6. **Each day keeps the goal it was planned with.** Existing players stay on Competitive. Phase 4's setup gives Regular to a new player who skips the question.
+7. **A device on the previous version plans the full week.** Finished days it stored without a tick are planned again for the player's goal, so rest days don't stay missed.
+8. **Light has two lifts in pre-season,** as Regular does.
+9. **Light to Competitive takes four weeks at least,** a step a week: a full second lift, then Regular's conditioning and disc block, then full lifting and disc work, then Competitive.
 
 ## What the skeptical coach changed
 
