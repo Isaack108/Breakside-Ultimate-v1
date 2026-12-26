@@ -107,3 +107,5 @@ A second fresh reviewer reproduced five more problems that affect players. All a
 - **Google's own script** can't be loaded where this was built. The two tests that need it passed there with a stand-in, and run with the real one on GitHub.
 
 **Found after it went live,** by a test that sometimes failed on GitHub: with a second tab open, whichever tab cleared up first got the message that the account was deleted. Now the tab that did it always shows it.
+
+A fresh reviewer then found three mistakes in the first version of that fix, all with two tabs open or storage full, and none of them ever live. Each has a test. Every deletion now has a random ID, so a tab knows which one it started after. Its time wasn't enough: two tabs can share one.

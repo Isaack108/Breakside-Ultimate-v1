@@ -20,6 +20,14 @@ const MON = '2026-03-02', TUE = '2026-03-03', WED = '2026-03-04', NEXT_MON = '20
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 let site, server, browser, players = 0;
 
+// Playwright limits most waits, but not these. Without a limit, one that hangs stops the
+// whole run until GitHub cancels it, and nothing says which step it was.
+function limited(what, work, ms = 30000){
+  let timer;
+  const late = new Promise((_, failed) => { timer = setTimeout(() => failed(new Error('Hung while ' + what)), ms); });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
 before(async () => {
   // The published site, service worker included, so "no signal" is the real thing.
   site = fs.mkdtempSync(path.join(os.tmpdir(), 'breakside-site-'));
@@ -35,7 +43,7 @@ before(async () => {
   browser = await chromium.launch();
 });
 after(async () => {
-  await browser?.close();
+  if(browser) await limited('closing the browser', browser.close());
   server?.close();
   if(site) fs.rmSync(site, { recursive: true, force: true });
 });
@@ -50,12 +58,12 @@ const newPlayer = () => 'player' + (++players) + '-' + process.pid;
 
 async function newDevice(t, { offlineCopy = false } = {}){
   const context = await browser.newContext({ timezoneId: 'America/New_York', locale: 'en-US' });
-  t.after(() => context.close());
+  t.after(() => limited('closing the device', context.close()));
   return {
     context,
     // Opens the app on a date, replacing the page that was open.
     async open(date, { wait = true } = {}){
-      if(this.page) await this.page.close();
+      if(this.page) await limited('closing the page', this.page.close());
       this.page = await context.newPage();
       this.page.on('dialog', d => d.accept());
       await this.setClock(this.page, date);
@@ -75,12 +83,12 @@ async function newDevice(t, { offlineCopy = false } = {}){
     },
     drawn(){ return this.page.waitForSelector('#hp-dv-rows'); },
     async signIn(player){
-      await this.page.evaluate(async who => {
+      await limited('signing in', this.page.evaluate(async who => {
         const { Sync, syncInit } = await import('/js/storage/sync.js');
         await syncInit();
         const A = Sync.fb.auth;
         await A.signInWithCredential(Sync.auth, A.GoogleAuthProvider.credential(JSON.stringify({ sub: who, email: who + '@example.com', email_verified: true })));
-      }, player);
+      }, player));
       this.uid = await this.page.evaluate(async () => (await import('/js/storage/sync.js')).Sync.user?.uid);
       return this;
     },
@@ -686,25 +694,94 @@ test('a second tab stops with the first', async t => {
   assert.equal(await accountNamed(player), null);
 });
 
-test('the tab that deleted the account says so, even if another tab cleared up first', async t => {
-  const phone = await trained(t, newPlayer());
-  await phone.evaluate(async () => {
-    const { deleteDeviceData } = await import('/js/storage/account.js');
-    const { host } = await import('/js/storage/host.js');
-    host.choose = async () => true;
-    // Another tab clears up between the reload being asked for and this page starting again.
-    addEventListener('pagehide', () => localStorage.removeItem('husky__deleting'));
-    deleteDeviceData();
-  });
-  await toastSays(phone, 'All data on this device is deleted');
+// Deletes this device's data, as the button does. The page reloads.
+const deleteHere = d => d.evaluate(async () => {
+  const { deleteDeviceData } = await import('/js/storage/account.js');
+  const { host } = await import('/js/storage/host.js');
+  host.choose = async () => true;
+  setTimeout(deleteDeviceData);   // after this has answered, because the page reloads
+});
+async function secondTab(d){
+  const page = await d.context.newPage();
+  await d.setClock(page, MON);
+  await page.goto(d.page.url());
+  await page.waitForSelector('#hp-dv-rows');
+  return Object.assign(Object.create(d), { page });
+}
+const GONE_HERE = 'All data on this device is deleted';
+
+test('the tab that deleted the data says so, even if another tab cleared up first', async t => {
+  const phone = await newDevice(t);
+  await phone.open(MON);
+  // Another tab clears up between the reload being asked for and this page starting again.
+  await phone.evaluate(() => addEventListener('pagehide', () => {
+    sessionStorage.setItem('test-record', localStorage.getItem('husky__deleting'));
+    localStorage.removeItem('husky__deleting');
+  }));
+  await deleteHere(phone);
+  await toastSays(phone, GONE_HERE);
   // The other tab's signal can arrive late. It must not reload the message away.
-  await phone.evaluate(() => { window.samePage = true; dispatchEvent(new StorageEvent('storage', { key: 'husky__deleting', oldValue: '{"step":"cleanup"}', newValue: null })); });
+  await phone.evaluate(() => {
+    window.samePage = true;
+    dispatchEvent(new StorageEvent('storage', { key: 'husky__deleting', oldValue: sessionStorage.getItem('test-record'), newValue: null }));
+  });
   await phone.page.waitForTimeout(500);
   assert.equal(await phone.evaluate(() => window.samePage), true);
   await phone.page.reload();
   await phone.drawn();
   await phone.page.waitForTimeout(500);
   assert.equal(await phone.page.locator('.hp-toast:has-text("is deleted")').count(), 0, 'said once');
+});
+
+test('a tab that saw one deletion still notices the next', async t => {
+  const phone = await newDevice(t);
+  await phone.open(MON);
+  await deleteHere(phone);
+  await toastSays(phone, GONE_HERE);
+  await phone.tick(0);
+  const other = await secondTab(phone);
+  assert.equal(await other.ticked(), 1);
+  await deleteHere(other);
+  await toastSays(other, GONE_HERE);
+  await until('the first tab to start again, empty', async () => await phone.ticked().catch(() => 1) === 0);
+  await phone.drawn();
+  await phone.tick(1);
+  assert.equal(await (await secondTab(phone)).ticked(), 1, 'the old tick did not come back');
+});
+
+test('a slow tab does not wipe what was logged after the data was deleted', async t => {
+  const phone = await newDevice(t);
+  await phone.open(MON);
+  // The data is being deleted, and a tab starts clearing up but is held for the full 3 seconds.
+  await phone.evaluate(() => localStorage.setItem('husky__deleting', JSON.stringify({ wipe: true, deviceOnly: true, step: 'cleanup', at: 5, id: 5 })));
+  const slow = await phone.context.newPage();
+  await phone.setClock(slow, MON);
+  await slow.addInitScript(() => { indexedDB.deleteDatabase = () => { window.clearing = true; return {}; }; });
+  await slow.goto(phone.page.url());
+  await slow.waitForFunction(() => window.clearing);
+  // Meanwhile this tab finishes, and the player trains.
+  await phone.evaluate(() => localStorage.removeItem('husky__deleting'));
+  await phone.tick(0);
+  assert.equal(await slow.locator('#hp-dv-rows .hp-checkbox').count(), 0, 'the slow tab is still clearing up');
+  await slow.waitForSelector('#hp-dv-rows .hp-checkbox');
+  assert.equal(await (await secondTab(phone)).ticked(), 1);
+});
+
+test('if there is no room to delete this device\'s data, it says so', async t => {
+  const phone = await newDevice(t);
+  await phone.open(MON);
+  await phone.tick(0);
+  await phone.evaluate(() => {
+    let n = 0;
+    for(let size = 1 << 20; size >= 1; size >>= 1) try { for(;;) localStorage.setItem('fill' + (n++), 'x'.repeat(size)); } catch(e){}
+  });
+  await deleteHere(phone);
+  await toastSays(phone, 'Nothing was deleted');
+  assert.equal(await phone.ticked(), 1);
+  await phone.page.reload();
+  await phone.drawn();
+  assert.equal(await phone.ticked(), 1);
+  assert.equal(await phone.page.locator('.hp-toast:has-text("is deleted")').count(), 0);
 });
 
 test('Keep my account never uploads to an account that has gone, nor over newer training', async t => {
@@ -786,7 +863,7 @@ test('deleting an account through Google\'s real window', needsGoogle, async t =
   const phone = await trained(t, player);
   const opened = phone.page.waitForEvent('popup');
   await askToDelete(phone);
-  await (await opened).close();
+  await limited('closing Google\'s window', (await opened).close());
   await toastSays(phone, 'You didn\'t sign in');
   await phone.label('Synced');
   const popup = phone.page.waitForEvent('popup');

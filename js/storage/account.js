@@ -267,9 +267,15 @@ export async function deleteDeviceData(){
 }
 // The rest waits for a fresh page: nothing is in memory then to save it all again.
 function cleanUp(record){
+  const id = Math.random();   // tells this deletion from an earlier or later one
+  if(!setStep(Object.assign({}, record, { id }), 'cleanup') && record.deviceOnly){
+    host.toast(NO_ROOM + ' ' + NOTHING_DELETED, 'error', 9000);
+    return;
+  }
   // Kept for this tab, because another open tab may clear up first.
-  try { sessionStorage.setItem(NEWS, deletedNews(record)); } catch(e){ console.warn(e); }
-  setStep(record, 'cleanup');
+  if((deletionRecord() || {}).id === id){
+    try { sessionStorage.setItem(NEWS, JSON.stringify({ id, text: deletedNews(record) })); } catch(e){ console.warn(e); }
+  }
   location.reload();
 }
 const NEWS = 'husky__deletedNews';
@@ -277,26 +283,28 @@ const deletedNews = record=> record.deviceOnly ? 'All data on this device is del
   : record.wipe ? 'Your account, your cloud data and the data on this device are deleted.'
   : 'Your account and cloud data are deleted. Your data stays on this device.';
 function takeNews(){
-  try { const news = sessionStorage.getItem(NEWS); sessionStorage.removeItem(NEWS); return news || ''; }
-  catch(e){ return ''; }
+  try { const news = JSON.parse(sessionStorage.getItem(NEWS)); sessionStorage.removeItem(NEWS); return news || {}; }
+  catch(e){ return {}; }
 }
-let clearedUpHere = false;   // this page began after the deletion, whichever tab cleared up
+// The ID of the deletion this page started after. A signal about any other means the data here is out of date.
+let startedAfter = null;
 // Runs before the app reads any saved data. Returns what to tell the player.
 export async function finishCleanUp(){
-  const record = deletionRecord();
+  const record = deletionRecord(), news = takeNews();
   if(!record || record.step !== 'cleanup'){
-    const news = takeNews();
-    clearedUpHere = !!news;
-    return news;
+    startedAfter = news.id || null;
+    return news.text || '';
   }
-  clearedUpHere = true;
+  startedAfter = record.id;
   await Promise.race([clearFirebase(), wait(3000)]).catch(e=> console.warn('Firebase\'s copies were not cleared', e));
+  // Another tab may have finished during that wait, and the player logged something new.
+  const now = deletionRecord();
+  if(!now || now.step !== 'cleanup' || now.id !== record.id) return deletedNews(record);
   const ours = [];
   for(let i = 0; i < localStorage.length; i++) ours.push(localStorage.key(i));
   ours.filter(k=> k !== RECORD && (record.wipe ? k.indexOf('husky_') === 0 : ['husky__linkedUid', 'husky__outbox'].indexOf(k) >= 0))
     .forEach(k=> localStorage.removeItem(k));
   forgetDeletion();   // last, so closing the app part-way starts this again
-  takeNews();
   return deletedNews(record);
 }
 // Firebase's own copies: the offline cache of the cloud data, and the sign-in.
@@ -320,8 +328,10 @@ async function clearFirebase(){
 window.addEventListener('storage', e=>{
   if(e.key !== RECORD) return;
   const now = deletionRecord();
-  if(now ? now.step === 'cleanup' : /"step":"cleanup"/.test(e.oldValue || '')){
-    if(!clearedUpHere) location.reload();   // the news can arrive late, and would be lost
+  let about = now;
+  if(!now) try { about = JSON.parse(e.oldValue); } catch(err){ /* no record to go by */ }
+  if(about && about.step === 'cleanup'){
+    if(about.id !== startedAfter) location.reload();   // this page's own can arrive late, and would lose its message
     return;
   }
   if(now && now.step !== 'signIn') stopListening();
