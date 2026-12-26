@@ -59,6 +59,8 @@ const newPlayer = () => 'player' + (++players) + '-' + process.pid;
 async function newDevice(t, { offlineCopy = false } = {}){
   const context = await browser.newContext({ timezoneId: 'America/New_York', locale: 'en-US' });
   t.after(() => limited('closing the device', context.close()));
+  // The emulator's account chooser works without its styling, which comes from other sites.
+  await context.route(/^https:\/\/(unpkg|fonts\.googleapis)\.com\//, r => r.fulfill({ body: '', contentType: r.request().resourceType() === 'script' ? 'text/javascript' : 'text/css' }));
   return {
     context,
     // Opens the app on a date, replacing the page that was open.
@@ -854,7 +856,10 @@ test('with storage full, nothing is deleted', async t => {
 // is blocked they are skipped, except on GitHub, where nothing may be skipped.
 const googleReachable = !!process.env.CI || await fetch('https://apis.google.com/js/api.js').then(r => r.ok, () => false);
 const needsGoogle = { skip: googleReachable ? false : 'apis.google.com is blocked here' };
+// The chooser draws its accounts first, then loads a script from unpkg.com, and only after that listens
+// for clicks. On a slow connection to that site a click was lost and the window stayed open.
 async function chooseGoogle(page, player){
+  await page.waitForLoadState('load');
   await page.locator('.js-reuse-account', { hasText: player + '@example.com' }).first().click();
 }
 
