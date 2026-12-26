@@ -456,6 +456,14 @@ Replaces "Firestore is the source of truth, with an offline cache" below, and sa
 - **Signing out unlinks the device.** Its data stays, and it carries on as one without an account.
 - **Checked on a real iPhone by the owner, 2026-12-22:** Google sign-in reached "Synced", and an exercise ticked in airplane mode survived a restart and appeared on a second device after reconnecting.
 
+### The privacy page is checked against the code
+
+`privacy.html` is a file of its own with no script, so it has an address to link to and opens with no signal.
+
+- **`tests/privacy.test.js` keeps it true.** It fails when the app starts to contact a new address, or save a new key, setting, or check-in, event, test, activity or limit field, and when the page changes without its date. Check the page first, then update the test. Fields nested deeper can still slip through.
+- **What Google keeps, and for how long,** comes from [Firebase's privacy page](https://firebase.google.com/support/privacy) (checked 2026-12-26). The 180 days for saved training data comes from [Google Cloud's data terms](https://cloud.google.com/terms/data-processing-addendum), section 6.1.
+- **Not read by a lawyer.** Do that before the app is sold: consent for health data and players' legal rights are the likely gaps.
+
 ### Deleting an account deletes the cloud data first
 
 The account goes last, because nobody could reach the data without it. The [plan](plans/phase-2-account-deletion.md) says how each step can fail.

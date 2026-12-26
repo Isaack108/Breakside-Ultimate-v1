@@ -8,6 +8,7 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | File | What it is |
 |---|---|
 | `breakside.html` | The page: its layout and styles. It loads the code in `js/`. |
+| `privacy.html` | The privacy page. It uses no code and opens with no signal. |
 | `js/` | The code, as plain JavaScript modules: no build step. `engine/` plans the training, `storage/` saves and syncs it, `ui/` draws it. |
 | `vendor/firebase/` | Google's Firebase library, kept here so the app never waits for another site. |
 | `firestore.rules` | Who can read and write what in the cloud. [Published by hand](#publishing-the-security-rules). |
@@ -141,6 +142,10 @@ installed app each keep separate logs, so pick one and see
 Signed in with Google, your history lives in your own private space in the cloud
 (Firestore), and each device keeps a copy that works with no signal. See
 [Cloud sync](#cloud-sync-use-it-on-several-devices).
+
+The [privacy page](https://breakside-ultimate-v1.firebaseapp.com/privacy.html) says what
+is saved, who can see it and how to delete it. In the app it is linked from
+**Athlete → Data, Backup & Sync** and the **Guide**.
 
 ---
 

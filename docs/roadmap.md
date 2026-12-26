@@ -6,7 +6,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 |---|---|---|
 | 0 | Foundation and hosting | Done |
 | 1 | Logic research and the change-plan build order | Done |
-| 2 | Removing Strava support, privacy page and account deletion | In progress |
+| 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Not started |
 | 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Not started |
 | 5 | Timer alerts and release | Not started |
@@ -25,7 +25,7 @@ Three pull requests, in this order:
 
 1. **Remove Strava sync and its proxy** ([decision](decisions.md#the-strava-proxy-and-strava-support-will-be-removed)). Logging an activity by hand stays. Done.
 2. **Account deletion** that also deletes the player's cloud data ([decision](decisions.md#deleting-an-account-deletes-the-cloud-data-first)). Done.
-3. **Privacy page** in plain language, matching what the app stores and sends. It comes last so that it describes the finished app.
+3. **Privacy page** in plain language, matching what the app stores and sends ([decision](decisions.md#the-privacy-page-is-checked-against-the-code)). It came last so that it describes the finished app. Done.
 
 The privacy page and account deletion are here so they are done well before Phase 5's audit.
 
@@ -122,4 +122,5 @@ The rest timer already vibrates where the phone allows it, as well as beeping. T
 2. Clinician review of the injury and illness advice, of the check-in's sore-spot rule, of what the groin limit covers, of whether a sore shoulder needs a limit of its own, and of when low check-ins suggest seeing a clinician ([why](research/change-plan.md#still-open))
 3. Audit the app against [vision.md](vision.md)
 4. Use it for a real week
-5. Tag v1.0
+5. Link the [privacy page](../privacy.html) from Google's sign-in screen, in the owner's Google Cloud console
+6. Tag v1.0

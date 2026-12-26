@@ -59,7 +59,7 @@ function startWorker(source, { device = new Map(), network = async () => new Res
 function copyOfProject(t){
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'breakside-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for(const f of ['breakside.html', 'manifest.json', 'sw.js', 'js', 'icons', 'fonts', 'tools', 'vendor']){
+  for(const f of ['breakside.html', 'privacy.html', 'manifest.json', 'sw.js', 'js', 'icons', 'fonts', 'tools', 'vendor']){
     fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   }
   return dir;

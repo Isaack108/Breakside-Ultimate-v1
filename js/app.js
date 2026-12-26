@@ -153,6 +153,12 @@ $('#hp-reset-games-btn').onclick = async ()=>{
   renderDays();
 };
 
+// The privacy page replaces the app on screen, and an unsaved check-in would go with it.
+document.addEventListener('click', e=>{
+  const link = e.target.closest && e.target.closest('a[href="privacy.html"]');
+  if(link && dayForm.dirty && !confirm('Discard your unsaved check-in changes?')) e.preventDefault();
+});
+
 window.addEventListener('unhandledrejection', (e)=>{
   console.error(e.reason);
   toast('Something went wrong: ' + ((e.reason && e.reason.message) || e.reason), 'error');

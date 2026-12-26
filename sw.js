@@ -14,6 +14,7 @@ const HASHES = {};
 // A new file in js/ has to be added here; tests/offline.test.js checks the list.
 const FILES = [
   'breakside.html',
+  'privacy.html',
   'manifest.json',
   'icons/apple-touch-icon.png',
   'icons/icon-192.png',
