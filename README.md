@@ -880,7 +880,7 @@ missed. Everything you logged is kept.
 **Deleting your account** is in the same card. First open the app on your other
 devices and wait for **Synced**. Then tap **Delete account** and choose whether to
 keep the data on this device. Google asks you to sign in again, and then your cloud
-data and account are deleted for good. It needs a connection. If it is interrupted,
+data and account are deleted for good. Only an empty record with a random ID stays. It needs a connection. If it is interrupted,
 the card shows how far it got and lets you finish, or keep the account. Your other
 devices stop syncing and keep their own copy. If one says you were signed out, tap
 **Use without an account**.

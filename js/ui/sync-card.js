@@ -49,7 +49,7 @@ export function renderSyncCard(){
     'signed-out': linked ? 'Signed out. Sign in again to keep syncing. If you deleted your account on another device, tap <b style="color:var(--ink)">Use without an account</b>. Your data stays here.' : 'This device only. Sign in to sync it.',
     connecting: 'Connecting…',
     syncing: 'Syncing…',
-    deleting: !deleting ? '' : deleting.step === 'account' ? 'Your cloud data is deleted, but your account isn\'t yet.' : 'Deleting your account. If this stays here, it was interrupted.',
+    deleting: !deleting ? '' : deleting.step === 'account' ? 'Your cloud data is deleted, but maybe not your account.' : 'Deleting your account. If this stays here, it was interrupted.',
     synced: 'Synced' + (Sync.user && Sync.user.email ? ' as ' + esc(Sync.user.email) : '') + '.',
     offline: 'Offline — changes are saved here' + (linked ? ' and upload when you reconnect.' : '.'),
     error: 'Problem: ' + esc(syncError())
@@ -90,7 +90,7 @@ export function renderSyncCard(){
 
   const on = (id, fn)=>{ const b = $('#' + id, el); if(b) b.onclick = fn; };
   on('hp-sync-signin', ()=> syncSignIn());
-  on('hp-sync-now', ()=>{ syncNow(); toast('Syncing…'); });
+  on('hp-sync-now', ()=>{ syncNow(); toast(syncState() === 'deleting' ? 'Checking…' : 'Syncing…'); });
   on('hp-sync-signout', ()=> syncSignOut().catch(syncFail));
   ['hp-delete-account', 'hp-delete-finish'].forEach(id=> on(id, ()=> deleteAccount().catch(syncFail)));
   on('hp-delete-keep', ()=> keepAccount().catch(e=>{ console.error(e); toast('That needs a connection. Try again when you have signal.', 'warn'); }));

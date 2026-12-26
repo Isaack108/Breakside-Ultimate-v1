@@ -8,7 +8,7 @@
 // the outbox. The screen never waits for any of this, because on a weak signal
 // Firebase can take a minute to start; only scoring past days does (historyMode).
 import { isObj } from '../util.js';
-import { deletionUnderway, finishOnThisDevice, resumeDeletion } from './account.js';
+import { accountExists, deletionUnderway, finishOnThisDevice, resumeDeletion } from './account.js';
 import { exportBackup } from './backup.js';
 import { changedEntries, docOf, joinDoc, splitValue, toDocs } from './cloud-docs.js';
 import { host } from './host.js';
@@ -205,13 +205,18 @@ async function leaveDeletedAccount(snap){
   Sync.accountGone = true;
   clearTimeout(Sync.flushTimer);
   const mine = snap.docs.map(d=> d.id).filter(id=> sentDocs.has(id));
-  try { if(mine.length) await cloudWrite(mine); }
-  catch(e){
-    console.error(e);
-    if(e && e.code === 'unavailable'){ Sync.accountGone = false; stopListening(); repaint(); return; }   // tried again when it is back
+  const user = Sync.user;
+  while(mine.length && Sync.user === user){
+    try { await cloudWrite(mine); break; }
+    catch(e){
+      console.warn(e);
+      if(!e || e.code !== 'unavailable') break;
+      await new Promise(r=> setTimeout(r, 10000));   // no signal
+    }
   }
+  if(Sync.user !== user) return;
   await unlink();
-  await host.choose('Your account was deleted', 'It was deleted on another device, so this one has stopped syncing. Your data on this device is still here. You can keep using the app without an account.',
+  await host.choose('Your cloud data was deleted', 'It was deleted on another device, so this one has stopped syncing. Your data on this device is still here. You can keep using the app without an account.',
     [{ label:'OK', value:true, cls:'save' }]);
 }
 
@@ -387,6 +392,7 @@ async function linkDevice(user){
         [{ label:'Finish deleting', value:'finish', cls:'save' }, { label:'Use this account again', value:'again', cls:'cancel' }]);
       if(Sync.user !== user) return;
       if(next === 'finish'){ finishOnThisDevice(user).catch(syncFail); return; }
+      if(!await accountExists()){ host.toast('That account has already been deleted. You can sign in again to start a new one.', 'warn', 9000); return; }
       await cloudWrite([MARKER]);
     }
     let use = 'device';

@@ -606,7 +606,7 @@ test('closing the app part-way never brings the cloud copy back, and it can be f
   // The account can't be deleted: the data goes, the account stays.
   await phone.context.route('**/accounts:delete**', r => r.abort());
   await deleteWithGoogle(phone, player);
-  await toastSays(phone, 'the account isn');
+  await toastSays(phone, 'confirm that the account is');
   assert.equal(await step(phone), 'account');
   assert.ok(await onlyMarker(phone.uid));
   // Reopened, and used: still nothing goes up.
@@ -632,7 +632,7 @@ test('closing the app part-way never brings the cloud copy back, and it can be f
   assert.equal(back.deleted, undefined);
   // Again, and finished after reopening.
   await deleteWithGoogle(phone, player);
-  await toastSays(phone, 'the account isn');
+  await toastSays(phone, 'confirm that the account is');
   await phone.context.unroute('**/accounts:delete**');
   await phone.open(MON);
   await phone.page.click('#hp-sync-pill');
@@ -684,6 +684,71 @@ test('a second tab stops with the first', async t => {
   await phone.page.waitForTimeout(1000);
   assert.ok(await onlyMarker(phone.uid));
   assert.equal(await accountNamed(player), null);
+});
+
+test('Keep my account never uploads to an account that has gone, nor over newer training', async t => {
+  // The account was deleted, but the answer was lost.
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  await phone.context.route('**/accounts:delete**', async r => { await r.fetch(); await r.abort(); });
+  await deleteWithGoogle(phone, player, 'and data on this device');
+  await toastSays(phone, 'confirm that the account is');
+  assert.equal(await accountNamed(player), null);
+  await phone.page.click('#hp-delete-keep');
+  await toastSays(phone, 'Your data stays on this device');
+  assert.equal(await phone.ticked(), 1);
+  assert.ok(await onlyMarker(phone.uid));
+
+  // Another device started the account again.
+  const other = newPlayer();
+  const old = await trained(t, other);
+  await old.context.route('**/accounts:delete**', r => r.abort());
+  await deleteWithGoogle(old, other);
+  await toastSays(old, 'confirm that the account is');
+  const laptop = await newDevice(t);
+  await laptop.open(MON);
+  await laptop.tick(0);
+  await laptop.tick(1);
+  await laptop.signIn(other);
+  await laptop.page.click('#hp-choice-foot >> text=Use this account again');
+  await laptop.label('Synced');
+  await old.page.click('#hp-delete-keep');
+  await old.page.click('#hp-choice-foot >> text=Use cloud data');
+  await old.label('Synced');
+  assert.equal(await laptop.ticked(), 2);
+  assert.equal((await old.stored('check:' + MON)).length, 2);
+  assert.equal((await cloudOf(old.uid))['days-2026-03']['check:' + MON].length, 2);
+});
+
+test('only one tab can delete at a time', async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  const tab = await phone.context.newPage();
+  await phone.setClock(tab, MON);
+  await tab.goto(phone.page.url());
+  await until('the second tab: Synced', async () => (await tab.textContent('#hp-sync-pill')).includes('Synced'));
+  await phone.page.click('#hp-sync-pill');
+  await phone.page.click('#hp-delete-account');
+  await phone.page.waitForSelector('#hp-choice-modal.open');
+  await tab.bringToFront();
+  await tab.click('#hp-sync-pill');
+  await tab.click('#hp-delete-account');
+  await toastSays({ page: tab }, 'already being deleted');
+  assert.equal(await tab.locator('#hp-choice-modal.open').count(), 0);
+  assert.equal(await step(phone), null);
+});
+
+test('with storage full, nothing is deleted', async t => {
+  const player = newPlayer();
+  const phone = await trained(t, player);
+  await phone.evaluate(() => {
+    let text = 'x'.repeat(1 << 20);
+    for(let i = 0; text; i++) try { localStorage.setItem('filler' + i, text); } catch(e){ text = text.slice(0, text.length >> 1); }
+  });
+  await deleteWithGoogle(phone, player, 'and data on this device');
+  await toastSays(phone, 'storage is full');
+  assert.ok(await accountNamed(player));
+  assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 1);
 });
 
 // The rest use Google's real window, or real page change, up to the emulator's own
