@@ -8,13 +8,16 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Players choose a training goal
 
-Decided by the owner on 2026-12-25. Not built yet: it is PR 26 of the [change plan](research/change-plan.md#training-goals), which has the proposed amounts and the open questions.
+Decided by the owner on 2026-12-25, with the three safety answers below on 2026-12-26. Built in [PR 26](plans/pr-26.md).
 
 - **Three goals:** Competitive (today's full plan), Regular (fewer extra sessions) and Light (low-time, to stay healthy and play).
 - **This replaces the decision to leave plans by experience level out of v1.0.** [vision.md](vision.md) listed them as out of scope, and now has training goals as a must-have.
 - **The goal changes how much is planned, never which exercises a player is ready for.** Everyone still starts in Foundation, earns stages the same way and does the eight beginner lifting sessions. Nobody can skip ahead by saying they have experience.
 - **Every goal keeps the prevention core,** and at least one strength session and one speed session a week.
 - **Trained weeks, streaks and the training score are judged against the chosen plan,** so a player on a Light plan is never treated as missing work.
+- **Light has one lift a week in the off-season too.** It keeps Light short. One a week holds strength but builds it slowly, and the app says so.
+- **Build and Advanced ask for finished lifts as well as weeks:** 12 and 24, the same for every goal. Eight weeks of Light hold 8 lifts, not 16, and those stages lead to harder jumps.
+- **Moving up a goal starts on a Monday and adds sessions over a few weeks,** never during a taper, just after time away or partway through a week.
 
 ### Build-order pull requests are built and merged without waiting for the owner
 

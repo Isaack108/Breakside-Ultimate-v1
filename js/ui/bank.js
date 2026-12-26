@@ -1,9 +1,10 @@
 // The Exercises tab: filters, search and how-tos for the whole bank.
 import { COLOR_ORDER, COLORS, EXERCISES, findExercise } from '../data.js';
-import { esc } from '../util.js';
+import { esc, mondayOf } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import { bankDate, doseLift, hasAdvancedLifts, isFirstLift, LIFT_KINDS, liftingStep, onBarbells } from '../engine/lifting.js';
 import { easedAreas, exerciseBlocked, limits } from '../engine/limits.js';
+import { throwWeeksBefore } from '../engine/goals.js';
 import { isShuttle } from '../engine/repeat-sprints.js';
 import { weeksTrainedBefore } from '../engine/scoring.js';
 import { doseThrow, stepAfter } from '../engine/throwing.js';
@@ -20,7 +21,7 @@ let searchTerm = '';
 const openHowIds = new Set();
 
 // The sets and reps shown for an exercise: what you would do today.
-const bankVol = ex => volFor(doseThrow(doseLift(ex, bankDate(ex)), stepAfter(weeksTrainedBefore(todayStr))));
+const bankVol = ex => volFor(doseThrow(doseLift(ex, bankDate(ex)), stepAfter(throwWeeksBefore(mondayOf(todayStr), weeksTrainedBefore(todayStr)))));
 
 export function renderFilterRow(){
   const el = $('#hp-filter-row');

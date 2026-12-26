@@ -5,7 +5,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | Phase | What it covers | Status |
 |---|---|---|
 | 0 | Foundation and hosting | Done |
-| 1 | Logic research and the change-plan build order | In progress |
+| 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Not started |
 | 3 | Day controls | Not started |
 | 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Not started |
@@ -17,7 +17,7 @@ Done. The decisions behind it are in [decisions.md](decisions.md).
 
 ## Phase 1: logic research and the build order
 
-The [research report](research/field-sports-training.md) and [engine audit](research/engine-audit.md) are done. So are PRs 1 to 25 of the [build order](research/change-plan.md#build-order), which fixed all the Phase 1 known issues. What remains is PR 26, [training goals](research/change-plan.md#training-goals).
+The [research report](research/field-sports-training.md) and [engine audit](research/engine-audit.md) are done. So are PRs 1 to 26 of the [build order](research/change-plan.md#build-order), which fixed all the Phase 1 known issues and added [training goals](research/change-plan.md#training-goals).
 
 ## Phase 2: Strava removal, privacy and account deletion
 
@@ -49,7 +49,7 @@ Everything below is a must-have for v1.0.
 Not built yet (checked 2026-12-24): a new player lands straight on Today. Setup asks for:
 
 - confirmation that the player is 18 or older
-- their training goal: "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds ([why](decisions.md#players-choose-a-training-goal)). It can be changed in settings. [PR 26](research/change-plan.md#training-goals) builds the plans and a setting for the goal first, so setup only has to ask.
+- their training goal: "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds ([why](decisions.md#players-choose-a-training-goal)). It can be changed in settings. [PR 26](research/change-plan.md#training-goals) built the plans and the setting, so setup only has to ask, and to give Regular to a new player who skips the question.
 - their schedule of games and practices
 - season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). The plan uses them already, and a card on Today asks for them until setup exists. Setup can reuse `js/ui/season.js`.
 - their watch

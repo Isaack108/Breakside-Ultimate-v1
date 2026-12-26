@@ -9,6 +9,7 @@ import {
 import { historyMode } from '../storage/sync.js';
 import { doseJumps, isJump, JUMPS_CAT, jumpsFor, sameJumpSlot } from './build.js';
 import { getEventPhase, levelSet, sessionOn } from './calendar.js';
+import { goalLimits, plannedWithoutGoal } from './goals.js';
 import { GAMES_AROUND } from './season.js';
 import { applyCheckIn, countsLeft, removedUnits } from './check-in.js';
 import { clearOfHardDays, leftForTaper } from './hard-days.js';
@@ -409,9 +410,11 @@ export async function loadWeekData(mondayStr){
     if(!overridesCache[date]) await loadDayOverrides(date);
     if(!checklistCache[date]) await loadDayChecklist(date);
   }
+  const mode = historyMode();
+  // Finished days that a version without training goals planned in full are planned again.
+  if(mode !== 'wait' && goalLimits(mondayStr)) dates.forEach(d=>{ if(canSnapshot(d) && plannedWithoutGoal(d)) planCache[d] = null; });
   let week = computeCustomWeek(dates);
   let rowsByDate = buildWeekRows(week.days);
-  const mode = historyMode();
   if(mode !== 'wait') week.days.forEach(d=>{
     // A practice is the day's work, even one that a taper or recovery window hides.
     const played = !d.status.isOff && sessionOn(d.dateStr) === 'practice';

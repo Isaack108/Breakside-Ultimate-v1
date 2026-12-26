@@ -236,8 +236,9 @@ const JUMPED = Object.fromEntries(['2026-02-24', '2026-02-17', '2026-02-10', '20
 async function atGate(n, results = PASSED){
   const app = await openApp({ now: MON + 'T09:00', seed: JUMPED });
   app.set('settings.foundationStart', '2025-06-02');
-  app.set('compliance', Object.fromEntries(Array.from({ length: n }, (_, i) =>
-    [app.call('addDays', MON, -7 * (i + 1)), { p: 10, d: 8, status: 'complete', op: 5, od: 5, land: true }])));
+  // Two lifting days a week.
+  app.set('compliance', Object.fromEntries(Array.from({ length: n }, (_, i) => [0, 2].map(day =>
+    [app.call('addDays', MON, day - 7 * (i + 1)), { p: 10, d: 8, status: 'complete', op: 5, od: 5, land: true }])).flat()));
   app.set('tests', [results]);
   return app;
 }

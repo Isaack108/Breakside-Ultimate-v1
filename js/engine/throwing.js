@@ -5,6 +5,7 @@ import { findExercise } from '../data.js';
 import { daysBetween, mondayOf } from '../util.js';
 import { checklistCache, events, overridesCache, readinessCache, settings, todayStr } from '../storage/state.js';
 import { taperOn } from './calendar.js';
+import { throwWeeksBefore } from './goals.js';
 import { exerciseBlocked, loadsAny, loadsHard } from './limits.js';
 import { getReadinessScale, saidPain } from './readiness.js';
 
@@ -59,7 +60,7 @@ function armTroubles(before){
 // The step a day of the week is on, or -1 when hard throwing has to wait for an easy
 // throwing day. Days still to come count as done, so later days are planned as if it goes well.
 export function throwStepFor(d, days){
-  const base = eased(d, stepAfter(d.weeks)), monday = days[0].dateStr;
+  const monday = days[0].dateStr, base = eased(d, stepAfter(throwWeeksBefore(monday, d.weeks)));
   const troubles = armTroubles(d.dateStr);
   if(!troubles.length) return base;
   const thrown = Object.keys(checklistCache).filter(date=>date < d.dateStr && hasThrown(date));
@@ -98,6 +99,7 @@ export const throwFits = (d, ex) => !isHardThrow(ex) || (!!d.hardThrows && !(isF
 // easier day in it. The extra step keeps the turns even for someone with a tournament
 // every second week. Easy throwing fills in when limits leave nothing else.
 export function pickThrow(d, cat, week, turn){
+  if(d.easyThrows && !exerciseBlocked(findExercise(EASY_THROWING))) return findExercise(EASY_THROWING);
   const list = cat.list.filter(ex=>d.hardThrows ? isHardThrow(ex) && throwFits(d, ex) : !isHardThrow(ex));
   if(list.length) return list[(d.hardThrows ? week + Math.floor(week / list.length) : week + turn) % list.length];
   const easy = findExercise(EASY_THROWING);
@@ -118,6 +120,7 @@ export const nearTournament = dateStr => !!taperOn(dateStr) || events.some(ev=>
   (daysBetween(ev.end, dateStr) < HARD_THROW_GAP && daysBetween(dateStr, ev.start) < HARD_THROW_GAP));
 const OFF_NOTES = {
   post: 'Your arm rests after a season, so there is no throwing today.',
+  goal: 'Your training goal has no hard throwing, so easier throws stand in today.',
   event: 'No hard throwing around a tournament, so easier throws stand in today.',
   week: 'This week already has a hard throwing day, so easier throws stand in today.',
   arm: 'Hard throwing waits for an easy throwing day with no pain, so easier throws stand in today.',

@@ -10,6 +10,7 @@ import {
 } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, sessionOn } from './calendar.js';
+import { hasGoal } from './goals.js';
 import { exerciseBlocked, isAdvanced, isBuild } from './limits.js';
 import { saidIll, saidPain } from './readiness.js';
 import { boxCleanSince, checkCleanSince, landingsKeptSmall, oneLegLandingsOff, retestOn, uncleanCheck, uncleanFor } from './fitness-tests.js';
@@ -18,7 +19,7 @@ import { hasThrown } from './throwing.js';
 
 // Empty days before the app asks, before a two-week return, a four-week one, and before
 // Advanced's reactive jumps also wait for a landing check.
-const GAP = 5, LONG_GAP = 14, LONGER_GAP = 28, LANDING_CHECK_GAP = 56;
+const GAP = 5, GAP_WITH_REST = 7, LONG_GAP = 14, LONGER_GAP = 28, LANDING_CHECK_GAP = 56;
 const LANDING_CHECK_AFTER = 21;   // days back before that check counts
 // The share of the sets each week, by how many weeks the return takes.
 const SHARES = { 1: [0.5], 2: [0.5, 0.7], 4: [0.5, 0.7, 0.8, 0.9] };
@@ -41,8 +42,9 @@ const WEEK_NEEDS = 2;             // days trained for a week of the return to co
 const TRAINED_LASTS = 14;         // days "I kept training" holds without a tick
 const NOTHING_LOGGED = 14;        // days with only unticked practices before the app asks
 
-const start = () => ({ started:false, idle:0, resting:0, unlogged:0, answered:false, ret:null, ill:0, hurt:null, answeredOn:null, accelerate:false, jumpsFrom:null, shortEnd:null });
+const start = () => ({ started:false, idle:0, resting:0, free:0, unlogged:0, answered:false, ret:null, ill:0, hurt:null, answeredOn:null, accelerate:false, jumpsFrom:null, shortEnd:null });
 const awayDays = st => st.idle >= GAP ? st.idle : 0;
+export const isAway = st => awayDays(st) > 0;
 const longer = (ret, days) => Math.max(ret ? ret.weeks : 0, days >= LONGER_GAP ? 4 : 2);
 // The return a player is in, counting one that starts today.
 const returnNow = st => awayDays(st) >= LONG_GAP ? { weeks: longer(st.ret, st.idle), week: 0 } : st.ret;
@@ -68,7 +70,7 @@ function pastDay(date, active){
   const ticked = hasTicks(date) || (!!c && (c.od || 0) + (c.sd || 0) + (c.vd || 0) > 0);
   const isEvent = !!phase && phase.phase === 'event';
   return { logged: ticked || active.has(date) || (!!c && (c.status === 'external' || (c.status !== 'played' && c.d > 0))),
-    session: isEvent || (c ? c.status === 'played' : sessionOn(date) === 'practice'), rest: isPostDay(date) || (!!phase && !isEvent), accelerated: !!c && !!c.acc };
+    session: isEvent || (c ? c.status === 'played' : sessionOn(date) === 'practice'), rest: isPostDay(date) || (!!phase && !isEvent), free: !!c && c.status === 'none' && !c.p && hasGoal(mondayOf(date)), accelerated: !!c && !!c.acc };
 }
 // The Monday after the easy weeks at the end of a season starts a return, however much of them
 // the player did, because none of them had a sprint or a jump.
@@ -107,18 +109,23 @@ function closeDay(st, date, day){
       if(st.idle >= LANDING_CHECK_GAP) st.jumpsFrom = date;
     }
     if(st.ill) st.ill--;
-    Object.assign(st, { started:true, idle:0, resting:0, unlogged:0, answered:false });
+    Object.assign(st, { started:true, idle:0, resting:0, free:0, unlogged:0, answered:false });
   } else {
     if(st.started && !isPostDay(date)) st.unlogged++;
     if(day.session){
       st.started = true;
       // A practice nobody ticked keeps a gap short, but can't end one of two weeks or more:
       // a repeating schedule goes on while its player is away or ill.
-      if(awayDays(st) < LONG_GAP){ st.idle = Math.min(st.idle, 0); st.resting = 0; st.answered = false; }
+      if(awayDays(st) < LONG_GAP){ st.idle = Math.min(st.idle, 0); st.resting = st.free = 0; st.answered = false; }
     } else if(st.started){
       // Rest around a tournament or after a season is the plan, so it only counts once a gap has started.
-      if(day.rest && !awayDays(st)) st.resting++;
-      else if(++st.idle === GAP) st.idle += st.resting;
+      // So do the days a training goal leaves empty, or one missed session could look like a gap: they
+      // start one only once a week has passed with nothing.
+      if(awayDays(st)) st.idle++;
+      else {
+        if(day.rest) st.resting++; else if(day.free) st.free++; else st.idle++;
+        if(st.idle >= GAP || (st.free && st.idle + st.free >= GAP_WITH_REST)){ st.idle += st.resting + st.free; st.resting = st.free = 0; }
+      }
     }
   }
   if(day.accelerated){ st.hurt = null; st.accelerate = false; }

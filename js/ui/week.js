@@ -7,6 +7,7 @@ import {
 } from '../storage/state.js';
 import { getEffectiveStatus, levelSet } from '../engine/calendar.js';
 import { practiceAdvice } from '../engine/check-in.js';
+import { goalLimits, goalOn, GOALS } from '../engine/goals.js';
 import { tookHardNote } from '../engine/hard-days.js';
 import { LAST_LIFT_DAY } from '../engine/taper.js';
 import { effortDrops, onBarbells } from '../engine/lifting.js';
@@ -173,15 +174,16 @@ export async function renderDays(){
   const phaseLabel = SEASON_PHASES[phase].label;
   const season = seasonNow(weekAnchor), seasonSrc = seasonSource(season.why);
 
+  const goal = GOALS.find(g=>g.key === goalOn(dates[0])), free = days.filter(d=>d.isRest && !d.status.isOff);
   $('#hp-week-explain').innerHTML =
-    '<b>' + phaseLabel + seasonSrc + ' · progression week ' + progWeek + '/4' + (deload ? ' · deload' : '') + '</b><br>' +
+    '<b>' + (goalLimits(dates[0]) ? goal.label + ' goal · ' : '') + phaseLabel + seasonSrc + ' · progression week ' + progWeek + '/4' + (deload ? ' · deload' : '') + '</b><br>' +
     (post ? 'One light lift and up to two easy aerobic sessions, and short prevention work.' : 'Targets — Orange ' + targets.orangeTarget + ' · Red ' + targets.redTarget + ' · Blue ' + targets.blueTarget +
     ' · Skill ' + targets.skillTarget + ' units. Red is set by ' + highIntensityCount + ' high-intensity game' +
     (highIntensityCount===1?'':'s') + '; Blue scales inversely to ' + totalGameLoad + ' game-load points. ' +
     (taperFor ? 'This is a taper week, so both are smaller; ' : week.minLifts > 0 && targets.redTarget > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?'':'s') + ' and one speed session are kept every week' + (days.some(d=>d.speedPart) ? ', and this week the speed session is split over two short days; ' : '; ')
       : week.minLifts > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?' is':'s are') + ' kept every week (your limits leave no speed work); '
       : targets.redTarget > 0 ? 'One speed session is kept every week (your limits leave no lifting); ' : '') +
-    (week.restDay ? 'rest day: ' + week.restDay.day + '.' : 'rest: a day you marked off.')) +
+    (free.length > 1 ? 'rest days: ' + free.map(d=>d.day.slice(0,3)).join(', ') + '.' : week.restDay ? 'rest day: ' + week.restDay.day + '.' : 'rest: a day you marked off.')) +
     (isRecoveryWeek ? ' <b style="color:var(--green)">Recovery week detected.</b>' : '');
 
   let phaseBanner = '';
