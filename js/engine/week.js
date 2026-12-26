@@ -159,7 +159,7 @@ function buildWeekRows(days){
           if(above && cat.placed) return;
           if(plain) cat = plain;
           // The plain lift that stands in for a lift-and-jump pair is of a kind Advanced no longer plans.
-          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && color === 'orange' ? { list: cat.list.filter(x=>!exerciseBlocked(x)) } : null);
+          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && color === 'orange' ? { list: cat.list.filter(x=>!exerciseBlocked(x) && !isAboveStage(x, cat)) } : null);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
           // and flying sprints to nothing: the rest of their category is all-out sprints.
@@ -521,7 +521,7 @@ export async function setDayOff(dateStr, off){
     if(own || (kept && kept.why !== 'open' && !unticked && fitsAgain(d, status, week.days))){
       await turnDayOn(dateStr, kept, locked);
       // Limits, or a stage gone back from, that came while it was off.
-      if(dateStr >= todayStr) await (STAGES.indexOf(planCache[dateStr].tier) > STAGES.indexOf(settings.tier) ? refreezeLiveDays() : limitLiveDays([mondayOf(dateStr)]));
+      if(dateStr >= todayStr) await (STAGES.indexOf(planCache[dateStr].tier) > STAGES.indexOf(settings.tier) ? refreezeLiveDays(dateStr) : limitLiveDays([mondayOf(dateStr)]));
     }
     else await saveDateStatus(dateStr, { level, off });
     return;
@@ -559,7 +559,7 @@ function strainOn(date, days, storedOnly){
 // both would be more than the week asks for, or if a day next to it has since got sprints or a lift.
 function fitsAgain(d, { kept, beside }, days){
   const ticked = checklistCache[d.dateStr] || new Set(), logged = overloadLog[d.dateStr] || {}, kinds = ['red', 'orange', 'blue'];
-  if(!planIsOpen(kept) || kept.rows.some(r=>kinds.indexOf(r.color) >= 0 && (ticked.has(r.slotKey) || logged[r.slotKey]))) return true;
+  if(!planIsOpen(kept) || kept.rows.some(r=>kinds.indexOf(r.color) >= 0 && (ticked.has(r.slotKey) || logged[r.slotKey] || setLogged(d.dateStr, r.slotKey, r.exId)))) return true;
   if((kept.counts.red || kept.counts.orange) && BESIDE.some((n, i)=>strainOn(addDays(d.dateStr, n), days, true).some(c=>beside[i].indexOf(c) < 0))) return false;
   return kinds.every(c=>{
     const elsewhere = days.reduce((sum, x)=>sum + (x !== d && x.plan && !wasMissed(x.dateStr) ? x.counts[c] : 0), 0);
@@ -593,9 +593,9 @@ export function annotateRows(d, rows){
 export async function tickRows(d, rows, picked, on){
   await freezeDay(d, rows, 'started');
   await saveTicks(d.dateStr, Object.fromEntries(picked.map(r=>[r.slotKey, on ? r.ex.id : null])));
-  // Taking a tick back brings in the stand-in while a limit rules the exercise out, and the
-  // original once none does. The day has to hold it.
-  if(limitsActive() || planCache[d.dateStr].whole) await limitLiveDays([mondayOf(d.dateStr)]);
+  // Taking a tick back brings in the stand-in while a limit or the player's stage rules the exercise
+  // out, and the original once none does. The day has to hold it.
+  if(!on || limitsActive() || (planCache[d.dateStr] || {}).whole) await limitLiveDays([mondayOf(d.dateStr)]);
 }
 
 const DAYS_LOCKED_AHEAD = 28;
@@ -635,13 +635,13 @@ export async function limitLiveDays(mondays){
   }
 }
 // The same days take a stage, or the first lifts, that you have gone back to. Their whole plan goes, because
-// undoing a limit must not bring the harder work back.
-export async function refreezeLiveDays(){
-  for(const m of await liveMondays()){
+// undoing a limit must not bring the harder work back. `only` is the one day to do it for.
+export async function refreezeLiveDays(only){
+  for(const m of only ? [mondayOf(only)] : await liveMondays()){
     const data = await loadWeekData(m);
     for(const d of data.week.days){
       const plan = planCache[d.dateStr];
-      if(!plan || d.dateStr < todayStr) continue;
+      if(!plan || d.dateStr < todayStr || (only && d.dateStr !== only)) continue;
       planCache[d.dateStr] = null;   // freezeDay only writes a day that is not already frozen
       await freezeDay(d, data.rowsByDate[d.dateStr] || [], plan.why);
       if(!plan.did || !planCache[d.dateStr]) continue;

@@ -365,6 +365,7 @@ Phase 3, part 2 ([plan](plans/phase-3-limits-on-a-started-day.md)), built. Decid
 - **Not work that has since become too hard.** A leg limit closes Build's newest step for that week, and going back a stage or to the first lifts is a choice of its own. Undoing the limit brings none of that work back.
 - **A day started or locked while a limit was already on keeps its plan** when the limit goes. It was planned around it, and a started day never grows.
 - **When a swapped-in exercise hurts, the original comes back only if the limit allows it.** Saying that rows hurt rules out pull-ups too, so the slot gets another row.
+- **Taking the tick off an exercise above your stage never brings in another one above it.** Before, it could offer a Foundation player one of Advanced's lift-and-jump pairs.
 - **On the previous version,** a ticked exercise that is then skipped still shows as its stand-in, as it always did there.
 
 ### Injury limits cover every exercise, and there is one for the groin

@@ -65,7 +65,7 @@ const tooHardFor = slot => slot === SORE_SLOT ? badForSpot : slot === BACK_SLOT 
 // lift behind an Advanced lift-and-jump pair, or an easy run for conditioning, unless
 // the day already has one. Null when nothing fits. `tooHardNow` is what the day can't have,
 // and the planned exercise comes back if only a swap was too hard.
-// `done` is the exercise it was already ticked for, which it stays.
+// `done` is the exercise it was already ticked for, which it stays. If that was a swap, Auto goes back to the one planned.
 export function easierRow(r, rows, overrides, slot, tooHardNow, done){
   const out = tooHardNow || tooHardFor(slot);
   const from = findCategory(r.color, r.catKey);
@@ -74,7 +74,8 @@ export function easierRow(r, rows, overrides, slot, tooHardNow, done){
   const keys = [from.key].concat(from.supersedes || [], r.color === 'blue' && !rows.some(x=>isEasyRun(x.catKey)) ? ['tempo', 'aerobic_base'] : []);
   if(done){
     const cat = keys.map(key=>findCategory(r.color, key)).find(c=>c && findSwap(c, done)) || from, ex = findExercise(done);
-    return Object.assign({}, r, makeRow(r.color, cat, ex, ex, r.slotKey + slot, r.occurrence, r.orderRank, r.orderIndex), r.color === 'blue' ? { orderNote: null } : {});
+    const auto = overrides[r.slotKey + slot] === done && easierRow(r, rows, {}, slot, tooHardNow);
+    return Object.assign({}, r, makeRow(r.color, cat, ex, auto ? auto.ex : ex, r.slotKey + slot, r.occurrence, r.orderRank, r.orderIndex), r.color === 'blue' ? { orderNote: null } : {});
   }
   const turn = Math.max(0, from.list.findIndex(ex=>ex.id === r.baseExId));
   for(const key of keys){
@@ -96,7 +97,7 @@ function offeredRows(d, rows, overrides){
   const mobility = catsForPlan('green').find(c=>c.key === MOBILITY_CAT);
   const offer = (color, key, ex) => {
     const cat = findCategory(color, key), slotKey = [d.day, color, key].join(':') + OFFERED_SLOT, done = findExercise(didOn(d.dateStr, slotKey));
-    if(done) return makeRow(color, cat, done, done, slotKey, 0, 0, null);
+    if(done) return makeRow(color, cat, done, ex && overrides[slotKey] === done.id && !exerciseBlocked(ex) ? ex : done, slotKey, 0, 0, null);
     if(!ex || exerciseBlocked(ex)) return null;
     const swapped = color !== 'skill' ? findSwap(cat, overrides[slotKey]) : null;
     return makeRow(color, cat, swapped && !exerciseBlocked(swapped) ? swapped : ex, ex, slotKey, 0, 0, null);

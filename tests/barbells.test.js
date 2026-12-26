@@ -206,7 +206,7 @@ test('once a barbell squat or hinge is ticked they carry on through a tournament
   await app.setLimits({ areas: { squat: 'easy' } });
   assert.equal(app.call('liftingStep', '2026-03-09'), 'learn');
   const wed = liftRows(await app.openWeek(MON), WED);
-  assert.deepEqual(wed.map(r => r.ex.id), ['o23', 'o31', 'o10', 'o8'], 'a goblet squat stands in');
+  assert.deepEqual(wed.map(r => r.ex.id), ['o2', 'o31', 'o10', 'o8'], 'the squat that was done stays');
   assert.ok(wed.every(r => app.stored('check:' + WED).includes(r.slotKey)), 'and nothing ticked is lost');
 });
 

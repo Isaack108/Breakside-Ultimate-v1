@@ -21,7 +21,8 @@ No amount changes and no new exercise is offered. A limit still takes out everyt
 **Harder work must not come back by undoing a limit:**
 
 - A limit on the legs closes Build's newest step for that week. Work from a closed step stays out when the limit is undone.
-- Going back a stage, or to the first lifts, drops the day's original workout, as it does now.
+- Going back a stage, or to the first lifts, drops the day's original workout, as it does now. Taking the tick off a harder exercise afterwards brings in only work of the new stage. Before, it could bring in one of Advanced's lift-and-jump pairs.
+- A day stored in Advanced leaves out all of Build's work whose step is closed, 20 m flying sprints and jumps included. Before, only 5-10-5s, full-speed cuts and repeat sprints were.
 - If the limit itself moved the player to the first lifts, the lifts stay the first ones and the rest of the day comes back.
 
 ## How it works
@@ -35,7 +36,7 @@ No amount changes and no new exercise is offered. A limit still takes out everyt
 
 ## Saved data
 
-- **The previous version opens it.** It ignores the new fields. If it changes a limit itself it stores the day anew without `whole`, which is today's behaviour.
+- **The previous version opens it.** It ignores the new fields. If it changes a limit itself it stores the day anew without `whole`, which is today's behaviour. A swap made there on an exercise ticked in the new version isn't seen by the new version, until both devices have updated.
 - `privacy.html` already covers workouts, ticks and logged sets. `firestore.rules` doesn't change.
 
 ## Tests
@@ -45,7 +46,8 @@ No amount changes and no new exercise is offered. A limit still takes out everyt
 | `limits.test.js`: tick an exercise, say it hurts | No longer `LOOKS WRONG`: the row ticked stays |
 | `limits.test.js`: undoing a limit on a started day | No longer `LOOKS WRONG`: the same as a day not started, for a locked day too, and once it is over |
 | `limits.test.js`: skipping an exercise you swapped in | No longer `LOOKS WRONG`: the original comes back, or a stand-in if it is ruled out too |
-| New | An easier exercise ticked on a low day; two limits, one undone, with a stand-in ticked; a day marked off meanwhile; a closed Build step; every lift skipped; a logged set; going back a stage with a limit on |
+| `barbells.test.js`: a squat limit after a barbell session is ticked | The barbell squat stays the one done. A goblet squat used to take its tick |
+| New | An easier exercise ticked on a low day; two limits, one undone, with a stand-in ticked; a day marked off meanwhile; a closed Build step; every lift skipped; a logged set; going back a stage with a limit on, or with a harder exercise ticked; one day turned back on while another waits for a limit to be undone; *Auto* on an easier exercise |
 
 **Checked by random histories:** ticks, unticks, swaps, limits, undos, locks and low check-ins mixed on one day. A tick never changes exercise or vanishes, nothing ruled out is left unticked, a day doesn't change when it is over, and undoing everything gives the day back.
 

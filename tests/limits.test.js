@@ -556,6 +556,79 @@ test('a logged set stays with its exercise when a limit replaces it', async () =
   assert.deepEqual(Object.keys(app.stored('overload')[WED] || {}), []);
 });
 
+test('back a stage, taking the tick off a harder exercise brings in only work of the new stage', async () => {
+  for(const stage of ['foundation', 'build']){
+    const app = await openLiftDay();
+    app.set('settings.tier', 'advanced');
+    const pair = (await app.openWeek(MON)).rowsByDate[WED].find(r => r.catKey === 'contrast_complex').ex.id;
+    await app.tick(WED, only(pair));
+    await app.call('goBackTo', stage);
+    assert.equal(await done(app), pair);
+    await app.untick(WED, only(pair));
+    const rows = (await app.openWeek(MON)).rowsByDate[WED];
+    assert.deepEqual(rows.filter(r => r.advanced).map(r => r.ex.id), [], stage);
+    assert.ok(rows.some(r => r.color === 'orange'));
+    // What it left can be ticked, and is still what was done once the day is over.
+    await app.tick(WED, () => true);
+    const all = await wednesday(app);
+    assert.equal(await afterwards(app), all, stage);
+    assert.equal(await done(app), all, stage);
+  }
+});
+
+test('a stand-in for a skill drill above your stage keeps its tick once the day is over', async () => {
+  const app = await openApp({ now: '2026-03-16T09:00', seed: { settings2: { tier: 'advanced' } } });
+  const week = await app.openWeek('2026-03-16'), hard = week.days.flatMap(d => week.rowsByDate[d.dateStr].filter(r => r.color === 'skill' && r.advanced).map(r => [d.dateStr, r]))[0];
+  assert.ok(hard, 'the week has a drill above Foundation');
+  const [date, row] = hard, shown = async () => idsOn(await app.openWeek('2026-03-16'), date);
+  app.setClock(date + 'T09:00');
+  await app.noticeNewDay();
+  await app.tick(date, r => r.slotKey === row.slotKey);
+  await app.call('goBackTo', 'foundation');
+  await app.untick(date, r => r.slotKey === row.slotKey);
+  await app.tick(date, () => true);
+  const all = await shown();
+  app.setClock(app.call('addDays', date, 1) + 'T09:00');
+  await app.noticeNewDay();
+  assert.equal(await shown(), all);
+  assert.ok((await app.openWeek('2026-03-16')).rowsByDate[date].every(r => app.stored('check:' + date).includes(r.slotKey)));
+});
+
+test('turning one day back on after going back a stage leaves the other days able to undo a limit', async () => {
+  const THU = '2026-03-05', SAT = '2026-03-07';
+  const saturday = async turnOn => {
+    const app = await openApp({ now: MON + 'T09:00', seed: { settings2: { tier: 'advanced' } } });
+    for(const date of [THU, SAT]){ const w = await app.openWeek(MON); await app.call('lockDay', date, w.days.find(d => d.dateStr === date), w.rowsByDate[date]); }
+    await app.markOff(THU);
+    await app.call('goBackTo', 'foundation');
+    const before = idsOn(await app.openWeek(MON), SAT);
+    await app.setLimits({ areas: { speed: 'skip', cutting: 'skip', jumping: 'skip' } });
+    assert.notEqual(idsOn(await app.openWeek(MON), SAT), before);
+    if(turnOn) await app.markOff(THU);
+    await app.setLimits({ areas: {} });
+    const w = await app.openWeek(MON);
+    assert.deepEqual(w.rowsByDate[THU].filter(r => r.advanced), []);
+    assert.equal(idsOn(w, SAT), before);
+  };
+  await saturday(false);
+  await saturday(true);
+});
+
+test('Auto on an easier exercise ticked and swapped goes back to the one planned', async () => {
+  for(const [answers, date, slot] of [['lighter', FRI, ':easier'], ['easy', MON, 'mobility_joint:easy']]){
+    const app = await openApp({ now: date + 'T09:00', seed: { settings2: { tier: 'advanced', seasonPhase: 'offseason' } } });
+    await app.checkIn(date, answers);
+    const row = async () => (await app.openWeek(MON)).rowsByDate[date].find(r => r.slotKey.endsWith(slot));
+    const planned = await row(), other = app.call('findCategory', planned.color, planned.catKey).list.find(ex => ex.id !== planned.ex.id && !ex.tier).id;
+    await app.tick(date, r => r.slotKey === planned.slotKey);
+    await app.call('loadDayOverrides', date);
+    await app.call('saveSwap', date, await row(), other);
+    assert.equal((await row()).ex.id, other);
+    await app.call('saveSwap', date, await row(), null);
+    assert.equal((await row()).ex.id, planned.ex.id, slot);
+  }
+});
+
 test('going back a stage with a limit on: undoing the limit does not bring the harder work back', async () => {
   const app = await openLiftDay();
   app.set('settings.tier', 'advanced');
