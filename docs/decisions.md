@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Players choose a training goal
 
-Decided by the owner on 2026-12-25. Not built yet: it is PR 26 of the [change plan](research/change-plan.md#training-goals), which has the proposed amounts and the open questions.
+Decided by the owner on 2026-12-25, with the safety answers below on 2026-12-26. Built in [PR 26](plans/pr-26.md).
 
 - **Three goals:** Competitive (today's full plan), Regular (fewer extra sessions) and Light (low-time, to stay healthy and play).
 - **This replaces the decision to leave plans by experience level out of v1.0.** [vision.md](vision.md) listed them as out of scope, and now has training goals as a must-have.
@@ -18,6 +18,16 @@ Decided by the owner on 2026-12-25. Not built yet: it is PR 26 of the [change pl
 - **Every goal unlocks stages after the same number of trained weeks,** and with the same landing sessions, jump days and landing checks. Decided by the owner on 2026-12-26.
 - **Moving up a goal is gradual:** it starts on a Monday and adds sessions over a few weeks, and never starts during a taper, a return from time away or a week already under way. Decided by the owner on 2026-12-26.
 - **Trained weeks, streaks and the training score are judged against the chosen plan,** so a player on a Light plan is never treated as missing work.
+- **Build and Advanced ask for finished lifts as well as weeks:** 12 and 24, the same for every goal. Eight weeks with one lift hold 8, not 16, and those stages lead to harder jumps. Decided by the owner on 2026-12-26.
+
+Settled in PR 26 from the [owner's preferences](owner-preferences.md):
+
+- **A step up also waits** for deloads, illness, pain, runs of low check-ins, untrained weeks, and an injury limit's first four weeks. Waiting costs a week. Adding work at the wrong time can cost a season.
+- **Moving down has no steps,** and starts on the next Monday.
+- **Light has two lifts in pre-season too,** as Regular does.
+- **Players who never chose stay on Competitive.** Setup will give Regular to a new player who skips the question.
+- **RPE 8–9 needs 12 barbell sessions once a goal is chosen.** Nobody else's lifting changes.
+- **Given up:** Light and Regular have at least two landing days, where Competitive has a third after four weeks.
 
 ### Build-order pull requests are built and merged without waiting for the owner
 

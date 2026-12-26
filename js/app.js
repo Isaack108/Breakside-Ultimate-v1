@@ -13,6 +13,7 @@ import {
 } from './storage/state.js';
 import { historyMode, recheckHistory, syncInit, syncLinked } from './storage/sync.js';
 import { noteDeloads } from './engine/deload.js';
+import { noteGoalSteps } from './engine/goals.js';
 import { GAMES_AROUND, notePostWeeks } from './engine/season.js';
 import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
@@ -76,6 +77,7 @@ async function scorePastDays(){
   await notePostWeeks();
   await snapshotRecentWeeks();
   await noteDeloads();
+  await noteGoalSteps();
   const started = await maybeAutoUnlockTier();
   if(started) toast(STAGE_NEWS[started], 'success', 9000);
   return started;

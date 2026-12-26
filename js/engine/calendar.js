@@ -93,6 +93,10 @@ export function sessionOn(dateStr){
   return GAME_LEVELS[levelSet(dateStr)].blocksHeavy ? 'practice' : null;
 }
 
+// The same, counting a session on a day that was then marked off: resting from it is no reason to
+// train more on another day.
+export const sessionSet = dateStr => !!sessionOn(dateStr) || !!GAME_LEVELS[(dateStatusCache[dateStr] || {}).level || 0].blocksHeavy;
+
 // blocksHeavy is the gate, not level>2 — the flag now actually does the job it
 // was declared for, and changing a level's flag changes behavior.
 export function dayClass(status){

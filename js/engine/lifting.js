@@ -9,6 +9,7 @@ import { historyMode } from '../storage/sync.js';
 import { getEventPhase, taperOn } from './calendar.js';
 import { inDeload, weekBeforeTaper } from './taper.js';
 import { activeSeasonPhase, isPostDay, turnedInSeason } from './season.js';
+import { hasGoal } from './goals.js';
 import { exerciseBlocked, isAdvanced, legsLimited } from './limits.js';
 import { getProgressionWeek, getRPETargetForWeek, progressionCycle } from './progression.js';
 import { changesDay } from './readiness.js';
@@ -68,6 +69,7 @@ export function liftHurtsToo(id, hurtId){
 const FIRST_LIFT_SESSIONS = 4;            // before the step up from 2 sets to 3
 export const BARBELL_SESSIONS = 8;        // before the app offers barbells
 const LEARNING_WEEKS = 4, STEP_WEEKS = 8; // weeks with barbell lifts: the easy ones, and all before RPE 8-9
+const STEP_SESSIONS = 12;                 // days with them before RPE 8-9, for someone who has chosen a training goal
 const ASK_AGAIN_DAYS = 14;
 export const NO_BARBELLS = 'never';
 const EVENT_CLEAR = 7;                    // days without a tournament after the first barbell week
@@ -111,8 +113,9 @@ function barbellDay(date){
   const c = compliance[date];
   return !!c && c.op > 0 && (c.od || 0) / c.op >= 0.5 && (!(checklistCache[date] || new Set()).size || barbellsTicked(date));
 }
-// The Mondays of the weeks with barbell lifts, before a Monday.
-const barbellWeeks = (from, monday) => Array.from(new Set(Object.keys(compliance).filter(d=>d >= from && d < monday && barbellDay(d)).map(mondayOf))).sort();
+// The days with barbell lifts before a Monday, and the Mondays of their weeks.
+const barbellDays = (from, monday) => Object.keys(compliance).filter(d=>d >= from && d < monday && barbellDay(d));
+const barbellWeeks = (from, monday) => Array.from(new Set(barbellDays(from, monday).map(mondayOf))).sort();
 const barbellsBegun = from => Object.keys(compliance).some(d=>d >= from && barbellDay(d)) || Object.keys(checklistCache).some(d=>d >= from && barbellsTicked(d));
 // Whether a week is too close to a tournament to start something new.
 const startsNearEvent = monday => weekDates(monday).some(d=>getEventPhase(d) || taperOn(d)) ||
@@ -182,7 +185,7 @@ function stepEarned(dateStr){
   const weeks = barbellWeeks(from, monday);
   if(weeks.length < LEARNING_WEEKS) return 'learn';
   // One whole wave at RPE 8 at most comes before RPE 8-9, and before Advanced's lifts.
-  const wave = getProgressionWeek(dateStr), finished = weeks.length >= STEP_WEEKS &&
+  const wave = getProgressionWeek(dateStr), finished = weeks.length >= STEP_WEEKS && (!hasGoal(monday) || barbellDays(from, monday).length >= STEP_SESSIONS) &&
     weeks.slice(LEARNING_WEEKS).some(m=>getProgressionWeek(m) === 3 && progressionCycle(m) < progressionCycle(monday));
   if(isAdvanced() && finished) return 'advanced';
   const light = wave !== 2 && wave !== 3;

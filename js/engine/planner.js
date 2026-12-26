@@ -7,7 +7,8 @@ import {
 } from '../storage/state.js';
 import { canPlanJumps, JUMP_DAYS, jumpDoseFor, openStepsOn, tickedJumps } from './build.js';
 import { isDeloadWeek } from './deload.js';
-import { dayClass, getEffectiveStatus, isMainEvent, sessionOn, taperLength, taperOn } from './calendar.js';
+import { dayClass, getEffectiveStatus, isMainEvent, sessionOn, sessionSet, taperLength, taperOn } from './calendar.js';
+import { goalLimits } from './goals.js';
 import { accelerationsFit, isDayAfterHard, isHardDay, isNearHardDay, isTicked, liftsTicked, speedLostToHardDay } from './hard-days.js';
 import { hasLanding, landingDaysPerWeek, landingDrills, landsSmall } from './landing.js';
 import { liftCount, liftsTooHard, onBarbells, planLifts, stepForStored } from './lifting.js';
@@ -44,12 +45,15 @@ const BLUE_TEMPLATES = {
   inseason:  [['tempo'], ['alt_modality']],
   postseason: [['aerobic_base']]
 };
+// Light's one session: easy running or riding, and small-sided games.
+const EASY_TEMPLATES = [['aerobic_base'], ['game_specific']];
 // On the one day a week that has repeat sprints (see placeRepeats).
 const REPEATS_TEMPLATE = ['rsa', 'tempo'], REPEATS_UNITS = 2;
 // The conditioning for the nth session. In-season, Advanced has intervals as long as its points
 // in place of the bike, on days clear enough for sprints.
 export function blueTemplate(d, n){
   if(d.repeats) return REPEATS_TEMPLATE;
+  if(d.easyBlue && d.phase !== 'postseason') return EASY_TEMPLATES[n % EASY_TEMPLATES.length];
   const byPhase = BLUE_TEMPLATES[d.phase] || BLUE_TEMPLATES.offseason, session = byPhase[n % byPhase.length];
   return d.phase === 'inseason' && isAdvanced() && d.sprintsFit ? session.map(k=>k === 'alt_modality' ? 'game_sim_rsa' : k) : session;
 }
@@ -156,6 +160,8 @@ const PLACE_PENALTY = {
   unplacedUnit: 3,          // volume that does not fit is trimmed, not crammed
   missedLift: 20,           // per lift below the week's minimum
   missedSpeed: 14,
+  missedShortLift: 13,      // Light's second lift, which comes after the speed day
+  shortLiftLeft: 3,         // the same once the first is done: with its 2 units, as much as a full one
   singleLiftDay: 3,         // lifting twice a week beats one long session
   backToBackLift: 6,
   liftDayBeforeSprint: 6,   // sprinting on legs sore from yesterday's lift
@@ -202,12 +208,14 @@ const PREHAB_PER_WEEK = {
 };
 const BUSY_WEEK_SESSIONS = 2;
 // Days a tournament needs clear of Nordics, and between one Nordic session and the next.
+const FREE_DAY = 8;          // Nordics on a day a goal leaves free, only if a day in use won't do
 const BEFORE_REPEATS = 20;   // a Nordic session the day before repeat sprints, only if no other day will do
 const NORDICS_BEFORE_EVENT = 2, LIFTS_BEFORE_EVENT = 2, PREHAB_GAP = 2;
 // A prehab block is only added to a day with room for it, so a lift day does
 // not end up at a dozen exercises. A pickup day's budget is lower because the
 // pickup itself comes on top.
 // Arm care is three short exercises, so it may go a little over.
+const LEAST_LANDING_DAYS = 2;
 const DAY_EXERCISE_BUDGET = { normal: 10, pickup: 8 }, ARM_CARE_OVER = 2, LONG_DAY = 7, LANDING_DRILLS = 4;
 
 export function computeCustomWeek(dates){
@@ -276,6 +284,9 @@ export function computeCustomWeek(dates){
   // taper.js). Nothing else shrinks it, so no exercise goes.
   const deload = isDeloadWeek(dates[0]);
   info.forEach(d=>{ d.deload = deload; });
+  // What the player's training goal leaves out, or null.
+  const goal = goalLimits(dates[0], phase === 'inseason');
+  if(goal) info.forEach(d=>{ d.goal = goal.step; d.easyBlue = d.easyThrows = goal.easy; });
   const missedInfo = missedLoadMultiplier(dates[0]);
   if(deload) redMultiplier = blueMultiplier = orangeMultiplier = skillMultiplier = missedInfo.mult = 1;
   // Someone whose check-ins are low half the time gets half the extra conditioning.
@@ -283,7 +294,7 @@ export function computeCustomWeek(dates){
   info.forEach(d=>{ d.prev = adjacentStatus(d.dateStr, -1); d.next = adjacentStatus(d.dateStr, 1); d.liftsClosed = !canLift(d); });
   // In-season, a second barbell session is only for weeks without a tournament day or one of the
   // days right before one, however short its taper is.
-  const oneLift = phase === 'inseason' && onBarbells(lifts) && events.some(ev=>ev.start <= addDays(dates[6], TOURNAMENT_NEAR) && ev.end >= dates[0]);
+  const oneLift = (!!goal && goal.lifts === 1) || phase === 'inseason' && onBarbells(lifts) && events.some(ev=>ev.start <= addDays(dates[6], TOURNAMENT_NEAR) && ev.end >= dates[0]);
 
   // How much the week asks for of each kind, once `missedMult` has taken its share for missed sessions.
   // `capped` is off only to work out `over`, below.
@@ -322,6 +333,12 @@ export function computeCustomWeek(dates){
       skillTarget = Math.round(skillTarget * (normal + info.filter(d=>d.taper).length * TAPER_SHARE) / 7);
     }
     if(oneLift) orangeTarget = Math.min(orangeTarget, ONE_LIFT_ORANGE_MAX);
+    // The goal comes last, as the most a week holds, so that it never adds to another cut.
+    if(goal){
+      orangeTarget = Math.min(orangeTarget, goal.liftUnits);
+      blueTarget = info.filter(d=>sessionSet(d.dateStr)).length >= goal.busy ? 0 : Math.min(blueTarget, goal.blueUnits);
+      skillTarget = Math.min(skillTarget, goal.skillUnits);
+    }
     return { redTarget, orangeTarget, blueTarget, skillTarget };
   }
   const targetsRequested = weekTargets(missedInfo.mult), withoutCut = weekTargets(1);
@@ -347,7 +364,7 @@ export function computeCustomWeek(dates){
       d.speedPart = (plan && plan.speedPart) || 0;
       // A finished day is a taper day only if it was one then.
       if(plan && !planIsOpen(plan)){ d.taperShare = plan.taper || 1; if(!plan.taper) d.taper = null; d.deload = !!plan.deload; }
-      if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest;
+      if(plan){ d.plan = plan; d.newLifts = liftsTooHard(plan, d.dateStr); if(!d.newLifts) d.lifts = stepForStored(plan, d.dateStr); d.prehab = (plan.prehab || []).slice(); d.landing = hasLanding(plan); d.jumps = plan.jumps || null; d.isRest = !!plan.rest; d.free = !!plan.free;
         d.session = plan.session || null; d.nordicSets = plan.nordicSets || 0; d.groinSets = plan.groinSets || d.nordicSets; d.nordicShort = !!plan.nordicShort; d.landingSmall = !!plan.landingSmall;
         // Plans saved before `weeks` was kept go by the weeks trained as they stand now.
         if(plan.weeks !== undefined){
@@ -394,7 +411,7 @@ export function computeCustomWeek(dates){
   // The halves of a split speed day that are already done, started, locked or cut short by a low
   // check-in. Only the other half is still to be placed, and only while the week allows two. What
   // a low check-in cut short stays on its own day, a whole speed day too.
-  const canSplit = weekCanSplit(info, { units: targetsRequested.redTarget, phase, smaller: deload || lowWeeks > 0 || redMultiplier < 1 });
+  const canSplit = weekCanSplit(info, { units: targetsRequested.redTarget, phase, smaller: !!goal || deload || lowWeeks > 0 || redMultiplier < 1 });
   // Low, marked off or changed, or started with no speed left on it: the day's speed is used up.
   const lowSpeed = info.filter(d=>!(d.fixed && d.counts.red > 0) && cutShort(d) !== undefined).map(d=>({ d, part: cutShort(d), here: !d.fixed && !d.status.isOff && !daySubstitutions[d.dateStr] }));
   const lowWhole = (lowSpeed.find(x=>x.here && !x.part) || { d: null }).d, lowHalves = lowSpeed.filter(x=>x.here && x.part);
@@ -564,12 +581,15 @@ export function computeCustomWeek(dates){
   // as does a fixed day that held no work. Otherwise the search below picks
   // it, or uses your chosen weekday when that day is free: a game on that day
   // always wins, and the rest day moves.
-  const hasRest = info.some(d=>d.status.isOff || (d.fixed && (d.isRest || (totalLoad(d) === 0 && !(d.plan && d.plan.rows.length)))));
+  // A day a training goal left empty isn't it, or the week would fill the rest day once one had passed.
+  const hasRest = info.some(d=>d.status.isOff || (d.fixed && !d.free && (d.isRest || (totalLoad(d) === 0 && !(d.plan && d.plan.rows.length)))));
   const restCandidates = hasRest ? [] : info.filter(d=>d.cls === 'open' && !unavailable(d));
   const preferredRest = settings.restDay && settings.restDay !== 'auto' ? restCandidates.find(d=>d.day === settings.restDay) : null;
   const restOptions = preferredRest ? [preferredRest] : (restCandidates.length ? restCandidates : [null]);
 
-  const minLifts = orangeTarget > 0 ? Math.min(MIN_LIFTS[phase] || 1, orangeTarget >= 4 ? 2 : 1) : 0;
+  // Whether the week has Light's short second lift.
+  const shortSecond = !!goal && goal.liftUnits < 99 && goal.lifts === 2 && targetsRequested.orangeTarget >= 4;
+  const minLifts = orangeTarget > 0 ? Math.min(MIN_LIFTS[phase] || 1, goal ? goal.lifts : 2, orangeTarget >= 4 ? 2 : 1) : 0;
   // Shares `total` units across days with the given caps, as evenly as the caps allow.
   function splitUnits(total, caps){
     const amts = caps.map(()=>0);
@@ -634,10 +654,13 @@ export function computeCustomWeek(dates){
             const amts = splitUnits(orangeTarget, caps);
             const liftDays = opt.filter((o, i)=>amts[i] > 0);
             const orangePlaced = amts.reduce((s,x)=>s+x, 0);
-            let score = PLACE_PENALTY.unplacedUnit * ((redTarget - redPlaced) + (orangeTarget - orangePlaced));
             const lifts = fixedOrange.length + liftDays.length;
-            if(lifts < minLifts) score += PLACE_PENALTY.missedLift * (minLifts - lifts);
+            let score = PLACE_PENALTY.unplacedUnit * ((redTarget - redPlaced) + (orangeTarget - orangePlaced));
+            if(lifts < minLifts) score += shortSecond && lifts === 1 ? PLACE_PENALTY.missedShortLift : PLACE_PENALTY.missedLift * (minLifts - lifts);
             if(redTarget > 0 && !fixedRed.length && !redPlaced) score += PLACE_PENALTY.missedSpeed;
+            // That lift never takes the place of the speed day.
+            if(shortSecond && lifts > 1 && speedDays.length && !redPlaced) score += PLACE_PENALTY.missedLift;
+            if(shortSecond && lifts === 1 && fixedOrange.length && orangeTarget > 0) score += PLACE_PENALTY.shortLiftLeft;
             if(liftDays.length === 1 && !fixedOrange.length && orangeTarget >= 4) score += PLACE_PENALTY.singleLiftDay * (started.length ? 2 : 1);
             if(rest) score += restCost(rest);
             // A short speed day after a hard one is still the week's speed session, so its size
@@ -714,7 +737,7 @@ export function computeCustomWeek(dates){
     const bluePool = lightPool.filter(d=>!d.taper && blueClearOfGames(d) && d.cls !== 'semi' && !(d.counts.red > 0 && d.counts.orange > 0));
     // Days already started or locked count toward the week's two, so it never grows a third. One
     // that conditioning was swapped into doesn't, or ticking it would take another away.
-    const blueDays = BLUE_DAYS_MAX - info.filter(d=>d.fixed && d.counts.blue > 0 && !daySubstitutions[d.dateStr]).length;
+    const blueDays = (goal ? 1 : BLUE_DAYS_MAX) - info.filter(d=>d.fixed && d.counts.blue > 0 && !daySubstitutions[d.dateStr]).length;
     unplaced.blue = blueDays <= 0 ? blueTarget : allocateBlocks(blueTarget, 'blue', isSafeForBlue, bluePool, {maxDaySplit: blueDays, blockMax: post ? 1 : undefined, hardSafety:false,
       dayMaxFn: d => heavyDay(d) ? 1 : BLUE_SESSION_MAX,
       // Conditioning the day before sprints blunts the sprints; after them on the
@@ -722,8 +745,11 @@ export function computeCustomWeek(dates){
       extraPenalty: d => (hasOn(1, d, 'red') ? 5 : 0) + (d.counts.red > 0 ? 2 : 0) + (hasOn(-1, d, 'red') ? 2 : 0) + (hard(d.prev) ? 3 : 0)});
     // Skill work is the cheapest quality to fit — low CNS cost, no equipment —
     // so it spreads across up to three days and can share pickup days.
-    unplaced.skill = allocateBlocks(skillTarget, 'skill', isSafeForSkill, lightPool, {maxDaySplit:3, blockMax:2, avoidAdjacentTo:[], hardSafety:false,
-      dayMaxFn: d => (d.counts.red > 0 && d.counts.orange > 0) ? 0 : heavyDay(d) || d.taper ? 1 : d.cls === 'semi' ? 2 : 3});
+    const skillDays = goal ? goal.skillDays - info.filter(d=>d.fixed && d.counts.skill > 0 && !daySubstitutions[d.dateStr]).length : 3;
+    // Light's easy throwing goes with another session.
+    const skillPool = goal && goal.easy ? lightPool.filter(d=>TRAINABLE.some(k=>d.counts[k] > 0)) : lightPool;
+    unplaced.skill = skillDays <= 0 ? skillTarget : allocateBlocks(skillTarget, 'skill', isSafeForSkill, skillPool, {maxDaySplit: Math.min(3, skillDays), blockMax:2, avoidAdjacentTo:[], hardSafety:false,
+      dayMaxFn: d => (d.counts.red > 0 && d.counts.orange > 0) ? (goal && goal.easy ? 1 : 0) : heavyDay(d) || d.taper ? 1 : d.cls === 'semi' ? 2 : 3});
   }
   // The second short speed day is kept only if no conditioning or disc work is lost for it, or
   // moves onto a speed day, and no conditioning moves onto a lift day.
@@ -763,6 +789,13 @@ export function computeCustomWeek(dates){
   // because this throwing makes up for some of it.
   info.forEach(d=>{ d.unplaced = Object.assign({}, unplaced); d.asked = asked; d.over = over; });
   const trimmed = Object.assign({}, unplaced);
+  // One session is all a goal asks for, however short the day it is on.
+  if(goal){
+    const has = c => info.some(d=>d.counts[c] > 0);
+    if(goal.lifts === 1 && has('orange')) trimmed.orange = 0;
+    if(has('blue')) trimmed.blue = 0;
+    if(goal.skillDays === 1) trimmed.skill = 0;
+  }
   info.forEach(d=>{
     if(unavailable(d)) return;
     if(d.status.source === 'taper' && d.counts.skill === 0 && !post){ d.counts.skill = 1; trimmed.skill = Math.max(0, trimmed.skill - 1); }
@@ -859,7 +892,9 @@ export function computeCustomWeek(dates){
   }
   moveOnlyLift();
 
-  openDays.forEach(d=>{ if(!unavailable(d) && !d.isRest && totalLoad(d)===0) d.counts.green = 1; });
+  if(!goal) openDays.forEach(d=>{ if(!unavailable(d) && !d.isRest && totalLoad(d)===0) d.counts.green = 1; });
+  // Whether a day has something on it already, for a goal that leaves days free.
+  const inUse = d => !goal || totalLoad(d) > 0 || !!d.session || d.landing || d.prehab.length > 0 || !!d.sharp || !!d.firstRuns;
 
   // Weekly prehab. The hamstring/groin block goes on up to two days, after practice
   // first and then on lift days without sprints. It is never on the rest day, a
@@ -917,6 +952,10 @@ export function computeCustomWeek(dates){
     add(midweek.filter(isSessionDay));
     add(extra.filter(d=>!(d.counts.orange > 0)));   // a lift day is long enough already
     add(extra);
+    // A goal with few sessions can leave one landing day. The second has a day of its own if it must.
+    if(goal && taken.length < LEAST_LANDING_DAYS) [d=>inUse(d), ()=>true].forEach(fits=>{
+      midweek.filter(d=>d.cls === 'open' && !d.isRest && fits(d)).forEach(d=>{ if(taken.length < LEAST_LANDING_DAYS) add([d]); });
+    });
   }
   // What a low check-in took out of a day before it was swapped or marked off.
   const removedFrom = d => daySubstitutions[d.dateStr] ? daySubstitutions[d.dateStr].removed : d.status.isOff ? dateStatusCache[d.dateStr].removed : null;
@@ -958,7 +997,7 @@ export function computeCustomWeek(dates){
     info.forEach(d=>{
       const now = throwStepFor(d, info), kept = d.plan ? d.plan.throwStep : now;
       d.throwStep = !planIsOpen(d.plan) ? kept : kept === undefined ? now : Math.min(kept, now);
-      d.throwsOff = post ? 'post' : nearTournament(d.dateStr) ? 'event' : d.throwStep < 0 ? 'arm' : null;
+      d.throwsOff = post ? 'post' : nearTournament(d.dateStr) ? 'event' : goal && goal.easy ? 'goal' : d.throwStep < 0 ? 'arm' : null;
     });
     const monday = dates[0], throwing = catsForPlan('skill').find(c=>c.key === THROWING_CAT);
     const taken = [];
@@ -1029,11 +1068,11 @@ export function computeCustomWeek(dates){
     const roomFor = d => besides(d) + blockSize <= (d.cls === 'semi' ? DAY_EXERCISE_BUDGET.pickup : DAY_EXERCISE_BUDGET.normal) + (kind === 'arm' ? ARM_CARE_OVER : 0);
     const isClear = d => taken.every(t=>Math.abs(daysBetween(t, d.dateStr)) >= PREHAB_GAP);
     const eligible = info.filter(d=> roomFor(d) && (kind === 'hamstring' ? canHaveNordics(d) && daysToNextSession(d, 2) >= 2
-      : !unavailable(d) && !d.isRest && !d.status.isOff && !isEventWindow(d.status)));
+      : inUse(d) && !unavailable(d) && !d.isRest && !d.status.isOff && !isEventWindow(d.status)));
     // Practices come first: the one with the most days clear after it, and not the evening
     // before a speed day if another will do.
     const score = d => kind === 'arm' ? armScore(d) : kind === 'hamstring'
-      ? (info[d.idx + 1] && info[d.idx + 1].repeats ? BEFORE_REPEATS : 0) + (isPractice(d) ? -10 - daysToNextSession(d, 5) + (hasOn(1, d, 'red') ? 3 : 0) : (d.counts.orange > 0 ? -3 : 0) + (d.counts.red > 0 ? 2 : 0) + (hard(d.prev) ? -1 : 0))
+      ? (inUse(d) ? 0 : FREE_DAY) + (info[d.idx + 1] && info[d.idx + 1].repeats ? BEFORE_REPEATS : 0) + (isPractice(d) ? -10 - daysToNextSession(d, 5) + (hasOn(1, d, 'red') ? 3 : 0) : (d.counts.orange > 0 ? -3 : 0) + (d.counts.red > 0 ? 2 : 0) + (hard(d.prev) ? -1 : 0))
       : (d.prehab.length ? 2 : 0) + (d.counts.red > 0 || d.counts.skill > 0 ? -1 : 0) + (isSessionDay(d) ? 1 : 0) +
         (d.counts.red > 0 && d.counts.orange > 0 ? 3 : 0);   // keep the long speed + lift day short
     const place = d => { d.prehab.push(catKey); taken.push(d.dateStr); need--; };
@@ -1090,6 +1129,9 @@ export function computeCustomWeek(dates){
     });
   }
   placeFlying();
+
+  // A day the goal leaves with nothing on it is a rest day, so there is nothing to miss.
+  if(goal) openDays.forEach(d=>{ if(!unavailable(d) && !inUse(d) && !d.buildUps && !d.topUp && !d.isRest) d.isRest = d.free = true; });
 
   // The counts here are the whole day. What a low check-in takes out comes off when the
   // exercises are built (see week.js), so the week is planned as if nothing was removed.

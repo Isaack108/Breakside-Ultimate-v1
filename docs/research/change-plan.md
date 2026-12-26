@@ -405,10 +405,10 @@ The player chooses **Competitive**, **Regular** or **Light**. The goal is separa
 - **Trained weeks, streaks and the training score are judged against the chosen plan.** A player on a Light plan is never treated as missing work.
 - **Setup asks for the goal, and settings can change it.**
 - **Light has two lifts a week off-season** (decided 2026-12-26), because the report gives beginners 2–3. One a week is only known to hold strength.
-- **Every goal unlocks Build and Advanced after the same number of trained weeks** (decided 2026-12-26). Light's weeks hold less work, but the landing sessions, jump days and landing checks apply to every goal.
+- **Every goal unlocks Build and Advanced after the same number of trained weeks** (decided 2026-12-26). Light's weeks hold less work, so both stages also need finished lifts, 12 and 24, the same for every goal. The landing sessions, jump days and landing checks apply to every goal too.
 - **Moving up a goal is gradual** (decided 2026-12-26). It starts on a Monday and adds sessions over a few weeks. It never starts during a taper, a return from time away or a week already under way.
 
-**Proposed amounts for a normal week**
+**Amounts for a normal week,** as built in [PR 26](../plans/pr-26.md)
 
 | Each week | Competitive (today) | Regular | Light |
 |---|---|---|---|
@@ -419,12 +419,12 @@ The player chooses **Competitive**, **Regular** or **Light**. The goal is separa
 | **Hard throwing** | 1 day at most | 1 day at most, as the week's disc block | None |
 | **Prevention core** | Today's rules | Same | Same |
 | **Ankle work and arm care** | Twice each | Same | Same, only on days already in use |
-| **Time, without practices** | About 5½ hours | About 4½–5 hours | About 4 hours |
+| **Time, without practices** | About 5 hours | About 4¼ hours | About 3½ hours |
 
 - **A hard day** is a Medium-or-harder game or practice, as [elsewhere](../training-principles.md#next-to-a-hard-day).
 - **Cut sessions, not effort.** A session that stays keeps its exercises, sets and effort for the player's stage and lifting step.
 - **"At least one" is for normal weeks.** Tournaments, post-season weeks, injury limits, illness and low check-ins still remove work as they do today, for every goal.
-- **Time** is for a Foundation player off-season with hard practices on Tuesday and Thursday. It includes practice warm-ups, but not practice or recovery work. Competitive is measured with today's planner and the app's own minutes per exercise. The other two subtract the sessions they drop, so measure them again when they're built.
+- **Time** is for a Foundation player off-season with hard practices on Tuesday and Thursday. It includes practice warm-ups, but not practice or recovery work. All three are measured with the app's own minutes per exercise, over four weeks.
 
 **What the research supports**
 
@@ -439,21 +439,17 @@ The report compares beginners with serious competitors. It has no trial of plans
 | **The full prevention core** | Structured warm-ups at least twice a week, landing and strength work 2–3 times a week, and Nordics 1–2 times a week in-season (§7). Benefits grow with how consistently they are done, and pre-season alone didn't work (§3, §7) |
 | **No hard throwing in Light** | The report gives no safe amount, only to build up gradually (§6 [C]) |
 
-**Open questions for PR 26**
+**Settled in the [PR 26 plan](../plans/pr-26.md)**
 
-The owner has settled the safety questions, above. These are for the PR 26 plan. If an answer changes what a player is told to do for safety, ask the owner.
-
-1. **Can Light be low-time with the full prevention core?** Prevention takes about 2¼ hours a week today, more than Light's lifts and speed session together. Part of that is warm-ups, which shrink with fewer training days. Can the rest fit into practices and Light's few sessions without losing any of the core?
-2. **Where do the second Nordics and the landing days go** in a week with one lift and no practice? Nordics go after practice, then on lift days, and need two days between them.
-3. **Which rules assume a full plan?** A trained week needs half of the lifts and half of the speed work, so missing one of Light's two in-season sessions would lose the week. In-season deloads need six weeks with training on three days, which Light has only with practices. Check these, the missed-session trim and recovery weeks against each goal.
-4. **How does the goal combine with other cuts?** Tapers, deloads, easing back, low check-ins and the missed-session trim should never stack with it to take the last lift or speed session. Units are too coarse for a multiplier, so sessions probably need counting directly.
-5. **Do Light and Regular get repeat sprints and Advanced's split speed day?** Proposed: Regular may have repeat sprints as its one conditioning session, Light has none, and only Competitive splits speed.
-6. **What if the player changes goal, or never chose one?** Each week should be judged by the goal it was planned with, so a change never rewrites history. Proposed: existing players stay on Competitive, so their plan doesn't change, and a new player who skips the question gets Regular.
-7. **What does a device on the previous version do?** It doesn't know the goal, so it would plan the full week and count the extra sessions as missed. That must not reach the player's saved history.
-8. **How many lifts does Light have in pre-season?** The owner decided only the off-season. Proposed: two, as in Regular.
-9. **How fast does a player move up?** Going from Light to Competitive could add a third or more to a week's training. How many weeks should it take, and which sessions come first?
-
-**Tests to add:** every goal, stage and season phase keeps the prevention core, one lift and one speed session wherever today's planner has them; the goal never adds an exercise the stage doesn't allow; a player who does everything planned gets a trained week and no missed days; and Competitive plans are identical to today's.
+1. **Light can be low-time with the full prevention core:** about 3½ hours, because warm-ups shrink with fewer training days.
+2. **The second Nordics go with the lift or practice, or the easy session.** The second landing day has a day of its own if nothing else is planned.
+3. **Trained weeks and deloads keep their rules.** Work is counted against what was planned. Missing Light's only in-season lift loses the week, as it does for everyone.
+4. **The goal is a limit applied last,** not another multiplier.
+5. **Regular may have repeat sprints, and Light has none.** Only Competitive splits speed.
+6. **Each day keeps the goal it was planned with.** Existing players stay on Competitive. Phase 4's setup gives Regular to a new player who skips the question.
+7. **A device on the previous version plans the full week.** Finished days it stored without a tick are planned again for the player's goal, so rest days don't stay missed.
+8. **Light has two lifts in pre-season,** as Regular does.
+9. **Light to Competitive takes four weeks at least,** a step a week: a full second lift, then Regular's conditioning and disc block, then full lifting and disc work, then Competitive.
 
 ## What the skeptical coach changed
 
@@ -537,7 +533,7 @@ Each row is one small pull request. Safety comes first.
 | 23 (built) | Repeat-sprint format. Shuttles go for everyone: see [decisions](../decisions.md#repeat-sprints-get-their-own-day-or-are-skipped-and-shuttles-go) | 16 | Small | 16, 18 |
 | 24 (built) | Second speed day: see [decisions](../decisions.md#some-advanced-weeks-have-two-short-speed-days) | 17 | Medium | 13, 16 |
 | 25 (built) | Leftover counting bugs: work reported as trimmed in every normal pre-season week, and missed sessions that shrank the wrong weeks. See [decisions](../decisions.md#a-weeks-targets-are-what-it-can-hold-and-missed-sessions-count-for-three-weeks) | 22 (part), 23 | Small | |
-| 26 | Training goals: Competitive, Regular and Light plans, trained weeks and scores judged against the chosen one, and a setting to change it. Phase 4's setup asks the question, and its streaks and training score use the goal | [Training goals](#training-goals) | Medium | 10, 15, 22, 25 |
+| 26 (built) | Training goals: Competitive, Regular and Light plans, trained weeks and scores judged against the chosen one, and a setting to change it. Phase 4's setup asks the question, and its streaks and training score use the goal | [Training goals](#training-goals) | Medium | 10, 15, 22, 25, and the owner's answers |
 | Later | Strength blocks and a third lift | 19 | Large | After v1.0 |
 
 All 11 Phase 1 issues are covered: two in PR 5, one each in PRs 4, 6 and 22, three in PR 10, and three in PR 25. [decisions.md](../decisions.md#known-issues-found-by-the-tests) says they are fixed together, not one at a time. Here Phase 1 is this whole series.

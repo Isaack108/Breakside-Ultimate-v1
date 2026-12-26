@@ -180,7 +180,7 @@ below. Each day has an **Open in Today view** link.
 tournaments and tryouts. The small bars under dates show completed (green) and
 missed (red) days.
 
-**Athlete** — your season dates, your stage and what the next one needs, the landing check and tests, four
+**Athlete** — your [training goal](#training-goal), your season dates, your stage and what the next one needs, the landing check and tests, four
 weeks of check-ins as charts, your
 lifting log and best estimated 1RMs, adherence stats, body metrics, activity log, and
 **Data, Backup & Sync**.
@@ -273,6 +273,28 @@ until it starts.
   6 × 20 m runs, 5 or 6 days out. Ask your captain to shorten practice, and don't add sessions.
 - **An event you added before this version** keeps its taper length. If that was more than 3
   days, the earlier days now have half-size training instead of none.
+
+## Training goal
+
+Choose how much a week holds in the Athlete tab. The goal never changes which exercises you are
+ready for.
+
+| Each week | Light | Regular | Competitive |
+|---|---|---|---|
+| **Lifts** | 2, the second a short one; 1 in-season | 2; 1 in-season | 2; 1 or 2 in-season |
+| **Speed** | 1 day | 1 day | 1 day, sometimes split in Advanced |
+| **Conditioning** | None with a Medium or harder practice or game; otherwise 1 easy run, ride or small-sided game session | 1; none with two of those days | Up to 2 |
+| **Throwing** | About 10 easy minutes | 1 block | 2 or 3 blocks |
+
+- **Every goal keeps** practice warm-ups, landing drills, Nordics and Copenhagens.
+- **Your score goes by your own plan.** Days with nothing planned are rest days, so you can't miss them.
+- **A change starts on a Monday.** Moving down is at once. Moving up adds sessions a step at a
+  time, one a week at most. A step waits during a taper, tournament or deload week, in easy
+  weeks after a season, while you are ill, hurt or easing back, after two weeks with mostly low
+  check-ins, and after a week you didn't train. An injury limit holds it back for four weeks at most.
+- **Light's second lift never replaces the speed day.** In a week too crowded for both, the lift goes.
+- **Light has no hucks or pulls.** Build those up at practice before a tournament. After a spell of
+  Light, hard throwing starts short again.
 
 ## The six pillars
 
@@ -445,8 +467,8 @@ you never need to log anything to get your full session.
 
 ## Coming back after time away
 
-After five days with nothing ticked, Today asks **What kept you away?** You can
-also open it yourself with **Been away, ill or hurt?**
+After five days with nothing ticked, or a week if your [training goal](#training-goal) leaves
+days free, Today asks **What kept you away?** You can also open it yourself with **Been away, ill or hurt?**
 
 | Your answer | What happens |
 |---|---|
@@ -559,6 +581,7 @@ They get harder in steps:
 
 **Advanced** adds lift-and-jump pairs, core work and carries. If you weren't in Advanced
 before these steps existed, they start after 8 weeks with barbells, including one whole wave.
+If you have chosen a training goal, they also need 12 sessions with barbells.
 
 ### Lifting in-season
 
@@ -704,10 +727,10 @@ older is re-scored.
 Harder work is only safe on a base of training and clean landings, so it comes in two steps.
 Each starts the day after you have everything it needs, so a mistake can still be corrected.
 
-| | Trained weeks | Landing sessions | [Landing check](#landing-check-and-tests) |
-|---|---|---|---|
-| **Build** | 8 | 12 | Five drills, all clean |
-| **Advanced** | 16, at least 8 of them in Build | 12 | The five drills and two box drills, all clean |
+| | Trained weeks | Lifting sessions | Landing sessions | [Landing check](#landing-check-and-tests) |
+|---|---|---|---|---|
+| **Build** | 8 | 12 | 12 | Five drills, all clean |
+| **Advanced** | 16, at least 8 of them in Build | 24 | 12 | The five drills and two box drills, all clean |
 
 Advanced also needs four days with Build's one-leg jumps in the last six weeks. With hard
 sessions on three days a week Build has no room for them, so you would need to skip about four of
@@ -719,6 +742,8 @@ among them. To count here it also needs an acceleration session and a landing se
 Practices count as played without a tick, but their warm-up, landings and Nordics count
 toward the week only when ticked.
 
+- **A lifting session** is a day with at least half its lifts ticked, or a lift you logged by hand on
+  a day that had one.
 - **A landing session** is a day with at least half its landing drills ticked, the one-leg
   landing among them.
 - **Not held against you:** a week without sprints because of a tournament or four practices,

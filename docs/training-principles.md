@@ -67,6 +67,30 @@ Tournament windows count too: event days as 5, recovery days as 4, the last 3 ta
 
 Three multipliers are then applied together: season phase, missed sessions and recovery week. The season's can't raise Red above 5 or Blue above 6, the most a week holds, so the other two always cut into real work. **Their interaction was never modelled.** Floors stop a collapse: Orange 2, the others 1. In-season, a week with most days off and 4+ missed sessions together take Orange from 6 to about 2, a third of base. In a [deload](#deloads) only the season phase applies.
 
+## Training goals
+
+The player chooses how much a week holds. The goal never changes which exercises they are ready for. The report has no trial of plans for different goals, so the differences are ours (tier C). [PR 26](plans/pr-26.md) has the details.
+
+| Each week | Light | Regular | Competitive |
+|---|---|---|---|
+| Lifts | 2, the second a short one; 1 in-season | 2; 1 in-season | The full plan |
+| Speed | 1 day | 1 day | 1, sometimes split |
+| Conditioning | None with a Medium-or-harder day; otherwise 1 easy session or small-sided games | 1; none with two of those days | Up to 2 |
+| Disc work | About 10 minutes of easy throwing | 1 block | 2–3 blocks |
+| Hard throwing | None | 1 day at most | 1 day at most |
+
+- **Every goal keeps the prevention core:** practice warm-ups, Nordics, Copenhagens and landings (tier A, [sections 3 and 7](research/field-sports-training.md)). Landings are on at least two days, one of them a day of its own if nothing else is planned.
+- **Sessions go, effort doesn't.** What stays keeps its exercises, sets and effort.
+- **The goal is a limit applied last, not a multiplier,** so it never stacks with missed sessions, tapers or low check-ins to take the last lift or speed session.
+- **Two lifts a week outside the season for every goal,** because the report gives beginners 2–3 ([section 4](research/field-sports-training.md)). Light's second has three lifts instead of four: a squat, a hinge, and a push or a pull (tier C). It never takes the place of the speed day. One a week in-season holds strength (tier A for 12 weeks).
+- **Resting from a practice adds nothing.** A practice on a day marked off still counts when deciding on conditioning.
+- **A day with nothing planned is a rest day,** so there is nothing to miss. It counts toward [time away](#coming-back) only once a week has passed with nothing done, and it doesn't replace the rest day the player chose.
+- **Taper days** keep their short throwing. Light's is easy throwing.
+
+**Moving up** starts on a Monday, one step a week at most: a full second lift, then Regular's conditioning and disc block, then full lifting and disc work, then Competitive. A step waits in a taper, tournament or deload week, in easy weeks after a season, while the player is ill, hurt or easing back, when at least half of the last 14 days were Lighter or Easy, and after a week that wasn't trained. An injury limit holds a step back for its first four weeks, so that a permanent one doesn't stop it for good (tier C). Moving down happens at once.
+
+**After Light, hard throwing starts at its short dose again,** however long the player has trained (tier C, from [section 6](research/field-sports-training.md)'s advice to build up).
+
 ## Placing the week
 
 **Conditioning is on two days a week at most** (tier C), counting any already started or locked but not one it was swapped into. Before, a unit that didn't fit could get a third day once the first was done.
@@ -293,7 +317,7 @@ These hold for low days and sore-spot days alike:
 
 ## Coming back
 
-The app asks "What kept you away?" after five empty days, and eases the player back by how long they were away. Only the gradual build-up is from the report: "Build throwing volume gradually after layoffs, as with running" ([section 6](research/field-sports-training.md) [C]). The shares and lengths come from the coach in the [change plan](research/change-plan.md#5-coming-back-after-time-away), and the rest is ours. All of it is tier C.
+The app asks "What kept you away?" after five empty days, or a week when some of them were left free by a [training goal](#training-goals), and eases the player back by how long they were away. Only the gradual build-up is from the report: "Build throwing volume gradually after layoffs, as with running" ([section 6](research/field-sports-training.md) [C]). The shares and lengths come from the coach in the [change plan](research/change-plan.md#5-coming-back-after-time-away), and the rest is ours. All of it is tier C.
 
 | Empty days | What the player does |
 |---|---|
@@ -339,7 +363,7 @@ Foundation and Build have four lifts a session: a squat, a hinge, a push and a p
 | After those | Barbell lifts | 3x6 on barbell squats and hinges and the trap bar, 3x8 on the rest | 6–7, 7–8, 8–9, 6–7 over the wave; 7–8 every week [in-season](#lifting-in-season) |
 
 - **Why effort rises:** novices need progressively heavier loading to build strength. 3–4 reps left the whole time would under-load them.
-- **RPE 8–9 waits for 8 barbell weeks and a finished wave.** The first wave is RPE 8 at most, as [change 14](research/change-plan.md#14-beginner-lifting) says. If tournaments pause that wave, it still has to be finished.
+- **RPE 8–9 waits for 8 barbell weeks and a finished wave.** Players who have chosen a training goal also need 12 barbell sessions, because weeks with one lift would reach it on 8 (tier C). The first wave is RPE 8 at most, as [change 14](research/change-plan.md#14-beginner-lifting) says. If tournaments pause that wave, it still has to be finished.
 - **Never to failure.** The first loaded lift of each session says so, and how to pick the weight.
 - **Two sessions alternate within a week, except on barbells in-season, and one lift a week is always the first.** The same squat, hinge, push and pull every week keep it familiar. It has no split squat or lunge, which section 4's template lists; one is in the swap menu.
 - **Short days** in a week with two lifts have a squat, a hinge, and a push on one and a pull on the other. A week's only lift keeps all four.
@@ -544,6 +568,7 @@ General preparation comes before specific preparation, and advanced reactive wor
 | Requirement | Build | Advanced | Tier |
 |---|---|---|---|
 | Time: [trained weeks](#trained-weeks), each with an acceleration and a landing session | 8 | 16, at least 8 of them in Build | C: 8 is the top of the report's 6–8 weeks, and 16 is our number |
+| Finished lifting sessions, for every [training goal](#training-goals) | 12 | 24 | C: three-quarters of what 8 and 16 weeks of two lifts hold |
 | Landing practice: sessions | 12 | 12 | C |
 | Build's jumps: days with one-leg jumps in the last six weeks | None | 4 | C |
 | Landing check: three clean landings in a row on each drill | Five drills | Those and two low box drills | A for landing practice and feedback, C for the exact check |
@@ -567,7 +592,7 @@ No lift, jump distance or run unlocks anything. The report calls the 1.5× bodyw
 
 **Other rules**
 
-- **The override goes to Build, never to Advanced.** It skips the weeks and the 12 sessions, not the check. A player whom the old override put in Advanced without meeting this gate moves to Build and is told so.
+- **The override goes to Build, never to Advanced.** It skips the weeks, the lifts and the 12 landing sessions, not the check. A player whom the old override put in Advanced without meeting this gate moves to Build and is told so.
 - **Going back** to Build or Foundation holds until a new clean check. Trained weeks still count. Harder work leaves days already started or locked too, unless it is ticked.
 - **Advanced blocks replace Foundation blocks; they don't add to them.** The exceptions are top speed and reactive jumps, which Foundation no longer has. Reactive jumps are the first thing a squeezed Advanced speed day drops. Replacing is how contrast work is normally programmed, and adding them made a speed session far too large.
 
@@ -654,6 +679,9 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 |---|---|---|
 | Buffer around hard games | See [Placing the week](#placing-the-week) | A for the principle; current form unrated |
 | Blue categories per session | 2 at most | A |
+| Training goals: sessions a week, and a step up a week at most | See [Training goals](#training-goals) | C |
+| Finished lifts before Build, and before Advanced | 12, 24 | C |
+| Barbell sessions before RPE 8–9 and Advanced's own lifts, once a goal is chosen | 12, over at least 8 weeks | C |
 | Nordic and Copenhagen as defaults | Yes | A |
 | Warm-up before every practice and game | Yes | A for the warm-up, C for the exact parts and doses |
 | Nordic and Copenhagen sets, by weeks that had them | 1, 2, 2, then 3 | C |

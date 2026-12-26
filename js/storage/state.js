@@ -161,6 +161,8 @@ export async function freezeDay(d, rows, why, preview){
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
   if((d.taperShare || 1) < 1) plan.taper = d.taperShare;
   if(d.deload) plan.deload = true;
+  if(d.goal !== undefined) plan.goal = d.goal;   // the step up to Competitive it was planned on (see engine/goals.js)
+  if(d.free) plan.free = true;                    // a rest day only because the goal left it empty
   if(why === 'past') Object.assign(plan, finished(d, rows));
   planCache[d.dateStr] = plan;
   if(preview){ plan.preview = true; return; }

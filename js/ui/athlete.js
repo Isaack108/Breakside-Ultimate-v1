@@ -23,6 +23,7 @@ import { seasonSectionHtml, wireSeasonSection } from './season.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { renderSyncCard } from './sync-card.js';
 import { buildStepsHtml, gateNote, gateRowsHtml, openTests, showTestsWhen, testsTableHtml } from './tests.js';
+import { goalSectionHtml, wireGoalSection } from './training-goal.js';
 import { renderDays } from './week.js';
 import { stravaAuthUrl, stravaCanRefresh, stravaConnected, stravaSync } from '../strava.js';
 
@@ -64,6 +65,7 @@ export function renderAthlete(){
   const recentActivities = activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
 
   el.innerHTML =
+    goalSectionHtml() +
     seasonSectionHtml() +
 
     '<div class="hp-ref-card">' +
@@ -202,6 +204,7 @@ export function renderAthlete(){
   renderSyncCard();
 
   wireSeasonSection(el, ()=>{ renderAthlete(); renderDays(); });
+  wireGoalSection(el, ()=>{ renderAthlete(); renderDays(); });
   $('#hp-rest-day', el).onchange = async (e)=>{
     settings.restDay = e.target.value;
     await saveSettings();
@@ -217,7 +220,7 @@ export function renderAthlete(){
   showTestsWhen(el);
   const overrideBtn = $('#hp-tier-override', el);
   if(overrideBtn) overrideBtn.onclick = async ()=>{
-    if(!confirm('Start Build without the trained weeks?\n\nOnly do this if you have trained like this for years. You still need a clean landing check and four landing sessions before anything new joins the plan.')) return;
+    if(!confirm('Start Build without the trained weeks and lifting sessions?\n\nOnly do this if you have trained like this for years. You still need a clean landing check and four landing sessions before anything new joins the plan.')) return;
     await overrideToBuild();
     renderAthlete(); renderBank(); renderDays();
   };

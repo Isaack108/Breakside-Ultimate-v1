@@ -42,7 +42,7 @@ export const ADVANCED_WEEKS_REQUIRED = 16;
 export const TRAINED_WEEK = { share: 0.75, shareOfEach: 0.5, days: 2, onRecord: 6 };
 // A day nobody scored can't count as trained. Tournament days never have a score, and `win`
 // beside one shows it was there, even if it has been deleted since.
-const tournamentIn = dates => dates.some(d=>(compliance[d] && compliance[d].win) || getEventPhase(d));
+export const tournamentIn = dates => dates.some(d=>(compliance[d] && compliance[d].win) || getEventPhase(d));
 const onRecord = dates => dates.filter(d=>compliance[d]).length >= TRAINED_WEEK.onRecord || (tournamentIn(dates) &&
   dates.filter(d=>compliance[d] || compliance[addDays(d, -1)] || compliance[addDays(d, 1)] || getEventPhase(d)).length >= TRAINED_WEEK.onRecord);
 
@@ -111,6 +111,8 @@ export function foundationProgress(before){
   return { weeksLogged: weeks.length, adherentWeeks: count(w=>w.trained), sprintWeeks: count(w=>w.sprints), landingWeeks: count(w=>w.landings),
     gateWeeks: count(w=>w.gate), buildWeeks: count(w=>w.gate && w.build) };
 }
+// Trained weeks from one Monday up to another.
+export const trainedWeeksIn = (from, to) => Array.from(new Set(Object.keys(compliance).filter(d=>d >= from && d < to).map(mondayOf))).filter(m=>(judgeWeek(m) || {}).trained).length;
 // Finished weeks of training before the week a date is in, so what it decides cannot change
 // partway through a week. A started or finished day keeps the numbers it had (see its plan).
 export const progressBefore = dateStr => foundationProgress(mondayOf(dateStr));
@@ -132,10 +134,16 @@ export function prehabWeeksBefore(dateStr){
 }
 // Lifting days before the week a date is in, counting those with at least half the
 // lifts ticked. Like the weeks above, it never changes partway through a week.
+const didLifts = c => c.op > 0 && (c.od || 0) / c.op >= 0.5;
 export function liftSessionsBefore(dateStr){
   const monday = mondayOf(dateStr);
-  return Object.keys(compliance).filter(d=>d < monday && compliance[d].op > 0 && (compliance[d].od || 0) / compliance[d].op >= 0.5).length;
+  return Object.keys(compliance).filter(d=>d < monday && didLifts(compliance[d])).length;
 }
+// Before Build, and before Advanced: three-quarters of what 8 and 16 weeks of two lifts hold. Weeks
+// alone would count the same for someone who lifts half as often.
+export const BUILD_LIFTS_REQUIRED = 12, ADVANCED_LIFTS_REQUIRED = 24;
+// Lifting days so far, counting a lift logged outside the app on a day that had one.
+export const liftsDone = () => Object.keys(compliance).filter(d=>didLifts(compliance[d]) || compliance[d].lift).length;
 
 // ---------- compliance / missed-session detection ----------
 // An unchecked prescribed day that was never explicitly marked off used to have

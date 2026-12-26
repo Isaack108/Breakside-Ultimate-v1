@@ -11,7 +11,7 @@ import { isHardDay, isNearHardDay } from './hard-days.js';
 import { liftByStep } from './lifting.js';
 import { isAdvanced, isBuild, legsLimited } from './limits.js';
 import { changesDay, hasUpperSpot } from './readiness.js';
-import { ADVANCED_WEEKS_REQUIRED, BUILD_WEEKS_REQUIRED, foundationProgress, sessionsDone } from './scoring.js';
+import { ADVANCED_LIFTS_REQUIRED, ADVANCED_WEEKS_REQUIRED, BUILD_LIFTS_REQUIRED, BUILD_WEEKS_REQUIRED, foundationProgress, liftsDone, sessionsDone } from './scoring.js';
 import { inMainTaper } from './taper.js';
 import { afterSeason, timeAwayToday } from './time-away.js';
 import { refreezeLiveDays } from './week.js';
@@ -87,11 +87,11 @@ export function gateTo(stage){
   const weeksMet = prog.gateWeeks >= weeksNeeded && (!advanced || prog.buildWeeks >= BUILD_WEEKS_REQUIRED);
   const last = lastCheck(todayStr), result = landingResult(last), left = latest((settings.advancedBefore || []).concat(advanced ? [] : settings.buildBefore || []));
   const clean = result.check === 'clean' && (!advanced || result.box === 'clean');
-  const jumps = jumpSessions();
-  return { stage, prog, weeksNeeded, weeksMet, landings, sessionsMet, jumps, jumpsMet: !advanced || jumps >= JUMP_SESSIONS_REQUIRED, last, clean, checkMet: clean && !(left && last.date <= left) };
+  const jumps = jumpSessions(), lifts = liftsDone(), liftsNeeded = advanced ? ADVANCED_LIFTS_REQUIRED : BUILD_LIFTS_REQUIRED;
+  return { stage, prog, weeksNeeded, weeksMet, lifts, liftsNeeded, liftsMet: lifts >= liftsNeeded, landings, sessionsMet, jumps, jumpsMet: !advanced || jumps >= JUMP_SESSIONS_REQUIRED, last, clean, checkMet: clean && !(left && last.date <= left) };
 }
 // Weeks in Build may have had none of its jumps, so Advanced asks for some.
-export const ready = gate => gate.weeksMet && gate.sessionsMet && gate.jumpsMet;
+export const ready = gate => gate.weeksMet && gate.liftsMet && gate.sessionsMet && gate.jumpsMet;
 // The way to the next stage. In Advanced, the one just passed.
 export const tierGateStatus = () => gateTo(isAdvanced() || isBuild() ? 'advanced' : 'build');
 // The box drills are open only to someone the weeks and sessions have made ready for them.
