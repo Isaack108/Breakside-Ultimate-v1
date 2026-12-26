@@ -14,6 +14,7 @@ Decided by the owner on 2026-12-25. Not built yet: it is PR 26 of the [change pl
 - **This replaces the decision to leave plans by experience level out of v1.0.** [vision.md](vision.md) listed them as out of scope, and now has training goals as a must-have.
 - **The goal changes how much is planned, never which exercises a player is ready for.** Everyone still starts in Foundation, earns stages the same way and does the eight beginner lifting sessions. Nobody can skip ahead by saying they have experience.
 - **Every goal keeps the prevention core,** and at least one strength session and one speed session a week.
+- **Light has two lifts a week off-season.** Decided by the owner on 2026-12-26. The research gives beginners 2–3, and one a week is only known to hold strength.
 - **Trained weeks, streaks and the training score are judged against the chosen plan,** so a player on a Light plan is never treated as missing work.
 
 ### Build-order pull requests are built and merged without waiting for the owner
