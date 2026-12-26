@@ -158,13 +158,16 @@ test('copies kept on this device lose their Strava keys and nothing else', async
   const old = { savedAt: '2026-01-01', keys: { settings2: JSON.stringify({ ...PLAYER, ...KEYS }), 'check:2026-01-02': '["a"]' } };
   const broken = '{"tier":"build","stravaToken":"se\\"cret","stravaTokenExp":177,"bodyweight":150,"stravaRefresh":"cut of';
   app.storage.set('husky__backup_pre-sync', JSON.stringify(old));
+  app.storage.set('husky__backup_pre-import', JSON.stringify({ keys: { settings2: broken } }));
   app.storage.set('husky__corrupt_settings2_1', broken);
   app.storage.set('husky__corrupt_events_1', '[{');
   await app.call('loadSettings');
   const kept = JSON.parse(app.storage.get('husky__backup_pre-sync'));
   assert.deepEqual(JSON.parse(kept.keys.settings2), PLAYER);
   assert.deepEqual({ ...kept, keys: { ...kept.keys, settings2: 0 } }, { ...old, keys: { ...old.keys, settings2: 0 } });
-  assert.equal(app.storage.get('husky__corrupt_settings2_1'), '{"tier":"build","stravaToken":"","stravaTokenExp":"","bodyweight":150,"stravaRefresh":""');
+  const cleaned = '{"tier":"build","stravaToken":"","stravaTokenExp":"","bodyweight":150,"stravaRefresh":""';
+  assert.equal(app.storage.get('husky__corrupt_settings2_1'), cleaned);
+  assert.equal(JSON.parse(app.storage.get('husky__backup_pre-import')).keys.settings2, cleaned);
   assert.equal(app.storage.get('husky__corrupt_events_1'), '[{');
 });
 test('empty Strava keys from a device on the previous version cause no save', async () => {

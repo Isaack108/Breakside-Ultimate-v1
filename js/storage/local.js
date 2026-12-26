@@ -117,9 +117,12 @@ export const isStravaKey = k => /^strava/.test(k);
 const STRAVA_VALUE = /("strava\w*"\s*:\s*)(?:"(?:\\.|[^"\\])*(?:"|$)|[^,}\s]+)/g;
 function withoutStravaKeys(name, text){
   if(name.indexOf('husky__corrupt_') === 0) return text.replace(STRAVA_VALUE, '$1""');
-  const copy = JSON.parse(text), saved = JSON.parse(copy.keys.settings2);
-  Object.keys(saved).filter(isStravaKey).forEach(k=>{ delete saved[k]; });
-  copy.keys.settings2 = JSON.stringify(saved);
+  const copy = JSON.parse(text);
+  try {
+    const saved = JSON.parse(copy.keys.settings2);
+    Object.keys(saved).filter(isStravaKey).forEach(k=>{ delete saved[k]; });
+    copy.keys.settings2 = JSON.stringify(saved);
+  } catch(e){ copy.keys.settings2 = String(copy.keys.settings2).replace(STRAVA_VALUE, '$1""'); }
   return JSON.stringify(copy);
 }
 export function dropStravaCopies(){

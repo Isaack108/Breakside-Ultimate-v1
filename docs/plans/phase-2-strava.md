@@ -57,3 +57,7 @@ A fresh reviewer found nothing that affects players, and four things to fix. All
 | Deleting a saved token doesn't end access at Strava | Stated, with how to end it |
 | Past days lose two numbers, with no reason given | Stated |
 | The entries were miscounted | Six |
+
+## Review of the change
+
+A second fresh reviewer found nothing that affects players. Two small things are fixed: a kept copy with unreadable settings could have held on to a token, and an old comment mentioned syncing. The previous version was tested opening data saved by this one: its settings, week, scores and activities were the same.

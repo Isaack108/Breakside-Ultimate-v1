@@ -160,7 +160,7 @@ function complianceStatus(prescribed, done, isOff, dateStr){
   if(!prescribed) return 'none';
   if(done / prescribed >= DAY_COMPLETE) return 'complete';
   if(done > 0) return 'partial';
-  // Nothing checked. A synced/logged activity that day is evidence the session
+  // Nothing checked. A logged activity that day is evidence the session
   // happened and just was not ticked off, so it is not counted as missed.
   if(activityOnDate(dateStr)) return 'external';
   return 'missed';
