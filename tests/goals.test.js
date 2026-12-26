@@ -175,6 +175,12 @@ test('a step waits for illness, pain, a short gap, a deload and the days after a
   assert.equal(await steppingUp(s => { s.compliance = Object.fromEntries(Object.entries(s.compliance).map(([d, c]) => [d, d >= day(-6) ? { ...c, d: 0, od: 0, sd: 0, vd: 0, status: 'missed' } : c])); }), LIGHT, 'a gap');
   const events = end => [{ id: 'e', name: 'Regionals', type: 'Tournament', start: day(-2), end, prepDays: 2, recoveryDays: 2, pointLength: null }];
   assert.equal(await steppingUp(s => { s.events = events(day(-1)); untrained(s, -7); }), LIGHT, 'after a tournament');
+  const low = from => s => { for(let k = -14; k < 0; k++) if(k >= from) s['readiness:' + day(k)] = { feel: 2, freshness: 5, logged: true }; };
+  assert.equal(await steppingUp(low(-14)), LIGHT, 'low check-ins');
+  assert.equal(await steppingUp(low(-3)), 1, 'a few low check-ins');
+  const limit = since => ({ limits: { areas: { jumping: 'skip' }, skipEx: [], note: '', since } });
+  assert.equal(await steppingUp(() => {}, limit(day(-4))), LIGHT, 'a new limit');
+  assert.equal(await steppingUp(() => {}, limit(day(-40))), 1, 'a limit kept for good');
   assert.equal(await steppingUp(() => {}, { seasonPhase: 'inseason', deloadWeeks: { noted: MON, weeks: [MON] } }), LIGHT, 'a deload');
 });
 test('a device that wrote down a week without knowing the choice does not undo it', async () => {

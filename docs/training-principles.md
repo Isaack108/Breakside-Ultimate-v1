@@ -87,7 +87,7 @@ The player chooses how much a week holds. The goal never changes which exercises
 - **A day with nothing planned is a rest day,** so there is nothing to miss. It counts toward [time away](#coming-back) only once a week has passed with nothing done, and it doesn't replace the rest day the player chose.
 - **Taper days** keep their short throwing. Light's is easy throwing.
 
-**Moving up** starts on a Monday, one step a week at most: a second lift, then Regular's conditioning and disc block, then full lifting and disc work, then Competitive. A step waits in a taper, tournament or deload week, in easy weeks after a season, while the player is ill, hurt or easing back, and after a week that wasn't trained. Moving down happens at once.
+**Moving up** starts on a Monday, one step a week at most: a second lift, then Regular's conditioning and disc block, then full lifting and disc work, then Competitive. A step waits in a taper, tournament or deload week, in easy weeks after a season, while the player is ill, hurt or easing back, when at least half of the last 14 days were Lighter or Easy, and after a week that wasn't trained. An injury limit holds a step back for its first four weeks, so that a permanent one doesn't stop it for good (tier C). Moving down happens at once.
 
 **After Light, hard throwing starts at its short dose again,** however long the player has trained (tier C, from [section 6](research/field-sports-training.md)'s advice to build up).
 
@@ -317,7 +317,7 @@ These hold for low days and sore-spot days alike:
 
 ## Coming back
 
-The app asks "What kept you away?" after five empty days, and eases the player back by how long they were away. Only the gradual build-up is from the report: "Build throwing volume gradually after layoffs, as with running" ([section 6](research/field-sports-training.md) [C]). The shares and lengths come from the coach in the [change plan](research/change-plan.md#5-coming-back-after-time-away), and the rest is ours. All of it is tier C.
+The app asks "What kept you away?" after five empty days, or a week when some of them were left free by a [training goal](#training-goals), and eases the player back by how long they were away. Only the gradual build-up is from the report: "Build throwing volume gradually after layoffs, as with running" ([section 6](research/field-sports-training.md) [C]). The shares and lengths come from the coach in the [change plan](research/change-plan.md#5-coming-back-after-time-away), and the rest is ours. All of it is tier C.
 
 | Empty days | What the player does |
 |---|---|

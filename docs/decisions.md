@@ -19,6 +19,14 @@ Decided by the owner on 2026-12-25, with the three safety answers below on 2026-
 - **Build and Advanced ask for finished lifts as well as weeks:** 12 and 24, the same for every goal. Eight weeks of Light hold 8 lifts, not 16, and those stages lead to harder jumps.
 - **Moving up a goal starts on a Monday and adds sessions over a few weeks,** never during a taper, just after time away or partway through a week.
 
+Settled in PR 26 from the [owner's preferences](owner-preferences.md):
+
+- **A step up also waits** for deloads, illness, pain, runs of low check-ins, untrained weeks, and an injury limit's first four weeks. Waiting costs a week. Adding work at the wrong time can cost a season.
+- **Moving down has no steps,** and starts on the next Monday.
+- **Players who never chose stay on Competitive.** Setup will give Regular to a new player who skips the question.
+- **RPE 8–9 needs 12 barbell sessions once a goal is chosen.** Nobody else's lifting changes.
+- **Given up:** Light and Regular have at least two landing days, where Competitive has a third after four weeks.
+
 ### Build-order pull requests are built and merged without waiting for the owner
 
 Decided 2026-12-24. The steps are in [CLAUDE.md](../CLAUDE.md#build-routine), what the owner wants is in [owner-preferences.md](owner-preferences.md), and the reviewer's checklist is [REVIEW.md](REVIEW.md).

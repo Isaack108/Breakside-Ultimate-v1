@@ -5,7 +5,9 @@ import { addDays, isDate, isObj, mondayOf, weekDates } from '../util.js';
 import { checklistCache, compliance, overloadLog, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, taperOn } from './calendar.js';
-import { isDeloadWeek } from './deload.js';
+import { deloadsUntil } from './deload.js';
+import { limits, limitsActive } from './limits.js';
+import { lowWeeksBefore } from './readiness.js';
 import { tournamentIn, trainedWeeksIn } from './scoring.js';
 import { isPostWeek } from './season.js';
 import { easedWeeks, isAway, standings } from './time-away.js';
@@ -49,34 +51,48 @@ export const hasGoal = monday => !!lastBy(goalPicks(), monday);
 // The choice that hasn't started yet, or null.
 export const nextGoal = () => goalPicks().find(x=>x.from > mondayOf(todayStr)) || null;
 
+// What a goal left free: a week on fewer sessions than Competitive, as far as is written down.
+export const goalLeavesFree = monday => hasGoal(monday) && (lastBy((goalNotes() || { steps: [] }).steps, monday) || { step: NO_LIMITS }).step < NO_LIMITS;
+
+const LIMIT_WAITS = 28;   // days a step waits for an injury limit. One kept for good must not hold a player back
+// Easing back and deloads come from walking the whole history, so both are worked out once for a run of weeks.
+const walks = last => {
+  let eased, deloads;
+  return { eased: monday => (eased = eased || easedWeeks()).has(monday), deload: monday => (deloads = deloads || deloadsUntil(last)).indexOf(monday) >= 0 };
+};
 // Why a week can't have one more step, or '': what the week holds, how the player is as it starts, and
 // whether they have trained since the last step. Weeks to come count as trained.
-function stepWaits(monday, since){
+function stepWaits(monday, since, walk){
   const now = mondayOf(todayStr), before = addDays(monday, -7), phases = weekDates(monday).map(d=>(getEventPhase(d) || {}).phase);
   const trained = before >= now || trainedWeeksIn(before, monday) > 0;
-  if(weekDates(monday).some(taperOn) || phases.includes('taper') || phases.includes('event')) return 'a tournament';
-  if(phases.includes('recovery') && !trained) return 'the days after a tournament';
-  if(isPostWeek(monday)) return 'the easy weeks after your season';
-  if(easedWeeks().has(monday)) return 'you to finish easing back';
+  if(weekDates(monday).some(taperOn) || phases.includes('taper') || phases.includes('event')) return 'a tournament to pass';
+  if(phases.includes('recovery') && !trained) return 'the days after a tournament to pass';
+  if(isPostWeek(monday)) return 'the easy weeks after your season to pass';
+  if(monday <= addDays(now, 7) && limitsActive()){
+    const set = [limits().since, settings.legLimitsOn].filter(isDate).sort().pop();
+    if(!set || addDays(set, LIMIT_WAITS) > monday) return 'your injury limits to be cleared, or four weeks with the same ones';
+  }
+  if(lowWeeksBefore(monday) > 0) return 'fewer low check-ins';
+  if(walk.eased(monday)) return 'you to finish easing back';
   if(monday <= now){
     const st = standings([monday])[monday];
     if(st && (st.ill || st.hurt)) return 'you to be well again';
     if(st && isAway(st)) return 'you to be back';
   }
-  if(isDeloadWeek(monday)) return 'a deload week';
+  if(walk.deload(monday)) return 'a deload week to pass';
   return trained || (tournamentIn(weekDates(before)) && (!since || trainedWeeksIn(since, monday) > 0)) ? '' : 'a week you trained';
 }
-function goalStepAfter(step, monday, since){
+function goalStepAfter(step, monday, since, walk){
   const wanted = stepOfGoal(goalOn(monday));
-  return step >= wanted ? wanted : stepWaits(monday, since) ? step : step + 1;
+  return step >= wanted ? wanted : stepWaits(monday, since, walk) ? step : step + 1;
 }
 // The steps up to a week, with what isn't written down yet worked out.
 function goalStepsUntil(monday){
   const g = goalNotes();
   if(!g) return [];
-  const steps = g.steps.slice();
+  const steps = g.steps.slice(), walk = walks(monday);
   for(let m = addDays(g.noted, 7); m <= monday; m = addDays(m, 7)){
-    const last = steps[steps.length - 1] || { step: NO_LIMITS }, step = goalStepAfter(last.step, m, last.from);
+    const last = steps[steps.length - 1] || { step: NO_LIMITS }, step = goalStepAfter(last.step, m, last.from, walk);
     if(step !== last.step) steps.push({ from: m, step });
   }
   return steps;
@@ -127,8 +143,9 @@ export const plannedWithoutGoal = date => {
 // Moving up, for the goal's card: how many steps are left, when the next comes and what it waits for,
 // or null.
 export function goalProgress(){
-  const now = mondayOf(todayStr), next = addDays(now, 7), step = goalStepOn(now), left = stepOfGoal(goalOn(now)) - step;
+  const now = mondayOf(todayStr), next = addDays(now, 7), last = addDays(now, 84), steps = goalStepsUntil(last);
+  const step = (lastBy(steps, now) || { step: NO_LIMITS }).step, left = stepOfGoal(goalOn(now)) - step;
   if(left <= 0) return null;
-  const ahead = Array.from({ length: 12 }, (_, k)=>addDays(next, 7 * k)).find(m=>goalStepOn(m) > step) || null;
-  return { left, next: ahead, waits: ahead === next ? '' : stepWaits(next) };
+  const ahead = (steps.find(x=>x.from > now) || { from: null }).from;
+  return { left, next: ahead, waits: ahead === next ? '' : stepWaits(next, null, walks(next)) };
 }

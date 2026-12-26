@@ -35,7 +35,7 @@ const notedDeloads = () => { const n = settings.deloadWeeks; return isObj(n) && 
 // Without a signal nothing is written down yet, but a day trained or finished this week says what it was.
 const startedAsDeload = monday => weekDates(monday).some(d=>planCache[d] && planCache[d].deload && planCache[d].why !== 'locked');
 // Every deload up to that week, walking through the weeks on record and those to come.
-function deloadsUntil(last){
+export function deloadsUntil(last){
   const found = [];
   if(!progressionStart) return found;
   const now = mondayOf(todayStr), notes = notedDeloads(), eased = easedWeeks();
