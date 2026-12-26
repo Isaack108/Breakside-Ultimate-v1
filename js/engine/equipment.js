@@ -1,0 +1,79 @@
+// What a player has to train with: a full gym, dumbbells only, or no gym. It takes exercises out
+// of plans and swaps the way a limit does (see exerciseBlocked in limits.js). The rules are in
+// docs/training-principles.md ("Equipment").
+import { findExercise } from '../data.js';
+import { addDays, daysBetween, isDate, isObj, mondayOf } from '../util.js';
+import { settings } from '../storage/state.js';
+
+const FULL_GYM = 'gym', DUMBBELLS = 'dumbbells';
+export const EQUIPMENT = [{ key: FULL_GYM, label:'Full gym' }, { key: DUMBBELLS, label:'Dumbbells only' }, { key:'none', label:'No gym' }];
+// What each exercise needs. Every other one needs no more than a floor, a field, a disc, cones, a
+// partner, a chair or a backpack. tests/equipment.test.js lists those too, so a new one is decided on.
+const NEEDS = {
+  [FULL_GYM]: ['o1', 'o2', 'o3', 'o31', 'o6', 'o8', 'o29', 'o10', 'o11', 'o12', 'o13', 'o16', 'o20', 'o21',
+    'r11', 'r12', 'r3', 'r13', 'r14', 'r20', 'r21', 'r22', 'b5', 'b6', 'b10', 'g7', 'g9', 'g11', 'g22', 'g29'],
+  [DUMBBELLS]: ['o4', 'o5', 'o7', 'o9', 'o14', 'o15', 'o22', 'o25', 'o28']
+};
+export const equipmentNeeded = ex => NEEDS[FULL_GYM].indexOf(ex.id) >= 0 ? FULL_GYM : NEEDS[DUMBBELLS].indexOf(ex.id) >= 0 ? DUMBBELLS : '';
+// Where equipment takes out all of a kind that has work without it elsewhere: a tempo run for the
+// bike, and the arm care that needs no band.
+const STAND_INS = { b5:'b3', b6:'b3', g29:'g32' };
+
+// The saved choice: `since` is the day it changed, and `was` the choice before it, for a change
+// taken back the same day. Without a gym, `gone` is the day it went and `before` the time away
+// before that. With one, `gone` and `back` are the last time away that counts, if any.
+const isGymBreak = x => isObj(x) && isDate(x.gone) && isDate(x.back) && x.gone <= x.back;
+const gymBreakOf = x => isGymBreak(x) ? { gone: x.gone, back: x.back } : null;
+export function equipmentEntry(raw = settings.equipment){
+  const e = isObj(raw) ? raw : {}, was = isObj(e.was) ? e.was : null;
+  if(!EQUIPMENT.some(x=>x.key === e.has) || !isDate(e.since)) return { has: FULL_GYM };
+  if(e.has === FULL_GYM) return Object.assign({ has: FULL_GYM, since: e.since, was }, gymBreakOf(e));
+  return isDate(e.gone) && e.gone <= e.since ? { has: e.has, since: e.since, gone: e.gone, before: gymBreakOf(e.before), was } : { has: FULL_GYM };
+}
+export const hasGym = () => equipmentEntry().has === FULL_GYM;
+export function lacksEquipment(ex){
+  const has = equipmentEntry().has, needs = has === FULL_GYM || !ex ? '' : equipmentNeeded(ex);
+  return needs === FULL_GYM || (needs === DUMBBELLS && has !== DUMBBELLS);
+}
+// A list of exercises with those stand-ins in it.
+export function withStandIns(list){
+  return list.map(ex=>STAND_INS[ex.id] && lacksEquipment(ex) ? findExercise(STAND_INS[ex.id]) : ex).filter((ex, i, all)=>all.indexOf(ex) === i);
+}
+export const bikeStandIn = cat => !!cat && cat.key === 'alt_modality' && cat.list.some(ex=>ex.id === STAND_INS.b5);
+
+// ---------- barbells after a time without a gym ----------
+const SHORT_BREAK_DAYS = 7;     // away for less, nothing changes
+const GYM_RESTART_DAYS = 28;    // away this long, barbells start again from their first weeks
+// The first Monday barbells may be back, or null when no time away counts.
+export function gymBackFrom(){
+  const { has, back } = equipmentEntry();
+  return has !== FULL_GYM || !back ? null : back === mondayOf(back) ? back : addDays(mondayOf(back), 7);
+}
+// The day the gym came back, for the same time away.
+export const gymBackOn = () => gymBackFrom() && equipmentEntry().back;
+// How long the gym has been gone, or was.
+export const daysWithoutGym = today => { const e = equipmentEntry(); return !e.gone ? 0 : daysBetween(e.gone, e.back || today); };
+export const isLongBreak = days => days >= GYM_RESTART_DAYS;
+// That Monday, if barbells start again there.
+export const barbellsRestart = () => gymBackFrom() && isLongBreak(daysWithoutGym()) ? gymBackFrom() : null;
+// Whether a week is one without a gym, or the rest of the week it came back in.
+export function weekWithoutGym(monday){
+  const e = equipmentEntry();
+  return !!e.gone && monday >= mondayOf(e.gone) && (e.has !== FULL_GYM || monday < gymBackFrom());
+}
+// The entry after a choice. A choice taken back the same day leaves things as they were.
+// `barbellsSince` says whether there was a barbell session from a day on: without one, a
+// return to the gym doesn't end the time away.
+export function equipmentAfter(has, today, barbellsSince){
+  const now = equipmentEntry(), start = now.since === today ? equipmentEntry(now.was) : now, was = Object.assign({}, start);
+  delete was.was;
+  if(has === start.has) return start.since ? start : null;
+  const next = { has, since: today, was: start.since ? was : null };
+  if(start.has === FULL_GYM){
+    const before = gymBreakOf(start), goesOn = before && !barbellsSince(before.back);
+    // A device can be on an earlier day than the one that saved this, after travelling west.
+    return Object.assign(next, { gone: goesOn && before.gone < today ? before.gone : today, before });
+  }
+  if(has !== FULL_GYM) return Object.assign(next, { gone: start.gone < today ? start.gone : today, before: start.before });
+  return Object.assign(next, start.gone <= today && daysBetween(start.gone, today) >= SHORT_BREAK_DAYS ? { gone: start.gone, back: today } : start.before);
+}

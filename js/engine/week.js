@@ -15,6 +15,7 @@ import { GAMES_AROUND } from './season.js';
 import { applyCheckIn, countsLeft, isHeld, stillRemoved, removedUnits } from './check-in.js';
 import { clearOfHardDays, leftForTaper } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
+import { bikeStandIn, hasGym } from './equipment.js';
 import { doseLifts, LIFT_KINDS, liftKindOf, liftKindsFor, liftSlot, liftTarget, pickLift } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAboveStage, isBuild, limitsActive, STAGES } from './limits.js';
 import {
@@ -245,7 +246,9 @@ function buildWeekRows(days){
         // tempo work, not another hard drill or a 40-minute run.
         const find = k => categories.find(c=>c.key === k) || categories.find(c=>c.supersedes === k);
         const easy = c => c.key === 'tempo' || c.key === 'aerobic_base';
-        let session = blueTemplate(d, blueSession).map(k=>find(k) || (k === 'game_sim_rsa' ? find('alt_modality') : null)).filter(Boolean);
+        // With no bike its tempo run stands in, or small-sided games beside another tempo run.
+        const template = blueTemplate(d, blueSession), again = bikeStandIn(find('alt_modality')) && template.indexOf('tempo') >= 0;
+        let session = template.map(k=>again && k === 'alt_modality' ? 'game_specific' : k).map(k=>find(k) || (k === 'game_sim_rsa' ? find('alt_modality') : null)).filter(Boolean);
         blueSession++;
         // Limits can empty a template (no running): the low-impact work fills in.
         if(!session.length) session = [find('alt_modality') || find('aerobic_base') || categories[0]].filter(Boolean);
@@ -253,6 +256,7 @@ function buildWeekRows(days){
         if(n === 1 && d.phase !== 'postseason' && (d.counts.orange > 0 || d.counts.red > 0)) session = [find('tempo') || session.find(easy) || session[0]];
         else if(afterHard) session = [find('aerobic_base') || find('tempo') || session[0]];
         else if(n === 1) session = session.slice(0, 1);
+        session = session.filter(Boolean);   // a swapped day can ask for conditioning when limits leave none
         session.forEach((cat, i)=>{
           const slotKey = wd + ':blue:' + cat.key + ':0';
           const usageKey = 'blue:' + cat.key;
@@ -633,7 +637,7 @@ export async function tickRows(d, rows, picked, on){
   await saveTicks(d.dateStr, Object.fromEntries(picked.map(r=>[r.slotKey, on ? r.ex.id : null])));
   // Taking a tick back brings in the stand-in while a limit or the player's stage rules the exercise
   // out, and the original once none does. The day has to hold it.
-  if(!on || limitsActive() || (planCache[d.dateStr] || {}).whole) await limitLiveDays([mondayOf(d.dateStr)]);
+  if(!on || limitsActive() || !hasGym() || (planCache[d.dateStr] || {}).whole) await limitLiveDays([mondayOf(d.dateStr)]);
 }
 
 const DAYS_LOCKED_AHEAD = 28;

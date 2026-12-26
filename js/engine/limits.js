@@ -2,6 +2,7 @@
 import { EASY_WARM_UP_STEP, EXERCISES, findCategory, findExercise, HOW_TO, STRAIGHT_WARM_UP_STEP } from '../data.js';
 import { isDate, isObj } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
+import { hasGym, lacksEquipment, withStandIns } from './equipment.js';
 import { FULL_SPEED_CUTS, isJumpId, openSteps, SHARP_TURNS } from './build.js';
 import { isSprintRepeat } from './repeat-sprints.js';
 import { isFirstLift, LIFT_KINDS, liftHurtsToo, liftingStep, onBarbells, standInLifts } from './lifting.js';
@@ -31,14 +32,14 @@ export function catsFor(color, steps, lifts){
   let cats = EXERCISES[color]
     .filter(cat => !cat.placed && open(cat))
     .map(cat => {
-      const list = cat.list.filter(ex => open(ex) && !ex.swapOnly);
+      const list = withStandIns(cat.list.filter(ex => open(ex) && !ex.swapOnly));
       // One that replaces another takes its place in the rotation, and the other becomes a swap.
       const better = ex => list.find(x=>x.replaces === ex.id && !exerciseBlocked(x));
       return Object.assign({}, cat, { list: list.filter(ex=>!ex.replaces).map(ex=>better(ex) || ex), replaced: list.filter(better) });
     })
     .filter(cat => cat.list.length);
   if(!adv) return cats;
-  if(color === 'orange' && limitsActive()){
+  if(color === 'orange' && (limitsActive() || !hasGym())){
     const instead = standInLifts(cats);
     cats = cats.map(cat=>instead[cat.key] ? Object.assign({}, cat, { list: instead[cat.key], replaced: [] }) : cat);
   }
@@ -160,8 +161,10 @@ const hurtsToo = (ex, id) => (loadsHard(ex, ['throwing']) && loadsHard({ id }, [
   (isTopSpeed(ex) && isTopSpeed({ id })) || (isJumpId(ex.id) && isJumpId(id)) ||
   (isHardJump(ex) && !isLandingDrill(ex.id) && isLandingDrill(id)) || (ex.id === SHARP_TURNS && id === FULL_SPEED_CUTS) ||
   (([FULL_SPEED_CUTS, SHARP_TURNS].indexOf(ex.id) >= 0 || isSprintRepeat(ex.id)) && (isShortSprint(id) || isTopSpeed({ id }))) || liftHurtsToo(ex.id, id);
-// Whether your limits take an exercise out of the plan.
-export function exerciseBlocked(ex, L){
+// Whether your limits, or what you have to train with, take an exercise out of the plan.
+export const exerciseBlocked = ex => lacksEquipment(ex) || limitBlocks(ex);
+// The limits alone.
+export function limitBlocks(ex, L){
   if(!ex) return false;
   L = L || limits();
   if(L.skipEx.some(id=>id === ex.id || hurtsToo(ex, id))) return true;

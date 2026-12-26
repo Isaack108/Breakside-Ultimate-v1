@@ -378,6 +378,21 @@ Phase 3, part 4 ([plan](plans/phase-3-day-states.md)), built. Training, Practice
 - **A tournament's own days can't be changed there,** only released if their workout was kept before the event was added.
 - **Day off in a taper or recovery window leaves the easy work listed,** as before, and the control now says it is optional. Hiding it would change how those days score between versions.
 
+### Plans use only the equipment a player has
+
+Phase 3, part 5 ([plan](plans/phase-3-equipment.md)), built. The player picks full gym, dumbbells only or no gym on the Athlete tab.
+
+- **No new exercises.** The first lifts already had a squat, a hinge, a push and a pull for dumbbells and for a backpack. That answers the [vision's](vision.md) question about whether there are enough. Two harder backpack lifts were planned and dropped, because they needed steps, doses and saved exercises of their own. The lifts' how-tos give harder versions instead.
+- **Without a full gym everyone is on the first lifts,** in Advanced too, on days not started or kept yet. Bulgarian split squats, single-leg deadlifts and lunges with dumbbells come with the barbell steps, so a dumbbells-only player doesn't get them. Worth looking at again if players outgrow the first lifts.
+- **Barbells after a break** (tier C). Under a week, nothing changes. Under four weeks, the first week back is light, the next isn't heavy, and neither starts in a week with a tournament or taper. It doesn't wait for a clear week after that as a first start does, or in-season players would never get barbells back. After four weeks they start again with four easy weeks, as after *Go back to the first lifts*, and Advanced goes through the steps, even for players who had it before there were steps. Two breaks with no barbell session between them count as one.
+- **A tempo run stands in for the bike,** or small-sided games when that day has tempo already. On a day already started that has tempo too, the bike work is left out.
+- **With running skipped and no bike there is no conditioning.** The app says so in the limits editor.
+- **Low box jumps need a gym,** though a sturdy step would do. The other drill in that slot has the same number of contacts, so nothing is lost.
+- **Anyone has** a floor, a field, a disc, cones, a partner, a chair and a backpack.
+- **A change taken back the same day was a mis-tap,** and the day gets its exercises back.
+- **The previous version ignores the setting,** so an older device plans gym lifts on days not started yet.
+- **Found by the review:** with all running and bike work skipped, swapping a day to conditioning stopped the week from loading. It is no longer offered then, and a swap already saved opens as a day without it.
+
 ### Limits on a day already started
 
 Phase 3, part 2 ([plan](plans/phase-3-limits-on-a-started-day.md)), built. Decided from the [owner's preferences](owner-preferences.md), taking the safer option each time.
@@ -418,7 +433,7 @@ PR 2 of the [change plan](research/change-plan.md#build-order), built: change 7,
 
 - **(Replaced by PR 23)** **RSA Sets and 10-20-30s are planned for nobody.** PR 16 left them out of Build too, until PR 23. Advanced already replaced that block with intervals built from point length. The other sprints, 5-10-5s and shuttles are still in Advanced.
 - **In-season, Foundation gets the bike instead of repeat sprints.** Small-sided games would need a group on yet another day, and practices supply them.
-- **A bike session always offers a run in its swap menu.** Players without a bike are part of v1.0, and swaps by equipment come only in Phase 3. The exception is when running is skipped as an injury limit.
+- **A bike session always offers a run in its swap menu.** Players without a bike are part of v1.0. Since [Phase 3](#plans-use-only-the-equipment-a-player-has) a player who says they have no gym never gets the bike. The exception is when running is skipped as an injury limit.
 - **The *Top-speed sprinting* limit covers every sprint, in both tiers:** accelerations, falling starts, sled sprints and the depth jump to sprint, as well as flying sprints. A player with a pulled hamstring picks that limit. 5-10-5s stayed under *Short sprints & cutting* alone until PR 16, and shuttles and point-length repeats under *Running conditioning*.
 - **Skipping that limit also slows the field warm-up, in both tiers:** easy runs under 70% replace its build-ups to 80–90%.
 - **Tempo runs at an easy pace, under 70%,** are the audit's suggestion that the change plan had missed. PR 11 built this.

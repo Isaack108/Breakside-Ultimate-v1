@@ -158,7 +158,7 @@ A 20 m run-in, 10 m fast but relaxed, and about 4 minutes between runs: the repo
 - **Every stage has the same conditioning,** apart from [repeat sprints](#repeat-sprints) and, in Advanced, point-length repeats. In pre-season it is small-sided games and the bike. In-season it is tempo or the bike, since practices already supply the games.
 - **No shuttles in any stage.** Three shuttle ladders have about 28–42 turns of 180° done tired. The report wants few and fresh ones (section 2 [syn]), and 5-10-5s supply 4–12.
 - **Nobody to play small-sided games with?** After 4 trained weeks the swap menu offers 2 sets of 5 x 20 m, straight and relaxed. The planner never picks it by itself.
-- **No bike?** Every bike session's swap menu offers a run that needs no equipment and isn't already on that day, unless running is skipped as an injury limit.
+- **No bike today?** Every bike session's swap menu offers a run that needs no equipment and isn't already on that day, unless running is skipped as an injury limit. A player who never has one gets a tempo run in the plan: see [Equipment](#equipment).
 
 **Size and spill-over**
 
@@ -671,6 +671,23 @@ Exceptions:
 | Over 0.4 | ×0.85 | ×0.75 | ×0.75 | ×0.9 |
 | Over 0.6 | ×0.7 | ×0.5 | ×0.5 | ×0.75 |
 
+## Equipment
+
+The player has a full gym, dumbbells only or no gym. Exercises they can't do leave plans and swaps the way a limit takes them out.
+
+- **Every lifting session keeps a squat, a hinge, a push and a pull,** from the [first lifts](#the-lifting-steps). The report's no-gym circuit has one exercise per pattern (§9 [A, borrowed]).
+
+  | | First session | Second session |
+  |---|---|---|
+  | Dumbbells only | Goblet squat, dumbbell RDL, push-up, dumbbell row | Split squat, dumbbell RDL, dumbbell overhead press, dumbbell row |
+  | No gym | Goblet squat with a backpack, single-leg glute bridge, push-up, backpack row | Split squat, single-leg glute bridge, push-up, backpack row |
+
+- **Sets stop 2–3 reps short of failure.** Light loads build muscle and some strength that way. Heavy loads build more maximum strength (§9 [A, borrowed]), and the setting says so.
+- **Advanced loses its sled and band-assisted sprints, depth jumps and lift-and-jump pairs.** All-out and flying sprints stay.
+- **Prevention stays.** Nordics, Copenhagens, landings and warm-ups need no gym (§9). Small hops replace the low box jump, with as many contacts. Arm care uses its no-band exercise.
+- **Conditioning:** a tempo run replaces the bike, or small-sided games on a day that already has tempo. With running skipped as well, there is none.
+- **Barbells stop.** Back within a week, nothing changes. After one to four weeks they return on a Monday, light for a week and not heavy the week after, and never in a week with a tournament or taper. After four weeks or more they start again with four easy weeks, and Advanced's own lifts wait for the [steps](#the-lifting-steps) (tier C).
+
 ## Substitutions
 
 Swapping a day's work re-places the original work elsewhere in the week where it fits. No gym on Tuesday is a reason to lift on Thursday, not a reason not to lift.
@@ -683,6 +700,7 @@ Swapping a day's work re-places the original work elsewhere in the week where it
 | Blue categories per session | 2 at most | A |
 | Training goals: sessions a week, and a step up a week at most | See [Training goals](#training-goals) | C |
 | Finished lifts before Build, and before Advanced | 12, 24 | C |
+| Time without a gym before barbells start again, and before their first week back is light | 4 weeks; 1 week | C |
 | Barbell sessions before RPE 8–9 and Advanced's own lifts, once a goal is chosen | 12, over at least 8 weeks | C |
 | Nordic and Copenhagen as defaults | Yes | A |
 | Warm-up before every practice and game | Yes | A for the warm-up, C for the exact parts and doses |

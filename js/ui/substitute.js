@@ -1,5 +1,7 @@
 // The dialog that swaps a whole day for something else (no gym, no field).
 import { COLORS } from '../data.js';
+import { hasGym } from '../engine/equipment.js';
+import { catsForPlan } from '../engine/limits.js';
 import { changeDay } from '../engine/week.js';
 import { daySubstitutions } from '../storage/state.js';
 import { $, $$, toast } from './dom.js';
@@ -41,19 +43,19 @@ export function renderSubstituteModal(dayInfo){
   $('#hp-substitute-current').innerHTML = '<b>Current:</b> ' + COLORS[primary].label + ' (' + units + ' unit' + (units>1?'s':'') +
     '), Recovery ' + (dayInfo.counts.green || 0) + '<br>Swapping replaces this day\'s primary block. The removed color is re-placed elsewhere in the week if a safe day exists.';
 
-  const options = [];
+  const options = [], recovery = hasGym() ? 'Mobility, foam rolling, light core work' : 'Mobility, light core work, breathing';
   if(primary === 'orange'){
     options.push({color:'skill', label:'Skill (Disc Work)', desc:'Throwing and footwork — needs no gym'});
-    options.push({color:'green', label:'Recovery', desc:'Mobility, foam rolling, light core work'});
+    options.push({color:'green', label:'Recovery', desc: recovery});
     options.push({color:'blue', label:'Blue (Conditioning)', desc:'No equipment needed'});
   } else if(primary === 'red'){
     options.push({color:'skill', label:'Skill (Disc Work)', desc:'Keeps quality work in without CNS cost'});
     options.push({color:'blue', label:'Blue (Conditioning)', desc:'Build aerobic base instead'});
-    options.push({color:'green', label:'Recovery', desc:'Mobility, foam rolling, light core work'});
+    options.push({color:'green', label:'Recovery', desc: recovery});
   } else if(primary === 'blue'){
     options.push({color:'skill', label:'Skill (Disc Work)', desc:'Throwing and cutting technique'});
     options.push({color:'green', label:'Recovery', desc:'Active recovery, low intensity'});
-    if(dayInfo.counts.orange===0) options.push({color:'orange', label:'Orange (Strength)', desc:'If you have gym access'});
+    if(dayInfo.counts.orange===0) options.push({color:'orange', label:'Orange (Strength)', desc: hasGym() ? 'If you have gym access' : 'With what you have to train with'});
   } else if(primary === 'skill'){
     options.push({color:'green', label:'Recovery', desc:'No field or partner available'});
     options.push({color:'blue', label:'Blue (Conditioning)', desc:'Solo conditioning instead'});
@@ -61,7 +63,8 @@ export function renderSubstituteModal(dayInfo){
 
   // No throwing or footwork in the easy weeks after a season.
   // Nor conditioning in a long taper, or lifts close to a tournament.
-  const offered = options.filter(o=>(o.color !== 'skill' || dayInfo.phase !== 'postseason') && (o.color !== 'blue' || !dayInfo.taper) && (o.color !== 'orange' || !dayInfo.liftsClosed));
+  // Nor anything limits leave none of.
+  const offered = options.filter(o=>catsForPlan(o.color).length > 0 && (o.color !== 'skill' || dayInfo.phase !== 'postseason') && (o.color !== 'blue' || !dayInfo.taper) && (o.color !== 'orange' || !dayInfo.liftsClosed));
   let selectedSubstitute = null;
   $('#hp-substitute-options').innerHTML = offered.map(opt=>
     '<div class="hp-substitute-option" data-color="' + opt.color + '">' +

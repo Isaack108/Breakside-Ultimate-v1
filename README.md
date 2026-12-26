@@ -186,7 +186,7 @@ below. Each day has an **Open in Today view** link.
 tournaments and tryouts. The small bars under dates show completed (green) and
 missed (red) days.
 
-**Athlete** — your [training goal](#training-goal), your season dates, your stage and what the next one needs, the landing check and tests, four
+**Athlete** — your [training goal](#training-goal), your [equipment](#equipment), your season dates, your stage and what the next one needs, the landing check and tests, four
 weeks of check-ins as charts, your
 lifting log and best estimated 1RMs, adherence stats, body metrics, activity log, and
 **Data, Backup & Sync**.
@@ -308,6 +308,25 @@ ready for.
 - **Light has no hucks or pulls.** Build those up at practice before a tournament. After a spell of
   Light, hard throwing starts short again.
 
+## Equipment
+
+Say what you can train with in the Athlete tab: **Full gym**, **Dumbbells only** or **No gym**.
+Plans and swaps then use only what you have.
+
+- **Every lifting session keeps a squat, a hinge, a push and a pull.** With dumbbells that is goblet
+  or split squats, Romanian deadlifts, push-ups or overhead presses, and rows. Without a gym it is
+  squats with a loaded backpack or split squats, single-leg glute bridges, push-ups and backpack rows.
+- **Landings, Nordics, Copenhagens and throwing stay,** and so do sprints, except Advanced's with a
+  sled, a band or a box. A tempo run or small-sided games
+  replace the bike. Boxes, sleds, bands and foam rollers leave the plan.
+- **It applies from today.** Finished days and ticked exercises stay. Changing back the same day
+  undoes it.
+- **Barbells stop until you have a gym again.** Back within a week, nothing changes. After a longer
+  break they come back on a Monday with a light week, but not in a week with a tournament or taper.
+  After four weeks or more they start again with four easy weeks, and Advanced's own lifts come after
+  at least eight weeks with barbells.
+- **If you skip running as an injury limit and have no bike,** no conditioning is planned.
+
 ## The six pillars
 
 | | Pillar | What it is |
@@ -382,7 +401,7 @@ with the ordinary field warm-up.
 - **Ankle & calf** (balance reach and calf raises): twice a week on other days.
 - **Arm care** (band external rotation, Y/T raises and a towel squeeze): about six minutes
   twice a week, at least two days apart. After practice, never before. No band? The swap
-  menu has a lying version. It's sensible but less proven than the rest, so skipping it
+  menu has a lying version, and [without a gym](#equipment) you get it anyway. It's sensible but less proven than the rest, so skipping it
   doesn't stop a week from counting.
 
 A block is only added to a day with room for it.
@@ -589,7 +608,7 @@ They get harder in steps:
   are easing back.
 - **A session counts** when you tick at least half its lifts. Steps change at the start of
   a week, never partway through one.
-- **No gym?** Swap in split squats, single-leg glute bridges, push-ups and backpack rows.
+- **No gym, or only dumbbells?** Say so under [Equipment](#equipment), and the plan uses other lifts.
 - **"This hurts" on a lift** also takes out the harder ones of its kind. On a barbell lift it
   takes out every barbell lift of that kind, and an easier one replaces it. One of
   Advanced's lift-and-jump pairs takes out the other pairs too.

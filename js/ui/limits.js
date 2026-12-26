@@ -5,12 +5,13 @@ import { esc, formatShort } from '../util.js';
 import { saveSettings, settings, todayStr } from '../storage/state.js';
 import { BUILD_STEPS, isJumpId, REPEATS } from '../engine/build.js';
 import {
-  catsFor, easedAreas, exerciseBlocked, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, isBuild, LIMIT_AREAS, LIMIT_LEVELS, limitHint, limits,
+  catsFor, easedAreas, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, isBuild, LIMIT_AREAS, LIMIT_LEVELS, limitBlocks, limitHint, limits,
   limitsActive, limitsMore, normalizeLimits
 } from '../engine/limits.js';
 import { hasThrown } from '../engine/throwing.js';
 import { acceleratedToday } from '../engine/time-away.js';
 import { FLYING, isFlying } from '../engine/speed.js';
+import { lacksEquipment } from '../engine/equipment.js';
 import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
@@ -64,14 +65,15 @@ function limitsEffectHtml(L){
   const skipped = [], lighter = [];
   let lighterLift = false;
   COLOR_ORDER.forEach(c=> catsFor(c).forEach(cat=> cat.list.forEach(ex=>{
-    if(exerciseBlocked(ex, L)) skipped.push(ex.name);
+    if(lacksEquipment(ex)) return;
+    if(limitBlocks(ex, L)) skipped.push(ex.name);
     else if(cat.key !== 'warm_up' && easedAreas(ex, L).length){ lighter.push(ex.name); if(c === 'orange') lighterLift = true; }
   })));
   // Not in a rotation, so the list above misses them.
   const added = isAdvanced() ? [] : [FLYING].concat(isBuild() ? BUILD_STEPS.reduce((all, s)=>all.concat(s.ids), []).filter(id=>isJumpId(id) || isFlying(id) || id === REPEATS) : []);
-  added.map(findExercise).forEach(ex=>{ if(exerciseBlocked(ex, L) && skipped.indexOf(ex.name) < 0) skipped.push(ex.name); });
+  added.map(findExercise).forEach(ex=>{ if(limitBlocks(ex, L) && skipped.indexOf(ex.name) < 0) skipped.push(ex.name); });
   if(!skipped.length && !lighter.length) return 'Nothing is limited: you get the full plan.';
-  const gone = TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>exerciseBlocked(ex, L))));
+  const gone = TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>lacksEquipment(ex) || limitBlocks(ex, L))));
   return (gone.length ? '<div class="gone"><b class="gone">No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.</div>' : '') +
     (skipped.length ? '<div><b>Left out (' + skipped.length + '):</b> ' + esc(skipped.join(', ')) + '</div>' : '') +
     (lighter.length ? '<div style="margin-top:6px"><b>Lighter (' + lighter.length + '):</b> ' + esc(lighter.join(', ')) + ' — about a third fewer sets or minutes' +

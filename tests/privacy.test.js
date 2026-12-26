@@ -30,7 +30,7 @@ test('its date changes with its words', () => {
   const [, date] = page.match(/<p class="date">Last changed ([^<]+)<\/p>/);
   const words = page.slice(page.indexOf('<main>')).replace(/<a [^>]*href="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const now = date + ' ' + createHash('sha256').update(words).digest('hex').slice(0, 12);
-  assert.equal(now, '26 December 2026 53bbcbbf1bcb', 'The words changed: set today\'s date on the page, then update this line.');
+  assert.equal(now, '26 December 2026 23108041c9ed', 'The words changed: set today\'s date on the page, then update this line.');
 });
 
 test('the app contacts only what the page says', () => {
@@ -54,7 +54,7 @@ test('the page has been checked against what the app saves', () => {
   assert.deepEqual(fieldsOf(between('DEFAULT_READINESS = {', '}')), ['avgStress', 'cause', 'feel', 'freshness', 'hrv', 'logged', 'note', 'restingHr', 'sessionRpe', 'sleep',
     'soreWhere', 'watchScore']);
   assert.deepEqual(Array.from(new Set(fieldsOf(between('DEFAULT_SETTINGS = {', '};')).concat(names(/\bsettings\.(\w+)\s*=[^=]/g)))).sort(), ['advancedBefore', 'armBackLate', 'armBackOn', 'avgPointLength', 'barbellsAsked', 'barbellsFrom',
-    'bodyweight', 'buildBefore', 'buildSince', 'checklistDateKeyedSince', 'deloadWeeks', 'foundationStart',
+    'bodyweight', 'buildBefore', 'buildSince', 'checklistDateKeyedSince', 'deloadWeeks', 'equipment', 'foundationStart',
     'goalPicks', 'goalSteps', 'height', 'legLimitsOn', 'liftsByStep', 'limits', 'limitsRaisedOn',
     'plansSince', 'postExtra', 'postWeeks', 'restDay', 'seasonAskOn', 'seasonHeld', 'seasonPhase', 'seasons',
     'seasonsSince', 'sprintsBackLate', 'sprintsBackOn', 'tier', 'tierManualOverride', 'tierUnlockedAt',
