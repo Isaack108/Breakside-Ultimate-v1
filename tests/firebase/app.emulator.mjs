@@ -686,6 +686,27 @@ test('a second tab stops with the first', async t => {
   assert.equal(await accountNamed(player), null);
 });
 
+test('the tab that deleted the account says so, even if another tab cleared up first', async t => {
+  const phone = await trained(t, newPlayer());
+  await phone.evaluate(async () => {
+    const { deleteDeviceData } = await import('/js/storage/account.js');
+    const { host } = await import('/js/storage/host.js');
+    host.choose = async () => true;
+    // Another tab clears up between the reload being asked for and this page starting again.
+    addEventListener('pagehide', () => localStorage.removeItem('husky__deleting'));
+    deleteDeviceData();
+  });
+  await toastSays(phone, 'All data on this device is deleted');
+  // The other tab's signal can arrive late. It must not reload the message away.
+  await phone.evaluate(() => { window.samePage = true; dispatchEvent(new StorageEvent('storage', { key: 'husky__deleting', oldValue: '{"step":"cleanup"}', newValue: null })); });
+  await phone.page.waitForTimeout(500);
+  assert.equal(await phone.evaluate(() => window.samePage), true);
+  await phone.page.reload();
+  await phone.drawn();
+  await phone.page.waitForTimeout(500);
+  assert.equal(await phone.page.locator('.hp-toast:has-text("is deleted")').count(), 0, 'said once');
+});
+
 test('Keep my account never uploads to an account that has gone, nor over newer training', async t => {
   // The account was deleted, but the answer was lost.
   const player = newPlayer();

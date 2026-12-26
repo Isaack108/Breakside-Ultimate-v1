@@ -267,22 +267,37 @@ export async function deleteDeviceData(){
 }
 // The rest waits for a fresh page: nothing is in memory then to save it all again.
 function cleanUp(record){
+  // Kept for this tab, because another open tab may clear up first.
+  try { sessionStorage.setItem(NEWS, deletedNews(record)); } catch(e){ console.warn(e); }
   setStep(record, 'cleanup');
   location.reload();
 }
+const NEWS = 'husky__deletedNews';
+const deletedNews = record=> record.deviceOnly ? 'All data on this device is deleted.'
+  : record.wipe ? 'Your account, your cloud data and the data on this device are deleted.'
+  : 'Your account and cloud data are deleted. Your data stays on this device.';
+function takeNews(){
+  try { const news = sessionStorage.getItem(NEWS); sessionStorage.removeItem(NEWS); return news || ''; }
+  catch(e){ return ''; }
+}
+let clearedUpHere = false;   // this page began after the deletion, whichever tab cleared up
 // Runs before the app reads any saved data. Returns what to tell the player.
 export async function finishCleanUp(){
   const record = deletionRecord();
-  if(!record || record.step !== 'cleanup') return '';
+  if(!record || record.step !== 'cleanup'){
+    const news = takeNews();
+    clearedUpHere = !!news;
+    return news;
+  }
+  clearedUpHere = true;
   await Promise.race([clearFirebase(), wait(3000)]).catch(e=> console.warn('Firebase\'s copies were not cleared', e));
   const ours = [];
   for(let i = 0; i < localStorage.length; i++) ours.push(localStorage.key(i));
   ours.filter(k=> k !== RECORD && (record.wipe ? k.indexOf('husky_') === 0 : ['husky__linkedUid', 'husky__outbox'].indexOf(k) >= 0))
     .forEach(k=> localStorage.removeItem(k));
   forgetDeletion();   // last, so closing the app part-way starts this again
-  return record.deviceOnly ? 'All data on this device is deleted.'
-    : record.wipe ? 'Your account, your cloud data and the data on this device are deleted.'
-    : 'Your account and cloud data are deleted. Your data stays on this device.';
+  takeNews();
+  return deletedNews(record);
 }
 // Firebase's own copies: the offline cache of the cloud data, and the sign-in.
 async function clearFirebase(){
@@ -305,7 +320,10 @@ async function clearFirebase(){
 window.addEventListener('storage', e=>{
   if(e.key !== RECORD) return;
   const now = deletionRecord();
-  if(now ? now.step === 'cleanup' : /"step":"cleanup"/.test(e.oldValue || '')){ location.reload(); return; }
+  if(now ? now.step === 'cleanup' : /"step":"cleanup"/.test(e.oldValue || '')){
+    if(!clearedUpHere) location.reload();   // the news can arrive late, and would be lost
+    return;
+  }
   if(now && now.step !== 'signIn') stopListening();
   else if(!now && Sync.user) onUser(Sync.user).catch(syncFail);
   host.paintSync();

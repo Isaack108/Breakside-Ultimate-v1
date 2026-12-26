@@ -105,3 +105,5 @@ A second fresh reviewer reproduced five more problems that affect players. All a
 - **Also fixed:** the button could stop working after leaving for Google and coming back, a device that had been asleep could count as up to date, and two checks weren't repeated without a new connection.
 - **The previous version** opened data saved by this one, and an account with the marker beside real data, and lost nothing.
 - **Google's own script** can't be loaded where this was built. The two tests that need it passed there with a stand-in, and run with the real one on GitHub.
+
+**Found after it went live,** by a test that sometimes failed on GitHub: with a second tab open, whichever tab cleared up first got the message that the account was deleted. Now the tab that did it always shows it.
