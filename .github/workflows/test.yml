@@ -1,4 +1,4 @@
-# Runs every test on each pull request, and for deploy.yml before it publishes.
+# Runs every test and the missing-import check on each pull request, and for deploy.yml before it publishes.
 # main's ruleset requires these two jobs by name, so renaming one blocks every merge
 # until the ruleset is changed too.
 name: Tests
@@ -20,7 +20,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      # Before anything is installed, because npm test has to work without it.
       - run: npm test
+      - run: npm ci
+      - name: Check for missing imports and other undefined names
+        run: npm run lint
 
   firebase:
     name: Firebase tests
