@@ -149,17 +149,19 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
     // `answers` is a kind of day from ANSWERS, or the check-in's own fields.
     checkIn: (date, answers) => reach('logCheckIn')(date, { ...reach('DEFAULT_READINESS'), ...(ANSWERS[answers] || answers) }),
     setLimits: next => reach('saveLimits')(next),
-    // Ticks exercises off, freezing the day first as the checkbox does.
+    // Ticks exercises off, as the checkbox does.
     // `pick` chooses the rows; the default is all of them.
     tick: async (date, pick = () => true) => {
       const data = await reach('loadWeekData')(reach('mondayOf')(date));
       const d = data.week.days.find(x => x.dateStr === date), rows = data.rowsByDate[date];
-      await reach('freezeDay')(d, rows, 'started');
-      const set = reach('checklistCache')[date];
       const picked = rows.filter(pick);
-      picked.forEach(r => set.add(r.slotKey));
-      await reach('saveDayChecklist')(date);
+      await reach('tickRows')(d, rows, picked, true);
       return picked.length;
+    },
+    // Takes ticks back.
+    untick: async (date, pick) => {
+      const data = await reach('loadWeekData')(reach('mondayOf')(date)), rows = data.rowsByDate[date];
+      await reach('tickRows')(data.week.days.find(x => x.dateStr === date), rows, rows.filter(pick), false);
     },
     // For a test where the app is meant to hit an error, log it and carry on.
     expectErrors: () => { reach('console.error = () => {}', 'host'); },

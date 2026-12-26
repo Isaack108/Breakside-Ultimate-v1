@@ -356,6 +356,17 @@ Phase 3, part 1 ([plan](plans/phase-3-days-keep-their-workout.md)), built. Decid
 - **Left for part 3:** choosing a level by mistake and then None still rebuilds a finished day, and so does swapping a day and clearing the swap.
 - **Left for part 5:** a low check-in after *swapping* a day still moves the full original work. Checking in first moves only what is left.
 
+### Limits on a day already started
+
+Phase 3, part 2 ([plan](plans/phase-3-limits-on-a-started-day.md)), built. Decided from the [owner's preferences](owner-preferences.md), taking the safer option each time.
+
+- **A tick belongs to the exercise it was for.** Saying that it hurts afterwards doesn't change what was done. Nothing else ruled out stays.
+- **Undoing a limit gives a started or locked day its exercises back,** unless the stand-in has been ticked or has a logged set.
+- **Not work that has since become too hard.** A leg limit closes Build's newest step for that week, and going back a stage or to the first lifts is a choice of its own. Undoing the limit brings none of that work back.
+- **A day started or locked while a limit was already on keeps its plan** when the limit goes. It was planned around it, and a started day never grows.
+- **When a swapped-in exercise hurts, the original comes back only if the limit allows it.** Saying that rows hurt rules out pull-ups too, so the slot gets another row.
+- **On the previous version,** a ticked exercise that is then skipped still shows as its stand-in, as it always did there.
+
 ### Injury limits cover every exercise, and there is one for the groin
 
 PR 4 of the [change plan](research/change-plan.md#8-injury-limits), built: change 8. The rules are in [training-principles.md](training-principles.md#injury-limits).
@@ -575,12 +586,9 @@ Recorded 2026-12-22 while writing the characterization tests. Each has a test in
 
 | Fixed in | Covers | Issues |
 |---|---|---|
-| Phase 3 (day controls) | Injury limits on a started day, and what kind of day it is | 5 |
+| Phase 3 (day controls) | What kind of day it is | 2 |
 
 ### Phase 3: day controls
 
-- **[Phase 3] Skipping an exercise you already ticked credits a different one.** Tick Single-Arm DB Row, say it hurts, and Backpack Row shows as done. (`limits.test.js`)
-- **[Phase 3] Undoing a limit does not restore a day you have started.** Exercises that were swapped or dropped stay that way. (`limits.test.js`)
-- **[Phase 3] Skipping an exercise you swapped in can drop its slot.** On a day you have started, the original exercise does not come back. (`limits.test.js`)
 - **[Phase 3] A regular league game gets the practice warm-up.** Only calendar events count as games. The day controls should let the player mark a day as practice or game. (`practice.test.js`)
 - **[Phase 3] The level names are confusing.** Medium and High are labelled "Game", and Max is labelled "Practice", though any of them can be either. This is only wording, so it has no test.

@@ -230,10 +230,7 @@ export async function renderDay(){
   wireExerciseRows($('#hp-dv-rows', el), d, rows, renderDay);
   const allBtn = $('#hp-dv-all', el);
   if(allBtn) allBtn.onclick = async ()=>{
-    await freezeDay(d, rows, 'started');
-    const set = checklistCache[dateStr] || (checklistCache[dateStr] = new Set());
-    rows.forEach(r=> set.add(r.slotKey));
-    await saveDayChecklist(dateStr);
+    await tickRows(d, rows, rows, true);
     toast('Nice work — day complete.', 'success');
     renderDay();
   };

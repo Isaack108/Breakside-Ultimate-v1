@@ -39,7 +39,7 @@ Automatic watch connections are not part of this phase. They come after v1.0.
 Five pull requests, in this order. The fixes come first, because the new controls rest on them:
 
 1. **A day keeps its workout** when it is marked off and back on, locked or unlocked, and a low check-in counts the same before or after marking the day off ([plan](plans/phase-3-days-keep-their-workout.md)).
-2. **Limits on a started day:** skipping, undoing and swapped-in exercises.
+2. **Limits on a started day:** skipping, undoing and swapped-in exercises ([plan](plans/phase-3-limits-on-a-started-day.md)).
 3. **Day states:** one control that says what kind of day it is (training, practice, game or off), with clearer level names.
 4. **Plans by equipment:** full gym, dumbbells only or no gym, with the exercises that needs.
 5. **Swaps for today:** no gym, no field, or something hurts.

@@ -397,39 +397,175 @@ test('hurt mid-workout: what is left changes, finished days do not', async () =>
   assert.equal(idsOn(w, MON), monday, 'Monday keeps its landing drills');
 });
 
-test('LOOKS WRONG: tick an exercise, say it hurts, and a different one shows as done', async () => {
+// ---------- a day already started ----------
+const FULL = 'g16 o23 o25 o27 o9 g1 g2', NO_HINGE = 'g16 o23 o27 o9 g2';
+const only = id => r => r.ex.id === id;
+const done = async app => {
+  const rows = (await app.openWeek(MON)).rowsByDate[WED], ticks = app.stored('check:' + WED);
+  assert.ok(ticks.every(k => rows.some(r => r.slotKey === k)), 'no tick is lost');
+  return rows.filter(r => ticks.includes(r.slotKey)).map(r => r.ex.id).join(' ');
+};
+// The day as it shows once it is over.
+const afterwards = async app => { app.setClock('2026-03-05T09:00'); await app.noticeNewDay(); return wednesday(app); };
+
+test('tick an exercise, say it hurts, and it still shows as the one done', async () => {
   const app = await openLiftDay();
-  await app.tick(WED, r => r.ex.id === 'o9');
+  await app.tick(WED, only('o9'));
   await app.call('skipExerciseNamed', 'o9');
-  const rows = (await app.openWeek(MON)).rowsByDate[WED];
-  const done = rows.filter(r => app.stored('check:' + WED).includes(r.slotKey));
-  assert.deepEqual(done.map(r => r.ex.name), ['Backpack Row']);
+  assert.equal(await done(app), 'o9');
+  // Taking the tick back brings in the stand-in, and ticking that counts for the stand-in.
+  await app.untick(WED, only('o9'));
+  const stand = (await app.openWeek(MON)).rowsByDate[WED].find(r => r.catKey === 'lift_pull').ex.id;
+  assert.notEqual(stand, 'o9');
+  await app.tick(WED, only(stand));
+  assert.equal(await done(app), stand);
+  await app.setLimits({ areas: {} });
+  assert.equal(await done(app), stand);
+  assert.match(await afterwards(app), new RegExp('\\b' + stand + '\\b'));
+  assert.equal(await done(app), stand);
 });
 
-test('LOOKS WRONG: undoing a limit does not bring back a started day\'s exercises', async () => {
-  const undone = async started => {
+test('an easier exercise ticked on a low day stays the one done when a limit is set', async () => {
+  const setups = [['advanced', 'lighter', FRI, ':easier'], ['advanced', 'lighter', '2026-03-05', ':arm'], ['foundation', 'easy', MON, ':easy']];
+  for(const [tier, answers, date, slot] of setups){
+    const app = await openApp({ now: date + 'T09:00', seed: { settings2: { tier, seasonPhase: 'offseason' } } });
+    await app.checkIn(date, answers);
+    const row = (await app.openWeek(MON)).rowsByDate[date].filter(r => r.slotKey.endsWith(slot)).pop();
+    await app.tick(date, r => r.slotKey === row.slotKey);
+    await app.call('skipExerciseNamed', row.ex.id);
+    const now = (await app.openWeek(MON)).rowsByDate[date].find(r => r.slotKey === row.slotKey);
+    assert.equal(now && now.ex.id, row.ex.id, slot);
+  }
+});
+
+test('undoing a limit brings a started or locked day back, now and once it is over', async () => {
+  const change = async (how, then) => {
     const app = await openLiftDay();
-    if(started) await app.tick(WED, r => r.ex.id === 'o23');
+    if(how === 'started') await app.tick(WED, only('o23'));
+    if(how === 'locked'){ const w = await app.openWeek(MON); await app.call('lockDay', WED, w.days[2], w.rowsByDate[WED]); }
+    const plan = app.stored('plan:' + WED);
     await app.setLimits({ areas: { hinge: 'skip' } });
-    await app.setLimits({ areas: {} });
-    return wednesday(app);
+    if(how) assert.equal(await wednesday(app), NO_HINGE);
+    await then(app);
+    return [app, plan];
   };
-  assert.equal(await undone(false), 'g16 o23 o25 o27 o9 g1 g2');
-  assert.equal(await undone(true), 'g16 o23 o27 o9 g2');
+  for(const how of [null, 'started', 'locked']){
+    const [app, plan] = await change(how, a => a.setLimits({ areas: {} }));
+    assert.equal(await wednesday(app), FULL, how);
+    if(how) assert.deepEqual(app.stored('plan:' + WED), plan);
+    if(how) assert.equal(await afterwards(app), FULL, how);
+    // Kept, and over: what it had with the limit on, and nothing changes it any more.
+    const [kept] = await change(how, () => {});
+    if(!how) continue;
+    assert.equal(await afterwards(kept), NO_HINGE, how);
+    await kept.setLimits({ areas: {} });
+    assert.equal(await wednesday(kept), NO_HINGE, how);
+    assert.equal(kept.stored('plan:' + WED).whole, undefined);
+  }
 });
 
-test('LOOKS WRONG: skipping an exercise you swapped in drops the slot instead of restoring the original', async () => {
-  const afterSkip = async started => {
+test('two limits, one undone, and a stand-in already ticked', async () => {
+  const app = await openLiftDay();
+  await app.tick(WED, only('o23'));
+  await app.setLimits({ areas: { push: 'skip' }, skipEx: ['o9'] });
+  const stand = (await app.openWeek(MON)).rowsByDate[WED].find(r => r.catKey === 'lift_pull').ex.id;
+  await app.tick(WED, only(stand));
+  await app.setLimits({ areas: {}, skipEx: ['o9'] });
+  assert.equal(await wednesday(app), FULL.replace('o9', stand));
+  await app.setLimits({ areas: {} });
+  assert.equal(await wednesday(app), FULL.replace('o9', stand), 'it was done');
+  assert.equal(await done(app), 'o23 ' + stand);
+  await app.untick(WED, only(stand));
+  assert.equal(await wednesday(app), FULL, 'the tick was a mistake');
+});
+
+test('a limit set or undone while a started day is marked off is in the day when it comes back', async () => {
+  const app = await openLiftDay();
+  await app.tick(WED, only('o23'));
+  await app.markOff(WED);
+  await app.setLimits({ areas: { hinge: 'skip' } });
+  await app.markOff(WED);
+  assert.equal(await wednesday(app), NO_HINGE);
+  await app.markOff(WED);
+  await app.setLimits({ areas: {} });
+  await app.markOff(WED);
+  assert.equal(await wednesday(app), FULL);
+  assert.equal(await afterwards(app), FULL);
+});
+
+test('skipping an exercise you swapped in brings the original back, or a stand-in if that is ruled out too', async () => {
+  const afterSkip = async (slot, id, started) => {
     const app = await openLiftDay();
     app.set('settings.tier', 'advanced');
+    const before = await wednesday(app), row = (await app.openWeek(MON)).rowsByDate[WED].find(r => r.slotKey === 'Wednesday:orange:' + slot + ':0');
     await app.call('loadDayOverrides', WED);
-    app.set("overridesCache['" + WED + "']", { 'Wednesday:orange:upper_pull:0': 'o9' });    // rows instead of pull-ups
-    if(started) await app.tick(WED, r => r.ex.id === 'o4');
-    await app.call('skipExerciseNamed', 'o9');
-    return wednesday(app);
+    await app.call('saveSwap', WED, row, id);
+    assert.equal(await wednesday(app), before.replace(row.ex.id, id));
+    if(started) await app.tick(WED, only('g16'));
+    await app.call('skipExerciseNamed', id);
+    const now = await wednesday(app);
+    assert.equal(await afterwards(app), now, 'the finished day does not show the swap');
+    return [now, before];
   };
-  assert.equal(await afterSkip(false), 'g16 o20 o4 o30 o10 o12 o14 g1 g2');
-  assert.equal(await afterSkip(true), 'g16 o20 o4 o10 o12 o14 g1 g2', 'no pulling exercise at all');
+  // The planned core exercise is still allowed.
+  const [now, before] = await afterSkip('core_power', 'o13', true);
+  assert.equal(now, before);
+  // Rows that hurt rule out pull-ups too, so the slot gets the row that needs no gym.
+  for(const started of [false, true]) assert.equal((await afterSkip('upper_pull', 'o9', started))[0], 'g16 o20 o4 o30 o10 o12 o14 g1 g2');
+});
+
+test('undoing a limit does not bring back work whose step is on hold', async () => {
+  // A limit on the legs closes Build's newest step for the week.
+  const app = await openLiftDay();
+  app.set('settings.tier', 'build');
+  await app.tick(WED, only('o23'));
+  const plan = app.stored('plan:' + WED), jump = app.get('BUILD_STEPS').flatMap(s => s.ids).find(id => id === 'r30');
+  plan.rows.splice(1, 0, { slotKey: 'Wednesday:red:build_jumps:0', exId: jump, color: 'green', catKey: 'build_jumps', occurrence: 0, orderRank: -1, orderIndex: null });
+  app.set("planCache['" + WED + "']", plan);
+  assert.match(await wednesday(app), /\br30\b/, 'a started day keeps its jumps');
+  await app.setLimits({ areas: { jumping: 'skip' } });
+  await app.setLimits({ areas: {} });
+  const w = await app.openWeek(MON);
+  assert.ok(!w.days[2].openSteps.includes('oneLeg'));
+  assert.ok(!idsOn(w, WED).split(' ').includes('r30'));
+});
+
+test('undoing a limit gives back the lifts of the step the player is on', async () => {
+  // Skipping every lift leaves nothing to say which step the day was on.
+  const app = await openLiftDay();
+  await app.tick(WED, only('g16'));
+  const lifts = app.stored('plan:' + WED).lifts;
+  assert.ok(lifts);
+  await app.setLimits({ areas: { squat: 'skip', hinge: 'skip', push: 'skip', pull: 'skip' } });
+  assert.doesNotMatch(await wednesday(app), /\bo/);
+  await app.setLimits({ areas: {} });
+  assert.equal(await wednesday(app), FULL);
+  assert.equal(app.stored('plan:' + WED).lifts, lifts);
+});
+
+test('a logged set stays with its exercise when a limit replaces it', async () => {
+  const app = await openLiftDay();
+  const row = (await app.openWeek(MON)).rowsByDate[WED].find(only('o9')), logged = id => app.call('setLogged', WED, row.slotKey, id);
+  await app.tick(WED, only('g16'));
+  await app.call('logSet', WED, row.slotKey, 'o9', { w: 50, reps: 8, rpe: 7 });
+  await app.call('logSet', WED, row.slotKey, 'o5', { w: 30, reps: 10, rpe: 6 });
+  assert.deepEqual([logged('o9').w, logged('o5').w, logged('o7')], [50, 30, null]);
+  await app.call('logSet', WED, row.slotKey, 'o5', null);
+  assert.deepEqual([logged('o9').w, logged('o5')], [50, null]);
+  await app.call('logSet', WED, row.slotKey, 'o9', null);
+  assert.deepEqual(Object.keys(app.stored('overload')[WED] || {}), []);
+});
+
+test('going back a stage with a limit on: undoing the limit does not bring the harder work back', async () => {
+  const app = await openLiftDay();
+  app.set('settings.tier', 'advanced');
+  await app.tick(WED, only('g16'));
+  await app.setLimits({ areas: { hinge: 'skip' } });
+  await app.call('goBackTo', 'foundation');
+  await app.setLimits({ areas: {} });
+  const rows = (await app.openWeek(MON)).rowsByDate[WED];
+  assert.deepEqual(rows.filter(r => !r.checked && r.advanced).map(r => r.ex.id), []);
+  assert.equal(await done(app), 'g16');
 });
 
 test('in Advanced, a landing drill that hurts takes out every jump, long ones and box-outs included', async () => {

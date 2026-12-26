@@ -7,6 +7,7 @@ import { isSprintRepeat } from './repeat-sprints.js';
 import { isFirstLift, LIFT_KINDS, liftHurtsToo, liftingStep, onBarbells, standInLifts } from './lifting.js';
 
 // ---------- stages (Foundation -> Build -> Advanced) ----------
+export const STAGES = ['foundation', 'build', 'advanced'];
 export function isAdvanced(){ return settings.tier === 'advanced'; }
 export function isBuild(){ return settings.tier === 'build'; }
 // The stage a day was built in, for one that is started or finished, or the stage now.

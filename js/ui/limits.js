@@ -11,7 +11,7 @@ import {
 import { hasThrown } from '../engine/throwing.js';
 import { acceleratedToday } from '../engine/time-away.js';
 import { FLYING, isFlying } from '../engine/speed.js';
-import { refreezeLiveDays } from '../engine/week.js';
+import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
 import { rerenderActive } from './panels.js';
@@ -45,7 +45,7 @@ export async function saveLimits(next){
     settings.armBackLate = hasThrown(todayStr);
   }
   await saveSettings();
-  await refreezeLiveDays();
+  await limitLiveDays();
   renderBank();
   await rerenderActive();
 }

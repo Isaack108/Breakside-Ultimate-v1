@@ -3,7 +3,7 @@ import { COLOR_ORDER, COLORS, EXERCISES, findExercise } from '../data.js';
 import { esc, mondayOf } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import { bankDate, doseLift, hasAdvancedLifts, isFirstLift, LIFT_KINDS, liftingStep, onBarbells } from '../engine/lifting.js';
-import { easedAreas, exerciseBlocked, limits } from '../engine/limits.js';
+import { easedAreas, exerciseBlocked, limits, STAGES } from '../engine/limits.js';
 import { throwWeeksBefore } from '../engine/goals.js';
 import { isShuttle } from '../engine/repeat-sprints.js';
 import { weeksTrainedBefore } from '../engine/scoring.js';
@@ -43,7 +43,6 @@ export function renderFilterRow(){
 
 // The bank shows work from later stages even while it is locked, marked as such — the
 // point of the stages is that you can see what you are working toward.
-const STAGES = ['foundation', 'build', 'advanced'];
 const stageBadge = (tier, locked) => ' <span class="hp-adv-badge">' + (locked ? '🔒 ' : '') + (tier === 'build' ? 'BUILD' : 'ADVANCED') + '</span>';
 export function renderBank(){
   const el = $('#hp-bank-content');

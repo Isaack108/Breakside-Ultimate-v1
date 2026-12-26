@@ -101,6 +101,9 @@ export async function saveDayOverrides(dateStr){
 // a sore spot was logged (below or above the hip), `back` how it was eased after time away (see time-away.js), and `shown` the
 // exercises left, if any went, so editing that check-in later changes nothing.
 // Version 1 plans hold what was left after the check-in, and are shown as they are.
+// `did` is the exercise each tick was for, by slot, so a limit, swap or check-in changed later never
+// credits another one. `whole` is the rows as they were before injury limits, on a day still ahead that
+// they changed; a row standing in for one of those has its slot as `from` (see limitLiveDays in engine/week.js). `not` is a saved swap the day didn't use.
 const isPlan = p => isObj(p) && isObj(p.counts) && Array.isArray(p.rows);
 export async function loadDayPlan(dateStr){
   if(planCache[dateStr] !== undefined) return planCache[dateStr];
@@ -113,8 +116,8 @@ export async function loadDayPlan(dateStr){
 // device may still be on it. Build's jumps are too: as red ones they would count toward a
 // trained week in the version before them, but not in this one. Whoever reads a row takes
 // the color from its category.
-const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color === 'prevention' || r.catKey === 'build_jumps' ? 'green' : r.color, catKey:r.catKey,
-  occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex }));
+export const storedRows = rows => rows.map(r=>({ slotKey:r.slotKey, exId:r.baseExId || r.ex.id, color:r.color === 'prevention' || r.catKey === 'build_jumps' ? 'green' : r.color, catKey:r.catKey,
+  occurrence:r.occurrence, orderRank:r.orderRank, orderIndex:r.orderIndex, ...(r.from && r.from !== r.slotKey ? { from:r.from } : {}), ...(r.not ? { not:r.not } : {}) }));
 const finished = (d, rows) => Object.assign({ scale: d.readinessScale ? d.readinessScale.scale : 1 },
   d.readinessScale && d.readinessScale.spot ? { spot: true } : {}, d.readinessScale && d.readinessScale.upper ? { upper: true } : {},
   d.back ? { back: d.back } : {}, d.fullRows && d.fullRows !== rows ? { shown: storedRows(rows) } : {});
@@ -132,6 +135,7 @@ export async function finishDay(d, rows){
   if(throwsOn(plan)) plan.throwStep = d.throwStep;
   if((d.taperShare || 1) < 1) plan.taper = d.taperShare; else delete plan.taper;
   if(d.deload) plan.deload = true; else delete plan.deload;
+  delete plan.whole;
   await storageAPI.set('plan:' + d.dateStr, JSON.stringify(plan));
 }
 // `preview` keeps the plan in memory only, while the player's newest history is
@@ -142,7 +146,10 @@ export async function freezeDay(d, rows, why, preview){
   if(stored && !stored.preview){
     // A day stored with harder lifts, or a heavier week, than it shows: what is ticked was the easier one.
     if(why !== 'started' || !stored.lifts && !d.newLifts || stored.lifts === d.lifts) return;
-    if(d.newLifts) stored.rows = storedRows(d.fullRows || rows);
+    if(d.newLifts){
+      stored.rows = storedRows(d.fullRows || rows);
+      if(stored.whole) stored.whole = withLiftsOf(stored.whole, stored.rows);
+    }
     stored.lifts = d.lifts;
     await storageAPI.set('plan:' + d.dateStr, JSON.stringify(stored));
     return;
@@ -177,6 +184,34 @@ export function planFor(d, rows, why){
   if(why === 'past') Object.assign(plan, finished(d, rows));
   return plan;
 }
+// Planned rows with the lifts of others in place of their own, for when the player is on easier ones now.
+export function withLiftsOf(whole, rows){
+  const isLift = r => r.color === 'orange', at = whole.findIndex(isLift);
+  return at < 0 ? whole : whole.slice(0, at).concat(rows.filter(isLift), whole.slice(at).filter(r=>!isLift(r)));
+}
+export const savePlan = dateStr => storageAPI.set('plan:' + dateStr, JSON.stringify(planCache[dateStr]));
+// Ticks or unticks exercises, on a day already stored. `done` is what was done in each slot, or null.
+export async function saveTicks(dateStr, done){
+  const plan = planCache[dateStr], set = checklistCache[dateStr] || (checklistCache[dateStr] = new Set());
+  Object.keys(done).forEach(slotKey=>{ if(done[slotKey]) set.add(slotKey); else set.delete(slotKey); });
+  if(plan){
+    plan.did = Object.assign({}, plan.did, done);
+    Object.keys(plan.did).forEach(k=>{ if(!plan.did[k]) delete plan.did[k]; });
+    if(!plan.preview) await savePlan(dateStr);
+  }
+  await saveDayChecklist(dateStr);
+}
+// Saves the player's pick in a row's swap menu, null for Auto. On a row already ticked, it is what was done.
+export async function saveSwap(dateStr, row, exId){
+  const swaps = overridesCache[dateStr] || (overridesCache[dateStr] = {}), plan = planCache[dateStr];
+  if(exId) swaps[row.slotKey] = exId; else delete swaps[row.slotKey];
+  await saveDayOverrides(dateStr);
+  if(plan) plan.rows.concat(plan.shown || []).forEach(r=>{ if(r.slotKey === row.slotKey) delete r.not; });
+  if(didOn(dateStr, row.slotKey)) await saveTicks(dateStr, { [row.slotKey]: exId || row.baseExId });
+  else if(plan && !plan.preview) await savePlan(dateStr);
+}
+// The exercise a ticked slot was ticked for. Nothing for one ticked in an older version.
+export const didOn = (dateStr, slotKey) => (checklistCache[dateStr] || new Set()).has(slotKey) && ((planCache[dateStr] || {}).did || {})[slotKey] || null;
 // Forgets results that were only worked out for the screen, before scoring for real.
 export async function dropPreviews(){
   Object.keys(planCache).forEach(d=>{ if(planCache[d] && planCache[d].preview) delete planCache[d]; });
@@ -344,6 +379,17 @@ async function dropLock(dateStr){
   await saveLockedDays();
 }
 // Whether anything on a day is ticked or has a logged set.
+// A slot's logged set, if it was for this exercise. One for another exercise there, such as one a limit
+// has replaced since, is kept under a key of its own.
+export const setLogged = (dateStr, slotKey, exId) => { const log = overloadLog[dateStr] || {}, own = log[slotKey]; return own && own.exId === exId ? own : log[slotKey + '=' + exId] || null; };
+export async function logSet(dateStr, slotKey, exId, set){
+  const log = overloadLog[dateStr] || (overloadLog[dateStr] = {}), own = log[slotKey];
+  if(own && own.exId !== exId) log[slotKey + '=' + own.exId] = own;
+  delete log[slotKey + '=' + exId];
+  if(set) log[slotKey] = Object.assign({ exId }, set);
+  else if(!own || own.exId === exId) delete log[slotKey];
+  await saveOverload();
+}
 export const dayStarted = dateStr => (checklistCache[dateStr] || new Set()).size > 0 || Object.keys(overloadLog[dateStr] || {}).length > 0;
 // Unlocking releases only a plan the lock itself froze, on a day still ahead with nothing done;
 // a day that is past or already started stays as it was.

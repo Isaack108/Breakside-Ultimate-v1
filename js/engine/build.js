@@ -3,7 +3,7 @@
 // the same week. The rules are in docs/training-principles.md ("The Build stage").
 import { findCategory, findExercise } from '../data.js';
 import { addDays, daysBetween, isDate, mondayOf } from '../util.js';
-import { checklistCache, events, overridesCache, planCache, settings, tests, todayStr } from '../storage/state.js';
+import { checklistCache, didOn, events, overridesCache, planCache, settings, tests, todayStr } from '../storage/state.js';
 import { taperOn } from './calendar.js';
 import { landingResult, uncleanFor } from './fitness-tests.js';
 import { exerciseBlocked, isBuild } from './limits.js';
@@ -32,13 +32,13 @@ export const JUMP_SESSIONS_REQUIRED = 4;
 
 // ---------- what has been done lately ----------
 // The days, in the `days` before the week a date is in, that had any of these exercises
-// ticked, as they were swapped. Weeks still to come go by the weeks before this one.
+// ticked, as they were done. Weeks still to come go by the weeks before this one.
 const historyEnd = date => mondayOf(date < todayStr ? date : todayStr);
 export function daysDone(ids, date, days = HISTORY_DAYS){
   const monday = historyEnd(date), out = [];
   for(let i = 1; i <= days; i++){
     const day = addDays(monday, -i), plan = planCache[day], ticked = checklistCache[day], swaps = overridesCache[day] || {};
-    if(plan && ticked && plan.rows.some(r=>ids.indexOf(swaps[r.slotKey] || r.exId) >= 0 && ticked.has(r.slotKey))) out.push(day);
+    if(plan && ticked && plan.rows.some(r=>ids.indexOf(didOn(day, r.slotKey) || swaps[r.slotKey] || r.exId) >= 0 && ticked.has(r.slotKey))) out.push(day);
   }
   return out;
 }
@@ -53,6 +53,9 @@ export const sprintsLimited = () => [findExercise(ANY_FLYING[0])]
   .concat(findCategory('red', 'acceleration').list.filter(ex=>!ex.tier && !ex.swapOnly)).some(ex=>exerciseBlocked(ex));
 // Limits that rule out the easier kind rule out the harder one too: two feet come before one,
 // and full-speed cuts before sharp turns. Neither goes with sprinting that hurts.
+const stepWith = ex => BUILD_STEPS.find(s=>s.ids.indexOf(ex.id) >= 0);
+// Whether an exercise is Build's own work, from a step that is not in `open`.
+export const isStepShut = (ex, open) => !!stepWith(ex) && open.indexOf(stepWith(ex).key) < 0;
 const stepOf = key => BUILD_STEPS.find(s=>s.key === key);
 const NEEDS_SPRINTS = ['fast', 'cuts', 'turns', 'repeats'];
 const ruledOut = step => allBlocked(step.ids) || (step.key === 'oneLeg' && allBlocked(TWO_FEET)) || (NEEDS_SPRINTS.indexOf(step.key) >= 0 && sprintsLimited()) || (step.key === 'turns' && allBlocked([FULL_SPEED_CUTS]));

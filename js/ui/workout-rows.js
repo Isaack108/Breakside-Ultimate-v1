@@ -3,8 +3,8 @@
 import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
 import {
-  checklistCache, dateStatusCache, freezeDay, isDayLocked, lockDay, overloadLog,
-  overridesCache, saveDayChecklist, saveDayOverrides, saveOverload, todayStr, unlockDay
+  checklistCache, dateStatusCache, freezeDay, isDayLocked, lockDay, logSet, overloadLog,
+  overridesCache, saveSwap, setLogged, todayStr, unlockDay
 } from '../storage/state.js';
 import { doseTurns, isJump, sameJumpSlot } from '../engine/build.js';
 import { sessionOn } from '../engine/calendar.js';
@@ -23,7 +23,7 @@ import { extraSwaps, isFlying } from '../engine/speed.js';
 import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '../engine/taper.js';
 import { ARM_CARE, doseThrow, isHardThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
-import { setDayOff } from '../engine/week.js';
+import { setDayOff, tickRows } from '../engine/week.js';
 import { $$, toast } from './dom.js';
 import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
@@ -149,7 +149,7 @@ export function exerciseRowsHtml(d, rows){
     const minutes = Math.min(eased.length || (isLighterScale(readinessScale) && timed) ? EASE_SCALE : 1, timed ? share : 1);
     if(minutes < 1) shownVol = trimMinutes(shownVol, minutes);
     const rpeScale = Math.min(readinessScale, backShare, eased.length ? EASE_SCALE : 1);
-    const logRec = (overloadLog[d.dateStr] || {})[r.slotKey];
+    const logRec = setLogged(d.dateStr, r.slotKey, r.ex.id);
     const prevLog = lastLoadFor(r.ex.id, d.dateStr);
     const loggable = r.color === 'orange';
     const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || (!exerciseBlocked(ex) && swapFitsCheckIn(d, r, ex)));
@@ -222,11 +222,7 @@ export function wireExerciseRows(container, d, rows, rerender){
     chk.onkeydown = (ev)=>{ if(ev.key === ' ' || ev.key === 'Enter'){ ev.preventDefault(); chk.click(); } };
     chk.onclick = async (ev)=>{
       ev.stopPropagation();
-      await markStarted();
-      const set = checklistCache[dateStr] || (checklistCache[dateStr] = new Set());
-      if(set.has(slotKey)) set.delete(slotKey);
-      else set.add(slotKey);
-      await saveDayChecklist(dateStr);
+      await tickRows(d, rows, rows.filter(r=>r.slotKey === slotKey), !(checklistCache[dateStr] || new Set()).has(slotKey));
       rerender();
     };
     const togglePanel = (ev)=>{
@@ -257,10 +253,7 @@ export function wireExerciseRows(container, d, rows, rerender){
     sel.onchange = async (ev)=>{
       ev.stopPropagation();
       const slotKey = sel.closest('[data-swap-panel]').dataset.swapPanel;
-      const ovr = overridesCache[dateStr] || (overridesCache[dateStr] = {});
-      if(sel.value) ovr[slotKey] = sel.value;
-      else delete ovr[slotKey];
-      await saveDayOverrides(dateStr);
+      await saveSwap(dateStr, rows.find(r=>r.slotKey === slotKey), sel.value || null);
       rerender();
     };
     sel.onclick = (ev)=> ev.stopPropagation();
@@ -270,8 +263,7 @@ export function wireExerciseRows(container, d, rows, rerender){
     const slotKey = panel.dataset.loadPanel;
     if(slotKey !== openLoadSlotKey) return;
     const row = $$('.hp-ex-row', container).find(r=>r.dataset.slotkey === slotKey);
-    const exId = row ? row.dataset.exid : null;
-    const existing = (overloadLog[dateStr] || {})[slotKey];
+    const exId = row ? row.dataset.exid : null, existing = setLogged(dateStr, slotKey, exId);
     const prev = lastLoadFor(exId, dateStr);
     const logDef = liftLogDefaults(d);
     const state = {
@@ -287,9 +279,7 @@ export function wireExerciseRows(container, d, rows, rerender){
       if(state.w == null){ toast('Enter the weight you used first (tap + or −).', 'warn'); return; }
       if(state.reps == null) state.reps = logDef.reps;
       await markStarted();
-      if(!overloadLog[dateStr]) overloadLog[dateStr] = {};
-      overloadLog[dateStr][slotKey] = { exId, w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? logDef.rpe : state.rpe) };
-      await saveOverload();
+      await logSet(dateStr, slotKey, exId, { w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? logDef.rpe : state.rpe) });
       setOpenLoadSlotKey(null);
       toast('Set logged.', 'success');
       rerender();
@@ -297,8 +287,7 @@ export function wireExerciseRows(container, d, rows, rerender){
     const clearBtn = panel.querySelector('[data-role="load-clear"]');
     if(clearBtn) clearBtn.onclick = async (ev)=>{
       ev.stopPropagation();
-      if(overloadLog[dateStr]) delete overloadLog[dateStr][slotKey];
-      await saveOverload();
+      await logSet(dateStr, slotKey, exId, null);
       setOpenLoadSlotKey(null);
       rerender();
     };

@@ -544,7 +544,9 @@ thigh on Skip: easy straight running, moderate stops and lifts stay. A jammed fi
 on Skip.
 
 Limits apply from today on, including a workout you have already started;
-finished days keep what they had. A banner on Today and This Week shows what
+finished days keep what they had. Whatever you have ticked stays ticked, even if you
+then say it hurts. Undo a limit and today's exercises come back, unless you have
+already done the ones that stood in for them. A banner on Today and This Week shows what
 you are working around until you clear it. If pain lasts more than a week or
 two or keeps getting worse, see a physio or doctor.
 
