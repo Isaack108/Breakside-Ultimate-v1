@@ -15,6 +15,8 @@ Decided by the owner on 2026-12-25. Not built yet: it is PR 26 of the [change pl
 - **The goal changes how much is planned, never which exercises a player is ready for.** Everyone still starts in Foundation, earns stages the same way and does the eight beginner lifting sessions. Nobody can skip ahead by saying they have experience.
 - **Every goal keeps the prevention core,** and at least one strength session and one speed session a week.
 - **Light has two lifts a week off-season.** Decided by the owner on 2026-12-26. The research gives beginners 2–3, and one a week is only known to hold strength.
+- **Every goal unlocks stages after the same number of trained weeks,** and with the same landing sessions, jump days and landing checks. Decided by the owner on 2026-12-26.
+- **Moving up a goal is gradual:** it starts on a Monday and adds sessions over a few weeks, and never starts during a taper, a return from time away or a week already under way. Decided by the owner on 2026-12-26.
 - **Trained weeks, streaks and the training score are judged against the chosen plan,** so a player on a Light plan is never treated as missing work.
 
 ### Build-order pull requests are built and merged without waiting for the owner
