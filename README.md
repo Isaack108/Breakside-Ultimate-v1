@@ -13,6 +13,7 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | `vendor/firebase/` | Google's Firebase library, kept here so the app never waits for another site. |
 | `firestore.rules` | Who can read and write what in the cloud. [Published by hand](#publishing-the-security-rules). |
 | `tests/` | Automated tests. Run them with `npm test`, and `npm run test:firebase` for sync. |
+| `eslint.config.mjs` | Settings for `npm run lint`, which finds missing imports. |
 | `sw.js` | Keeps a copy of the app on the phone, so it opens with no signal. |
 | `manifest.json`, `icons/` | The name, colors and icons phones use when the app is installed. |
 | `fonts/` | The app's fonts and their licences. |
@@ -73,9 +74,10 @@ the phone. Use one, or sign in with the same Google account on both.
 
 **Merging to `main` publishes the app, but not `firestore.rules`**
 ([below](#publishing-the-security-rules)). Every pull request runs the tests
-(`.github/workflows/test.yml`). After a merge, GitHub runs them again, then deploys
-(`.github/workflows/deploy.yml`). If a test fails, nothing is published. Progress
-is in the repository's **Actions** tab, where **Run workflow** deploys again.
+and checks for missing imports (`.github/workflows/test.yml`). After a merge,
+GitHub does both again, then deploys (`.github/workflows/deploy.yml`). If any of it
+fails, nothing is published. Progress is in the repository's **Actions** tab, where
+**Run workflow** deploys again.
 
 To deploy from your own computer (Node 22 or newer), run these in the project
 folder. The first is only needed once:

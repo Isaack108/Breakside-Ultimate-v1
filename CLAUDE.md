@@ -34,6 +34,12 @@ Run the tests (Node 22, nothing to install):
 npm test
 ```
 
+Check for missing imports (needs `npm install`; no errors listed means it passed):
+
+```bash
+npm run lint
+```
+
 Test sync and the security rules against the Firebase emulators (needs `npm install` and Java 25):
 
 ```bash
@@ -42,9 +48,11 @@ npm run test:firebase
 
 To use sync by hand, run `npx firebase emulators:start --project demo-breakside`, serve the app and open <http://localhost:8080/breakside.html?emulators=1>.
 
-`npm test` records what the planner does today, bugs included, and checks the import rule above. It doesn't draw the screens, so a missing import in a click handler passes: open the app and try what you changed. Test names starting with `LOOKS WRONG` are probable bugs: fixing one means updating its test.
+`npm test` records what the planner does today, bugs included, and checks the import rule above. It doesn't draw the screens, so open the app and try what you changed. Test names starting with `LOOKS WRONG` are probable bugs: fixing one means updating its test.
 
-Every pull request runs both sets of tests (`.github/workflows/test.yml`). Merging to `main` runs them again and deploys to <https://breakside-ultimate-v1.firebaseapp.com> (`.github/workflows/deploy.yml`). `tools/build-site.mjs` first copies the files listed in `sw.js` to `dist/` and stamps the release name; the app itself still has no build step.
+`npm run lint` fails when a file in `js/`, or `sw.js`, uses a name it doesn't declare, import or get from the browser, and gives the file and the name. It catches a missing import in a click handler, which `npm test` can't. It is ESLint with that one rule. The browser names the app may use are listed in `eslint.config.mjs`: add a new one there.
+
+Every pull request runs both sets of tests and the missing-import check (`.github/workflows/test.yml`). Merging to `main` runs them again and deploys to <https://breakside-ultimate-v1.firebaseapp.com> (`.github/workflows/deploy.yml`). `tools/build-site.mjs` first copies the files listed in `sw.js` to `dist/` and stamps the release name; the app itself still has no build step.
 
 To test offline, run `node tools/build-site.mjs`, serve `dist/` and open <http://localhost:8080/breakside.html?sw=1>. Without `?sw=1`, localhost never uses the offline copy.
 
@@ -61,12 +69,13 @@ Follow this for every pull request in the [build order](docs/research/change-pla
 
 ### What to run
 
-GitHub runs the full app tests and the Firebase tests on every pull request, and nothing merges until both pass. In the session:
+GitHub runs the full app tests, the missing-import check and the Firebase tests on every pull request, and nothing merges until all pass. In the session:
 
 | Check | When |
 |---|---|
 | The test files related to the change: `npm test tests/<name>.test.js` | While building |
 | The full `npm test` | Once, before opening the pull request |
+| `npm run lint` | Whenever a file in `js/` or `sw.js` changes |
 | `npm run test:firebase`, installing Java 25 if it's missing | Only when the change touches sync or saved data |
 | Random player histories, and plans compared before and after over many schedules | Only when the planner or scoring changes |
 | Smoke check: run `node tools/build-site.mjs`, serve `dist/`, open every tab at phone size and confirm there are no console errors | Always, except when only `.md` files change |
