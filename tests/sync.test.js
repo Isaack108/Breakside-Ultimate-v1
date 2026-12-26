@@ -161,6 +161,8 @@ test('copies kept on this device lose their Strava keys and nothing else', async
   app.storage.set('husky__backup_pre-import', JSON.stringify({ keys: { settings2: broken } }));
   app.storage.set('husky__corrupt_settings2_1', broken);
   app.storage.set('husky__corrupt_events_1', '[{');
+  const noSettings = JSON.stringify({ keys: { activities: '[{"id":"st_1","source":"strava"}]' } });
+  app.storage.set('husky__backup_other', noSettings);
   await app.call('loadSettings');
   const kept = JSON.parse(app.storage.get('husky__backup_pre-sync'));
   assert.deepEqual(JSON.parse(kept.keys.settings2), PLAYER);
@@ -169,6 +171,7 @@ test('copies kept on this device lose their Strava keys and nothing else', async
   assert.equal(app.storage.get('husky__corrupt_settings2_1'), cleaned);
   assert.equal(JSON.parse(app.storage.get('husky__backup_pre-import')).keys.settings2, cleaned);
   assert.equal(app.storage.get('husky__corrupt_events_1'), '[{');
+  assert.equal(app.storage.get('husky__backup_other'), noSettings);
 });
 test('empty Strava keys from a device on the previous version cause no save', async () => {
   // It writes them back with every setting it saves, so the two would take turns.
