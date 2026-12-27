@@ -9,6 +9,7 @@ import {
 import { doseTurns, isJump, sameJumpSlot } from '../engine/build.js';
 import { playsOn, sessionOn } from '../engine/calendar.js';
 import { noHardThrows, swapFitsCheckIn } from '../engine/check-in.js';
+import { onDay } from '../engine/equipment.js';
 import { isHardWork, isNearHardDay } from '../engine/hard-days.js';
 import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
 import { doseLift, LIFT_KINDS, liftLogDefaults, liftTarget, startWeight } from '../engine/lifting.js';
@@ -86,8 +87,12 @@ export function dayChipsHtml(d, withTime){
 
 export function dayNoteText(d){
   if(d.status.isOff) return 'Day off — no training or games scheduled.';
-  return [windowNote(d), d.isRest ? '' : taperNote(d) || deloadNote(d)].filter(Boolean).join(' ') || null;
+  return [windowNote(d), lacksNote(d), d.isRest ? '' : taperNote(d) || deloadNote(d)].filter(Boolean).join(' ') || null;
 }
+// What the day is without, if the player said so (see substitute.js).
+const lacksNote = d => [d.noField ? 'No field: no sprints, hard cuts, games or disc work here.' : '',
+  d.noLifts ? 'No lift here: it is on another day if a safe one was free.' : '',
+  d.gear ? 'No gym: ' + (d.gear === 'none' ? 'nothing here needs equipment.' : 'nothing here needs more than dumbbells.') : ''].filter(Boolean).join(' ');
 function windowNote(d){
   const rows = d.rows || [], warmUp = rows.some(r=>r.catKey === SESSION_WARM_UP && r.ex.id !== BALANCE_PART);
   const nordics = rows.some(r=>r.catKey === HAMSTRING_CAT);
@@ -128,7 +133,8 @@ function swapList(d, r, live){
   return bank && !bank.tier && r.color === 'orange' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
 }
 const isStepLift = r => LIFT_KINDS.indexOf(r.catKey) >= 0;
-export function exerciseRowsHtml(d, rows){
+export const exerciseRowsHtml = (d, rows) => onDay(d.dateStr, ()=>rowsHtml(d, rows));
+function rowsHtml(d, rows){
   const overrides = overridesCache[d.dateStr] || {};
   // The check-in trims sets on any day, frozen or not: a frozen plan stores
   // the exercises, not their sets, so skipping the trim on frozen days put the

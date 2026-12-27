@@ -307,7 +307,7 @@ These hold for low days and sore-spot days alike:
 
 - **Removed work is never owed.** The week is planned and stored at full size and the check-in is applied on top, so what it takes out counts as used. The check-in also writes down which speed day it cut short, so a change to another day doesn't bring that speed back in full.
 - **One exception: the week's only lift.** If an Easy day takes it out, it moves to a later open day. That day can't hold speed or a lift, be the rest day or a Lighter or Easy day, come right before a hard day or within two days before a tournament, or be the day after one. It is cut to 2 units if the day also has conditioning or more than one unit of skill. With no such day, it is dropped.
-- **Marking a low day off, swapping it or changing its level moves only what the check-in left.** The rest stays gone, unless the check-in is raised. The check-in can come before or after the day is marked off. For a swap or a new level it has to come first.
+- **Marking a low day off, swapping it or changing its level moves only what the check-in left.** The rest stays gone, unless the check-in is raised. The check-in can come before or after the day is marked off, swapped or left without a field. For a new level it has to come first.
 - **Checking in after starting still counts.** Ticked work always stays, and raising the check-in brings the rest back.
 - **A finished day doesn't change** if its check-in is edited later.
 
@@ -690,7 +690,15 @@ The player has a full gym, dumbbells only or no gym. Exercises they can't do lea
 
 ## Substitutions
 
-Swapping a day's work re-places the original work elsewhere in the week where it fits. No gym on Tuesday is a reason to lift on Thursday, not a reason not to lift.
+What a player can say about one day, with ⇄ (tier C unless marked):
+
+- **No gym:** the day keeps its lifts, in the versions a player [without a gym](#equipment) gets (§9 [A, borrowed]). No work moves to another day. They are dosed as first lifts, so never RPE 8–9.
+- **Lift another day:** the week is planned again without a lift on this day.
+- **No field:** the week is planned again without sprints, hard cuts, hard jumps, repeat sprints, games or disc work on this day. What moves goes only where [Placing the week](#placing-the-week) allows it. Landing drills stay. Tempo replaces games and repeat sprints, and stays easy because it is under 70% (§2).
+- **Once anything but the warm-up is ticked,** no field only takes work off, and none of it is owed.
+- **Something hurts** goes to the check-in or the injury limits.
+
+Swapping a day's main work for another kind plans the original work elsewhere in the week where it fits. A lift swapped in is one of the week's lifts, and the others are placed around it. It is offered only while the week has one left to place and none is done, started or kept the day before or after. A day started or over can't be swapped.
 
 ## Every number, by confidence
 

@@ -1,9 +1,9 @@
-// What a player has to train with: a full gym, dumbbells only, or no gym. It takes exercises out
-// of plans and swaps the way a limit does (see exerciseBlocked in limits.js). The rules are in
-// docs/training-principles.md ("Equipment").
-import { findExercise } from '../data.js';
+// What a player has to train with: a full gym, dumbbells only, or no gym, and what a single day
+// lacks. It takes exercises out of plans and swaps the way a limit does (see exerciseBlocked in
+// limits.js). The rules are in docs/training-principles.md ("Equipment" and "Substitutions").
+import { EXERCISES, findExercise } from '../data.js';
 import { addDays, daysBetween, isDate, isObj, mondayOf } from '../util.js';
-import { settings } from '../storage/state.js';
+import { dateStatusCache, settings } from '../storage/state.js';
 
 const FULL_GYM = 'gym', DUMBBELLS = 'dumbbells';
 export const EQUIPMENT = [{ key: FULL_GYM, label:'Full gym' }, { key: DUMBBELLS, label:'Dumbbells only' }, { key:'none', label:'No gym' }];
@@ -15,6 +15,10 @@ const NEEDS = {
   [DUMBBELLS]: ['o4', 'o5', 'o7', 'o9', 'o14', 'o15', 'o22', 'o25', 'o28']
 };
 export const equipmentNeeded = ex => NEEDS[FULL_GYM].indexOf(ex.id) >= 0 ? FULL_GYM : NEEDS[DUMBBELLS].indexOf(ex.id) >= 0 ? DUMBBELLS : '';
+// What needs a field. Landing drills don't: they take a few metres.
+const FIELD_CONDITIONING = ['rsa', 'shuttle_conditioning', 'game_specific', 'game_sim_rsa'];
+const FIELD_WORK = EXERCISES.red.concat(EXERCISES.skill, EXERCISES.blue.filter(c=>FIELD_CONDITIONING.indexOf(c.key) >= 0)).flatMap(c=>c.list.map(ex=>ex.id));
+export const needsField = ex => FIELD_WORK.indexOf(ex.id) >= 0;
 // Where equipment takes out all of a kind that has work without it elsewhere: a tempo run for the
 // bike, and the arm care that needs no band.
 const STAND_INS = { b5:'b3', b6:'b3', g29:'g32' };
@@ -30,9 +34,32 @@ export function equipmentEntry(raw = settings.equipment){
   if(e.has === FULL_GYM) return Object.assign({ has: FULL_GYM, since: e.since, was }, gymBreakOf(e));
   return isDate(e.gone) && e.gone <= e.since ? { has: e.has, since: e.since, gone: e.gone, before: gymBreakOf(e.before), was } : { has: FULL_GYM };
 }
-export const hasGym = () => equipmentEntry().has === FULL_GYM;
+// ---------- a day without a gym or a field ----------
+// What the player said a day lacks: `gear` is what there is instead of a gym, `noLifts` moves its
+// lift to another day, and `noField` its field work.
+export const GEAR = EQUIPMENT.map(x=>x.key).filter(k=>k !== FULL_GYM);
+export function lacksOn(dateStr){
+  const { gear, noField, noLifts } = dateStatusCache[dateStr] || {};
+  return { gear: GEAR.indexOf(gear) >= 0 ? gear : null, noField: noField === true, noLifts: noLifts === true };
+}
+// Runs `fn` as if asked on that day, so everything below knows what the day lacks. `fn` can't wait.
+// `asGym` leaves out its missing gym, to see what the day would have had.
+const NOTHING_LACKING = { gear: null, noField: false };
+let lacking = NOTHING_LACKING;
+export function onDay(dateStr, fn, asGym){
+  const outer = lacking;
+  lacking = asGym ? Object.assign(lacksOn(dateStr), { gear: null }) : lacksOn(dateStr);
+  try { return fn(); } finally { lacking = outer; }
+}
+// The lesser of what the player has and what the day has.
+const hasNow = () => { const { has } = equipmentEntry(), { gear } = lacking; return !gear || has === 'none' ? has : gear; };
+export const hasGym = () => hasNow() === FULL_GYM;
+// Whether only the day lacks a gym.
+export const gymGoneToday = () => !!lacking.gear && equipmentEntry().has === FULL_GYM;
 export function lacksEquipment(ex){
-  const has = equipmentEntry().has, needs = has === FULL_GYM || !ex ? '' : equipmentNeeded(ex);
+  if(!ex) return false;
+  if(lacking.noField && needsField(ex)) return true;
+  const has = hasNow(), needs = has === FULL_GYM ? '' : equipmentNeeded(ex);
   return needs === FULL_GYM || (needs === DUMBBELLS && has !== DUMBBELLS);
 }
 // A list of exercises with those stand-ins in it.

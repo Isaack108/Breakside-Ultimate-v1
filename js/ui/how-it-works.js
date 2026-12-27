@@ -123,8 +123,12 @@ export function renderHowItWorks(){
       <p><b style="color:var(--ink)">Barbells stop without a full gym.</b> Back within a week, nothing changes. After a longer break they come back on a Monday with a light week, but not in a week with a tournament or taper. After four weeks or more they start again with four easy weeks, because your body has lost some of what it was used to. Advanced's own lifts then come after at least eight weeks with barbells.</p>
     </div>
     <div class="hp-ref-card">
-      <h3>Substitute Days (No Gym? No Field?)</h3>
-      <p>Tap ⇄ in a day header to swap that day's primary block. Skill work is usually the best substitute for a missed gym day — throwing and footwork need nothing but a disc and space. The removed color is re-placed elsewhere in the week if a safe day exists; if it cannot fit, it is flagged as unplaced rather than crammed somewhere unsafe. Game and practice days have nothing to swap: the session is the training. Tap ⇄ again and Clear to undo.</p>
+      <h3>No Gym? No Field? Something Hurts?</h3>
+      <p>Tap ⇄ in a day header and pick what is in the way. Tap your choice again to undo it.</p>
+      <p><b style="color:var(--ink)">No gym:</b> the day keeps its lifts, with dumbbells or with your bodyweight and a loaded backpack. Or lift another day, if a safe one is free that week.</p>
+      <p><b style="color:var(--ink)">No field:</b> the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, the field work you have left comes off and isn't moved.</p>
+      <p><b style="color:var(--ink)">Something hurts:</b> today it opens the check-in, and on a later day the injury limits.</p>
+      <p><b style="color:var(--ink)">Something else:</b> swap the day's main work for another kind. What comes off goes on another day if one is safe; if it can't fit, the week says so. A lift you swap in is one of the week's lifts, so it is offered only while the week has one left and none is next door. A day you have started, or that is over, keeps its work. Game and practice days have nothing to swap: the session is the training.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Kinds of Day</h3>
