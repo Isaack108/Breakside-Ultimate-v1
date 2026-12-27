@@ -7,7 +7,7 @@ import { addDays, isDate, mondayOf, weekDates } from '../util.js';
 import { checklistCache, compliance, didOn, events, overridesCache, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, taperOn } from './calendar.js';
-import { barbellsRestart, equipmentAfter, gymBackFrom, gymBackOn, hasGym, weekWithoutGym } from './equipment.js';
+import { barbellsRestart, equipmentAfter, gymBackFrom, gymGoneToday, gymBackOn, hasGym, weekWithoutGym } from './equipment.js';
 import { inDeload, weekBeforeTaper } from './taper.js';
 import { activeSeasonPhase, isPostDay, turnedInSeason } from './season.js';
 import { hasGoal } from './goals.js';
@@ -189,7 +189,7 @@ export const hasAdvancedLifts = () => stepEarned(todayStr) === 'advanced';
 // Without a gym that is the first lifts. Back in one, barbells start light, and the week after isn't heavy.
 function stepEarned(dateStr){
   const monday = mondayOf(dateStr);
-  if(weekWithoutGym(monday)) return firstLiftStep(dateStr);
+  if(weekWithoutGym(monday) || gymGoneToday()) return firstLiftStep(dateStr);
   const step = stepInGym(dateStr), back = levelOf(step) && gymBackFrom();
   if(!back || barbellsRestart() || monday < back) return step;
   const start = returnStart();
@@ -243,7 +243,8 @@ export function liftsTooHard(plan, dateStr){
 const EFFORT = { first:0, later:1, learn:0, light:0, steady:1, heavy:2 };
 export function stepForStored(plan, dateStr){
   const was = storedStep(plan, dateStr), now = dateStr < todayStr ? was : planLifts(dateStr);
-  if(!hasGym() && dateStr >= todayStr && was === 'heavy') return 'steady';   // the first lifts are never heavy
+  // Without a gym they are never heavy, and nothing is learned with a bar.
+  if(!hasGym() && dateStr >= todayStr && (was === 'heavy' || was === 'learn')) return was === 'heavy' ? 'steady' : firstLiftStep(dateStr);
   return levelOf(now) === levelOf(was) && EFFORT[now] < EFFORT[was] ? now : was;
 }
 const stepOn = d => d.lifts || planLifts(d.dateStr);

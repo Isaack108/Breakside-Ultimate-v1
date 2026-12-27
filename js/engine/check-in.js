@@ -165,7 +165,7 @@ export function countsLeft(d, rows){
   return left;
 }
 // What the check-in took out of a day, for when that day is then swapped for something
-// else (see renderSubstituteModal) or marked off or given another level (see changeDay): only what was left
+// else (see ui/substitute.js) or marked off or given another level (see changeDay): only what was left
 // is planned on another day. Units of the same kind that never fitted the week go too,
 // or they would fill the space. `asked` is what the week asked for then, because it can't ask for
 // more of the same kind afterwards, and `over` is explained in computeCustomWeek.

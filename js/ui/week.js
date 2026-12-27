@@ -2,7 +2,7 @@
 import { COLOR_ORDER, COLORS, GAME_LEVELS, SEASON_PHASES } from '../data.js';
 import { addDays, dayOfWeekName, esc, formatShort, mondayOf, parseISODate, weekDates } from '../util.js';
 import {
-  dateStatusCache, daySubstitutions, events, loadDateStatus, readinessCache,
+  dateStatusCache, events, loadDateStatus, readinessCache,
   saveEvents, todayStr
 } from '../storage/state.js';
 import { getEffectiveStatus } from '../engine/calendar.js';
@@ -24,9 +24,9 @@ import { limitsBannerHtml } from './limits.js';
 import { showPanel } from './panels.js';
 import { renderReadinessModal } from './readiness.js';
 import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
-import { renderSubstituteModal } from './substitute.js';
+import { isSwapped, openSubstitute } from './substitute.js';
 import {
-  openDay, setDayViewDate, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate, setOpenSubstituteDate,
+  openDay, setDayViewDate, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate,
   setOpenSwapSlotKey, setWeekAnchor, weekAnchor
 } from './view.js';
 import {
@@ -237,7 +237,7 @@ export async function renderDays(){
     const pct = tally.total ? Math.round(100*tally.done/tally.total) : 0;
     const note = dayNoteText(d);
     const readinessLogged = !!(readinessCache[d.dateStr] && readinessCache[d.dateStr].logged);
-    const hasSubstitution = daySubstitutions[d.dateStr] !== undefined;
+    const hasSubstitution = isSwapped(d.dateStr);
 
     dayEl.innerHTML =
       '<div class="hp-day-head">' +
@@ -247,7 +247,7 @@ export async function renderDays(){
         '<div class="hp-day-chips">' + dayChipsHtml(d, true) + '</div>' +
         '<div class="hp-status-btns">' +
           '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + (readinessLogged?'✓':'○') + '</button>' +
-          '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="Substitute this day (no gym, no field)" aria-label="Substitute ' + dateLabel + '">&#8646;</button>' +
+          '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change ' + dateLabel + '">&#8646;</button>' +
           dayStateButton(d.dateStr, dateLabel) +
         '</div>' +
       '</div>' +
@@ -265,8 +265,7 @@ export async function renderDays(){
 
     dayEl.querySelector('[data-role="substitute-day"]').onclick = (ev)=>{
       ev.stopPropagation();
-      setOpenSubstituteDate(d.dateStr);
-      renderSubstituteModal(d);
+      openSubstitute(d, ()=>{ setOpenReadinessDate(d.dateStr); renderReadinessModal(); });
     };
     dayEl.querySelector('[data-role="day-state"]').onclick = (ev)=>{ ev.stopPropagation(); openDayState(d.dateStr, renderDays); };
     dayEl.querySelector('[data-role="readiness"]').onclick = (ev)=>{

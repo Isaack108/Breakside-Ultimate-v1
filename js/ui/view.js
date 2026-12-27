@@ -15,7 +15,5 @@ export let openReadinessDate = null;
 export function setOpenReadinessDate(v){ openReadinessDate = v; }
 export let calMonthAnchor = todayStr.slice(0,7) + '-01';
 export function setCalMonthAnchor(v){ calMonthAnchor = v; }
-export let openSubstituteDate = null;
-export function setOpenSubstituteDate(v){ openSubstituteDate = v; }
 export let dayViewDate = todayStr;
 export function setDayViewDate(v){ dayViewDate = v; }

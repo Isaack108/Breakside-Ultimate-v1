@@ -448,15 +448,14 @@ body { margin:0; background:#12161A; }
 .hp-modal-foot button.save { background:var(--green); border-color:var(--green); color:#0d1410; font-weight:700; }
 .hp-modal-foot button.cancel { background:transparent; border-color:var(--line); }
 .hp-modal-foot button:active { opacity:0.8; }
-.hp-substitute-current { background:var(--surface-2); border-radius:10px; padding:12px 14px; margin-bottom:20px; font-family:'JetBrains Mono'; font-size:12px; line-height:1.6; }
-.hp-substitute-label { font-size:12px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:12px; display:block; font-weight:600; }
+.hp-substitute-label { font-size:12px; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; display:block; font-weight:600; }
 .hp-substitute-options { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
-.hp-substitute-option { padding:14px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); cursor:pointer; text-align:center; transition:all .12s; min-height:64px; }
+.hp-substitute-option { padding:14px; border-radius:10px; border:1px solid var(--line); background:var(--surface-2); cursor:pointer; text-align:left; transition:all .12s; min-height:64px; color:var(--ink); font-family:inherit; }
 .hp-substitute-option:hover { border-color:var(--ink-dim); background:var(--surface); }
 .hp-substitute-option:active { border-color:var(--ink); }
 .hp-substitute-option.selected { border-color:var(--blue); background:rgba(75,144,226,0.2); color:var(--blue); font-weight:700; }
-.hp-substitute-option-label { font-family:'Oswald'; font-size:13px; margin-bottom:4px; }
-.hp-substitute-option-desc { font-size:11px; color:var(--ink-dim); }
+.hp-substitute-option-label { display:block; font-family:'Oswald'; font-size:14px; margin-bottom:4px; }
+.hp-substitute-option-desc { display:block; font-size:12px; line-height:1.4; color:var(--ink-dim); font-weight:400; }
 .hp-scale-preview { background:var(--surface-2); border-radius:8px; padding:12px; margin-top:4px; font-size:12px; line-height:1.6; }
 
 /* RPE label on exercises */
@@ -742,19 +741,12 @@ body { margin:0; background:#12161A; }
     </div>
   </div>
 
-  <div class="hp-modal" id="hp-substitute-modal">
+  <div class="hp-modal" id="hp-substitute-modal" role="dialog" aria-modal="true" aria-labelledby="hp-substitute-title">
     <div class="hp-modal-content">
-      <div class="hp-modal-head"><div class="hp-modal-title">Substitute This Day</div></div>
-      <div class="hp-modal-body">
-        <div class="hp-substitute-current" id="hp-substitute-current">Loading...</div>
-        <label class="hp-substitute-label">Choose a substitute:</label>
-        <div class="hp-substitute-options" id="hp-substitute-options"></div>
-      </div>
-      <div class="hp-modal-foot">
-        <button id="hp-substitute-confirm" class="confirm">Confirm Swap</button>
-        <button id="hp-substitute-cancel" class="cancel">Cancel</button>
-        <button id="hp-substitute-clear" class="cancel" style="background:rgba(198,65,62,0.15); border-color:var(--red); color:var(--red);">Clear</button>
-      </div>
+      <div class="hp-modal-head"><div class="hp-modal-title" id="hp-substitute-title">Can't do this day as planned?</div>
+        <div class="hp-readiness-note" id="hp-substitute-date"></div></div>
+      <div class="hp-modal-body" id="hp-substitute-body"></div>
+      <div class="hp-modal-foot"><button type="button" class="cancel" id="hp-substitute-cancel">Cancel</button></div>
     </div>
   </div>
 

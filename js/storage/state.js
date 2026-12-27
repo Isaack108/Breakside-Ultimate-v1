@@ -182,6 +182,7 @@ export function planFor(d, rows, why){
   if(d.goal !== undefined) plan.goal = d.goal;   // the step up to Competitive it was planned on (see engine/goals.js)
   if(d.free) plan.free = true;                    // a rest day only because the goal left it empty
   if(why === 'past') Object.assign(plan, finished(d, rows));
+  else if(d.gymRows && JSON.stringify(d.gymRows) !== JSON.stringify(plan.rows)) plan.whole = d.gymRows;   // on a day without a gym
   return plan;
 }
 // Planned rows with the lifts of others in place of their own, for when the player is on easier ones now.

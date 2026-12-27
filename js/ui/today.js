@@ -3,7 +3,7 @@ import { estMinutes, TRAINABLE } from '../data.js';
 import { addDays, esc, formatShort, isDate, mondayOf, parseISODate } from '../util.js';
 import { storageAPI } from '../storage/local.js';
 import {
-  activities, clearReadiness, daySubstitutions, DEFAULT_READINESS, isDayLocked,
+  activities, clearReadiness, DEFAULT_READINESS, isDayLocked,
   readinessCache, todayStr
 } from '../storage/state.js';
 import { practiceAdvice } from '../engine/check-in.js';
@@ -24,8 +24,8 @@ import { stepperHtml, wireSteppers } from './steppers.js';
 import { openTests, testDayHtml } from './tests.js';
 import { postSeasonCardHtml, seasonCardHtml, wirePostSeason, wireSeasonCard } from './season.js';
 import { timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
-import { renderSubstituteModal } from './substitute.js';
-import { dayViewDate, setDayViewDate, setOpenLoadSlotKey, setOpenSubstituteDate, setOpenSwapSlotKey } from './view.js';
+import { isSwapped, openSubstitute } from './substitute.js';
+import { dayViewDate, setDayViewDate, setOpenLoadSlotKey, setOpenSwapSlotKey } from './view.js';
 import {
   dayChipsHtml, dayNoteText, daySummaryText, exerciseCount, exerciseRowsHtml,
   wireExerciseRows
@@ -88,7 +88,7 @@ export async function renderDay(){
   const pct = tally.total ? Math.round(100 * tally.done / tally.total) : 0;
   const note = dayNoteText(d);
   const isLocked = isDayLocked(dateStr);
-  const hasSub = daySubstitutions[dateStr] !== undefined;
+  const hasSub = isSwapped(dateStr);
   const dayActs = activities.filter(a=>a.date === dateStr);
   const dp = parseISODate(dateStr);
   const rel = isToday ? 'Today' : dateStr === addDays(todayStr, -1) ? 'Yesterday' : dateStr === addDays(todayStr, 1) ? 'Tomorrow' : '';
@@ -135,7 +135,7 @@ export async function renderDay(){
     '<div class="hp-ref-card">' +
       '<div class="hp-card-head"><h3>' + planTitle + '</h3>' +
         '<div class="hp-status-btns">' +
-          '<button class="hp-status-btn' + (hasSub?' substituted':'') + '" data-role="substitute-day" title="Substitute this day (no gym, no field)" aria-label="Substitute this day">&#8646;</button>' +
+          '<button class="hp-status-btn' + (hasSub?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change this day">&#8646;</button>' +
           dayStateButton(dateStr, 'This day') +
         '</div></div>' +
       '<div class="hp-day-chips">' + dayChipsHtml(d) + '</div>' +
@@ -195,13 +195,13 @@ export async function renderDay(){
     if(testBtn) testBtn.onclick = openTests;
   }
   $('[data-role="day-state"]', el).onclick = ()=> openDayState(dateStr, renderDay);
-  $('[data-role="substitute-day"]', el).onclick = ()=>{ setOpenSubstituteDate(dateStr); renderSubstituteModal(d); };
 
   const openForm = async ()=>{
     if(!showForm){ dayForm.editing = true; await renderDay(); }
     const card = $('#hp-dv-feel', el);
     if(card){ try { card.scrollIntoView({behavior:'smooth', block:'start'}); } catch(e){ card.scrollIntoView(); } }
   };
+  $('[data-role="substitute-day"]', el).onclick = ()=> openSubstitute(d, openForm);
   ['#hp-dv-log', '#hp-dv-log-top', '#hp-dv-edit'].forEach(id=>{ const b = $(id, el); if(b) b.onclick = openForm; });
   if(showForm){
     wireReadinessForm($('#hp-dv-form', el), dayForm.state, ()=>{

@@ -353,7 +353,7 @@ Phase 3, part 1 ([plan](plans/phase-3-days-keep-their-workout.md)), built. Decid
 - **Choosing the level a day off already has turns it back on,** the same as tapping ✕.
 - **Unlocking only releases a day that is still ahead with nothing ticked or logged.**
 - **A lock needs a stored workout.** Marking a day off, swapping it or changing its level unlocks it, and a day off can't be locked.
-- **Left for the swaps part:** a low check-in after *swapping* a day still moves the full original work. Checking in first moves only what is left.
+- **A low check-in after swapping a day** counts the same as before it since [part 6](#a-day-can-go-without-a-gym-or-a-field).
 
 ### Changing a day and changing it back
 
@@ -377,6 +377,23 @@ Phase 3, part 4 ([plan](plans/phase-3-day-states.md)), built. Training, Practice
 - **Games entered before this stay practices.** The app can't tell which they were, and guessing would change finished weeks.
 - **A tournament's own days can't be changed there,** only released if their workout was kept before the event was added.
 - **Day off in a taper or recovery window leaves the easy work listed,** as before, and the control now says it is optional. Hiding it would change how those days score between versions.
+
+### A day can go without a gym or a field
+
+Phase 3, part 6 ([plan](plans/phase-3-swaps.md)), built. The ⇄ button asks what is in the way: no gym, no field, something hurts, or something else.
+
+- **No gym changes the lifts, not the week.** The day keeps its lifts, with dumbbells or a backpack. A player who would rather wait for barbells picks *Lift another day*.
+- **No field plans the week again,** without sprints, hard cuts, hard jumps, games or disc work on that day. So everything it moves follows the same rules as any other plan. It can turn into a lift day or a rest day.
+- **Landing drills stay without a field,** because they are prevention and take a few metres. Tempo runs stay too: any path will do.
+- **All field work needs a field** (tier C), even jumps that could be done elsewhere. A new sprint or disc drill counts by itself, and so does conditioning of a kind listed in `equipment.js`.
+- **A day already started owes nothing.** Whatever isn't done comes off when the field is gone, and isn't moved. Otherwise half a sprint session today would bring a whole one tomorrow. For the same reason *Lift another day* and *Something else* are hidden once anything but the warm-up is ticked.
+- **Something hurts goes to the check-in today,** and to the injury limits for a later day. There are no separate rules for pain.
+- **A swapped-in lift is one of the week's lifts.** Before, it was a third. Swapped-in conditioning and disc work still don't count toward the week's.
+- **A low check-in counts the same before or after a swap.** Before, swapping out sprints and then checking in Easy still put full sprints on the next day.
+- **A practice set after the week was planned, then a low check-in,** still leaves the day's sprints owed. The practice moved them, not the check-in.
+- **Setting a practice or game clears No field and Lift another day.** No gym stays, for a lift after practice.
+- **In Advanced, No gym can change which exercise a later day gets,** because a kind of work that is left out doesn't use up its turn. Units and days stay the same.
+- **The previous version ignores these choices.** It plans the day as a normal one, and ticking something on a started no-gym day there brings its gym lifts back.
 
 ### Plans use only the equipment a player has
 

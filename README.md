@@ -424,10 +424,17 @@ Each day header has these buttons:
 | Button | Does |
 |---|---|
 | **○ / ✓** | Check-in: how you feel and how sore you are. ✓ means logged. |
-| **⇄** | Substitute the day (no gym, no field). Pick a replacement; the swapped-out work gets re-placed on another day that week if a safe one exists. Game and practice days have nothing to swap. |
+| **⇄** | Can't do the day as planned? Say what's in the way: see below. |
 | **Training ▾** (or Practice, Game, Day off) | Change what kind of day it is, and how hard a practice or game is. Chosen by mistake? Change it back: a day you had started, kept or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. The same goes for a swap. |
 
 The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows 🔒. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
+
+**No gym, no field, or something hurts?** Tap ⇄ and pick what fits. Tap your choice again to undo it.
+
+- **No gym:** *Dumbbells only* or *No equipment* keeps the day's lifts, in versions you can do. *Lift another day* moves them if a safe day is free that week.
+- **No field:** the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, what's left of the field work comes off and isn't moved.
+- **Something hurts:** opens today's check-in. For a later day it opens the injury limits.
+- **Something else:** swap the day's main work for another kind. What comes off goes on another day that week if one is safe. A lift you swap in counts as one of the week's lifts. This isn't offered once you have started, or on game and practice days, where the session is the training.
 
 **Mark days off explicitly.** A day you simply ignore is recorded as a *missed
 session*, which pulls next week's volume down. A day marked off is understood as

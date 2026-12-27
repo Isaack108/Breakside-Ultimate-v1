@@ -15,8 +15,8 @@ import { GAMES_AROUND } from './season.js';
 import { applyCheckIn, countsLeft, isHeld, stillRemoved, removedUnits } from './check-in.js';
 import { clearOfHardDays, leftForTaper } from './hard-days.js';
 import { doseLanding, hasShortBlock, LANDING_CAT, landingDrills, sameLandingSlot, weekIndex } from './landing.js';
-import { bikeStandIn, hasGym } from './equipment.js';
-import { doseLifts, LIFT_KINDS, liftKindOf, liftKindsFor, liftSlot, liftTarget, pickLift } from './lifting.js';
+import { bikeStandIn, GEAR, hasGym, lacksOn, needsField, onDay } from './equipment.js';
+import { doseLifts, LIFT_KINDS, liftKindOf, liftKindsFor, liftSlot, liftTarget, pickLift, planLifts } from './lifting.js';
 import { catsForPlan, exerciseBlocked, isAboveStage, isBuild, limitsActive, STAGES } from './limits.js';
 import {
   blueTemplate, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
@@ -39,7 +39,7 @@ const storedColor = p => colorOfCategory(p.catKey) || p.color;
 // The exercise a stored row was planned with.
 const plannedExercise = p => findExercise(p.exId) || { id: p.exId, name: 'Exercise no longer in the bank', vol: '', ben: '' };
 
-const STAGE_SLOT = ':stage';
+const STAGE_SLOT = ':stage', RUN_SLOT = ':run';
 const isLift = catKey => LIFT_KINDS.indexOf(catKey) >= 0;
 
 // In a return from time away and a taper, training takes less time as well (see estMinutes in data.js).
@@ -50,7 +50,14 @@ const easeTimes = (rows, d) => rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || set
 // Rows are built once for the whole week so exercise rotation stays consistent
 // across days, then displayed in the session's CNS/energy-system order so the
 // numbering on screen matches the order they should actually be performed in.
-function buildWeekRows(days){
+// `asGym` builds a day without a gym as if it had one.
+function buildWeekRows(days, asGym){
+  // Such a day keeps those rows once it is stored, so it can have them back (see planFor in state.js).
+  if(!asGym && days.some(d=>d.gear && !d.plan)){
+    const normal = days.map(d=>Object.assign({}, d, d.plan ? {} : { lifts: d.gymLifts }));
+    buildWeekRows(normal, true);
+    days.forEach((d, i)=>{ if(d.gear && !d.plan) d.gymRows = storedRows(normal[i].fullRows); });
+  }
   const categoryUsage = {};
   const out = {};
   // A lift moved off an Easy day (see planner.js) keeps its exercises, so the day it
@@ -114,7 +121,7 @@ function buildWeekRows(days){
     out[d.dateStr].forEach(noteUnused);
     d.counts = countsLeft(d, out[d.dateStr]);
   };
-  days.forEach(d=>{
+  const buildDay = d=>{
     const wd = d.day, sessionParts = warmUpParts(d);
     const overrides = overridesCache[d.dateStr] || {};
     const rows = [];
@@ -158,9 +165,11 @@ function buildWeekRows(days){
           // A lift-and-jump pair becomes the plain lift.
           const plain = !same && cat && cat.supersedes ? own.find(c=>c.key === cat.supersedes) : null;
           if(above && cat.placed) return;
-          if(plain) cat = plain;
+          // With no field a tempo run replaces games and repeat sprints.
+          const run = d.noField && color === 'blue' && needsField(exercise) ? own.find(c=>c.key === 'tempo') : null;
+          if(plain || run) cat = plain || run;
           // The plain lift that stands in for a lift-and-jump pair is of a kind Advanced no longer plans.
-          const fits = same || plain || (cat && cat.placed ? cat : null) || (cat && color === 'orange' ? { list: cat.list.filter(x=>!exerciseBlocked(x) && !isAboveStage(x, cat)) } : null);
+          const fits = run || same || plain || (cat && cat.placed ? cat : null) || (cat && color === 'orange' ? { list: cat.list.filter(x=>!exerciseBlocked(x) && !isAboveStage(x, cat)) } : null);
           const used = d.plan.rows.map(q=>q.exId).concat(rows.map(r=>r.ex.id));
           // A landing drill, a jump or a warm-up part only gives way to the other one in its slot,
           // and flying sprints to nothing: the rest of their category is all-out sprints.
@@ -172,6 +181,7 @@ function buildWeekRows(days){
           // keeps once it is over.
           exercise = alt; planned = alt;
           // A lift already ticked keeps its slot, and with it the tick.
+          if(run) slotKey += RUN_SLOT;
           if(isLift(p.catKey) && !ticked.has(slotKey)) slotKey = liftSlot(d.day, p.catKey, alt.id, d.lifts);
           // One from a stage you have left gives its stand-in a slot of its own, so that a tick never
           // counts as the harder exercise.
@@ -247,7 +257,10 @@ function buildWeekRows(days){
         const find = k => categories.find(c=>c.key === k) || categories.find(c=>c.supersedes === k);
         const easy = c => c.key === 'tempo' || c.key === 'aerobic_base';
         // With no bike its tempo run stands in, or small-sided games beside another tempo run.
-        const template = blueTemplate(d, blueSession), again = bikeStandIn(find('alt_modality')) && template.indexOf('tempo') >= 0;
+        const planned = blueTemplate(d, blueSession);
+        // With no field that is tempo in place of games and repeat sprints, and never twice.
+        const template = !d.noField ? planned : planned.map(k=>k === 'aerobic_base' || (k === 'alt_modality' && !bikeStandIn(find(k))) ? k : 'tempo').filter((k, i, keys)=>keys.indexOf(k) === i);
+        const again = bikeStandIn(find('alt_modality')) && template.indexOf('tempo') >= 0;
         let session = template.map(k=>again && k === 'alt_modality' ? 'game_specific' : k).map(k=>find(k) || (k === 'game_sim_rsa' ? find('alt_modality') : null)).filter(Boolean);
         blueSession++;
         // Limits can empty a template (no running): the low-impact work fills in.
@@ -371,7 +384,8 @@ function buildWeekRows(days){
       rows.unshift(warmUpRow(warmOk.indexOf(want) >= 0 ? want : warmOk[0]));
     }
     finishRows(d, rows);
-  });
+  };
+  days.forEach(d=>onDay(d.dateStr, ()=>buildDay(d), asGym));
   return out;
 }
 // Added around a practice. They count toward a trained week but not in the day's own score.
@@ -497,8 +511,11 @@ export async function logCheckIn(dateStr, state){
 // What a low check-in, or a first day back, takes out of a day. It stays gone when the day is
 // marked off: only the rest may move.
 const isLow = d => changesDay(d) || hasUpperSpot(d), takenOut = d => isLow(d) ? removedUnits(d) : null;
-// What the player set a day as: its level, and `kind` when it is a game rather than a practice.
-const markOf = ({ level, kind }) => Object.assign({ level: level || 0 }, level && kind === 'game' ? { kind } : {});
+// What the player set a day as: its level, `kind` when it is a game rather than a practice, and
+// whether it has no field or no lifts.
+const markOf = ({ level, kind, noField, noLifts }) => Object.assign({ level: level || 0 }, level && kind === 'game' ? { kind } : {}, noField ? { noField: true } : {}, noLifts ? { noLifts: true } : {});
+// What there is instead of a gym stays with the day, whatever it is set as.
+const withGear = (mark, { gear }) => Object.assign({}, mark, gear ? { gear } : {});
 // How a day would look with another `mark`, swap or stored workout, and the check-in it has now. `asOf`
 // is what its week had left to place when it had that workout. Nothing is saved, and nothing here
 // waits, so the rest of the app never sees the day that way.
@@ -507,7 +524,7 @@ function dayAs(dateStr, mark, swap, plan, asOf){
   const open = plan && Object.assign({}, plan, { v:2 });
   if(open) ['scale', 'spot', 'upper', 'back', 'shown'].forEach(k=>{ delete open[k]; });
   clearProgressionMemo();
-  dateStatusCache[dateStr] = Object.assign({}, mark, { off:false });
+  dateStatusCache[dateStr] = withGear(Object.assign({}, mark, { off:false }), status || {});
   planCache[dateStr] = open;
   if(swap) daySubstitutions[dateStr] = Object.assign({}, swap, { removed: null }); else delete daySubstitutions[dateStr];
   try {
@@ -521,14 +538,36 @@ function dayAs(dateStr, mark, swap, plan, asOf){
     clearProgressionMemo();
   }
 }
-// Changes what kind of day it is. `to` has any of `level` (with `kind` for a game), `off` and
-// `swap` (null clears it).
+// Changes what kind of day it is. `to` has any of `level` (with `kind` for a game), `off`,
+// `swap` (null clears it), `noField` and `noLifts`. A new level clears those two.
 // One change at a time, so a second quick tap goes by what the first one left.
 let changing = Promise.resolve();
 export function changeDay(dateStr, to){
-  const work = changing.then(()=>makeChange(dateStr, to));
+  return inTurn(()=>makeChange(dateStr, to));
+}
+function inTurn(fn){
+  const work = changing.then(fn);
   changing = work.catch(()=>{});
   return work;
+}
+// Says what there is instead of a gym on a day, or null for the gym after all. Only that day changes.
+export const setGear = (dateStr, gear) => inTurn(async ()=>{
+  const status = Object.assign({}, await loadDateStatus(dateStr)), plan = await loadDayPlan(dateStr);
+  delete status.gear;
+  if(GEAR.indexOf(gear) >= 0) status.gear = gear;
+  await saveDateStatus(dateStr, status);
+  if(!plan) return;
+  await loadDayChecklist(dateStr);
+  // The gym's lifts come back at their own effort, unless some were done without it.
+  if(!status.gear && plan.whole && plan.lifts && !plan.rows.some(r=>r.color === 'orange' && checklistCache[dateStr].has(r.slotKey))) plan.lifts = planLifts(dateStr);
+  await limitLiveDays([mondayOf(dateStr)]);
+});
+// Whether anything but the warm-up is ticked. Then what a day lacks only takes work off it: planning
+// it again would ask for the whole session on another day.
+export async function dayBegun(dateStr){
+  const plan = await loadDayPlan(dateStr);
+  if(!checklistCache[dateStr]) await loadDayChecklist(dateStr);
+  return !!plan && plan.rows.some(r=>r.catKey !== 'warm_up' && r.catKey !== SESSION_WARM_UP && checklistCache[dateStr].has(r.slotKey));
 }
 // A workout that was started, locked or finished belongs to the mark and swap the day had then. The
 // day's status keeps it: as `kept` while the day is off, or in `was` while it has another mark or
@@ -538,14 +577,22 @@ export function changeDay(dateStr, to){
 // workout the day had when the check-in applied, so any number of changes, or a later check-in, go by
 // that one and not by what the day held in between.
 const lowTook = (dateStr, low) => takenOut(dayAs(dateStr, markOf(low), null, low.kept, low.keptWeek));
-const kindOf = ({ level, kind }, swap) => level + (kind || '') + (swap ? ':' + swap.substituteColor : '');
+const kindOf = ({ level, kind, noField, noLifts }, swap) => level + (kind || '') + (noField ? ':field' : '') + (noLifts ? ':lifts' : '') + (swap ? ':' + swap.substituteColor : '');
 async function makeChange(dateStr, to){
   const status = await loadDateStatus(dateStr), wasSwap = daySubstitutions[dateStr] || null, wasMark = markOf(status), wasOff = !!status.off;
-  const { off, swap } = Object.assign({ off: wasOff, swap: wasSwap }, to), mark = 'level' in to ? markOf(to) : wasMark;
+  const { off, swap } = Object.assign({ off: wasOff, swap: wasSwap }, to), set = 'level' in to ? markOf(to) : wasMark;
+  const sameLevel = set.level === wasMark.level && set.kind === wasMark.kind, mark = markOf(Object.assign({}, sameLevel ? wasMark : set, to));
   const from = kindOf(wasMark, wasSwap), kind = kindOf(mark, swap), same = kind === from;
   if(same && off === wasOff) return;
+  // A day begun keeps its workout, less what it can't do now.
+  if(dateStr >= todayStr && !off && !wasOff && swap === wasSwap && sameLevel && await dayBegun(dateStr)){
+    const next = Object.assign({}, status, mark);
+    ['noField', 'noLifts'].forEach(k=>{ if(!mark[k]) delete next[k]; });
+    await saveDateStatus(dateStr, next);
+    return limitLiveDays([mondayOf(dateStr)]);
+  }
   // Copying a schedule forward changes many days that have nothing on them yet.
-  if(dateStr > addDays(todayStr, 7) && !off && !wasOff && !swap && !wasSwap && !status.was && !status.lowOn && !status.removed && !await loadDayPlan(dateStr)) return saveDateStatus(dateStr, Object.assign({}, mark, { off }));
+  if(dateStr > addDays(todayStr, 7) && !off && !wasOff && !swap && !wasSwap && !status.was && !status.lowOn && !status.removed && !await loadDayPlan(dateStr)) return saveDateStatus(dateStr, withGear(Object.assign({}, mark, { off }), status));
 
   const { week } = await loadWeekData(mondayOf(dateStr)), d = week.days.find(x=>x.dateStr === dateStr);
   // A past day's plan worked out only for the screen isn't the player's history, so it isn't kept.
@@ -574,14 +621,15 @@ async function makeChange(dateStr, to){
   }
   // Once the day is back as it was when it was checked in low, it is whole again, with the check-in on top.
   let { lowOn } = status;
-  if(!lowOn && workout && !wasSwap && isLow(d)) lowOn = Object.assign({}, wasMark, { kept: workout.kept,
+  // The same goes for a check-in still to come, on a day swapped or without a field or lifts.
+  if(!lowOn && workout && !wasSwap && (isLow(d) || (!same && (swap || mark.noField || mark.noLifts)))) lowOn = Object.assign({}, wasMark, { kept: workout.kept,
     // How much of an Easy day's only lift had moved can't be worked out again once the week has changed.
     keptWeek: Object.assign({}, workout.keptWeek, !wasOff && isEasyScale(d.readinessScale.scale) ? { liftMoved: d.liftMoved || 0 } : {}) });
   if(lowOn && !off && !swap && kindOf(mark) === kindOf(markOf(lowOn))) lowOn = undefined;
   // Older versions saved only what was gone.
   const out = lowOn ? lowTook(dateStr, lowOn) : !status.lowOn && isLow(d) ? removedOn(dateStr) : null;
   const gone = off || swap ? out : stillRemoved(out, takenOut(plan ? dayAs(dateStr, mark, null, plan, back.keptWeek) : planned));
-  const next = Object.assign({}, mark, { off }, off && back, lowOn && { lowOn });
+  const next = Object.assign(withGear(mark, status), { off }, off && back, lowOn && { lowOn });
   if(Object.keys(was).length) next.was = was;
   if(!swap && gone) next.removed = gone;
   await saveDay(dateStr, next, swap && Object.assign({}, swap, { removed: gone || {} }), plan, !!plan && !!back.locked);
@@ -637,7 +685,8 @@ export async function tickRows(d, rows, picked, on){
   await saveTicks(d.dateStr, Object.fromEntries(picked.map(r=>[r.slotKey, on ? r.ex.id : null])));
   // Taking a tick back brings in the stand-in while a limit or the player's stage rules the exercise
   // out, and the original once none does. The day has to hold it.
-  if(!on || limitsActive() || !hasGym() || (planCache[d.dateStr] || {}).whole) await limitLiveDays([mondayOf(d.dateStr)]);
+  const { gear, noField } = lacksOn(d.dateStr);
+  if(!on || limitsActive() || !hasGym() || gear || noField || (planCache[d.dateStr] || {}).whole) await limitLiveDays([mondayOf(d.dateStr)]);
 }
 
 const DAYS_LOCKED_AHEAD = 28;
