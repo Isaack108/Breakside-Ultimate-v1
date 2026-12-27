@@ -111,6 +111,7 @@ Expected to change:
 | `brand.test.js`: one theme color | The background color moves from the pages to `css/tokens.css` |
 | `offline.test.js`: files the page asks for, licences, copy of the project | New `css/` and icon files, and the new fonts' licences |
 | `build.test.js`: what Build has added so far | A check icon with "Started" read out replaces ✓ |
+| `deload`, `lifting`, `repeat-sprints` and `taper.test.js`: the sets and reps on a row | They have their own tag now. The numbers are the same |
 | `firebase/app.emulator.mjs`: its local server | It has to serve stylesheets now |
 | `modules.test.js`: preloaded files | The icon file is preloaded too |
 | `privacy.test.js`: no script and nothing from another site | The page now loads `css/tokens.css`. Its words don't change |

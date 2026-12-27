@@ -96,7 +96,7 @@ test('half the sets at the same weight, and never half of a half', async () => {
 test('a main taper cuts the work by about half over its days', async () => {
   const sets = async (app, days) => {
     let total = 0;
-    for(const d of days) for(const m of (await shown(app, { ...d, rows: d.rows.filter(r => ['orange', 'red'].includes(r.color)) })).matchAll(/hp-ex-meta">(\d+)(?:-(\d+))?/g)) total += (Number(m[1]) + Number(m[2] || m[1])) / 2;
+    for(const d of days) for(const m of (await shown(app, { ...d, rows: d.rows.filter(r => ['orange', 'red'].includes(r.color)) })).matchAll(/hp-ex-dose">(\d+)(?:-(\d+))?/g)) total += (Number(m[1]) + Number(m[2] || m[1])) / 2;
     return total;
   };
   for(const [tier, length] of [['foundation', 7], ['build', 10], ['advanced', 10]]){

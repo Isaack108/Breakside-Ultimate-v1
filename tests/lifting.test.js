@@ -136,7 +136,7 @@ test('living through it: two lifts a week step up in the third week, never partw
 test('the card, swap menu and exercise bank show the same dose', async () => {
   for(const [n, main, target] of [[0, '2x8', EASY], [4, '3x6-10', STEADY]]){
     const app = await lifted(n), x = await day(app), html = card(app, x, 'o23');
-    assert.ok(html.includes('hp-ex-meta">' + main + ' · '), html);
+    assert.ok(html.includes('hp-ex-dose">' + main + '</span> · '), html);
     assert.ok(html.includes(target));
     assert.match(html, NO_FAILURE);
     assert.deepEqual(menu(html), { o23: main, o24: main + '/side' });
@@ -167,7 +167,7 @@ test('a low check-in trims the lighter dose and never raises it', async () => {
     const app = await lifted(sessions);
     await app.checkIn(WED, answers);
     const html = card(app, await day(app), 'o23');
-    return [html.match(/hp-ex-meta">(\S+)/)[1], html.match(/today: (RPE \d) max/)[1]];
+    return [html.match(/hp-ex-dose">([^\s<]+)/)[1], html.match(/today: (RPE \d) max/)[1]];
   };
   assert.deepEqual(await shown(0, 'lighter'), ['2x8', 'RPE 6']);
   assert.deepEqual(await shown(4, 'lighter'), ['2x6-10', 'RPE 7']);
@@ -177,7 +177,7 @@ test('a low check-in trims the lighter dose and never raises it', async () => {
   await app.checkIn(WED, 'easy');
   const easy = await day(app);
   assert.deepEqual(easy.lifts.map(r => r.ex.id), ['o23']);
-  assert.match(card(app, easy, 'o23'), /hp-ex-meta">1x6-10[\s\S]*today: RPE 6 max/);
+  assert.match(card(app, easy, 'o23'), /hp-ex-dose">1x6-10[\s\S]*today: RPE 6 max/);
 });
 
 // ---------- finished and started days ----------
