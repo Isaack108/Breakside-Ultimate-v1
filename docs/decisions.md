@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### One design system, checked by script
 
-Decided 2026-12-27, in Phase 4's third pull request ([plan](plans/phase-4-design-system.md)). Our judgment, within the look the owner chose.
+Decided 2026-12-27, in Phase 4's third pull request ([plan](plans/phase-4-design-system.md)). Our judgment, within the look the owner chose. The owner approved [the colors, type and icons](design/approved/), and gave [three points](specs/screen-map.md#owner-feedback-to-address) for later pull requests.
 
 - **Every color, text size, corner and duration is in `css/tokens.css`,** for the dark and light themes. A test fails on one anywhere else.
 - **Text is Instrument Sans, and titles and numbers are Big Shoulders,** as in direction A. The smallest text is 13 px.
@@ -20,7 +20,7 @@ Decided 2026-12-27, in Phase 4's third pull request ([plan](plans/phase-4-design
 - **Recovery's icon is a leaf.** The stretching figure we had picked looked like Speed's runner at 16 px.
 - **A chosen answer has a teal outline.** A teal fill is only for the button to press next, and for a ticked box.
 - **Icons are Tabler's, copied into the project as code** with our own disc for Skill. The package holds thousands more than we need.
-- **Pillar names stay as they are** on today's screens. Each new screen brings the new ones.
+- **Pillar names change everywhere at once in PR 5.** The owner wants the real ones, such as Speed instead of Red. This replaces our plan to change them screen by screen.
 
 ### Logos live in one folder, and the page is the brand's near-black
 

@@ -33,7 +33,9 @@ import { COLOR_ORDER, GAME_LEVELS } from '../../js/data.js';
 import { banner, caution, icon, levelMark, pillarIcon, pillarName } from '../../js/ui/icons.js';
 import { ICON_SHAPES } from '../../vendor/tabler/icons.js';
 if(new URLSearchParams(location.search).get('theme') === 'light') document.documentElement.dataset.theme = 'light';
-const pillars = COLOR_ORDER.map(c => '<div>' + pillarName(c, undefined, '') + '</div>').join('');
+// The names players will see (screen map, Names). The app takes them on in PR 5.
+const NAMES = { red: 'Speed', orange: 'Strength', skill: 'Throwing and skills', blue: 'Conditioning', prevention: 'Injury prevention', green: 'Recovery' };
+const pillars = COLOR_ORDER.map(c => '<div>' + pillarName(c, NAMES[c], '') + '</div>').join('');
 const row = (color, name, how, number, unit) => '<div class="row">' + pillarIcon(color) + '<div class="main"><b>' + name + '</b><span class="quiet">' + how + '</span></div><span class="number">' + number + '<small>' + unit + '</small></span></div>';
 const picked = (words, on) => '<div class="choices" role="group" aria-label="Example">' + words.map((w, i) => '<button class="choice" aria-pressed="' + (i === on) + '">' + w + '</button>').join('') + '</div>';
 document.getElementById('page').innerHTML = `

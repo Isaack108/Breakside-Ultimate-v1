@@ -9,6 +9,8 @@ This adds to the build routine in `CLAUDE.md`. The reasons are in `docs/research
 
 ## 1. Write the brief
 
+First read [the owner's feedback](../../../docs/specs/screen-map.md#owner-feedback-to-address) in the screen map. If it names this pull request, the brief says how it answers each point.
+
 Put this at the top of `docs/plans/phase-4-<name>.md`. Keep it under a page, and link to the screen map instead of copying it.
 
 ```markdown
@@ -32,10 +34,11 @@ Put this at the top of `docs/plans/phase-4-<name>.md`. Keep it under a page, and
 - Build from the design system: values in `css/tokens.css`, parts in `css/system.css`, icons and notes from `js/ui/icons.js`. `docs/design/system.html` shows them all. If one is missing, add it there with a reason. Names that start with `hp-` belong to the old screens: don't use them in a new one.
 - When a new screen replaces an old one, delete the old styles from `breakside.html` and lower the counts in `tests/design.test.js`.
 - One obvious next action. Details on tap. Group with space before adding a line, and with a line before adding a box.
+- Use the pillars' real names (Speed, not Red), from the screen map's Names table.
 - Every pillar color comes with its icon and name. `pillarName()` and `pillarIcon()` do it, and nothing else may use the color.
 - Safety notes and warnings use `caution()` or `banner('caution', …)`: full-strength text, never quiet.
 - Write what the player does or sees, in plain words. A button and what follows it use the same word.
-- Motion answers a tap or shows what changed. Nothing fades in only to look alive.
+- Motion is part of the design, not a finishing touch: the owner found the app static. Whatever changes moves from where it was to where it goes, and every tap gets an answer at once. Nothing fades in for decoration.
 - Avoid identical cards, small all-caps labels, "A · B · C" strings, monospaced data, arrows on buttons, and one colored word in a heading.
 - Remove one thing before calling it finished.
 

@@ -4,14 +4,26 @@ Every screen in the redesigned app, what is on it and how you move between them.
 
 Training rules don't change here. This page moves and redraws what the planner already decides.
 
+## Owner feedback to address
+
+Given on 2026-12-27, when the owner approved the design system's **colors, type and icons**. The layouts of the old screens were not approved. A pull request named here has to show in its sign-off how it answers the point.
+
+| # | What the owner said | Where it is written in | Pull request |
+|---|---|---|---|
+| 1 | **"It still feels static."** Motion should make the app feel alive, not just add small touches | [Motion and haptics](#motion-and-haptics) | 4, then every screen |
+| 2 | **The top of Today is cluttered:** a sync pill, a browser note, the big day name, Prev and Next, Back to today and a date box, then a plan card with a swap button, a dropdown, the pillar list and a limits link. **The top should show only the day and one obvious next action.** Move day navigation to Plan or a swipe, shrink sync status to a small icon, and move swaps, the kind-of-day control and limits into the change-day sheet | [Today](#today), [Change-day sheet](#change-day-sheet) | 5, 7, 15 and 16 |
+| 3 | **Use the pillars' real names everywhere,** such as Speed instead of Red | [Names](#names) | 5 |
+
+**No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
+
 ## Rules for every screen
 
 1. **One obvious next action.** Each screen has one main button. Everything else is quieter.
 2. **Details open on tap.** Benefits, order notes and "why" text live in the exercise sheet. **Safety text never hides:** a stop sign, a "lighter for your limit" note or a "first one after a break" note is always visible where you do the work.
-3. **Plain words.** No units, codes or color names. See [Names](#names).
+3. **Plain words.** No units, codes or color names, on any screen or in the guide. See [Names](#names).
 4. **A few text sizes and one spacing scale,** set once in the design system.
 5. **Pillar colors are small accents,** such as a dot or a line, never whole panels.
-6. **Motion is short and never blocks a tap.** See [Motion and haptics](#motion-and-haptics).
+6. **Motion makes the app feel alive,** and it is short and never blocks a tap. See [Motion and haptics](#motion-and-haptics).
 7. **Everything works offline and signed out.**
 
 ## Map
@@ -71,19 +83,24 @@ One question per screen, large tap targets, and a progress line drawn as a fligh
 
 ## Today
 
+**The top shows only the day and one obvious next action** ([owner feedback](#owner-feedback-to-address)). So the order below replaces the one in the [direction A mockup](../design/today/a-flight-path.html), which has the welcome line and the check-in above the day. The look still comes from the mockup.
+
 Top to bottom on a training day:
 
-1. **Header:** the mark, your weeks on plan, your avatar.
-2. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
-3. **Check-in row:** "How do you feel?" with five answers, then "How sore are you?" in the same place. No other screen opens. Then it folds to one line and the workout changes in view: work that goes slides out, and one line says why. *Skip* folds it away and gives the full session.
+1. **Header:** the mark and your avatar, with sync as a small icon beside it. Tapping the icon opens the sync page in *You*, which says in words where your data is saved. If sync fails, the icon changes shape as well as color.
+2. **The day:** its name ("Speed day"), minutes, where, and one line on why today.
+3. **The main button.** See below.
+4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
+5. **Check-in row:** "How do you feel?" with five answers, then "How sore are you?" in the same place. No other screen opens. Then it folds to one line and the workout changes in view: work that goes slides out, and one line says why. *Skip* folds it away and gives the full session.
    - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both are as today, in the same place.
    - After saving, *Add watch numbers* opens a sheet with [that watch's names](../roadmap.md#watch-aware-check-in) and notes. With no watch it is only notes.
-4. **The day:** its name ("Speed day"), minutes, where, and one line on why today.
-5. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
-6. **Change today:** no gym, no field, something hurts, been away, or a different kind of day.
-7. **Tomorrow:** one line.
+6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
+7. **Change today:** one line that opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
+8. **Tomorrow:** one line, and your weeks on plan.
 
-**The main button** stays in reach: *Start warm-up*, then *Resume: falling starts*, then *Done for today*.
+**Not on Today:** Prev and Next, Back to today, a date box, the browser note, and a list of pillars. Other days are in Plan. Swiping to the next day is allowed as an extra, never as the only way.
+
+**The main button** stays in reach as you scroll: *Start warm-up*, then *Resume: falling starts*, then *Done for today*.
 
 **One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the check-in. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
 
@@ -160,7 +177,7 @@ Opens from Today, the player, a day page and the library.
 
 ## Change-day sheet
 
-One sheet replaces the ⇄ button, the day-state menu, and the links for limits and time away. It asks "What's different today?"
+One sheet replaces the swap button, the kind-of-day menu, and the links for limits and time away. It asks "What's different today?"
 
 - **No gym** or **No field:** the workout changes to fit
 - **Something hurts:** limits
@@ -224,6 +241,8 @@ Stage overrides and *Return to Foundation* move to the stage page in Progress, b
 
 ## Motion and haptics
 
+**The app should feel alive, not like a page with small effects added** ([owner feedback](#owner-feedback-to-address)). Everything that changes on screen moves from where it was to where it goes, and every tap gets an answer at once. PR 4 has to show this on today's screens, in every row below that they already have, not only on a sample page.
+
 | Moment | What moves |
 |---|---|
 | Changing tab | A quick fade. Pages slide, sheets rise |
@@ -240,6 +259,8 @@ Stage overrides and *Return to Foundation* move to the stage page in Progress, b
 - **Haptics** on ticks, sets and completions where the phone can: [what works where](../roadmap.md#haptics).
 
 ## Names
+
+**The names on the right are the only ones a player sees,** in every screen, message and the guide ([owner feedback](#owner-feedback-to-address)). PR 5 changes them everywhere at once, so that two sets of names never show together. The code and saved data keep the names on the left.
 
 | In the code | On screen |
 |---|---|

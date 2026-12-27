@@ -48,7 +48,7 @@ The simulation pictures go in the sign-off pack.
 - **Bigger tap areas:** every button and tick box is at least 44 px to the finger.
 - **Symbols such as ⇆ ▦ 🔒 ☁** become icons from one set.
 
-**Pillar names stay** (Red, Orange and so on) on today's screens, because the guide and the week's text explain the plan with them. Each new screen brings [the new names](../specs/screen-map.md#names), and PR 22 rewrites the guide.
+**Pillar names stay** (Red, Orange and so on) on today's screens, because the guide and the week's text explain the plan with them. PR 5 brings [the real names](../specs/screen-map.md#names) everywhere, as the owner asked at sign-off, and PR 22 rewrites the guide.
 
 ## The colors
 
