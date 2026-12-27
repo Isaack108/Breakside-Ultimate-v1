@@ -59,7 +59,7 @@ function startWorker(source, { device = new Map(), network = async () => new Res
 function copyOfProject(t){
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'breakside-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for(const f of ['breakside.html', 'privacy.html', 'manifest.json', 'sw.js', 'js', 'icons', 'fonts', 'tools', 'vendor']){
+  for(const f of ['breakside.html', 'privacy.html', 'manifest.json', 'sw.js', 'js', 'brand', 'fonts', 'tools', 'vendor']){
     fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   }
   return dir;
@@ -76,10 +76,10 @@ test('the offline copy has every module, and every file in it exists', () => {
   assert.equal(new Set(files).size, files.length);
 });
 
-test('the offline copy has every file the page and the manifest ask for, and nothing comes from another site', () => {
+test('the offline copy has every file the pages and the manifest ask for, and nothing comes from another site', () => {
   const { files } = startWorker(read('sw.js'));
-  const html = read('breakside.html');
-  const wanted = Array.from(html.matchAll(/<link [^>]*href="([^"]+)"|<script [^>]*src="([^"]+)"|url\(['"]?([^)'"]+)/g), m => m[1] || m[2] || m[3])
+  const html = read('breakside.html') + read('privacy.html');
+  const wanted = Array.from(html.matchAll(/<link [^>]*href="([^"]+)"|<script [^>]*src="([^"]+)"|<(?:img|source) [^>]*src(?:set)?="([^"]+)"|url\(['"]?([^)'"]+)/g), m => m[1] || m[2] || m[3] || m[4])
     .concat(JSON.parse(read('manifest.json')).icons.map(i => i.src));
   assert.ok(wanted.length > 40);
   assert.deepEqual(wanted.filter(f => !files.includes(f)), []);
@@ -164,7 +164,7 @@ test('the release name changes with any file, and only then', t => {
   assert.match(first, /^breakside-[0-9a-f]{12}$/);
   assert.equal(name(), first);
   const seen = new Set([first]);
-  for(const f of ['js/ui/today.js', 'breakside.html', 'icons/icon-192.png', 'sw.js']){
+  for(const f of ['js/ui/today.js', 'breakside.html', 'brand/app-icon-192.png', 'sw.js']){
     fs.appendFileSync(path.join(dir, f), '\n');
     seen.add(name());
   }

@@ -15,7 +15,8 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | `tests/` | Automated tests. Run them with `npm test`, and `npm run test:firebase` for sync. |
 | `eslint.config.mjs` | Settings for `npm run lint`, which finds missing imports. |
 | `sw.js` | Keeps a copy of the app on the phone, so it opens with no signal. |
-| `manifest.json`, `icons/` | The name, colors and icons phones use when the app is installed. |
+| `manifest.json` | The name, colors and icons phones use when the app is installed. |
+| `brand/` | Every logo and icon. [Replace a file](brand/README.md) to change it in the app. |
 | `fonts/` | The app's fonts and their licences. |
 | `firebase.json`, `.firebaserc`, `tools/`, `.github/` | How the app is [published](#publishing-changes). |
 | `docs/vision.md` | What v1.0 is for and what it must do. |
@@ -60,6 +61,11 @@ app: Safari keeps a separate log.
 
 When a new version is out, the app says so. Tap the message to load it, or close
 the app fully and open it again.
+
+**The icon on an iPhone stays the one you installed.** To get a new one, remove
+the app and add it again. Removing it deletes everything saved in it, so first
+sign in and wait for **Synced**, or use **Download backup**. In the new copy, sign
+in again or use **Restore from file**.
 
 **To check that it works offline:** swipe the app closed, turn on airplane mode
 and make sure Wi-Fi is off too (iPhones can keep Wi-Fi on in airplane mode). Open

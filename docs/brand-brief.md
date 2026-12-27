@@ -1,6 +1,6 @@
 # Brand brief
 
-For a designer drawing Breakside's final logo. It says what the brand is, what the concepts taught us and what to deliver. The files in [`design/brand/chosen/`](design/brand/chosen/) are **strong concepts, not final artwork.** Redraw them freely within the [fixed points](#fixed-points).
+For a designer drawing Breakside's final logo. It says what the brand is, what the concepts taught us and what to deliver. The files in [`brand/`](../brand/README.md) are **strong concepts, not final artwork.** Redraw them freely within the [fixed points](#fixed-points).
 
 Chosen by the owner on 2026-12-27.
 
@@ -41,12 +41,14 @@ Everything else is open: the exact curve, weight, slant, corners and letter shap
 
 | Piece | File |
 |---|---|
-| Mark | [mark.svg](design/brand/chosen/mark.svg) |
-| Mark on light backgrounds | [mark-on-light.svg](design/brand/chosen/mark-on-light.svg) |
-| Mark in one color | [mark-one-color.svg](design/brand/chosen/mark-one-color.svg) |
-| App icon | [app-icon.svg](design/brand/chosen/app-icon.svg) |
-| Wordmark | [white](design/brand/chosen/wordmark-white.svg), [black](design/brand/chosen/wordmark-black.svg) |
-| Wordmark for small sizes, with no cut | [wordmark-small-white.svg](design/brand/chosen/wordmark-small-white.svg) |
+| Mark beside wordmark | [on dark](../brand/logo.svg), [on light](../brand/logo-on-light.svg) |
+| Mark | [on dark](../brand/mark.svg), [on light](../brand/mark-on-light.svg), [on teal](../brand/mark-on-teal.svg), [one color](../brand/mark-one-color.svg) |
+| Wordmark | [on dark](../brand/wordmark.svg), [on light](../brand/wordmark-on-light.svg) |
+| Wordmark for small sizes, with no cut | [wordmark-small.svg](../brand/wordmark-small.svg) |
+| App icon | [square](../brand/app-icon.svg), [for Android's crop](../brand/app-icon-maskable.svg) |
+| Browser tab, with a wider cut | [tab-icon.svg](../brand/tab-icon.svg) |
+
+The files as first chosen are in [`design/brand/chosen/`](design/brand/chosen/).
 
 **Worth improving:**
 
@@ -54,7 +56,7 @@ Everything else is open: the exact curve, weight, slant, corners and letter shap
 - **The two cuts should be one curve.** The mark's narrows as it rises and so does the wordmark's, but they were drawn separately.
 - **The wordmark is a typeface with a cut** (Mona Sans, widest and heaviest, italic). Custom letters would make it ours, above all the K and S where the cut crosses.
 - **The mark's corners** are sharp on the left and round on the right. Check that this looks deliberate at 1024 px.
-- **Optical size:** the cut may need to be wider at 16 and 32 px.
+- **Optical size:** the cut is already wider in the browser-tab icon. Check it at 16 px, where it is only about two pixels.
 
 ## Color
 
@@ -92,7 +94,7 @@ All are free under the SIL Open Font License. The logo should be delivered as ou
 | App icon | 180, 192 and 512 px, seen at about 60 | Mark on near-black, no words |
 | Android's cropped icon | 512 px | The mark inside the middle 80%, because phones cut it to a circle or other shape |
 | Browser tab | 16 and 32 px | Mark alone |
-| Top of the Today screen | 28 px high | Mark alone |
+| Top of the Today screen | 28 px high | Mark alone. Mark beside wordmark on wide screens |
 | Loading screen | Mark at about 150 px, wordmark 220 px wide | Mark above wordmark |
 | Streak celebration | About 100 px | Near-black mark on teal |
 | Privacy page, website, social | Varies | Mark beside wordmark |
@@ -130,7 +132,9 @@ Two rounds are kept in [`design/brand/`](design/brand/): five concepts, then [ni
 - Clear space and smallest sizes
 - **Real cut-outs, not a background-colored line over the top,** so it works on any color and in embroidery
 
-**File names matter.** The app will read every logo from one `brand/` folder by file name, so matching the names used there swaps the logo with no code change. [Phase 4's second pull request](roadmap.md#phase-4-build-order) sets that folder up.
+**File names matter.** The app reads every logo from the [`brand/`](../brand/README.md) folder by file name, so matching the names there swaps the logo with no code change. Its README lists them, with the rules for a new file.
+
+These aren't in the folder yet, because no screen needs them. Use these names: `logo-stacked.svg`, `logo-stacked-on-light.svg`, `logo-one-color.svg`, `logo-stacked-one-color.svg`, `wordmark-one-color.svg` and `flight-path.svg`.
 
 ## Before it is final
 

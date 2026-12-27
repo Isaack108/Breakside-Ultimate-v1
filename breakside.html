@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12161A">
+<meta name="theme-color" content="#0B0F10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Breakside">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="brand/tab-icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="brand/tab-icon-16.png">
+<link rel="apple-touch-icon" href="brand/app-icon-180.png">
 <title>Breakside: Ultimate Training</title>
 <!-- Every file in js/, so the browser fetches them together. tests/modules.test.js checks the list. -->
 <link rel="modulepreload" href="js/app.js">
@@ -82,10 +83,10 @@
 @font-face { font-family:'Oswald'; font-weight:400 700; font-display:swap; src:url(fonts/oswald-latin-ext.woff2) format('woff2'); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family:'Oswald'; font-weight:400 700; font-display:swap; src:url(fonts/oswald-latin.woff2) format('woff2'); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-body { margin:0; background:#12161A; }
+body { margin:0; background:#0B0F10; }
 
 #husky-root {
-  --bg: #12161A;
+  --bg: #0B0F10;
   --surface: #1A2024;
   --surface-2: #212829;
   --line: #2C3336;
@@ -120,12 +121,9 @@ body { margin:0; background:#12161A; }
 .hp-wrap { padding-top: calc(28px + env(safe-area-inset-top)); padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
 
 .hp-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap; border-bottom: 1px solid var(--line); padding-bottom:20px; }
-.hp-title-block { display:flex; align-items:center; gap:14px; }
-.hp-mark { width:46px; height:46px; border-radius:12px; background:#1C1C1E; border:1px solid #3A3A3C; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.hp-mark svg { width:38px; height:38px; display:block; }
-.hp-title h1 .side { color:var(--accent); }
-.hp-title h1 { font-size: 26px; margin:0; font-weight:600; letter-spacing:0.03em; }
-.hp-title p { margin:2px 0 0; color:var(--ink-dim); font-size:12.5px; letter-spacing:0.04em; text-transform:uppercase; font-family:'Inter'; }
+/* Only the height is set, so a new logo in brand/ can have any proportions. */
+.hp-logo { margin:0; flex-shrink:0; font-size:20px; }
+.hp-logo img { display:block; height:40px; }
 .hp-datepill { font-family:'JetBrains Mono'; font-size:12px; color:var(--ink-dim); background:var(--surface); border:1px solid var(--line); padding:7px 12px; border-radius:20px; white-space:nowrap; }
 .hp-header-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .hp-sync-pill { font-family:'JetBrains Mono'; font-size:11.5px; color:var(--ink-dim); background:var(--surface); border:1px solid var(--line); padding:7px 12px; border-radius:20px; cursor:pointer; white-space:nowrap; min-height:34px; }
@@ -565,6 +563,9 @@ body { margin:0; background:#12161A; }
 
 @media (max-width: 560px) {
   .hp-wrap { padding: calc(20px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .hp-header { flex-wrap:nowrap; }
+  .hp-header-right { justify-content:flex-end; }
+  .hp-logo img { height:28px; }
   /* Tabs become a bottom bar within thumb reach */
   .hp-tabs { position:fixed; left:0; right:0; bottom:0; z-index:950; margin:0; border-radius:0; border-width:1px 0 0; flex-wrap:nowrap; gap:2px;
     padding:5px 4px calc(5px + env(safe-area-inset-bottom)); background:rgba(26,32,36,0.97); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
@@ -613,13 +614,7 @@ body { margin:0; background:#12161A; }
   <div class="hp-wrap">
 
     <div class="hp-header">
-      <div class="hp-title-block">
-        <div class="hp-mark" aria-hidden="true"><svg viewBox="12 20 156 156"><circle cx="90" cy="78" r="40" fill="#2EE6C8"/><circle cx="90" cy="78" r="28" fill="none" stroke="#1C1C1E" stroke-width="3" opacity="0.3"/><path d="M30 135 C80 165 150 145 140 70" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/></svg></div>
-        <div class="hp-title">
-          <h1>Break<span class="side">side</span></h1>
-          <p>Ultimate Training</p>
-        </div>
-      </div>
+      <h1 class="hp-logo"><picture><source media="(max-width: 560px)" srcset="brand/mark.svg"><img src="brand/logo.svg" alt="Breakside"></picture></h1>
       <div class="hp-header-right">
         <button class="hp-sync-pill" id="hp-sync-pill" style="display:none"></button>
         <div class="hp-datepill" id="hp-today-label"></div>

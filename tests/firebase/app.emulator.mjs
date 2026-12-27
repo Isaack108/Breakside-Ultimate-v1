@@ -672,7 +672,7 @@ test('if signal is lost as the data is deleted, the server decides what is said'
   for(const doc of Object.keys(gone)) await fetch(DOCS + '/users/' + phone.uid + '/data/' + doc, { method: 'DELETE', headers: { Authorization: 'Bearer owner' } });
   await fetch(DOCS + '/users/' + phone.uid + '/data/deleted', { method: 'PATCH', headers: { Authorization: 'Bearer owner' }, body: JSON.stringify({ fields: { e: { mapValue: { fields: {} } } } }) });
   const blank = await phone.context.newPage();
-  await blank.goto('http://localhost:' + server.address().port + '/icons/icon.svg');
+  await blank.goto('http://localhost:' + server.address().port + '/brand/app-icon.svg');
   await blank.evaluate(uid => localStorage.setItem('husky__deleting', JSON.stringify({ uid, google: '', wipe: false, step: 'data', at: Date.now() })), phone.uid);
   await blank.close();
   await phone.open(MON);

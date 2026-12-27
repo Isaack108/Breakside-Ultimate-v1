@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Planned, not built |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PR 1 of [26](#phase-4-build-order) is done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -61,8 +61,8 @@ One screen or feature per pull request, in this order, following the [build rout
 
 | # | Pull request | What it does | Sign-off |
 |---|---|---|---|
-| 1 | **Preview links** | Each sign-off pull request gets its own web address, so motion and touch can be tried on a real phone. Sync stays off there, so a preview never touches real data | Owner merges: it uses the deploy key |
-| 2 | **Brand files** | Every logo and icon in one `brand/` folder, named by use. The app reads them from there, so a designer's final files can replace them with no code change. The B3 mark and wordmark from the [brand brief](brand-brief.md) until then: app icon, header and theme color | **Yes** |
+| 1 | **Preview links** | Done ([plan](plans/phase-4-preview-links.md)). Each sign-off pull request gets its own web address, so motion and touch can be tried on a real phone. Sync stays off there, so a preview never touches real data | Owner merges: it uses the deploy key |
+| 2 | **Brand files** | ([Plan](plans/phase-4-brand-files.md)) Every logo and icon in one `brand/` folder, named by use. The app reads them from there, so a designer's final files can replace them with no code change. The B3 mark and wordmark from the [brand brief](brand-brief.md) until then: app icon, header and theme color | **Yes** |
 | 3 | **Design system** | Color, type, spacing, buttons, sheets and one icon set, with light-theme slots from the start. A sample page for review. Today's screens pick up the new colors and type. [Done when](#design-system-done-when) | **Yes** |
 | 4 | **Motion and haptics** | The shared tools every later screen uses: transitions, springs, list changes, reduce-motion, and haptics. [Details](#motion) | **Yes,** and a test on a real iPhone and Android phone |
 | 5 | **Three tabs** | Today, Plan and Progress, the avatar and *You*. The old screens move into their new homes unchanged | **Yes** |
