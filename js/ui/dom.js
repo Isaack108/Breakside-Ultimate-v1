@@ -1,6 +1,7 @@
 // Finding elements on the page, toasts and the choice dialog.
 import { esc } from '../util.js';
 import { icon } from './icons.js';
+import { leave } from './motion.js';
 
 export const root = document.getElementById('husky-root');
 export const $ = (sel, ctx) => (ctx||root).querySelector(sel);
@@ -18,7 +19,7 @@ export function toast(msg, kind, ms, onTap){
   const t = document.createElement('div');
   t.className = 'hp-toast ' + (kind || 'info');
   t.innerHTML = icon(TOAST_ICONS[kind] || 'info-circle') + '<span>' + esc(text) + '</span>';
-  const remove = ()=>{ if(t.parentNode) t.parentNode.removeChild(t); };
+  const remove = ()=>{ if(t.parentNode) leave(t); };
   t.onclick = ()=>{ remove(); if(onTap) onTap(); };
   box.appendChild(t);
   setTimeout(remove, ms || (kind === 'error' ? 7000 : 3500));

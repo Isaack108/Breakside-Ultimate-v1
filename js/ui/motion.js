@@ -1,0 +1,229 @@
+// Everything that moves on screen. Screens call these and never animate by themselves, so the
+// phone's reduce-motion setting turns all of it off in one place: css/tokens.css then sets every
+// duration to 0, and both the CSS and this file read their durations there.
+//
+// Moving parts are the real ones, not pictures of them, so a tap always lands. Drawing, saving
+// and ticking never wait for any of this.
+//
+//   data-part="key"    a piece that can be added, removed or change height: a row, a card
+//   data-fold="key"    a piece that opens and closes in place
+//   data-turn="key"    a region that slides when the day, week or month changes
+//   data-count="key"   words with numbers that run to their new value
+//   data-bar="key"     a bar whose width shows an amount
+
+import { $, $$ } from './dom.js';
+
+const token = name => window.getComputedStyle ? window.getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim() : '';
+const lasts = name => parseFloat(token(name)) || 0;
+// Off with reduce-motion on, and wherever the browser can't say.
+export const moving = () => lasts('slow') > 0;
+
+function play(el, frames, time = 'slow', curve = 'ease'){
+  const duration = lasts(time);
+  return duration && el.animate ? el.animate(frames, { duration, easing: token(curve) }) : null;
+}
+const px = n => n + 'px';
+const heightOf = el => el.getBoundingClientRect().height;
+const shown = el => heightOf(el) > 0;
+
+// ---------- opening and closing ----------
+const FLAT = { height: '0', paddingTop: '0', paddingBottom: '0', marginTop: '0', marginBottom: '0' };
+const growing = new WeakMap();   // what is changing height now -> how to stop it
+// From a height in pixels to the one it has now, taking what is below along. `after` runs at the end.
+function grow(el, from, after){
+  const stop = growing.get(el);
+  if(stop && Math.abs(heightOf(el) - from) < 1) return;   // on its way already
+  if(stop) stop();
+  const style = window.getComputedStyle(el), to = heightOf(el), hidden = !to, inline = el.style.display;
+  if(Math.abs(to - from) < 1 || !moving()){ if(after) after(); return; }
+  if(hidden) el.style.display = 'block';
+  const full = { height: px(to || from), paddingTop: style.paddingTop, paddingBottom: style.paddingBottom, marginTop: style.marginTop, marginBottom: style.marginBottom };
+  const start = from ? Object.assign({}, full, { height: px(from) }) : FLAT, end = hidden ? FLAT : full;
+  el.classList.add('growing');
+  const run = play(el, [start, end]);
+  const done = ()=>{ growing.delete(el); el.classList.remove('growing'); if(hidden) el.style.display = inline; if(after) after(); };
+  growing.set(el, ()=>{ run.onfinish = null; run.cancel(); done(); });
+  run.onfinish = done;
+}
+// For what opens in place without a redraw. `change` shows or hides it.
+export function fold(el, change, after){
+  const from = heightOf(el), stop = growing.get(el);
+  if(stop) stop();
+  change();
+  grow(el, from, after);
+}
+
+// ---------- copies ----------
+// What leaves the page is a copy, so nothing in it can be tapped, read out or found by the app.
+function leavingCopy(el){
+  const copy = el.cloneNode(true);
+  [copy, ...copy.querySelectorAll('*')].forEach(x=>{ ['id', 'data-part', 'data-fold', 'data-turn', 'data-count', 'data-bar', 'data-next', 'data-date', 'data-slotkey'].forEach(a=>x.removeAttribute(a)); });
+  copy.classList.add('leaving');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.inert = true;
+  return copy;
+}
+
+// ---------- numbers ----------
+const counting = new Map();   // element -> its run
+const NUMBER = /(\d+)/;
+function countUp(el, before){
+  const now = el.textContent.split(NUMBER), old = before.split(NUMBER), start = Date.now(), length = lasts('glide');
+  // Only the numbers may differ: "3/10" runs to "4/10", but not to "Go".
+  if(!length || now.length < 2 || old.length !== now.length || now.some((t, i)=> i % 2 === 0 && t !== old[i])) return;
+  const run = {};
+  counting.set(el, run);
+  const step = ()=>{
+    if(counting.get(el) !== run) return;
+    const at = Math.min(1, (Date.now() - start) / length), eased = 1 - (1 - at) ** 3;
+    el.textContent = now.map((t, i)=> i % 2 ? Math.round(Number(old[i]) + (Number(t) - Number(old[i])) * eased) : t).join('');
+    if(at < 1 && el.isConnected) requestAnimationFrame(step); else counting.delete(el);
+  };
+  step();
+}
+const stopCounting = el => counting.forEach((run, x)=>{ if(el.contains(x)) counting.delete(x); });
+
+// ---------- a redraw ----------
+const keyed = (el, name) => $$('[data-' + name + ']', el).map(x=>[x.dataset[name], x]);
+// Where the player was, so that a redraw doesn't lose their place on the keyboard. Not in a text
+// box or a menu: focus there would open the phone's keyboard.
+function placeIn(el){
+  const at = document.activeElement;
+  if(!at || !at.closest || !el.contains(at) || /^(?:INPUT|SELECT|TEXTAREA)$/.test(at.tagName)) return null;
+  const part = at.closest('[data-part]'), role = at.dataset.role;
+  return part && role ? '[data-part="' + part.dataset.part + '"] [data-role="' + role + '"]' : at.id ? '#' + at.id :
+    at.dataset.date ? '[role="button"][data-date="' + at.dataset.date + '"]' : null;
+}
+// While a tab is being opened, what changed since it was last seen isn't played.
+let still = 0;
+export async function withoutMotion(draw){
+  still++;
+  try { await draw(); } finally { still--; }
+}
+// Call it before redrawing `el`, and what it returns once the new screen is there: it then plays
+// the difference. With `way`, 1 for later and -1 for earlier, the whole page slides instead.
+export function watch(el, way = 0){
+  stopCounting(el);
+  const place = placeIn(el);
+  const focus = ()=>{ const at = place && $(place, el); if(at && at !== document.activeElement) at.focus({ preventScroll: true }); };
+  if(still || !moving() || !shown(el) || !el.childElementCount) return focus;
+  if(way){
+    $$('.leaving', el).forEach(copy=>copy.remove());
+    const pages = keyed(el, 'turn').map(([key, x])=>({ key, copy: leavingCopy(x), box: x.getBoundingClientRect() }));
+    return ()=>{ focus(); turnPage(el, pages, way); };
+  }
+  const parts = keyed(el, 'part').map(([key, x])=>({ key, el: x, height: heightOf(x), ticked: x.dataset.ticked, is: x.dataset.is }));
+  const folds = new Map(keyed(el, 'fold').map(([key, x])=>[key, heightOf(x)]));
+  const counts = new Map(keyed(el, 'count').map(([key, x])=>[key, x.textContent]));
+  const bars = new Map(keyed(el, 'bar').map(([key, x])=>[key, x.getBoundingClientRect().width]));
+  const next = $('[data-next]', el), nextKey = next && next.dataset.next, nextBox = next && next.getBoundingClientRect();
+  return ()=>{
+    focus();
+    keyed(el, 'count').forEach(([key, x])=>{ if(counts.has(key) && counts.get(key) !== x.textContent) countUp(x, counts.get(key)); });
+    keyed(el, 'bar').forEach(([key, x])=>{ if(bars.has(key)) runBar(x, bars.get(key)); });
+    const now = $('[data-next]', el);
+    if(nextBox && nextBox.height && now && now.dataset.next !== nextKey) runTo(now, nextBox);
+    playParts(el, parts, folds);
+  };
+}
+function playParts(el, before, folds){
+  const moved = [], old = new Map(before.map(p=>[p.key, p])), now = keyed(el, 'part'), left = new Set(now.map(([key])=>key));
+  keyed(el, 'fold').forEach(([key, x])=>{
+    const from = folds.get(key), to = heightOf(x);
+    if(from === undefined || !from === !to) return;
+    const box = x.parentElement;
+    box.classList.add(to ? 'just-opened' : 'just-closed');
+    grow(x, from);
+    moved.push(x);
+  });
+  const inMoved = x => moved.some(m=>m.contains(x) || x.contains(m));
+  now.forEach(([key, x])=>{
+    const was = old.get(key);
+    if(!inMoved(x)) grow(x, was ? was.height : 0);
+    if(!was) return;
+    if(was.ticked !== x.dataset.ticked) x.classList.add(x.dataset.ticked === 'true' ? 'just-ticked' : 'just-unticked');
+    if(was.is !== x.dataset.is) x.classList.add('just-swapped');
+  });
+  // What is gone closes where it was: after the piece that came before it, or else before the one after it.
+  let last = null;
+  before.forEach((p, i)=>{
+    const here = now.find(([key])=>key === p.key);
+    if(here){ last = here[1]; return; }
+    if(!p.height) return;
+    const copy = leavingCopy(p.el), later = before.slice(i + 1).find(x=>left.has(x.key)), after = later && now.find(([key])=>key === later.key)[1];
+    if(last && last.parentElement && !inMoved(last)) last.after(copy);
+    else if(after && !inMoved(after)) after.before(copy);
+    else return;
+    last = copy;
+    const from = heightOf(copy);
+    copy.classList.add('gone');
+    grow(copy, from || p.height, ()=>copy.remove());
+  });
+}
+function runBar(x, from){
+  const to = x.getBoundingClientRect().width;
+  if(Math.abs(to - from) >= 1) play(x, [{ width: px(from) }, { width: px(to) }], 'glide');
+}
+// A ring runs from the old place to the new one, and is then the new one's own edge.
+function runTo(x, from){
+  const to = x.getBoundingClientRect();
+  if(!to.height) return;
+  const ring = document.createElement('i');
+  ring.className = 'next-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  x.appendChild(ring);
+  const run = play(ring, [{ transform: 'translate(' + px(from.left - to.left) + ',' + px(from.top - to.top) + ')' }, { transform: 'none' }], 'glide', 'spring');
+  run.onfinish = ()=>ring.remove();
+}
+function turnPage(el, pages, way){
+  keyed(el, 'turn').forEach(([key, x])=>{
+    const was = pages.find(p=>p.key === key);
+    if(!was) return;
+    // Far enough to be off the screen on that side, or out of the title's own space.
+    const page = window.innerWidth, { left, right, width } = was.box, small = width < page / 2;
+    const gone = way > 0 ? -(small ? width : right) : small ? width : page - left, far = way > 0 ? (small ? width : page - left) : -(small ? width : right);
+    was.copy.classList.add('page');
+    x.before(was.copy);
+    was.copy.style.width = px(width);
+    const at = was.copy.getBoundingClientRect();
+    was.copy.style.left = px(left - at.left);
+    was.copy.style.top = px(was.box.top - at.top);
+    play(x, [{ transform: 'translateX(' + px(far) + ')' }, { transform: 'none' }], 'glide');
+    play(was.copy, [{ transform: 'none' }, { transform: 'translateX(' + px(gone) + ')' }], 'glide').onfinish = ()=>was.copy.remove();
+  });
+}
+
+// ---------- one thing at a time ----------
+// Opening a page of progress: numbers and bars run up from nothing, and lines draw.
+export function arrive(el){
+  if(!moving() || !shown(el)) return;
+  el.classList.add('arriving');
+  setTimeout(()=>el.classList.remove('arriving'), lasts('glide') * 2);
+  $$('[data-count]', el).forEach(x=>{ if(x.textContent.split(NUMBER).length === 3) countUp(x, x.textContent.replace(NUMBER, '0')); });
+  $$('[data-bar]', el).forEach(x=>runBar(x, 0));
+}
+// Moves an element into another one, sliding from where it was.
+export function moveInto(el, home){
+  const from = el.getBoundingClientRect();
+  home.prepend(el);
+  const to = el.getBoundingClientRect();
+  if(from.width && to.width) play(el, [{ transform: 'translate(' + px(from.left - to.left) + ',' + px(from.top - to.top) + ')' }, { transform: 'none' }], 'glide', 'spring');
+}
+// A message goes back where it came from.
+export function leave(el){
+  const run = moving() && el.isConnected ? play(el, [{ transform: 'none' }, { transform: 'translateY(-200%)' }]) : null;
+  if(run) run.onfinish = ()=>el.remove(); else el.remove();
+}
+export function glideTo(el, block = 'start'){
+  try { el.scrollIntoView({ block, behavior: moving() ? 'smooth' : 'auto' }); } catch(e){ el.scrollIntoView(); }
+}
+// The one long motion. A tap anywhere jumps to its end, and still does what it was meant to.
+export function fly(el){
+  if(!moving() || !el.getAnimations) return;
+  el.classList.add('flying');
+  const land = ()=>{ el.getAnimations({ subtree: true }).forEach(a=>a.finish()); document.removeEventListener('pointerdown', land, true); };
+  document.addEventListener('pointerdown', land, true);
+  setTimeout(land, lasts('flight') + lasts('slow'));
+}
+// Without a listener for touches, an iPhone doesn't show that a button is pressed.
+document.addEventListener('touchstart', ()=>{}, { passive: true });

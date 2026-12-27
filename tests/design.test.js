@@ -150,7 +150,8 @@ test('text uses only the colors that the contrast checks cover', () => {
 
 test('text is never made paler by making it see-through', () => {
   for(const [file, css] of [['breakside.html', pageStyle], ['css/system.css', system]]){
-    assert.deepEqual((css.replace(/@keyframes [\w-]+ \{.*\}/g, '').match(/opacity:[^;}]*/g) || []).filter(o => o !== 'opacity:1'), [], file);
+    // The iPhone's switch is invisible and has no words: js/ui/haptics.js.
+    assert.deepEqual((css.replace(/@keyframes [\w-]+ \{.*\}/g, '').replace(/^\.tap-switch \{.*\}$/m, '').match(/opacity:[^;}]*/g) || []).filter(o => o !== 'opacity:1'), [], file);
   }
   scripts.forEach(f => assert.doesNotMatch(read(f), /opacity/, f));
 });

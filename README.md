@@ -195,7 +195,9 @@ app adapt instead of just displaying a fixed plan.
 **Today** — one day at a time: that day's workout in order with an estimate of
 how long it takes, the morning check-in below it, any logged activity,
 and a one-line preview of tomorrow. Tap an exercise for its how-to, a rest
-timer and swaps. Prev / Next or the date picker reach any day; past days show
+timer and swaps. The next exercise's box has a teal edge. When all of today's training is
+ticked, a teal block shows how many you did; after pain, illness or a sore spot it
+is a plain "Day done." Prev / Next or the date picker reach any day; past days show
 what you checked off. On a phone the tabs sit in a bar at the bottom of the
 screen.
 

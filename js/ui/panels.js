@@ -5,6 +5,7 @@ import { renderAthlete } from './athlete.js';
 import { renderCalendar } from './calendar.js';
 import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
+import { arrive, moveInto, withoutMotion } from './motion.js';
 import { renderDay } from './today.js';
 import { weekAnchor } from './view.js';
 import { renderDays, scrollToToday, updateTodayJump } from './week.js';
@@ -19,23 +20,27 @@ export function updateTabBadge(){
   if(tab) tab.classList.toggle('needs-checkin', !(r && r.logged));
 }
 export async function showPanel(name){
+  const changed = name !== activePanel();
   $$('.hp-tab').forEach(t=>{
     const on = t.dataset.panel === name;
     t.classList.toggle('active', on);
     t.setAttribute('aria-selected', on ? 'true' : 'false');
     t.tabIndex = on ? 0 : -1;
+    if(on && changed) moveInto($('#hp-tab-mark'), t);
   });
   $$('.hp-panel').forEach(p=>p.classList.toggle('active', p.id === 'panel-' + name));
-  if(name === 'day') await renderDay();
+  const open = draw => changed ? withoutMotion(draw) : draw();
+  if(name === 'day') await open(renderDay);
   if(name === 'week'){
-    await renderDays();
+    await open(renderDays);
     if(!didInitialTodayScroll && weekDates(weekAnchor).indexOf(todayStr) >= 0){
       didInitialTodayScroll = true;
       requestAnimationFrame(()=>scrollToToday(false));
     }
   }
-  if(name === 'calendar') await renderCalendar();
-  if(name === 'athlete') renderAthlete();
+  if(name === 'calendar') await open(renderCalendar);
+  if(name === 'athlete') await open(renderAthlete);
+  if(changed && (name === 'week' || name === 'athlete')) arrive($('#panel-' + name));
   updateTodayJump();
   updateTabBadge();
 }

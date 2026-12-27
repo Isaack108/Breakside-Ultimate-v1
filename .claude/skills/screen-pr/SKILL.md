@@ -38,15 +38,16 @@ Put this at the top of `docs/plans/phase-4-<name>.md`. Keep it under a page, and
 - Every pillar color comes with its icon and name. `pillarName()` and `pillarIcon()` do it, and nothing else may use the color.
 - Safety notes and warnings use `caution()` or `banner('caution', …)`: full-strength text, never quiet.
 - Write what the player does or sees, in plain words. A button and what follows it use the same word.
-- Motion is part of the design, not a finishing touch: the owner found the app static. Whatever changes moves from where it was to where it goes, and every tap gets an answer at once. Nothing fades in for decoration.
+- Motion is part of the design, not a finishing touch: the owner found the app static. Whatever changes moves from where it was to where it goes, and every tap gets an answer at once. Nothing fades in for decoration. Use `js/ui/motion.js` and `js/ui/haptics.js`, and add nothing that animates by itself.
 - Avoid identical cards, small all-caps labels, "A · B · C" strings, monospaced data, arrows on buttons, and one colored word in a heading.
 - Remove one thing before calling it finished.
 
 ## 3. Look and compare
 
 1. Add the screen's states to `SCREENS` in `tools/check-screens.mjs`. Run `npm run check:screens`, and again with `-- --light`, and fix what it finds. The pictures are in `screens/`. If the screen shows pillars, run it with `-- --sight` and look at the color-blindness pictures.
-2. Put your screenshot beside the image to match. **List the differences first,** then fix them: hierarchy, spacing, text size, color, alignment, content.
-3. Repeat, at most three rounds. If it still isn't right, the brief or the layout is wrong: go back to it.
+2. Run `npm run check:motion`, with the screen's moves added to its `tour`. It checks taps during motion and reduce-motion, and records both for the sign-off pack.
+3. Put your screenshot beside the image to match. **List the differences first,** then fix them: hierarchy, spacing, text size, color, alignment, content.
+4. Repeat, at most three rounds. If it still isn't right, the brief or the layout is wrong: go back to it.
 
 Use normal-size screenshots (`deviceScaleFactor: 1`) for your own checks, and 2 for the ones the owner sees.
 

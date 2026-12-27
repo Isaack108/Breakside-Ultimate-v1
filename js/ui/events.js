@@ -7,6 +7,7 @@ import { renderAthlete } from './athlete.js';
 import { renderCalendar } from './calendar.js';
 import { $, $$, choose, toast } from './dom.js';
 import { caution, icon } from './icons.js';
+import { watch } from './motion.js';
 import { renderDays } from './week.js';
 
 // ---------- render: events manager ----------
@@ -15,7 +16,7 @@ const redraw = ()=>{ renderEvents(); renderCalendar(); renderDays(); renderAthle
 function eventCard(ev){
   const main = isMainEvent(ev), days = taperLength(ev), problem = main ? mainEventProblem(ev) : '';
   const recEnd = ev.recoveryDays ? addDays(ev.end, ev.recoveryDays) : ev.end;
-  return '<div class="hp-event-card">' +
+  return '<div class="hp-event-card" data-part="' + esc(ev.id) + '">' +
     '<div class="hp-event-info">' +
       '<div class="hp-event-type-tag">' + icon('trophy', 's') + esc(ev.type) + '</div>' +
       '<div class="hp-event-name">' + esc(ev.name) + (main ? ' <span class="hp-adv-badge">Main</span>' : '') + '</div>' +
@@ -44,7 +45,7 @@ async function switchMain(id){
 }
 
 export function renderEvents(){
-  const listEl = $('#hp-events-list');
+  const listEl = $('#hp-events-list'), play = watch(listEl);
   if(!events.length){
     listEl.innerHTML = '<div class="hp-sub">No tryouts or tournaments scheduled yet.</div>';
   } else {
@@ -65,6 +66,7 @@ export function renderEvents(){
       };
     });
   }
+  play();
   renderEventForm();
 }
 

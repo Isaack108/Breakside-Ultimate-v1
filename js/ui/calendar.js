@@ -6,17 +6,17 @@ import { scoreOn } from '../engine/scoring.js';
 import { $, $$ } from './dom.js';
 import { dayStateHtml, wireDayStates } from './day-state.js';
 import { dayMark, icon, levelMark } from './icons.js';
+import { watch } from './motion.js';
 import { showPanel } from './panels.js';
 import { calMonthAnchor, setCalMonthAnchor, setDayViewDate } from './view.js';
 
-let calSelectedDate = null;
+let calSelectedDate = null, drawnMonth = null;
 const resultMark = result => '<span class="hp-result ' + result + '">' + icon(result === 'done' ? 'check' : 'x', 's') + '</span>';
 
 // ---------- render: month calendar ----------
 export async function renderCalendar(){
-  const monthDate = parseISODate(calMonthAnchor);
+  const monthDate = parseISODate(calMonthAnchor), key = calMonthAnchor;
   const year = monthDate.getFullYear(), month = monthDate.getMonth();
-  $('#hp-cal-nav-label').textContent = monthDate.toLocaleDateString(undefined,{month:'long', year:'numeric'});
 
   const firstOfMonth = new Date(year, month, 1);
   const startOffset = (firstOfMonth.getDay()+6)%7;
@@ -26,6 +26,11 @@ export async function renderCalendar(){
   for(let d=1; d<=daysInMonth; d++) gridDates.push(toISODate(new Date(year, month, d)));
 
   for(const dateStr of gridDates){ if(dateStr) await loadDateStatus(dateStr); }
+  if(calSelectedDate) await loadDayPlan(calSelectedDate);   // whether its workout is kept
+
+  const play = watch($('#panel-calendar'), drawnMonth && drawnMonth !== key ? (key > drawnMonth ? 1 : -1) : 0);
+  drawnMonth = key;
+  $('#hp-cal-nav-label').textContent = monthDate.toLocaleDateString(undefined,{month:'long', year:'numeric'});
 
   const dowLabels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   const gridEl = $('#hp-cal-grid');
@@ -57,13 +62,12 @@ export async function renderCalendar(){
   if(!calSelectedDate){
     editorEl.innerHTML = '';
   } else {
-    await loadDayPlan(calSelectedDate);   // whether its workout is kept
     const status = getEffectiveStatus(calSelectedDate);
     // A taper or recovery day can still have a practice or game; only the event itself is fixed.
     const isEvent = status.source === 'event', inWindow = !isEvent && status.source !== 'manual';
     const comp = scoreOn(calSelectedDate);
     editorEl.innerHTML =
-      '<div class="hp-cal-day-editor">' +
+      '<div class="hp-cal-day-editor" data-part="editor">' +
         '<div class="hp-cal-day-editor-title">' + parseISODate(calSelectedDate).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}) + '</div>' +
         dayStateHtml(calSelectedDate, true) +
         (isEvent ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' Edit or delete the event below to change this.</div>' : '') +
@@ -74,6 +78,7 @@ export async function renderCalendar(){
     $('#hp-cal-open-day', editorEl).onclick = ()=>{ setDayViewDate(calSelectedDate); showPanel('day'); };
     wireDayStates(editorEl, renderCalendar);
   }
+  play();
 }
 $('#hp-cal-prev').onclick = ()=>{ const d=parseISODate(calMonthAnchor); d.setMonth(d.getMonth()-1); setCalMonthAnchor(toISODate(d)); renderCalendar(); };
 $('#hp-cal-next').onclick = ()=>{ const d=parseISODate(calMonthAnchor); d.setMonth(d.getMonth()+1); setCalMonthAnchor(toISODate(d)); renderCalendar(); };

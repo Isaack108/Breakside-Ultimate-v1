@@ -46,7 +46,7 @@ const inTab = (name, ...steps) => async page => { await tab(name)(page); for(con
 const tap = selector => page => page.locator(selector).first().click();
 const steps = (...list) => async page => { for(const step of list) await step(page); };
 
-// name, then `seed` (saved data on top of PLAYER), `now`, `go` (what to tap), or `url` for another page.
+// name, then `seed` (saved data on top of PLAYER), `now`, `buzz` (a phone that vibrates), `go` (what to tap), or `url` for another page.
 const SCREENS = [
   { name: 'today' },
   { name: 'today-new-player', seed: null },
@@ -59,8 +59,12 @@ const SCREENS = [
   { name: 'today-game', ...on('2026-03-15') },
   { name: 'today-off', seed: { 'daystatus2:2026-03-11': { level: 0, off: true } } },
   { name: 'today-tournament', ...on('2026-03-28'), seed: { events: EVENT } },
+  { name: 'today-one-tick', go: tap('[data-role="check"]') },
   { name: 'today-all-done', go: tap('#hp-dv-all') },
+  { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#hp-dv-all') },
+  { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: tap('#hp-dv-all') },
   { name: 'rest-timer', go: steps(tap('.hp-ex-row[data-color="orange"] [data-role="info"]'), tap('[data-rest]')) },
+  { name: 'rest-timer-go', go: steps(tap('.hp-ex-row[data-color="orange"] [data-role="info"]'), tap('[data-rest]'), page => page.clock.setFixedTime(new Date('2026-03-11T17:20:00')), page => page.waitForSelector('.hp-rest-bar.done')) },
   { name: 'week', go: inTab('week', tap('#hp-setup-head')) },
   { name: 'week-with-limits', seed: { events: EVENT, settings2: { ...PLAYER.settings2, limits: LIMITS } }, ...on('2026-03-26'), go: tab('week') },
   { name: 'calendar', seed: { events: EVENT }, go: inTab('calendar', tap('.hp-cal-cell[data-date="2026-03-15"]')) },
@@ -68,6 +72,7 @@ const SCREENS = [
     'readiness:2026-03-09': { logged: true, feel: 3, freshness: 3, soreWhere: 'all', watchScore: 48, sleep: 6 },
     overload: { '2026-03-05': { 'orange-a': { exId: 'o1', w: 225, reps: 5, rpe: 7 } } },
     activities: [{ id: 'a', date: '2026-03-07', type: 'Bike to work and back', min: 40, hr: 128, kcal: null, source: 'manual', name: '' }] } },
+  { name: 'athlete-vibration', buzz: true, go: tab('athlete') },
   { name: 'exercises', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: inTab('bank', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
   { name: 'guide', go: tab('frameworks') },
   { name: 'sheet-day', sheet: true, go: tap('[data-role="day-state"]') },
@@ -129,15 +134,17 @@ async function open(screen, width, scale = 1){
   page.on('pageerror', e => errors.push(e.message));
   await page.clock.setFixedTime(new Date(new Date(screen.now || NOW).getTime()));
   const seed = screen.seed === null ? {} : { ...PLAYER, ...screen.seed };
-  await page.addInitScript(({ seed, light }) => {
+  await page.addInitScript(({ seed, light, buzz }) => {
+    Object.defineProperty(Navigator.prototype, 'vibrate', buzz ? { value: () => true, configurable: true } : { value: undefined, configurable: true });
     if(light) document.addEventListener('readystatechange', () => { document.documentElement.dataset.theme = 'light'; });
     if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
-  }, { seed, light });
+  }, { seed, light, buzz: !!screen.buzz });
   await page.goto(SITE + (screen.url || 'breakside.html'), { waitUntil: 'load' });
   if(!screen.url) await page.waitForSelector('.hp-dv-title');
   if(screen.go) await screen.go(page);
-  // A picture taken halfway through a fade would show the wrong colors.
-  await page.evaluate(() => Promise.all([document.fonts.ready, ...document.getAnimations().map(a => a.finished)]));
+  // These players have reduce-motion on, so a picture is never taken halfway through anything.
+  const moves = await page.evaluate(() => document.fonts.ready.then(() => document.getAnimations().filter(a => a.effect.getComputedTiming().endTime > 0).map(a => a.animationName || a.transitionProperty || 'a script')));
+  if(moves.length) errors.push('moves with reduce-motion on: ' + Array.from(new Set(moves)).join(', '));
   return { context, page, errors };
 }
 

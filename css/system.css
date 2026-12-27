@@ -49,13 +49,23 @@ button, input, select, textarea { font-family:inherit; }
 .button, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-today-jump {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--tap); min-width:var(--tap);
   padding:var(--space-2) var(--space-4); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
-  font-weight:600; font-size:var(--text-m); line-height:1.25; cursor:pointer; transition:background var(--fast), color var(--fast); }
+  font-weight:600; font-size:var(--text-m); line-height:1.25; cursor:pointer; }
 .button.main { min-height:60px; width:100%; font-size:var(--text-l); }
 .button.main, .button.do, .hp-btn.primary, .hp-event-add-btn, .hp-modal-foot button.save, .hp-today-jump { background:var(--accent); color:var(--on-accent); }
 .button.plain, .hp-btn.danger, .hp-modal-foot button.cancel, .hp-reset button { background:transparent; box-shadow:inset 0 0 0 1px var(--edge); }
 .button:active, .hp-btn:active, .hp-preset-btn:active, .hp-modal-foot button:active, .hp-event-add-btn:active, .hp-reset button:active, .hp-week-nav-btn:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 /* Disabled is an outline with quiet text, never see-through */
 .button:disabled, .hp-btn:disabled, .hp-status-btn:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--dim); cursor:default; }
+
+/* Everything you can press gives a little and springs back. While it is smaller its tap area is
+   bigger, so a tap on the very edge still counts */
+.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
+.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .hp-sync-pill, .hp-cal-cell {
+  position:relative; -webkit-tap-highlight-color:transparent; transition:transform var(--slow) var(--spring), background var(--fast), color var(--fast); }
+:is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
+.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .hp-sync-pill, .hp-cal-cell):active:not(:disabled, .empty) { transform:scale(var(--press)); }
+:is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
+.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .hp-sync-pill, .hp-cal-cell):active::after { content:''; position:absolute; inset:-5%; }
 
 /* A link that is a button, in the color that means "you can tap this" */
 .link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
@@ -68,7 +78,7 @@ a { color:var(--accent); }
 .choice, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-lim-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); flex:1 1 0; min-width:0; min-height:var(--tap);
   padding:var(--space-2); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
-  font-weight:500; font-size:var(--text-s); line-height:1.25; text-align:center; cursor:pointer; transition:background var(--fast), color var(--fast); }
+  font-weight:500; font-size:var(--text-s); line-height:1.25; text-align:center; cursor:pointer; }
 .choice[aria-pressed="true"], .hp-level-btn.on, .hp-seg-btn.on, .hp-readiness-btn-option.selected, .hp-lim-btn.on { box-shadow:inset 0 0 0 2px var(--accent); font-weight:700; }
 .choice:active, .hp-level-btn:active, .hp-seg-btn:active, .hp-readiness-btn-option:active, .hp-lim-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 
@@ -83,6 +93,19 @@ a { color:var(--accent); }
 .tick, .hp-checkbox { position:relative; display:flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; border:2px solid var(--edge); border-radius:var(--radius-s); color:transparent; cursor:pointer; }
 .tick::before, .hp-checkbox::before { content:''; position:absolute; left:50%; top:50%; width:var(--tap); height:var(--tap); transform:translate(-50%, -50%); }
 .tick[aria-checked="true"], .hp-checkbox.checked { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+
+/* The exercise to do next: the edge of its box turns teal, and a ring runs there from the last one */
+.tick.next, .hp-checkbox.next { border-color:var(--accent); }
+.next:has(> .next-ring) { border-color:var(--edge); }
+.next-ring { position:absolute; inset:-2px; border:2px solid var(--accent); border-radius:var(--radius-s); pointer-events:none; }
+/* The iPhone's own switch, laid over a button so that a tap is felt: see js/ui/haptics.js */
+.tap-switch { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.tick .tap-switch, .hp-checkbox .tap-switch { inset:calc((24px - var(--tap)) / 2 - 2px); width:var(--tap); height:var(--tap); }
+
+/* A finished exercise: a line through its name, drawn over the text line by line. The words
+   under it are quiet, and the ticked box says the same */
+.struck { background:linear-gradient(currentColor, currentColor) no-repeat 0 55% / 100% 2px; }
+@media (forced-colors: active) { .struck { text-decoration:line-through; } }
 
 /* ---------- groups ---------- */
 .panel, .hp-ref-card, .hp-setup-card, .hp-progress-strip, .hp-cal-day-editor, .hp-event-form, .hp-event-card { background:var(--surface); border-radius:var(--radius-m); }
@@ -112,10 +135,63 @@ a { color:var(--accent); }
 
 /* ---------- sheets ---------- */
 /* From the bottom on a phone, in the middle on anything wider */
-.sheet, .hp-modal { position:fixed; inset:0; z-index:1000; display:none; align-items:flex-end; justify-content:center; background:var(--scrim); }
-.sheet.open, .hp-modal.open { display:flex; }
-.sheet > div, .hp-modal-content { display:flex; flex-direction:column; width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow:hidden; border-radius:var(--radius-m) var(--radius-m) 0 0; background:var(--surface); padding-bottom:env(safe-area-inset-bottom); }
+.sheet, .hp-modal { position:fixed; inset:0; z-index:1000; display:none; align-items:flex-end; justify-content:center; background:transparent; pointer-events:none;
+  transition:background var(--slow), display var(--slow) allow-discrete; }
+.sheet.open, .hp-modal.open { display:flex; background:var(--scrim); pointer-events:auto; }
+.sheet > div, .hp-modal-content { display:flex; flex-direction:column; width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow:hidden; border-radius:var(--radius-m) var(--radius-m) 0 0; background:var(--surface); padding-bottom:env(safe-area-inset-bottom);
+  transform:translateY(100vh); transition:transform var(--slow) var(--ease); }
+/* It rises from below the screen and drops back. A closing one is already out of the way of taps */
+.sheet.open > div, .hp-modal.open > .hp-modal-content { transform:none; }
+@starting-style {
+  .sheet.open, .hp-modal.open { background:transparent; }
+  .sheet.open > div, .hp-modal.open > .hp-modal-content { transform:translateY(100%); }
+}
 @media (min-width:561px) {
   .sheet, .hp-modal { align-items:center; }
   .sheet > div, .hp-modal-content { border-radius:var(--radius-m); padding-bottom:0; }
 }
+
+/* ---------- a finished day ---------- */
+/* Full teal and one giant number: only for finishing a day, and later for a new week on plan */
+.day-end { position:relative; display:flex; align-items:flex-start; gap:var(--space-3); height:132px; margin-top:var(--space-4); padding:var(--space-4); overflow:hidden; border-radius:var(--radius-m); background:var(--accent); color:var(--on-accent); }
+.day-end-number { position:relative; font-family:var(--font-display); font-weight:900; font-size:var(--display-xl); line-height:0.78; }
+.day-end-words { position:relative; font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:0.95; }
+.day-end-trail { position:absolute; inset:0; width:100%; height:100%; fill:var(--accent-deep); }
+/* The disc sits where its trail ends. The outer box carries it across and the inner one up */
+.day-end-disc { position:absolute; left:0; bottom:var(--space-1); width:90.6%; height:101px; pointer-events:none; }
+.day-end-disc > span { position:absolute; inset:0; }
+.day-end-disc i { position:absolute; right:-24px; top:-10px; width:48px; height:20px; border:3px solid var(--disc); border-radius:50%; background:var(--disc); box-shadow:inset 0 0 0 2px var(--accent-deep); transform:rotate(-38deg); }
+.day-end-plain { margin:var(--space-4) 0 0; color:var(--ink); font-weight:600; font-size:var(--text-m); }
+
+/* ---------- motion ---------- */
+/* js/ui/motion.js adds these names for as long as something moves. Times come only from tokens.css */
+/* A card that comes and goes, with its margins inside it */
+.part { display:flow-root; }
+.growing { overflow:hidden; }
+.leaving { pointer-events:none; }
+.leaving.page { position:absolute; left:0; top:0; margin:0; }
+.gone { display:none; }
+@keyframes fade-in { from { opacity:0; } to { opacity:1; } }
+@keyframes drop-in { from { transform:translateY(-200%); } to { transform:none; } }
+@keyframes slide-in { from { opacity:0; transform:translateX(32px); } to { opacity:1; transform:none; } }
+@keyframes spring-up { from { transform:scale(0.2); } to { transform:scale(1); } }
+@keyframes ring-out { from { box-shadow:0 0 0 0 var(--accent); } to { box-shadow:0 0 0 10px transparent; } }
+@keyframes strike { from { background-size:0 2px; } to { background-size:100% 2px; } }
+@keyframes draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes turn-open { from { transform:rotate(0); } to { transform:rotate(90deg); } }
+@keyframes turn-shut { from { transform:rotate(90deg); } to { transform:rotate(0); } }
+/* The disc's flight, in ten steps: fast then slow across, and up as the cube of that, like a throw that climbs late */
+@keyframes across { 0% { transform:translateX(-100.0%); } 10% { transform:translateX(-79.3%); } 20% { transform:translateX(-61.2%); } 30% { transform:translateX(-45.6%); } 40% { transform:translateX(-32.5%); } 50% { transform:translateX(-21.8%); } 60% { transform:translateX(-13.3%); } 70% { transform:translateX(-7.1%); } 80% { transform:translateX(-2.9%); } 90% { transform:translateX(-0.6%); } 100% { transform:translateX(-0.0%); } }
+@keyframes climb { 0% { transform:translateY(100.0%); } 10% { transform:translateY(99.1%); } 20% { transform:translateY(94.2%); } 30% { transform:translateY(83.9%); } 40% { transform:translateY(69.3%); } 50% { transform:translateY(52.1%); } 60% { transform:translateY(34.9%); } 70% { transform:translateY(19.8%); } 80% { transform:translateY(8.4%); } 90% { transform:translateY(1.9%); } 100% { transform:translateY(0.0%); } }
+@keyframes trail { 0% { clip-path:inset(0 100.0% 0 0); } 10% { clip-path:inset(0 81.3% 0 0); } 20% { clip-path:inset(0 64.9% 0 0); } 30% { clip-path:inset(0 50.7% 0 0); } 40% { clip-path:inset(0 38.8% 0 0); } 50% { clip-path:inset(0 29.1% 0 0); } 60% { clip-path:inset(0 21.5% 0 0); } 70% { clip-path:inset(0 15.8% 0 0); } 80% { clip-path:inset(0 12.0% 0 0); } 90% { clip-path:inset(0 10.0% 0 0); } 100% { clip-path:inset(0 0.0% 0 0); } }
+.just-ticked .tick > .icon, .just-ticked .hp-checkbox > .icon { animation:spring-up var(--slow) var(--spring); }
+.just-ticked .tick, .just-ticked .hp-checkbox { animation:ring-out var(--glide) var(--ease); }
+.just-ticked .struck { animation:strike var(--slow) var(--ease); }
+.just-swapped .hp-ex-info { animation:slide-in var(--slow) var(--ease); }
+.just-opened > * > .turns, .just-opened > .turns { animation:turn-open var(--slow) var(--ease); }
+.just-closed > * > .turns, .just-closed > .turns { animation:turn-shut var(--slow) var(--ease); }
+.flying .day-end-disc { animation:across var(--flight) linear; }
+.flying .day-end-disc > span { animation:climb var(--flight) linear; }
+.flying .day-end-trail { animation:trail var(--flight) linear; }
+.flying .day-end-number { transform-origin:0 100%; animation:spring-up var(--glide) var(--spring); }
+.arriving polyline { stroke-dasharray:1; animation:draw var(--glide) var(--ease); }

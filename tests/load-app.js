@@ -129,6 +129,8 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
       return out && typeof out.then === 'function' ? out.then(copy) : copy(out);
     },
     get: name => copy(reach(name)),
+    // Any code, inside the module that declares `home`.
+    run: (code, home) => copy(reach(code, home)),
     set: (name, value) => { reach(name + ' = ' + JSON.stringify(value)); },
     stored: key => { const v = storage.get('husky_' + key); return v === undefined ? undefined : JSON.parse(v); },
     setClock: s => { clock.now = wallClock(s); },

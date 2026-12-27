@@ -8,6 +8,7 @@ import { logCheckIn } from '../engine/week.js';
 import { $, $$, toast } from './dom.js';
 import { caution, cautionList, icon } from './icons.js';
 import { openLimitsEditor } from './limits.js';
+import { glideTo, watch } from './motion.js';
 import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openReadinessDate, setOpenReadinessDate } from './view.js';
@@ -41,7 +42,7 @@ function questionsHtml(state){
   const more = followUps(state);
   return Object.keys(QUESTIONS).filter(k=>more[k] !== false).map(k=>{
     const q = QUESTIONS[k], isRating = k === 'feel' || k === 'freshness';
-    return '<div class="hp-readiness-field"><div class="hp-readiness-label" id="hp-ask-' + k + '">' + q.ask + '</div>' +
+    return '<div class="hp-readiness-field" data-part="ask ' + k + '"><div class="hp-readiness-label" id="hp-ask-' + k + '">' + q.ask + '</div>' +
       '<div class="hp-readiness-buttons' + (isRating ? ' five' : '') + '" role="radiogroup" aria-labelledby="hp-ask-' + k + '">' +
       q.options.map(o=>'<button type="button" role="radio" class="hp-readiness-btn-option' + (state[k] === o.value ? ' selected' : '') +
         '" aria-checked="' + (state[k] === o.value) + '" data-q="' + k + '" data-v="' + o.value + '">' +
@@ -51,18 +52,18 @@ function questionsHtml(state){
 export function readinessFormHtml(state){
   const field = (label, inner, note) => '<div class="hp-readiness-field"><div class="hp-readiness-label">' + label + '</div>' +
     inner + (note ? '<div class="hp-readiness-note">' + note + '</div>' : '') + '</div>';
-  const watch = (label, key, opts, note) => field(label, stepperHtml(key, state[key], Object.assign({ nullable:true, aria:label }, opts)), note);
+  const fromWatch = (label, key, opts, note) => field(label, stepperHtml(key, state[key], Object.assign({ nullable:true, aria:label }, opts)), note);
   const has = k => state[k] != null;
   return '<div data-rf="questions">' + questionsHtml(state) + '</div>' +
-    '<div class="hp-ex-tip" style="margin:0 0 12px" data-rf="preview"></div>' +
+    '<div class="hp-ex-tip" style="margin:0 0 12px" data-rf="preview" data-part="preview"></div>' +
     '<details class="hp-details"' + (['watchScore', 'sleep', 'hrv', 'restingHr', 'avgStress'].some(has) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + 'From your watch (optional)</summary>' +
       '<div class="hp-readiness-note" style="margin:0 0 12px">Charted on the Athlete tab. These numbers never change the plan: only your two answers do.</div>' +
-      watch('Readiness score', 'watchScore', {step:1, min:0, max:100, def:60, sub:'0-100'}, 'Any watch\'s own score, such as Body Battery when you woke up, WHOOP recovery or Oura readiness.') +
+      fromWatch('Readiness score', 'watchScore', {step:1, min:0, max:100, def:60, sub:'0-100'}, 'Any watch\'s own score, such as Body Battery when you woke up, WHOOP recovery or Oura readiness.') +
       '<div class="hp-grid2">' +
-        watch('Sleep last night', 'sleep', {step:0.25, min:0, max:14, def:7.5, digits:2, sub:'hours'}) +
-        watch('Overnight HRV', 'hrv', {step:1, min:5, max:250, def:50, sub:'ms'}) +
-        watch('Resting heart rate', 'restingHr', {step:1, min:30, max:120, def:55, sub:'bpm'}) +
-        watch('Average stress', 'avgStress', {step:1, min:0, max:100, def:30, sub:'0-100'}) +
+        fromWatch('Sleep last night', 'sleep', {step:0.25, min:0, max:14, def:7.5, digits:2, sub:'hours'}) +
+        fromWatch('Overnight HRV', 'hrv', {step:1, min:5, max:250, def:50, sub:'ms'}) +
+        fromWatch('Resting heart rate', 'restingHr', {step:1, min:30, max:120, def:55, sub:'bpm'}) +
+        fromWatch('Average stress', 'avgStress', {step:1, min:0, max:100, def:30, sub:'0-100'}) +
       '</div>' +
     '</details>' +
     field('Notes', '<textarea class="hp-textarea" data-rf="note" aria-label="Notes" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea>');
@@ -88,11 +89,13 @@ export function wireReadinessForm(ctx, state, onChange){
       // A follow-up that no longer applies loses its answer.
       const more = followUps(state);
       Object.keys(more).forEach(k=>{ if(!more[k]) state[k] = null; });
+      const play = watch(ctx);
       box.innerHTML = questionsHtml(state);
       wireQuestions();
       const again = $('[data-q="' + q + '"][data-v="' + v + '"]', box);
       if(again) again.focus({ preventScroll:true });
       changed();
+      play();
     };
   });
   wireQuestions();
@@ -100,7 +103,7 @@ export function wireReadinessForm(ctx, state, onChange){
   if(note){
     note.oninput = (e)=>{ state.note = e.target.value.slice(0, 1000); if(onChange) onChange(); };
     // Keep the text box above the on-screen keyboard.
-    note.addEventListener('focus', ()=>{ setTimeout(()=>{ try { note.scrollIntoView({block:'center', behavior:'smooth'}); } catch(e){} }, 150); });
+    note.addEventListener('focus', ()=>{ setTimeout(()=>{ try { glideTo(note, 'center'); } catch(e){} }, 150); });
   }
   preview();
 }
