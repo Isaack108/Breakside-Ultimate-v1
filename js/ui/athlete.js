@@ -19,8 +19,10 @@ import { $, $$, toast } from './dom.js';
 import { barbellsAgreed } from '../engine/lifting.js';
 import { liftingStepsHtml, wireBarbells } from './lifting.js';
 import { equipmentSectionHtml, wireEquipmentSection } from './equipment.js';
+import { buzzCardHtml, wireBuzzCard } from './haptics.js';
 import { icon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
+import { watch } from './motion.js';
 import { MAIN_LIFTS } from './rest-timer.js';
 import { seasonSectionHtml, wireSeasonSection } from './season.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
@@ -66,6 +68,7 @@ export function renderAthlete(){
 
   const recentActivities = activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
 
+  const play = watch(el);
   el.innerHTML =
     goalSectionHtml() +
     equipmentSectionHtml() +
@@ -92,7 +95,7 @@ export function renderAthlete(){
       '<p>Three stages: Foundation, Build, then Advanced. Harder work needs a base first: enough training weeks, and landings that someone has seen are clean. Build adds harder jumps, faster sprints, full-speed cuts and 180° turns, one at a time. Advanced adds all-out sprints, depth jumps, lift-and-jump pairs and live layout D.</p>' +
       buildStepsHtml() +
       '<div class="hp-kv-grid">' + gateRowsHtml(gate) + '</div>' +
-      '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%"></div></div>' +
+      '<div class="hp-bar"><div class="hp-bar-fill" data-bar="weeks" style="width:' + weeksPct + '%"></div></div>' +
       '<div class="hp-sub">' + (prog.weeksLogged > prog.gateWeeks ? (prog.weeksLogged - prog.gateWeeks) + ' finished week' + (prog.weeksLogged - prog.gateWeeks === 1 ? '' : 's') + ' did not count toward the next stage. ' : '') +
         'A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Toward the next stage it also needs an acceleration session and a landing session with a one-leg landing. Recovery, throwing, arm care and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
       '<div class="hp-sub">Acceleration sessions done: <b>' + sessions.accelerations + '</b>.' +
@@ -182,6 +185,8 @@ export function renderAthlete(){
         : '') +
     '</div>' +
 
+    buzzCardHtml() +
+
     '<div class="hp-ref-card" id="hp-sync-card">' +
       '<h3>Data, Backup &amp; Sync</h3>' +
       '<div id="hp-sync-card-body"></div>' +
@@ -197,6 +202,9 @@ export function renderAthlete(){
     toast(settings.restDay === 'auto' ? 'Rest day: picked automatically each week.' : 'Rest day: ' + settings.restDay + ', unless a game is on it.', 'success');
     renderDays();
   };
+  $$('.hp-ref-card', el).forEach(card=>{ const title = $('h3', card); if(title) card.dataset.part = title.firstChild.textContent; });
+  play();
+  wireBuzzCard(el, renderAthlete);
   wireCheckInChart(el);
   wireBarbells(el);
   // settings steppers

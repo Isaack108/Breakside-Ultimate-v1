@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 and 2 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 4 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -64,7 +64,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 1 | **Preview links** | Done ([plan](plans/phase-4-preview-links.md)). Each sign-off pull request gets its own web address, so motion and touch can be tried on a real phone. Sync stays off there, so a preview never touches real data | Owner merges: it uses the deploy key |
 | 2 | **Brand files** | Done ([plan](plans/phase-4-brand-files.md)). Every logo and icon in one `brand/` folder, named by use. The app reads them from there, so a designer's final files can replace them with no code change. The B3 mark and wordmark from the [brand brief](brand-brief.md) until then: app icon, header and theme color | **Yes** |
 | 3 | **Design system** | Done ([plan](plans/phase-4-design-system.md)). Color, type, spacing, buttons, sheets and one icon set, with light-theme slots from the start. A sample page for review. Today's screens have the new colors and type, and the owner approved those and the icons, not the old layouts. [Done when](#design-system-done-when) | **Yes** |
-| 4 | **Motion and haptics** | The shared tools every later screen uses: transitions, springs, list changes, reduce-motion, and haptics. **Today's screens have to feel alive with it, not just get small touches** ([feedback 1](specs/screen-map.md#owner-feedback-to-address)). [Details](#motion) | **Yes,** and a test on a real iPhone and Android phone |
+| 4 | **Motion and haptics** | Done ([plan](plans/phase-4-motion-and-haptics.md)). The shared tools every later screen uses: transitions, springs, list changes, reduce-motion, and haptics. **Today's screens have to feel alive with it, not just get small touches** ([feedback 1](specs/screen-map.md#owner-feedback-to-address)). [Details](#motion) | **Yes,** and a test on a real iPhone and Android phone |
 | 5 | **Three tabs** | Today, Plan and Progress, the avatar and *You*. The old screens move into their new homes. Two things change on them: the pillars get their real names everywhere, guide included, and sync becomes a small icon ([feedback 2 and 3](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
 | 6 | **Grouped parts** | The rule that turns a day's exercises into parts, with tests over many schedules. IDs, order and ticks don't change. Nothing visible yet | |
 | 7 | **Today: training day** | The new Today in direction A, with the grouped parts. **The top shows only the day and one obvious next action** ([feedback 2](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
@@ -120,12 +120,12 @@ The simulation pictures go in the sign-off pack.
 
 #### Motion
 
-- **The [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) and CSS do most of it:** tabs, pages, sheets, and lists closing up. They work from iOS 18, Chrome 111, Samsung Internet 22 and Firefox 144 for Android. Older phones change screens with no animation.
-- **Springs in CSS** use the `linear()` curve, which works from iOS 17.2 and Chrome 113.
-- **[Motion](https://motion.dev)** (MIT) only if CSS isn't enough. Its small version with springs is about 5 KB compressed, and the full one about 31 KB. **[AutoAnimate](https://auto-animate.formkit.com)** (MIT) is about 4 KB. PR 4 decides, and prefers neither.
-- **Any library is copied into `vendor/`** by a script, as Firebase is, added to `sw.js`, and shipped with its licence.
+Built in PR 4 ([plan](plans/phase-4-motion-and-haptics.md), [decision](decisions.md#the-real-parts-move-and-one-switch-stops-them-all)). Later screens use it and add no other way to animate:
+
+- **`js/ui/motion.js` moves the real parts,** with the browser's Web Animations and CSS. No library, and no [View Transitions](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API): those cover the page with a picture and block taps while they run.
+- **Works from** iOS 13.4 and Chrome 84. Springs use the `linear()` curve, from iOS 17.2 and Chrome 113, and a plain curve before that. Sheets change with no animation before iOS 17.5 and Chrome 117.
 - **One switch turns all of it off** with the phone's reduce-motion setting. A test checks that no screen animates around it.
-- **A tap always wins.** A view transition covers the page with a picture while it runs, so a tap must end it early.
+- **`npm run check:motion`** taps through the app while things move, checks that no tap is lost and that nothing moves with reduce-motion on, and records both.
 
 ### First-run setup
 
@@ -187,7 +187,7 @@ Simple trends for lifts, test results and consistency.
 
 ### Haptics
 
-**Used on ticks, sets and completions wherever the phone can do them** (owner, 2026-12-27). Nothing may depend on them: what you see always says the same thing. Checked 2026-12-27, from documents and code only. **PR 4 has to confirm it on real phones.**
+**Used on ticks, sets and completions wherever the phone can do them** (owner, 2026-12-27). Nothing may depend on them: what you see always says the same thing. The table was checked 2026-12-27, from documents and code only. The owner approved PR 4 with these in it.
 
 | Phone | What a home-screen web app can do |
 |---|---|
@@ -198,8 +198,8 @@ Simple trends for lifts, test results and consistency.
 | **Android: Firefox** | Nothing. It has been turned off since version 79, though the browser still reports success. |
 
 - **The iPhone method** is used by [ios-haptics](https://www.npmjs.com/package/ios-haptics) (MIT, updated December 2026). It is short enough to write ourselves. It must stay hidden from screen readers and not break keyboard use or scrolling.
-- **What PR 4 tests on an iPhone:** the app opened from its home-screen icon, on the latest iOS, on a tick, *Set done* and *Finish*. If it doesn't work, iPhones get none and nothing else changes.
-- **You can turn haptics off** in settings.
+- **Test on an iPhone after any change to them:** the app opened from its home-screen icon, on the latest iOS, on a tick, *Save set* and *Mark all done*, and whether a swipe that starts on a tick box still scrolls. *Set done* and *Finish* come later. If a swipe is ever blocked or ticks a box, the switch comes off the tick boxes. If iOS stops the tick, iPhones get none and nothing else changes.
+- **You can turn haptics off** on the Athlete tab, on phones that have them. The choice stays on that phone.
 - The rest timer already vibrates on Android as well as beeping. That stays.
 
 ## Phase 5: timer alerts and release

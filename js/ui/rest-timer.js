@@ -2,6 +2,7 @@
 import { esc } from '../util.js';
 import { volFor } from '../engine/volume.js';
 import { $ } from './dom.js';
+import { moving } from './motion.js';
 
 // ---------- rest timer ----------
 // Rest between sets, read from the prescription where it says ("90s rest",
@@ -49,6 +50,7 @@ export function restStartHtml(ex, color){
 // switching tabs does not reset it. While it runs it keeps the screen awake
 // where the browser allows it (HTTPS or the installed app), so the countdown
 // stays in view and the end beep can play; at zero it beeps and vibrates.
+const DISC = 50.27;   // around the circle that fills the disc
 let restTimer = null;   // { endAt, total, label, done, doneAt }
 let restTick = null;
 let wakeLock = null;
@@ -123,8 +125,10 @@ function paintRest(){
   bar.classList.add('show');
   bar.classList.toggle('done', restTimer.done);
   $('#hp-rest-time').textContent = restTimer.done ? 'Go' : fmtClock(left);
-  $('#hp-rest-label').textContent = restTimer.done ? 'Rest over — next set' : 'Rest · ' + restTimer.label;
-  $('#hp-rest-fill').style.width = (restTimer.done ? 0 : Math.min(100, 100 * left / restTimer.total)) + '%';
+  $('#hp-rest-label').textContent = restTimer.done ? 'Next set' : restTimer.label;
+  // The disc empties without a break, or once a second with the number when nothing may move.
+  const share = Math.min(1, (moving() ? Math.max(0, restTimer.endAt - Date.now()) / 1000 : left) / restTimer.total);
+  $('#hp-rest-fill').style.strokeDashoffset = restTimer.done ? 0 : DISC * (share - 1);
   $('#hp-rest-stop').textContent = restTimer.done ? 'Close' : 'Stop';
 }
 $('#hp-rest-add').onclick = ()=>{

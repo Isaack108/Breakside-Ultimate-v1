@@ -33,7 +33,7 @@ function chartHtml(m, points, firstDay){
     '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(m.label + ', ' + points.length + ' days logged, latest ' + say(last)) + '">' +
       '<line class="base" x1="0" x2="' + W + '" y1="' + (H - 0.5) + '" y2="' + (H - 0.5) + '"/>' +
       '<line class="hair" data-trend-hair x1="0" x2="0" y1="0" y2="' + H + '" visibility="hidden"/>' +
-      runs.filter(r=>r.length > 1).map(r=>'<polyline points="' + r.map(p=>x(p.i) + ',' + y(p.v)).join(' ') + '"/>').join('') +
+      runs.filter(r=>r.length > 1).map(r=>'<polyline pathLength="1" points="' + r.map(p=>x(p.i) + ',' + y(p.v)).join(' ') + '"/>').join('') +
       points.map(p=>'<circle cx="' + x(p.i) + '" cy="' + y(p.v) + '" r="' + (p === last ? 4 : 3) + '" data-say="' + esc(say(p)) + '"/>').join('') +
     '</svg>' +
     '<div class="hp-trend-foot"><span>' + formatShort(firstDay) + '</span><span>' + (m.range ? 'scale ' : 'range ') + lo + '–' + hi + '</span><span>Today</span></div>' +

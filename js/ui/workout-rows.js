@@ -25,7 +25,9 @@ import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '
 import { ARM_CARE, doseThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { tickRows } from '../engine/week.js';
-import { $$, toast } from './dom.js';
+import { dayEndHtml, nextUp, tapped } from './day-end.js';
+import { $, $$, toast } from './dom.js';
+import { buzz, feelTap } from './haptics.js';
 import { caution, dayMark, icon, pillarIcon, pillarName } from './icons.js';
 import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
@@ -146,7 +148,7 @@ function rowsHtml(d, rows){
   const readinessScale = d.readinessScale ? d.readinessScale.scale : 1, soreSpot = !!d.readinessScale && hasSoreSpot(d);
   // After time away and in a taper, training is cut to a share of the sets (landings have a dose of their own).
   const backShare = d.back ? d.back.share : 1;
-  const logDef = liftLogDefaults(d), near = live && isNearHardDay(d);
+  const logDef = liftLogDefaults(d), near = live && isNearHardDay(d), next = nextUp(d, rows);
   return rows.map(r=>{
     const baseVol = volFor(r.ex);
     const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
@@ -162,15 +164,16 @@ function rowsHtml(d, rows){
     const prevLog = lastLoadFor(r.ex.id, d.dateStr);
     const loggable = r.color === 'orange';
     const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || (!exerciseBlocked(ex) && swapFitsCheckIn(d, r, ex)));
-    return '<div>' +
+    const key = d.dateStr + ' ' + r.slotKey, isNext = r.slotKey === next;
+    return '<div data-part="' + key + '" data-is="' + r.ex.id + '" data-ticked="' + !!r.checked + '">' +
       '<div class="hp-ex-row" data-slotkey="' + r.slotKey + '" data-date="' + d.dateStr + '" data-color="' + r.color + '" data-catkey="' + r.catKey + '" data-exid="' + r.ex.id + '">' +
-        '<div class="hp-checkbox' + (r.checked?' checked':'') + '" data-role="check" role="checkbox" tabindex="0" aria-label="' + esc(r.ex.name) + ' done" aria-checked="' + (r.checked?'true':'false') + '">' + icon('check', 's') + '</div>' +
+        '<div class="hp-checkbox' + (r.checked?' checked':'') + (isNext ? ' next' : '') + '"' + (isNext ? ' data-next="' + key + '"' : '') + ' data-role="check" role="checkbox" tabindex="0" aria-label="' + esc(r.ex.name) + ' done" aria-checked="' + (r.checked?'true':'false') + '">' + icon('check', 's') + '</div>' +
         '<div class="hp-ex-info" data-role="info">' +
           '<div class="hp-ex-cat">' + pillarIcon(r.color, 's') + esc(r.catLabel) +
             (r.advanced ? '<span class="hp-adv-badge">Advanced</span>' : '') + '</div>' +
           '<div class="hp-ex-name' + (r.checked?' done':'') + '">' +
             (r.orderIndex ? '<span class="hp-ex-num">' + r.orderIndex + '</span>' : '') +
-            esc(r.ex.name) + '</div>' +
+            (r.checked ? '<span class="struck">' + esc(r.ex.name) + '</span>' : esc(r.ex.name)) + '</div>' +
           '<div class="hp-ex-meta"><span class="hp-ex-dose">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + '</span> · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? tip(r.orderNote) : '') +
           (eased.length ? caution('Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', '))) : '') +
@@ -188,7 +191,7 @@ function rowsHtml(d, rows){
           (loggable ? '<button class="hp-log-btn' + (logRec?' has-log':'') + '" data-role="log" title="Log weight / reps / RPE actually used" aria-label="Log the weight used for ' + esc(r.ex.name) + '">' + icon('pencil') + '</button>' : '') +
         '</div>' +
       '</div>' +
-      '<div class="hp-swap-panel" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' +
+      '<div class="hp-swap-panel" data-fold="how ' + key + '" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' +
         howHtml(r.ex, false, live, soreSpot, d.back) +
         restStartHtml(r.ex, r.color) +
         '<div class="hp-how-label">Swap exercise</div>' +
@@ -204,7 +207,7 @@ function rowsHtml(d, rows){
           '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
           '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits</button></div>' : '') +
       '</div>' +
-      (loggable ? '<div class="hp-load-panel" data-load-panel="' + r.slotKey + '" style="display:' + (openLoadSlotKey===r.slotKey ? 'block':'none') + '">' +
+      (loggable ? '<div class="hp-load-panel" data-fold="log ' + key + '" data-load-panel="' + r.slotKey + '" style="display:' + (openLoadSlotKey===r.slotKey ? 'block':'none') + '">' +
         '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted — verifies the wave is progressing, not just displaying a target.</div>' +
         '<div class="hp-load-grid">' +
           stepperHtml('w', logRec ? logRec.w : (prevLog ? prevLog.w : null), {step:5, min:0, max:800, def: prevLog ? prevLog.w : startWeight(r.ex.id), sub:'weight'}) +
@@ -215,7 +218,7 @@ function rowsHtml(d, rows){
           (logRec ? '<button class="hp-btn danger" data-role="load-clear">Delete</button>' : '') + '</div>' +
       '</div>' : '') +
     '</div>';
-  }).join('') || '<div class="hp-sub" style="margin-top:0">No standalone tasks today.</div>';
+  }).join('') + dayEndHtml(d, rows) || '<div class="hp-sub" style="margin-top:0">No standalone tasks today.</div>';
 }
 
 export function wireExerciseRows(container, d, rows, rerender){
@@ -229,9 +232,13 @@ export function wireExerciseRows(container, d, rows, rerender){
     chk.onkeydown = (ev)=>{ if(ev.key === ' ' || ev.key === 'Enter'){ ev.preventDefault(); chk.click(); } };
     chk.onclick = async (ev)=>{
       ev.stopPropagation();
-      await tickRows(d, rows, rows.filter(r=>r.slotKey === slotKey), !(checklistCache[dateStr] || new Set()).has(slotKey));
+      const on = !(checklistCache[dateStr] || new Set()).has(slotKey);
+      buzz('tick');
+      await tickRows(d, rows, rows.filter(r=>r.slotKey === slotKey), on);
+      if(on) tapped(dateStr);
       rerender();
     };
+    feelTap(chk);
     const togglePanel = (ev)=>{
       ev.stopPropagation();
       setOpenSwapSlotKey((openSwapSlotKey === slotKey) ? null : slotKey);
@@ -279,14 +286,18 @@ export function wireExerciseRows(container, d, rows, rerender){
       rpe: existing ? existing.rpe : (prev ? prev.rpe : logDef.rpe)
     };
     panel.onclick = (ev)=> ev.stopPropagation();
-    wireSteppers(panel, state);
     const saveBtn = panel.querySelector('[data-role="load-save"]');
+    // Only once there is a weight, so that a tap that saves nothing isn't felt as one that did.
+    const ready = ()=>{ if(saveBtn && state.w != null && !$('.tap-switch', saveBtn)) feelTap(saveBtn); };
+    wireSteppers(panel, state, ready);
+    ready();
     if(saveBtn) saveBtn.onclick = async (ev)=>{
       ev.stopPropagation();
       if(state.w == null){ toast('Enter the weight you used first (tap + or −).', 'warn'); return; }
       if(state.reps == null) state.reps = logDef.reps;
       await markStarted();
       await logSet(dateStr, slotKey, exId, { w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? logDef.rpe : state.rpe) });
+      buzz('set');
       setOpenLoadSlotKey(null);
       toast('Set logged.', 'success');
       rerender();

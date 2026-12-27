@@ -245,7 +245,7 @@ Stage overrides and *Return to Foundation* move to the stage page in Progress, b
 
 | Moment | What moves |
 |---|---|
-| Changing tab | A quick fade. Pages slide, sheets rise |
+| Changing tab, day, week or month | The mark slides to the tab, with a quick fade. Pages slide the way you are going, sheets rise |
 | Starting a session | The day's title grows into the player |
 | Ticking | The mark springs, a line draws through, the next one takes focus |
 | Work added, removed or swapped | The list closes up or opens smoothly |
@@ -254,7 +254,8 @@ Stage overrides and *Return to Foundation* move to the stage page in Progress, b
 | Progress | Numbers count up, lines draw |
 
 - **Most motion takes 150–300 ms.** Only the celebrations are longer, and a tap ends them.
-- **A tap during motion always counts.** The View Transitions API puts a picture over the page while it runs, so taps must cut it short.
+- **A tap during motion always counts.** So the real parts move, not a picture of them: [how it is built](../roadmap.md#motion).
+- **No celebration after pain, illness or a sore spot,** while easing back, or on the day a limit is set: one plain line.
 - **Reduce-motion on:** no movement anywhere. Screens change at once, numbers show their final value, and the timer still shows its time.
 - **Haptics** on ticks, sets and completions where the phone can: [what works where](../roadmap.md#haptics).
 

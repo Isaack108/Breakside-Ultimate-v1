@@ -13,6 +13,7 @@ import { volFor } from '../engine/volume.js';
 import { $, $$, toast } from './dom.js';
 import { icon, pillarName } from './icons.js';
 import { saveLimits, skipExerciseNamed } from './limits.js';
+import { fold } from './motion.js';
 import { howHtml } from './workout-rows.js';
 
 // ---------- render: exercise bank ----------
@@ -84,12 +85,12 @@ export function renderBank(){
                   (leftOut(c, ex) ? ' <span class="hp-lim-badge skip">' + icon('x', 's') + (needsGym(c, ex) || equipmentNeeded(ex) === 'gym' ? 'Needs a gym' : 'Needs dumbbells') + '</span>' : limitBlocks(ex) ? ' <span class="hp-lim-badge skip">' + icon('x', 's') + 'Skipped</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? ' <span class="hp-lim-badge easy">' + icon('trending-down', 's') + 'Lighter</span>' : '') +
                 '</span></button>' +
                 '</td><td class="vol">' + esc(bankVol(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +
-                '<tr class="hp-how-row" id="hp-how-' + ex.id + '"' + (open ? '' : ' hidden') + '><td colspan="3">' + howHtml(ex, true) +
+                '<tr class="hp-how-row" id="hp-how-' + ex.id + '"' + (open ? '' : ' hidden') + '><td colspan="3"><div>' + howHtml(ex, true) +
                   (limits().skipEx.indexOf(ex.id) >= 0 ? '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">Skipped: bring it back</button>'
                     : leftOut(c, ex) ? '<div class="hp-swap-hint">Left out because of what you have to train with. You can change that on the Athlete tab, under Equipment.</div>'
                     : limitBlocks(ex) ? '<div class="hp-swap-hint">Left out while your injury limits are on.</div>'
                     : '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">This hurts: skip it from now on</button>') +
-                '</td></tr>';
+                '</div></td></tr>';
             }).join('') +
           '</table>' +
         '</div>';
@@ -105,7 +106,7 @@ export function renderBank(){
       tr.classList.toggle('open', open);
       tr.querySelector('.hp-how-toggle').setAttribute('aria-expanded', String(open));
       const howRow = el.querySelector('#hp-how-' + id);
-      if(howRow) howRow.hidden = !open;
+      if(howRow) foldRow(howRow, open);
     };
   });
   $$('[data-bank-skip]', el).forEach(b=>{
@@ -121,6 +122,13 @@ export function renderBank(){
   if(!el.children.length){
     el.innerHTML = '<div class="hp-sub">No exercises match.</div>';
   }
+}
+
+// A table row has no height of its own to change, so what is in it opens and closes.
+function foldRow(row, open){
+  const box = $('td > div', row);
+  if(open) fold(box, ()=>{ row.hidden = false; });
+  else fold(box, ()=>{ box.style.display = 'none'; }, ()=>{ row.hidden = true; box.style.display = ''; });
 }
 
 $('#hp-search').oninput = (e)=>{ searchTerm = e.target.value.toLowerCase(); renderBank(); };

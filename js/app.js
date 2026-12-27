@@ -26,6 +26,7 @@ import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
+import { glideTo } from './ui/motion.js';
 import { activePanel, rerenderActive, showPanel, updateTabBadge } from './ui/panels.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { seasonCardWaiting } from './ui/season.js';
@@ -129,7 +130,7 @@ tabEls.forEach((tab, i)=>{
 $('#hp-sync-pill').onclick = async ()=>{
   await showPanel('athlete');
   const card = $('#hp-sync-card');
-  if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
+  if(card) glideTo(card);
 };
 
 $('#hp-reset-btn').onclick = async ()=>{
@@ -285,7 +286,7 @@ function maybeRemindBackup(){
     '. Tap here to open Data & Sync.', 'warn', 12000, async ()=>{
       await showPanel('athlete');
       const card = $('#hp-sync-card');
-      if(card) card.scrollIntoView({behavior:'smooth', block:'start'});
+      if(card) glideTo(card);
     });
 }
 

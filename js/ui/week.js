@@ -18,9 +18,11 @@ import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
+import { celebrate } from './day-end.js';
 import { dayStateButton, dayStateHtml, openDayState, wireDayStates } from './day-state.js';
 import { banner, caution, icon, levelMark, pillarIcon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
+import { fold, glideTo, watch } from './motion.js';
 import { showPanel } from './panels.js';
 import { renderReadinessModal } from './readiness.js';
 import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
@@ -136,7 +138,7 @@ async function repeatWeekSchedule(dates, weeks){
   toast(written ? 'Schedule copied to the next ' + weeks + ' weeks.' : 'Those weeks already match this one.', 'success');
   renderDays();
 }
-$('#hp-setup-head').onclick = ()=>{ setupOpen = !setupOpen; showSetup(); };
+$('#hp-setup-head').onclick = ()=>{ setupOpen = !setupOpen; fold($('#hp-setup-body'), showSetup); };
 $('#hp-week-prev').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, -7)); renderDays(); };
 $('#hp-week-next').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, 7)); renderDays(); };
 
@@ -149,6 +151,7 @@ function deloadBannerHtml(){
 }
 
 // ---------- render: week view ----------
+let drawnWeek = null;   // the week on screen, so that another one slides in from its side
 export async function renderDays(){
   const el = $('#hp-days');
   const { dates, week, rowsByDate } = await loadWeekData(weekAnchor);
@@ -156,6 +159,8 @@ export async function renderDays(){
   const { days, unplaced, targets, totalGameLoad, highIntensityCount, heavyWeek,
     openDayCount, offDayRatio, offDayCount, missedDays, missedInfo, phase, progWeek, deload, taperFor } = week;
 
+  const play = watch($('#panel-week'), drawnWeek && drawnWeek !== dates[0] ? (dates[0] > drawnWeek ? 1 : -1) : 0);
+  drawnWeek = dates[0];
   el.innerHTML = '';
 
   const post = phase === 'postseason', isRecoveryWeek = offDayRatio > 0.4 && !post && !deload;
@@ -243,8 +248,8 @@ export async function renderDays(){
     dayEl.innerHTML =
       '<div class="hp-day-head">' +
         '<div class="hp-day-name">' + dateLabel + (isToday ? '<span class="now">Today</span>' : '') + '</div>' +
-        '<div class="hp-day-pct">' + (tally.total ? pct+'%' : '') + '</div>' +
-        '<div class="hp-day-caret">' + icon('chevron-right') + '</div>' +
+        '<div class="hp-day-pct" data-count="' + d.dateStr + '">' + (tally.total ? pct+'%' : '') + '</div>' +
+        '<div class="hp-day-caret turns">' + icon('chevron-right') + '</div>' +
         '<div class="hp-day-chips">' + dayChipsHtml(d, true) + '</div>' +
         '<div class="hp-status-btns">' +
           '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + icon(readinessLogged ? 'check' : 'activity') + '</button>' +
@@ -252,7 +257,7 @@ export async function renderDays(){
           dayStateButton(d.dateStr, dateLabel) +
         '</div>' +
       '</div>' +
-      '<div class="hp-day-body">' +
+      '<div class="hp-day-body" data-fold="' + d.dateStr + '">' +
         (note ? '<div class="hp-day-note">' + esc(note) + '</div>' : '') +
         (changesDay(d) || hasUpperSpot(d) ? caution((d.readinessScale.source === 'back' ? 'This is ' : 'The check-in made this ') +
           readinessEffectText(d.readinessScale) + '. ' + esc(d.readinessScale.note)) : '') +
@@ -301,16 +306,18 @@ export async function renderDays(){
 
   $('#hp-color-tally').innerHTML = COLOR_ORDER.map(c=>
     '<div class="hp-tally-item">' + pillarIcon(c) +
-    '<div class="hp-tally-num">' + colorDone[c] + '/' + colorTally[c] + '</div></div>').join('');
+    '<div class="hp-tally-num" data-count="' + c + '">' + colorDone[c] + '/' + colorTally[c] + '</div></div>').join('');
 
   renderGameSetup(dates);
   updateTodayJump();
+  const today = days.find(d=>d.dateStr === todayStr);
+  if(today) celebrate(el, today, rowsByDate[todayStr]);
+  play();
 }
 export function scrollToToday(smooth){
   const target = root.querySelector('.hp-day[data-date="' + todayStr + '"]');
   if(!target) return;
-  try { target.scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block:'start'}); }
-  catch(e){ target.scrollIntoView(); }
+  if(smooth) glideTo(target); else target.scrollIntoView();
 }
 export function updateTodayJump(){
   const btn = $('#hp-today-jump');

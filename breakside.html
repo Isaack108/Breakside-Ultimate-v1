@@ -56,14 +56,17 @@
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/calendar.js">
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
+<link rel="modulepreload" href="js/ui/day-end.js">
 <link rel="modulepreload" href="js/ui/day-state.js">
 <link rel="modulepreload" href="js/ui/dom.js">
 <link rel="modulepreload" href="js/ui/equipment.js">
 <link rel="modulepreload" href="js/ui/events.js">
+<link rel="modulepreload" href="js/ui/haptics.js">
 <link rel="modulepreload" href="js/ui/how-it-works.js">
 <link rel="modulepreload" href="js/ui/icons.js">
 <link rel="modulepreload" href="js/ui/lifting.js">
 <link rel="modulepreload" href="js/ui/limits.js">
+<link rel="modulepreload" href="js/ui/motion.js">
 <link rel="modulepreload" href="js/ui/panels.js">
 <link rel="modulepreload" href="js/ui/readiness.js">
 <link rel="modulepreload" href="js/ui/rest-timer.js">
@@ -84,7 +87,7 @@
 /* Styles of the screens from before the design system (css/tokens.css and css/system.css). Each
    screen's own pull request replaces its part. The shared parts of these classes are in system.css. */
 
-#husky-root { min-height:100vh; }
+#husky-root { min-height:100vh; overflow-x:clip; }
 .mono { font-variant-numeric:tabular-nums; }
 
 /* Opened from the home screen the page runs under the status bar and beside the notch. */
@@ -103,25 +106,26 @@
 .hp-mode-note { font-size:var(--text-s); color:var(--dim); text-align:center; margin:-10px 0 18px; }
 .hp-mode-note:empty { display:none; }
 
-.hp-tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px; background:var(--surface); border-radius:var(--radius-m); padding:5px; }
+.hp-tabs { isolation:isolate; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px; background:var(--surface); border-radius:var(--radius-m); padding:5px; }
 .hp-tab { position:relative; flex:1 1 auto; text-align:center; padding:12px 8px; border-radius:var(--radius-s); font-weight:600; font-size:var(--text-s); cursor:pointer; color:var(--dim); user-select:none; }
 .hp-tab .icon { display:none; margin:0 auto 3px; }
-.hp-tab.active { color:var(--ink); background:var(--raised); }
+.hp-tab.active { color:var(--ink); }
+/* Behind the open tab. It slides to the next one */
+.hp-tab-mark { position:absolute; inset:0; z-index:-1; border-radius:var(--radius-s); background:var(--raised); }
 .hp-tab.active .icon { color:var(--accent); }
 .hp-tab:hover, .hp-tab:active { color:var(--ink); }
 .hp-tab.needs-checkin::after { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--accent); margin-left:6px; vertical-align:middle; }
 .hp-tab-short { display:none; }
 
 .hp-panel { display:none; }
-.hp-panel.active { display:block; animation:hp-fade var(--slow) ease; }
-@keyframes hp-fade { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:translateY(0); } }
+.hp-panel.active { display:block; animation:fade-in var(--fast); }
 
 /* Game setup panel */
 .hp-setup-card { padding:16px 18px; margin-bottom:18px; }
 .hp-setup-head { display:flex; align-items:center; justify-content:space-between; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; gap:10px; }
 .hp-setup-title { font-weight:700; font-size:var(--text-l); line-height:1.25; }
 .hp-setup-title > span { color:var(--dim); font-family:var(--font-text); font-size:var(--text-s); font-weight:400; line-height:1.5; display:block; margin-top:4px; }
-.hp-setup-caret { color:var(--dim); transition:transform var(--fast); }
+.hp-setup-caret { color:var(--dim); transition:transform var(--slow) var(--ease); }
 .hp-setup-card.open .hp-setup-caret { transform:rotate(90deg); }
 .hp-setup-body { display:none; margin-top:16px; }
 .hp-setup-card.open .hp-setup-body { display:block; }
@@ -150,7 +154,9 @@
 .hp-ring { position:relative; width:56px; height:56px; flex-shrink:0; }
 .hp-ring svg { transform:rotate(-90deg); fill:none; stroke-width:6; }
 .hp-ring circle { stroke:var(--raised); }
-#hp-ring-fg { stroke:var(--accent); stroke-linecap:round; }
+.hp-ring .fg { stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset var(--glide) var(--ease); }
+.arriving .hp-ring .fg { animation:ring-up var(--glide) var(--ease); }
+@keyframes ring-up { from { stroke-dashoffset:150.8; } }
 .hp-ring-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:var(--text-s); font-weight:700; }
 .hp-progress-text .big { font-weight:700; font-size:var(--text-l); line-height:1.25; }
 .hp-progress-text .small { color:var(--dim); font-size:var(--text-s); margin-top:2px; }
@@ -163,6 +169,7 @@
 
 .hp-week-nav { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
 .hp-week-nav-btn { font-size:var(--text-s); }
+.hp-week-nav-label, .hp-cal-nav-label { position:relative; flex:1; min-width:0; overflow:clip; text-align:center; }
 .hp-week-nav-label { font-weight:600; font-size:var(--text-s); color:var(--dim); text-align:center; }
 
 .hp-cal-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
@@ -215,7 +222,7 @@
 .hp-readiness-btn.logged, .hp-log-btn.has-log { color:var(--accent); }
 .hp-status-btn.substituted { box-shadow:inset 0 0 0 2px var(--accent); }
 .hp-event-delete { background:none; color:var(--dim); }
-.hp-day-caret { color:var(--dim); transition:transform var(--fast); flex-shrink:0; order:5; display:flex; }
+.hp-day-caret { color:var(--dim); flex-shrink:0; order:5; display:flex; }
 .hp-day.open .hp-day-caret { transform:rotate(90deg); }
 .hp-day-body { display:none; padding:0 16px 16px; }
 .hp-day.open .hp-day-body { display:block; }
@@ -226,7 +233,7 @@
 .hp-ex-info { flex:1; min-width:0; cursor:pointer; }
 .hp-ex-cat { font-size:var(--text-s); color:var(--dim); margin-bottom:2px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .hp-ex-name { font-size:var(--text-m); font-weight:600; line-height:1.35; }
-.hp-ex-name.done { text-decoration:line-through; color:var(--dim); }
+.hp-ex-name.done { color:var(--dim); }
 .hp-ex-num { color:var(--dim); font-weight:600; margin-right:6px; }
 .hp-ex-dose { color:var(--ink); font-weight:600; }
 .hp-ex-meta { font-size:var(--text-s); color:var(--dim); margin-top:2px; line-height:1.5; }
@@ -282,9 +289,10 @@
 .hp-bank-ex { cursor:pointer; }
 .hp-bank-table tr.hp-bank-ex.open { border-bottom:none; }
 .hp-how-toggle { display:flex; align-items:center; gap:6px; width:100%; min-height:var(--tap); background:none; border:0; padding:8px 0; margin:0; color:inherit; font:inherit; font-weight:600; text-align:left; cursor:pointer; }
-.hp-how-caret { color:var(--dim); transition:transform var(--fast); flex-shrink:0; display:flex; }
+.hp-how-caret { color:var(--dim); transition:transform var(--slow) var(--ease); flex-shrink:0; display:flex; }
 .hp-bank-ex.open .hp-how-caret { transform:rotate(90deg); }
-.hp-bank-table tr.hp-how-row td { width:auto; font-weight:400; padding:0 8px 14px 22px; }
+.hp-bank-table tr.hp-how-row td { width:auto; font-weight:400; padding:0; }
+.hp-bank-table tr.hp-how-row td > div { padding:0 8px 14px 22px; }
 .hp-how-label { font-size:var(--text-s); color:var(--dim); margin-bottom:5px; }
 .hp-how-steps { margin:0; padding-left:20px; font-size:var(--text-s); line-height:1.55; color:var(--ink); }
 .hp-how-steps li + li { margin-top:4px; }
@@ -308,7 +316,7 @@
 .hp-good { display:flex; align-items:center; gap:6px; color:var(--ink); }
 .hp-good .icon { color:var(--accent); }
 .hp-bar { height:10px; border-radius:var(--radius-pill); background:var(--raised); overflow:hidden; margin:10px 0 6px; }
-.hp-bar-fill { height:100%; border-radius:var(--radius-pill); background:var(--accent); transition:width var(--slow); }
+.hp-bar-fill { height:100%; border-radius:var(--radius-pill); background:var(--accent); }
 .hp-test-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
 .hp-test-row:last-child { border-bottom:none; }
 .hp-test-name { flex:1 1 150px; font-size:var(--text-s); font-weight:500; }
@@ -371,19 +379,19 @@
 
 /* Jump-to-today */
 .hp-today-jump { position:fixed; right:16px; bottom:18px; z-index:900; min-height:48px; padding:0 20px; box-shadow:var(--shadow); display:none; }
-.hp-today-jump.show { display:inline-flex; }
+.hp-today-jump.show { display:inline-flex; animation:fade-in var(--fast); }
 
 /* Toasts */
 .hp-toasts { position:fixed; left:50%; transform:translateX(-50%); top:max(12px, env(safe-area-inset-top)); z-index:2000;
   display:flex; flex-direction:column; gap:8px; width:min(92vw, 440px); pointer-events:none; }
 .hp-toast { display:flex; align-items:flex-start; gap:10px; pointer-events:auto; background:var(--raised); color:var(--ink);
-  border-radius:var(--radius-m); padding:12px 14px; font-size:var(--text-s); line-height:1.5; box-shadow:var(--shadow); animation:hp-fade var(--slow) ease; cursor:pointer; }
+  border-radius:var(--radius-m); padding:12px 14px; font-size:var(--text-s); line-height:1.5; box-shadow:var(--shadow); animation:drop-in var(--slow) var(--ease); cursor:pointer; }
 .hp-toast.success .icon { color:var(--accent); }
 .hp-toast.error .icon { color:var(--alert); }
 
 /* Today (single-day) view */
 .hp-dv-nav { display:flex; align-items:center; gap:var(--space-2); margin-bottom:10px; }
-.hp-dv-title { flex:1; text-align:center; min-width:0; }
+.hp-dv-title { position:relative; flex:1; text-align:center; min-width:0; overflow:clip; }
 .hp-dv-title .big { font-family:var(--font-display); font-weight:800; font-size:var(--display-m); line-height:1; }
 .hp-dv-title .small { font-size:var(--text-s); color:var(--dim); margin-top:4px; }
 .hp-dv-title .small b { color:var(--ink); }
@@ -408,13 +416,22 @@
 .hp-rest-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom)); z-index:940;
   width:min(calc(100vw - 24px), 440px); display:none; align-items:center; gap:10px; background:var(--raised);
   border-radius:var(--radius-m); padding:10px 10px 10px 14px; box-shadow:var(--shadow); overflow:hidden; }
-.hp-rest-bar.show { display:flex; }
-.hp-rest-fill { position:absolute; left:0; top:0; height:4px; width:0; background:var(--accent); transition:width var(--slow) linear; }
-.hp-rest-time { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); min-width:64px; }
-.hp-rest-label { flex:1; min-width:0; font-size:var(--text-s); color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hp-rest-bar { translate:0 200%; pointer-events:none; transition:translate var(--slow) var(--ease), display var(--slow) allow-discrete; }
+.hp-rest-bar.show { display:flex; translate:0 0; pointer-events:auto; }
+@starting-style { .hp-rest-bar.show { translate:0 200%; } }
+/* The disc from above, emptying as you rest */
+.rest-disc { width:44px; height:44px; flex:none; transform:rotate(-90deg); fill:none; }
+.rest-disc .rim { stroke:var(--edge); stroke-width:2; }
+.rest-disc .left { stroke:var(--accent); stroke-width:16; stroke-dasharray:50.27; transition:stroke-dashoffset var(--slow) linear; }
+.rest-disc .groove { stroke:var(--raised); stroke-width:1.5; }
+.hp-rest-bar.done .rest-disc .rim { stroke:var(--accent); }
+.hp-rest-bar.done .rest-disc { animation:spring-up var(--glide) var(--spring); }
+.hp-rest-time { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
+.hp-rest-text { flex:1; min-width:0; }
+.hp-rest-label { font-size:var(--text-s); color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hp-rest-btn { min-width:54px; background:var(--surface); font-size:var(--text-s); }
-.hp-rest-bar.done { background:var(--accent); color:var(--on-accent); }
-.hp-rest-bar.done .hp-rest-label { color:var(--on-accent); }
+.hp-rest-bar.done .hp-rest-time { color:var(--accent); }
+.hp-rest-bar.done .hp-rest-label { color:var(--ink); }
 .hp-rest-bar.show ~ .hp-today-jump { bottom:calc(86px + env(safe-area-inset-bottom)); }
 
 /* Injuries & limits */
@@ -443,7 +460,7 @@
   .hp-tabs { position:fixed; left:0; right:0; bottom:0; z-index:950; margin:0; border-radius:0; border-top:1px solid var(--line); flex-wrap:nowrap; gap:0;
     padding:4px 4px calc(4px + env(safe-area-inset-bottom)); background:var(--bg); }
   .hp-tab { min-width:var(--tap); padding:7px 0 6px; }
-  .hp-tab.active { background:none; }
+  .hp-tab-mark { inset:4px auto auto calc(50% - 23px); width:46px; height:26px; border-radius:var(--radius-pill); }
   .hp-tab .icon { display:block; }
   .hp-tab-full { display:none; }
   .hp-tab-short { display:inline; }
@@ -490,7 +507,7 @@
     <div class="hp-mode-note" id="hp-mode-note"></div>
 
     <div class="hp-tabs" role="tablist" aria-label="Sections">
-      <div class="hp-tab active" data-panel="day" role="tab" id="tab-day" aria-controls="panel-day" aria-selected="true" tabindex="0"><span data-icon="circle-check"></span><span>Today</span></div>
+      <div class="hp-tab active" data-panel="day" role="tab" id="tab-day" aria-controls="panel-day" aria-selected="true" tabindex="0"><i class="hp-tab-mark" id="hp-tab-mark"></i><span data-icon="circle-check"></span><span>Today</span></div>
       <div class="hp-tab" data-panel="week" role="tab" id="tab-week" aria-controls="panel-week" aria-selected="false" tabindex="-1"><span data-icon="calendar-week"></span><span class="hp-tab-full">This Week</span><span class="hp-tab-short">Week</span></div>
       <div class="hp-tab" data-panel="calendar" role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="false" tabindex="-1"><span data-icon="calendar-event"></span><span>Calendar</span></div>
       <div class="hp-tab" data-panel="athlete" role="tab" id="tab-athlete" aria-controls="panel-athlete" aria-selected="false" tabindex="-1"><span data-icon="activity"></span><span>Athlete</span></div>
@@ -504,10 +521,11 @@
 
       <div class="hp-week-nav">
         <button class="hp-week-nav-btn" id="hp-week-prev"><span data-icon="chevron-left"></span>Prev</button>
-        <div class="hp-week-nav-label" id="hp-week-nav-label"></div>
+        <div class="hp-week-nav-label"><div id="hp-week-nav-label" data-turn="label"></div></div>
         <button class="hp-week-nav-btn" id="hp-week-next">Next<span data-icon="chevron-right"></span></button>
       </div>
 
+      <div data-turn="week">
       <div class="hp-setup-card" id="hp-setup-card">
         <button type="button" class="hp-setup-head" id="hp-setup-head" aria-expanded="false" aria-controls="hp-setup-body">
           <span class="hp-setup-title">Set This Week's Games &amp; Practices
@@ -527,9 +545,9 @@
         <div class="hp-ring">
           <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
             <circle cx="28" cy="28" r="24"/>
-            <circle id="hp-ring-fg" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
+            <circle class="fg" id="hp-ring-fg" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/>
           </svg>
-          <div class="hp-ring-label" id="hp-ring-pct">0%</div>
+          <div class="hp-ring-label" id="hp-ring-pct" data-count="week">0%</div>
         </div>
         <div class="hp-progress-text">
           <div class="big">Week Progress</div>
@@ -539,10 +557,11 @@
       </div>
 
       <div class="hp-legend" id="hp-week-explain"></div>
-      <div id="hp-phase-banner"></div>
-      <div id="hp-heavy-warning"></div>
+      <div class="part" id="hp-phase-banner" data-part="banner"></div>
+      <div class="part" id="hp-heavy-warning" data-part="warning"></div>
 
       <div class="hp-days" id="hp-days"></div>
+      </div>
 
       <div class="hp-reset">
         <button id="hp-reset-games-btn">Clear this week's games</button>
@@ -553,10 +572,10 @@
     <div class="hp-panel" id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar">
       <div class="hp-cal-nav">
         <button class="hp-week-nav-btn" id="hp-cal-prev" aria-label="Previous month"><span data-icon="chevron-left"></span></button>
-        <div class="hp-cal-nav-label" id="hp-cal-nav-label"></div>
+        <div class="hp-cal-nav-label"><div id="hp-cal-nav-label" data-turn="label"></div></div>
         <button class="hp-week-nav-btn" id="hp-cal-next" aria-label="Next month"><span data-icon="chevron-right"></span></button>
       </div>
-      <div class="hp-cal-grid" id="hp-cal-grid"></div>
+      <div class="hp-cal-grid" id="hp-cal-grid" data-turn="month"></div>
       <div class="hp-key hp-cal-key" id="hp-cal-key"></div>
       <div id="hp-cal-day-editor"></div>
 
@@ -579,14 +598,15 @@
   </div>
 
   <div class="hp-rest-bar" id="hp-rest-bar" role="timer" aria-label="Rest timer">
-    <div class="hp-rest-fill" id="hp-rest-fill"></div>
-    <div class="hp-rest-time" id="hp-rest-time">0:00</div>
-    <div class="hp-rest-label" id="hp-rest-label"></div>
+    <svg class="rest-disc" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="20"/><circle class="left" id="hp-rest-fill" cx="22" cy="22" r="8"/><circle class="groove" cx="22" cy="22" r="11"/></svg>
+    <div class="hp-rest-text"><div class="hp-rest-time" id="hp-rest-time">0:00</div>
+    <div class="hp-rest-label" id="hp-rest-label"></div></div>
     <button type="button" class="hp-rest-btn" id="hp-rest-add">+30s</button>
     <button type="button" class="hp-rest-btn" id="hp-rest-stop">Stop</button>
   </div>
   <button class="hp-today-jump" id="hp-today-jump">Today<span data-icon="chevron-down"></span></button>
   <div class="hp-toasts" id="hp-toasts" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="hp-said" role="status"></div>
 
   <div class="hp-modal" id="hp-choice-modal" role="dialog" aria-modal="true" aria-labelledby="hp-choice-title">
     <div class="hp-modal-content">

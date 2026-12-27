@@ -50,6 +50,12 @@ npm run check:screens
 
 Add a word from a screen's name to check only those (`-- today`), `-- --light` for the light theme, or `-- --sight` for color-blindness pictures.
 
+Tap through the app while things move, with and without reduce-motion, and record both in `screens/` (same needs; under a minute):
+
+```bash
+npm run check:motion
+```
+
 Make the PNG icons again after replacing an SVG in `brand/` (needs `npm install`, and `npx playwright install chromium` outside cloud sessions):
 
 ```bash
@@ -107,6 +113,7 @@ GitHub runs the full app tests, the missing-import check and the Firebase tests 
 | Random player histories, and plans compared before and after over many schedules | Only when the planner or scoring changes |
 | Smoke check: run `node tools/build-site.mjs`, serve `dist/`, open every tab at phone size and confirm there are no console errors | Always, except when only `.md` files change |
 | `npm run check:screens`, in both themes | Only when what's on screen changes |
+| `npm run check:motion` | Only when something moves, buzzes or redraws differently |
 | Full click-through of the changed screens at phone size | Only when what's on screen changes |
 
 **Keep both reviewer passes,** on the plan and on the finished change. They find the most.
@@ -142,6 +149,8 @@ Leave those for the owner, and say why in the pull request.
 - **Sign-in must work from both addresses**, `.firebaseapp.com` and `.web.app`. `authDomainFor` uses the page's own; Safari blocks sign-in when they differ.
 - **Don't edit `vendor/`.** `tools/vendor-firebase.mjs` makes `vendor/firebase/` from the version in `package.json`, and `tools/vendor-icons.mjs` makes `vendor/tabler/`: add an icon's name there and run it.
 - **Every color, text size, corner and duration goes in `css/tokens.css`,** for both themes. Pillar colors are drawn only by `js/ui/icons.js`, which adds the icon and name. `tests/design.test.js` checks both.
+- **Only `js/ui/motion.js` animates.** Call `watch(el)` before a redraw and run what it returns after it, or use `fold`, `glideTo` and `arrive`. Rows and cards need a `data-part` key, or they jump. `tests/motion.test.js` fails on any other animation, timer length or smooth scroll.
+- **A buzz goes through `js/ui/haptics.js`:** `buzz()` for Android and `feelTap(button)` for iPhones, after each redraw. Never rely on it: many phones have none.
 - **Shared state is reassigned only where it is declared.** Other modules read `todayStr` or `events` directly but change them through a setter (`setToday`, `setEvents`).
 - **A new file in `js/` needs a `modulepreload` line** in `breakside.html` **and a line in `FILES`** in `sw.js`, and top-level names must be unique across all modules. The tests check all three.
 - **A file that isn't in `FILES` is not published.** That goes for logos, icons and fonts too.
