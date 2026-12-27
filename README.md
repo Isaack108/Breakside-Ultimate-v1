@@ -90,6 +90,19 @@ npx firebase-tools@16.0.1 login
 npx firebase-tools@16.0.1 deploy --only hosting
 ```
 
+### Trying a pull request on your phone
+
+Add the label **`sign-off`** to a pull request. In a few minutes a comment appears
+with a link to a preview, and it updates with every change.
+
+- **Previews never sync,** so nothing you do there reaches your real data.
+- **They start empty.** To try one with your own history, use **Download backup** in
+  the real app, then **Restore from file** in the preview.
+- **They are taken down** when the pull request closes, and after 30 days anyway.
+  They share the free plan's limits below.
+
+This uses the deploy key. Forks can't get a preview.
+
 ### Publishing the security rules
 
 **Changes to `firestore.rules` must be published by hand.** Merging doesn't do it:
@@ -107,7 +120,7 @@ stay in force. Do one of these:
 
 ### The deploy key
 
-GitHub deploys with a key saved as the secret
+GitHub deploys, and publishes previews, with a key saved as the secret
 `FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1`. It belongs to a Google service
 account named `github-deploy`. To replace the key, open the project's
 [service accounts](https://console.cloud.google.com/iam-admin/serviceaccounts?project=breakside-ultimate-v1):
