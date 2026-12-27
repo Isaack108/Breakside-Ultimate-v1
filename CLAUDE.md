@@ -40,6 +40,12 @@ Check for missing imports (needs `npm install`; no errors listed means it passed
 npm run lint
 ```
 
+Make the PNG icons again after replacing an SVG in `brand/` (needs `npm install`, and `npx playwright install chromium` outside cloud sessions):
+
+```bash
+npm run icons
+```
+
 Test sync and the security rules against the Firebase emulators (needs `npm install` and Java 25):
 
 ```bash
@@ -126,7 +132,8 @@ Leave those for the owner, and say why in the pull request.
 - **Don't edit `vendor/`.** `tools/vendor-firebase.mjs` makes it from the `firebase` version in `package.json`.
 - **Shared state is reassigned only where it is declared.** Other modules read `todayStr` or `events` directly but change them through a setter (`setToday`, `setEvents`).
 - **A new file in `js/` needs a `modulepreload` line** in `breakside.html` **and a line in `FILES`** in `sw.js`, and top-level names must be unique across all modules. The tests check all three.
-- **A file that isn't in `FILES` is not published.** That goes for icons and fonts too.
+- **A file that isn't in `FILES` is not published.** That goes for logos, icons and fonts too.
+- **Logos come only from `brand/`,** by file name. Never draw one in the code. `brand/README.md` says what each file is for.
 - **Nothing the app needs to start may come from another site.** It would fail offline, or hold up the page on a weak signal.
 - **New saved data, or a new address the app contacts, has to be on `privacy.html`.** `tests/privacy.test.js` catches new keys, addresses, settings, and check-in, event, test, activity and limit fields, but not every nested one.
 - **Every exercise needs a `LIMIT_TAGS` entry**, or injury limits won't remove it. Leave one out only on purpose, for work that is safe under every limit (mobility, easy bike).

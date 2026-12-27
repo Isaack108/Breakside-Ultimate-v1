@@ -20,8 +20,8 @@ const between = (from, to) => { const a = app.indexOf(from); assert.ok(a >= 0, f
 
 test('the privacy page is published, needs no script and nothing from another site, and links back', () => {
   assert.match(read('sw.js'), /^  'privacy\.html',$/m);
-  assert.doesNotMatch(page, /<script|\bon\w+=|\bsrc=|@import|url\((?!fonts\/)/i);
-  for(const [tag] of page.matchAll(/<link[^>]*>/g)) assert.match(tag, /href="icons\//);
+  assert.doesNotMatch(page, /<script|\bon\w+=|\bsrc(?:set)?=(?!"brand\/)|@import|url\((?!fonts\/)/i);
+  for(const [tag] of page.matchAll(/<link[^>]*>/g)) assert.match(tag, /href="brand\//);
   assert.match(page, /href="breakside\.html"/);
   for(const file of ['js/ui/sync-card.js', 'js/ui/how-it-works.js']) assert.match(read(file), /href="privacy\.html"/, file);
 });

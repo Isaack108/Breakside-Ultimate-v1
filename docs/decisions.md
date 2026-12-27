@@ -6,6 +6,16 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Logos live in one folder, and the page is the brand's near-black
+
+Decided 2026-12-27, in Phase 4's second pull request ([plan](plans/phase-4-brand-files.md)). The owner approved [how it looks](design/approved/).
+
+- **Every logo and icon is in [`brand/`](../brand/README.md), named by where it goes.** Replacing a file changes the app with no code. The app sets only a logo's height, so a new one can have any proportions.
+- **On phones the header shows the mark alone,** as the brand brief says. Wide screens and the privacy page show the mark beside the wordmark. "Ultimate Training" is gone from the header.
+- **The page background changed with the theme color,** to `#0B0F10`, ahead of the other colors in PR 3. Changing only the theme color would have left a band under the phone's status bar.
+- **Two faults in the concept files were fixed, and nothing was redrawn:** the B sat 7% left of the middle in the app icon, and the wordmark's last E was cut off at the right.
+- **The browser-tab icon has a wider cut** than the mark, so it doesn't close up at 16 px.
+
 ### Previews of a pull request never sync
 
 Decided 2026-12-27, for Phase 4's sign-offs ([plan](plans/phase-4-preview-links.md)). A pull request with the label `sign-off` gets its own web address on the same Firebase project, and Firebase offers its settings there too.

@@ -4,7 +4,8 @@
   "scripts": {
     "test": "node --experimental-vm-modules --disable-warning=ExperimentalWarning --test --test-reporter=spec",
     "test:firebase": "firebase emulators:exec --project demo-breakside --only auth,firestore \"node --test --test-timeout=600000 --test-force-exit --test-reporter=spec tests/firebase/rules.emulator.mjs tests/firebase/app.emulator.mjs\"",
-    "lint": "eslint js sw.js"
+    "lint": "eslint js sw.js",
+    "icons": "node tools/render-icons.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
