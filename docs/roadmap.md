@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Not started |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Planned, not built |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -49,15 +49,72 @@ Between them they fix the [Phase 3 known issues](decisions.md#phase-3-day-contro
 
 ## Phase 4: ground-up UI redesign
 
-1. Screen map
-2. Design system
-3. Rebuild, one screen at a time
+The [screen map](specs/screen-map.md) says what every screen holds. The owner chose the look on 2026-12-27: [direction A](design/today/a-flight-path.html) (near-black, with the disc's flight path running through the day's parts), and the full-teal color and giant numerals of [direction B](design/today/b-jersey.html) for finishing a day and growing the streak.
 
 Everything below is a must-have for v1.0.
 
+### Phase 4 build order
+
+One screen or feature per pull request, in this order, following the [build routine](../CLAUDE.md#build-routine). Plans go in `docs/plans/phase-4-<name>.md`.
+
+**Sign-off** means the owner looks before it merges: auto-merge stays off, and the pull request has the [sign-off pack](#sign-off). The rest merge by themselves once the checks pass.
+
+| # | Pull request | What it does | Sign-off |
+|---|---|---|---|
+| 1 | **Preview links** | Each sign-off pull request gets its own web address, so motion and touch can be tried on a real phone. Sync stays off there, so a preview never touches real data | Owner merges: it uses the deploy key |
+| 2 | **Brand files** | Every logo and icon in one `brand/` folder, named by use. The app reads them from there, so a designer's final files can replace them with no code change. The B3 mark and wordmark from the [brand brief](brand-brief.md) until then: app icon, header and theme color | **Yes** |
+| 3 | **Design system** | Color, type, spacing, buttons, sheets and one icon set, with light-theme slots from the start. A sample page for review. Today's screens pick up the new colors and type | **Yes** |
+| 4 | **Motion and haptics** | The shared tools every later screen uses: transitions, springs, list changes, reduce-motion, and haptics. [Details](#motion) | **Yes,** and a test on a real iPhone and Android phone |
+| 5 | **Three tabs** | Today, Plan and Progress, the avatar and *You*. The old screens move into their new homes unchanged | **Yes** |
+| 6 | **Grouped parts** | The rule that turns a day's exercises into parts, with tests over many schedules. IDs, order and ticks don't change. Nothing visible yet | |
+| 7 | **Today: training day** | The new Today in direction A, with the grouped parts | **Yes** |
+| 8 | **Today: every other day** | Practice, game, tournament, rest, off, Easy, Lighter and all done, and the single notice slot | **Yes** |
+| 9 | **Check-in row** | The two answers in place on Today, and the workout changing in view | **Yes** |
+| 10 | **Watch names** | The watch setting, and its names on the optional fields | |
+| 11 | **Exercise sheet** | How-to, swaps as a list, and *This hurts* | **Yes** |
+| 12 | **Session player** | One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
+| 13 | **Player: sets and rest** | Set by set for lifts and full-rest sprints, the draining rest timer, and logging weight | **Yes** |
+| 14 | **Finish** | The summary, session effort and the day's celebration | **Yes** |
+| 15 | **Change-day sheet** | One sheet for no gym, no field, something hurts, time away and the kind of day | **Yes** |
+| 16 | **Plan: week and day pages** | Replaces This Week | **Yes** |
+| 17 | **Plan: month and events** | Replaces the Calendar | **Yes** |
+| 18 | **Streak and score rules** | The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
+| 19 | **Streak and score on screen** | The count on Today, the week filling in, and the streak celebration | **Yes** |
+| 20 | **Progress** | Trends for lifts, tests, consistency, stage and check-ins | **Yes** |
+| 21 | **You** | Settings, account and data in the new design | **Yes** |
+| 22 | **Library and guide** | The exercise library and *How Breakside works*, rewritten for the new screens | |
+| 23 | **Setup** | The eight steps, and what a player already using the app is asked | **Yes** |
+| 24 | **Loading and welcome** | The loading screen and the welcome line | **Yes** |
+| 25 | **Light theme** | Dark, light, or same as the phone | **Yes** |
+| 26 | **Cleanup and polish** | Old styles, fonts and screens removed. Screen readers, text at 200%, small phones, start-up time, and setup timed against 3 minutes | **Yes,** a full walk-through |
+
+**Why this order:** the tools come before the screens. Today and the player come next, because doing today's workout is the one thing that must never break. Setup is late because it leads into finished screens.
+
+**The live app will look half new for a while,** because every merge publishes. The colors and type arrive first (PR 3) so that old and new screens look related.
+
+#### Sign-off
+
+A sign-off pull request stays open until the owner says yes in the pull request or the session. It contains:
+
+- screenshots at 390 px of every state that changed, beside the old screen
+- a short recording of anything that moves, and one with reduce-motion on
+- the preview link
+- a list of any choices made along the way
+
+The checks and both reviewer passes still run first, so the owner only judges how it looks and feels.
+
+#### Motion
+
+- **The [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) and CSS do most of it:** tabs, pages, sheets, and lists closing up. They work from iOS 18, Chrome 111, Samsung Internet 22 and Firefox 144 for Android. Older phones change screens with no animation.
+- **Springs in CSS** use the `linear()` curve, which works from iOS 17.2 and Chrome 113.
+- **[Motion](https://motion.dev)** (MIT) only if CSS isn't enough. Its small version with springs is about 5 KB compressed, and the full one about 31 KB. **[AutoAnimate](https://auto-animate.formkit.com)** (MIT) is about 4 KB. PR 4 decides, and prefers neither.
+- **Any library is copied into `vendor/`** by a script, as Firebase is, added to `sw.js`, and shipped with its licence.
+- **One switch turns all of it off** with the phone's reduce-motion setting. A test checks that no screen animates around it.
+- **A tap always wins.** A view transition covers the page with a picture while it runs, so a tap must end it early.
+
 ### First-run setup
 
-Not built yet (checked 2026-12-24): a new player lands straight on Today. Setup asks for:
+Not built yet (checked 2026-12-24): a new player lands straight on Today. The [screen map](specs/screen-map.md#setup) has every step. Setup asks for:
 
 - confirmation that the player is 18 or older
 - their training goal: "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds ([why](decisions.md#players-choose-a-training-goal)). It can be changed in settings. [PR 26](research/change-plan.md#training-goals) built the plans and the setting, so setup only has to ask, and to give Regular to a new player who skips the question.
@@ -93,7 +150,7 @@ This is a new design, not a reskin.
 
 ### Streaks and training score
 
-They reward following the plan, not training more, so they never push a player to train through pain or illness.
+They reward following the plan, not training more, so they never push a player to train through pain or illness. **The streak counts weeks on plan, and the score covers the last 4 weeks** ([decision](decisions.md#the-streak-counts-weeks-and-the-score-covers-four)). The exact rules are in the [screen map](specs/screen-map.md#streak-and-training-score).
 
 | What happens | Streak and score |
 |---|---|
@@ -115,15 +172,20 @@ Simple trends for lifts, test results and consistency.
 
 ### Haptics
 
-Not in v1.0, because a phone web app can't do them reliably. Checked 2026-12-24:
+**Used on ticks, sets and completions wherever the phone can do them** (owner, 2026-12-27). Nothing may depend on them: what you see always says the same thing. Checked 2026-12-27, from documents and code only. **PR 4 has to confirm it on real phones.**
 
-| Phone | What works |
+| Phone | What a home-screen web app can do |
 |---|---|
-| **iPhone** | Safari has never supported the web's vibration feature ([support data](https://github.com/mdn/browser-compat-data/blob/main/api/Navigator.json)). A workaround using a hidden switch reportedly stopped working from code in iOS 26.5, and now needs a direct tap on a real switch ([developer report](https://github.com/flarum/framework/issues/4694)). |
-| **Android, Chrome and Samsung Internet** | Supported once the player has tapped the page. Silent mode or Do Not Disturb may block it ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate)). |
-| **Android, Firefox** | Turned off since version 79, though the browser still reports success. |
+| **iPhone** | **One fixed tick, only at the moment of a real tap.** Safari has no vibration feature ([support data](https://github.com/mdn/browser-compat-data/blob/main/api/Navigator.json)). But its on/off switch ticks when touched, and an invisible one laid over a button passes that on. |
+| | **Not possible:** patterns, strength, or a buzz without a tap, such as when the rest timer ends. Triggering the switch from code reportedly stopped working in iOS 26.5 ([developer report](https://github.com/flarum/framework/issues/4694)). |
+| | **Not promised by Apple.** Its release notes for Safari 26.5, 27 and 27.3 don't mention web haptics, though parts of the last two could only be read in summary. An update could end it. |
+| **Android: Chrome, Samsung Internet** | Short ticks and patterns, after the player has tapped the page once, and only while the app is on screen. Silent mode or Do Not Disturb may block them ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/vibrate)). |
+| **Android: Firefox** | Nothing. It has been turned off since version 79, though the browser still reports success. |
 
-The rest timer already vibrates where the phone allows it, as well as beeping. That stays.
+- **The iPhone method** is used by [ios-haptics](https://www.npmjs.com/package/ios-haptics) (MIT, updated December 2026). It is short enough to write ourselves. It must stay hidden from screen readers and not break keyboard use or scrolling.
+- **What PR 4 tests on an iPhone:** the app opened from its home-screen icon, on the latest iOS, on a tick, *Set done* and *Finish*. If it doesn't work, iPhones get none and nothing else changes.
+- **You can turn haptics off** in settings.
+- The rest timer already vibrates on Android as well as beeping. That stays.
 
 ## Phase 5: timer alerts and release
 

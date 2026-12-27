@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Today C: Evening league</title>
+<style>
+@font-face{font-family:Num;src:url(../fonts/barlow-condensed-italic.woff2);font-weight:700}
+@font-face{font-family:Text;src:url(../fonts/figtree.woff2);font-weight:300 900}
+:root{--bg:#0C2629;--card:#14363A;--in:#1D464A;--ink:#F3F8F5;--dim:#9DBAB9;--teal:#3FE3C8;--sun:#FFB27A}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:400 16px/1.4 Text,sans-serif;width:390px;margin:0 auto;min-height:100vh;padding-bottom:120px;overflow-x:hidden}
+.st{padding:16px 30px 0;font-weight:700;font-size:15px;height:50px}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 20px 0}h2{font-weight:700;font-size:24px;line-height:1.15}header p{color:var(--dim)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--in);display:grid;place-items:center;font-weight:700}
+.wk{display:block;margin-top:6px}.wk text{font:600 13px Text;fill:var(--dim);text-anchor:middle}
+.card{margin:0 16px;background:var(--card);border-radius:28px;padding:20px}
+.ci{background:var(--card);border-radius:22px;padding:12px 16px 14px;margin:0 16px 12px}.ci b{font-weight:600}.ci div{display:flex;justify-content:space-between;margin-top:8px}.ci p{display:flex;justify-content:space-between}.ci p span{color:var(--dim);font-size:13px}.ci button{width:58px;height:44px;border-radius:22px;border:0;background:#2A5A5E;display:grid;place-items:center}.ci svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.top{display:flex;justify-content:space-between;align-items:flex-start}h1{font:italic 700 46px/.9 Num;letter-spacing:-.3px}.top p{color:var(--dim);margin-top:8px}
+.min{font:italic 700 50px/.9 Num;text-align:right}.min small{display:block;font:500 13px Text;color:var(--dim);margin-top:6px}
+.bar{display:flex;gap:4px;margin:16px 0 6px;height:10px}.bar i{border-radius:5px;background:#5F8C8D;transform:skewX(-14deg)}.bar i.s{background:var(--ink)}
+.lab{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}
+.next{display:flex;justify-content:space-between;align-items:center;padding:14px 0 14px}.next b{display:block;font-weight:700;font-size:18px}.next small{color:var(--dim);font-size:13px}.next .n{font:italic 700 30px Num}.next .n i{font:500 13px Text;color:var(--dim)}
+.go{width:100%;height:60px;border:0;border-radius:30px;background:var(--ink);color:#0C2629;font:800 18px Text;display:flex;align-items:center;justify-content:center;gap:12px}
+.all{text-align:center;padding:16px 0 0;font-weight:600;color:var(--teal)}
+.two{display:flex;gap:12px;padding:12px 16px 0}.two>div{flex:1;background:var(--card);border-radius:22px;padding:16px}.two .n{font:italic 700 44px/1 Num}.two>div:first-child .n{color:var(--sun)}.two small{color:var(--dim);font-size:13px}
+.row{margin:12px 16px 0;background:var(--card);border-radius:22px;padding:16px;display:flex;justify-content:space-between;color:var(--dim)}.row b{color:var(--ink);font-weight:600}
+.fade{position:fixed;bottom:0;left:0;right:0;height:130px;background:linear-gradient(#0C262900,#0C2629 55%)}nav{position:fixed;bottom:22px;left:50%;width:270px;margin-left:-135px;display:flex;background:#061719F5;border-radius:34px;padding:9px 6px}nav a{flex:1;text-align:center;font-size:13px;color:var(--dim);font-weight:600}nav a.on{color:var(--ink)}nav svg{display:block;margin:0 auto 1px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style></head><body>
+<div class="st">5:10</div>
+<header><div><h2>Evening, Sam</h2><p>Three weeks on plan.</p></div><div class="av">S</div></header>
+<svg class="wk" width="390" height="128" viewBox="0 0 390 128"><path d="M42 78C120 22 270 22 348 78" fill="none" stroke="#2A5A5E" stroke-width="3"/><circle cx="42" cy="78" r="22" fill="#F3F8F5"/><circle cx="42" cy="78" r="15" fill="none" stroke="#C5D6D2" stroke-width="1.5"/><text x="42" y="117" style="fill:#F3F8F5">Today</text><circle cx="86" cy="55" r="5" fill="#5F8C8D"/><text x="86" y="85">Tue</text><circle cx="139" cy="41" r="12" fill="#3FE3C8"/><text x="139" y="71" style="fill:#3FE3C8">Practice</text><circle cx="195" cy="36" r="10.5" fill="#0C2629" stroke="#5F8C8D" stroke-width="2.5"/><text x="195" y="66">Thu</text><circle cx="251" cy="41" r="10.5" fill="#0C2629" stroke="#5F8C8D" stroke-width="2.5"/><text x="251" y="71">Fri</text><circle cx="304" cy="55" r="12" fill="#3FE3C8"/><text x="304" y="85" style="fill:#3FE3C8">Game</text><circle cx="348" cy="78" r="10.5" fill="#0C2629" stroke="#5F8C8D" stroke-width="2.5"/><text x="348" y="108">Sun</text></svg>
+<div class="ci"><p><b>How do you feel?</b><span>Skip</span></p><div>
+<button aria-label="Awful"><svg viewBox="0 0 24 24"><path d="M7 17c2-4 8-4 10 0M8 9v.1M16 9v.1"/></svg></button><button aria-label="Low"><svg viewBox="0 0 24 24"><path d="M8 16.500c2-1.700 6-1.700 8 0M8 9v.1M16 9v.1"/></svg></button><button aria-label="Okay"><svg viewBox="0 0 24 24"><path d="M7 15.500h10M8 9v.1M16 9v.1"/></svg></button><button aria-label="Good"><svg viewBox="0 0 24 24"><path d="M7 14.500c2 2 8 2 10 0M8 9v.1M16 9v.1"/></svg></button><button aria-label="Great"><svg viewBox="0 0 24 24"><path d="M6.500 13c1.500 5 9.500 5 11 0ZM8 9v.1M16 9v.1"/></svg></button></div></div>
+<div class="card"><div class="top"><div><h1>Speed day</h1><p>On the field</p></div><div class="min">58<small>minutes</small></div></div>
+<div class="bar"><i style="flex:11"></i><i style="flex:10"></i><i class="s" style="flex:12"></i><i class="s" style="flex:10"></i><i class="s" style="flex:8"></i><i style="flex:7"></i></div><div class="lab"><span>Warm up</span><span>Sprint</span><span>Ankles</span></div>
+<div class="next"><div><b>First, the warm-up</b><small>Then landings and sprints</small></div><div class="n">10–12 <i>min</i></div></div>
+<button class="go">Start</button><div class="all">See all 6 parts</div></div>
+<div class="two"><div><div class="n">3</div><small>weeks on plan</small></div><div><div class="n">92</div><small>training score</small></div></div>
+<div class="row"><b>Change today</b><span>No field, sore or away?</span></div><div class="row"><b>Tomorrow</b><span>Rest day</span></div>
+<div class="fade"></div><nav><a class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.400l2.700 2.700L16 9.600"/></svg>Today</a><a><svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>Plan</a><a><svg viewBox="0 0 24 24"><path d="M3 18c7 1 13-3 17-13"/></svg>Progress</a></nav>
+</body></html>

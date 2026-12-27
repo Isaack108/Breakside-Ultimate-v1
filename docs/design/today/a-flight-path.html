@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Today A: Flight path</title>
+<style>
+@font-face{font-family:Num;src:url(../fonts/big-shoulders.woff2);font-weight:100 900}
+@font-face{font-family:Text;src:url(../fonts/instrument-sans.woff2);font-weight:400 700}
+:root{--bg:#0B0F10;--up:#151B1D;--ink:#F4F7F5;--dim:#97A3A3;--teal:#2EE6C8;--speed:#FF6B5E;--care:#F0CF5B}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:400 16px/1.4 Text,sans-serif;width:390px;margin:0 auto;position:relative;min-height:100vh;padding-bottom:180px;overflow-x:hidden}
+.st{display:flex;justify-content:space-between;padding:16px 30px 0;font-weight:600;font-size:15px;height:50px}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 0}header img{height:28px}
+.r{display:flex;align-items:center;gap:12px}.str{font:800 24px/1 Num;display:flex;align-items:center;gap:6px}.str small{font:500 13px Text;color:var(--dim)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--up);display:grid;place-items:center;font-weight:600;font-size:15px}
+.hi{padding:20px 20px 0;color:var(--dim)}
+.ci{margin:12px 20px 0;background:var(--up);border-radius:16px;padding:14px 16px}
+.ci div{display:flex;justify-content:space-between}.ci b{font-weight:600}.ci span{color:var(--dim);font-size:13px;align-self:center}
+.ci .f{margin-top:12px;gap:8px}.ci button{flex:1;height:44px;border-radius:22px;border:0;background:#222B2D;color:var(--ink);font:500 13px Text}
+.day{position:relative}
+.hero{padding:28px 20px 0;height:236px;position:relative}
+h1{font:800 68px/.9 Num;letter-spacing:-.5px}
+.hero p{margin-top:12px;color:var(--dim);max-width:215px}.hero p b{color:var(--ink);font-weight:600}
+svg.path{position:absolute;left:0;top:0;width:390px;height:680px;pointer-events:none}
+ol{list-style:none;padding:0 20px 0 68px;position:relative}
+li{height:64px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+li b{font-weight:600;display:block}li small{font-size:13px;color:var(--dim)}
+li .n{font:800 28px/1 Num;white-space:nowrap}li .n i{font:500 13px Text;color:var(--dim);margin-left:3px}
+.more{margin:14px 20px 0;display:flex;justify-content:space-between;color:var(--dim);padding:16px 0;border-top:1px solid #20282A}.more b{color:var(--ink);font-weight:600}
+.dock{position:fixed;bottom:0;left:50%;width:390px;margin-left:-195px;background:linear-gradient(#0B0F1000,#0B0F10 60px);padding:60px 20px 24px}
+.go{width:100%;height:60px;border:0;border-radius:30px;background:var(--teal);color:#06211D;font:700 18px Text;display:flex;align-items:center;justify-content:center;gap:10px}
+nav{display:flex;margin-top:14px}nav a{flex:1;text-align:center;font-size:13px;color:var(--dim);font-weight:500}nav a.on{color:var(--ink)}nav svg{display:block;margin:0 auto 3px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}nav .on svg{stroke:var(--teal)}
+</style></head><body>
+<div class="st"><span>5:10</span><span></span></div>
+<header><img src="../brand/chosen/mark.svg" alt="Breakside"><div class="r"><div class="str">3 <small>weeks on plan</small></div><div class="av">S</div></div></header>
+<div class="hi">Evening, Sam. Fresh legs, good night to sprint.</div>
+<div class="ci"><div><b>How do you feel?</b><span>Skip</span></div><div class="f"><button>Awful</button><button>Low</button><button>Okay</button><button>Good</button><button>Great</button></div></div>
+<div class="day">
+<svg class="path" viewBox="0 0 390 680"><path d="M352 62C338 150 270 206 160 212C70 217 36 232 36 292V620" fill="none" stroke="#24494A" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+<path d="M352 62C349 82 342 101 333 118" fill="none" stroke="#2EE6C8" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="352" cy="52" rx="27" ry="11" transform="rotate(-26 352 52)" fill="#F4F7F5"/><ellipse cx="352" cy="50" rx="16" ry="5.5" transform="rotate(-26 352 50)" fill="none" stroke="#B9C6C4" stroke-width="1.5"/>
+<g fill="#0B0F10" stroke-width="3.5"><circle cx="36" cy="268" r="8" stroke="#F0CF5B"/><circle cx="36" cy="332" r="8" stroke="#F0CF5B"/><circle cx="36" cy="396" r="8" stroke="#FF6B5E"/><circle cx="36" cy="460" r="8" stroke="#FF6B5E"/><circle cx="36" cy="524" r="8" stroke="#FF6B5E"/><circle cx="36" cy="588" r="8" stroke="#F0CF5B"/></g></svg>
+<div class="hero"><h1>Speed day</h1><p><b>58 min</b> on the field. Practice is Wednesday.</p></div>
+<ol>
+<li><div><b>Warm-up</b><small>Easy jog to fast strides</small></div><span class="n">10–12<i>min</i></span></li>
+<li><div><b>Landings</b><small>Snap-down, stick, skater, box</small></div><span class="n">4<i>drills</i></span></li>
+<li><div><b>Falling starts</b><small>Full rest between</small></div><span class="n">6×10<i>m</i></span></li>
+<li><div><b>Deceleration sprints</b><small>Stop in three steps</small></div><span class="n">6×15<i>m</i></span></li>
+<li><div><b>Cutting drill</b><small>Clean plant, planned cuts</small></div><span class="n">6–8<i>reps</i></span></li>
+<li><div><b>Ankles</b><small>Balance reach, calf raise</small></div><span class="n">2<i>moves</i></span></li>
+</ol></div>
+<div class="more"><b>Change today</b><span>No field, sore or away?</span></div>
+<div class="more" style="margin-top:0"><b>Tomorrow</b><span>Rest day</span></div>
+<div class="dock"><button class="go">Start warm-up</button><nav><a class="on"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="9"/><path d="M8 12.4l2.7 2.7L16 9.6"/></svg>Today</a><a><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Plan</a><a><svg viewBox="0 0 24 24"><path d="M3 17c6 1 10-3 12-11M15 6l-4 1.5M15 6l2 3.8"/><path d="M3 21h18"/></svg>Progress</a></nav></div>
+</body></html>

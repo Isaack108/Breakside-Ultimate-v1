@@ -1,6 +1,6 @@
 # Owner preferences
 
-What the owner wants, so that choices can be made the way they would make them. Written from the owner's own list on 2026-12-24. Change it only when the owner says so. If it disagrees with [vision.md](vision.md), ask the owner.
+What the owner wants, so that choices can be made the way they would make them. Written from the owner's own list on 2026-12-24, with Phase 4 updated from an interview on 2026-12-27. Change it only when the owner says so. If it disagrees with [vision.md](vision.md), ask the owner.
 
 ## Goal
 
@@ -31,15 +31,42 @@ What the owner wants, so that choices can be made the way they would make them. 
 
 ## Phase 4
 
-An ambitious overhaul, not a reskin. Details are in the [roadmap](roadmap.md#phase-4-ground-up-ui-redesign).
+An ambitious overhaul, not a reskin. Details are in the [roadmap](roadmap.md#phase-4-ground-up-ui-redesign) and the [screen map](specs/screen-map.md).
 
-- **Onboarding:** 18+ check, season dates, watch choice and equipment
-- **Check-in labels** that match the player's watch
+**What was wrong:** it "looks like an early AI-generated prototype, not a product". Everything has the same visual weight, there are boxes inside boxes, text sizes and spacing are inconsistent, it shows codes instead of plain words, and it has no identity.
+
+**What it should feel like:** a polished training app, the way Strava and Garmin Connect do.
+
+- **One obvious next action per screen,** and details on tap
+- **Strong type:** big numbers and only a few text sizes, on one spacing scale
+- **A restrained palette,** with pillar colors as accents, and one icon set
+- **Mood:** focused and calm while training, with bold type and color when a day is finished or a streak grows. A light touch of ultimate culture in the wording, but **never jokes or slang mid-workout, or around pain, illness or injury.**
+- **Dark by default,** with a light theme to choose for sunny fields
+
+**Identity**
+
+- **Teal #2EE6C8 on near-black, disc flight lines, and jersey-style condensed numerals.** No field motif.
+- **No mascot.** Outside reviewers voted against one: Breakside's mark must sit comfortably beside any team's own logo.
+- **Logo:** a heavy, slanted B cut by a flight path (concept B3), with the BREAKSIDE wordmark cut the same way. See the [brand brief](brand-brief.md).
+- **The owner may hire a designer** for the final logo, so logos live in one folder and can be swapped without code changes.
+
+**Choices**
+
+- **Today:** direction A, with direction B's big moments
+- **Tabs:** Today, Plan and Progress, with everything else behind the avatar
+- **Workouts:** one exercise at a time. Set by set for lifts and full-rest sprints, one tap for the rest
+- **Check-in:** a row on Today above the workout, answered in place, always skippable, with labels that match the player's watch
+- **Streak:** weeks on plan. Rest days, Easy days, days off and injury skips keep it
+- **Training score:** how much of your plan you did over the last 4 weeks
+- **Onboarding:** 18+ check, season dates, watch choice, equipment and training goal
 - **A branded loading screen** that never delays today's workout, and a welcome message
-- **A clean day view,** with long blocks such as landing and the practice warm-up shown as one grouped item
-- **Streaks and a training score** that reward following the plan. Rest days, Easy days and injury skips keep a streak.
-- **Small animations** that respect reduce-motion
-- **Haptics only if reliable.** They [aren't on iPhone](roadmap.md#haptics) as of 2026-12-24, so v1.0 has none.
+- **Long blocks** such as landing and the practice warm-up shown as one grouped item
+
+**Motion matters a lot.** The app should feel alive: screens slide or fade, ticks are satisfying, lists reflow smoothly, numbers count up, the rest timer drains, and finishing a day or growing a streak gets a small celebration. Quick, springy, never slowing a workout, and **off when reduce-motion is on.** View Transitions and CSS first, then Motion or AutoAnimate, copied into the app.
+
+**Haptics** on ticks and completions wherever the phone supports them. [iPhones can do very little](roadmap.md#haptics).
+
+**The owner signs off on how screens look** before they merge: the [build order](roadmap.md#phase-4-build-order) says which.
 
 ## Release
 

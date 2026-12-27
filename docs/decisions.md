@@ -6,6 +6,27 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### The new design is dark, calm and built around one next action
+
+Decided by the owner on 2026-12-27, after an interview and [three mockups](design/today/). The full list is in the [owner preferences](owner-preferences.md#phase-4).
+
+- **Today follows direction A,** where the flight path of a disc runs through the day's parts. Direction B's full-teal color and giant numerals are kept for finishing a day and growing a streak.
+- **Three tabs:** Today, Plan and Progress. Settings, the exercise library and the guide sit behind the avatar.
+- **A session player** shows one exercise at a time.
+- **The logo is a slanted B cut by a flight path** (concept B3), with a matching wordmark. A designer may draw the final version from the [brand brief](brand-brief.md). No mascot: it could clash with a team's own.
+- **Haptics are used where they work.** This replaces "v1.0 has none", because an iPhone can still tick on a real tap.
+- **Sign-off pull requests wait for the owner.** The checks can't judge how something looks.
+
+### The streak counts weeks, and the score covers four
+
+The owner chose both on 2026-12-27. The numbers are our judgment (tier C).
+
+- **Weeks, not days:** one missed session doesn't wipe out months, so there is less pressure to train when you shouldn't.
+- **A week is on plan** at 75% of the work it still expected, or with no more than one training day missed and at least one done. The second part is for Light and Regular plans, where one missed session is a large share of the week.
+- **A week with nothing expected holds the streak:** illness, time away or a tournament neither grows nor breaks it.
+- **The app never warns that a streak is at risk.** That would push a tired or hurt player to train.
+- **The score counts the same work a trained week does,** so it moves with the player's stage. Conditioning and throwing don't count toward it, though the warm-ups and arm care on those days do.
+
 ### Players choose a training goal
 
 Decided by the owner on 2026-12-25, with the safety answers below on 2026-12-26. Built in [PR 26](plans/pr-26.md).
