@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Logos live in one folder, and the page is the brand's near-black
 
-Decided 2026-12-27, in Phase 4's second pull request ([plan](plans/phase-4-brand-files.md)). The owner signs it off.
+Decided 2026-12-27, in Phase 4's second pull request ([plan](plans/phase-4-brand-files.md)). The owner approved [how it looks](design/approved/).
 
 - **Every logo and icon is in [`brand/`](../brand/README.md), named by where it goes.** Replacing a file changes the app with no code. The app sets only a logo's height, so a new one can have any proportions.
 - **On phones the header shows the mark alone,** as the brand brief says. Wide screens and the privacy page show the mark beside the wordmark. "Ultimate Training" is gone from the header.
