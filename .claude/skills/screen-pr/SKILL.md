@@ -1,0 +1,57 @@
+---
+name: screen-pr
+description: Brief and build loop for a Phase 4 pull request that changes what players see. Use when planning or building any screen, sheet, icon or motion in the Phase 4 build order.
+---
+
+# Screen pull request
+
+This adds to the build routine in `CLAUDE.md`. The reasons are in `docs/research/ui-craft.md`.
+
+## 1. Write the brief
+
+Put this at the top of `docs/plans/phase-4-<name>.md`. Keep it under a page, and link to the screen map instead of copying it.
+
+```markdown
+## Brief
+- **Job:** the one question this screen answers. The one next action.
+- **Match:** the image to match, and the screen map section.
+- **Real content:** a typical day, the longest names and numbers, and the emptiest case.
+- **States to screenshot:** each one that applies, at 390 px, and the tightest at 320 px.
+- **Parts used:** from the design system. Anything new, and why nothing existing works.
+- **Motion and haptics:** what moves, what it tells the player, and what happens with reduce-motion on.
+- **Must not change:** saved data, exercise IDs and order, safety wording, and what else is at risk.
+- **Done when:** checks that pass or fail.
+```
+
+**The image to match** is the approved screenshot of this screen, or else the closest one in `docs/design/approved/`, or else `docs/design/today/a-flight-path.html` (`b-jersey.html` for big moments). For a new layout, build it with fixed content first and check that before wiring it up.
+
+**States to consider:** first use, typical, longest, all done, Easy, Lighter, injury limit, rest or off day, no signal, signed out, and light theme once it exists.
+
+## 2. Build
+
+- Use the design system's variables for every color, text size, space, corner and duration. If one is missing, add it there with a reason.
+- One obvious next action. Details on tap. Group with space before adding a line, and with a line before adding a box.
+- Every pillar color comes with its icon or name.
+- Write what the player does or sees, in plain words. A button and what follows it use the same word.
+- Motion answers a tap or shows what changed. Nothing fades in only to look alive.
+- Avoid identical cards, small all-caps labels, "A · B · C" strings, monospaced data, arrows on buttons, and one colored word in a heading.
+- Remove one thing before calling it finished.
+
+## 3. Look and compare
+
+1. Run `npm run check:screens` (from PR 3 on) and fix what it finds. Before PR 3, take the screenshots with Playwright.
+2. Put your screenshot beside the image to match. **List the differences first,** then fix them: hierarchy, spacing, text size, color, alignment, content.
+3. Repeat, at most three rounds. If it still isn't right, the brief or the layout is wrong: go back to it.
+
+Use normal-size screenshots (`deviceScaleFactor: 1`) for your own checks, and 2 for the ones the owner sees.
+
+## 4. Get it judged
+
+1. For a sign-off pull request, run the `design-critic` subagent once. Give it the plan and up to six images, the one to match first. If that agent type isn't available, give a new subagent the text of `.claude/agents/design-critic.md`.
+2. Fix every "Must fix". For anything else you leave, say why in the pull request.
+3. Run it again only if the layout was redone.
+4. Then do the usual change review, and the sign-off pack.
+
+## 5. After the owner's yes
+
+Before merging, save the approved screenshots in `docs/design/approved/<screen>-<state>.png`, at normal size. If the owner asked for a change that applies to every screen, add it to the design system or to this skill, so it isn't asked for twice.

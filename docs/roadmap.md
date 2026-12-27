@@ -63,7 +63,7 @@ One screen or feature per pull request, in this order, following the [build rout
 |---|---|---|---|
 | 1 | **Preview links** | Each sign-off pull request gets its own web address, so motion and touch can be tried on a real phone. Sync stays off there, so a preview never touches real data | Owner merges: it uses the deploy key |
 | 2 | **Brand files** | Every logo and icon in one `brand/` folder, named by use. The app reads them from there, so a designer's final files can replace them with no code change. The B3 mark and wordmark from the [brand brief](brand-brief.md) until then: app icon, header and theme color | **Yes** |
-| 3 | **Design system** | Color, type, spacing, buttons, sheets and one icon set, with light-theme slots from the start. A sample page for review. Today's screens pick up the new colors and type | **Yes** |
+| 3 | **Design system** | Color, type, spacing, buttons, sheets and one icon set, with light-theme slots from the start. A sample page for review. Today's screens pick up the new colors and type. [Done when](#design-system-done-when) | **Yes** |
 | 4 | **Motion and haptics** | The shared tools every later screen uses: transitions, springs, list changes, reduce-motion, and haptics. [Details](#motion) | **Yes,** and a test on a real iPhone and Android phone |
 | 5 | **Three tabs** | Today, Plan and Progress, the avatar and *You*. The old screens move into their new homes unchanged | **Yes** |
 | 6 | **Grouped parts** | The rule that turns a day's exercises into parts, with tests over many schedules. IDs, order and ticks don't change. Nothing visible yet | |
@@ -96,12 +96,27 @@ One screen or feature per pull request, in this order, following the [build rout
 
 A sign-off pull request stays open until the owner says yes in the pull request or the session. It contains:
 
-- screenshots at 390 px of every state that changed, beside the old screen
+- screenshots at 390 px of every state that changed, beside the old screen and the image it had to match
 - a short recording of anything that moves, and one with reduce-motion on
 - the preview link
 - a list of any choices made along the way
 
-The checks and both reviewer passes still run first, so the owner only judges how it looks and feels.
+The checks, both reviewer passes and the [design critic](research/ui-craft.md#2-subagents) still run first, so the owner only judges how it looks and feels.
+
+#### Design system: done when
+
+PR 3 is finished when all of these pass, on dark and with the light theme's colors:
+
+- **Text passes WCAG AA:** 4.5:1, or 3:1 for large text (24 px, or 18.66 px bold). This is checked for every pair of text and background colors the system allows, including text on buttons and dimmed text.
+- **Icons and shapes that carry meaning reach 3:1** against what is behind them.
+- **Every pillar color comes with an icon or a label,** everywhere it appears. A color never stands alone.
+- **A color-blindness simulation was looked at** for red-, green- and blue-blind sight and in gray, on the sample page and on Today. Each pillar can be told apart in every one. **Check Prevention's yellow next to Orange first,** then Skill next to Blue, which [measured even closer](research/ui-craft.md#5-pillar-colors-today).
+- **The new shades of the pillar colors are chosen from those checks.** Red, Skill and Blue are too dark for small text today.
+- **`npm run check:screens` exists.** It opens the main screens at 390 and 320 px, saves screenshots, and fails on accessibility errors, console errors, sideways scroll, or tap areas under 44 px.
+- **A test fails when a new screen uses its own color, text size or spacing** instead of the system's.
+- **One icon set is in the app,** with its license ([Tabler](research/ui-craft.md#3-libraries), plus our own disc).
+
+The simulation pictures go in the sign-off pack.
 
 #### Motion
 

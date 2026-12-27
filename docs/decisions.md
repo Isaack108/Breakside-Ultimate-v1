@@ -6,6 +6,16 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Screens are briefed, measured and judged the same way
+
+Decided 2026-12-27, from [research the owner asked for](research/ui-craft.md). Which tools to use is our judgment.
+
+- **One skill briefs every screen,** and each approved screen becomes the picture the next one matches.
+- **A design critic runs once** on each sign-off pull request. It sees only pictures and the brief, on a cheaper model, because usage is limited.
+- **Accessibility is checked by a script,** not a subagent.
+- **No design plugins.** Anthropic's frontend-design skill looks for a new look each time; the useful rules are in ours.
+- **A pillar color always comes with an icon or label** (owner). Color-blind players can't tell Prevention from Orange, or Skill from Blue.
+
 ### The new design is dark, calm and built around one next action
 
 Decided by the owner on 2026-12-27, after an interview and [three mockups](design/today/). The full list is in the [owner preferences](owner-preferences.md#phase-4).
