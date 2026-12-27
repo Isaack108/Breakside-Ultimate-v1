@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### The real parts move, and one switch stops them all
 
-Decided 2026-12-27, in Phase 4's fourth pull request ([plan](plans/phase-4-motion-and-haptics.md)). Our judgment, waiting for the owner's sign-off on real phones.
+Decided 2026-12-27, in Phase 4's fourth pull request ([plan](plans/phase-4-motion-and-haptics.md)). Our judgment. The owner approved it on 2026-12-27.
 
 - **No View Transitions and no library.** The owner's preference was "View Transitions and CSS first". A view transition covers the page with a picture and blocks taps until it ends, and quick ticks are the app's most common taps. The browser's Web Animations and CSS move the real parts instead, so a tap always lands.
 - **Every duration is a token, and reduce-motion sets them all to 0.** `js/ui/motion.js` reads the same tokens as the CSS. A test fails if any other file animates.
