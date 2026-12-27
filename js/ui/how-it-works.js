@@ -128,7 +128,7 @@ export function renderHowItWorks(){
       <p><b style="color:var(--ink)">No gym:</b> the day keeps its lifts, with dumbbells or with your bodyweight and a loaded backpack. Or lift another day, if a safe one is free that week.</p>
       <p><b style="color:var(--ink)">No field:</b> the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, the field work you have left comes off and isn't moved.</p>
       <p><b style="color:var(--ink)">Something hurts:</b> today it opens the check-in, and on a later day the injury limits.</p>
-      <p><b style="color:var(--ink)">Something else:</b> swap the day's main work for another kind. What comes off goes on another day if one is safe; if it can't fit, the week says so. A lift you swap in is one of the week's lifts. Game and practice days have nothing to swap: the session is the training.</p>
+      <p><b style="color:var(--ink)">Something else:</b> swap the day's main work for another kind. What comes off goes on another day if one is safe; if it can't fit, the week says so. A lift you swap in is one of the week's lifts, so it is offered only while the week has one left and none is next door. A day you have started, or that is over, keeps its work. Game and practice days have nothing to swap: the session is the training.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Kinds of Day</h3>

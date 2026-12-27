@@ -386,9 +386,9 @@ Phase 3, part 6 ([plan](plans/phase-3-swaps.md)), built. The ⇄ button asks wha
 - **No field plans the week again,** without sprints, hard cuts, hard jumps, games or disc work on that day. So everything it moves follows the same rules as any other plan. It can turn into a lift day or a rest day.
 - **Landing drills stay without a field,** because they are prevention and take a few metres. Tempo runs stay too: any path will do.
 - **All field work needs a field** (tier C), even jumps that could be done elsewhere. A new sprint or disc drill counts by itself, and so does conditioning of a kind listed in `equipment.js`.
-- **A day already started owes nothing.** Whatever isn't done comes off when the field is gone, and isn't moved. Otherwise half a sprint session today would bring a whole one tomorrow. For the same reason *Lift another day* and *Something else* are hidden once anything but the warm-up is ticked.
+- **A day already started owes nothing.** Whatever isn't done comes off when the field is gone, and isn't moved. Otherwise half a sprint session today would bring a whole one tomorrow. For the same reason *Lift another day* and *Something else* are hidden once anything but the warm-up is ticked, or a set is logged, and on finished days. What moved to another day before the start stays there.
 - **Something hurts goes to the check-in today,** and to the injury limits for a later day. There are no separate rules for pain.
-- **A swapped-in lift is one of the week's lifts.** Before, it was a third. Swapped-in conditioning and disc work still don't count toward the week's.
+- **A swapped-in lift is one of the week's lifts.** Before, it was a third. It isn't offered once the week's lifts are done, or next to one. Swapped-in conditioning and disc work still don't count toward the week's.
 - **A low check-in counts the same before or after a swap.** Before, swapping out sprints and then checking in Easy still put full sprints on the next day.
 - **A practice set after the week was planned, then a low check-in,** still leaves the day's sprints owed. The practice moved them, not the check-in.
 - **Setting a practice or game clears No field and Lift another day.** No gym stays, for a lift after practice.

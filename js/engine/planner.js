@@ -427,8 +427,16 @@ export function computeCustomWeek(dates){
   if(started.length) redTarget = lowHalves.concat(halvesLeft > lowHalves.length ? { part: otherHalf(started[0].part) } : []).reduce((s, x)=>s + halfUnits(targetsRequested.redTarget, x.part), 0);
   else if(lowSpeed.some(x=>x.here ? !canSprint(x.d) : redTarget === targetsRequested.redTarget)) redTarget = 0;
 
-  // One that was missed doesn't close the week.
-  if(oneLift && info.some(d=>(d.fixed || d.liftSwapped) && d.counts.orange > 0 && !d.liftsGone && (d.dateStr >= todayStr || liftsTicked(d)))) orangeTarget = 0;
+  // Whether a lift swapped in here could be one of the week's lifts: those done, started or kept leave
+  // one to place, and none of them is next door. One that was missed doesn't close the week.
+  const liftSet = d => d.counts.orange > 0 && (d.liftSwapped || (d.fixed && !d.liftsGone && (d.dateStr >= todayStr || liftsTicked(d))));
+  const nextWeeks = date => info.some(d=>d.dateStr === date) ? false : ((planCache[date] || {}).counts || {}).orange > 0;
+  info.forEach(d=>{
+    const others = info.filter(x=>x !== d && liftSet(x));
+    d.liftFits = others.length < (oneLift || targetsRequested.orangeTarget < 4 ? 1 : 2) && targetsRequested.orangeTarget > 0 &&
+      ![-1, 1].some(n=>others.some(x=>x.idx === d.idx + n) || nextWeeks(addDays(d.dateStr, n)));
+  });
+  if(oneLift && info.some(liftSet)) orangeTarget = 0;
 
   const unplaced = {orange:0, red:0, blue:0, skill:0};
   const totalLoad = d => Object.keys(d.counts).reduce((s,k)=> s + d.counts[k] * (LOAD_WEIGHT[k]||1), 0);

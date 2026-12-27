@@ -6,7 +6,7 @@ import { levelSet } from '../engine/calendar.js';
 import { equipmentEntry, equipmentNeeded, hasGym, lacksOn, needsField, onDay } from '../engine/equipment.js';
 import { catsForPlan } from '../engine/limits.js';
 import { changeDay, dayBegun, setGear } from '../engine/week.js';
-import { daySubstitutions, todayStr } from '../storage/state.js';
+import { daySubstitutions, planCache, todayStr } from '../storage/state.js';
 import { $, $$, toast } from './dom.js';
 import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
@@ -25,14 +25,18 @@ function gymChoices(d, begun){
     { key:'dumbbells', label:'Dumbbells only', desc:'The same kinds of lift, with dumbbells' },
     { key:'none', label:'No equipment', desc:'With your bodyweight and a loaded backpack' }
   ].map(o=>Object.assign(o, { on: gear === o.key, apply: ()=>setGear(dateStr, o.key), off: ()=>setGear(dateStr, null) }));
+  if(!lifts) atHome[1].desc = 'Takes out what needs a gym, or puts something else in its place';
   // Only a player with more than that can be without it for a day.
-  const mine = gear || rows.some(r=>equipmentNeeded(r.ex)) ? atHome.filter(o=>o.on || o.key === 'none' || equipmentEntry().has === 'gym') : [];
-  const move = noLifts || (lifts && !begun) ? [{ key:'lift', label:'Lift another day', desc:'If a safe day is free this week', on: noLifts,
+  const mine = gear || rows.some(r=>equipmentNeeded(r.ex)) ? atHome.filter(o=>o.on || o.key === 'none' || (lifts && equipmentEntry().has === 'gym')) : [];
+  // Once a day is started its lift stays where it went.
+  const move = !begun && (noLifts || lifts) ? [{ key:'lift', label:'Lift another day', desc:'If a safe day is free this week', on: noLifts,
     apply: ()=>changeDay(dateStr, { noLifts: true, swap: null }), off: ()=>changeDay(dateStr, { noLifts: false }) }] : [];
   return mine.concat(move);
 }
 function fieldChoices(d, begun){
   const { dateStr } = d, { noField } = lacksOn(dateStr);
+  // A started day only gets back what it still holds.
+  if(noField && begun && !((planCache[dateStr] || {}).whole || []).some(r=>needsField({ id: r.exId }))) return [];
   // A practice, game or pickup has a field.
   if(!noField && (levelSet(dateStr) > 0 || !(d.fullRows || d.rows || []).some(r=>needsField(r.ex)))) return [];
   return [{ key:'field', label:'No field', on: noField,
@@ -61,7 +65,7 @@ function pillarChoices(d, primary){
   // No throwing or footwork in the easy weeks after a season.
   // Nor conditioning in a long taper, or lifts close to a tournament.
   // Nor anything limits, or what the day lacks, leave none of.
-  return options.filter(o=>catsForPlan(o.color).length > 0 && (o.color !== 'skill' || d.phase !== 'postseason') && (o.color !== 'blue' || !d.taper) && (o.color !== 'orange' || !d.liftsClosed))
+  return options.filter(o=>catsForPlan(o.color).length > 0 && (o.color !== 'skill' || d.phase !== 'postseason') && (o.color !== 'blue' || !d.taper) && (o.color !== 'orange' || (d.liftFits && !d.liftsClosed)))
     .map(o=>({ key:'swap-' + o.color, label: COLORS[o.color].label, desc:o.desc, on: !!current && current.substituteColor === o.color, off: ()=>changeDay(dateStr, { swap: null }),
       apply: ()=>changeDay(dateStr, { swap: { originalColor: primary, originalUnits: units, substituteColor: o.color, substituteUnits: units } }) }));
 }
@@ -71,15 +75,15 @@ const PAIN_INTRO = 'Mark what hurts, and the plan works around it from today unt
 // `openCheckIn` shows the check-in on the screen the dialog was opened from.
 export async function openSubstitute(d, openCheckIn){
   const modal = $('#hp-substitute-modal'), body = $('#hp-substitute-body'), opener = document.activeElement, { dateStr } = d;
-  const over = dateStr < todayStr, begun = !over && await dayBegun(dateStr), current = daySubstitutions[dateStr];
+  const off = d.status.isOff, over = dateStr < todayStr, begun = !over && await dayBegun(dateStr), current = daySubstitutions[dateStr];
   const primary = current ? current.originalColor : ['orange','red','blue','skill'].find(c=>d.counts[c] > 0), playing = d.cls === 'blocked' && !current;
   const groups = onDay(dateStr, ()=>[
-    { title:'No gym?', choices: over ? [] : gymChoices(d, begun) },
-    { title:'No field?', choices: over ? [] : fieldChoices(d, begun) },
+    { title:'No gym?', choices: over || off ? [] : gymChoices(d, begun) },
+    { title:'No field?', choices: over || off ? [] : fieldChoices(d, begun) },
     { title:'', choices: over ? [] : [{ key:'hurts', label:'Something hurts', on:false,
       desc: dateStr === todayStr ? 'Say how sore you are and where in the check-in' : 'Set injury limits, from today on' }] },
-    { title:'Something else?', choices: playing || !primary || (begun && !current) ? [] : pillarChoices(d, primary),
-      note: primary && !playing && !begun ? 'Swap the day\'s main work. What comes off is planned on another day if one is safe.' : '' }
+    { title:'Something else?', choices: over || off || playing || !primary || begun ? [] : pillarChoices(d, primary),
+      note: 'Swap the day\'s main work. What comes off is planned on another day if one is safe.' }
   ].filter(g=>g.choices.length));
   const all = groups.flatMap(g=>g.choices), close = ()=>{
     modal.classList.remove('open');
@@ -87,8 +91,12 @@ export async function openSubstitute(d, openCheckIn){
     if(button) button.focus();
   };
   $('#hp-substitute-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
-  body.innerHTML = (d.status.isOff ? '' : playing ? '<p class="hp-day-state-note">The session is the training on a game, practice or tournament day, so its work isn\'t swapped. Not playing? Change what kind of day it is.</p>'
-      : begun ? '<p class="hp-day-state-note">You have started this day, so what you ticked stays.</p>' : over || primary ? '' : '<p class="hp-day-state-note">There is no main work on this day to swap.</p>') +
+  const { noField, noLifts } = lacksOn(dateStr);
+  const why = over ? 'This day is over, so its plan stays as it was.' : off ? 'This is a day off, so there is no work to change.'
+    : playing ? 'The session is the training on a game, practice or tournament day, so its work isn\'t swapped. Not playing? Change what kind of day it is.'
+    : begun ? 'You have started this day, so what you did stays.' + (noField || noLifts ? ' Work that moved to another day stays there.' : '')
+    : primary ? '' : 'There is no main work on this day to swap.';
+  body.innerHTML = (why ? '<p class="hp-day-state-note">' + why + '</p>' : '') +
     groups.map(g=>(g.title ? '<div class="hp-substitute-label">' + g.title + '</div>' : '') + (g.note ? '<p class="hp-day-state-note">' + g.note + '</p>' : '') +
       '<div class="hp-substitute-options">' + g.choices.map(o=>'<button type="button" class="hp-substitute-option' + (o.on ? ' selected' : '') + '" data-choice="' + o.key + '" aria-pressed="' + o.on + '">' +
         '<span class="hp-substitute-option-label">' + esc(o.label) + '</span><span class="hp-substitute-option-desc">' + esc(o.on ? 'Set. Tap to undo' : o.desc) + '</span></button>').join('') + '</div>').join('');

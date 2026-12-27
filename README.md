@@ -434,7 +434,7 @@ The same place has **Keep this workout**, for a day ahead that should stay exact
 - **No gym:** *Dumbbells only* or *No equipment* keeps the day's lifts, in versions you can do. *Lift another day* moves them if a safe day is free that week.
 - **No field:** the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, what's left of the field work comes off and isn't moved.
 - **Something hurts:** opens today's check-in. For a later day it opens the injury limits.
-- **Something else:** swap the day's main work for another kind. What comes off goes on another day that week if one is safe. A lift you swap in counts as one of the week's lifts. This isn't offered once you have started, or on game and practice days, where the session is the training.
+- **Something else:** swap the day's main work for another kind. What comes off goes on another day that week if one is safe. A lift you swap in counts as one of the week's lifts, so it is offered only while the week has one left and there is none the day before or after. You can't swap a day that is over or that you have started, or a game or practice day, where the session is the training.
 
 **Mark days off explicitly.** A day you simply ignore is recorded as a *missed
 session*, which pulls next week's volume down. A day marked off is understood as

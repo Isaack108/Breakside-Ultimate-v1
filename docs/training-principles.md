@@ -698,7 +698,7 @@ What a player can say about one day, with ⇄ (tier C unless marked):
 - **Once anything but the warm-up is ticked,** no field only takes work off, and none of it is owed.
 - **Something hurts** goes to the check-in or the injury limits.
 
-Swapping a day's main work for another kind plans the original work elsewhere in the week where it fits. A lift swapped in is one of the week's lifts, and the others are placed around it.
+Swapping a day's main work for another kind plans the original work elsewhere in the week where it fits. A lift swapped in is one of the week's lifts, and the others are placed around it. It is offered only while the week has one left to place and none is done, started or kept the day before or after. A day started or over can't be swapped.
 
 ## Every number, by confidence
 

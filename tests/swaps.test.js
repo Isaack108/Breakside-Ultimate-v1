@@ -248,3 +248,78 @@ test('taking a change back, or raising the check-in, gives the whole day back', 
     assert.deepEqual(summarize(await app.openWeek(MON)), was);
   }
 });
+
+// ---------- what the dialog offers ----------
+// The choices on a day, as the dialog works them out.
+const offers = async (app, date) => {
+  const w = await app.openWeek(app.call('mondayOf', date)), d = day(w, date), begun = await app.call('dayBegun', date);
+  const primary = ['orange', 'red', 'blue', 'skill'].find(c => d.counts[c] > 0);
+  return app.call('onDay', date, () => app.call('gymChoices', d, begun).concat(app.call('fieldChoices', d, begun), begun || !primary ? [] : app.call('pillarChoices', d, primary)).map(c => c.key));
+};
+
+test('a day counts as started by a check-in\'s stand-in or a logged set, and then owes nothing', async () => {
+  const START = {
+    'a stand-in': async (app, date) => { await app.checkIn(date, 'lighter'); await app.tick(date, r => r.color === 'orange' && /:easier$/.test(r.slotKey)); },
+    'a logged set': async (app, date) => { const r = lifts(await app.openWeek(MON), date)[0]; await app.call('logSet', date, r.slotKey, r.ex.id, { weight: 60, reps: 6 }); }
+  };
+  for(const [name, start] of Object.entries(START)){
+    const app = await open({ tier: 'advanced' }), date = liftDays(await app.openWeek(MON))[0];
+    await reach(app, date);
+    assert.equal(await app.call('dayBegun', date), false);
+    await start(app, date);
+    assert.equal(await app.call('dayBegun', date), true, name);
+    const rest = units(await app.openWeek(MON), date);
+    assert.ok(!(await offers(app, date)).some(k => k === 'lift' || k.startsWith('swap-')), name);
+    await change(app, date, { noField: true });
+    const w = await app.openWeek(MON);
+    assert.deepEqual(units(w, date), rest, name);
+    assert.ok(lifts(w, date).length, name + ': the lifts stay');
+  }
+});
+
+test('a lift is offered only while the week has one left to place, and not next to another', async () => {
+  for(const settings of [{ tier: 'build' }, { tier: 'build', seasonPhase: 'inseason', goalPicks: [{ from: '2025-06-02', goal: 'light' }] }]){
+    const app = await open(settings);
+    let most = liftDays(await app.openWeek(MON)).length, seen = 0;
+    for(let i = 0; i < 7; i++){
+      const date = app.call('addDays', MON, i);
+      await reach(app, date);
+      const w = await app.openWeek(MON);
+      if(day(w, date).counts.blue > 0 && !day(w, date).counts.orange){
+        seen++;
+        if((await offers(app, date)).includes('swap-orange')){
+          await app.swapDay(date, 'orange');
+          const after = await app.openWeek(MON), had = liftDays(after);
+          assert.ok(had.length <= most, date + ' ' + summarize(after).join(' | '));
+          assert.ok(!had.includes(app.call('addDays', date, -1)), date + ': the day after a lift');
+          await app.swapDay(date, null);
+        }
+      }
+      await app.tick(date, () => true);
+    }
+    assert.ok(seen, 'some conditioning');
+  }
+});
+
+test('the dialog offers what fits the day', async () => {
+  const app = await open({ tier: 'build' }), w = await app.openWeek(MON), date = liftDays(w)[0];
+  const got = await offers(app, date);
+  for(const k of ['dumbbells', 'none', 'lift']) assert.ok(got.includes(k), k);
+  assert.ok((await offers(app, MON)).includes('field'));
+  // With no lifts, no talk of dumbbell lifts.
+  for(const d of w.days.filter(x => !lifts(w, x.dateStr).length)) assert.ok(!(await offers(app, d.dateStr)).some(k => k === 'dumbbells' || k === 'lift'), d.dateStr);
+  // A choice made before the day started can't be taken back once it has.
+  await change(app, MON, { noField: true });
+  assert.ok((await offers(app, MON)).includes('field'));
+  await change(app, date, { noLifts: true });
+  assert.ok((await offers(app, date)).includes('lift'));
+  await reach(app, date);
+  await app.tick(date, r => !['warm_up'].includes(r.catKey));
+  assert.ok(!(await offers(app, date)).includes('lift'));
+  // One made after can, because the day still holds the work.
+  const later = await open();
+  await later.openWeek(MON);
+  await later.tick(MON, r => r.catKey === 'acceleration');
+  await change(later, MON, { noField: true });
+  assert.ok((await offers(later, MON)).includes('field'));
+});
