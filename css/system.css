@@ -60,12 +60,12 @@ button, input, select, textarea { font-family:inherit; }
 /* Everything you can press gives a little and springs back. While it is smaller its tap area is
    bigger, so a tap on the very edge still counts */
 .button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
-.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .hp-sync-pill, .hp-cal-cell {
+.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell {
   position:relative; -webkit-tap-highlight-color:transparent; transition:transform var(--slow) var(--spring), background var(--fast), color var(--fast); }
 :is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
-.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .hp-sync-pill, .hp-cal-cell):active:not(:disabled, .empty) { transform:scale(var(--press)); }
+.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell):active:not(:disabled, .empty) { transform:scale(var(--press)); }
 :is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
-.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .hp-sync-pill, .hp-cal-cell):active::after { content:''; position:absolute; inset:-5%; }
+.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell):active::after { content:''; position:absolute; inset:-5%; }
 
 /* A link that is a button, in the color that means "you can tap this" */
 .link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
@@ -120,6 +120,58 @@ a { color:var(--accent); }
 .tag, .hp-chip, .hp-badge, .hp-adv-badge, .hp-lim-badge, .hp-event-type-tag { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
 .tag.good .icon, .hp-chip.good .icon, .hp-badge.pass .icon { color:var(--accent); }
 .tag.bad .icon, .hp-chip.bad .icon, .hp-badge.fail .icon, .hp-lim-badge.skip .icon { color:var(--alert); }
+
+/* A list of rows, some of which open a page: the name, what it is set to, and an arrow */
+.list { margin-top:var(--space-5); }
+.list h3 { margin:0; font-weight:400; font-size:var(--text-s); }
+.row.tap { width:100%; padding-left:0; padding-right:0; border-width:0 0 1px; border-color:var(--line); background:none; color:var(--ink); font-size:var(--text-m); text-align:left; text-decoration:none; cursor:pointer; }
+.row.tap:last-child { border-bottom:0; }
+.row.tap .quiet { text-align:right; }
+.row.tap .icon { color:var(--dim); }
+.row.tap:active { background:var(--surface); }
+
+/* ---------- the frame: header, tabs and pages ---------- */
+.top { position:relative; z-index:11; display:flex; align-items:center; gap:var(--space-2); min-height:var(--tap); margin-bottom:var(--space-4); }
+/* Only the height is set, so a new logo in brand/ can have any proportions */
+.logo { margin:0; font-size:var(--text-m); }
+.logo img { display:block; height:28px; }
+.top-right { display:flex; align-items:center; margin-left:auto; }
+/* On a page, Back takes the header's place and stays in reach. Messages go below it */
+.top.on-page { position:sticky; top:0; margin-top:calc(-1 * env(safe-area-inset-top)); padding-top:env(safe-area-inset-top); background:var(--bg); }
+#husky-root:has(.top.on-page) .hp-toasts { top:calc(var(--tap) + var(--space-6) + env(safe-area-inset-top)); }
+.top #back, .top.on-page > :not(#back) { display:none; }
+.top.on-page #back { display:inline-flex; font-size:var(--text-m); }
+/* A button with only an icon or a letter. The circle in it is smaller than its tap area */
+.round { display:flex; align-items:center; justify-content:center; width:var(--tap); height:var(--tap); padding:0; border:0; background:none; color:var(--dim); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.round[hidden] { display:none; }
+.round.bad { color:var(--alert); }
+.avatar { justify-content:flex-end; color:var(--ink); }
+.avatar > span:first-child { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:var(--surface); font-weight:600; font-size:var(--text-m); }
+
+.tabs { isolation:isolate; display:flex; margin-bottom:var(--space-5); padding:var(--space-1); border-radius:var(--radius-m); background:var(--surface); }
+.tab { position:relative; display:flex; flex:1 1 0; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--tap); padding:0; border:0; background:none; color:var(--dim); font-weight:500; font-size:var(--text-s); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.tab.active, .tab:hover, .tab:active { color:var(--ink); }
+.tab.active .icon { color:var(--accent); }
+/* Behind the open tab. It slides to the next one */
+.tab-mark { position:absolute; inset:0; z-index:-1; border-radius:var(--radius-s); background:var(--raised); }
+/* No check-in yet today */
+.needs-checkin::after { content:''; width:8px; height:8px; border-radius:50%; background:var(--accent); }
+@media (max-width:560px) {
+  /* A bar at the bottom, within reach of a thumb */
+  .tabs { position:fixed; left:0; right:0; bottom:0; z-index:950; margin:0; padding:var(--space-1) var(--space-1) calc(var(--space-1) + env(safe-area-inset-bottom)); border-top:1px solid var(--line); border-radius:0; background:var(--bg); }
+  .tab { flex-direction:column; gap:0; min-height:52px; }
+  .tab-mark { inset:1px auto auto calc(50% - 24px); width:48px; height:26px; border-radius:var(--radius-pill); }
+  .needs-checkin::after { position:absolute; top:2px; left:calc(50% + 12px); }
+}
+@media (min-width:561px) { .logo img { height:40px; } }
+
+/* One tab or page at a time. A tab fades in, and a page slides */
+.screen { display:none; }
+.screen.active { display:block; }
+.screen.active.fades:not(#panel-plan), .fades > .plan-view { animation:fade-in var(--fast); }
+.screen > .title-m { margin-bottom:var(--space-4); outline:0; }
+/* It stays in reach, below the status bar: the week opens scrolled down to today */
+.plan-switch { position:sticky; top:0; z-index:10; margin:calc(-1 * env(safe-area-inset-top)) 0 var(--space-2); padding:calc(var(--space-2) + env(safe-area-inset-top)) 0 var(--space-2); background:var(--bg); }
 
 /* ---------- notes ---------- */
 /* A warning or a safety note: always --ink, with the triangle, and never under --text-s */

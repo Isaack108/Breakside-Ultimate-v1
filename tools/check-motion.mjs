@@ -66,6 +66,7 @@ const press = async (page, selector, n) => page.touchscreen.tap(...await middle(
 const center = (page, selector) => page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 const settle = page => page.waitForFunction(() => !document.getAnimations().length && !document.querySelector('.leaving, .growing, .next-ring'));
 const sleep = ms => new Promise(done => setTimeout(done, ms));
+const TODAY = '.tab[data-tab="day"]', PLAN = '.tab[data-tab="plan"]';
 const BOX = '#hp-dv-rows [data-role="check"]';
 // Finishes the day but for its last exercise.
 const allButOne = async page => { const n = await page.locator(BOX).count(); for(let i = 0; i < n - 1; i++) await page.locator(BOX).nth(i).evaluate(el => el.click()).then(() => page.waitForFunction(want => document.querySelectorAll('#hp-dv-rows .hp-checkbox.checked').length === want, i + 1)); await settle(page); };
@@ -84,7 +85,7 @@ check('Next tapped three times quickly goes three days on', {}, async page => {
   is(await page.inputValue('#hp-dv-pick'), '2026-03-14', 'the day');
 });
 check('a tap on the new page counts while it slides in', {}, async page => {
-  await page.click('.hp-tab[data-panel="week"]'); await settle(page);
+  await page.click(PLAN); await settle(page);
   await page.evaluate(() => scrollTo(0, 0));
   await press(page, '#hp-week-next'); await sleep(150);
   await press(page, '#hp-setup-head');
@@ -131,9 +132,9 @@ check('a tap ends the flight and still counts', {}, async page => {
   is(await ticks(page), n - 1, 'the number of ticks after unticking the last one');
   is(await page.locator('#hp-dv-rows .day-end').count(), 0, 'the number of teal blocks');
 });
-check('finishing the day from the Week tab flies too', {}, async page => {
+check('finishing the day from the week flies too', {}, async page => {
   await allButOne(page);
-  await page.click('.hp-tab[data-panel="week"]'); await settle(page);
+  await page.click(PLAN); await settle(page);
   await page.locator('.hp-day.today [data-role="check"]').last().click();
   await page.waitForSelector('#hp-days .day-end.flying');
   is(await page.textContent('#hp-said'), 'All 7 done.', 'what a screen reader hears');
@@ -154,7 +155,7 @@ check('an answer about pain counts before it is saved', {}, async page => {
 check('the disc does not fly when a finished day is opened again', {}, async page => {
   await page.locator('#hp-dv-all').evaluate(el => el.click());
   await page.waitForSelector('.day-end'); await settle(page);
-  await page.click('.hp-tab[data-panel="week"]'); await page.click('.hp-tab[data-panel="day"]');
+  await page.click(PLAN); await page.click(TODAY);
   is(await page.locator('#hp-dv-rows .day-end').count(), 1, 'the number of teal blocks');
   is(await page.locator('.flying').count(), 0, 'the number of flights');
 });
@@ -170,9 +171,10 @@ const tour = [
   ['open a sheet', page => page.locator('[data-role="day-state"]').first().click()], ['close it', page => page.keyboard.press('Escape')],
   // Nothing new shows until both are answered.
   ['answer the check-in', async page => { await page.locator('#hp-dv-feel [data-q="feel"][data-v="2"]').click(); await page.locator('#hp-dv-feel [data-q="freshness"][data-v="3"]').click(); }],
-  ['week', page => page.click('.hp-tab[data-panel="week"]')], ['close today', page => page.locator('.hp-day.today .hp-day-head').click({ position: { x: 20, y: 20 } })],
-  ['calendar', page => page.click('.hp-tab[data-panel="calendar"]')], ['next month', page => page.locator('#hp-cal-next').click()],
-  ['athlete', page => page.click('.hp-tab[data-panel="athlete"]')], ['exercises', page => page.click('.hp-tab[data-panel="bank"]')], ['a how-to there', page => page.locator('.hp-bank-ex').first().click()]
+  ['week', page => page.click(PLAN)], ['close today', page => page.locator('.hp-day.today .hp-day-head').click({ position: { x: 20, y: 20 } })],
+  ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.locator('#hp-cal-next').click()],
+  ['progress', page => page.click('.tab[data-tab="progress"]')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],
+  ['exercises', page => page.click('#you-library')], ['a how-to there', page => page.locator('.hp-bank-ex').first().click()], ['back twice', async page => { await page.click('#back'); await sleep(60); await page.click('#back'); }]
 ];
 // Classes that only say what has just moved, and leftovers, don't count.
 const pageNow = page => page.evaluate(() => {
@@ -202,6 +204,50 @@ async function take(name, still, out){
   fs.renameSync(await video.path(), path.join(OUT, out));
   return seen;
 }
+// ---------- pages, and the phone's Back ----------
+const at = page => page.evaluate(async () => (await import('./js/ui/panels.js')).activePanel());
+const height = page => page.evaluate(() => Math.round(scrollY));
+// How many of the app's own steps are in the browser's history: none, once every page is closed.
+const deep = page => page.evaluate(() => ((history.state || {}).pages || []).length);
+check('a tap on a tab counts while a page slides in', {}, async page => {
+  await page.click('#you-button'); await sleep(80); await press(page, PLAN);
+  await settle(page); await sleep(150);
+  is(await at(page), 'week', 'the screen'); is(await deep(page), 0, 'the number of pages open');
+  await page.click('#you-button'); await settle(page); is(await at(page), 'you', 'the screen');
+});
+check('Back tapped twice quickly closes two pages, at the height each was left', {}, async page => {
+  await page.click('.tab[data-tab="progress"]'); await page.evaluate(() => scrollTo(0, 300)); await page.evaluate(() => document.querySelector('#you-button').click()); await settle(page);
+  await page.evaluate(() => scrollTo(0, 120)); await page.evaluate(() => document.querySelector('#you-library').click()); await settle(page);
+  is(await height(page), 0, 'the top of the new page');
+  await page.evaluate(() => { document.querySelector('#back').click(); }); is(await height(page), 120, 'the height of You');
+  await sleep(60); await page.evaluate(() => { document.querySelector('#back').click(); });
+  await settle(page); await sleep(150);
+  is(await at(page), 'progress', 'the screen'); is(await height(page), 300, 'the height of Progress'); is(await deep(page), 0, 'the number of pages open');
+});
+check("the phone's Back closes one page at a time, and Forward opens it again", {}, async page => {
+  await page.click('#you-button'); await page.click('#you-season'); await settle(page);
+  await page.goBack(); await settle(page); is(await at(page), 'you', 'the screen');
+  is(await page.evaluate(() => document.activeElement.id), 'you-season', 'what the keyboard is on');
+  await page.goForward(); await sleep(150); is(await at(page), 'season', 'the screen after Forward');
+  await page.goBack(); await sleep(100); await page.goBack(); await settle(page); is(await at(page), 'day', 'the screen');
+});
+check("the phone's Back closes a sheet before the page under it", {}, async page => {
+  await page.click('#you-button'); await page.click('#you-limits'); await settle(page);
+  await page.click('#panel-you [data-open-limits]'); await settle(page);
+  is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of sheets open');
+  await page.goBack(); await settle(page); await sleep(150);
+  is(await page.locator('#hp-limits-modal.open').count(), 0, 'the number of sheets open after Back');
+  is(await at(page), 'limits', 'the screen'); is(await deep(page), 2, 'the number of pages open');
+  await page.goBack(); await settle(page); is(await at(page), 'you', 'the screen after Back again');
+});
+check('an open page is open again after a reload, and Back still closes it', {}, async page => {
+  await page.click('.tab[data-tab="progress"]'); await page.click('#you-button'); await page.click('#you-equipment'); await settle(page);
+  await page.reload(); await page.waitForSelector('#hp-equipment, #panel-you.active .hp-ref-card');
+  is(await at(page), 'equipment', 'the screen after a reload');
+  await page.goBack(); await settle(page); is(await at(page), 'you', 'the screen');
+  await page.click('#back'); await settle(page); await sleep(150); is(await at(page), 'progress', 'the screen'); is(await deep(page), 0, 'the number of pages open');
+});
+
 // ---------- the iPhone's switch ----------
 check('one tap on the switch is one tick', { iphone: true }, async page => {
   await center(page, BOX);

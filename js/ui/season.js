@@ -1,14 +1,15 @@
-// The season question on Today, and the Season section of the Athlete tab.
-import { SEASON_PHASES } from '../data.js';
+// The season question on Today, and the Season page in You.
+import { COLORS, SEASON_PHASES } from '../data.js';
 import { addDays, esc, formatShort, mondayOf, parseISODate } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import { askSeasonLater, changePostWeeks, movedSeason, postSeasonNow, previewSeasons, saveSeasons, seasonDue, seasonNow, seasonProblem, seasonsGiven, setSeasonPhase } from '../engine/season.js';
 import { returnAhead } from '../engine/time-away.js';
 import { $, $$, choose, toast } from './dom.js';
 import { icon } from './icons.js';
-import { rerenderActive, showPanel } from './panels.js';
+import { openPage, rerenderActive } from './panels.js';
 
-const label = phase => SEASON_PHASES[phase].label;
+export const phaseName = phase => SEASON_PHASES[phase].label;
+const label = phaseName;
 const withYear = date => formatShort(date) + ' ' + parseISODate(date).getFullYear();
 const range = s => withYear(s.start) + ' – ' + withYear(s.end);
 
@@ -27,15 +28,11 @@ export function seasonCardHtml(){
 }
 export function wireSeasonCard(el){
   const add = $('[data-season-open]', el), later = $('[data-season-later]', el);
-  if(add) add.onclick = async ()=>{
-    await showPanel('athlete');
-    const section = $('#hp-season-section');
-    if(section) section.scrollIntoView({ block: 'start' });
-  };
+  if(add) add.onclick = ()=> openPage('season');
   if(later) later.onclick = async ()=>{
     await askSeasonLater();
     await rerenderActive();
-    toast('For now the plan goes by the events on your calendar. The app asks again in 8 weeks, and you can add dates in the Athlete tab.', 'success', 8000);
+    toast('For now the plan goes by the events on your calendar. The app asks again in 8 weeks, and you can add dates any time: tap the circle at the top right, then Season.', 'success', 8000);
   };
 }
 
@@ -90,7 +87,7 @@ function whyText({ phase, why, season, event }){
     case 'between': if(post) return 'One easy week before ' + (event ? event.name + ' on ' + formatShort(event.start) : 'your next season starts on ' + formatShort(season.start)) + '.';
       return 'Your next season starts on ' + formatShort(season.start) + ', too soon to build up again.';
     case 'after': return post ? 'Your season is over, and these weeks are for recovering from it.' : 'You are easing out for two weeks after your season.';
-    case 'event': return 'This is a lighter week around ' + event.name + '.';
+    case 'event': return 'This is a smaller week around ' + event.name + '.';
     case 'preseason': return 'Your season starts on ' + formatShort(season.start) + '.';
     case 'before': return 'Your season starts on ' + formatShort(season.start) + ', and pre-season is the 8 weeks before it.';
     case 'practices': return 'You have several practices or games. From next week, only season dates and events decide.';
@@ -99,7 +96,7 @@ function whyText({ phase, why, season, event }){
 }
 export const seasonSource = why => why === 'hand' ? ' (set by hand)' : why === 'held' ? ' (until Monday)' : why === 'events' ? ' (from your events)' : why === 'practices' ? ' (from your games)' : ' (from your season dates)';
 // The Week tab's note about in-season weeks, for a player with the season's barbell lifts or without.
-export const inSeasonNote = (now, barbells) => '<b>' + (now.why === 'after' ? 'Easing out of the season' : now.why === 'event' ? 'Lighter week around ' + esc(now.event.name) : 'In-season maintenance') + '</b> — Orange volume is cut to about two-thirds while the RPE target stays where it is. ' +
+export const inSeasonNote = (now, barbells) => '<b>' + (now.why === 'after' ? 'Easing out of the season' : now.why === 'event' ? 'Smaller week around ' + esc(now.event.name) : 'In-season maintenance') + '</b> — lifting is cut to about two-thirds, at the same effort. ' +
   (now.why === 'after' ? 'Your body is still recovering from the season, so building starts again after two weeks.' : 'Games carry the load; the lifts exist to hold what you built.') +
   (barbells ? ' The barbell lifts are the same every week, so they stay familiar. A week with a tournament has one lift.' : '');
 
@@ -111,7 +108,6 @@ function movedNote(season){
 export function seasonSectionHtml(){
   const now = seasonNow(todayStr), seasons = seasonsGiven(), m = SEASON_PHASES[now.phase].mult, post = now.phase === 'postseason';
   return '<div class="hp-ref-card" id="hp-season-section">' +
-    '<h3>Season</h3>' +
     '<p>Add the season you are in or the next one. Play two, such as college and club? Add both. Pre-season is the 8 weeks before a season, after it come two easy weeks, and the rest of the year is off-season. An event up to 3 weeks before or after a season counts as part of it.</p>' +
     (seasons.length ? '<div class="hp-events-list">' + seasons.map((s, i)=>'<div class="hp-event-card"><div class="hp-event-info"><div class="hp-event-name">' + range(s) + '</div>' + movedNote(s) + '</div>' +
       '<button type="button" class="hp-event-delete" data-season-remove="' + i + '" title="Remove season" aria-label="Remove the season ' + range(s) + '">' + icon('x') + '</button></div>').join('') + '</div>' : '') +
@@ -121,7 +117,7 @@ export function seasonSectionHtml(){
     '</div>' +
     '<div class="hp-btn-row"><button type="button" class="hp-btn primary" id="hp-season-add">Add season</button></div>' +
     '<div class="hp-sub">This week: <b>' + label(now.phase) + '</b>. ' + esc(whyText(now)) + '<br>' + SEASON_PHASES[now.phase].desc +
-      (post ? '' : '<br>Multipliers: Orange &times;' + m.orange + ' · Red &times;' + m.red + ' · Blue &times;' + m.blue + ' · Skill &times;' + m.skill) + '</div>' + postSectionHtml() +
+      (post ? '' : '<br>Next to a normal week: ' + ['orange', 'red', 'blue', 'skill'].map(c=>COLORS[c].label + ' &times;' + m[c]).join(' · ')) + '</div>' + postSectionHtml() +
     '<div class="hp-sub">Auto uses your dates and events. Or set the phase by hand, and it stays until you change it:</div>' +
     '<div class="hp-seg" id="hp-season-seg">' + ['auto','offseason','preseason','inseason'].map(k=>
       '<button class="hp-seg-btn' + (settings.seasonPhase === k ? ' on' : '') + '" data-phase="' + k + '">' + (k === 'auto' ? 'Auto' : label(k)) + '</button>').join('') + '</div>' +

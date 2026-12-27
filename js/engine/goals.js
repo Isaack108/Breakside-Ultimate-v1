@@ -80,7 +80,7 @@ function stepWaits(monday, since, walk){
     if(st && (st.ill || st.hurt)) return 'you to be well again';
     if(st && isAway(st)) return 'you to be back';
   }
-  if(walk.deload(monday)) return 'a deload week to pass';
+  if(walk.deload(monday)) return 'a lighter week to pass';
   return trained || (tournamentIn(weekDates(before)) && (!since || trainedWeeksIn(since, monday) > 0)) ? '' : 'a week you trained';
 }
 function goalStepAfter(step, monday, since, walk){

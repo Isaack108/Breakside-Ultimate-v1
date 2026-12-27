@@ -3,7 +3,6 @@ import { addDays, daysBetween, esc, formatShort, isDate } from '../util.js';
 import { FULL_TAPER_DAYS, isMainEvent, taperLength, usualTaper } from '../engine/calendar.js';
 import { mainEventProblem, taperChoices } from '../engine/taper.js';
 import { events, saveEvents, saveSettings, setEvents, settings, todayStr } from '../storage/state.js';
-import { renderAthlete } from './athlete.js';
 import { renderCalendar } from './calendar.js';
 import { $, $$, choose, toast } from './dom.js';
 import { caution, icon } from './icons.js';
@@ -11,7 +10,7 @@ import { watch } from './motion.js';
 import { renderDays } from './week.js';
 
 // ---------- render: events manager ----------
-const redraw = ()=>{ renderEvents(); renderCalendar(); renderDays(); renderAthlete(); };
+const redraw = ()=>{ renderEvents(); renderCalendar(); renderDays(); };
 // Two devices can each add a main event while offline, so a card can have a problem too.
 function eventCard(ev){
   const main = isMainEvent(ev), days = taperLength(ev), problem = main ? mainEventProblem(ev) : '';
@@ -21,7 +20,7 @@ function eventCard(ev){
       '<div class="hp-event-type-tag">' + icon('trophy', 's') + esc(ev.type) + '</div>' +
       '<div class="hp-event-name">' + esc(ev.name) + (main ? ' <span class="hp-adv-badge">Main</span>' : '') + '</div>' +
       '<div class="hp-event-dates">' + formatShort(ev.start) + (ev.start!==ev.end ? ' – '+formatShort(ev.end) : '') +
-        (days ? ' · taper from ' + formatShort(addDays(ev.start, -days)) : '') + (ev.recoveryDays ? ' · recovery to ' + formatShort(recEnd) : '') +
+        (days ? ' · rest up from ' + formatShort(addDays(ev.start, -days)) : '') + (ev.recoveryDays ? ' · recovery to ' + formatShort(recEnd) : '') +
         (ev.pointLength ? ' · avg point ' + ev.pointLength + 's' : '') + '</div>' +
       (problem ? caution(esc(problem)) : '') +
       (ev.start > todayStr ? '<button class="hp-link-btn" data-main-event="' + esc(ev.id) + '">' + (main ? 'Make it a normal event' : 'Make it a main event') + '</button>' : '') +
@@ -40,7 +39,7 @@ async function switchMain(id){
   if(next.main) next.prepDays = Math.max(next.prepDays || 0, FULL_TAPER_DAYS);
   setEvents(events.map(e=>e.id === id ? next : e));
   await saveEvents();
-  toast(next.main ? next.name + ' has a ' + taperLength(next) + '-day taper now.' : next.name + ' is a normal event now.', 'success');
+  toast(next.main ? 'You rest up for ' + next.name + ' over ' + taperLength(next) + ' days now.' : next.name + ' is a normal event now.', 'success');
   redraw();
 }
 
@@ -57,7 +56,7 @@ export function renderEvents(){
         // One tap used to delete a tournament and its taper/recovery windows.
         const ev = events.find(e=>e.id === btn.dataset.id);
         const ok = await choose('Delete ' + (ev ? ev.name : 'this event') + '?',
-          'Its taper and recovery days go back to your normal schedule. This cannot be undone.',
+          'The days before and after it go back to your normal schedule. This cannot be undone.',
           [{label:'Delete', value:true, cls:'cancel'}, {label:'Keep it', value:false, cls:'save'}]);
         if(!ok) return;
         setEvents(events.filter(e=>e.id !== btn.dataset.id));
@@ -84,10 +83,10 @@ function renderEventForm(){
       '<div class="hp-event-form-row"><label for="hp-ev-end">End Date</label><input type="date" id="hp-ev-end"></div>' +
       '<div class="hp-event-form-row"><label for="hp-ev-main">How much it matters</label><select id="hp-ev-main">' +
         '<option value="">Normal event</option><option value="main">Main event</option></select></div>' +
-      '<div class="hp-event-form-row"><label for="hp-ev-prep">Taper Days Before</label><input type="number" id="hp-ev-prep" min="0" max="' + FULL_TAPER_DAYS + '" value="' + FULL_TAPER_DAYS + '"></div>' +
+      '<div class="hp-event-form-row"><label for="hp-ev-prep">Days to Rest Up Before</label><input type="number" id="hp-ev-prep" min="0" max="' + FULL_TAPER_DAYS + '" value="' + FULL_TAPER_DAYS + '"></div>' +
       '<div class="hp-event-form-row"><label for="hp-ev-recovery">Recovery Days After</label><input type="number" id="hp-ev-recovery" min="0" max="14" value="2"></div>' +
     '</div>' +
-    '<div class="hp-swap-hint" style="margin:0 0 12px">A main event gets a longer taper: about half the sets, then short sprints and rest. ' +
+    '<div class="hp-swap-hint" style="margin:0 0 12px">You rest up longer for a main event: about half the sets, then short sprints and rest. ' +
       'Two a season at most, five weeks apart. In a series, pick only the last one.</div>' +
     '<button class="hp-event-add-btn" id="hp-ev-add">+ Add Event</button>';
   const mainEl = $('#hp-ev-main'), prepEl = $('#hp-ev-prep'), range = taperChoices();

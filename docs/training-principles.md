@@ -641,7 +641,7 @@ A week counts when it is over and:
 
 **A practice** scores as played without a tick, but its warm-up, landings and Nordics count toward the week, and only when ticked. The card says to tick the parts a team's own warm-up covers.
 
-**Sessions** are counted too: days with at least half the accelerations ticked, and days with at least half the landing drills. A landing session also needs its one-leg landing, unless an unclean check has taken those out: two-foot landings alone don't prepare anyone for harder jumps. Build-up runs aren't accelerations. The Athlete tab shows both.
+**Sessions** are counted too: days with at least half the accelerations ticked, and days with at least half the landing drills. A landing session also needs its one-leg landing, unless an unclean check has taken those out: two-foot landings alone don't prepare anyone for harder jumps. Build-up runs aren't accelerations. Progress shows both.
 
 **Weeks from before this rule** (PR 10) keep the old one, 80% of everything planned.
 

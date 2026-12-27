@@ -10,7 +10,7 @@ import {
   loadDateStatus, loadDayPlan, loadDaySubstitutions, loadEvents, loadLockedDays, loadOverload,
   loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, overridesCache,
   planCache, resetDayCaches, RETAIN_DAYS, saveDayChecklist, saveDayOverrides, saveSettings,
-  settings, setToday, todayDate, todayStr, unfreezeDay
+  settings, setToday, todayStr, unfreezeDay
 } from './storage/state.js';
 import { historyMode, recheckHistory, syncInit, syncLinked } from './storage/sync.js';
 import { noteDeloads } from './engine/deload.js';
@@ -20,14 +20,12 @@ import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { SNAPSHOT_WINDOW } from './engine/scoring.js';
 import { changeDay, snapshotRecentWeeks } from './engine/week.js';
-import { renderAthlete } from './ui/athlete.js';
 import { renderBank, renderFilterRow } from './ui/bank.js';
 import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
-import { glideTo } from './ui/motion.js';
-import { activePanel, rerenderActive, showPanel, updateTabBadge } from './ui/panels.js';
+import { activePanel, goBack, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { seasonCardWaiting } from './ui/season.js';
 import { paintSyncState } from './ui/sync-card.js';
@@ -38,8 +36,6 @@ import {
 } from './ui/view.js';
 import { renderDays, updateTodayJump } from './ui/week.js';
 
-function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
-paintTodayLabel();
 drawIcons(document.body);
 async function loadCoreState(){
   await loadSettings();
@@ -54,10 +50,10 @@ async function loadCoreState(){
   // Plans freeze from this day on; days scored before it keep their old score.
   if(!isDate(settings.plansSince)){ settings.plansSince = todayStr; await saveSettings(); }
   prunePlans();
-  // Four weeks of check-ins, for the Athlete tab's chart and the scoring window.
+  // Four weeks of check-ins, for the chart in Progress and the scoring window.
   for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, CHECK_IN_HISTORY_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
   await loadReturnHistory();
-  // The Athlete tab shows this week's season phase, which reads nearby games.
+  // You shows this week's season phase, which reads nearby games.
   const thisMonday = mondayOf(todayStr);
   for(let i = -GAMES_AROUND.before; i <= GAMES_AROUND.after; i++) await loadDateStatus(addDays(thisMonday, i));
 }
@@ -72,7 +68,7 @@ function prunePlans(){
 const STAGE_NEWS = {
   build: 'Build starts today. Harder jumps join the plan first, then faster sprints and sharper cuts, one at a time.',
   advanced: 'Advanced starts today. All-out sprints, reactive jumps and other harder work now join the plan.',
-  'build-instead': 'You are now in Build, the new stage before Advanced. Skipping the landing check no longer opens Advanced. The Athlete tab shows the way back.'
+  'build-instead': 'You are now in Build, the new stage before Advanced. Skipping the landing check no longer opens Advanced. Progress shows the way back.'
 };
 async function scorePastDays(){
   // Practices stop deciding the season phase after this week. Another device may have set the date already.
@@ -107,18 +103,12 @@ async function scoreLoadedHistory(){
   if(await scorePastDays() || JSON.stringify(compliance) !== shown || (activePanel() === 'day' && dayViewDate === todayStr && seasonCardWaiting())) await rerenderActive();
 }
 
-// ---------- tabs ----------
-const tabEls = $$('.hp-tab');
+// ---------- tabs and pages ----------
+const tabEls = $$('.tab');
 tabEls.forEach((tab, i)=>{
-  // A new section starts at its top; on a phone the tabs sit at the bottom.
-  const go = ()=>{
-    if(activePanel() !== tab.dataset.panel){ try { window.scrollTo(0, 0); } catch(e){} }
-    showPanel(tab.dataset.panel);
-  };
-  tab.onclick = go;
-  // Arrow keys move along the tabs; Enter or Space opens one.
+  tab.onclick = ()=> showTab(tab.dataset.tab);
+  // Arrow keys move along the tabs.
   tab.onkeydown = (e)=>{
-    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); return; }
     const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if(!dir) return;
     e.preventDefault();
@@ -127,11 +117,10 @@ tabEls.forEach((tab, i)=>{
     next.click();
   };
 });
-$('#hp-sync-pill').onclick = async ()=>{
-  await showPanel('athlete');
-  const card = $('#hp-sync-card');
-  if(card) glideTo(card);
-};
+$$('[data-plan]').forEach(b=>{ b.onclick = ()=> showTab('plan', b.dataset.plan); });
+$('#you-button').onclick = ()=> openPage('you');
+$('#sync-button').onclick = ()=> openPage('sync');
+$('#back').onclick = goBack;
 
 $('#hp-reset-btn').onclick = async ()=>{
   if(!confirm('Reset the checklist and exercise swaps for the 7 days currently shown? Other weeks are unaffected.')) return;
@@ -193,7 +182,6 @@ function showFatal(e){
 async function rollOverToNewDay(){
   const prev = todayStr;
   setToday(new Date());
-  paintTodayLabel();
   if(dayViewDate === prev && !dayForm.dirty){ setDayViewDate(todayStr); setOpenSwapSlotKey(null); setOpenLoadSlotKey(null); }
   if(weekAnchor === mondayOf(prev)) setWeekAnchor(mondayOf(todayStr));
   if(openDay === prev) setOpenDay(todayStr);
@@ -283,11 +271,7 @@ function maybeRemindBackup(){
   metaSet('backupNagAt', now);
   const days = last ? Math.floor((now - last) / DAY) : 0;
   toast('Your training log is saved only on this device' + (days ? ' and was last backed up ' + days + ' days ago' : ' and has not been backed up yet') +
-    '. Tap here to open Data & Sync.', 'warn', 12000, async ()=>{
-      await showPanel('athlete');
-      const card = $('#hp-sync-card');
-      if(card) glideTo(card);
-    });
+    '. Tap here to open Sync and backup.', 'warn', 12000, ()=> openPage('sync'));
 }
 
 Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloadAllState, historyLoaded: scoreLoadedHistory });
@@ -304,8 +288,8 @@ Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloa
     renderBank();
     renderHowItWorks();
     renderEvents();
-    renderAthlete();
     updateTabBadge();
+    startPlace();
     if(deleted) toast(deleted, 'success', 12000);
     if(corruptKeys.length){
       toast('Some saved data could not be read and was reset (' + corruptKeys.slice(0,4).join(', ') +

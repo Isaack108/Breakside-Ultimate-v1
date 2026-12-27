@@ -1,4 +1,4 @@
-// The Exercises tab: filters, search and how-tos for the whole bank.
+// The exercise library, behind the avatar: filters, search and how-tos for the whole bank.
 import { COLOR_ORDER, COLORS, EXERCISES, findExercise } from '../data.js';
 import { esc, mondayOf } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
@@ -87,7 +87,7 @@ export function renderBank(){
                 '</td><td class="vol">' + esc(bankVol(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +
                 '<tr class="hp-how-row" id="hp-how-' + ex.id + '"' + (open ? '' : ' hidden') + '><td colspan="3"><div>' + howHtml(ex, true) +
                   (limits().skipEx.indexOf(ex.id) >= 0 ? '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">Skipped: bring it back</button>'
-                    : leftOut(c, ex) ? '<div class="hp-swap-hint">Left out because of what you have to train with. You can change that on the Athlete tab, under Equipment.</div>'
+                    : leftOut(c, ex) ? '<div class="hp-swap-hint">Left out because of what you have to train with. You can change that under Equipment.</div>'
                     : limitBlocks(ex) ? '<div class="hp-swap-hint">Left out while your injury limits are on.</div>'
                     : '<button type="button" class="hp-preset-btn" data-bank-skip="' + ex.id + '">This hurts: skip it from now on</button>') +
                 '</div></td></tr>';

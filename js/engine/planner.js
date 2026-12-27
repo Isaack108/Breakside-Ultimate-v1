@@ -118,7 +118,7 @@ export function getExerciseOrderForSession(color, categories){
 export const isStopOrCut = catKey => catKey === 'deceleration' || catKey === 'multidirectional_cod';
 export function getOrderNote(color, catKey, orderIndex){
   if(color === 'red' && orderIndex === 0 && isStopOrCut(catKey)) return 'Do first (while fresh)';
-  if(color === 'red' && orderIndex === 0) return 'Do first (max CNS)';
+  if(color === 'red' && orderIndex === 0) return 'Do first (the fastest work, while fresh)';
   if(color === 'red' && orderIndex === 1) return 'Do second (while fresh)';
   if(color === 'blue' && orderIndex === 0) return 'Do first (peak power)';
   if(color === 'blue' && orderIndex === 1) return 'Do second (while fresh)';

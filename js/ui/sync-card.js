@@ -1,4 +1,4 @@
-// Sync and backup on screen: the header pill, and the Data, Backup & Sync card.
+// Sync and backup on screen: the icon in the header, the avatar next to it, and the page in You.
 import { esc } from '../util.js';
 import { deleteAccount, deleteDeviceData, deletionRecord, keepAccount } from '../storage/account.js';
 import { downloadJson, exportBackup, importBackup } from '../storage/backup.js';
@@ -9,34 +9,39 @@ import {
 import { $, toast } from './dom.js';
 import { icon } from './icons.js';
 
-// ---------- render: data, backup & sync card ----------
-// Shows the sync state in the header pill, the note under it and the Data & Sync card.
+// ---------- the header: sync, and you ----------
+// One shape for each thing a player may need to know, so the color is never all there is.
+const SAVED = 'cloud-check', GOING = 'cloud-up', ONLY_HERE = 'cloud-off', HELP = 'alert-triangle';
+const signedOut = () => !Sync.user && syncLinked();   // by itself: they have an account
+const SIGN_IN = '. Sign in to sync';
+const SYNC_WORDS = {   // what it is, its shape, and what a screen reader adds
+  deleting: ()=> ['Deleting account', HELP],
+  unconfigured: ()=> ['On this device only', ONLY_HERE],
+  'signed-out': ()=> signedOut() ? ['Signed out', HELP, SIGN_IN] : ['On this device only', ONLY_HERE, SIGN_IN],
+  connecting: ()=> ['Connecting…', GOING],
+  syncing: ()=> ['Syncing…', GOING],
+  synced: ()=> ['Synced', SAVED],
+  offline: ()=> syncLinked() ? ['Offline', GOING] : ['On this device only', ONLY_HERE],
+  error: ()=> ['Sync error', HELP]
+};
+const syncSign = () => (SYNC_WORDS[syncState()] || (()=>['', '']))();
+export const syncWords = () => syncSign()[0];
+// Draws the sync icon and the avatar, and the sync page or its row in You when one is open.
 export function paintSyncState(){
-  const state = syncState();
-  const pill = $('#hp-sync-pill');
-  const map = {
-    off: null,
-    deleting: ['Deleting account', 'warn'],
-    unconfigured: ['Sync off', ''],
-    'signed-out': ['Sign in to sync', 'warn'],
-    connecting: ['Connecting…', ''],
-    syncing: ['Syncing…', ''],
-    synced: ['Synced', 'ok'],
-    offline: ['Offline', 'warn'],
-    error: ['Sync error', 'err']
-  };
-  const m = map[state];
-  pill.style.display = m ? '' : 'none';
-  if(m){ pill.innerHTML = icon(state === 'error' ? 'alert-triangle' : 'cloud', 's') + '<span>' + m[0] + '</span>'; pill.className = 'hp-sync-pill ' + m[1]; pill.title = state === 'error' ? syncError() : ''; }
-  $('#hp-mode-note').textContent = hasClaudeStorage ? '' :
-    state === 'unconfigured' ? 'Saved in this browser only. Cloud sync is not available at this address.' :
-    state === 'signed-out' ? (syncLinked() ? 'You were signed out. Sign in again to keep syncing (Athlete → Data & Sync).'
-      : 'Saved in this browser only until you sign in (Athlete → Data & Sync).') :
-    state === 'deleting' ? 'Your account is being deleted. If this stays here, finish it in Athlete → Data & Sync.' :
-    state === 'offline' ? 'Offline — changes are saved on this device' + (syncLinked() ? ' and upload when you reconnect.' : '.') :
-    state === 'error' ? 'Cloud sync problem: ' + syncError() + '. Your data is still saved on this device.' : '';
+  const [words, shape, more = ''] = syncSign(), button = $('#sync-button');
+  button.hidden = !words;
+  if(words){
+    button.innerHTML = icon(shape) + '<span class="sr-only">Sync and backup: ' + words + more + '</span>';
+    button.classList.toggle('bad', shape === HELP);
+  }
+  const user = Sync.user, first = user && (user.displayName || user.email || '').trim().charAt(0).toUpperCase();
+  $('#you-button').innerHTML = '<span>' + (first ? esc(first) : icon('user')) + '</span><span class="sr-only">You</span>';
+  const row = $('[data-value="sync"]');
+  if(row) row.textContent = words;
   renderSyncCard();
 }
+
+// ---------- render: sync and backup ----------
 export function renderSyncCard(){
   const el = $('#hp-sync-card-body');
   if(!el) return;
@@ -46,14 +51,14 @@ export function renderSyncCard(){
   }
   const s = syncState(), linked = syncLinked(), deleting = s === 'deleting' ? deletionRecord() : null;
   const statusText = {
-    unconfigured: 'Not available at this address — this device only.',
-    'signed-out': linked ? 'Signed out. Sign in again to keep syncing. If you deleted your account on another device, tap <b>Use without an account</b>. Your data stays here.' : 'This device only. Sign in to sync it.',
+    unconfigured: 'Saved on this device only. Cloud sync is not available at this address.',
+    'signed-out': linked ? 'Signed out. Sign in again to keep syncing. If you deleted your account on another device, tap <b>Use without an account</b>. Your data stays here.' : 'Saved on this device only, until you sign in.',
     connecting: 'Connecting…',
     syncing: 'Syncing…',
     deleting: !deleting ? '' : deleting.step === 'account' ? 'Your cloud data is deleted, but maybe not your account.' : 'Deleting your account. If this stays here, it was interrupted.',
     synced: 'Synced' + (Sync.user && Sync.user.email ? ' as ' + esc(Sync.user.email) : '') + '.',
     offline: 'Offline — changes are saved here' + (linked ? ' and upload when you reconnect.' : '.'),
-    error: 'Problem: ' + esc(syncError())
+    error: 'Cloud sync problem: ' + esc(syncError()) + '. Your data is still saved on this device.'
   }[s] || '';
   // Guarded like every other storage read: with storage blocked (iOS "Block
   // All Cookies", for one) this line used to throw and take the app down.

@@ -113,5 +113,5 @@ export function getRPETargetForWeek(weekNum){
   if(weekNum === 1) return {label:'RPE 6-7', desc:'(light, learn form)'};
   if(weekNum === 2) return {label:'RPE 7-8', desc:'(moderate)'};
   if(weekNum === 3) return {label:'RPE 8-9', desc:'(heavy)'};
-  return {label:'RPE 6-7', desc:'(deload week)'};
+  return {label:'RPE 6-7', desc:'(lighter week)'};
 }

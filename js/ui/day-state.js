@@ -92,14 +92,14 @@ export function openDayState(dateStr, done){
   const modal = $('#hp-day-state-modal'), body = $('#hp-day-state-body'), opener = document.activeElement;
   $('#hp-day-state-title').textContent = parseISODate(dateStr).toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
   const draw = ()=>{
-    body.innerHTML = (dayState(dateStr) === 'event' ? '<div class="hp-day-state-note">' + esc(getEffectiveStatus(dateStr).note) + ' Edit or delete the event in the Calendar tab to change this.</div>' : '') +
+    body.innerHTML = (dayState(dateStr) === 'event' ? '<div class="hp-day-state-note">' + esc(getEffectiveStatus(dateStr).note) + ' Edit or delete the event in Plan, under Month, to change this.</div>' : '') +
       dayStateHtml(dateStr, true);
     wireDayStates(body, async ()=>{ await done(); refreshDayState(); });
   };
   const close = ()=>{
     modal.classList.remove('open');
     drawDialog = null;
-    const shown = $('.hp-panel.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="day-state"]', shown) || $('[data-role="day-state"]', shown);
+    const shown = $('.screen.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="day-state"]', shown) || $('[data-role="day-state"]', shown);
     if(button) button.focus();
   };
   $('#hp-day-state-done').onclick = close;

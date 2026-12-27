@@ -1,56 +1,171 @@
-// Switching between the tabs, and redrawing the one on screen.
+// Where the player is: one of three tabs, or a page open on top of it (You and what is behind
+// it). Pages stack, and Back goes to the one below, at the height it was left at.
 import { weekDates } from '../util.js';
+import { metaGet, metaSet } from '../storage/local.js';
 import { readinessCache, todayStr } from '../storage/state.js';
-import { renderAthlete } from './athlete.js';
 import { renderCalendar } from './calendar.js';
 import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
-import { arrive, moveInto, withoutMotion } from './motion.js';
+import { arrive, moveInto, turnScreen, withoutMotion } from './motion.js';
+import { renderProgress } from './progress.js';
 import { renderDay } from './today.js';
 import { weekAnchor } from './view.js';
 import { renderDays, scrollToToday, updateTodayJump } from './week.js';
+import { isYouPage, renderYouPage } from './you.js';
 
+let tab = 'day', pages = [];   // pages: [{ name, y, opener }], with how far down the screen below was, and what was tapped there
+// Week or Month in Plan, as this phone last had it.
+let planView = metaGet('planView', 'week') === 'month' ? 'month' : 'week';
 let didInitialTodayScroll = false;
 
-// ---------- panel switching & whole-app refresh ----------
-export function activePanel(){ const t = $('.hp-tab.active'); return t ? t.dataset.panel : 'day'; }
+// ---------- what is on screen ----------
+// 'day', 'week', 'month' or 'progress', or the page on top.
+export function activePanel(){ return pages.length ? pages[pages.length - 1].name : tab === 'plan' ? planView : tab; }
+const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide' };
+const screenOf = name => $('#panel-' + (STANDING[name] || 'you'));
+const isPage = name => name === 'library' || name === 'guide' || isYouPage(name);
+
 export function updateTabBadge(){
   const r = readinessCache[todayStr];
-  const tab = $('.hp-tab[data-panel="day"]');
-  if(tab) tab.classList.toggle('needs-checkin', !(r && r.logged));
+  const today = $('.tab[data-tab="day"]');
+  if(today) today.classList.toggle('needs-checkin', !(r && r.logged));
 }
-export async function showPanel(name){
-  const changed = name !== activePanel();
-  $$('.hp-tab').forEach(t=>{
-    const on = t.dataset.panel === name;
+function paintPlace(){
+  const now = screenOf(activePanel());
+  $$('.tab').forEach(t=>{
+    const on = t.dataset.tab === tab;
+    if(on && !t.classList.contains('active')) moveInto($('#tab-mark'), t);
     t.classList.toggle('active', on);
-    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.setAttribute('aria-selected', String(on));
     t.tabIndex = on ? 0 : -1;
-    if(on && changed) moveInto($('#hp-tab-mark'), t);
   });
-  $$('.hp-panel').forEach(p=>p.classList.toggle('active', p.id === 'panel-' + name));
-  const open = draw => changed ? withoutMotion(draw) : draw();
-  if(name === 'day') await open(renderDay);
-  if(name === 'week'){
-    await open(renderDays);
-    if(!didInitialTodayScroll && weekDates(weekAnchor).indexOf(todayStr) >= 0){
-      didInitialTodayScroll = true;
-      requestAnimationFrame(()=>scrollToToday(false));
-    }
+  $$('.screen').forEach(p=>p.classList.toggle('active', p === now));
+  $$('[data-plan]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.plan === planView)));
+  $('#plan-week').hidden = planView !== 'week';
+  $('#plan-month').hidden = planView !== 'month';
+  $('.top').classList.toggle('on-page', pages.length > 0);
+}
+async function drawPlace(){
+  const name = activePanel();
+  if(name === 'day') await renderDay();
+  else if(name === 'week') await renderDays();
+  else if(name === 'month') await renderCalendar();
+  else if(name === 'progress') renderProgress();
+  else if(isYouPage(name)) renderYouPage(name);
+}
+function toHeight(y){ try { window.scrollTo(0, y); } catch(e){} }
+
+// ---------- tabs ----------
+export async function showTab(name, view = planView){
+  const before = activePanel(), open = pages.length;
+  tab = name;
+  pages = [];
+  if(open) travel(-open);
+  if(name === 'plan' && view !== planView){ planView = view; metaSet('planView', view); }
+  const changed = activePanel() !== before;
+  if(changed) $('#panel-' + name).classList.add('fades');
+  paintPlace();
+  // A new section starts at its top.
+  if(changed) toHeight(0);
+  await (changed ? withoutMotion(drawPlace) : drawPlace());
+  if(activePanel() === 'week' && !didInitialTodayScroll && weekDates(weekAnchor).indexOf(todayStr) >= 0){
+    didInitialTodayScroll = true;
+    requestAnimationFrame(()=>scrollToToday(false));
   }
-  if(name === 'calendar') await open(renderCalendar);
-  if(name === 'athlete') await open(renderAthlete);
-  if(changed && (name === 'week' || name === 'athlete')) arrive($('#panel-' + name));
+  if(changed && (activePanel() === 'week' || name === 'progress')) arrive($('#panel-' + name));
   updateTodayJump();
   updateTabBadge();
 }
 // Also redraws the open day dialog, whose day may have changed on another device.
 export async function rerenderActive(){
-  const p = activePanel();
-  if(p === 'day') await renderDay();
-  else if(p === 'week') await renderDays();
-  else if(p === 'calendar') await renderCalendar();
-  else if(p === 'athlete') renderAthlete();
+  await drawPlace();
   refreshDayState();
   updateTabBadge();
+}
+
+// ---------- pages ----------
+const focusOn = el => { if(el) el.focus({ preventScroll: true }); };
+export function openPage(name){
+  if(activePanel() === name) return;
+  const at = document.activeElement;
+  const change = ()=>{
+    pages = pages.concat({ name, y: window.scrollY || 0, opener: at && at.id });
+    const el = screenOf(name);
+    el.classList.remove('fades');   // it slides
+    paintPlace();
+    withoutMotion(drawPlace);
+    toHeight(0);
+    return el;
+  };
+  turnScreen(screenOf(activePanel()), change, 1);
+  remember();
+  updateTodayJump();
+  focusOn($('h2', screenOf(name)));
+}
+function closeTo(left, slides = true){
+  const from = screenOf(activePanel()), { y, opener } = pages[left];
+  const change = ()=>{
+    pages = pages.slice(0, left);
+    const el = screenOf(activePanel());
+    el.classList.remove('fades');
+    paintPlace();
+    withoutMotion(drawPlace);
+    toHeight(y);
+    return el;
+  };
+  if(slides) turnScreen(from, change, -1); else change();
+  updateTodayJump();
+  updateTabBadge();
+  if(opener) focusOn($('#' + opener));
+}
+export function goBack(){
+  if(!pages.length) return;
+  closeTo(pages.length - 1);
+  travel(-1);
+}
+
+// ---------- the phone's Back ----------
+// Each open page has one entry in the browser's history, so Back closes it instead of leaving the
+// app. An entry says what is open, so it can be opened again after a reload.
+let landed = null, moves = Promise.resolve();
+const whenStill = move => { moves = moves.then(move).catch(e=>console.warn('History:', e)); };
+function remember(){
+  const state = { tab, pages };
+  whenStill(()=> window.history.pushState(state, ''));
+}
+// Our own steps. They end in the same event as the phone's Back, which then has nothing to do.
+function travel(steps){
+  whenStill(()=> new Promise(done=>{ landed = done; window.history.go(steps); }));
+}
+// The sheets with a way out that changes nothing. A question that needs an answer has none, and stays.
+function closeSheet(){
+  const open = $$('.hp-modal.open').pop(), out = open && $('[data-way-out]', open);
+  if(out) out.click();
+  return !!open;
+}
+window.addEventListener('popstate', e=>{
+  if(landed){ const done = landed; landed = null; done(); return; }
+  const next = (e.state && e.state.pages) || [];
+  if(next.length > pages.length && next.every(p=>isPage(p.name))) reopen(e.state);   // Forward
+  else if(next.length < pages.length){
+    if(closeSheet()) travel(pages.length - next.length);
+    // Safari may have shown the page sliding away already, under the player's finger.
+    else closeTo(next.length, !e.hasUAVisualTransition);
+  }
+});
+function reopen(state){
+  tab = state.tab;
+  pages = state.pages;
+  paintPlace();
+  withoutMotion(drawPlace);
+  toHeight(0);
+  updateTodayJump();
+}
+// After a reload, such as the one that loads a new version.
+export function startPlace(){
+  try { window.history.scrollRestoration = 'manual'; } catch(e){}
+  const was = window.history.state, open = (was && Array.isArray(was.pages) && was.pages) || [];
+  if(!open.length) return;
+  if(open.every(p=>isPage(p.name)) && $('.tab[data-tab="' + was.tab + '"]')) reopen(was);
+  else travel(-open.length);
 }

@@ -171,7 +171,7 @@ export async function renderDay(){
       (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions" data-part="mark-all"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
       (askEffort ? '<div class="hp-field" id="hp-dv-effort" style="margin:16px 0 0"><label>Session effort — how hard the whole session felt' +
         (d.cls === 'blocked' || d.cls === 'semi' ? ', game or practice included' : '') + '</label>' +
-        stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'RPE 1-10', nullable:true}) + '</div>' : '') +
+        stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div>' : '') +
     '</div>' +
 
     '<div class="hp-ref-card" id="hp-dv-feel" data-part="feel">' +
@@ -187,7 +187,7 @@ export async function renderDay(){
         ? '<table class="hp-mini-table"><tr><th>Activity</th><th>Min</th><th>HR</th></tr>' +
           dayActs.map(a=>'<tr><td>' + esc(a.type) + (a.name ? '<div class="hp-event-dates">' + esc(a.name) + '</div>' : '') +
             '</td><td class="mono">' + esc(a.min ?? '—') + '</td><td class="mono">' + esc(a.hr ?? '—') + '</td></tr>').join('') + '</table>'
-        : '<div class="hp-sub" style="margin-top:0">No activity logged on this day. You can log one in the Athlete tab.</div>') +
+        : '<div class="hp-sub" style="margin-top:0">No activity logged on this day. You can log one in Progress.</div>') +
     '</div>' +
 
     (td ? '<div class="hp-legend" style="text-align:center">Up next — <b>' + formatShort(tmr) + '</b>: ' + esc(daySummaryText(td)) + '</div>' : '') + '</div>';

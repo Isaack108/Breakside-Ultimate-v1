@@ -1,12 +1,13 @@
 // The exercise bank and the fixed tables the planner reads. No state, no page access.
 // Exercise ids and list order are data: they drive saved ticks, swaps and rotation.
 
+// The keys are in saved data. The labels are the only names a player sees.
 export const COLORS = {
-  orange: { label:'Orange', desc:'Strength & Power' },
-  skill:  { label:'Skill',  desc:'Throwing, Footwork & Contested Disc' },
-  blue:   { label:'Blue',   desc:'Aerobic & Anaerobic Capacity' },
-  red:    { label:'Red',    desc:'Max CNS / Plyo / Speed' },
-  prevention: { label:'Prevention', desc:'Warm-Ups, Landing, Hamstrings, Groin, Ankles & Arm Care' },
+  orange: { label:'Strength', desc:'Lifts, Core & Carries' },
+  skill:  { label:'Throwing and skills', desc:'Throws, Footwork & Contested Disc' },
+  blue:   { label:'Conditioning', desc:'Easy Aerobic Work to Repeat Sprints' },
+  red:    { label:'Speed', desc:'Sprints, Jumps, Stops & Cuts' },
+  prevention: { label:'Injury prevention', desc:'Warm-Ups, Landing, Hamstrings, Groin, Ankles & Arm Care' },
   green:  { label:'Recovery', desc:'Mobility, Tissue Work, Core & Breathing' }
 };
 // Intra-day sequencing: max-CNS work first, then skill quality while fresh,
@@ -103,8 +104,8 @@ export const EXERCISES = {
       {id:'r7', name:'Deceleration Sprints', vol:'6x15m, 3-step stop', ben:'Trains eccentric braking'},
       {id:'r8', name:'Lateral Bound to Stick', vol:'3x4/side', tier:'advanced', ben:'Single-leg absorption, ankle/knee resilience'}
     ]},
-    { key:'multidirectional_cod', label:'Multi-Directional COD', units:1, list:[
-      {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', tier:'build', step:'turns', ben:'Multi-directional COD under game angles'},
+    { key:'multidirectional_cod', label:'Changes of Direction', units:1, list:[
+      {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', tier:'build', step:'turns', ben:'Changes of direction at game angles'},
       {id:'r10', name:'Cutting Drill vs. Cone', vol:'6-8 reps', ben:'Planned cuts with a clean plant, before any at full speed'},
       {id:'r31', name:'Full-Speed 90° Cuts', vol:'6-8 reps, 90s rest', tier:'build', step:'cuts', replaces:'r10', ben:'The cut you use in games, planned, at the speed you use it'}
     ]},
@@ -135,21 +136,21 @@ export const EXERCISES = {
     // only seen on old days.
     { key:'rsa', label:'Repeat Sprints', units:2, list:[
       {id:'b1', name:'Repeat Sprints (20 m)', vol:'2x(6x20m), 30s rest, 3 min between sets', tier:'build', step:'repeats', ben:'Sprint after sprint without slowing down, as late in a long point'},
-      {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', tier:'advanced', swapOnly:true, ben:'RSA with progressive distance — mirrors variable cut lengths'}
+      {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', tier:'advanced', swapOnly:true, ben:'Repeat sprints that get longer — mirrors variable cut lengths'}
     ]},
     { key:'shuttle_conditioning', label:'Shuttle Conditioning', units:2, tier:'advanced', list:[
-      {id:'b2', name:'Shuttle Run Ladders', vol:'4-6 reps, 90s rest', swapOnly:true, ben:'Repeated COD under fatigue'},
-      {id:'b9', name:'300-Yard Shuttle Repeats', vol:'4 reps, 3 min rest', swapOnly:true, ben:'Longer-duration RSA, builds late-point fatigue resistance'}
+      {id:'b2', name:'Shuttle Run Ladders', vol:'4-6 reps, 90s rest', swapOnly:true, ben:'Repeated changes of direction under fatigue'},
+      {id:'b9', name:'300-Yard Shuttle Repeats', vol:'4 reps, 3 min rest', swapOnly:true, ben:'Longer repeat sprints, builds late-point fatigue resistance'}
     ]},
     { key:'aerobic_base', label:'Aerobic Base', units:1, list:[
       {id:'b4', name:'Long Aerobic Run/Bike', vol:'30-40 min Z2', ben:'Capillary density, faster between-point recovery'},
       {id:'b10', name:'Easy Bike or Swim (Z2)', vol:'30-40 min Z2', ben:'Aerobic base with no impact, easy on legs sore from practice'}
     ]},
     { key:'tempo', label:'Tempo Runs', units:1, list:[
-      {id:'b3', name:'Tempo Runs (under 70%)', vol:'10x100m, 30s rest', ben:'Aerobic base without excess CNS cost'}
+      {id:'b3', name:'Tempo Runs (under 70%)', vol:'10x100m, 30s rest', ben:'Aerobic base that leaves you fresh'}
     ]},
     { key:'alt_modality', label:'Low-Impact Alternative', units:1, list:[
-      {id:'b5', name:'Bike Sprint Intervals', vol:'8x15s, 45s rest', ben:'RSA stimulus, zero eccentric loading'},
+      {id:'b5', name:'Bike Sprint Intervals', vol:'8x15s, 45s rest', ben:'Repeat sprints with no pounding on your legs'},
       {id:'b6', name:'Assault Bike / Row Tabata', vol:'8x20s/10s', ben:'Anaerobic glycolytic capacity'}
     ]},
     { key:'game_specific', label:'Game-Specific', units:1, list:[
@@ -157,9 +158,9 @@ export const EXERCISES = {
       // `swapOnly`: never planned, only offered in the swap menu (see engine/speed.js).
       {id:'b23', name:'Relaxed 20 m Repeats (no group)', vol:'2x(5x20m), 40-60s rest, 3 min between sets', swapOnly:true, ben:'Straight, relaxed running for when there is nobody to play with'}
     ]},
-    { key:'game_sim_rsa', label:'Game-Simulated RSA', units:2, tier:'advanced', list:[
+    { key:'game_sim_rsa', label:'Game-Like Repeat Sprints', units:2, tier:'advanced', list:[
       {id:'b20', name:'Point-Length Repeats (your logged points)', dyn:'point_repeat', vol:'', ben:'Work:rest built from your real logged point lengths, not a generic interval'},
-      {id:'b21', name:'Point-Length Shuttle Sim', dyn:'point_shuttle', vol:'', swapOnly:true, ben:'Same duration as your actual points, with COD inside every rep'},
+      {id:'b21', name:'Point-Length Shuttle Sim', dyn:'point_shuttle', vol:'', swapOnly:true, ben:'Same duration as your actual points, with changes of direction inside every rep'},
       {id:'b22', name:'Back-to-Back Point Sim (no sub)', dyn:'point_b2b', vol:'', ben:'Two points with no line change — the worst-case tournament demand'}
     ]}
   ],
@@ -252,7 +253,7 @@ export const EXERCISES = {
       {id:'g9', name:'Pallof Press (iso hold)', vol:'3x10s x8', ben:'Low-level anti-rotation core priming'},
       {id:'g10', name:'Bird Dog / Dead Bug', vol:'2x8/side', ben:'Core-limb dissociation, low-back protection'}
     ]},
-    { key:'downshift', label:'Nervous System Downshift', units:1, list:[
+    { key:'downshift', label:'Winding Down', units:1, list:[
       {id:'g8', name:'Box Breathing / Nasal Walk', vol:'5-10 min', ben:'Parasympathetic downshift, speeds recovery'},
       {id:'g12', name:'Legs-Up-The-Wall + Slow Breathing', vol:'8-10 min', ben:'Passive parasympathetic recovery, drains leg swelling'}
     ]}
@@ -690,7 +691,7 @@ export const SEASON_PHASES = {
     mult:{ orange:1.2, red:1.0, blue:1.0, skill:1.25 } },
   preseason: { label:'Pre-Season', desc:'Specific prep — speed and conditioning come first, strength held.',
     mult:{ orange:1.0, red:1.15, blue:1.15, skill:1.0 } },
-  inseason:  { label:'In-Season', desc:'Maintenance — strength volume drops, intensity (RPE) held. Games carry the load.',
+  inseason:  { label:'In-Season', desc:'Maintenance — less lifting, at the same effort. Games carry the load.',
     mult:{ orange:0.67, red:0.85, blue:0.85, skill:1.0 } },
   // Only from season dates, never set by hand. It has amounts of its own (see planner.js).
   postseason:{ label:'Post-Season', desc:'Recovery — one light lift and easy aerobic work, with no sprints, jumps or throwing drills.', mult:{} }

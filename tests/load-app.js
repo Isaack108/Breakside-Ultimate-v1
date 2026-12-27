@@ -103,7 +103,7 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
       getElementById: () => fakeElement(), createElement: () => fakeElement(), addEventListener(){} },
     location: { protocol: 'http:', hostname: 'localhost', hash: '', search: '', pathname: '/', href: 'http://localhost/', reload(){} },
     navigator: { onLine: true },
-    history: { replaceState(){} },
+    history: { state: null, replaceState(){}, pushState(){}, go(){} },
     // Timers never fire on their own; tests call what a timer would call.
     setTimeout: () => 0, clearTimeout(){}, setInterval: () => 0, clearInterval(){}, requestAnimationFrame: () => 0,
     confirm: () => true, addEventListener(){}, scrollTo(){}, innerHeight: 800

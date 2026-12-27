@@ -162,7 +162,7 @@ test('the answers: yes starts on Monday, not yet asks in two weeks, and no barbe
   await never.call('answerBarbells', 'never');
   assert.deepEqual(liftDays(await never.openWeek(MON)), [FIRST[0], ['o24', 'o25', 'o28', 'o29']]);
   assert.equal(never.call('barbellsCardHtml', (await never.openWeek(MON)).days[0]), '');
-  assert.match(never.call('liftingStepsHtml'), /data-barbells="yes"/, 'the Athlete tab still offers them');
+  assert.match(never.call('liftingStepsHtml'), /data-barbells="yes"/, 'You still offers them');
 });
 
 test('nobody who has not answered gets a barbell squat, RDL or pull-up, planned or offered', async () => {

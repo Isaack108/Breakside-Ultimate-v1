@@ -40,7 +40,7 @@ export const liftKindOf = id => LIFT_KINDS.find(key=>findCategory('orange', key)
 // So does anyone back in a gym after a month or more without one.
 const beforeSteps = () => isAdvanced() && !settings.liftsByStep && settings.barbellsFrom === undefined && !barbellsRestart();
 // Advanced's lift-and-jump pairs, by the kind of lift in them.
-const PAIRS = { o20: SQUAT, o21: HINGE, o22: SQUAT };
+export const PAIRS = { o20: SQUAT, o21: HINGE, o22: SQUAT };
 // What takes over in Advanced's own plan when limits leave none of a kind: the first lifts of it
 // that are still allowed, by the category they go in.
 export function standInLifts(cats){
@@ -81,7 +81,7 @@ const LIFT_STEPS = {
   first: { sets:2, reps:'8', bodyweight:'6-12', label:'RPE 6-7', desc:LEFT.easy, note:'Pick a weight you could lift 11 or 12 times.' + NEVER_FAIL },
   later: { sets:3, reps:'6-10', bodyweight:'8-15', label:'RPE 7-8', desc:LEFT.steady, note:'Add weight once every set reaches 10 reps.' + NEVER_FAIL },
   learn: { sets:3, reps:'8', bodyweight:'8-15', label:'RPE 6-7', desc:LEFT.easy, note:'Start light: the empty bar is enough at first. Add a little only while every rep stays clean.' + NEVER_FAIL },
-  light: { sets:3, reps:'8', heavyReps:'6', bodyweight:'8-15', label:'RPE 6-7', desc:LEFT.easy, note:'A lighter week: keep the reps crisp.' + NEVER_FAIL },
+  light: { sets:3, reps:'8', heavyReps:'6', bodyweight:'8-15', label:'RPE 6-7', desc:LEFT.easy, note:'A light week for lifts: keep the reps crisp.' + NEVER_FAIL },
   steady: { sets:3, reps:'8', heavyReps:'6', bodyweight:'8-15', label:'RPE 7-8', desc:LEFT.steady, note:'Add a little weight when every set feels clean with 3 reps left.' + NEVER_FAIL },
   heavy: { sets:3, reps:'8', heavyReps:'6', bodyweight:'8-15', label:'RPE 8-9', desc:LEFT.heavy, note:'The heavy week. Use safety pins or a spotter.' + NEVER_FAIL }
 };
@@ -312,7 +312,7 @@ export function pickLift(kind, lift, step, phase){
 const DOSED_LIFTS = EXERCISES.orange.filter(c=>!c.tier).flatMap(c=>c.list).map(ex=>ex.id);
 // The med-ball throw and the carries keep their reps or distance: throws stay fast, and a
 // carry has no reps to count. A finished day from before the steps may have them.
-const FIXED_AMOUNT = ['o16', 'o14', 'o15'];
+export const FIXED_AMOUNT = ['o16', 'o14', 'o15'];
 // These get harder with reps, then with a harder version, because there is no weight to add.
 const BODYWEIGHT_NOTES = {
   o26: 'Too hard? Use both feet. 15 is easy? Put your shoulders on a bench or sofa, then hold a loaded backpack on your hips.',
@@ -332,7 +332,7 @@ export function doseLift(ex, d){
   });
 }
 // While easing back after time away, in place of the note about adding weight.
-const returnLiftNote = d => (d.taperShare || 1) < 1 && !(d.back && d.back.weeks) ? 'Tapering: the weight you used last time, fewer sets, and add nothing.' : inDeload(d) ? 'A deload: the weight you used last time or a little less, fewer sets, and add nothing.' + NEVER_FAIL : d.back && d.back.post ? 'An easy week: stop with at least 4 reps left, and add no weight.' : !d.back || !d.back.weeks ? '' :
+const returnLiftNote = d => (d.taperShare || 1) < 1 && !(d.back && d.back.weeks) ? 'Resting up: the weight you used last time, fewer sets, and add nothing.' : inDeload(d) ? 'A lighter week: the weight you used last time or a little less, fewer sets, and add nothing.' + NEVER_FAIL : d.back && d.back.post ? 'An easy week: stop with at least 4 reps left, and add no weight.' : !d.back || !d.back.weeks ? '' :
   'Easing back: lift less than last time, stop with at least ' + (10 - Number(readinessRpeCap(LIFT_STEPS[stepOn(d)].label, d.back.share).slice(4))) + ' reps left, and add no weight this week.';
 // Puts the day's dose on its lifts, and says on the first one how to pick the weight.
 export function doseLifts(rows, d){

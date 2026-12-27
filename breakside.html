@@ -52,7 +52,6 @@
 <link rel="modulepreload" href="js/storage/local.js">
 <link rel="modulepreload" href="js/storage/state.js">
 <link rel="modulepreload" href="js/storage/sync.js">
-<link rel="modulepreload" href="js/ui/athlete.js">
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/calendar.js">
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
@@ -60,6 +59,7 @@
 <link rel="modulepreload" href="js/ui/day-state.js">
 <link rel="modulepreload" href="js/ui/dom.js">
 <link rel="modulepreload" href="js/ui/equipment.js">
+<link rel="modulepreload" href="js/ui/effort.js">
 <link rel="modulepreload" href="js/ui/events.js">
 <link rel="modulepreload" href="js/ui/haptics.js">
 <link rel="modulepreload" href="js/ui/how-it-works.js">
@@ -68,6 +68,7 @@
 <link rel="modulepreload" href="js/ui/limits.js">
 <link rel="modulepreload" href="js/ui/motion.js">
 <link rel="modulepreload" href="js/ui/panels.js">
+<link rel="modulepreload" href="js/ui/progress.js">
 <link rel="modulepreload" href="js/ui/readiness.js">
 <link rel="modulepreload" href="js/ui/rest-timer.js">
 <link rel="modulepreload" href="js/ui/season.js">
@@ -81,6 +82,7 @@
 <link rel="modulepreload" href="js/ui/view.js">
 <link rel="modulepreload" href="js/ui/week.js">
 <link rel="modulepreload" href="js/ui/workout-rows.js">
+<link rel="modulepreload" href="js/ui/you.js">
 <link rel="modulepreload" href="js/util.js">
 <link rel="modulepreload" href="vendor/tabler/icons.js">
 <style>
@@ -92,33 +94,6 @@
 
 /* Opened from the home screen the page runs under the status bar and beside the notch. */
 .hp-wrap { max-width:980px; margin:0 auto; padding:calc(28px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 60px max(20px, env(safe-area-inset-left)); }
-
-.hp-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
-/* Only the height is set, so a new logo in brand/ can have any proportions. */
-.hp-logo { margin:0; flex-shrink:0; font-size:var(--text-m); }
-.hp-logo img { display:block; height:40px; }
-.hp-datepill { font-size:var(--text-s); color:var(--dim); white-space:nowrap; }
-.hp-header-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.hp-sync-pill { display:inline-flex; align-items:center; gap:6px; font-size:var(--text-s); color:var(--ink); background:var(--surface); border:0; padding:7px 12px; border-radius:var(--radius-pill); cursor:pointer; white-space:nowrap; min-height:var(--tap); }
-.hp-sync-pill.ok .icon { color:var(--accent); }
-.hp-sync-pill.err .icon { color:var(--alert); }
-.hp-sync-pill:active { background:var(--raised); }
-.hp-mode-note { font-size:var(--text-s); color:var(--dim); text-align:center; margin:-10px 0 18px; }
-.hp-mode-note:empty { display:none; }
-
-.hp-tabs { isolation:isolate; display:flex; flex-wrap:wrap; gap:6px; margin-bottom:22px; background:var(--surface); border-radius:var(--radius-m); padding:5px; }
-.hp-tab { position:relative; flex:1 1 auto; text-align:center; padding:12px 8px; border-radius:var(--radius-s); font-weight:600; font-size:var(--text-s); cursor:pointer; color:var(--dim); user-select:none; }
-.hp-tab .icon { display:none; margin:0 auto 3px; }
-.hp-tab.active { color:var(--ink); }
-/* Behind the open tab. It slides to the next one */
-.hp-tab-mark { position:absolute; inset:0; z-index:-1; border-radius:var(--radius-s); background:var(--raised); }
-.hp-tab.active .icon { color:var(--accent); }
-.hp-tab:hover, .hp-tab:active { color:var(--ink); }
-.hp-tab.needs-checkin::after { content:''; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--accent); margin-left:6px; vertical-align:middle; }
-.hp-tab-short { display:none; }
-
-.hp-panel { display:none; }
-.hp-panel.active { display:block; animation:fade-in var(--fast); }
 
 /* Game setup panel */
 .hp-setup-card { padding:16px 18px; margin-bottom:18px; }
@@ -205,7 +180,7 @@
 .hp-event-add-btn { width:100%; }
 
 .hp-days { display:flex; flex-direction:column; gap:10px; }
-.hp-day { background:var(--surface); border:1px solid transparent; border-radius:var(--radius-m); overflow:hidden; scroll-margin-top:14px; }
+.hp-day { background:var(--surface); border:1px solid transparent; border-radius:var(--radius-m); overflow:hidden; scroll-margin-top:calc(72px + env(safe-area-inset-top)); }
 .hp-day.today { border-color:var(--accent); }
 /* A day off is an outline with quiet text, not a faded day */
 .hp-day.status-off { background:none; border-color:var(--line); }
@@ -254,7 +229,6 @@
 .hp-step-btn:active { background:var(--accent); color:var(--on-accent); }
 .hp-step-val { flex:1; min-width:56px; min-height:46px; border-radius:var(--radius-s); border:1px solid var(--edge); background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:700; font-size:var(--text-m); }
 .hp-step-val small { font-size:var(--text-s); font-weight:500; color:var(--dim); }
-.hp-step-side { display:flex; flex-direction:column; justify-content:center; }
 .hp-step-clear { border:0; background:transparent; color:var(--dim); border-radius:var(--radius-s); padding:0 12px; min-height:46px; font-size:var(--text-s); cursor:pointer; white-space:nowrap; }
 .hp-step-clear.on { color:var(--ink); background:var(--raised); }
 .hp-step-clear:active { box-shadow:inset 0 0 0 2px var(--ink); }
@@ -317,10 +291,6 @@
 .hp-good .icon { color:var(--accent); }
 .hp-bar { height:10px; border-radius:var(--radius-pill); background:var(--raised); overflow:hidden; margin:10px 0 6px; }
 .hp-bar-fill { height:100%; border-radius:var(--radius-pill); background:var(--accent); }
-.hp-test-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
-.hp-test-row:last-child { border-bottom:none; }
-.hp-test-name { flex:1 1 150px; font-size:var(--text-s); font-weight:500; }
-.hp-test-val { font-size:var(--text-s); color:var(--dim); }
 .hp-ref-card h3 .hp-badge { vertical-align:middle; font-family:var(--font-text); }
 .hp-field { margin-bottom:14px; }
 .hp-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -452,19 +422,7 @@
 .hp-how-toggle .hp-lim-badge, .hp-how-toggle .hp-adv-badge { margin:0 var(--space-1); vertical-align:middle; }
 
 @media (max-width: 560px) {
-  .hp-wrap { padding:calc(20px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
-  .hp-header { flex-wrap:nowrap; }
-  .hp-header-right { justify-content:flex-end; }
-  .hp-logo img { height:28px; }
-  /* Tabs become a bottom bar within thumb reach. Each is as wide as its word, so six fit at 320 px */
-  .hp-tabs { position:fixed; left:0; right:0; bottom:0; z-index:950; margin:0; border-radius:0; border-top:1px solid var(--line); flex-wrap:nowrap; gap:0;
-    padding:4px 4px calc(4px + env(safe-area-inset-bottom)); background:var(--bg); }
-  .hp-tab { min-width:var(--tap); padding:7px 0 6px; }
-  .hp-tab-mark { inset:4px auto auto calc(50% - 23px); width:46px; height:26px; border-radius:var(--radius-pill); }
-  .hp-tab .icon { display:block; }
-  .hp-tab-full { display:none; }
-  .hp-tab-short { display:inline; }
-  .hp-tab.needs-checkin::after { position:absolute; top:6px; left:calc(50% + 10px); margin:0; }
+  .hp-wrap { padding:calc(16px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
   .hp-today-jump { right:12px; bottom:calc(80px + env(safe-area-inset-bottom)); }
   .hp-rest-bar { bottom:calc(76px + env(safe-area-inset-bottom)); }
   .hp-rest-bar.show ~ .hp-today-jump { bottom:calc(146px + env(safe-area-inset-bottom)); }
@@ -497,27 +455,31 @@
 <div id="husky-root">
   <div class="hp-wrap">
 
-    <div class="hp-header">
-      <h1 class="hp-logo"><picture><source media="(max-width: 560px)" srcset="brand/mark.svg"><img src="brand/logo.svg" alt="Breakside"></picture></h1>
-      <div class="hp-header-right">
-        <button class="hp-sync-pill" id="hp-sync-pill" style="display:none"></button>
-        <div class="hp-datepill" id="hp-today-label"></div>
+    <header class="top">
+      <h1 class="logo"><picture><source media="(max-width: 560px)" srcset="brand/mark.svg"><img src="brand/logo.svg" alt="Breakside"></picture></h1>
+      <button type="button" class="link" id="back"><span data-icon="chevron-left"></span>Back</button>
+      <div class="top-right">
+        <button type="button" class="round" id="sync-button" hidden></button>
+        <button type="button" class="round avatar" id="you-button"><span><span data-icon="user"></span></span><span class="sr-only">You</span></button>
       </div>
-    </div>
-    <div class="hp-mode-note" id="hp-mode-note"></div>
+    </header>
 
-    <div class="hp-tabs" role="tablist" aria-label="Sections">
-      <div class="hp-tab active" data-panel="day" role="tab" id="tab-day" aria-controls="panel-day" aria-selected="true" tabindex="0"><i class="hp-tab-mark" id="hp-tab-mark"></i><span data-icon="circle-check"></span><span>Today</span></div>
-      <div class="hp-tab" data-panel="week" role="tab" id="tab-week" aria-controls="panel-week" aria-selected="false" tabindex="-1"><span data-icon="calendar-week"></span><span class="hp-tab-full">This Week</span><span class="hp-tab-short">Week</span></div>
-      <div class="hp-tab" data-panel="calendar" role="tab" id="tab-calendar" aria-controls="panel-calendar" aria-selected="false" tabindex="-1"><span data-icon="calendar-event"></span><span>Calendar</span></div>
-      <div class="hp-tab" data-panel="athlete" role="tab" id="tab-athlete" aria-controls="panel-athlete" aria-selected="false" tabindex="-1"><span data-icon="activity"></span><span>Athlete</span></div>
-      <div class="hp-tab" data-panel="bank" role="tab" id="tab-bank" aria-controls="panel-bank" aria-selected="false" tabindex="-1"><span data-icon="list-details"></span><span>Exercises</span></div>
-      <div class="hp-tab" data-panel="frameworks" role="tab" id="tab-frameworks" aria-controls="panel-frameworks" aria-selected="false" tabindex="-1"><span data-icon="book-2"></span><span class="hp-tab-full">How It Works</span><span class="hp-tab-short">Guide</span></div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" class="tab active" data-tab="day" role="tab" id="tab-day" aria-controls="panel-day" aria-selected="true"><i class="tab-mark" id="tab-mark"></i><span data-icon="circle-check" data-size="l"></span>Today</button>
+      <button type="button" class="tab" data-tab="plan" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="false" tabindex="-1"><span data-icon="calendar" data-size="l"></span>Plan</button>
+      <button type="button" class="tab" data-tab="progress" role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="false" tabindex="-1"><span data-icon="progress" data-size="l"></span>Progress</button>
     </div>
 
-    <div class="hp-panel active" id="panel-day" role="tabpanel" aria-labelledby="tab-day"></div>
+    <div class="screen active fades" id="panel-day" role="tabpanel" aria-labelledby="tab-day"></div>
 
-    <div class="hp-panel" id="panel-week" role="tabpanel" aria-labelledby="tab-week">
+    <div class="screen" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+      <h2 class="sr-only">Plan</h2>
+      <div class="choices plan-switch" role="group" aria-label="Show">
+        <button type="button" class="choice" data-plan="week" aria-pressed="true">Week</button>
+        <button type="button" class="choice" data-plan="month" aria-pressed="false">Month</button>
+      </div>
+
+      <div class="plan-view" id="plan-week">
 
       <div class="hp-week-nav">
         <button class="hp-week-nav-btn" id="hp-week-prev"><span data-icon="chevron-left"></span>Prev</button>
@@ -528,7 +490,7 @@
       <div data-turn="week">
       <div class="hp-setup-card" id="hp-setup-card">
         <button type="button" class="hp-setup-head" id="hp-setup-head" aria-expanded="false" aria-controls="hp-setup-body">
-          <span class="hp-setup-title">Set This Week's Games &amp; Practices
+          <span class="hp-setup-title">This Week's Games &amp; Practices
             <span>Say which days have a practice or game. Training is planned around them. Settings persist beyond this week.</span>
           </span>
           <span class="hp-setup-caret"><span data-icon="chevron-right"></span></span>
@@ -567,9 +529,9 @@
         <button id="hp-reset-games-btn">Clear this week's games</button>
         <button id="hp-reset-btn">Reset this week's checklist</button>
       </div>
-    </div>
+      </div>
 
-    <div class="hp-panel" id="panel-calendar" role="tabpanel" aria-labelledby="tab-calendar">
+      <div class="plan-view" id="plan-month" hidden>
       <div class="hp-cal-nav">
         <button class="hp-week-nav-btn" id="hp-cal-prev" aria-label="Previous month"><span data-icon="chevron-left"></span></button>
         <div class="hp-cal-nav-label"><div id="hp-cal-nav-label" data-turn="label"></div></div>
@@ -580,21 +542,28 @@
       <div id="hp-cal-day-editor"></div>
 
       <div class="hp-setup-title" style="margin-bottom:12px;">Tryouts &amp; Tournaments
-        <span>Each one gets a taper before it and recovery days after. Main events get a longer taper</span>
+        <span>You rest up before each one and recover for a few days after. Before a main event you rest up for longer.</span>
       </div>
       <div class="hp-events-list" id="hp-events-list"></div>
       <div class="hp-event-form" id="hp-event-form"></div>
+      </div>
     </div>
 
-    <div class="hp-panel" id="panel-athlete" role="tabpanel" aria-labelledby="tab-athlete"></div>
+    <div class="screen" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress"></div>
 
-    <div class="hp-panel" id="panel-bank" role="tabpanel" aria-labelledby="tab-bank">
+    <section class="screen" id="panel-you" aria-labelledby="you-title"></section>
+
+    <section class="screen" id="panel-library" aria-labelledby="library-title">
+      <h2 class="title-m" id="library-title" tabindex="-1">Exercise library</h2>
       <input class="hp-search" id="hp-search" type="search" aria-label="Search exercises" placeholder="Search exercises (e.g. 'nordic', 'sprint', 'flick')..." />
       <div class="hp-filter-row" id="hp-filter-row"></div>
       <div id="hp-bank-content"></div>
-    </div>
+    </section>
 
-    <div class="hp-panel" id="panel-frameworks" role="tabpanel" aria-labelledby="tab-frameworks"></div>
+    <section class="screen" id="panel-guide" aria-labelledby="guide-title">
+      <h2 class="title-m" id="guide-title" tabindex="-1">How Breakside works</h2>
+      <div id="guide-content"></div>
+    </section>
   </div>
 
   <div class="hp-rest-bar" id="hp-rest-bar" role="timer" aria-label="Rest timer">
@@ -620,7 +589,7 @@
     <div class="hp-modal-content">
       <div class="hp-modal-head"><div class="hp-modal-title" id="hp-day-state-title"></div></div>
       <div class="hp-modal-body" id="hp-day-state-body"></div>
-      <div class="hp-modal-foot"><button type="button" class="save" id="hp-day-state-done">Done</button></div>
+      <div class="hp-modal-foot"><button type="button" class="save" id="hp-day-state-done" data-way-out>Done</button></div>
     </div>
   </div>
 
@@ -629,7 +598,7 @@
       <div class="hp-modal-head"><div class="hp-modal-title" id="hp-substitute-title">Can't do this day as planned?</div>
         <div class="hp-readiness-note" id="hp-substitute-date"></div></div>
       <div class="hp-modal-body" id="hp-substitute-body"></div>
-      <div class="hp-modal-foot"><button type="button" class="cancel" id="hp-substitute-cancel">Cancel</button></div>
+      <div class="hp-modal-foot"><button type="button" class="cancel" id="hp-substitute-cancel" data-way-out>Cancel</button></div>
     </div>
   </div>
 
@@ -642,7 +611,7 @@
       <div class="hp-modal-foot">
         <button id="hp-limits-save" class="save">Save</button>
         <button id="hp-limits-clear" class="cancel">Clear all</button>
-        <button id="hp-limits-cancel" class="cancel">Cancel</button>
+        <button id="hp-limits-cancel" class="cancel" data-way-out>Cancel</button>
       </div>
     </div>
   </div>
@@ -657,7 +626,7 @@
       <div class="hp-modal-foot">
         <button id="hp-readiness-save" class="save">Save</button>
         <button id="hp-readiness-clear" class="cancel">Clear log</button>
-        <button id="hp-readiness-cancel" class="cancel">Cancel</button>
+        <button id="hp-readiness-cancel" class="cancel" data-way-out>Cancel</button>
       </div>
     </div>
   </div>
@@ -671,7 +640,7 @@
       <div class="hp-modal-body" id="hp-test-body"></div>
       <div class="hp-modal-foot">
         <button id="hp-test-save" class="save">Save results</button>
-        <button id="hp-test-cancel" class="cancel">Cancel</button>
+        <button id="hp-test-cancel" class="cancel" data-way-out>Cancel</button>
       </div>
     </div>
   </div>

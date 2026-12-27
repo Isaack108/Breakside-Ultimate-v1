@@ -42,7 +42,7 @@ export function readinessEffectText({ scale, spot, upper }){
   const gone = 'No sprints, jumps or cutting' + (spot ? ', and no Nordics or Copenhagens, because of your sore spot' : '');
   const arm = upper ? 'only easy throwing and no arm care, because of your sore spot' : '';
   if(scale < 1) return 'a Lighter day. ' + (spot ? gone : 'No top speed, hard jumps, hard cuts or hard throwing, and fewer accelerations') + (arm ? ', with ' + arm : '') +
-    '. Lifts stop at RPE 7, with conditioning and skill at about two-thirds';
+    '. Lifts stop with at least 3 reps left, with conditioning and throwing at about two-thirds';
   return spot ? 'a day around your sore spot. ' + gone + '. The rest stays as planned' : arm ? 'the full session, with ' + arm : 'the full session';
 }
 

@@ -16,6 +16,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { OLD_NAMES } from '../tests/old-names.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'screens');
@@ -41,10 +42,19 @@ const LIMITS = { areas: { speed: 'skip', jumping: 'easy' }, skipEx: ['o4'], note
 const checkIn = answers => ({ 'readiness:2026-03-11': { logged: true, ...answers } });
 const on = day => ({ now: day + 'T17:10:00' });
 
-const tab = name => page => page.click('.hp-tab[data-panel="' + name + '"]');
-const inTab = (name, ...steps) => async page => { await tab(name)(page); for(const step of steps) await step(page); };
 const tap = selector => page => page.locator(selector).first().click();
 const steps = (...list) => async page => { for(const step of list) await step(page); };
+const tab = (name, ...then) => steps(tap('.tab[data-tab="' + name + '"]'), ...then);
+const month = (...then) => tab('plan', tap('[data-plan="month"]'), ...then);
+const you = (name, ...then) => steps(tap('#you-button'), tap('#you-' + name), ...then);
+// Sync as it would be with an account. Only what is drawn: nothing is signed in, and nothing leaves the page.
+const synced = (state, ...then) => steps(page => page.evaluate(async state => {
+  const { Sync } = await import('./js/storage/sync.js'), { metaSet } = await import('./js/storage/local.js'), { paintSyncState } = await import('./js/ui/sync-card.js');
+  metaSet('linkedUid', 'a');
+  Object.assign(Sync, state);
+  paintSyncState();
+}, state), ...then);
+const PERSON = { displayName: 'Alexandria', email: 'alexandria.montgomery-featherstone@example-university.edu' };
 
 // name, then `seed` (saved data on top of PLAYER), `now`, `buzz` (a phone that vibrates), `go` (what to tap), or `url` for another page.
 const SCREENS = [
@@ -65,22 +75,32 @@ const SCREENS = [
   { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: tap('#hp-dv-all') },
   { name: 'rest-timer', go: steps(tap('.hp-ex-row[data-color="orange"] [data-role="info"]'), tap('[data-rest]')) },
   { name: 'rest-timer-go', go: steps(tap('.hp-ex-row[data-color="orange"] [data-role="info"]'), tap('[data-rest]'), page => page.clock.setFixedTime(new Date('2026-03-11T17:20:00')), page => page.waitForSelector('.hp-rest-bar.done')) },
-  { name: 'week', go: inTab('week', tap('#hp-setup-head')) },
-  { name: 'week-with-limits', seed: { events: EVENT, settings2: { ...PLAYER.settings2, limits: LIMITS } }, ...on('2026-03-26'), go: tab('week') },
-  { name: 'calendar', seed: { events: EVENT }, go: inTab('calendar', tap('.hp-cal-cell[data-date="2026-03-15"]')) },
-  { name: 'athlete', go: tab('athlete'), seed: { ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }),
+  { name: 'week', go: tab('plan', tap('#hp-setup-head')) },
+  { name: 'week-with-limits', seed: { events: EVENT, settings2: { ...PLAYER.settings2, limits: LIMITS } }, ...on('2026-03-26'), go: tab('plan') },
+  { name: 'month', seed: { events: EVENT }, go: month(tap('.hp-cal-cell[data-date="2026-03-15"]')) },
+  { name: 'progress-new-player', seed: null, go: tab('progress') },
+  { name: 'progress', go: tab('progress'), seed: { ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }),
     'readiness:2026-03-09': { logged: true, feel: 3, freshness: 3, soreWhere: 'all', watchScore: 48, sleep: 6 },
     overload: { '2026-03-05': { 'orange-a': { exId: 'o1', w: 225, reps: 5, rpe: 7 } } },
     activities: [{ id: 'a', date: '2026-03-07', type: 'Bike to work and back', min: 40, hr: 128, kcal: null, source: 'manual', name: '' }] } },
-  { name: 'athlete-vibration', buzz: true, go: tab('athlete') },
-  { name: 'exercises', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: inTab('bank', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
-  { name: 'guide', go: tab('frameworks') },
+  { name: 'you', buzz: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('#you-button') },
+  { name: 'you-new-player', seed: null, go: tap('#you-button') },
+  ...['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'body', 'sync'].map(page => ({ name: 'you-' + page, go: you(page) })),
+  { name: 'you-buzz', buzz: true, go: you('buzz') },
+  { name: 'sync-saved', go: synced({ available: true, user: PERSON, loaded: 'server' }) },
+  { name: 'sync-going', go: synced({ available: true, user: PERSON, loaded: 'cache' }) },
+  { name: 'sync-error', go: synced({ available: true, user: PERSON, loaded: 'server', refused: 'the server turned down the last save' }) },
+  { name: 'you-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, tap('#you-button')) },
+  { name: 'you-sync-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, you('sync')) },
+  { name: 'you-sync-signed-out', go: synced({ available: true, user: null }, you('sync')) },
+  { name: 'you-library', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
+  { name: 'you-guide', go: you('guide') },
   { name: 'sheet-day', sheet: true, go: tap('[data-role="day-state"]') },
   { name: 'sheet-change', sheet: true, go: tap('[data-role="substitute-day"]') },
   { name: 'sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('[data-open-limits]') },
-  { name: 'sheet-check-in', sheet: true, go: inTab('week', tap('.hp-day.today [data-role="readiness"]'), tap('#hp-readiness-body [data-q="feel"][data-v="2"]'), tap('#hp-readiness-body [data-q="freshness"][data-v="3"]')) },
-  { name: 'sheet-tests', sheet: true, go: inTab('athlete', tap('#hp-open-test')) },
-  { name: 'sheet-choice', sheet: true, go: inTab('week', tap('#hp-setup-head'), tap('[data-repeat="4"]')) },
+  { name: 'sheet-check-in', sheet: true, go: tab('plan', tap('.hp-day.today [data-role="readiness"]'), tap('#hp-readiness-body [data-q="feel"][data-v="2"]'), tap('#hp-readiness-body [data-q="freshness"][data-v="3"]')) },
+  { name: 'sheet-tests', sheet: true, go: tab('progress', tap('#hp-open-test')) },
+  { name: 'sheet-choice', sheet: true, go: tab('plan', tap('#hp-setup-head'), tap('[data-repeat="4"]')) },
   { name: 'privacy', url: 'privacy.html' },
   { name: 'sample', url: SAMPLE }
 ];
@@ -121,8 +141,11 @@ function smallTapAreas(least){
 }
 
 // A word that is wider than its button runs over the edge, or into the next one.
-const cutOff = () => Array.from(document.querySelectorAll('button, .tag, .hp-chip, .hp-dv-title, h1, h2, h3')).filter(el => el.checkVisibility() && el.clientWidth && el.scrollWidth > el.clientWidth + 1)
+const cutOff = () => Array.from(document.querySelectorAll('button, .tag, .hp-chip, .hp-dv-title, h1, h2, h3')).filter(el => el.checkVisibility() && !el.matches('.sr-only') && el.clientWidth && el.scrollWidth > el.clientWidth + 1)
   .map(el => el.textContent.trim().slice(0, 50) + ' (' + el.scrollWidth + ' in ' + el.clientWidth + ')');
+
+// Names no player should meet: they were the code's own. tests/names.test.js has the same list.
+const oldNames = list => { const text = document.body.innerText; return Array.from(text.matchAll(new RegExp(list, 'g')), m => text.slice(Math.max(0, m.index - 25), m.index + 35).replace(/\s+/g, ' ')); };
 
 const browser = await chromium.launch();
 async function open(screen, width, scale = 1){
@@ -162,6 +185,7 @@ async function check(screen, width){
   if(wide > 0) problems.push('scrolls sideways by ' + wide + ' px');
   problems.push(...(await page.evaluate(smallTapAreas, TAP)).map(s => 'tap area under ' + TAP + ' px: ' + s));
   problems.push(...(await page.evaluate(cutOff)).map(s => 'words wider than their place: ' + s));
+  if(!screen.url) problems.push(...(await page.evaluate(oldNames, OLD_NAMES.source)).map(s => 'an old name: ' + s));
   await page.addScriptTag({ path: AXE });
   const { violations } = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
   for(const v of violations) problems.push(v.id + ': ' + v.help + ' (' + v.nodes.length + ')\n      ' +

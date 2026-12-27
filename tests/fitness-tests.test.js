@@ -462,7 +462,7 @@ test('the week\'s first landing day asks for a film, on days still to come', asy
 
 test('no screen still asks for the lift, the jump ratio or the shuttle', () => {
   const fs = require('node:fs'), path = require('node:path'), root = path.join(__dirname, '..');
-  for(const f of ['js/ui/athlete.js', 'js/ui/tests.js', 'js/ui/how-it-works.js', 'README.md']){
+  for(const f of ['js/ui/progress.js', 'js/ui/you.js', 'js/ui/tests.js', 'js/ui/how-it-works.js', 'README.md']){
     assert.doesNotMatch(fs.readFileSync(path.join(root, f), 'utf8'), /300[- ]y(ar)?d|1\.5x|1\.2x|test battery/i, f);
   }
 });

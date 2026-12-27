@@ -127,6 +127,6 @@ export const TAPER_GAME = 'Play fewer points than usual, and don\'t add sessions
 export const inDeload = d => !!d.deload && !((d.taperShare || 1) < 1) && !(d.back && (d.back.weeks || d.back.post));
 // Whether it says so: only on a day away from a tournament, with something on it that is cut.
 export const showsDeload = d => inDeload(d) && !getEventPhase(d.dateStr) && (d.rows || []).some(r=>TRAINABLE.indexOf(r.color) >= 0 && deloadShare(r) < 1);
-export const deloadNote = d => showsDeload(d) ? 'Deload week: about half the sets of everything hard, and no added weight. Nothing extra, even if you feel fresh.' : '';
+export const deloadNote = d => showsDeload(d) ? 'Lighter week: about half the sets of everything hard, and no added weight. Nothing extra, even if you feel fresh.' : '';
 // What a long taper's early day says.
 export const taperNote = d => !d.taper ? '' : d.taper.daysOut + ' days to ' + d.taper.event.name + ': about half the sets, at the same weight and speed as before. Nothing extra, even if you feel fresh.';

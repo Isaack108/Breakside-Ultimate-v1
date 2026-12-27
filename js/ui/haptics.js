@@ -38,11 +38,12 @@ export function feelTap(button){
   button.appendChild(box);
 }
 
-// The card on the Athlete tab, only on a phone that can do it.
+// The page in You, only on a phone that can do it.
+export const canBuzz = () => hasSwitch() || canVibrate();
 export function buzzCardHtml(){
-  if(!hasSwitch() && !canVibrate()) return '';
+  if(!canBuzz()) return '';
   const choice = (on, text) => '<button type="button" class="choice" id="hp-buzz-' + (on ? 'on' : 'off') + '" data-buzz="' + (on ? 'on' : 'off') + '" aria-pressed="' + (wantsBuzz() === on) + '">' + text + '</button>';
-  return '<div class="hp-ref-card" id="hp-buzz-card"><h3>Vibration on taps</h3>' +
+  return '<div class="hp-ref-card" id="hp-buzz-card">' +
     '<p>A small buzz when you tick an exercise, save a set or finish a day.' + (canVibrate() ? ' The rest timer still buzzes when it ends.' : '') + ' For this phone only.</p>' +
     '<div class="choices">' + choice(true, 'On') + choice(false, 'Off') + '</div></div>';
 }
