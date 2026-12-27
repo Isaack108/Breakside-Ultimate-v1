@@ -232,7 +232,7 @@ Behind the avatar. One list, each row with its current setting:
 | Group | Rows |
 |---|---|
 | **Training** | Goal, equipment, season, rest day, limits, lifting steps, point length |
-| **You** | Name, watch, bodyweight and height |
+| **About you** | Name, watch, bodyweight and height |
 | **App** | Theme (dark, light or same as phone), sounds, haptics |
 | **Account and data** | Sign in, sync, back up, restore, delete account, privacy |
 | **Learn** | Exercise library, how Breakside works |

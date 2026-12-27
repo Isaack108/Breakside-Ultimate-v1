@@ -80,7 +80,7 @@ const YOU_PAGES = {
 };
 const YOU_GROUPS = [
   ['Training', ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points']],
-  ['You', ['body']],
+  ['About you', ['body']],
   ['App', ['buzz']],
   ['Account and data', ['sync', 'privacy']],
   ['Learn', ['library', 'guide']]

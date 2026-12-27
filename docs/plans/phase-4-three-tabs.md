@@ -7,7 +7,7 @@
 - **Job:** "Where do I go?" Three places to train from, and everything else behind the avatar. The next action on each old screen stays what it was.
 - **Match:** the header and bottom bar of [direction A](../design/today/shots/a-flight-path-full.png), and its plain rows (*Change today*, *Tomorrow*) for the list in *You*. Screen map: [Map](../specs/screen-map.md#map), [You](../specs/screen-map.md#you), [Names](../specs/screen-map.md#names), [where features go](../specs/screen-map.md#where-todays-features-go).
 - **Answers the owner's feedback:**
-  - **2, the top of Today is cluttered:** the sync pill becomes a small icon, and the browser note and the date pill go. The day's title already has the date. The rest of the top is PR 7's, because no control may leave before its new home works.
+  - **2, the top of Today is cluttered:** the sync pill becomes a small icon, and the browser note and the date pill go. The day's title already has the date, and tapping it now opens the date picker, so the date box goes too. The rest of the top is PR 7's, because no control may leave before its new home works.
   - **3, real names everywhere:** the whole [Names table](../specs/screen-map.md#names), in every screen, message, how-to and the guide.
 - **Real content:** a signed-out new player, a player signed in as a long email address, "Throwing and skills" in a chip at 320 px, "Northeast Regional Championships" while resting up for it, limits set, a phone that vibrates and one that doesn't.
 - **States to screenshot:** Today, Plan (week and month), Progress, *You*, each page behind it, and the sync icon in each of its four shapes. 390 and 320 px, dark and light.
@@ -24,7 +24,7 @@
 | This Week, Calendar | **Plan,** with a *Week* and *Month* switch at the top. The phone remembers which |
 | Athlete: lift log, tests, stage, check-ins, missed sessions, activity log | **Progress,** in the screen map's order |
 | Athlete: goal, equipment, season, rest day, limits, lifting steps, average point length | **You,** *Training* |
-| Athlete: bodyweight and height | **You,** *You* |
+| Athlete: bodyweight and height | **You,** *About you* |
 | Athlete: vibration on taps | **You,** *App*. Only on phones that can do it, as now |
 | Athlete: data, backup and sync. The privacy page | **You,** *Account and data* |
 | Exercises, Guide | **You,** *Learn* |

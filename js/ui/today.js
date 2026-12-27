@@ -102,7 +102,7 @@ export async function renderDay(){
   const dp = parseISODate(dateStr);
   const rel = isToday ? 'Today' : dateStr === addDays(todayStr, -1) ? 'Yesterday' : dateStr === addDays(todayStr, 1) ? 'Tomorrow' : '';
   const mins = !d.status.isOff && d.cls !== 'blocked' && tally.total ? estMinutes(rows) : 0;
-  const planTitle = d.status.isOff ? 'Day off' : d.isRest ? 'Rest day' : tally.total ? 'Plan · ' + exerciseCount(tally.total) + (mins ? ' · ~' + mins + ' min' : '') : 'Recovery day';
+  const planTitle = d.status.isOff ? 'Day off' : d.isRest ? 'Rest day' : tally.total ? exerciseCount(tally.total) + (mins ? ' · ~' + mins + ' min' : '') : 'Recovery day';
   const hasTraining = rows.some(r=>TRAINABLE.indexOf(r.color) >= 0);
   const effort = { sessionRpe: stored.sessionRpe == null ? null : stored.sessionRpe };
   const askEffort = !isFuture && (hasTraining || d.cls === 'blocked' || d.cls === 'semi' || effort.sessionRpe != null);
@@ -130,15 +130,13 @@ export async function renderDay(){
   drawnDate = dateStr;
   el.innerHTML =
     '<div class="hp-dv-nav">' +
-      '<button class="hp-week-nav-btn" id="hp-dv-prev" aria-label="Prev day">' + icon('chevron-left') + 'Prev</button>' +
+      '<button class="hp-week-nav-btn" id="hp-dv-prev" aria-label="Prev day">' + icon('chevron-left') + '<span>Prev</span></button>' +
       '<div class="hp-dv-title"><div data-turn="title"><div class="big">' + dp.toLocaleDateString(undefined,{weekday:'long'}) + '</div>' +
-        '<div class="small">' + dp.toLocaleDateString(undefined,{month:'long', day:'numeric', year:'numeric'}) + (rel ? ' · <b>' + rel + '</b>' : '') + '</div></div></div>' +
-      '<button class="hp-week-nav-btn" id="hp-dv-next" aria-label="Next day">Next' + icon('chevron-right') + '</button>' +
+        '<div class="small">' + dp.toLocaleDateString(undefined, { month:'long', day:'numeric', ...(dateStr.slice(0, 4) === todayStr.slice(0, 4) ? {} : { year:'numeric' }) }) + (rel ? ' · <b>' + rel + '</b>' : '') + icon('chevron-down', 's') + '</div></div>' +
+        '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date"></div>' +
+      '<button class="hp-week-nav-btn" id="hp-dv-next" aria-label="Next day"><span>Next</span>' + icon('chevron-right') + '</button>' +
     '</div>' +
-    '<div class="hp-dv-sub">' +
-      (isToday ? '' : '<button class="hp-preset-btn" id="hp-dv-today">Back to today</button>') +
-      '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date">' +
-    '</div>' +
+    (isToday ? '' : '<div class="hp-dv-sub"><button class="hp-preset-btn" id="hp-dv-today">Back to today</button></div>') +
     '<div data-turn="day">' +
     (isToday ? [['away', timeAwayCardHtml()], ['test-day', testDayHtml(d)], ['barbells', barbellsCardHtml(d)], ['post-season', postSeasonCardHtml()], ['season', seasonCardHtml()]].map(part).join('') : '') +
     part(['limits', dateStr >= todayStr ? limitsBannerHtml() : '']) +

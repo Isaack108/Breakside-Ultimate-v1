@@ -202,8 +202,8 @@ timer and swaps. The next exercise's box has a teal edge. When all of today's tr
 ticked, a teal block shows how many you did. After pain, illness or a sore spot, while
 easing back after time away, or on the day you set or raise an injury limit, it is a plain
 "Day done." Practice and game days show neither. A phone that can vibrate gives a small buzz
-when you tick: turn it off in *You*, under **Vibration on taps**. Prev / Next or the date picker
-reach any day; past days show what you ticked.
+when you tick: turn it off in *You*, under **Vibration on taps**. The arrows reach the days around it, and a tap on the
+date reaches any day; past days show what you ticked.
 
 **Plan** — with a switch at the top, which your phone remembers:
 
@@ -222,7 +222,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 - **Training:** your [training goal](#training-goal), [equipment](#equipment),
   [season](#season-phase), rest day, [injuries and limits](#injuries-and-limits), lifting
   steps and point length.
-- **You:** bodyweight and height.
+- **About you:** bodyweight and height.
 - **App:** vibration on taps.
 - **Account and data:** [sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.

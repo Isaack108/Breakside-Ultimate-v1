@@ -349,6 +349,8 @@
 
 /* Jump-to-today */
 .hp-today-jump { position:fixed; right:16px; bottom:18px; z-index:900; min-height:48px; padding:0 20px; box-shadow:var(--shadow); display:none; }
+/* Room for it below the last buttons */
+#plan-week { padding-bottom:calc(var(--space-8) + var(--space-6)); }
 .hp-today-jump.show { display:inline-flex; animation:fade-in var(--fast); }
 
 /* Toasts */
@@ -365,8 +367,11 @@
 .hp-dv-title .big { font-family:var(--font-display); font-weight:800; font-size:var(--display-m); line-height:1; }
 .hp-dv-title .small { font-size:var(--text-s); color:var(--dim); margin-top:4px; }
 .hp-dv-title .small b { color:var(--ink); }
+.hp-dv-title .small .icon { margin-left:var(--space-1); vertical-align:middle; }
+/* The date itself opens the picker: the field lies over it, with nothing of its own to see */
+#hp-dv-pick { position:absolute; inset:auto 0 0; width:100%; height:var(--tap); padding:0; border:0; background:none; color:transparent; cursor:pointer; }
+#hp-dv-pick::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; background:none; cursor:pointer; }
 .hp-dv-sub { display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-.hp-dv-sub input[type=date] { width:auto; font-size:var(--text-s); }
 .hp-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
 .hp-ref-card .hp-card-head h3 { margin:0; }
 .hp-kv-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:8px; }
@@ -422,7 +427,7 @@
 .hp-how-toggle .hp-lim-badge, .hp-how-toggle .hp-adv-badge { margin:0 var(--space-1); vertical-align:middle; }
 
 @media (max-width: 560px) {
-  .hp-wrap { padding:calc(16px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .hp-wrap { padding:calc(var(--space-4) + env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left)); }
   .hp-today-jump { right:12px; bottom:calc(80px + env(safe-area-inset-bottom)); }
   .hp-rest-bar { bottom:calc(76px + env(safe-area-inset-bottom)); }
   .hp-rest-bar.show ~ .hp-today-jump { bottom:calc(146px + env(safe-area-inset-bottom)); }
@@ -441,11 +446,12 @@
   .hp-substitute-options { grid-template-columns:1fr; }
   .hp-grid2, .hp-event-form-grid { grid-template-columns:1fr; }
   .hp-how-ben { display:block; }
-  .hp-dv-nav .hp-week-nav-btn { padding:8px 10px; }
+  .hp-dv-nav .hp-week-nav-btn { min-width:var(--tap); padding:0; }
+  .hp-dv-nav .hp-week-nav-btn span { display:none; }
 }
 /* Seven days across, each still 44 px wide */
 @media (max-width: 359px) {
-  .hp-cal-grid { margin:0 -10px 12px; }
+  .hp-cal-grid { margin:0 calc(-1 * var(--space-4)) var(--space-3); }
   .hp-level-btns { grid-auto-columns:minmax(max-content, 1fr); gap:3px; }
   .hp-dv-title .big { font-size:var(--display-s); }
 }
@@ -573,7 +579,7 @@
     <button type="button" class="hp-rest-btn" id="hp-rest-add">+30s</button>
     <button type="button" class="hp-rest-btn" id="hp-rest-stop">Stop</button>
   </div>
-  <button class="hp-today-jump" id="hp-today-jump">Today<span data-icon="chevron-down"></span></button>
+  <button class="hp-today-jump" id="hp-today-jump">Go to today<span data-icon="chevron-down"></span></button>
   <div class="hp-toasts" id="hp-toasts" role="status" aria-live="polite"></div>
   <div class="sr-only" id="hp-said" role="status"></div>
 
