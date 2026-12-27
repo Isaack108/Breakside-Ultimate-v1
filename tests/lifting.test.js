@@ -167,7 +167,7 @@ test('a low check-in trims the lighter dose and never raises it', async () => {
     const app = await lifted(sessions);
     await app.checkIn(WED, answers);
     const html = card(app, await day(app), 'o23');
-    return [html.match(/hp-ex-dose">([^\s<]+)/)[1], html.match(/Today:<\/b> stop with at least (\d) reps left/)[1]];
+    return [html.match(/hp-ex-dose">([^\s<]+)/)[1], html.match(/This day:<\/b> stop with at least (\d) reps left/)[1]];
   };
   assert.deepEqual(await shown(0, 'lighter'), ['2x8', '4']);
   assert.deepEqual(await shown(4, 'lighter'), ['2x6-10', '3']);
@@ -177,7 +177,7 @@ test('a low check-in trims the lighter dose and never raises it', async () => {
   await app.checkIn(WED, 'easy');
   const easy = await day(app);
   assert.deepEqual(easy.lifts.map(r => r.ex.id), ['o23']);
-  assert.match(card(app, easy, 'o23'), /hp-ex-dose">1x6-10[\s\S]*Today:<\/b> stop with at least 4 reps left/);
+  assert.match(card(app, easy, 'o23'), /hp-ex-dose">1x6-10[\s\S]*This day:<\/b> stop with at least 4 reps left/);
 });
 
 // ---------- finished and started days ----------
