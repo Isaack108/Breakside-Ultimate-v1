@@ -2,12 +2,12 @@
 // Exercise ids and list order are data: they drive saved ticks, swaps and rotation.
 
 export const COLORS = {
-  orange: { label:'Orange', hex:'#E08A34', dim:'rgba(224,138,52,0.16)', desc:'Strength & Power' },
-  skill:  { label:'Skill',  hex:'#8A6FD1', dim:'rgba(138,111,209,0.16)', desc:'Throwing, Footwork & Contested Disc' },
-  blue:   { label:'Blue',   hex:'#3E7CB8', dim:'rgba(62,124,184,0.16)', desc:'Aerobic & Anaerobic Capacity' },
-  red:    { label:'Red',    hex:'#C6413E', dim:'rgba(198,65,62,0.16)', desc:'Max CNS / Plyo / Speed' },
-  prevention: { label:'Prevention', hex:'#D8C24A', dim:'rgba(216,194,74,0.16)', desc:'Warm-Ups, Landing, Hamstrings, Groin, Ankles & Arm Care' },
-  green:  { label:'Recovery', hex:'#4C9A6A', dim:'rgba(76,154,106,0.16)', desc:'Mobility, Tissue Work, Core & Breathing' }
+  orange: { label:'Orange', desc:'Strength & Power' },
+  skill:  { label:'Skill',  desc:'Throwing, Footwork & Contested Disc' },
+  blue:   { label:'Blue',   desc:'Aerobic & Anaerobic Capacity' },
+  red:    { label:'Red',    desc:'Max CNS / Plyo / Speed' },
+  prevention: { label:'Prevention', desc:'Warm-Ups, Landing, Hamstrings, Groin, Ankles & Arm Care' },
+  green:  { label:'Recovery', desc:'Mobility, Tissue Work, Core & Breathing' }
 };
 // Intra-day sequencing: max-CNS work first, then skill quality while fresh,
 // then strength, then conditioning, then Nordics and ankle work, then recovery. The
@@ -677,12 +677,12 @@ export const estMinutes = rows => Math.round(rows.reduce((sum, r)=> sum + (EST_M
 // buffersOrange: no heavy lifting either side. buffersOrangeEve: only the day
 // before — the day after a medium game is a normal in-season lift day.
 export const GAME_LEVELS = [
-  { level:0, label:'No Game',                          abbr:'None',  hex:'#3a4145', green:0, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
-  { level:1, label:'Easy jog or social pickup',  abbr:'Chill', hex:'#4C9A6A', green:1, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
-  { level:2, label:'Easy, almost no sprinting',   abbr:'Light', hex:'#3E7CB8', green:1, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
-  { level:3, label:'A normal practice or game, with some sprinting', abbr:'Medium',hex:'#E08A34', green:2, blocksHeavy:true,  buffersRed:true,  buffersOrange:false, buffersOrangeEve:true },
-  { level:4, label:'Hard for most of it',   abbr:'High',  hex:'#C6413E', green:2, blocksHeavy:true,  buffersRed:true,  buffersOrange:true,  buffersOrangeEve:true },
-  { level:5, label:'About 3 hours, several games, or conditioning added',  abbr:'Max',   hex:'#8A1F22', green:3, blocksHeavy:true,  buffersRed:true,  buffersOrange:true,  buffersOrangeEve:true }
+  { level:0, label:'No Game',                          abbr:'None', green:0, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
+  { level:1, label:'Easy jog or social pickup',  abbr:'Chill', green:1, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
+  { level:2, label:'Easy, almost no sprinting',   abbr:'Light', green:1, blocksHeavy:false, buffersRed:false, buffersOrange:false, buffersOrangeEve:false },
+  { level:3, label:'A normal practice or game, with some sprinting', abbr:'Medium', green:2, blocksHeavy:true,  buffersRed:true,  buffersOrange:false, buffersOrangeEve:true },
+  { level:4, label:'Hard for most of it',   abbr:'High', green:2, blocksHeavy:true,  buffersRed:true,  buffersOrange:true,  buffersOrangeEve:true },
+  { level:5, label:'About 3 hours, several games, or conditioning added',  abbr:'Max', green:3, blocksHeavy:true,  buffersRed:true,  buffersOrange:true,  buffersOrangeEve:true }
 ];
 
 export const SEASON_PHASES = {

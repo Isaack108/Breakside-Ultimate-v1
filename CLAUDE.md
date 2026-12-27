@@ -1,16 +1,18 @@
 # Breakside
 
-Ultimate frisbee training app: one HTML page (plus `privacy.html`, which has no script) and plain ES modules, with no build step. The only library is Firebase, copied into `vendor/firebase/`.
+Ultimate frisbee training app: one HTML page (plus `privacy.html`, which has no script) and plain ES modules, with no build step. The only library is Firebase, copied into `vendor/firebase/`, and the icons are in `vendor/tabler/`.
 
 ## Layout
 
-`breakside.html` has the markup and styles and loads `js/app.js`. Imports only go down this list:
+`breakside.html` has the markup and loads `js/app.js`. `css/tokens.css` has every color, size and space, and `css/system.css` the parts built from them. The styles still in `breakside.html` belong to the old screens. Imports only go down this list:
 
 1. `js/app.js` starts the app. Nothing imports it.
 2. `js/ui/` draws the screens and handles taps.
 3. `js/engine/` plans, scores and scales training.
 4. `js/storage/` holds all state (`state.js`), saving, sync and backup. It reaches the screen only through `host.js`.
 5. `js/data.js` (exercise bank, fixed tables) and `js/util.js` (dates, escaping).
+
+`js/ui/icons.js` also imports the icon drawings in `vendor/tabler/`.
 
 ## Commands
 
@@ -39,6 +41,14 @@ Check for missing imports (needs `npm install`; no errors listed means it passed
 ```bash
 npm run lint
 ```
+
+Check the screens for contrast, labels, tap sizes and words cut off, and save pictures of them in `screens/` (needs `npm install`, and `npx playwright install chromium` outside cloud sessions; about 30 seconds):
+
+```bash
+npm run check:screens
+```
+
+Add a word from a screen's name to check only those (`-- today`), `-- --light` for the light theme, or `-- --sight` for color-blindness pictures.
 
 Make the PNG icons again after replacing an SVG in `brand/` (needs `npm install`, and `npx playwright install chromium` outside cloud sessions):
 
@@ -79,7 +89,7 @@ A pull request that changes what players see also follows the [`screen-pr` skill
 
 - **Brief first.** The plan opens with the skill's brief, including the image to match and the states to screenshot.
 - **Compare with that image.** Screenshot, list the differences, fix them. At most three rounds.
-- **Scripts check what can be measured:** `npm run check:screens` for contrast, labels and tap sizes, from PR 3 on.
+- **Scripts check what can be measured:** `npm run check:screens` for contrast, labels and tap sizes.
 - **The `design-critic` subagent runs once** on each **Sign-off** pull request, after the scripts pass. It judges looks; the reviewer still judges safety, data and scope.
 - **Approved screenshots go in `docs/design/approved/`,** for the next screen to match.
 - **Start each pull request in a new session.** The plan file carries what it needs.
@@ -96,6 +106,7 @@ GitHub runs the full app tests, the missing-import check and the Firebase tests 
 | `npm run test:firebase`, installing Java 25 if it's missing | Only when the change touches sync or saved data |
 | Random player histories, and plans compared before and after over many schedules | Only when the planner or scoring changes |
 | Smoke check: run `node tools/build-site.mjs`, serve `dist/`, open every tab at phone size and confirm there are no console errors | Always, except when only `.md` files change |
+| `npm run check:screens`, in both themes | Only when what's on screen changes |
 | Full click-through of the changed screens at phone size | Only when what's on screen changes |
 
 **Keep both reviewer passes,** on the plan and on the finished change. They find the most.
@@ -129,7 +140,8 @@ Leave those for the owner, and say why in the pull request.
 - **Save only through `storageAPI`** (or the save functions in `state.js`). Signed in, writing to `localStorage` directly is undone by the next update from Firestore.
 - **A new storage key goes in the `other` cloud document** unless you add it to the lists in `js/storage/cloud-docs.js`. Add it there if it holds history, so devices merge it entry by entry.
 - **Sign-in must work from both addresses**, `.firebaseapp.com` and `.web.app`. `authDomainFor` uses the page's own; Safari blocks sign-in when they differ.
-- **Don't edit `vendor/`.** `tools/vendor-firebase.mjs` makes it from the `firebase` version in `package.json`.
+- **Don't edit `vendor/`.** `tools/vendor-firebase.mjs` makes `vendor/firebase/` from the version in `package.json`, and `tools/vendor-icons.mjs` makes `vendor/tabler/`: add an icon's name there and run it.
+- **Every color, text size, corner and duration goes in `css/tokens.css`,** for both themes. Pillar colors are drawn only by `js/ui/icons.js`, which adds the icon and name. `tests/design.test.js` checks both.
 - **Shared state is reassigned only where it is declared.** Other modules read `todayStr` or `events` directly but change them through a setter (`setToday`, `setEvents`).
 - **A new file in `js/` needs a `modulepreload` line** in `breakside.html` **and a line in `FILES`** in `sw.js`, and top-level names must be unique across all modules. The tests check all three.
 - **A file that isn't in `FILES` is not published.** That goes for logos, icons and fonts too.

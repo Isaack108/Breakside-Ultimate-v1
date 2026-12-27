@@ -55,29 +55,29 @@ export function getEffectiveStatus(dateStr){
     const ev = evPhase.event;
     if(evPhase.phase==='event'){
       return { level:5, isOff:false, meta:GAME_LEVELS[5], source:'event',
-        chipLabel: ev.type + ': ' + ev.name, chipClass:'game', chipHex:GAME_LEVELS[5].hex,
+        chipLabel: ev.type + ': ' + ev.name,
         note: ev.type + ' — treat this as max intensity. Training stays recovery-only around it.' };
     }
     if(evPhase.phase==='taper'){
       const daysOut = daysBetween(dateStr, ev.start);
       return { level:3, isOff:false, meta:{green:1, blocksHeavy:true, buffersRed:true, buffersOrange:false}, source:'taper', daysOut, event:ev,
-        chipLabel:'Taper (' + daysOut + 'd to ' + ev.name + ')', chipClass:'taper', chipHex:'#E08A34',
+        chipLabel:'Taper (' + daysOut + 'd to ' + ev.name + ')',
         note:'Tapering into ' + ev.name + ' — no lifts or hard work, so you arrive fresh. Easy throwing stays in.' };
     }
     if(evPhase.phase==='recovery'){
       return { level:4, isOff:false, meta:{green:2, blocksHeavy:true, buffersRed:true, buffersOrange:true}, source:'recovery',
-        chipLabel:'Recovery from ' + ev.name, chipClass:'recovery', chipHex:'#4C9A6A',
+        chipLabel:'Recovery from ' + ev.name,
         note:'Recovering from ' + ev.name + ' — kept light regardless of what the calendar would normally schedule.' };
     }
   }
   const manual = dateStatusCache[dateStr] || {level:0, off:false};
   if(manual.off){
-    return { level:0, isOff:true, meta:GAME_LEVELS[0], source:'manual', chipLabel:null, chipClass:null, chipHex:null, note:null };
+    return { level:0, isOff:true, meta:GAME_LEVELS[0], source:'manual', chipLabel:null, note:null };
   }
   const lvl = manual.level || 0;
   const gl = GAME_LEVELS[lvl];
   return { level:lvl, isOff:false, meta:gl, source:'manual',
-    chipLabel: lvl>0 ? (manual.kind === 'game' ? 'Game' : 'Practice') + ': ' + gl.abbr : null, chipClass:'game', chipHex: lvl>0 ? gl.hex : null, note:null };
+    chipLabel: lvl>0 ? (manual.kind === 'game' ? 'Game' : 'Practice') + ': ' + gl.abbr : null, note:null };
 }
 
 // The level the player set on a day, even one now inside a taper or recovery window, which

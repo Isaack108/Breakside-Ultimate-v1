@@ -59,7 +59,7 @@ function startWorker(source, { device = new Map(), network = async () => new Res
 function copyOfProject(t){
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'breakside-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for(const f of ['breakside.html', 'privacy.html', 'manifest.json', 'sw.js', 'js', 'brand', 'fonts', 'tools', 'vendor']){
+  for(const f of ['breakside.html', 'privacy.html', 'manifest.json', 'sw.js', 'js', 'brand', 'css', 'fonts', 'tools', 'vendor']){
     fs.cpSync(path.join(ROOT, f), path.join(dir, f), { recursive: true });
   }
   return dir;
@@ -82,7 +82,11 @@ test('the offline copy has every file the pages and the manifest ask for, and no
   const wanted = Array.from(html.matchAll(/<link [^>]*href="([^"]+)"|<script [^>]*src="([^"]+)"|<(?:img|source) [^>]*src(?:set)?="([^"]+)"|url\(['"]?([^)'"]+)/g), m => m[1] || m[2] || m[3] || m[4])
     .concat(JSON.parse(read('manifest.json')).icons.map(i => i.src));
   assert.ok(wanted.length > 40);
-  assert.deepEqual(wanted.filter(f => !files.includes(f)), []);
+  // An address in a stylesheet starts from the stylesheet's own folder.
+  const css = files.filter(f => f.endsWith('.css')), fonts = css.flatMap(f => Array.from(read(f).matchAll(/url\(['"]?([^)'"]+)/g), m => path.posix.join(path.posix.dirname(f), m[1])));
+  assert.equal(css.length, 2);
+  assert.equal(fonts.length, 4);
+  assert.deepEqual(wanted.concat(fonts).filter(f => !files.includes(f)), []);
 });
 
 test('the app opens and runs from the saved copy with no network', async () => {
@@ -141,7 +145,7 @@ test('the published site has the app files, the font licences and nothing else',
   fs.writeFileSync(path.join(dir, 'notes.txt'), 'private');
   fs.writeFileSync(path.join(dir, 'js', 'notes.txt'), 'private');
   const { files } = startWorker(build(dir));
-  const licences = ['fonts/inter-OFL.txt', 'fonts/jetbrains-mono-OFL.txt', 'fonts/oswald-OFL.txt', 'vendor/firebase/LICENSE'];
+  const licences = ['fonts/big-shoulders-OFL.txt', 'fonts/instrument-sans-OFL.txt', 'vendor/firebase/LICENSE', 'vendor/tabler/LICENSE'];
   assert.deepEqual(filesIn(path.join(dir, 'dist')), files.concat('sw.js', licences).sort());
 });
 

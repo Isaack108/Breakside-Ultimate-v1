@@ -26,6 +26,7 @@ import { ARM_CARE, doseThrow, THROWING_CAT, throwNote } from '../engine/throwing
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { tickRows } from '../engine/week.js';
 import { $$, toast } from './dom.js';
+import { caution, dayMark, icon, pillarIcon, pillarName } from './icons.js';
 import { skipExerciseNamed } from './limits.js';
 import { restStartHtml, startRest } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
@@ -48,40 +49,40 @@ export function howHtml(ex, withBenefit, live = true, soreSpot = false, back = n
 // "Full Session+" although they produce the same six exercises as three.
 export const exerciseCount = n => n + ' exercise' + (n === 1 ? '' : 's');
 function pillarCount(d, color){ return d.rows ? d.rows.filter(r=>r.color === color).length : d.counts[color] || 0; }
+const chip = (text, mark = '', kind = '') => '<div class="hp-chip' + (kind ? ' ' + kind : '') + '">' + mark + '<span>' + text + '</span></div>';
 export function dayChipsHtml(d, withTime){
   const comp = scoreOn(d.dateStr);
   let html = '';
   if(d.status.isOff){
-    html += '<div class="hp-chip offchip">Day Off</div>';
+    html += chip('Day off', dayMark(d.status));
   } else if(d.status.chipLabel){
-    html += '<div class="hp-chip ' + d.status.chipClass + '"' + (d.status.chipClass === 'game' ? ' style="background:' + d.status.chipHex + '"' : '') + '>' + esc(d.status.chipLabel) + '</div>';
+    html += chip(esc(d.status.chipLabel), dayMark(d.status));
   }
-  if(d.isRest && !d.status.isOff) html += '<div class="hp-chip offchip">Rest day</div>';
+  if(d.isRest && !d.status.isOff) html += chip('Rest day', icon('zzz', 's'));
   COLOR_ORDER.forEach(color=>{
     const n = pillarCount(d, color);
     if(n <= 0) return;
     const c = COLORS[color];
     const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !isTrimmed(d) && !d.back && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS))) ? ' (low volume, still max effort)' : '');
     const rpeTarget = color==='orange' ? liftTarget(d, ((d.rows || []).find(r=>r.catKey === 'contrast_complex') || {}).ex) : null;
-    html += '<div class="hp-chip" style="background:' + c.dim + '; color:' + c.hex + '">' + c.label + ' · ' + sizeText +
-      (rpeTarget ? ' · ' + (d.back && (d.back.weeks || d.back.post) ? readinessRpeCap(rpeTarget.label, d.back.share) + ' max' : rpeTarget.label) : '') + '</div>';
+    html += chip(pillarName(color, c.label + ' · ' + sizeText +
+      (rpeTarget ? ' · ' + (d.back && (d.back.weeks || d.back.post) ? readinessRpeCap(rpeTarget.label, d.back.share) + ' max' : rpeTarget.label) : '')));
   });
   // Game and practice days leave it out: the game is the session.
   if(withTime && d.rows && d.rows.length && d.cls !== 'blocked' && !d.status.isOff && !d.isRest){
-    html += '<div class="hp-chip timechip">~' + estMinutes(d.rows) + ' min</div>';
+    html += chip('~' + estMinutes(d.rows) + ' min');
   }
   if(changesDay(d)){
-    html += '<div class="hp-chip readychip" style="color:' + d.readinessScale.color + '">' +
-      [isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · ') + '</div>';
+    html += chip([isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · '), icon('alert-triangle', 's'));
   }
-  if(d.taper && !d.status.isOff) html += '<div class="hp-chip taper">Taper (' + d.taper.daysOut + 'd to ' + esc(d.taper.event.name) + ')</div>';
-  if(showsDeload(d) && !d.status.isOff && !d.isRest) html += '<div class="hp-chip taper">Deload · half the sets</div>';
-  if(d.back && d.back.weeks) html += '<div class="hp-chip readychip">Easing back · ' + Math.round(d.back.share * 100) + '%</div>';
-  if(d.back && d.back.post) html += '<div class="hp-chip readychip">Post-season</div>';
-  if(comp && comp.status === 'missed') html += '<div class="hp-chip missedchip">Missed</div>';
-  if(comp && comp.status === 'played') html += '<div class="hp-chip verifiedchip">Played</div>';
-  if(comp && comp.status === 'external') html += '<div class="hp-chip verifiedchip">Logged externally</div>';
-  else if(activityOnDate(d.dateStr)) html += '<div class="hp-chip verifiedchip">Activity synced</div>';
+  if(d.taper && !d.status.isOff) html += chip('Taper (' + d.taper.daysOut + 'd to ' + esc(d.taper.event.name) + ')', icon('trending-down', 's'));
+  if(showsDeload(d) && !d.status.isOff && !d.isRest) html += chip('Deload · half the sets', icon('trending-down', 's'));
+  if(d.back && d.back.weeks) html += chip('Easing back · ' + Math.round(d.back.share * 100) + '%', icon('trending-down', 's'));
+  if(d.back && d.back.post) html += chip('Post-season');
+  if(comp && comp.status === 'missed') html += chip('Missed', icon('x', 's'), 'bad');
+  if(comp && comp.status === 'played') html += chip('Played', icon('check', 's'), 'good');
+  if(comp && comp.status === 'external') html += chip('Logged externally', icon('check', 's'), 'good');
+  else if(activityOnDate(d.dateStr)) html += chip('Activity synced', icon('check', 's'), 'good');
   return html;
 }
 
@@ -132,6 +133,8 @@ function swapList(d, r, live){
   if(isJump(r)) return bank.list.filter(ex=>sameJumpSlot(ex.id, r.baseExId) && (!live || !exerciseBlocked(ex)));
   return bank && !bank.tier && r.color === 'orange' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
 }
+// Which way to do it and how hard: full-strength, because it keeps players safe.
+const tip = html => '<div class="hp-ex-tip">' + html + '</div>';
 const isStepLift = r => LIFT_KINDS.indexOf(r.catKey) >= 0;
 export const exerciseRowsHtml = (d, rows) => onDay(d.dateStr, ()=>rowsHtml(d, rows));
 function rowsHtml(d, rows){
@@ -161,30 +164,28 @@ function rowsHtml(d, rows){
     const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || (!exerciseBlocked(ex) && swapFitsCheckIn(d, r, ex)));
     return '<div>' +
       '<div class="hp-ex-row" data-slotkey="' + r.slotKey + '" data-date="' + d.dateStr + '" data-color="' + r.color + '" data-catkey="' + r.catKey + '" data-exid="' + r.ex.id + '">' +
-        '<div class="hp-ex-color-tab" style="background:' + COLORS[r.color].hex + '"></div>' +
-        '<div class="hp-checkbox' + (r.checked?' checked':'') + '" data-role="check" role="checkbox" tabindex="0" aria-label="' + esc(r.ex.name) + ' done" aria-checked="' + (r.checked?'true':'false') + '"></div>' +
+        '<div class="hp-checkbox' + (r.checked?' checked':'') + '" data-role="check" role="checkbox" tabindex="0" aria-label="' + esc(r.ex.name) + ' done" aria-checked="' + (r.checked?'true':'false') + '">' + icon('check', 's') + '</div>' +
         '<div class="hp-ex-info" data-role="info">' +
-          '<div class="hp-ex-cat">' + esc(r.catLabel) +
-            (r.advanced ? '<span class="hp-adv-badge">ADV</span>' : '') + '</div>' +
+          '<div class="hp-ex-cat">' + pillarIcon(r.color, 's') + esc(r.catLabel) +
+            (r.advanced ? '<span class="hp-adv-badge">Advanced</span>' : '') + '</div>' +
           '<div class="hp-ex-name' + (r.checked?' done':'') + '">' +
-            (r.orderIndex ? '<span style="display:inline-block; width:20px; height:20px; background:' + COLORS[r.color].hex +
-              '; color:#0d1410; border-radius:50%; text-align:center; line-height:20px; font-size:11px; font-weight:700; margin-right:6px; font-family:\'JetBrains Mono\';">' + r.orderIndex + '</span>' : '') +
+            (r.orderIndex ? '<span class="hp-ex-num">' + r.orderIndex + '</span>' : '') +
             esc(r.ex.name) + '</div>' +
           '<div class="hp-ex-meta">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + ' · ' + esc(r.ex.ben) + '</div>' +
-          (r.orderNote ? '<div class="hp-ex-order-note">' + r.orderNote + '</div>' : '') +
-          (eased.length ? '<div class="hp-ex-limit">Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', ')) + '</div>' : '') +
-          (live && warmUpNote(r.ex, soreSpot, d.back) ? '<div class="hp-ex-limit">' + warmUpNote(r.ex, soreSpot, d.back) + '</div>' : '') +
-          (live && sprintNote(r.ex) ? '<div class="hp-ex-order-note">' + esc(sprintNote(r.ex)) + '</div>' : '') +
-          (live && throwNote(r.ex) ? '<div class="hp-ex-order-note">' + esc(throwNote(r.ex)) + '</div>' : '') +
-          (r.rpeTarget ? '<div style="color:var(--orange); font-family:\'JetBrains Mono\'; font-size:11px; margin-top:3px;"><b>' + (d.phase === 'inseason' && (d.lifts === 'steady' || d.lifts === 'light') ? 'In-season' : 'Week ' + r.progWeek) + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
-            (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '') + '</div>' : '') +
-          (logRec ? '<div class="hp-load-prev">Logged: ' + logRec.w + ' x ' + logRec.reps + ' @ RPE ' + logRec.rpe +
+          (r.orderNote ? tip(r.orderNote) : '') +
+          (eased.length ? caution('Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', '))) : '') +
+          (live && warmUpNote(r.ex, soreSpot, d.back) ? caution(warmUpNote(r.ex, soreSpot, d.back)) : '') +
+          (live && sprintNote(r.ex) ? tip(esc(sprintNote(r.ex))) : '') +
+          (live && throwNote(r.ex) ? tip(esc(throwNote(r.ex))) : '') +
+          (r.rpeTarget ? tip('<b>' + (d.phase === 'inseason' && (d.lifts === 'steady' || d.lifts === 'light') ? 'In-season' : 'Week ' + r.progWeek) + ':</b> ' + r.rpeTarget.label + ' ' + r.rpeTarget.desc +
+            (rpeScale < 1 ? ' · <b>today: ' + readinessRpeCap(r.rpeTarget.label, rpeScale) + ' max</b>' : '')) : '') +
+          (logRec ? '<div class="hp-load-prev logged">Logged: ' + logRec.w + ' x ' + logRec.reps + ' @ RPE ' + logRec.rpe +
             (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · e1RM ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'
-            : (prevLog ? '<div class="hp-load-prev" style="color:var(--ink-dim)">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ' @ RPE ' + prevLog.rpe + '</div>' : '')) +
+            : (prevLog ? '<div class="hp-load-prev">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ' @ RPE ' + prevLog.rpe + '</div>' : '')) +
         '</div>' +
         '<div class="hp-ex-btns">' +
-          '<button class="hp-swap-btn" data-role="swap" title="How to do it, rest timer, or swap it" aria-label="How to do ' + esc(r.ex.name) + ', rest timer, or swap it">&#8646;</button>' +
-          (loggable ? '<button class="hp-log-btn' + (logRec?' has-log':'') + '" data-role="log" title="Log weight / reps / RPE actually used" aria-label="Log the weight used for ' + esc(r.ex.name) + '">&#9638;</button>' : '') +
+          '<button class="hp-swap-btn" data-role="swap" title="How to do it, rest timer, or swap it" aria-label="How to do ' + esc(r.ex.name) + ', rest timer, or swap it">' + icon('arrows-exchange') + '</button>' +
+          (loggable ? '<button class="hp-log-btn' + (logRec?' has-log':'') + '" data-role="log" title="Log weight / reps / RPE actually used" aria-label="Log the weight used for ' + esc(r.ex.name) + '">' + icon('pencil') + '</button>' : '') +
         '</div>' +
       '</div>' +
       '<div class="hp-swap-panel" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' +
@@ -201,7 +202,7 @@ function rowsHtml(d, rows){
           (live && r.catKey === THROWING_CAT && (!d.hardThrows || noHardThrows(d)) ? ' Hard throwing isn\'t offered today.' : '') + ' Set back to Auto ' + (isStepLift(r) ? 'for the planned lift' : 'to let it rotate') + '.</div>' +
         (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
           '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
-          '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits ›</button></div>' : '') +
+          '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits</button></div>' : '') +
       '</div>' +
       (loggable ? '<div class="hp-load-panel" data-load-panel="' + r.slotKey + '" style="display:' + (openLoadSlotKey===r.slotKey ? 'block':'none') + '">' +
         '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted — verifies the wave is progressing, not just displaying a target.</div>' +
@@ -214,7 +215,7 @@ function rowsHtml(d, rows){
           (logRec ? '<button class="hp-btn danger" data-role="load-clear">Delete</button>' : '') + '</div>' +
       '</div>' : '') +
     '</div>';
-  }).join('') || '<div style="color:var(--ink-dim); font-size:12.5px; padding:8px 0;">No standalone tasks today.</div>';
+  }).join('') || '<div class="hp-sub" style="margin-top:0">No standalone tasks today.</div>';
 }
 
 export function wireExerciseRows(container, d, rows, rerender){

@@ -11,6 +11,7 @@ import { weeksTrainedBefore } from '../engine/scoring.js';
 import { doseThrow, stepAfter } from '../engine/throwing.js';
 import { volFor } from '../engine/volume.js';
 import { $, $$, toast } from './dom.js';
+import { icon, pillarName } from './icons.js';
 import { saveLimits, skipExerciseNamed } from './limits.js';
 import { howHtml } from './workout-rows.js';
 
@@ -28,12 +29,12 @@ export function renderFilterRow(){
   const el = $('#hp-filter-row');
   el.innerHTML = '';
   COLOR_ORDER.forEach(c=>{
-    const chip = document.createElement('div');
+    const chip = document.createElement('button');
+    chip.type = 'button';
     const on = activeFilters.has(c);
     chip.className = 'hp-filter-chip' + (on ? ' on' : '');
-    chip.style.background = on ? COLORS[c].hex : '';
-    chip.style.borderColor = on ? COLORS[c].hex : '';
-    chip.textContent = COLORS[c].label;
+    chip.setAttribute('aria-pressed', String(on));
+    chip.innerHTML = icon('check', 's') + pillarName(c);
     chip.onclick = ()=>{
       if(activeFilters.has(c)) activeFilters.delete(c); else activeFilters.add(c);
       renderFilterRow(); renderBank();
@@ -44,7 +45,7 @@ export function renderFilterRow(){
 
 // The bank shows work from later stages even while it is locked, marked as such — the
 // point of the stages is that you can see what you are working toward.
-const stageBadge = (tier, locked) => ' <span class="hp-adv-badge">' + (locked ? '🔒 ' : '') + (tier === 'build' ? 'BUILD' : 'ADVANCED') + '</span>';
+const stageBadge = (tier, locked) => ' <span class="hp-adv-badge">' + (locked ? icon('lock', 's') : '') + (tier === 'build' ? 'Build' : 'Advanced') + '</span>';
 export function renderBank(){
   const el = $('#hp-bank-content');
   el.innerHTML = '';
@@ -65,8 +66,7 @@ export function renderBank(){
     const group = document.createElement('div');
     group.className = 'hp-bank-group';
     group.innerHTML =
-      '<div class="hp-bank-title"><span class="hp-bank-dot" style="background:' + COLORS[c].hex + '"></span>' +
-        COLORS[c].label + ' — ' + COLORS[c].desc + '</div>' +
+      '<div class="hp-bank-title">' + pillarName(c, COLORS[c].label + ' — ' + COLORS[c].desc, 'l') + '</div>' +
       categories.map(cat=>{
         const later = advancedOnly(cat), catLocked = isLocked(cat) || later;
         return '<div class="hp-bank-cat">' +
@@ -79,9 +79,9 @@ export function renderBank(){
               const open = openHowIds.has(ex.id);
               return '<tr class="hp-bank-ex' + (locked?' locked':'') + (open?' open':'') + '" data-how-id="' + ex.id + '"><td>' +
                 '<button type="button" class="hp-how-toggle" aria-expanded="' + open + '" aria-controls="hp-how-' + ex.id + '">' +
-                  '<span class="hp-how-caret" aria-hidden="true">›</span><span>' + esc(ex.name) +
-                  (ex.tier && !cat.tier ? stageBadge(ex.tier, locked) : '') + (waits(cat, ex) && !leftOut(c, ex) ? ' <span class="hp-adv-badge">🔒 BARBELL STEP</span>' : '') +
-                  (leftOut(c, ex) ? '<span class="hp-lim-badge skip">' + (needsGym(c, ex) || equipmentNeeded(ex) === 'gym' ? 'NEEDS A GYM' : 'NEEDS DUMBBELLS') + '</span>' : limitBlocks(ex) ? '<span class="hp-lim-badge skip">SKIPPED</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? '<span class="hp-lim-badge easy">LIGHTER</span>' : '') +
+                  '<span class="hp-how-caret">' + icon('chevron-right', 's') + '</span><span>' + esc(ex.name) +
+                  (ex.tier && !cat.tier ? stageBadge(ex.tier, locked) : '') + (waits(cat, ex) && !leftOut(c, ex) ? ' <span class="hp-adv-badge">' + icon('lock', 's') + 'Barbell step</span>' : '') +
+                  (leftOut(c, ex) ? ' <span class="hp-lim-badge skip">' + icon('x', 's') + (needsGym(c, ex) || equipmentNeeded(ex) === 'gym' ? 'Needs a gym' : 'Needs dumbbells') + '</span>' : limitBlocks(ex) ? ' <span class="hp-lim-badge skip">' + icon('x', 's') + 'Skipped</span>' : easedAreas(ex).length && cat.key !== 'warm_up' ? ' <span class="hp-lim-badge easy">' + icon('trending-down', 's') + 'Lighter</span>' : '') +
                 '</span></button>' +
                 '</td><td class="vol">' + esc(bankVol(ex)) + '</td><td class="ben">' + esc(ex.ben) + '</td></tr>' +
                 '<tr class="hp-how-row" id="hp-how-' + ex.id + '"' + (open ? '' : ' hidden') + '><td colspan="3">' + howHtml(ex, true) +
@@ -119,7 +119,7 @@ export function renderBank(){
     };
   });
   if(!el.children.length){
-    el.innerHTML = '<div style="color:var(--ink-dim); font-size:13px; padding:20px 0; text-align:center;">No exercises match.</div>';
+    el.innerHTML = '<div class="hp-sub">No exercises match.</div>';
   }
 }
 

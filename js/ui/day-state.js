@@ -6,6 +6,7 @@ import { dateStatusCache, isDayLocked, lockDay, todayStr, unlockDay } from '../s
 import { dayState, getEffectiveStatus } from '../engine/calendar.js';
 import { changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$ } from './dom.js';
+import { icon, levelMark } from './icons.js';
 
 const DAY_STATES = [['training', 'Training'], ['practice', 'Practice'], ['game', 'Game'], ['off', 'Day off']];
 const LEAST_LEVEL = { practice: 1, game: 3 }, FIRST_LEVEL = { practice: 3, game: 4 };
@@ -31,20 +32,20 @@ export function dayStateLabel(dateStr){
 }
 // `withKeep` adds the switch that keeps the day's workout as it is, and what the choice means.
 export function dayStateHtml(dateStr, withKeep){
-  const state = dayState(dateStr), pick = (attr, on, hex, label) => '<button type="button" class="hp-level-btn' + (on ? ' on' : '') + '" ' + attr +
-    ' aria-pressed="' + on + '"' + (on ? ' style="background:' + hex + ';border-color:' + hex + '"' : '') + '>' + label + '</button>';
+  const state = dayState(dateStr), pick = (attr, on, label) => '<button type="button" class="hp-level-btn' + (on ? ' on' : '') + '" ' + attr +
+    ' aria-pressed="' + on + '">' + label + '</button>';
   const level = levelNow(dateStr), playing = state === 'practice' || state === 'game';
   const locked = isDayLocked(dateStr);
   return '<div class="hp-day-state" data-state-date="' + dateStr + '">' +
     (state === 'event' ? '' : '<div class="hp-level-btns" role="group" aria-label="What kind of day">' +
-      DAY_STATES.map(([key, name])=>pick('data-state="' + key + '"', key === state, playing ? GAME_LEVELS[level].hex : key === 'off' ? 'var(--ink-dim)' : 'var(--accent)', name)).join('') + '</div>') +
+      DAY_STATES.map(([key, name])=>pick('data-state="' + key + '"', key === state, name)).join('') + '</div>') +
     (playing ? '<div class="hp-level-btns" role="group" aria-label="How hard">' +
-      GAME_LEVELS.filter(gl=>gl.level >= LEAST_LEVEL[state]).map(gl=>pick('data-level="' + gl.level + '"', gl.level === level, gl.hex, gl.abbr)).join('') + '</div>' +
+      GAME_LEVELS.filter(gl=>gl.level >= LEAST_LEVEL[state]).map(gl=>pick('data-level="' + gl.level + '"', gl.level === level, levelMark(gl.level) + gl.abbr)).join('') + '</div>' +
       (withKeep ? '<div class="hp-day-state-note">' + esc(GAME_LEVELS[level].label) + '</div>' : '') : '') +
     (withKeep && state === 'training' ? '<div class="hp-day-state-note">Planned for you around your games and practices.</div>' : '') +
     // The window still decides what a taper or recovery day holds.
     (withKeep && state === 'off' && getEffectiveStatus(dateStr).source !== 'manual' ? '<div class="hp-day-state-note">Hard work is already off near a tournament. This also takes out any short sprints. The easy work left is optional, and skipping it never counts as missed.</div>' : '') +
-    (withKeep && canKeep(dateStr) ? '<label class="hp-day-keep"><input type="checkbox" data-role="keep-day"' + (locked ? ' checked' : '') + '> <span><b>Keep this workout</b><br>' +
+    (withKeep && canKeep(dateStr) ? '<label class="hp-day-keep"><input type="checkbox" data-role="keep-day"' + (locked ? ' checked' : '') + '>' + icon('check', 's') + '<span><b>Keep this workout</b><br>' +
       'It stays exactly as it is, even if the rest of the week changes.</span></label>' : '') + '</div>';
 }
 // Every control inside `box`. `done` redraws the screen after a change.
@@ -84,8 +85,8 @@ let drawDialog = null;
 export const refreshDayState = () => { if(drawDialog) drawDialog(); };
 export function dayStateButton(dateStr, label){
   const locked = isDayLocked(dateStr), text = dayStateLabel(dateStr);
-  return '<button type="button" class="hp-state-btn' + (locked ? ' locked' : '') + '" data-role="day-state" aria-label="' + esc(label + ': ' + text + (locked ? ', workout kept' : '')) + '. Change">' +
-    esc(text) + (locked ? ' 🔒' : '') + ' ▾</button>';
+  return '<button type="button" class="hp-state-btn" data-role="day-state" aria-label="' + esc(label + ': ' + text + (locked ? ', workout kept' : '')) + '. Change">' +
+    esc(text) + (locked ? icon('lock', 's') : '') + icon('chevron-down', 's') + '</button>';
 }
 export function openDayState(dateStr, done){
   const modal = $('#hp-day-state-modal'), body = $('#hp-day-state-body'), opener = document.activeElement;

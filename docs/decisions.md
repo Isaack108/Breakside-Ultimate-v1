@@ -6,6 +6,20 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### One design system, checked by script
+
+Decided 2026-12-27, in Phase 4's third pull request ([plan](plans/phase-4-design-system.md)). Our judgment, within the look the owner chose.
+
+- **Every color, text size, corner and duration is in `css/tokens.css`,** for the dark and light themes. A test fails on one anywhere else.
+- **Text is Instrument Sans, and titles and numbers are Big Shoulders,** as in direction A. The smallest text is 13 px.
+- **Teal means "do this", "chosen" or "done".** Green and blue did part of that before, and both are pillar colors.
+- **Warnings and safety notes are full-strength white with a triangle,** not orange or blue. Orange means Strength. White is also the easiest to read in the sun.
+- **One function draws a pillar color, and it always adds the icon and the name.** A pillar color is never a background or a tint, because two pale tints look the same.
+- **The pillar shades were searched for by computer,** for contrast and for color-blind sight. Prevention and Orange went from 8 to 13 apart, and Skill and Blue from 4 to 14 (CIEDE2000). Red and Orange went from 16 to 11, now the closest pair.
+- **How hard a game is shows as bars, not as a color.** Green, blue, orange and red already mean pillars.
+- **Icons are Tabler's, copied into the project as code** with our own disc for Skill. The package holds thousands more than we need.
+- **Pillar names stay as they are** on today's screens. Each new screen brings the new ones.
+
 ### Logos live in one folder, and the page is the brand's near-black
 
 Decided 2026-12-27, in Phase 4's second pull request ([plan](plans/phase-4-brand-files.md)). The owner approved [how it looks](design/approved/).

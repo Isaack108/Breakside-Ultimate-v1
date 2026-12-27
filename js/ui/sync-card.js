@@ -7,6 +7,7 @@ import {
   Sync, syncError, syncFail, syncLinked, syncNow, syncSignIn, syncSignOut, syncState
 } from '../storage/sync.js';
 import { $, toast } from './dom.js';
+import { icon } from './icons.js';
 
 // ---------- render: data, backup & sync card ----------
 // Shows the sync state in the header pill, the note under it and the Data & Sync card.
@@ -15,18 +16,18 @@ export function paintSyncState(){
   const pill = $('#hp-sync-pill');
   const map = {
     off: null,
-    deleting: ['☁ Deleting account', 'warn'],
-    unconfigured: ['☁ Sync off', ''],
-    'signed-out': ['☁ Sign in to sync', 'warn'],
-    connecting: ['☁ Connecting…', ''],
-    syncing: ['☁ Syncing…', ''],
-    synced: ['☁ Synced', 'ok'],
-    offline: ['☁ Offline', 'warn'],
-    error: ['☁ Sync error', 'err']
+    deleting: ['Deleting account', 'warn'],
+    unconfigured: ['Sync off', ''],
+    'signed-out': ['Sign in to sync', 'warn'],
+    connecting: ['Connecting…', ''],
+    syncing: ['Syncing…', ''],
+    synced: ['Synced', 'ok'],
+    offline: ['Offline', 'warn'],
+    error: ['Sync error', 'err']
   };
   const m = map[state];
   pill.style.display = m ? '' : 'none';
-  if(m){ pill.textContent = m[0]; pill.className = 'hp-sync-pill ' + m[1]; pill.title = state === 'error' ? syncError() : ''; }
+  if(m){ pill.innerHTML = icon(state === 'error' ? 'alert-triangle' : 'cloud', 's') + '<span>' + m[0] + '</span>'; pill.className = 'hp-sync-pill ' + m[1]; pill.title = state === 'error' ? syncError() : ''; }
   $('#hp-mode-note').textContent = hasClaudeStorage ? '' :
     state === 'unconfigured' ? 'Saved in this browser only. Cloud sync is not available at this address.' :
     state === 'signed-out' ? (syncLinked() ? 'You were signed out. Sign in again to keep syncing (Athlete → Data & Sync).'
@@ -46,7 +47,7 @@ export function renderSyncCard(){
   const s = syncState(), linked = syncLinked(), deleting = s === 'deleting' ? deletionRecord() : null;
   const statusText = {
     unconfigured: 'Not available at this address — this device only.',
-    'signed-out': linked ? 'Signed out. Sign in again to keep syncing. If you deleted your account on another device, tap <b style="color:var(--ink)">Use without an account</b>. Your data stays here.' : 'This device only. Sign in to sync it.',
+    'signed-out': linked ? 'Signed out. Sign in again to keep syncing. If you deleted your account on another device, tap <b>Use without an account</b>. Your data stays here.' : 'This device only. Sign in to sync it.',
     connecting: 'Connecting…',
     syncing: 'Syncing…',
     deleting: !deleting ? '' : deleting.step === 'account' ? 'Your cloud data is deleted, but maybe not your account.' : 'Deleting your account. If this stays here, it was interrupted.',
@@ -59,8 +60,8 @@ export function renderSyncCard(){
   let hasStash = false;
   try { hasStash = !!localStorage.getItem(LOCAL_ONLY_PREFIX + 'backup_pre-sync') || !!localStorage.getItem(LOCAL_ONLY_PREFIX + 'backup_pre-import'); } catch(e){}
   el.innerHTML =
-    '<p>Sign in with the same Google account on each device and every check-off, check-in and setting follows you. The app still works with no signal: what you log is kept on the device and uploads when it reconnects. See <a href="privacy.html" style="color:var(--blue)">what is saved and who can see it</a>.</p>' +
-    '<div class="hp-sub" style="margin-top:0">Status: <b style="color:var(--ink)">' + statusText + '</b></div>' +
+    '<p>Sign in with the same Google account on each device and every check-off, check-in and setting follows you. The app still works with no signal: what you log is kept on the device and uploads when it reconnects. See <a href="privacy.html">what is saved and who can see it</a>.</p>' +
+    '<div class="hp-sub" style="margin-top:0">Status: <b>' + statusText + '</b></div>' +
     '<div class="hp-btn-row">' +
       (!Sync.user && (s === 'signed-out' || s === 'error') ? '<button class="hp-btn primary" id="hp-sync-signin">Sign in with Google</button>' : '') +
       (deleting ? '<button class="hp-btn primary" id="hp-delete-finish">Finish deleting</button>' +
@@ -70,18 +71,18 @@ export function renderSyncCard(){
       (Sync.user && !deleting ? '<button class="hp-btn" id="hp-sync-now">Sync now</button>' : '') +
       (!deleting && (Sync.user || (linked && s === 'signed-out')) ? '<button class="hp-btn danger" id="hp-sync-signout">' + (Sync.user ? 'Sign out' : 'Use without an account') + '</button>' : '') +
     '</div>' +
-    '<div style="border-top:1px solid var(--line); margin-top:16px; padding-top:14px;">' +
-      '<h3 style="font-size:14px">Backup</h3>' +
+    '<div class="hp-card-part">' +
+      '<h3>Backup</h3>' +
       '<p>Download everything as one file, or restore from one. The file holds your training history and check-ins, so keep it private.</p>' +
       '<div class="hp-btn-row">' +
         '<button class="hp-btn" id="hp-export">Download backup</button>' +
         '<button class="hp-btn" id="hp-import-btn">Restore from file</button>' +
         (hasStash ? '<button class="hp-btn" id="hp-stash-dl">Download pre-sync copy</button>' : '') +
-        '<input type="file" id="hp-import-file" accept="application/json,.json" style="display:none">' +
+        '<input type="file" id="hp-import-file" aria-label="Backup file" accept="application/json,.json" style="display:none">' +
       '</div>' +
     '</div>' +
-    (deleting || (!Sync.user && linked) ? '' : '<div style="border-top:1px solid var(--line); margin-top:16px; padding-top:14px;">' +
-      '<h3 style="font-size:14px">Delete</h3>' +
+    (deleting || (!Sync.user && linked) ? '' : '<div class="hp-card-part">' +
+      '<h3>Delete</h3>' +
       (Sync.user ? '<p>Delete your account and all your training data in the cloud. You choose whether to keep the data on this device.</p>' +
         '<div class="hp-btn-row"><button class="hp-btn danger" id="hp-delete-account">Delete account</button></div>'
         : '<p>Delete all your training data from this device. Without an account there is no other copy unless you downloaded one.</p>' +

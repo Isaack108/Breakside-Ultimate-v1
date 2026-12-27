@@ -2,10 +2,11 @@
 import { esc, parseISODate } from '../util.js';
 import { clearReadiness, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
 import { limitsActive } from '../engine/limits.js';
-import { checkInAdvice, followUps, getReadinessScale, nextQuestion, opensLimits, rating } from '../engine/readiness.js';
+import { changesDay, checkInAdvice, followUps, getReadinessScale, nextQuestion, opensLimits, rating } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { logCheckIn } from '../engine/week.js';
 import { $, $$, toast } from './dom.js';
+import { caution, icon } from './icons.js';
 import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
@@ -48,13 +49,13 @@ function questionsHtml(state){
   }).join('');
 }
 export function readinessFormHtml(state){
-  const field = (label, inner, note) => '<div class="hp-readiness-field"><label class="hp-readiness-label">' + label + '</label>' +
+  const field = (label, inner, note) => '<div class="hp-readiness-field"><div class="hp-readiness-label">' + label + '</div>' +
     inner + (note ? '<div class="hp-readiness-note">' + note + '</div>' : '') + '</div>';
   const watch = (label, key, opts, note) => field(label, stepperHtml(key, state[key], Object.assign({ nullable:true, aria:label }, opts)), note);
   const has = k => state[k] != null;
   return '<div data-rf="questions">' + questionsHtml(state) + '</div>' +
-    '<div class="hp-scale-preview" data-rf="preview"></div>' +
-    '<details class="hp-details"' + (['watchScore', 'sleep', 'hrv', 'restingHr', 'avgStress'].some(has) ? ' open' : '') + '><summary>From your watch (optional)</summary>' +
+    '<div class="hp-ex-tip" style="margin:0 0 12px" data-rf="preview"></div>' +
+    '<details class="hp-details"' + (['watchScore', 'sleep', 'hrv', 'restingHr', 'avgStress'].some(has) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + 'From your watch (optional)</summary>' +
       '<div class="hp-readiness-note" style="margin:0 0 12px">Charted on the Athlete tab. These numbers never change the plan: only your two answers do.</div>' +
       watch('Readiness score', 'watchScore', {step:1, min:0, max:100, def:60, sub:'0-100'}, 'Any watch\'s own score, such as Body Battery when you woke up, WHOOP recovery or Oura readiness.') +
       '<div class="hp-grid2">' +
@@ -64,16 +65,17 @@ export function readinessFormHtml(state){
         watch('Average stress', 'avgStress', {step:1, min:0, max:100, def:30, sub:'0-100'}) +
       '</div>' +
     '</details>' +
-    field('Notes', '<textarea class="hp-textarea" data-rf="note" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea>');
+    field('Notes', '<textarea class="hp-textarea" data-rf="note" aria-label="Notes" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea>');
 }
 export const adviceHtml = r => checkInAdvice(r).length ? '<ul class="hp-advice">' + checkInAdvice(r).map(a=>'<li>' + esc(a) + '</li>').join('') + '</ul>' : '';
 export function wireReadinessForm(ctx, state, onChange){
   const preview = ()=>{
     const p = $('[data-rf="preview"]', ctx), waiting = nextQuestion(state);
     if(!p) return;
-    if(waiting === 'feel' || waiting === 'freshness'){ p.innerHTML = '<span style="color:var(--ink-dim)">Two taps set the day. Skip them and you get the full session.</span>'; return; }
+    if(waiting === 'feel' || waiting === 'freshness'){ p.innerHTML = '<span class="quiet">Two taps set the day. Skip them and you get the full session.</span>'; return; }
     const band = getReadinessScale(Object.assign({}, state, {logged:true}));
-    p.innerHTML = '<b style="color:' + band.color + '">You get ' + readinessEffectText(band) + '.</b>' + adviceHtml(state);
+    const says = '<b>You get ' + readinessEffectText(band) + '.</b>';
+    p.innerHTML = (changesDay({ readinessScale: band }) || band.upper ? caution(says) : says) + adviceHtml(state);
   };
   const changed = ()=>{ preview(); if(onChange) onChange(); };
   wireSteppers(ctx, state, changed);

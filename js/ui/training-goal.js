@@ -17,7 +17,7 @@ const steps = n => n === 1 ? 'One step' : n + ' steps';
 function movingUpHtml(){
   const up = goalProgress();
   if(!up) return '';
-  return '<div class="hp-sub"><b style="color:var(--ink)">You are moving up a step at a time.</b> ' + steps(up.left) + ' to go' +
+  return '<div class="hp-sub"><b>You are moving up a step at a time.</b> ' + steps(up.left) + ' to go' +
     (up.waits ? '. The next one waits for ' + up.waits + '.' : up.next ? ': the next is on ' + formatShort(up.next) + ', if you train this week.' : '.') + '</div>';
 }
 export function goalSectionHtml(){
@@ -28,7 +28,7 @@ export function goalSectionHtml(){
     '<div class="hp-field" style="margin-bottom:0"><label for="hp-goal">Your goal</label><select id="hp-goal">' +
       GOALS.map(g=>'<option value="' + g.key + '"' + (g.key === key ? ' selected' : '') + '>' + g.label + '</option>').join('') + '</select></div>' +
     '<div class="hp-sub">' + ABOUT[key] + (key === 'light' ? ' ' + LIGHT_THROWS : '') + '</div>' +
-    (next ? '<div class="hp-sub"><b style="color:var(--ink)">' + goalName(next.goal) + ' starts on ' + formatShort(next.from) + '.</b> Until then this week\'s plan stays as it is.</div>'
+    (next ? '<div class="hp-sub"><b>' + goalName(next.goal) + ' starts on ' + formatShort(next.from) + '.</b> Until then this week\'s plan stays as it is.</div>'
       : movingUpHtml()) +
     '</div>';
 }

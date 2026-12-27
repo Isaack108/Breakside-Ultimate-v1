@@ -16,6 +16,7 @@ import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData, tickRows } from '../engine/week.js';
 import { $, toast } from './dom.js';
 import { dayStateButton, openDayState } from './day-state.js';
+import { banner, caution, icon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
 import { updateTabBadge } from './panels.js';
 import { adviceHtml, answerText, readinessFormHtml, readinessState, saveCheckIn, wireReadinessForm } from './readiness.js';
@@ -45,7 +46,7 @@ function readinessSummaryHtml(stored){
       optional('Watch score', r.watchScore, '') + optional('Sleep', r.sleep, ' h') + optional('HRV', r.hrv, ' ms') +
       optional('Resting HR', r.restingHr, ' bpm') + optional('Stress', r.avgStress, '') +
     '</div>' +
-    (r.note ? '<div class="hp-day-note" style="margin-top:10px; padding:0; font-style:normal; color:var(--ink); white-space:pre-wrap;">' + esc(r.note) + '</div>' : '');
+    (r.note ? '<div class="hp-ex-tip" style="margin-top:10px; white-space:pre-wrap;">' + esc(r.note) + '</div>' : '');
 }
 
 function goDay(dateStr){
@@ -110,7 +111,7 @@ export async function renderDay(){
   } else if(stored.logged){
     feelHtml = readinessSummaryHtml(stored) +
       '<div class="hp-sub">' + (changesDay(d) || hasUpperSpot(d)
-        ? '<b style="color:' + d.readinessScale.color + '">This is ' + readinessEffectText(d.readinessScale) + '.</b> ' + esc(d.readinessScale.note)
+        ? caution('<b>This is ' + readinessEffectText(d.readinessScale) + '.</b> ' + esc(d.readinessScale.note))
         : (d.back ? '' : 'Full session. ') + esc(d.readinessScale.note)) + '</div>' + (isToday ? adviceHtml(stored) : '');
   } else {
     feelHtml = '<div class="hp-sub" style="margin-top:0">No check-in was logged for this day.</div>' +
@@ -119,10 +120,10 @@ export async function renderDay(){
 
   el.innerHTML =
     '<div class="hp-dv-nav">' +
-      '<button class="hp-week-nav-btn" id="hp-dv-prev" aria-label="Previous day">‹ Prev</button>' +
+      '<button class="hp-week-nav-btn" id="hp-dv-prev" aria-label="Prev day">' + icon('chevron-left') + 'Prev</button>' +
       '<div class="hp-dv-title"><div class="big">' + dp.toLocaleDateString(undefined,{weekday:'long'}) + '</div>' +
         '<div class="small">' + dp.toLocaleDateString(undefined,{month:'long', day:'numeric', year:'numeric'}) + (rel ? ' · <b>' + rel + '</b>' : '') + '</div></div>' +
-      '<button class="hp-week-nav-btn" id="hp-dv-next" aria-label="Next day">Next ›</button>' +
+      '<button class="hp-week-nav-btn" id="hp-dv-next" aria-label="Next day">Next' + icon('chevron-right') + '</button>' +
     '</div>' +
     '<div class="hp-dv-sub">' +
       (isToday ? '' : '<button class="hp-preset-btn" id="hp-dv-today">Back to today</button>') +
@@ -130,31 +131,31 @@ export async function renderDay(){
     '</div>' +
     (isToday ? timeAwayCardHtml() + testDayHtml(d) + barbellsCardHtml(d) + postSeasonCardHtml() + seasonCardHtml() : '') +
     (dateStr >= todayStr ? limitsBannerHtml() : '') +
-    (dateStr >= todayStr && data.week.lowWeeks ? '<div class="hp-warning-banner">' + lowWeeksNote(data.week.lowWeeks) + '</div>' : '') +
+    (dateStr >= todayStr && data.week.lowWeeks ? banner('caution', lowWeeksNote(data.week.lowWeeks)) : '') +
 
     '<div class="hp-ref-card">' +
       '<div class="hp-card-head"><h3>' + planTitle + '</h3>' +
         '<div class="hp-status-btns">' +
-          '<button class="hp-status-btn' + (hasSub?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change this day">&#8646;</button>' +
+          '<button class="hp-status-btn' + (hasSub?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change this day">' + icon('arrows-exchange') + '</button>' +
           dayStateButton(dateStr, 'This day') +
         '</div></div>' +
       '<div class="hp-day-chips">' + dayChipsHtml(d) + '</div>' +
       (note ? '<div class="hp-day-note" style="padding:10px 0 0">' + esc(note) + '</div>' : '') +
-      (isToday && !stored.logged && hasTraining ? '<button class="hp-link-btn" id="hp-dv-log-top">Log today\'s check-in ›</button>' : '') +
-      (limitsActive() ? '' : '<button class="hp-link-btn" style="display:block" data-open-limits>Injured or sore? Set limits ›</button>') +
+      (isToday && !stored.logged && hasTraining ? '<button class="hp-link-btn" id="hp-dv-log-top">Log today\'s check-in</button>' : '') +
+      (limitsActive() ? '' : '<button class="hp-link-btn" style="display:block" data-open-limits>Injured or sore? Set limits</button>') +
       (isToday ? timeAwayLinkHtml() : '') +
     '</div>' +
 
     '<div class="hp-ref-card">' +
       '<div class="hp-card-head"><h3>Workout</h3>' +
-        (tally.total ? '<div class="hp-day-pct" style="font-size:13px">' + tally.done + '/' + tally.total + ' · ' + pct + '%</div>' : '') + '</div>' +
+        (tally.total ? '<div class="hp-day-pct">' + tally.done + '/' + tally.total + ' · ' + pct + '%</div>' : '') + '</div>' +
       (tally.total ? '<div class="hp-bar" style="margin-top:0"><div class="hp-bar-fill" style="width:' + pct + '%"></div></div>' : '') +
-      (changesDay(d) || hasUpperSpot(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">' + (d.readinessScale.source === 'back' ? 'Eased, so you get ' : 'Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ') +
-        readinessEffectText(d.readinessScale) + '.</div>' : '') +
-      (isToday ? '' : returnNotes(d.back).map(n=>'<div class="hp-day-note">' + esc(n) + '</div>').join('')) +
-      (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
-      (tookHardNote(d) ? '<div class="hp-day-note">' + tookHardNote(d) + '</div>' : '') +
-        (tookThrowsNote(d) ? '<div class="hp-day-note">' + tookThrowsNote(d) + '</div>' : '') +
+      (changesDay(d) || hasUpperSpot(d) ? caution((d.readinessScale.source === 'back' ? 'Eased, so you get ' : 'Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ') +
+        readinessEffectText(d.readinessScale) + '.') : '') +
+      (isToday ? '' : returnNotes(d.back).map(n=>caution(esc(n))).join('')) +
+      (practiceAdvice(d) ? caution('<b>' + practiceAdvice(d) + '</b>') : '') +
+      (tookHardNote(d) ? caution(tookHardNote(d)) : '') +
+        (tookThrowsNote(d) ? caution(tookThrowsNote(d)) : '') +
       '<div id="hp-dv-rows">' + exerciseRowsHtml(d, rows) + '</div>' +
       (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
       (askEffort ? '<div class="hp-field" id="hp-dv-effort" style="margin:16px 0 0"><label>Session effort — how hard the whole session felt' +
@@ -173,7 +174,7 @@ export async function renderDay(){
       '<h3>Activity</h3>' +
       (dayActs.length
         ? '<table class="hp-mini-table"><tr><th>Activity</th><th>Min</th><th>HR</th></tr>' +
-          dayActs.map(a=>'<tr><td>' + esc(a.type) + (a.name ? '<div style="color:var(--ink-dim); font-size:11px">' + esc(a.name) + '</div>' : '') +
+          dayActs.map(a=>'<tr><td>' + esc(a.type) + (a.name ? '<div class="hp-event-dates">' + esc(a.name) + '</div>' : '') +
             '</td><td class="mono">' + esc(a.min ?? '—') + '</td><td class="mono">' + esc(a.hr ?? '—') + '</td></tr>').join('') + '</table>'
         : '<div class="hp-sub" style="margin-top:0">No activity logged on this day. You can log one in the Athlete tab.</div>') +
     '</div>' +

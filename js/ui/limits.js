@@ -15,6 +15,7 @@ import { lacksEquipment } from '../engine/equipment.js';
 import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
+import { caution, icon } from './icons.js';
 import { rerenderActive } from './panels.js';
 
 // ---------- injuries & limits: saving and the editor ----------
@@ -23,8 +24,8 @@ export function limitsBannerHtml(){
   const L = limits();
   const parts = LIMIT_AREAS.filter(a=>L.areas[a.key]).map(a=> a.label + ': ' + (L.areas[a.key] === 'skip' ? 'skip' : 'easier'));
   if(L.skipEx.length) parts.push(L.skipEx.length + ' exercise' + (L.skipEx.length === 1 ? '' : 's') + ' skipped');
-  return '<div class="hp-limits-banner"><div><b>Working around ' + (L.note ? esc(L.note) : 'an injury') + '</b>' +
-    (L.since ? ' <span style="color:var(--ink-dim)">since ' + formatShort(L.since) + '</span>' : '') + '<br>' + esc(parts.join(' · ')) + '</div>' +
+  return '<div class="banner info hp-limits-banner"><span><b>Working around ' + (L.note ? esc(L.note) : 'an injury') + '</b>' +
+    (L.since ? ' since ' + formatShort(L.since) : '') + '<br>' + esc(parts.join(' · ')) + '</span>' +
     '<button type="button" class="hp-btn" data-open-limits>Edit</button></div>';
 }
 export async function saveLimits(next){
@@ -74,7 +75,7 @@ function limitsEffectHtml(L){
   added.map(findExercise).forEach(ex=>{ if(limitBlocks(ex, L) && skipped.indexOf(ex.name) < 0) skipped.push(ex.name); });
   if(!skipped.length && !lighter.length) return 'Nothing is limited: you get the full plan.';
   const gone = TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>lacksEquipment(ex) || limitBlocks(ex, L))));
-  return (gone.length ? '<div class="gone"><b class="gone">No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.</div>' : '') +
+  return (gone.length ? caution('<b>No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.') : '') +
     (skipped.length ? '<div><b>Left out (' + skipped.length + '):</b> ' + esc(skipped.join(', ')) + '</div>' : '') +
     (lighter.length ? '<div style="margin-top:6px"><b>Lighter (' + lighter.length + '):</b> ' + esc(lighter.join(', ')) + ' — about a third fewer sets or minutes' +
       (lighterLift ? ', lifts capped at RPE 7' : '') + '.</div>' : '');
@@ -103,7 +104,7 @@ function renderLimitsEditor(){
       '</div></div>';
   }).join('');
   const skipped = L.skipEx.map(findExercise).filter(Boolean);
-  body.innerHTML = (limitsIntro ? '<div class="hp-scale-preview" style="margin:0 0 14px; font-size:13px">' + esc(limitsIntro) + '</div>' : '') +
+  body.innerHTML = (limitsIntro ? '<div style="margin:0 0 14px">' + caution(esc(limitsIntro)) + '</div>' : '') +
     '<p class="hp-lim-intro">Mark what hurts. <b>Easier</b> drops the exercises that load it hardest and trims sets and minutes on the rest. <b>Skip</b> takes out everything that uses it. The plan changes from today; finished days keep what they had.</p>' +
     '<div class="hp-field"><label for="hp-lim-note">What\'s hurt? (optional)</label>' +
       '<input type="text" id="hp-lim-note" maxlength="80" placeholder="e.g. left heel, right hamstring" value="' + esc(L.note) + '"></div>' +
@@ -111,10 +112,10 @@ function renderLimitsEditor(){
     '<div class="hp-lim-group">Single exercises you skipped</div>' +
     (skipped.length
       ? '<div class="hp-lim-chips">' + skipped.map(ex=>'<span class="hp-lim-chip">' + esc(ex.name) +
-          '<button type="button" data-unskip="' + ex.id + '" aria-label="Bring back ' + esc(ex.name) + '">✕</button></span>').join('') + '</div>'
+          '<button type="button" data-unskip="' + ex.id + '" aria-label="Bring back ' + esc(ex.name) + '">' + icon('x', 's') + '</button></span>').join('') + '</div>'
       : '<p class="hp-lim-intro" style="margin:4px 0 0">None. To skip one, tap it in a workout and choose <i>This hurts</i>.</p>') +
     '<div class="hp-lim-effect" id="hp-lim-effect">' + limitsEffectHtml(L) + '</div>' +
-    '<p class="hp-lim-intro" style="margin:14px 0 4px">Pain that lasts more than a week or two, keeps getting worse, or changes how you move is worth showing a physio or doctor.</p>';
+    '<div style="margin:14px 0 4px">' + caution('Pain that lasts more than a week or two, keeps getting worse, or changes how you move is worth showing a physio or doctor.') + '</div>';
   $$('[data-area]', body).forEach(b=>{
     b.onclick = ()=>{
       const a = b.dataset.area, lv = b.dataset.lv;

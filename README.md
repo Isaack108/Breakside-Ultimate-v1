@@ -10,7 +10,8 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | `breakside.html` | The page: its layout and styles. It loads the code in `js/`. |
 | `privacy.html` | The privacy page. It uses no code and opens with no signal. |
 | `js/` | The code, as plain JavaScript modules: no build step. `engine/` plans the training, `storage/` saves and syncs it, `ui/` draws it. |
-| `vendor/firebase/` | Google's Firebase library, kept here so the app never waits for another site. |
+| `css/` | The design system: `tokens.css` holds every color, text size and space, and `system.css` the buttons, fields, notes and other parts. |
+| `vendor/` | Google's Firebase library and the [Tabler icons](https://tabler.io/icons) in use, kept here so the app never waits for another site. |
 | `firestore.rules` | Who can read and write what in the cloud. [Published by hand](#publishing-the-security-rules). |
 | `tests/` | Automated tests. Run them with `npm test`, and `npm run test:firebase` for sync. |
 | `eslint.config.mjs` | Settings for `npm run lint`, which finds missing imports. |
@@ -174,7 +175,7 @@ is saved, who can see it and how to delete it. In the app it is linked from
 
 ## The daily loop
 
-1. Open it. It lands on **Today**. (A red dot on the tab means today's check-in
+1. Open it. It lands on **Today**. (A teal dot on the tab means today's check-in
    is not logged yet.)
 2. First, tell it about your schedule: on **This Week**, open **Set This Week's
    Games & Practices** and say which days have a practice or a game, and how
@@ -212,7 +213,7 @@ lifting log and best estimated 1RMs, adherence stats, body metrics, activity log
 
 **Exercise Bank** — every exercise, searchable, with what it is for. Tap any
 exercise for a short how-to: the setup, the movement, and the key safety point.
-Build and Advanced work shows here with a 🔒 even before you unlock it, so you can see
+Build and Advanced work shows here with a lock and the stage's name even before you unlock it, so you can see
 what you are working toward.
 
 **How It Works** — the reasoning behind every rule, in more depth than this README.
@@ -442,13 +443,13 @@ Each day header has these buttons:
 
 | Button | Does |
 |---|---|
-| **○ / ✓** | Check-in: how you feel and how sore you are. ✓ means logged. |
-| **⇄** | Can't do the day as planned? Say what's in the way: see below. |
+| **Pulse line, or a check mark** | Check-in: how you feel and how sore you are. The check mark means logged. |
+| **Two arrows** | Can't do the day as planned? Say what's in the way: see below. |
 | **Training ▾** (or Practice, Game, Day off) | Change what kind of day it is, and how hard a practice or game is. Chosen by mistake? Change it back: a day you had started, kept or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. The same goes for a swap. |
 
-The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows 🔒. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
+The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows a lock. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
 
-**No gym, no field, or something hurts?** Tap ⇄ and pick what fits. Tap your choice again to undo it.
+**No gym, no field, or something hurts?** Tap the two arrows and pick what fits. Tap your choice again to undo it.
 
 - **No gym:** *Dumbbells only* or *No equipment* keeps the day's lifts, in versions you can do. *Lift another day* moves them if a safe day is free that week.
 - **No field:** the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, what's left of the field work comes off and isn't moved.
@@ -464,9 +465,9 @@ and never make the week a "recovery week".
 anything on it, its workout is kept as it was, so adding a tournament or next
 week's games re-plans only the days still ahead.
 
-On each exercise row: the **checkbox** marks it done, **tapping the name** or **⇄**
+On each exercise row: the **checkbox** marks it done, **tapping the name** or the **two arrows**
 shows how to do it and lets you swap it for another exercise in the same movement
-pattern, and **▤** (on lifts only) logs your weight, reps and RPE.
+pattern, and the **pencil** (on lifts only) logs your weight, reps and RPE.
 
 ## Readiness check-in
 
