@@ -20,7 +20,7 @@ Serve locally, then open <http://localhost:8080/breakside.html>:
 python3 -m http.server 8080
 ```
 
-It has to be served: modules don't load from a file opened directly. Cloud sync is off on localhost, so development never touches real data.
+It has to be served: modules don't load from a file opened directly. Cloud sync works only at the two live addresses, so localhost and previews never touch real data.
 
 Syntax-check every module (no output means it passed):
 
@@ -101,7 +101,7 @@ GitHub runs the full app tests, the missing-import check and the Firebase tests 
 - changes `firestore.rules`
 - needs a step from the owner in a console or in settings
 - has an open safety question, including a reviewer finding that affects players and isn't fixed
-- is marked **Sign-off** in the [Phase 4 build order](docs/roadmap.md#phase-4-build-order): post the [sign-off pack](docs/roadmap.md#sign-off) and wait for the owner's yes
+- is marked **Sign-off** in the [Phase 4 build order](docs/roadmap.md#phase-4-build-order): add the label `sign-off`, which publishes a preview, post the [sign-off pack](docs/roadmap.md#sign-off) and wait for the owner's yes
 
 Leave those for the owner, and say why in the pull request.
 

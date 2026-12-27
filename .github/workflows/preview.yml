@@ -1,0 +1,106 @@
+# Gives a pull request labelled "sign-off" its own web address, so it can be tried
+# on a phone before it merges, and takes it down when the pull request closes.
+# Sync is off there: js/storage/sync.js connects only at the two live addresses,
+# and --no-authorized-domains keeps Google sign-in off.
+# Pull requests from forks never get here, and GitHub gives them no secrets.
+name: Preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: >-
+      github.event.pull_request.state == 'open' &&
+      (github.event.action != 'labeled' || github.event.label.name == 'sign-off') &&
+      contains(github.event.pull_request.labels.*.name, 'sign-off') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    # In order, so a preview can't be published after it was taken down.
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check that a preview can't reach real data
+        run: npm test tests/sync.test.js
+      # Built before the key is there, and uploaded without the build step in
+      # firebase.json, so the pull request's build script isn't handed the key.
+      - name: Build
+        run: |
+          node tools/build-site.mjs
+          node -e "const c = JSON.parse(fs.readFileSync('firebase.json')); delete c.hosting.predeploy; fs.writeFileSync('firebase.preview.json', JSON.stringify(c))"
+      - name: Publish the preview
+        id: preview
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1 }}
+          CHANNEL: pr-${{ github.event.pull_request.number }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/deploy-key.json
+        run: |
+          set -o pipefail
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077 && printf '%s' "$KEY" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          unset KEY
+          npx --yes firebase-tools@16.0.1 hosting:channel:deploy "$CHANNEL" --config firebase.preview.json --expires 30d --no-authorized-domains | tee "$RUNNER_TEMP/out.txt"
+          url=$(grep -oE "https://breakside-ultimate-v1--$CHANNEL-[a-z0-9]+\.web\.app" "$RUNNER_TEMP/out.txt" | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Put the link in the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.preview.outputs.url }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+        run: |
+          body="<!-- preview-link -->
+          **Preview:** $URL
+
+          From commit ${COMMIT:0:7}. It is taken down when this pull request closes.
+
+          Sync is off here, so nothing you do reaches your real data. It starts empty. To try it with your own history, use **Download backup** in the real app and **Restore from file** here."
+          mine=$(gh api "$COMMENTS?per_page=100" --jq 'map(select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- preview-link -->")))) | first | .id // empty')
+          if [ -n "$mine" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$mine" -f body="$body" --silent
+          else
+            gh api -X POST "$COMMENTS" -f body="$body" --silent
+          fi
+
+  remove:
+    if: >-
+      github.event.action == 'closed' &&
+      contains(github.event.pull_request.labels.*.name, 'sign-off') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    concurrency:
+      group: preview-${{ github.event.pull_request.number }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Firebase's tool finds the project in .firebaserc.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Take the preview down
+        env:
+          KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BREAKSIDE_ULTIMATE_V1 }}
+          CHANNEL: pr-${{ github.event.pull_request.number }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/deploy-key.json
+        run: |
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077 && printf '%s' "$KEY" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          unset KEY
+          npx --yes firebase-tools@16.0.1 hosting:channel:delete "$CHANNEL" --force \
+            || echo "::warning::Could not delete $CHANNEL. It expires by itself within 30 days."

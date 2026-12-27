@@ -41,9 +41,44 @@ test('the app finds its project by itself, at both addresses, and remembers it f
     assert.deepEqual(await app.configAt(host, null), live, 'the saved copy');
   }
   const app = await openApp({ now: NOW });
-  assert.equal(await app.configAt('example.com', '404'), null);
-  assert.equal(await app.configAt('example.com', { ...live, projectId: 'someone-else' }), null);
+  assert.equal(await app.configAt('breakside-ultimate-v1.web.app', '404'), null);
+  assert.equal(await app.configAt('breakside-ultimate-v1.web.app', { ...live, projectId: 'someone-else' }), null);
   assert.equal(await app.configAt('localhost', live), null, 'development never reaches real data');
+});
+
+test('a preview of a pull request never reaches real data', async () => {
+  // Previews are served by the same Firebase project, so they can be offered its settings.
+  const live = { apiKey: 'key', authDomain: 'breakside-ultimate-v1.firebaseapp.com', projectId: 'breakside-ultimate-v1' };
+  for(const host of ['breakside-ultimate-v1--pr-58-a1b2c3d4.web.app', 'breakside-ultimate-v1--pr-58-a1b2c3d4.firebaseapp.com',
+    'breakside-ultimate-v1.web.app.example.com', 'web.app', '']){
+    const app = await openApp({ now: NOW });
+    assert.equal(await app.configAt(host, live), null, host);
+    app.storage.set('husky__firebaseConfig', JSON.stringify(live));
+    assert.equal(await app.configAt(host, null), null, host + ', with a saved copy');
+  }
+});
+
+test('previews are only for this repository, are never signed in to, and never replace the live site', () => {
+  const read = f => fs.readFileSync(path.join(ROOT, '.github/workflows', f), 'utf8').replace(/^\s*#.*$/gm, '');
+  const preview = read('preview.yml'), runs = preview.match(/firebase-tools@\S+ \S+/g);
+  assert.deepEqual(runs.map(r => r.split(' ')[1]), ['hosting:channel:deploy', 'hosting:channel:delete']);
+  assert.ok(preview.includes('--no-authorized-domains'), 'Google sign-in stays off');
+  assert.ok(!/pull_request_target|channelId|\blive\b/.test(preview));
+  const jobs = preview.split(/^jobs:$/m)[1].split(/^  \w+:$/m).slice(1);
+  assert.equal(jobs.length, 2);
+  assert.ok(jobs[0].includes("github.event.pull_request.state == 'open'"), 'a closed pull request gets no preview');
+  for(const job of jobs){
+    assert.ok(job.includes('github.event.pull_request.head.repo.full_name == github.repository'), 'no forks');
+    assert.ok(job.includes("contains(github.event.pull_request.labels.*.name, 'sign-off')"), 'only with the label');
+    // The step with the key runs Firebase's tool and none of the pull request's own scripts.
+    const [withKey, ...more] = job.split(/^      - /m).filter(step => step.includes('secrets.'));
+    assert.equal(more.length, 0);
+    assert.ok(!/\bnode |npm |firebase\.json/.test(withKey));
+  }
+  assert.ok(preview.includes('delete c.hosting.predeploy') && preview.includes('--config firebase.preview.json'));
+  // One version of Firebase's tool everywhere.
+  const version = read('deploy.yml').match(/firebaseToolsVersion: (\S+)/)[1];
+  for(const r of runs) assert.ok(r.startsWith('firebase-tools@' + version + ' '), r);
 });
 
 test('nobody pastes Firebase settings, and none are in the code', () => {

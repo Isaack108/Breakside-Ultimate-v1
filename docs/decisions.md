@@ -6,6 +6,14 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Previews of a pull request never sync
+
+Decided 2026-12-27, for Phase 4's sign-offs ([plan](plans/phase-4-preview-links.md)). A pull request with the label `sign-off` gets its own web address on the same Firebase project, and Firebase offers its settings there too.
+
+- **The app syncs only at the two live addresses.** This replaces "off on localhost". A new address for the app has to be added to `HOSTING_ADDRESSES` in `js/storage/sync.js`.
+- **Google sign-in is never switched on for a preview,** as a second lock. The ready-made GitHub action switches it on, so the workflow runs Firebase's own tool.
+- **The deploy key is now used before a merge,** but only for branches in this repository, and only with the label. The pull request's build script isn't handed it. That guards against accidents, not against someone who can push here.
+
 ### Screens are briefed, measured and judged the same way
 
 Decided 2026-12-27, from [research the owner asked for](research/ui-craft.md). Which tools to use is our judgment.
@@ -587,7 +595,7 @@ The account goes last, because nobody could reach the data without it. The [plan
 
 ### The app finds its Firebase project by itself
 
-Players never paste config. The app reads `/__/firebase/init.json`, which Firebase Hosting serves, and keeps a copy for starting offline. On localhost there is no sync except with the emulators (`?emulators=1`).
+Players never paste config. The app reads `/__/firebase/init.json`, which Firebase Hosting serves, and keeps a copy for starting offline. Anywhere but the two live addresses there is no sync, except on localhost with the emulators (`?emulators=1`).
 
 - **Checked on the live site, 2026-12-22:** both addresses serve the settings. No web app is registered in the project, so there is no `appId`, and none is needed.
 

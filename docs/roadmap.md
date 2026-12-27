@@ -98,7 +98,7 @@ A sign-off pull request stays open until the owner says yes in the pull request 
 
 - screenshots at 390 px of every state that changed, beside the old screen and the image it had to match
 - a short recording of anything that moves, and one with reduce-motion on
-- the preview link
+- the preview link, which a bot posts once the pull request has the label `sign-off`
 - a list of any choices made along the way
 
 The checks, both reviewer passes and the [design critic](research/ui-craft.md#2-subagents) still run first, so the owner only judges how it looks and feels.

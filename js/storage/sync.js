@@ -290,7 +290,9 @@ const usingEmulators = ()=> onLocalhost() && /[?&]emulators=1\b/.test(location.s
 // Resolves to null when there is no cloud here, and rejects when there is no signal.
 async function loadConfig(){
   if(usingEmulators()) return { apiKey: 'demo', projectId: 'demo-breakside', authDomain: 'localhost' };
-  if(onLocalhost()) return null;
+  // Only the two live addresses sync. Firebase answers with the same settings on a
+  // pull request's preview, which must never touch real data.
+  if(HOSTING_ADDRESSES.indexOf(location.hostname) < 0) return null;
   // There is no appId unless a web app is registered in the project. Nothing here needs one.
   const valid = c => isObj(c) && c.projectId === PROJECT_ID && !!c.apiKey;
   const fetched = fetch('/__/firebase/init.json', { cache: 'no-cache' }).then(async res=>{
