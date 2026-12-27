@@ -194,6 +194,8 @@ export async function renderDay(){
   $('#hp-dv-next', el).onclick = ()=> goDay(addDays(dateStr, 1));
   const todayBtn = $('#hp-dv-today', el);
   if(todayBtn) todayBtn.onclick = ()=> goDay(todayStr);
+  // Firefox only puts a cursor in the field, unless it is asked for the picker.
+  if(/Firefox/.test(navigator.userAgent)) $('#hp-dv-pick', el).onclick = e=>{ try { e.target.showPicker(); } catch(err){} };
   $('#hp-dv-pick', el).onchange = (e)=>{ if(isDate(e.target.value)) goDay(e.target.value); };
 
   if(isToday){

@@ -187,7 +187,7 @@ function rowsHtml(d, rows){
           (live && warmUpNote(r.ex, soreSpot, d.back) ? caution(warmUpNote(r.ex, soreSpot, d.back)) : '') +
           (live && sprintNote(r.ex) ? tip(esc(sprintNote(r.ex))) : '') +
           (live && throwNote(r.ex) ? tip(esc(throwNote(r.ex))) : '') +
-          (r.rpeTarget ? tip(effortCut < 1 ? '<b>Today:</b> ' + effortText(r.rpeTarget, effortCut, r.ex)
+          (r.rpeTarget ? tip(effortCut < 1 ? '<b>' + (d.dateStr === todayStr ? 'Today' : 'This day') + ':</b> ' + effortText(r.rpeTarget, effortCut, r.ex)
             : '<b>' + (d.phase === 'inseason' && (d.lifts === 'steady' || d.lifts === 'light') ? 'In-season' : 'Week ' + r.progWeek) + ':</b> ' + effortText(r.rpeTarget, 1, r.ex) + ' ' + effortNote(r.rpeTarget)) : '') +
           (logRec ? '<div class="hp-load-prev logged">Logged: ' + logRec.w + ' x ' + logRec.reps + ', how hard ' + logRec.rpe +
             (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · estimated best ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'

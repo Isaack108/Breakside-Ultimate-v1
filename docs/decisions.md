@@ -20,6 +20,10 @@ Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-
 - **"Deload" is "lighter week" and "taper" is "resting up".** Weeks that are light for another reason got other words, so one name means one thing. A *Lighter day* is still from a check-in, and the guide says how they differ.
 - **Screens count exercises, not units.** A unit isn't an exercise, so where work was left out they say so with no number.
 - **Week or Month is remembered on each phone,** and isn't synced.
+- **On a page, *Back* stays in reach and messages show below it.** A message used to cover it for up to 8 seconds.
+- **The day's date opens the date picker,** so the box that showed the date twice is gone.
+- **The privacy page leads back to the page the player left.** It has no script, so the open tab remembers the page until then. Nothing is saved for later.
+- **Signed out by itself shows the triangle with no signal too,** because nothing uploads until the player signs in again.
 - **A test and the screen check look for the old names,** from one list in `tests/old-names.mjs`.
 
 ### The real parts move, and one switch stops them all

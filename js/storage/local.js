@@ -60,7 +60,7 @@ export const storageAPI = {
       console.error(e);
       if(Date.now() - lastStorageFailToast > 10000){
         lastStorageFailToast = Date.now();
-        host.toast('Could not save — browser storage is full or blocked. Tap the circle at the top right, then Sync and backup, to download a backup.', 'error');
+        host.toast('Could not save — browser storage is full or blocked. To download a backup, go to Today, tap the circle at the top right, then Sync and backup.', 'error');
       }
       return null;
     }

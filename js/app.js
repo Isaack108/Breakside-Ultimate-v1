@@ -25,7 +25,7 @@ import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
-import { activePanel, goBack, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
+import { activePanel, goBack, leaveForPrivacy, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { seasonCardWaiting } from './ui/season.js';
 import { paintSyncState } from './ui/sync-card.js';
@@ -149,7 +149,9 @@ $('#hp-reset-games-btn').onclick = async ()=>{
 // The privacy page replaces the app on screen, and an unsaved check-in would go with it.
 document.addEventListener('click', e=>{
   const link = e.target.closest && e.target.closest('a[href="privacy.html"]');
-  if(link && dayForm.dirty && !confirm('Discard your unsaved check-in changes?')) e.preventDefault();
+  if(!link) return;
+  if(dayForm.dirty && !confirm('Discard your unsaved check-in changes?')) e.preventDefault();
+  else leaveForPrivacy();
 });
 
 window.addEventListener('unhandledrejection', (e)=>{

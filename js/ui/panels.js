@@ -109,8 +109,10 @@ function closeTo(left, slides = true){
     const el = screenOf(activePanel());
     el.classList.remove('fades');
     paintPlace();
-    withoutMotion(drawPlace);
+    const drawn = withoutMotion(drawPlace);
     toHeight(y);
+    // After a reload the screen below is still empty, and gets its height once drawn.
+    if((window.scrollY || 0) < y) drawn.then(()=>{ if(pages.length === left && el === screenOf(activePanel())) toHeight(y); });
     return el;
   };
   if(slides) turnScreen(from, change, -1); else change();
@@ -161,10 +163,21 @@ function reopen(state){
   toHeight(0);
   updateTodayJump();
 }
-// After a reload, such as the one that loads a new version.
+// The privacy page has no script, so its link back starts the app afresh. This tab remembers what was open.
+export function leaveForPrivacy(){
+  try { sessionStorage.setItem('place', JSON.stringify({ tab, pages })); } catch(e){}
+}
+function backFromPrivacy(){
+  let left = null;
+  try { left = JSON.parse(sessionStorage.getItem('place')); sessionStorage.removeItem('place'); } catch(e){}
+  if(!left || window.history.state || !/\/privacy(\.html)?$/.test(document.referrer)) return null;
+  left.pages.forEach((p, i)=> whenStill(()=> window.history.pushState({ tab: left.tab, pages: left.pages.slice(0, i + 1) }, '')));
+  return left;
+}
+// After a reload, such as the one that loads a new version, and after the privacy page.
 export function startPlace(){
   try { window.history.scrollRestoration = 'manual'; } catch(e){}
-  const was = window.history.state, open = (was && Array.isArray(was.pages) && was.pages) || [];
+  const was = backFromPrivacy() || window.history.state, open = (was && Array.isArray(was.pages) && was.pages) || [];
   if(!open.length) return;
   if(open.every(p=>isPage(p.name)) && $('.tab[data-tab="' + was.tab + '"]')) reopen(was);
   else travel(-open.length);

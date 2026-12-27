@@ -13,6 +13,8 @@ import { icon } from './icons.js';
 // One shape for each thing a player may need to know, so the color is never all there is.
 const SAVED = 'cloud-check', GOING = 'cloud-up', ONLY_HERE = 'cloud-off', HELP = 'alert-triangle';
 const signedOut = () => !Sync.user && syncLinked();   // by itself: they have an account
+// With no signal, only once Firebase has said that nobody is signed in on this device.
+const signedOutOffline = () => signedOut() && !!Sync.auth && !Sync.starting;
 const SIGN_IN = '. Sign in to sync';
 const SYNC_WORDS = {   // what it is, its shape, and what a screen reader adds
   deleting: ()=> ['Deleting account', HELP],
@@ -21,7 +23,7 @@ const SYNC_WORDS = {   // what it is, its shape, and what a screen reader adds
   connecting: ()=> ['Connecting…', GOING],
   syncing: ()=> ['Syncing…', GOING],
   synced: ()=> ['Synced', SAVED],
-  offline: ()=> syncLinked() ? ['Offline', GOING] : ['On this device only', ONLY_HERE],
+  offline: ()=> signedOutOffline() ? ['Signed out', HELP, SIGN_IN] : syncLinked() ? ['Offline', GOING] : ['On this device only', ONLY_HERE],
   error: ()=> ['Sync error', HELP]
 };
 const syncSign = () => (SYNC_WORDS[syncState()] || (()=>['', '']))();
@@ -57,7 +59,7 @@ export function renderSyncCard(){
     syncing: 'Syncing…',
     deleting: !deleting ? '' : deleting.step === 'account' ? 'Your cloud data is deleted, but maybe not your account.' : 'Deleting your account. If this stays here, it was interrupted.',
     synced: 'Synced' + (Sync.user && Sync.user.email ? ' as ' + esc(Sync.user.email) : '') + '.',
-    offline: 'Offline — changes are saved here' + (linked ? ' and upload when you reconnect.' : '.'),
+    offline: signedOutOffline() ? 'Offline, and signed out. Changes are saved here. Sign in again when you have signal, and they upload.' : 'Offline — changes are saved here' + (linked ? ' and upload when you reconnect.' : '.'),
     error: 'Cloud sync problem: ' + esc(syncError()) + '. Your data is still saved on this device.'
   }[s] || '';
   // Guarded like every other storage read: with storage blocked (iOS "Block

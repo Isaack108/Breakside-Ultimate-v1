@@ -53,6 +53,6 @@ export function wireBarbells(el){
     await rerenderActive();
     toast(answer === 'yes' ? 'Barbell lifts start on ' + formatShort(barbellsStart()) + '. The first four weeks are light.'
       : answer === 'later' ? 'You stay on the first lifts. The app asks again in two weeks.'
-      : 'You stay on the first lifts. You can start barbells later: tap the circle at the top right, then Lifting steps.', 'success', 8000);
+      : 'You stay on the first lifts. You can start barbells later: go to Today, tap the circle at the top right, then Lifting steps.', 'success', 8000);
   }; });
 }

@@ -202,7 +202,7 @@ async function deleteCloudData(second, record){
 function say(record, gone){
   if(gone){
     setStep(record, 'account');
-    host.toast('Your cloud data is deleted, but maybe not the account. Tap the circle at the top right, then Sync and backup, to finish.', 'error', 9000);
+    host.toast('Your cloud data is deleted, but maybe not the account. To finish, go to Today, tap the circle at the top right, then Sync and backup.', 'error', 9000);
   } else {
     forgetDeletion();
     host.toast('Your account couldn\'t be deleted. ' + NOTHING_DELETED, 'error', 9000);

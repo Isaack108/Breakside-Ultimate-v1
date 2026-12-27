@@ -8,6 +8,8 @@ const path = require('node:path');
 const { openApp } = require('./load-app.js');
 
 const ROOT = path.join(__dirname, '..'), MON = '2026-03-09';
+// Words drawn in a day, with those only a screen reader says.
+const wordsIn = html => html.replace(/<[^>]*>/g, tag => ' ' + Array.from(tag.matchAll(/(?:aria-label|title|placeholder)="([^"]*)"/g), m => m[1]).join(' ') + ' ');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const open = (settings, events) => openApp({ now: MON + 'T09:00', seed: { settings2: { tier: 'foundation', foundationStart: '2026-01-05', plansSince: MON, ...settings }, ...(events && { events }) } });
 const names = import('./old-names.mjs').then(m => m.OLD_NAMES);
@@ -17,7 +19,7 @@ const found = (text, list) => Array.from(text.matchAll(new RegExp(list, 'g')), m
 function shownTexts(file){
   const code = read(file).replace(/^\s*(?:\/\/|\*|\/\*).*$/gm, '').replace(/([;,{}(\]])\s*\/\/ .*$/gm, '$1');
   return (code.match(/'(?:[^'\\\n]|\\.)*'|`[^`]*`|"(?:[^"\\\n]|\\.)*"/g) || []).map(t => t.replace(/\$\{[^}]*\}/g, ''))
-    .filter(t => / /.test(t) && !/^'RPE (\d-\d)?'$/.test(t));
+    .filter(t => /[ A-Z]/.test(t) && !/^'RPE (\d-\d)?'$/.test(t));
 }
 const modules = ['js/app.js', 'js/data.js'].concat(['engine', 'storage', 'ui'].flatMap(d => fs.readdirSync(path.join(ROOT, 'js', d)).map(f => 'js/' + d + '/' + f)));
 
@@ -27,7 +29,7 @@ test('no text in the code uses an old name or a place that is gone', async () =>
 });
 test('neither page uses an old name', async () => {
   const list = await names;
-  for(const f of ['breakside.html', 'privacy.html']) assert.deepEqual(found(read(f).replace(/<!--[^]*?-->|<style>[^]*?<\/style>|<script[^]*?<\/script>|<[^>]+>/g, ' '), list), [], f);
+  for(const f of ['breakside.html', 'privacy.html']) assert.deepEqual(found(wordsIn(read(f).replace(/<!--[^]*?-->|<style>[^]*?<\/style>|<script[^]*?<\/script>/g, ' ')), list), [], f);
 });
 
 const STATES = {
@@ -52,7 +54,7 @@ for(const [state, { settings = {}, events, answers, limits, games }] of Object.e
     const day = { ...d, rows: w.rowsByDate[d.dateStr] };
     app.call('annotateRows', day, day.rows);
     const html = app.call('dayChipsHtml', day) + app.call('exerciseRowsHtml', day, day.rows) + (app.call('dayNoteText', day) || '') + app.call('daySummaryText', day);
-    assert.deepEqual(found(html.replace(/<[^>]+>/g, ' '), list), [], d.day);
+    assert.deepEqual(found(wordsIn(html), list), [], d.day);
   }
 });
 
