@@ -58,14 +58,14 @@ To test offline, run `node tools/build-site.mjs`, serve `dist/` and open <http:/
 
 ## Build routine
 
-Follow this for every pull request in the [build order](docs/research/change-plan.md#build-order), without waiting for the owner except where it says so.
+Follow this for every pull request in a build order, without waiting for the owner except where it says so. The current one is [Phase 4's](docs/roadmap.md#phase-4-build-order). Phase 1's is [done](docs/research/change-plan.md#build-order).
 
-1. **Plan.** Read `docs/research/change-plan.md`, `docs/decisions.md` and `docs/owner-preferences.md`. Write the plan to `docs/plans/pr-N.md`: what changes for the player, the research sections that apply, and which tests and plans you expect to change.
+1. **Plan.** Read `docs/decisions.md`, `docs/owner-preferences.md` and the build order. For Phase 4 also read `docs/specs/screen-map.md`, and for training changes `docs/research/change-plan.md`. Write the plan to `docs/plans/` (`phase-4-<name>.md` in Phase 4): what changes for the player, the research sections that apply, and which tests and plans you expect to change.
 2. **Review the plan.** Start a fresh subagent and have it check the plan against `docs/REVIEW.md`. Revise the plan.
 3. **Decide minor choices yourself** from `docs/owner-preferences.md`, and record them in `docs/decisions.md`. Stop and ask the owner only when a choice changes what a player is told to do for safety, changes `docs/vision.md`, or needs the owner's accounts or money.
 4. **Build test-first,** and check only what the change can affect (see [What to run](#what-to-run)).
 5. **Review the change.** Have a fresh subagent check the finished change against `docs/REVIEW.md`, and fix anything that affects players. Update the docs that need it: decisions, change plan, roadmap, training principles, README and the in-app guide.
-6. **Open the pull request** after one full `npm test`, with a table of changed tests and why, and any judgment calls. Then turn on auto-merge. Watch it until it merges, fix failing checks, and confirm that the deploy worked.
+6. **Open the pull request** after one full `npm test`, with a table of changed tests and why, and any judgment calls. Then turn on auto-merge, unless [it is one the owner merges](#what-to-run). Watch it until it merges, fix failing checks, and confirm that the deploy worked.
 
 ### What to run
 
@@ -90,6 +90,7 @@ GitHub runs the full app tests, the missing-import check and the Firebase tests 
 - changes `firestore.rules`
 - needs a step from the owner in a console or in settings
 - has an open safety question, including a reviewer finding that affects players and isn't fixed
+- is marked **Sign-off** in the [Phase 4 build order](docs/roadmap.md#phase-4-build-order): post the [sign-off pack](docs/roadmap.md#sign-off) and wait for the owner's yes
 
 Leave those for the owner, and say why in the pull request.
 
@@ -133,6 +134,8 @@ Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, stora
 
 - [docs/vision.md](docs/vision.md): v1.0 scope and release criteria.
 - [docs/owner-preferences.md](docs/owner-preferences.md): what the owner wants, for deciding as they would. Change it only when they say so.
+- [docs/specs/screen-map.md](docs/specs/screen-map.md): every v1.0 screen and how they connect. `docs/design/` has the mockups and logo concepts, which the app never publishes.
+- [docs/brand-brief.md](docs/brand-brief.md): the logo, colors, type and motif, written for a designer.
 - [docs/REVIEW.md](docs/REVIEW.md): what the reviewer subagent checks.
 - `docs/plans/`: the plan for each build-order pull request, from PR 10 on, and for each part of Phase 2.
 - [docs/roadmap.md](docs/roadmap.md): the phases that lead to v1.0, and which are done. Update it when a phase starts or finishes.

@@ -1,0 +1,270 @@
+# Screen map for v1.0
+
+Every screen in the redesigned app, what is on it and how you move between them. Built from the owner's answers on 2026-12-27 ([owner preferences](../owner-preferences.md#phase-4)). The order it gets built in is in the [roadmap](../roadmap.md#phase-4-build-order).
+
+Training rules don't change here. This page moves and redraws what the planner already decides.
+
+## Rules for every screen
+
+1. **One obvious next action.** Each screen has one main button. Everything else is quieter.
+2. **Details open on tap.** Benefits, order notes and "why" text live in the exercise sheet. **Safety text never hides:** a stop sign, a "lighter for your limit" note or a "first one after a break" note is always visible where you do the work.
+3. **Plain words.** No units, codes or color names. See [Names](#names).
+4. **A few text sizes and one spacing scale,** set once in the design system.
+5. **Pillar colors are small accents,** such as a dot or a line, never whole panels.
+6. **Motion is short and never blocks a tap.** See [Motion and haptics](#motion-and-haptics).
+7. **Everything works offline and signed out.**
+
+## Map
+
+```mermaid
+flowchart TD
+  L[Loading] --> Q{Set up?}
+  Q -- no --> S[Setup: 8 short steps] --> T
+  Q -- yes --> T[TODAY]
+  T -- Start or Resume --> P[Session player]
+  P -- last exercise done --> F[Finish]
+  F -- week completed --> K[Streak celebration]
+  F --> T
+  K --> T
+  T -- tap a part --> X[Exercise sheet]
+  P -- How to or Swap --> X
+  T -- Change today --> C[Change-day sheet]
+  T --- PL[PLAN: week or month]
+  PL -- tap a day --> D[Day page]
+  D -- Change this day --> C
+  T --- PR[PROGRESS]
+  T -- avatar --> Y[You]
+```
+
+- **Bottom bar:** Today, Plan, Progress. It is hidden in setup, the player, Finish and the celebration.
+- **Your avatar,** at the top right of all three tabs, opens *You*.
+- **Sheets** slide up over the screen and close with a swipe down, a tap outside, Escape or the phone's Back.
+- **Pages** slide in from the right and have a Back button.
+
+## Loading
+
+- The mark and wordmark on near-black, with one flight path drawn across.
+- It is part of the page itself, so it shows at once, offline too.
+- It goes as soon as Today is ready. **There is no minimum time and it never waits for the network.** On a fast phone it may only flash past, so it fades out rather than cutting.
+- If the app can't load, the existing error message takes its place.
+
+## Setup
+
+One question per screen, large tap targets, and a progress line drawn as a flight path. Tapping an answer moves on by itself. Back always works, and closing the app keeps the answers so far. The whole path has to fit [3 minutes](../vision.md#fast-first-workout).
+
+| # | Screen | What it asks | If skipped |
+|---|---|---|---|
+| 1 | **Welcome** | "Train for ultimate, planned around your games." *Get started*, and a small *I already have an account* | |
+| 2 | **Age** | "Are you 18 or older?" *Yes* or *No* | Can't be skipped. *No* explains kindly that the training is made for adults, and stops. Nothing is saved |
+| 3 | **Name** | "What should we call you?" First name or nickname | The app greets without a name |
+| 4 | **Goal** | "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds | Regular |
+| 5 | **Equipment** | Full gym, dumbbells only or no gym | Can't be skipped: one tap, and a wrong guess gives a useless plan |
+| 6 | **Your week** | Tap the days you have practice or a game, then how hard each one is | No practices or games |
+| 7 | **Season** | Start and end dates, or *Not sure* | Not sure: the plan goes by events, as now |
+| 8 | **Watch** | Garmin, WHOOP, Oura, other or none | None |
+
+**Ready** follows: "Your week is set", the week as seven days, and one button, *See today*. Below it, a quieter *Something hurts right now?* opens limits first, so an injured player doesn't start on a full plan.
+
+- **On a rest day** the button becomes *See your first session* and opens the next training day.
+- **People already using the app** are asked only what is missing.
+- **The name and the age answer are new saved data,** so they go on the privacy page.
+
+## Today
+
+Top to bottom on a training day:
+
+1. **Header:** the mark, your weeks on plan, your avatar.
+2. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
+3. **Check-in row:** "How do you feel?" with five answers, then "How sore are you?" in the same place. No other screen opens. Then it folds to one line and the workout changes in view: work that goes slides out, and one line says why. *Skip* folds it away and gives the full session.
+   - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both are as today, in the same place.
+   - After saving, *Add watch numbers* opens a sheet with [that watch's names](../roadmap.md#watch-aware-check-in) and notes. With no watch it is only notes.
+4. **The day:** its name ("Speed day"), minutes, where, and one line on why today.
+5. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
+6. **Change today:** no gym, no field, something hurts, been away, or a different kind of day.
+7. **Tomorrow:** one line.
+
+**The main button** stays in reach: *Start warm-up*, then *Resume: falling starts*, then *Done for today*.
+
+**One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the check-in. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
+
+### Other kinds of day
+
+| Day | What Today shows | Main button |
+|---|---|---|
+| **Practice** | *Before practice* (the warm-up), *Practice*, *After practice* (Nordics and Copenhagens), and *Optional recovery*, folded | *Start warm-up*, later *Start after-practice work* |
+| **Game** | *Before the game*, *Game* and *Optional recovery* | *Start warm-up* |
+| **Tournament** | The event, day 1 of 2, the first-game warm-up and the shorter one for later games | *Start warm-up* |
+| **Rest day** | "Rest day. This counts." and what is next | None. *Optional recovery* is a quiet link |
+| **Day off** | "Day off", with *Undo* | None |
+| **Easy or Lighter day** | The smaller session, and one line on what was taken out and why | *Start*. On an Easy day with nothing owed, resting is offered equally |
+| **All done** | What you did, and tomorrow | None |
+
+### Grouped parts
+
+The planner still makes one row per exercise, with the same IDs and ticks. Only the drawing groups them.
+
+| Part | Holds | On Today | In the player |
+|---|---|---|---|
+| **Warm-up** | Field or gym warm-up | One line, minutes | One page, one tap |
+| **Landings** | The 3–5 landing drills | One line: "4 drills" | One page listing every drill and its dose, one tap for all |
+| **Before practice / before the game** | Jog, mobility, balance, landings, cuts and build-ups | One line, minutes | One page as a checklist, one tap for all. Parts the team already does can be ticked one by one |
+| **After practice** | Nordics and Copenhagens | One line, shown as part of the plan | One page each: they have sets |
+| **Ankles**, **Arm care**, **Recovery** | Their exercises | One line | One page, one tap |
+| **Sprints, cuts, lifts, throws, conditioning** | Each on its own | One line each | One page each |
+
+- **A group's tick is shown as full only when every drill in it is ticked.** A half-done group shows how many.
+- **Skipping or swapping one drill in a group** works from its line in the group page. Limits that remove one drill leave the rest.
+- **Prevention parts look exactly as important as the rest:** same size, same order, never labelled optional or extra. Only Recovery is optional.
+
+## Session player
+
+Full screen, one exercise at a time. Big type, readable at arm's length.
+
+1. **Top:** close (✕), and the session as a flight path with the disc where you are. Tapping it opens the full list, to jump, skip or go back.
+2. **The exercise:** name, big numbers ("6 × 10 m"), and one short cue.
+3. **Safety line,** always visible when there is one: "Stop at any grab or tightness."
+4. **For lifts:** target weight and effort in plain words ("Leave 3 or 4 reps in the tank"), last time's numbers, and set markers.
+5. **How to** and **Swap,** quiet buttons that open the exercise sheet.
+6. **The main button.**
+
+| Kind | Button | What a tap does |
+|---|---|---|
+| Lifts, sprints and jumps with full rests, Nordics and Copenhagens | *Set done* | Fills one set and starts the rest timer. The last set finishes the exercise |
+| Warm-ups, landings, throws, cutting drills, ankles, arm care, conditioning | *Done* | Finishes the whole thing |
+
+- **Rest:** the screen becomes the timer, a disc that drains, with what's next under it. *Skip rest* and *+30 s*. It counts from the clock, so it is right after the phone sleeps.
+- **After a lift's last set:** weight, reps and effort, filled in from last time. *Save* or *Skip*. One entry per lift, as now.
+- **Undo:** for a few seconds after every *Done*, and any time from the full list.
+- **Leaving is safe.** ✕ keeps everything, and Today offers *Resume*. Sets done so far stay on this device. An exercise is saved as done only when its last set is.
+- **The screen stays on** where the phone allows it (iPhones from iOS 18.4, and Android).
+- **Something hurts?** One tap from every page: skip this one, ease it, or stop the session. Stopping for pain is never shown as failing, and there is no celebration after it.
+
+**Practice days:** after the warm-up the player ends with "Have a good practice", and Today offers the after-practice work.
+
+## Finish
+
+- "Speed day done", what you did in big numbers, and *How hard was that?* on a 1–10 scale, skippable. This is today's session effort.
+- **A small celebration:** the disc finishes its flight, bold color, under a second.
+- **When this session completes the week,** the [streak celebration](#streak-and-training-score) follows.
+- **After a session cut short by pain or illness** there is no celebration, only a calm summary and *Set a limit*.
+
+## Exercise sheet
+
+Opens from Today, the player, a day page and the library.
+
+- Name, dose, and the how-to steps first
+- What it is for, in one line
+- Order and progress notes: "Flying sprints come after 4 trained weeks"
+- **Swap:** a list of real choices with their doses, not a drop-down. *Back to planned* undoes it
+- **This hurts:** skip it from now on, or open limits
+
+## Change-day sheet
+
+One sheet replaces the ⇄ button, the day-state menu, and the links for limits and time away. It asks "What's different today?"
+
+- **No gym** or **No field:** the workout changes to fit
+- **Something hurts:** limits
+- **I've been away, ill or hurt:** the time-away questions
+- **It's a different kind of day:** Training, Practice, Game or Day off, and how hard
+- **Keep this workout:** the existing switch
+
+It opens for any day from Plan, showing only what applies to that day.
+
+## Plan
+
+Replaces Week and Calendar. A switch at the top changes between **Week** and **Month**, and the screen remembers which.
+
+- **Week:** seven days, each with its name, minutes and state. Tap one for its **day page**: the same parts as Today, *Change this day* and *Next / previous day*. The main button is *Edit games and practices*.
+- **Month:** a calendar with games, practices and events marked. *Add event* is the main button. Tap a day for its day page.
+- **Why this week looks like this:** one plain sentence, such as "Lighter week: half the sets." The full explanation opens on tap.
+- *Copy last week*, presets and *Clear games* are in the edit screen. *Clear this week's ticks* moves behind a menu with a confirmation.
+
+## Progress
+
+Simple trends. Numbers count up when the screen opens.
+
+1. **Weeks on plan,** and this week filling in day by day
+2. **Training score,** 0–100, and its line over the last 12 weeks
+3. **Lifts:** the estimated best for each main lift over time
+4. **Tests:** 10 m sprint, broad jump and the landing check, with *Test now*
+5. **Your stage:** Foundation, Build or Advanced, and what is left for the next one
+6. **Check-ins:** the last four weeks, with watch numbers for players who log them
+7. **History:** past sessions, and *Add an activity*
+
+Each opens to its own page. Every chart has an empty state that says what fills it.
+
+### Streak and training score
+
+**The streak counts weeks on plan.**
+
+- **A week is on plan** when you did at least 75% of the work it still expected, or missed no more than one training day and did at least one. Both numbers are our judgment.
+- **Expected work leaves out** rest days, days off, taper and recovery days, Easy days with nothing ticked, and anything a check-in or a limit removed.
+- **A week with nothing expected,** such as when you are ill, away or at a tournament, holds the streak. It neither grows nor breaks.
+- **This week** fills in as you go. A rest day fills in at the end of the day like any other.
+- **It never pushes.** No "don't lose your streak", no countdown, no warning, no notice. When a streak ends, the app just shows the new count.
+- **Extra work earns nothing.**
+
+**The training score** is the share of expected work you did over the last 4 weeks. It counts the same work a trained week does (lifts, speed and Prevention), so it moves with your stage. It appears after your first full week. Both wait for your history to load, like every other score.
+
+**When a week completes on plan,** a full screen shows the new number in jersey-style type, with the mark and one warm line. It shows once, and any tap ends it.
+
+## You
+
+Behind the avatar. One list, each row with its current setting:
+
+| Group | Rows |
+|---|---|
+| **Training** | Goal, equipment, season, rest day, limits, lifting steps, point length |
+| **You** | Name, watch, bodyweight and height |
+| **App** | Theme (dark, light or same as phone), sounds, haptics |
+| **Account and data** | Sign in, sync, back up, restore, delete account, privacy |
+| **Learn** | Exercise library, how Breakside works |
+
+Stage overrides and *Return to Foundation* move to the stage page in Progress, behind a confirmation, as now.
+
+## Motion and haptics
+
+| Moment | What moves |
+|---|---|
+| Changing tab | A quick fade. Pages slide, sheets rise |
+| Starting a session | The day's title grows into the player |
+| Ticking | The mark springs, a line draws through, the next one takes focus |
+| Work added, removed or swapped | The list closes up or opens smoothly |
+| Rest timer | The disc drains |
+| Finishing a day, a new week on plan | The disc flies its path, with bold color and type |
+| Progress | Numbers count up, lines draw |
+
+- **Most motion takes 150–300 ms.** Only the celebrations are longer, and a tap ends them.
+- **A tap during motion always counts.** The View Transitions API puts a picture over the page while it runs, so taps must cut it short.
+- **Reduce-motion on:** no movement anywhere. Screens change at once, numbers show their final value, and the timer still shows its time.
+- **Haptics** on ticks, sets and completions where the phone can: [what works where](../roadmap.md#haptics).
+
+## Names
+
+| In the code | On screen |
+|---|---|
+| Red | Speed |
+| Orange | Strength |
+| Skill | Throwing and skills |
+| Blue | Conditioning |
+| Prevention | Injury prevention, or the part's own name |
+| Recovery | Recovery |
+| Units, RPE, CNS, e1RM, deload, taper | "Exercises", "how hard", nothing, "estimated best", "lighter week", "resting up for *event*" |
+
+## Where today's features go
+
+| Now | v1.0 |
+|---|---|
+| Today | Today, the player, Finish |
+| This Week | Plan: week and its edit screen |
+| Calendar | Plan: month |
+| Athlete: goal, equipment, season, rest day, limits, lifting steps, data and sync | You |
+| Athlete: stage, tests, lift log, adherence, check-ins, activity log | Progress |
+| Exercises | You: exercise library, and every exercise sheet |
+| Guide | You: how Breakside works |
+| Date picker and Prev / Next on Today | Plan and its day pages |
+
+## Open questions
+
+- **First session on a rest day.** Setup should end on a first workout, but the plan may say rest. This page shows the next session instead of moving the plan.
+- **Logging each set's weight.** The app keeps one entry per lift. That stays for v1.0.

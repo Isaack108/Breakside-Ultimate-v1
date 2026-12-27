@@ -50,10 +50,12 @@ This must work offline, without an account, and without a check-in. If the rest 
 8. **Player data basics.** A plain-language privacy page, data export, and account deletion that also removes the cloud copy.
 9. **Redesigned interface.** A new design, not a reskin.
    - A short branded loading screen that never delays today's workout
+   - A session player that shows one exercise at a time
    - A personal welcome message, and a clean day view
    - Streaks and a training score
    - Small animations when something is tapped, opened or scrolled, or when a streak grows. They respect the phone's reduce-motion setting.
-   - No haptics: iPhone web apps can't do them reliably ([details](roadmap.md#haptics)).
+   - Haptics on ticks and completions where the phone supports them. iPhone web apps can do very little ([details](roadmap.md#haptics)).
+   - A redesigned logo and wordmark, kept in one folder so they can be replaced later
 10. **Streaks and a training score that reward following the plan.** Rest days, Easy days and work skipped for injury count as following it. Neither may ever push a player to train through pain or illness.
 11. **Training goals.** The player chooses how much they want to train. The goal is separate from the Foundation, Build and Advanced stages.
     - **Competitive:** today's full plan.
