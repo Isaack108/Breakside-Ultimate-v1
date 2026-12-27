@@ -63,11 +63,11 @@ One screen or feature per pull request, in this order, following the [build rout
 |---|---|---|---|
 | 1 | **Preview links** | Done ([plan](plans/phase-4-preview-links.md)). Each sign-off pull request gets its own web address, so motion and touch can be tried on a real phone. Sync stays off there, so a preview never touches real data | Owner merges: it uses the deploy key |
 | 2 | **Brand files** | Done ([plan](plans/phase-4-brand-files.md)). Every logo and icon in one `brand/` folder, named by use. The app reads them from there, so a designer's final files can replace them with no code change. The B3 mark and wordmark from the [brand brief](brand-brief.md) until then: app icon, header and theme color | **Yes** |
-| 3 | **Design system** | Color, type, spacing, buttons, sheets and one icon set, with light-theme slots from the start. A sample page for review. Today's screens pick up the new colors and type. [Done when](#design-system-done-when) | **Yes** |
-| 4 | **Motion and haptics** | The shared tools every later screen uses: transitions, springs, list changes, reduce-motion, and haptics. [Details](#motion) | **Yes,** and a test on a real iPhone and Android phone |
-| 5 | **Three tabs** | Today, Plan and Progress, the avatar and *You*. The old screens move into their new homes unchanged | **Yes** |
+| 3 | **Design system** | Done ([plan](plans/phase-4-design-system.md)). Color, type, spacing, buttons, sheets and one icon set, with light-theme slots from the start. A sample page for review. Today's screens have the new colors and type, and the owner approved those and the icons, not the old layouts. [Done when](#design-system-done-when) | **Yes** |
+| 4 | **Motion and haptics** | The shared tools every later screen uses: transitions, springs, list changes, reduce-motion, and haptics. **Today's screens have to feel alive with it, not just get small touches** ([feedback 1](specs/screen-map.md#owner-feedback-to-address)). [Details](#motion) | **Yes,** and a test on a real iPhone and Android phone |
+| 5 | **Three tabs** | Today, Plan and Progress, the avatar and *You*. The old screens move into their new homes. Two things change on them: the pillars get their real names everywhere, guide included, and sync becomes a small icon ([feedback 2 and 3](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
 | 6 | **Grouped parts** | The rule that turns a day's exercises into parts, with tests over many schedules. IDs, order and ticks don't change. Nothing visible yet | |
-| 7 | **Today: training day** | The new Today in direction A, with the grouped parts | **Yes** |
+| 7 | **Today: training day** | The new Today in direction A, with the grouped parts. **The top shows only the day and one obvious next action** ([feedback 2](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
 | 8 | **Today: every other day** | Practice, game, tournament, rest, off, Easy, Lighter and all done, and the single notice slot | **Yes** |
 | 9 | **Check-in row** | The two answers in place on Today, and the workout changing in view | **Yes** |
 | 10 | **Watch names** | The watch setting, and its names on the optional fields | |
@@ -75,8 +75,8 @@ One screen or feature per pull request, in this order, following the [build rout
 | 12 | **Session player** | One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
 | 13 | **Player: sets and rest** | Set by set for lifts and full-rest sprints, the draining rest timer, and logging weight | **Yes** |
 | 14 | **Finish** | The summary, session effort and the day's celebration | **Yes** |
-| 15 | **Change-day sheet** | One sheet for no gym, no field, something hurts, time away and the kind of day | **Yes** |
-| 16 | **Plan: week and day pages** | Replaces This Week | **Yes** |
+| 15 | **Change-day sheet** | One sheet for no gym, no field, something hurts, time away and the kind of day. The old controls for them go | **Yes** |
+| 16 | **Plan: week and day pages** | Replaces This Week. Day navigation lives here | **Yes** |
 | 17 | **Plan: month and events** | Replaces the Calendar | **Yes** |
 | 18 | **Streak and score rules** | The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
 | 19 | **Streak and score on screen** | The count on Today, the week filling in, and the streak celebration | **Yes** |
@@ -161,7 +161,7 @@ This is a new design, not a reskin.
 - **Loading screen:** short and branded. It goes as soon as today's workout is ready, with no minimum time, and never waits for the network.
 - **Welcome message:** personal to the player, but works without an account.
 - **Day view:** clean, with today's workout first. The landing block and the practice warm-up each show as one grouped item (why: [landing](decisions.md#foundation-gets-landing-drills-instead-of-reactive-jumps), [warm-up](decisions.md#practices-and-games-start-with-a-warm-up-and-nordics-follow-practice)).
-- **Animations:** small ones when something is tapped, opened or scrolled, or when a streak grows. They never hold up a tap. With the phone's reduce-motion setting on, movement is removed and nothing is lost.
+- **Animations:** the app should [feel alive](specs/screen-map.md#motion-and-haptics), with motion whenever something is tapped, opened or changed, or when a streak grows. It never holds up a tap. With the phone's reduce-motion setting on, movement is removed and nothing is lost.
 
 ### Streaks and training score
 

@@ -17,7 +17,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DOCS = 'http://127.0.0.1:8085/v1/projects/demo-breakside/databases/(default)/documents';
 const RULES = 'http://127.0.0.1:8085/emulator/v1/projects/demo-breakside:securityRules';
 const MON = '2026-03-02', TUE = '2026-03-03', WED = '2026-03-04', NEXT_MON = '2026-03-09', LATER = '2026-03-16';
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 let site, server, browser, players = 0;
 
 // Playwright limits most waits, but not these. Without a limit, one that hangs stops the

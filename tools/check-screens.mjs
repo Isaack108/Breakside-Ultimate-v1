@@ -1,0 +1,200 @@
+// Opens the main screens in a phone-sized browser, saves a picture of each, and fails on
+// what can be measured: accessibility errors (axe-core, which covers text contrast), errors
+// in the console, sideways scroll, words cut off, and tap areas under 44 px. It can't judge how a screen
+// looks. Needs npm install, and once on a new computer: npx playwright install chromium
+//
+//   npm run check:screens                    every screen, at 390 and 320 px
+//   npm run check:screens -- today sheet     only screens with one of these in the name
+//   npm run check:screens -- --light         with the light theme's colors
+//   npm run check:screens -- --sight         also pictures of Today and the sample page as
+//                                            color-blind players see them, and in gray
+//
+// A new screen or state gets a line in SCREENS. Pictures go in screens/, which git ignores.
+
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = path.join(ROOT, 'screens');
+const AXE = path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js');
+const WIDTHS = [390, 320], HEIGHT = 844, TAP = 44, AT_ONCE = 4;
+const SAMPLE = 'docs/design/system.html';
+
+const flags = process.argv.slice(2).filter(a => a.startsWith('--')), only = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const unknown = flags.filter(f => !['--light', '--sight'].includes(f));
+if(unknown.length) throw new Error('Unknown option: ' + unknown.join(' '));
+const light = flags.includes('--light');
+
+// ---------- the player ----------
+// A Wednesday in the off-season. The app plans everything else from this.
+const NOW = '2026-03-11T17:10:00';
+const PLAYER = {
+  settings2: { tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive' },
+  'daystatus2:2026-03-10': { level: 3, kind: 'practice', off: false },
+  'daystatus2:2026-03-15': { level: 4, kind: 'game', off: false }
+};
+const EVENT = [{ id: 'ev', name: 'Northeast Regional Championships', type: 'Tournament', start: '2026-03-28', end: '2026-03-29', prepDays: 4, recoveryDays: 2, pointLength: null }];
+const LIMITS = { areas: { speed: 'skip', jumping: 'easy' }, skipEx: ['o4'], note: 'left hamstring', since: '2026-03-08' };
+const checkIn = answers => ({ 'readiness:2026-03-11': { logged: true, ...answers } });
+const on = day => ({ now: day + 'T17:10:00' });
+
+const tab = name => page => page.click('.hp-tab[data-panel="' + name + '"]');
+const inTab = (name, ...steps) => async page => { await tab(name)(page); for(const step of steps) await step(page); };
+const tap = selector => page => page.locator(selector).first().click();
+const steps = (...list) => async page => { for(const step of list) await step(page); };
+
+// name, then `seed` (saved data on top of PLAYER), `now`, `go` (what to tap), or `url` for another page.
+const SCREENS = [
+  { name: 'today' },
+  { name: 'today-new-player', seed: null },
+  { name: 'today-speed', ...on('2026-03-13') },
+  { name: 'today-lifts', go: steps(tap('.hp-log-btn'), tap('[data-stepper="w"] [data-delta="1"]'), tap('[data-role="load-save"]'), tap('[data-role="check"]'), tap('.hp-log-btn')) },
+  { name: 'today-exercise-open', go: tap('[data-role="info"]') },
+  { name: 'today-lighter', seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }) },
+  { name: 'today-easy-with-limits', seed: { ...checkIn({ feel: 1, freshness: 2, soreWhere: 'leg', cause: 'neither' }), settings2: { ...PLAYER.settings2, limits: LIMITS } } },
+  { name: 'today-practice', ...on('2026-03-10') },
+  { name: 'today-game', ...on('2026-03-15') },
+  { name: 'today-off', seed: { 'daystatus2:2026-03-11': { level: 0, off: true } } },
+  { name: 'today-tournament', ...on('2026-03-28'), seed: { events: EVENT } },
+  { name: 'today-all-done', go: tap('#hp-dv-all') },
+  { name: 'rest-timer', go: steps(tap('.hp-ex-row[data-color="orange"] [data-role="info"]'), tap('[data-rest]')) },
+  { name: 'week', go: inTab('week', tap('#hp-setup-head')) },
+  { name: 'week-with-limits', seed: { events: EVENT, settings2: { ...PLAYER.settings2, limits: LIMITS } }, ...on('2026-03-26'), go: tab('week') },
+  { name: 'calendar', seed: { events: EVENT }, go: inTab('calendar', tap('.hp-cal-cell[data-date="2026-03-15"]')) },
+  { name: 'athlete', go: tab('athlete'), seed: { ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }),
+    'readiness:2026-03-09': { logged: true, feel: 3, freshness: 3, soreWhere: 'all', watchScore: 48, sleep: 6 },
+    overload: { '2026-03-05': { 'orange-a': { exId: 'o1', w: 225, reps: 5, rpe: 7 } } },
+    activities: [{ id: 'a', date: '2026-03-07', type: 'Bike to work and back', min: 40, hr: 128, kcal: null, source: 'manual', name: '' }] } },
+  { name: 'exercises', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: inTab('bank', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
+  { name: 'guide', go: tab('frameworks') },
+  { name: 'sheet-day', sheet: true, go: tap('[data-role="day-state"]') },
+  { name: 'sheet-change', sheet: true, go: tap('[data-role="substitute-day"]') },
+  { name: 'sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('[data-open-limits]') },
+  { name: 'sheet-check-in', sheet: true, go: inTab('week', tap('.hp-day.today [data-role="readiness"]'), tap('#hp-readiness-body [data-q="feel"][data-v="2"]'), tap('#hp-readiness-body [data-q="freshness"][data-v="3"]')) },
+  { name: 'sheet-tests', sheet: true, go: inTab('athlete', tap('#hp-open-test')) },
+  { name: 'sheet-choice', sheet: true, go: inTab('week', tap('#hp-setup-head'), tap('[data-repeat="4"]')) },
+  { name: 'privacy', url: 'privacy.html' },
+  { name: 'sample', url: SAMPLE }
+];
+
+// ---------- a local copy of the site ----------
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
+const server = http.createServer((req, res) => {
+  const file = path.join(ROOT, path.normalize(decodeURIComponent(new URL(req.url, 'http://localhost').pathname)));
+  if(!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()){ res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }).end(fs.readFileSync(file));
+});
+await new Promise(done => server.listen(0, '127.0.0.1', done));
+const SITE = 'http://127.0.0.1:' + server.address().port + '/';
+
+// ---------- the checks that run in the page ----------
+// A tap area counts as 44 px when a tap 21 px from its middle, in all four directions, still
+// lands on it. That includes an area made bigger than what is drawn, and a label for its box.
+function smallTapAreas(least){
+  const reach = least / 2 - 1, small = [];
+  const targets = document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [onclick]');
+  const open = document.querySelector('.hp-modal.open, dialog[open]');
+  document.querySelectorAll('.hp-toast').forEach(el => el.remove());   // each covers what is under it for a few seconds
+  for(const el of targets){
+    if(open ? !open.contains(el) : false) continue;
+    if(!el.checkVisibility({ visibilityProperty: true }) || el.disabled) continue;
+    // Links inside a sentence are as tall as the text: WCAG leaves them out.
+    if(el.matches('a') && getComputedStyle(el).display === 'inline') continue;
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    const around = el.closest('label'), box = (around || el).getBoundingClientRect();
+    if(!box.width || !box.height) continue;
+    const x = box.left + box.width / 2, y = box.top + box.height / 2;
+    const own = at => { const hit = document.elementFromPoint(...at); return !!hit && (el.contains(hit) || (el.labels && Array.from(el.labels).some(l => l.contains(hit))) || hit.contains(el) && hit.matches('.hp-step-val') || (!!around && around.contains(hit))); };
+    const missed = [[x - reach, y], [x + reach, y], [x, y - reach], [x, y + reach]].filter(([px, py]) => px >= 0 && py >= 0 && px < innerWidth && py < innerHeight && !own([px, py]));
+    if(missed.length) small.push((el.getAttribute('aria-label') || el.textContent || el.id || el.className || el.tagName).trim().slice(0, 50) + ' (' + Math.round(box.width) + '×' + Math.round(box.height) + ')');
+  }
+  scrollTo(0, 0);
+  return small;
+}
+
+// A word that is wider than its button runs over the edge, or into the next one.
+const cutOff = () => Array.from(document.querySelectorAll('button, .tag, .hp-chip, .hp-dv-title, h1, h2, h3')).filter(el => el.checkVisibility() && el.clientWidth && el.scrollWidth > el.clientWidth + 1)
+  .map(el => el.textContent.trim().slice(0, 50) + ' (' + el.scrollWidth + ' in ' + el.clientWidth + ')');
+
+const browser = await chromium.launch();
+async function open(screen, width, scale = 1){
+  const context = await browser.newContext({ viewport: { width, height: HEIGHT }, deviceScaleFactor: scale, hasTouch: true, isMobile: true, reducedMotion: 'reduce', timezoneId: 'America/New_York', locale: 'en-US' });
+  context.setDefaultTimeout(8000);
+  const page = await context.newPage(), errors = [];
+  // Off the live addresses there are no Firebase settings, and asking for them finds nothing.
+  page.on('console', m => { if(m.type() === 'error' && !m.location().url.includes('/__/firebase/')) errors.push(m.text() + ' ' + m.location().url.replace(SITE, '')); });
+  page.on('pageerror', e => errors.push(e.message));
+  await page.clock.setFixedTime(new Date(new Date(screen.now || NOW).getTime()));
+  const seed = screen.seed === null ? {} : { ...PLAYER, ...screen.seed };
+  await page.addInitScript(({ seed, light }) => {
+    if(light) document.addEventListener('readystatechange', () => { document.documentElement.dataset.theme = 'light'; });
+    if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
+  }, { seed, light });
+  await page.goto(SITE + (screen.url || 'breakside.html'), { waitUntil: 'load' });
+  if(!screen.url) await page.waitForSelector('.hp-dv-title');
+  if(screen.go) await screen.go(page);
+  // A picture taken halfway through a fade would show the wrong colors.
+  await page.evaluate(() => Promise.all([document.fonts.ready, ...document.getAnimations().map(a => a.finished)]));
+  return { context, page, errors };
+}
+
+async function check(screen, width){
+  const problems = [];
+  let opened;
+  try { opened = await open(screen, width); }
+  catch(e){ return ['did not open: ' + e.message.split('\n')[0]]; }
+  const { context, page, errors } = opened;
+  // As tall as its content, so the tabs show once, at the bottom.
+  if(!screen.sheet) await page.setViewportSize({ width, height: Math.max(HEIGHT, await page.evaluate(() => document.documentElement.scrollHeight)) });
+  await page.screenshot({ path: path.join(OUT, screen.name + '-' + width + (light ? '-light' : '') + '.png') });
+  await page.setViewportSize({ width, height: HEIGHT });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  if(wide > 0) problems.push('scrolls sideways by ' + wide + ' px');
+  problems.push(...(await page.evaluate(smallTapAreas, TAP)).map(s => 'tap area under ' + TAP + ' px: ' + s));
+  problems.push(...(await page.evaluate(cutOff)).map(s => 'words wider than their place: ' + s));
+  await page.addScriptTag({ path: AXE });
+  const { violations } = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
+  for(const v of violations) problems.push(v.id + ': ' + v.help + ' (' + v.nodes.length + ')\n      ' +
+    v.nodes.slice(0, 4).map(n => n.target.join(' ') + (v.id === 'color-contrast' ? ' ' + (n.any[0] || {}).message : '')).join('\n      '));
+  problems.push(...errors.map(e => 'console: ' + e));
+  await context.close();
+  return problems;
+}
+
+// Chrome's own simulation, side by side.
+async function sight(screen){
+  const { context, page } = await open(screen, 390, 1);
+  await page.setViewportSize({ width: 390, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+  const session = await context.newCDPSession(page), shots = [];
+  for(const [type, label] of [['none', 'Normal sight'], ['protanopia', 'Red-blind'], ['deuteranopia', 'Green-blind'], ['tritanopia', 'Blue-blind'], ['achromatopsia', 'Gray']]){
+    await session.send('Emulation.setEmulatedVisionDeficiency', { type });
+    const png = await page.screenshot({ });
+    shots.push('<figure><figcaption>' + label + '</figcaption><img src="data:image/png;base64,' + png.toString('base64') + '"></figure>');
+  }
+  await context.close();
+  const sheet = await browser.newPage({ viewport: { width: 2080, height: 800 } });
+  await sheet.setContent('<style>body{margin:16px;background:#fff;display:flex;gap:16px;align-items:flex-start;font:600 20px sans-serif}figure{margin:0}img{display:block;margin-top:8px;width:390px}</style>' + shots.join(''));
+  await sheet.screenshot({ path: path.join(OUT, screen.name + '-sight' + (light ? '-light' : '') + '.png'), fullPage: true });
+  await sheet.close();
+}
+
+fs.mkdirSync(OUT, { recursive: true });
+const screens = SCREENS.filter(s => !only.length || only.some(o => s.name.includes(o)));
+if(!screens.length) throw new Error('No screen has that in its name');
+const jobs = screens.flatMap(s => WIDTHS.map(w => ({ s, w })));
+let bad = 0;
+await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+  for(let job; (job = jobs.shift());){
+    const problems = await check(job.s, job.w);
+    bad += problems.length;
+    console.log((problems.length ? '✖ ' : '✔ ') + job.s.name + ' ' + job.w + problems.map(p => '\n    ' + p).join(''));
+  }
+}));
+if(flags.includes('--sight')) for(const s of screens.filter(x => x.name === 'today' || x.name === 'sample')) await sight(s);
+await browser.close();
+server.close();
+console.log(bad ? '\n' + bad + ' problem' + (bad === 1 ? '' : 's') + '. Pictures are in screens/' : '\nEvery screen passed. Pictures are in screens/');
+process.exitCode = bad ? 1 : 0;

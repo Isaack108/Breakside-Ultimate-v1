@@ -12,12 +12,13 @@ import { BUILD_WEEKS_REQUIRED } from '../engine/scoring.js';
 import { loadWeekData } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, toast } from './dom.js';
+import { banner, icon } from './icons.js';
 import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 
 // ---------- the gate and the tests, in words ----------
 export function gateRowsHtml(gate){
-  const cell = (k, v, met) => '<div class="hp-kv"><div class="k">' + k + '</div><div class="v"' + (met ? ' style="color:var(--green)"' : '') + '>' + v + '</div></div>';
+  const cell = (k, v, met) => '<div class="hp-kv"><div class="k">' + k + '</div><div class="v' + (met ? ' hp-good' : '') + '">' + (met ? icon('check', 's') : '') + '<span>' + v + '</span></div></div>';
   const check = landingResult(gate.last);
   return cell('Trained weeks', gate.prog.gateWeeks + ' / ' + gate.weeksNeeded, gate.prog.gateWeeks >= gate.weeksNeeded) +
     (gate.stage === 'advanced' ? cell('Of them in Build', gate.prog.buildWeeks + ' / ' + BUILD_WEEKS_REQUIRED, gate.prog.buildWeeks >= BUILD_WEEKS_REQUIRED) : '') +
@@ -39,8 +40,8 @@ export function buildStepsHtml(){
   if(!isBuild()) return '';
   if(stepsWait(addDays(todayStr, 1))) return '<div class="hp-sub">Nothing new joins the plan until your landing check is clean and you have done four landing sessions.</div>';
   const open = openSteps(todayStr), next = nextStep(todayStr);
-  return '<ul class="hp-step-list">' + BUILD_STEPS.map(s=>'<li>' + (open.indexOf(s.key) >= 0 ? '<b style="color:var(--green)">✓ ' : '<b style="color:var(--ink-dim)">') + esc(s.label.charAt(0).toUpperCase() + s.label.slice(1)) + '</b>' +
-      (s === next ? (open.indexOf(s.key) >= 0 ? ' — new now' : ' — next') : '') + '</li>').join('') + '</ul>' +
+  return '<ul class="hp-step-list">' + BUILD_STEPS.map(s=>'<li class="' + (open.indexOf(s.key) >= 0 ? 'hp-good">' + icon('check', 's') + '<span><span class="sr-only">Started: </span>' : 'quiet">' + icon('lock', 's') + '<span>') + esc(s.label.charAt(0).toUpperCase() + s.label.slice(1)) +
+      (s === next ? (open.indexOf(s.key) >= 0 ? ' — new now' : ' — next') : '') + '</span></li>').join('') + '</ul>' +
     '<div class="hp-sub">One new kind of work at most joins each week, once you have done the one before. None starts in the five days before a tournament' + (next && next.key === 'fast' ? '. Faster flying sprints also need two relaxed flying sessions in the last six weeks' : '') + '.</div>';
 }
 const landingText = t => { const r = landingResult(t); return !r.check ? '—' : r.check === 'unclean' ? 'Not yet' : r.box === 'clean' ? 'Clean + box' : 'Clean'; };
@@ -89,22 +90,22 @@ function renderTestForm(closed, old){
   $('#hp-test-cancel').onclick = close;
   modal.onclick = (e)=>{ if(e.target === modal) close(); };
   saveBtn.style.display = closed && !fixing ? 'none' : '';
-  if(closed && !fixing){ body.innerHTML = '<div class="hp-scale-preview" style="font-size:13px">' + esc(closed) + '</div>'; return; }
+  if(closed && !fixing){ body.innerHTML = banner('info', esc(closed)); return; }
 
-  const drill = (x, group) => '<div class="hp-field"><label>' + x.name + (x.legs ? ', each leg' : '') + '</label><div class="hp-readiness-note" style="margin:0 0 8px">' + x.how + '</div>' +
+  const drill = (x, group) => '<div class="hp-field"><div class="hp-readiness-label">' + x.name + (x.legs ? ', each leg' : '') + '</div><div class="hp-readiness-note" style="margin:0 0 8px">' + x.how + '</div>' +
     '<div class="hp-readiness-buttons" role="radiogroup" aria-label="' + x.name + '">' + [['true', 'Clean'], ['false', 'Not clean']].map(([v, label])=>
       '<button type="button" role="radio" class="hp-readiness-btn-option" data-group="' + group + '" data-drill="' + x.key + '" data-v="' + v + '">' + label + '</button>').join('') + '</div></div>';
   // What is on the form: everything, or only what was logged.
   const asks = (drills, logged) => fixing ? drills.filter(x=>logged && logged[x.key] !== undefined) : drills;
   const five = asks(CHECK_DRILLS, landing.drills), boxes = asks(BOX_DRILLS, landing.box), hide = logged => fixing && !logged ? ' style="display:none"' : '';
-  body.innerHTML = (fixing ? '<div class="hp-scale-preview" style="font-size:13px">' + esc(closed) + ' You can still correct what you logged today.</div>' : '') +
+  body.innerHTML = (fixing ? banner('info', esc(closed) + ' You can still correct what you logged today.') : '') +
     '<p class="hp-lim-intro"' + hide(false) + '>After your warm-up, while fresh. Leave out anything you don\'t do today.</p>' +
     '<div' + hide(five.length) + '><div class="hp-lim-group">Landing check</div>' +
     '<p class="hp-lim-intro"><b>Clean means three landings in a row,</b> on each leg where it says so: quiet, knees over your toes, and held for 3 seconds. Have someone watch, or film it in slow motion from the front and the side. The video stays on your phone. If one isn\'t clean, mark it and stop there.</p>' +
     five.map(x=>drill(x, 'five')).join('') + '</div>' +
     '<div id="hp-test-box">' + '<div class="hp-lim-group">Box drills, for Advanced</div>' +
       '<p class="hp-lim-intro">Use something sturdy, and measure it. A stair is often 15 to 18 cm, and a bench is usually too high.</p>' + boxes.map(x=>drill(x, 'box')).join('') + '</div>' +
-    '<div class="hp-field" id="hp-test-by"><label>Who judged the landings?</label><div class="hp-readiness-buttons stack" role="group">' +
+    '<div class="hp-field" id="hp-test-by"><div class="hp-readiness-label">Who judged the landings?</div><div class="hp-readiness-buttons stack" role="group" aria-label="Who judged the landings?">' +
       JUDGES.map(j=>'<button type="button" class="hp-readiness-btn-option" data-by="' + j.key + '">' + j.label + '</button>').join('') + '</div>' +
       '<div class="hp-readiness-note">Someone else is a better judge than you are.</div></div>' +
     '<div' + hide(old && old.sprint) + '><div class="hp-lim-group">10 m sprint</div>' +

@@ -12,7 +12,6 @@ import { tookHardNote } from '../engine/hard-days.js';
 import { LAST_LIFT_DAY } from '../engine/taper.js';
 import { effortDrops, onBarbells } from '../engine/lifting.js';
 import { changesDay, hasUpperSpot, lowWeeksNote } from '../engine/readiness.js';
-import { scoreOn } from '../engine/scoring.js';
 import { seasonNow } from '../engine/season.js';
 import { tookThrowsNote } from '../engine/throwing.js';
 import { returnNotes } from '../engine/time-away.js';
@@ -20,6 +19,7 @@ import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
 import { dayStateButton, dayStateHtml, openDayState, wireDayStates } from './day-state.js';
+import { banner, caution, icon, levelMark, pillarIcon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
 import { showPanel } from './panels.js';
 import { renderReadinessModal } from './readiness.js';
@@ -34,6 +34,10 @@ import {
 } from './workout-rows.js';
 
 let setupOpen = false;
+function showSetup(){
+  $('#hp-setup-card').classList.toggle('open', setupOpen);
+  $('#hp-setup-head').setAttribute('aria-expanded', String(setupOpen));
+}
 
 // ---------- render: game setup panel ----------
 function renderGameSetup(dates){
@@ -48,7 +52,7 @@ function renderGameSetup(dates){
   }).join('');
   wireDayStates(rowsEl, renderDays);
 
-  $('#hp-scale-key').innerHTML = GAME_LEVELS.slice(1).map(gl=>'<span><span class="hp-scale-dot" style="background:'+gl.hex+'"></span>'+gl.abbr+' — '+gl.label+'</span>').join('');
+  $('#hp-scale-key').innerHTML = GAME_LEVELS.slice(1).map(gl=>'<span>' + levelMark(gl.level) + gl.abbr + ' — ' + gl.label + '</span>').join('');
 
   const presets = [
     { name:'Standard Week', type:'manual', map:{Tuesday:{ level:3 }, Sunday:{ level:4, kind:'game' }} },
@@ -95,7 +99,7 @@ function renderGameSetup(dates){
     btn.onclick = ()=> repeatWeekSchedule(dates, Number(btn.dataset.repeat));
   });
 
-  $('#hp-setup-card').classList.toggle('open', setupOpen);
+  showSetup();
 }
 
 // Copies each day's game or practice setting to the same weekday in the weeks
@@ -132,16 +136,16 @@ async function repeatWeekSchedule(dates, weeks){
   toast(written ? 'Schedule copied to the next ' + weeks + ' weeks.' : 'Those weeks already match this one.', 'success');
   renderDays();
 }
-$('#hp-setup-head').onclick = ()=>{ setupOpen = !setupOpen; $('#hp-setup-card').classList.toggle('open', setupOpen); };
+$('#hp-setup-head').onclick = ()=>{ setupOpen = !setupOpen; showSetup(); };
 $('#hp-week-prev').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, -7)); renderDays(); };
 $('#hp-week-next').onclick = ()=>{ setWeekAnchor(addDays(weekAnchor, 7)); renderDays(); };
 
 // Players on the first lifts, and everyone in-season, keep their effort and only do less.
 function deloadBannerHtml(){
-  return '<div class="hp-info-banner"><b>Deload week</b> — ' + (effortDrops(weekAnchor)
+  return banner('info', '<b>Deload week</b> — ' + (effortDrops(weekAnchor)
     ? 'RPE drops to 6-7 on lifts, with about half the sets of lifts, sprints, jumps and conditioning. '
     : 'about half the sets of lifts, sprints, jumps and conditioning. Keep your usual weights and effort, and just do less. ') +
-    'Every exercise stays, and so do throwing and prevention in full. This is when your body adapts, so add nothing.</div>';
+    'Every exercise stays, and so do throwing and prevention in full. This is when your body adapts, so add nothing.');
 }
 
 // ---------- render: week view ----------
@@ -168,44 +172,43 @@ export async function renderDays(){
       : week.minLifts > 0 ? 'At least ' + week.minLifts + ' lift' + (week.minLifts===1?' is':'s are') + ' kept every week (your limits leave no speed work); '
       : targets.redTarget > 0 ? 'One speed session is kept every week (your limits leave no lifting); ' : '') +
     (free.length > 1 ? 'rest days: ' + free.map(d=>d.day.slice(0,3)).join(', ') + '.' : week.restDay ? 'rest day: ' + week.restDay.day + '.' : 'rest: a day you marked off.')) +
-    (isRecoveryWeek ? ' <b style="color:var(--green)">Recovery week detected.</b>' : '');
+    (isRecoveryWeek ? ' <b>Recovery week detected.</b>' : '');
 
   let phaseBanner = '';
   if(deload){
     phaseBanner += deloadBannerHtml();
   }
   if(phase === 'inseason'){
-    phaseBanner += '<div class="hp-info-banner">' + inSeasonNote(season, onBarbells(days[0].lifts) && days[0].lifts !== 'advanced') + '</div>';
+    phaseBanner += banner('info', inSeasonNote(season, onBarbells(days[0].lifts) && days[0].lifts !== 'advanced'));
   }
-  if(taperFor) phaseBanner += '<div class="hp-info-banner"><b>Taper for ' + esc(taperFor.name) + '</b> — about half the sets at the same weight and speed, and practices are the conditioning. ' +
-    'Lifts stop ' + LAST_LIFT_DAY + ' days before. Ask your captain to shorten practice, and don\'t add sessions.</div>';
-  if(post) phaseBanner += '<div class="hp-info-banner">' + postSeasonNote() + '</div>';
+  if(taperFor) phaseBanner += banner('info', '<b>Taper for ' + esc(taperFor.name) + '</b> — about half the sets at the same weight and speed, and practices are the conditioning. ' +
+    'Lifts stop ' + LAST_LIFT_DAY + ' days before. Ask your captain to shorten practice, and don\'t add sessions.');
+  if(post) phaseBanner += banner('info', postSeasonNote());
   if(missedInfo.missed >= 2 && !post && !deload){
-    phaseBanner += '<div class="hp-warning-banner"><b>' + missedInfo.missed + ' missed sessions, counting this week and the two before it</b> — ' +
+    phaseBanner += banner('caution', '<b>' + missedInfo.missed + ' missed sessions, counting this week and the two before it</b> — ' +
       (missedInfo.cut ? 'the week\'s targets are ' + missedInfo.cut + ' unit' + (missedInfo.cut===1?'':'s') + ' lower, rather than assuming you absorbed the work you did not do. '
         : 'the week\'s targets stay the same, but missing more can lower them. ') +
-      'If you did train, tick that day late. If you meant to rest, mark it off.</div>';
+      'If you did train, tick that day late. If you meant to rest, mark it off.');
   }
-  if(week.lowWeeks) phaseBanner += '<div class="hp-warning-banner">' + lowWeeksNote(week.lowWeeks) + '</div>';
+  if(week.lowWeeks) phaseBanner += banner('caution', lowWeeksNote(week.lowWeeks));
   $('#hp-phase-banner').innerHTML = limitsBannerHtml() + phaseBanner;
 
   const unplacedTotal = unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill;
   if(isRecoveryWeek){
     const recoveryPhrase = offDayRatio > 0.6 ? 'Aggressive recovery/reentry' : 'Moderate recovery';
-    $('#hp-heavy-warning').innerHTML = '<div class="hp-warning-banner" style="background:rgba(76,154,106,0.15); border-color:var(--green);">' +
-      '<b style="color:var(--green);">' + recoveryPhrase + ' week</b> — ' + offDayCount + ' day(s) off' +
+    $('#hp-heavy-warning').innerHTML = banner('good', '<b>' + recoveryPhrase + ' week</b> — ' + offDayCount + ' day(s) off' +
       (missedDays.length ? ' plus ' + missedDays.length + ' missed session(s) counted at half weight' : '') +
       ', so targets are scaled down to ease back in.' +
-      (unplacedTotal>0 ? ' ' + unplacedTotal + ' unit(s) still could not fit safely — quality over quantity this week.' : '') + '</div>';
+      (unplacedTotal>0 ? ' ' + unplacedTotal + ' unit(s) still could not fit safely — quality over quantity this week.' : ''));
   } else if(heavyWeek && !post && openDayCount >= 4){
-    $('#hp-heavy-warning').innerHTML = '<div class="hp-info-banner"><b>' + unplacedTotal + ' unit' + (unplacedTotal===1?'':'s') + ' trimmed</b> — ' +
+    $('#hp-heavy-warning').innerHTML = banner('info', '<b>' + unplacedTotal + ' unit' + (unplacedTotal===1?'':'s') + ' trimmed</b> — ' +
       'fitting them would have meant stacking hard days (lifting the day before sprints or back-to-back lifts), an oversized session or a third conditioning day. ' +
-      'Your minimum lifts and speed session are kept; fresher sessions beat a little extra volume.</div>';
+      'Your minimum lifts and speed session are kept; fresher sessions beat a little extra volume.');
   } else if(heavyWeek && !post){
-    $('#hp-heavy-warning').innerHTML = '<div class="hp-warning-banner"><b>Heavy game week</b> — only ' + openDayCount + ' day' +
+    $('#hp-heavy-warning').innerHTML = banner('caution', '<b>Heavy game week</b> — only ' + openDayCount + ' day' +
       (openDayCount===1?'':'s') + ' left with no game/practice/event on it.' +
       (unplacedTotal>0 ? ' ' + unplacedTotal + ' training unit(s) did not fit and were trimmed; the lifts and speed work that fit are kept short and placed as far from your games as the week allows.' : '') +
-      ' Treat this as a lighter week — recovery matters more right now than hitting every target.</div>';
+      ' Treat this as a lighter week — recovery matters more right now than hitting every target.');
   } else {
     $('#hp-heavy-warning').innerHTML = '';
   }
@@ -218,14 +221,12 @@ export async function renderDays(){
     const isToday = d.dateStr === todayStr;
     const dateLabel = d.day.slice(0,3) + ' ' + parseISODate(d.dateStr).getDate();
     const rows = rowsByDate[d.dateStr] || [];
-    const comp = scoreOn(d.dateStr);
 
     const dayEl = document.createElement('div');
     dayEl.className = 'hp-day'
       + (isToday ? ' today' : '')
       + (openDay===d.dateStr ? ' open' : '')
-      + (d.status.isOff ? ' status-off' : '')
-      + (comp && comp.status === 'missed' ? ' missed' : '');
+      + (d.status.isOff ? ' status-off' : '');
     dayEl.dataset.date = d.dateStr;
 
     const tally = annotateRows(d, rows);
@@ -241,26 +242,26 @@ export async function renderDays(){
 
     dayEl.innerHTML =
       '<div class="hp-day-head">' +
-        '<div class="hp-day-name">' + dateLabel + '</div>' +
+        '<div class="hp-day-name">' + dateLabel + (isToday ? '<span class="now">Today</span>' : '') + '</div>' +
         '<div class="hp-day-pct">' + (tally.total ? pct+'%' : '') + '</div>' +
-        '<div class="hp-day-caret">›</div>' +
+        '<div class="hp-day-caret">' + icon('chevron-right') + '</div>' +
         '<div class="hp-day-chips">' + dayChipsHtml(d, true) + '</div>' +
         '<div class="hp-status-btns">' +
-          '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + (readinessLogged?'✓':'○') + '</button>' +
-          '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change ' + dateLabel + '">&#8646;</button>' +
+          '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + icon(readinessLogged ? 'check' : 'activity') + '</button>' +
+          '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change ' + dateLabel + '">' + icon('arrows-exchange') + '</button>' +
           dayStateButton(d.dateStr, dateLabel) +
         '</div>' +
       '</div>' +
       '<div class="hp-day-body">' +
         (note ? '<div class="hp-day-note">' + esc(note) + '</div>' : '') +
-        (changesDay(d) || hasUpperSpot(d) ? '<div class="hp-day-note" style="color:' + d.readinessScale.color + '">' + (d.readinessScale.source === 'back' ? 'This is ' : 'The check-in made this ') +
-          readinessEffectText(d.readinessScale) + '. ' + esc(d.readinessScale.note) + '</div>' : '') +
-        returnNotes(d.back).map(n=>'<div class="hp-day-note">' + esc(n) + '</div>').join('') +
-        (practiceAdvice(d) ? '<div class="hp-day-note"><b>' + practiceAdvice(d) + '</b></div>' : '') +
-        (tookHardNote(d) ? '<div class="hp-day-note">' + tookHardNote(d) + '</div>' : '') +
-        (tookThrowsNote(d) ? '<div class="hp-day-note">' + tookThrowsNote(d) + '</div>' : '') +
+        (changesDay(d) || hasUpperSpot(d) ? caution((d.readinessScale.source === 'back' ? 'This is ' : 'The check-in made this ') +
+          readinessEffectText(d.readinessScale) + '. ' + esc(d.readinessScale.note)) : '') +
+        returnNotes(d.back).map(n=>caution(esc(n))).join('') +
+        (practiceAdvice(d) ? caution('<b>' + practiceAdvice(d) + '</b>') : '') +
+        (tookHardNote(d) ? caution(tookHardNote(d)) : '') +
+        (tookThrowsNote(d) ? caution(tookThrowsNote(d)) : '') +
         exerciseRowsHtml(d, rows) +
-        '<button class="hp-link-btn" data-role="open-day">Open in Today view ›</button>' +
+        '<button class="hp-link-btn" data-role="open-day">Open in Today view</button>' +
       '</div>';
 
     dayEl.querySelector('[data-role="substitute-day"]').onclick = (ev)=>{
@@ -299,7 +300,7 @@ export async function renderDays(){
     + (unplacedTotal ? ' · ' + unplacedTotal + ' units could not fit safely' : '');
 
   $('#hp-color-tally').innerHTML = COLOR_ORDER.map(c=>
-    '<div class="hp-tally-item"><div class="hp-tally-dot" style="background:' + COLORS[c].hex + '"></div>' +
+    '<div class="hp-tally-item">' + pillarIcon(c) +
     '<div class="hp-tally-num">' + colorDone[c] + '/' + colorTally[c] + '</div></div>').join('');
 
   renderGameSetup(dates);

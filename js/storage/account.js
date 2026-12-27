@@ -104,7 +104,7 @@ export function deleteAccount(){
       if(!finishing){
         const choice = await host.choose('Delete your account?',
           'This deletes your account and all your training data in the cloud. It can\'t be undone.<br><br>' +
-          '<b style="color:var(--ink)">First, open Breakside on your other devices</b> and wait for Synced. They keep their own copy and stop syncing.<br><br>' +
+          '<b>First, open Breakside on your other devices</b> and wait for Synced. They keep their own copy and stop syncing.<br><br>' +
           'You can also download a backup from this card first. Google will ask you to sign in again.',
           [{ label:'Cancel', value:'', cls:'save' }, { label:'Delete account, keep data on this device', value:'keep', cls:'cancel' },
             { label:'Delete account and data on this device', value:'wipe', cls:'cancel' }]);

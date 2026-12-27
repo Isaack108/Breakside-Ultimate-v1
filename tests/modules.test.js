@@ -37,7 +37,7 @@ test('the page preloads every module, and only modules that exist', () => {
   // Without this the browser finds the files a few at a time, one import level after another.
   const html = fs.readFileSync(path.join(ROOT, 'breakside.html'), 'utf8');
   const preloaded = Array.from(html.matchAll(/<link rel="modulepreload" href="(.*?)">/g), m => m[1]).sort();
-  assert.deepEqual(preloaded, files);
+  assert.deepEqual(preloaded, files.concat('vendor/tabler/icons.js'));
 });
 
 test('every module is used', () => {

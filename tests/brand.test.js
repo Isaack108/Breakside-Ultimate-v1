@@ -69,9 +69,10 @@ test('the theme color is the background of both pages, so the status bar has no 
   assert.equal(manifest.background_color, color);
   for(const page of pages){
     assert.deepEqual(all(read(page), /<meta name="theme-color" content="([^"]+)"/g), [color], page);
-    assert.deepEqual(all(read(page), /^body \{[^}]*background:(#\w+)/gm), [color], page);
+    assert.match(read(page), /<link rel="stylesheet" href="css\/tokens\.css">/, page);
   }
-  assert.deepEqual(all(read('breakside.html'), /^ {2}--bg: (#\w+);/gm), [color]);
+  assert.deepEqual(all(read('css/tokens.css'), /^ {2}--bg: (#\w+);/gm)[0], color);   // the dark theme's; the light one follows
+  assert.match(read('css/tokens.css'), /^body \{[^}]*background:var\(--bg\)/m);
 });
 
 test('brand/README.md lists every file', () => {

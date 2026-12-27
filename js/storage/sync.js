@@ -403,8 +403,8 @@ async function linkDevice(user){
       else if(changedEntries(toDocs(snapshotLocalData()), cloud).length){
         use = await host.choose('Your cloud account already has training data',
           'This device also has its own saved data. Which copy should this device use?<br><br>' +
-          '<b style="color:var(--ink)">Use cloud data</b> — pick this if you have been training on another device. This device\'s current data is replaced (a backup copy is kept on this device).<br><br>' +
-          '<b style="color:var(--ink)">Replace cloud with this device</b> — pick this if this device has your real history. Your other devices switch to it.',
+          '<b>Use cloud data</b> — pick this if you have been training on another device. This device\'s current data is replaced (a backup copy is kept on this device).<br><br>' +
+          '<b>Replace cloud with this device</b> — pick this if this device has your real history. Your other devices switch to it.',
           [{label:'Use cloud data', value:'cloud', cls:'save'}, {label:'Replace cloud with this device', value:'device', cls:'cancel'}]);
       }
     }
@@ -448,7 +448,7 @@ export async function syncSignIn(){
 export async function syncSignOut(){
   const n = getOutbox().length, wasSignedIn = !!Sync.user;
   if(n && !await host.choose('Some changes haven\'t uploaded yet',
-    n + ' saved ' + (n === 1 ? 'item has' : 'items have') + ' not reached your account. Signed out, they stay on this device only. To keep them in your account, connect to the internet and wait for <b style="color:var(--ink)">Synced</b> first.',
+    n + ' saved ' + (n === 1 ? 'item has' : 'items have') + ' not reached your account. Signed out, they stay on this device only. To keep them in your account, connect to the internet and wait for <b>Synced</b> first.',
     [{label: wasSignedIn ? 'Stay signed in' : 'Cancel', value:false, cls:'save'}, {label: wasSignedIn ? 'Sign out anyway' : 'Continue anyway', value:true, cls:'cancel'}])) return;
   await unlink();
   host.toast(wasSignedIn ? 'Signed out. Your data stays on this device.' : 'This device no longer syncs. Your data stays on it.');

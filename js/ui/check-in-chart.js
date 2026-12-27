@@ -5,6 +5,7 @@ import { addDays, esc, formatShort } from '../util.js';
 import { readinessCache } from '../storage/state.js';
 import { CHECK_IN_HISTORY_DAYS, rating } from '../engine/readiness.js';
 import { $, $$ } from './dom.js';
+import { icon } from './icons.js';
 
 const number = v => v != null && v !== '' && isFinite(Number(v)) ? Number(v) : null;
 // `range` fixes the scale; without it, the scale fits what was logged.
@@ -50,7 +51,7 @@ export function checkInChartHtml(lastDay){
   const rows = days.filter(d=>shown.some(({ m })=>m.read(d.r[m.key]) !== null)).reverse();
   return '<div class="hp-trends">' + shown.map(({ m, points })=>chartHtml(m, points, firstDay)).join('') + '</div>' +
     '<div class="hp-sub">Touch a chart to read a day. The watch\'s numbers are here for you to follow and never change the plan.</div>' +
-    '<details class="hp-details"><summary>Show as a table</summary><div style="overflow-x:auto"><table class="hp-mini-table"><tr><th>Date</th>' +
+    '<details class="hp-details"><summary>' + icon('chevron-right', 's') + 'Show as a table</summary><div style="overflow-x:auto"><table class="hp-mini-table"><tr><th>Date</th>' +
       shown.map(({ m })=>'<th>' + m.head + '</th>').join('') + '</tr>' +
       rows.map(d=>'<tr><td class="mono">' + formatShort(d.date) + '</td>' + shown.map(({ m })=>{
         const v = m.read(d.r[m.key]);

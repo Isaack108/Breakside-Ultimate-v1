@@ -19,6 +19,7 @@ import { $, $$, toast } from './dom.js';
 import { barbellsAgreed } from '../engine/lifting.js';
 import { liftingStepsHtml, wireBarbells } from './lifting.js';
 import { equipmentSectionHtml, wireEquipmentSection } from './equipment.js';
+import { icon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
 import { MAIN_LIFTS } from './rest-timer.js';
 import { seasonSectionHtml, wireSeasonSection } from './season.js';
@@ -87,17 +88,17 @@ export function renderAthlete(){
     '</div>' +
 
     '<div class="hp-ref-card">' +
-      '<h3>Athletic Base' + (isAdvanced() ? ' <span class="hp-badge pass">advanced</span>' : ' <span class="hp-badge locked">' + (isBuild() ? 'build' : 'foundation') + '</span>') + '</h3>' +
+      '<h3>Athletic Base' + (isAdvanced() ? ' <span class="hp-badge">Advanced</span>' : ' <span class="hp-badge">' + (isBuild() ? 'Build' : 'Foundation') + '</span>') + '</h3>' +
       '<p>Three stages: Foundation, Build, then Advanced. Harder work needs a base first: enough training weeks, and landings that someone has seen are clean. Build adds harder jumps, faster sprints, full-speed cuts and 180° turns, one at a time. Advanced adds all-out sprints, depth jumps, lift-and-jump pairs and live layout D.</p>' +
       buildStepsHtml() +
       '<div class="hp-kv-grid">' + gateRowsHtml(gate) + '</div>' +
-      '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%; background:' + (prog.gateWeeks >= gate.weeksNeeded ? 'var(--green)' : 'var(--orange)') + '"></div></div>' +
+      '<div class="hp-bar"><div class="hp-bar-fill" style="width:' + weeksPct + '%"></div></div>' +
       '<div class="hp-sub">' + (prog.weeksLogged > prog.gateWeeks ? (prog.weeksLogged - prog.gateWeeks) + ' finished week' + (prog.weeksLogged - prog.gateWeeks === 1 ? '' : 's') + ' did not count toward the next stage. ' : '') +
         'A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and Prevention, and half of each, over two days or more with a lift or speed exercise among them. Toward the next stage it also needs an acceleration session and a landing session with a one-leg landing. Recovery, throwing, arm care and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
-      '<div class="hp-sub">Acceleration sessions done: <b style="color:var(--ink)">' + sessions.accelerations + '</b>.' +
+      '<div class="hp-sub">Acceleration sessions done: <b>' + sessions.accelerations + '</b>.' +
         (!isAdvanced() && (prog.adherentWeeks < FLYING_NEEDS.weeks || sessions.accelerations < FLYING_NEEDS.sessions)
           ? ' Relaxed flying sprints come after ' + FLYING_NEEDS.sessions + ' of them and ' + FLYING_NEEDS.weeks + ' trained weeks.' : '') + '</div>' +
-      (isAdvanced() ? '<div class="hp-sub" style="color:var(--green)">Advanced' +
+      (isAdvanced() ? '<div class="hp-sub hp-good">' + icon('check', 's') + 'Advanced' +
           (settings.tierUnlockedAt ? ' since ' + formatShort(settings.tierUnlockedAt) : ' unlocked') + '.</div>'
         : '<div class="hp-sub">' + esc(gateNote(gate)) + '</div>') +
       '<div class="hp-btn-row">' +
@@ -114,21 +115,21 @@ export function renderAthlete(){
       '<p>The landing check decides when harder jumps are safe. The 10 m sprint and broad jump only show your progress: they unlock nothing. Do them at the start of a speed day, in place of that day\'s sprints, jumps and landing drills.</p>' +
       '<div class="hp-sub" id="hp-tests-when"></div>' +
       testsTableHtml() +
-      (bestSquatE1RM && settings.bodyweight ? '<div class="hp-sub">Best squat or trap-bar lift in your log: about <b style="color:var(--ink)">' + (bestSquatE1RM.e1rm / settings.bodyweight).toFixed(1) +
+      (bestSquatE1RM && settings.bodyweight ? '<div class="hp-sub">Best squat or trap-bar lift in your log: about <b>' + (bestSquatE1RM.e1rm / settings.bodyweight).toFixed(1) +
         '× bodyweight</b> for one rep (from ' + esc(bestSquatE1RM.w) + ' x ' + esc(bestSquatE1RM.reps) + ' on ' + formatShort(bestSquatE1RM.date) + '). It unlocks nothing: watch the trend.</div>' : '') +
       '<div class="hp-btn-row"><button class="hp-btn primary" id="hp-open-test">Landing check and tests</button></div>' +
     '</div>' +
 
     '<div class="hp-ref-card">' +
       '<h3>Progressive Overload Log</h3>' +
-      '<p>Every Orange exercise has a log button (&#9638;) on its row. Logging the weight, reps and RPE you actually used is what turns the 4-week wave from a displayed target into something verifiable — week 3 should be heavier than week 1 at the same RPE, and if it is not, the wave is not working. On the first lifts, your weights should climb as every set reaches 10 reps.</p>' +
+      '<p>Every Orange exercise has a log button, the pencil, on its row. Logging the weight, reps and RPE you actually used is what turns the 4-week wave from a displayed target into something verifiable — week 3 should be heavier than week 1 at the same RPE, and if it is not, the wave is not working. On the first lifts, your weights should climb as every set reaches 10 reps.</p>' +
       (Object.keys(bestByEx).length
         ? '<table class="hp-mini-table"><tr><th>Lift</th><th>Best e1RM</th><th>From</th><th>When</th></tr>' +
           Object.keys(bestByEx).sort((a,b)=>bestByEx[b].e1rm-bestByEx[a].e1rm).slice(0,10).map(id=>
             '<tr><td>' + esc(exName(id)) + '</td><td class="mono">' + esc(bestByEx[id].e1rm) + '</td><td class="mono">' +
             esc(bestByEx[id].w) + ' x ' + esc(bestByEx[id].reps) + ' @ ' + esc(bestByEx[id].rpe) + '</td><td class="mono">' + esc(bestByEx[id].date) + '</td></tr>').join('') +
           '</table>'
-        : '<div class="hp-sub">Nothing logged yet. Open a strength day, tap &#9638; on a lift, and log the set.</div>') +
+        : '<div class="hp-sub">Nothing logged yet. Open a strength day, tap the pencil on a lift, and log the set.</div>') +
       '<div class="hp-grid2" style="margin-top:14px;">' +
         '<div class="hp-field"><label>Bodyweight (lb)</label>' + stepperHtml('bodyweight', settings.bodyweight, {step:1, min:60, max:400, def:165, sub:'lb'}) + '</div>' +
         '<div class="hp-field"><label>Height (in)</label>' + stepperHtml('height', settings.height, {step:1, min:48, max:90, def:70, sub:'in'}) + '</div>' +
@@ -138,9 +139,9 @@ export function renderAthlete(){
     '<div class="hp-ref-card">' +
       '<h3>Adherence &amp; Missed Sessions</h3>' +
       '<p>A prescribed day left entirely unchecked past end-of-day is logged as a missed session. Missed sessions earn half credit toward recovery-week detection and can make their own week and the next two smaller, instead of the generator assuming you absorbed work you did not do. Medium-or-harder games and practices count as played on their own; only the Recovery work on those days is optional. Taper and recovery days around a tournament are never missed. A casual pickup day still has work that counts. Explicitly marking a day off is always cleaner than ghosting it.</p>' +
-      '<div style="font-family:\'JetBrains Mono\'; font-size:12px; color:var(--ink-dim); line-height:1.8;">' +
-        '14-day adherence (lifts, speed and Prevention): <b style="color:var(--ink)">' + (adherence14 == null ? 'no data yet' : Math.round(adherence14*100) + '%') + '</b><br>' +
-        'Missed sessions (this week and the two before): <b style="color:' + (missed>=2?'var(--red)':'var(--ink)') + '">' + missed + '</b><br>' +
+      '<div class="hp-mini-text">' +
+        '14-day adherence (lifts, speed and Prevention): <b>' + (adherence14 == null ? 'no data yet' : Math.round(adherence14*100) + '%') + '</b><br>' +
+        'Missed sessions (this week and the two before): <b>' + missed + (missed >= 2 ? ', so weeks are smaller' : '') + '</b><br>' +
         'Tracking since: ' + formatShort(settings.foundationStart) +
       '</div>' +
       (Object.keys(compliance).length
@@ -164,8 +165,8 @@ export function renderAthlete(){
       '<h3>Activity Log</h3>' +
       '<p>Log training you did outside the plan. If you ticked nothing that day, it changes from <i>missed</i> to <i>logged externally</i>.</p>' +
       '<div class="hp-grid2" style="margin-top:10px;">' +
-        '<div class="hp-field"><label>Date</label><input type="date" id="hp-act-date" value="' + todayStr + '"></div>' +
-        '<div class="hp-field"><label>Type</label><input type="text" id="hp-act-type" placeholder="e.g. Ultimate, Lift, Run"></div>' +
+        '<div class="hp-field"><label for="hp-act-date">Date</label><input type="date" id="hp-act-date" value="' + todayStr + '"></div>' +
+        '<div class="hp-field"><label for="hp-act-type">Type</label><input type="text" id="hp-act-type" placeholder="e.g. Ultimate, Lift, Run"></div>' +
       '</div>' +
       '<div class="hp-grid2">' +
         '<div class="hp-field"><label>Duration (min)</label>' + stepperHtml('min', 60, {step:5, min:5, max:300, def:60, sub:'min'}) + '</div>' +
@@ -177,7 +178,7 @@ export function renderAthlete(){
         ? '<table class="hp-mini-table"><tr><th>Date</th><th>Type</th><th>Min</th><th>HR</th><th></th></tr>' +
           recentActivities.map(a=>'<tr><td class="mono">' + esc(a.date) + '</td><td>' + esc(a.type) + '</td><td class="mono">' + esc(a.min ?? '—') +
             '</td><td class="mono">' + esc(a.hr ?? '—') + '</td>' +
-            '<td><button class="hp-event-delete" data-act-del="' + esc(a.id) + '" title="Delete" aria-label="Delete ' + esc(a.type) + ' on ' + esc(a.date) + '">✕</button></td></tr>').join('') + '</table>'
+            '<td><button class="hp-event-delete" data-act-del="' + esc(a.id) + '" title="Delete" aria-label="Delete ' + esc(a.type) + ' on ' + esc(a.date) + '">' + icon('x') + '</button></td></tr>').join('') + '</table>'
         : '') +
     '</div>' +
 

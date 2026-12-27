@@ -25,6 +25,7 @@ import { renderBank, renderFilterRow } from './ui/bank.js';
 import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
+import { drawIcons, icon } from './ui/icons.js';
 import { activePanel, rerenderActive, showPanel, updateTabBadge } from './ui/panels.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { seasonCardWaiting } from './ui/season.js';
@@ -38,6 +39,7 @@ import { renderDays, updateTodayJump } from './ui/week.js';
 
 function paintTodayLabel(){ $('#hp-today-label').textContent = todayDate.toLocaleDateString(undefined,{weekday:'long', month:'short', day:'numeric'}); }
 paintTodayLabel();
+drawIcons(document.body);
 async function loadCoreState(){
   await loadSettings();
   await loadEvents();
@@ -171,11 +173,11 @@ window.addEventListener('error', (e)=>{
 function showFatal(e){
   const wrap = $('.hp-wrap');
   const box = document.createElement('div');
-  box.className = 'hp-warning-banner';
-  box.innerHTML = '<b>The dashboard hit an error while loading.</b> ' + esc((e && e.message) || e) +
+  box.className = 'banner caution';
+  box.innerHTML = icon('alert-triangle') + '<span><b>The dashboard hit an error while loading.</b> ' + esc((e && e.message) || e) +
     '<br>Your saved data has not been deleted. Download a backup, then try reloading.' +
     '<div class="hp-btn-row" style="margin-top:10px"><button class="hp-btn" data-f="backup">Download backup</button>' +
-    '<button class="hp-btn" data-f="reload">Reload</button></div>';
+    '<button class="hp-btn" data-f="reload">Reload</button></div></span>';
   wrap.insertBefore(box, wrap.firstChild);
   box.querySelector('[data-f="backup"]').onclick = exportBackup;
   box.querySelector('[data-f="reload"]').onclick = ()=> location.reload();

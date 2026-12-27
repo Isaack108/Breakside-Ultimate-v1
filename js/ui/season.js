@@ -5,6 +5,7 @@ import { settings, todayStr } from '../storage/state.js';
 import { askSeasonLater, changePostWeeks, movedSeason, postSeasonNow, previewSeasons, saveSeasons, seasonDue, seasonNow, seasonProblem, seasonsGiven, setSeasonPhase } from '../engine/season.js';
 import { returnAhead } from '../engine/time-away.js';
 import { $, $$, choose, toast } from './dom.js';
+import { icon } from './icons.js';
 import { rerenderActive, showPanel } from './panels.js';
 
 const label = phase => SEASON_PHASES[phase].label;
@@ -113,13 +114,13 @@ export function seasonSectionHtml(){
     '<h3>Season</h3>' +
     '<p>Add the season you are in or the next one. Play two, such as college and club? Add both. Pre-season is the 8 weeks before a season, after it come two easy weeks, and the rest of the year is off-season. An event up to 3 weeks before or after a season counts as part of it.</p>' +
     (seasons.length ? '<div class="hp-events-list">' + seasons.map((s, i)=>'<div class="hp-event-card"><div class="hp-event-info"><div class="hp-event-name">' + range(s) + '</div>' + movedNote(s) + '</div>' +
-      '<button type="button" class="hp-event-delete" data-season-remove="' + i + '" title="Remove season" aria-label="Remove the season ' + range(s) + '">✕</button></div>').join('') + '</div>' : '') +
+      '<button type="button" class="hp-event-delete" data-season-remove="' + i + '" title="Remove season" aria-label="Remove the season ' + range(s) + '">' + icon('x') + '</button></div>').join('') + '</div>' : '') +
     '<div class="hp-event-form-grid">' +
       '<div class="hp-field"><label for="hp-season-start">' + (seasons.length ? 'Another season: first day' : 'First day') + '</label><input type="date" id="hp-season-start"></div>' +
       '<div class="hp-field"><label for="hp-season-end">Last day</label><input type="date" id="hp-season-end"></div>' +
     '</div>' +
     '<div class="hp-btn-row"><button type="button" class="hp-btn primary" id="hp-season-add">Add season</button></div>' +
-    '<div class="hp-sub">This week: <b style="color:var(--ink)">' + label(now.phase) + '</b>. ' + esc(whyText(now)) + '<br>' + SEASON_PHASES[now.phase].desc +
+    '<div class="hp-sub">This week: <b>' + label(now.phase) + '</b>. ' + esc(whyText(now)) + '<br>' + SEASON_PHASES[now.phase].desc +
       (post ? '' : '<br>Multipliers: Orange &times;' + m.orange + ' · Red &times;' + m.red + ' · Blue &times;' + m.blue + ' · Skill &times;' + m.skill) + '</div>' + postSectionHtml() +
     '<div class="hp-sub">Auto uses your dates and events. Or set the phase by hand, and it stays until you change it:</div>' +
     '<div class="hp-seg" id="hp-season-seg">' + ['auto','offseason','preseason','inseason'].map(k=>

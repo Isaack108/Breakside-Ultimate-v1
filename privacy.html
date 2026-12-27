@@ -7,20 +7,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="brand/tab-icon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="brand/tab-icon-16.png">
 <title>Breakside: Privacy</title>
+<link rel="stylesheet" href="css/tokens.css">
 <style>
-@font-face { font-family:'Inter'; font-weight:400 700; font-display:swap; src:url(fonts/inter-latin.woff2) format('woff2'); }
-@font-face { font-family:'Oswald'; font-weight:400 700; font-display:swap; src:url(fonts/oswald-latin.woff2) format('woff2'); }
-body { margin:0; background:#0B0F10; color:#C3CCD1; font:16px/1.65 'Inter', system-ui, sans-serif; }
-main { max-width:680px; margin:0 auto; padding:calc(24px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom)); }
-h1, h2 { font-family:'Oswald', system-ui, sans-serif; color:#EDF1F0; line-height:1.25; }
-h1 { font-size:30px; margin:20px 0 4px; }
-h2 { font-size:20px; margin:32px 0 8px; }
-b { color:#EDF1F0; }
-a { color:#7FB8E6; }
-.logo { display:block; height:40px; margin-bottom:12px; }
-.back { display:inline-block; padding:12px 0; }
-.date { color:#9AA5AB; font-size:14px; margin:0 0 20px; }
-li { margin:8px 0; }
+main { max-width:680px; margin:0 auto; padding:calc(24px + env(safe-area-inset-top)) var(--space-5) calc(48px + env(safe-area-inset-bottom)); line-height:1.65; }
+h1, h2 { font-family:var(--font-display); font-weight:800; line-height:1.1; }
+h1 { font-size:var(--display-m); margin:var(--space-5) 0 var(--space-1); }
+h2 { font-size:var(--display-s); margin:var(--space-7) 0 var(--space-2); }
+a { color:var(--accent); }
+.logo { display:block; height:40px; margin-bottom:var(--space-3); }
+.back { display:inline-block; padding:var(--space-3) 0; }
+.date { color:var(--dim); font-size:var(--text-s); margin:0 0 var(--space-5); }
+li { margin:var(--space-2) 0; }
 </style>
 </head>
 <body>

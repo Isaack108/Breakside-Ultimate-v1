@@ -52,7 +52,7 @@ export async function importBackup(file){
   }
   const n = Object.keys(kv).length;
   const ok = await host.choose('Restore this backup?',
-    'This replaces all data on this device' + (syncLinked() ? ' <b style="color:var(--ink)">and in your cloud account</b>' : '') +
+    'This replaces all data on this device' + (syncLinked() ? ' <b>and in your cloud account</b>' : '') +
     ' with the ' + n + ' saved items in the file' + (data.exportedAt ? ' (exported ' + esc(String(data.exportedAt).slice(0,10)) + ')' : '') +
     '. A copy of the current data is kept on this device first.',
     [{label:'Restore', value:true, cls:'save'}, {label:'Cancel', value:false, cls:'cancel'}]);

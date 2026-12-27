@@ -1,0 +1,121 @@
+/* The parts every screen is built from. Values come from tokens.css, and
+   docs/design/system.html shows each part. Names that start with "hp-" belong to the screens
+   from before the design system: they share a part here until their own pull request
+   replaces them, and new screens don't use them. */
+
+*, *::before, *::after { box-sizing:border-box; }
+button, input, select, textarea { font-family:inherit; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+/* Read out, not shown */
+.sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* ---------- icons ---------- */
+.icon { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-0.25em; }
+.icon.s { width:16px; height:16px; vertical-align:-0.15em; }
+.icon.l { width:24px; height:24px; }
+
+/* A pillar's icon with its name. js/ui/icons.js is the only place that writes this */
+.pillar { display:inline-flex; align-items:center; gap:var(--space-1); min-width:0; }
+.pillar .icon { color:var(--pillar); }
+.pillar[data-pillar="red"] { --pillar:var(--pillar-red); }
+.pillar[data-pillar="orange"] { --pillar:var(--pillar-orange); }
+.pillar[data-pillar="prevention"] { --pillar:var(--pillar-prevention); }
+.pillar[data-pillar="green"] { --pillar:var(--pillar-green); }
+.pillar[data-pillar="blue"] { --pillar:var(--pillar-blue); }
+.pillar[data-pillar="skill"] { --pillar:var(--pillar-skill); }
+
+/* How hard a practice or game is: five bars, as many of them standing as its level */
+.level { display:inline-flex; align-items:flex-end; gap:2px; height:13px; flex:none; }
+.level i { width:3px; height:2px; background:currentColor; }
+.level .on:nth-child(1) { height:5px; }
+.level .on:nth-child(2) { height:7px; }
+.level .on:nth-child(3) { height:9px; }
+.level .on:nth-child(4) { height:11px; }
+.level .on:nth-child(5) { height:13px; }
+
+/* ---------- text ---------- */
+.title-l, .title-m, .title-s { margin:0; font-family:var(--font-display); font-weight:800; line-height:1.05; letter-spacing:0; }
+.title-l { font-size:var(--display-l); }
+.title-m { font-size:var(--display-m); }
+.title-s { font-size:var(--display-s); }
+.number { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
+.number small { margin-left:var(--space-1); font-family:var(--font-text); font-weight:400; font-size:var(--text-s); color:var(--dim); }
+.heading { margin:0; font-weight:700; font-size:var(--text-l); line-height:1.25; }
+.quiet { color:var(--dim); }
+
+/* ---------- buttons ---------- */
+/* One .main on a screen: the next thing to do */
+.button, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-today-jump {
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--tap); min-width:var(--tap);
+  padding:var(--space-2) var(--space-4); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
+  font-weight:600; font-size:var(--text-m); line-height:1.25; cursor:pointer; transition:background var(--fast), color var(--fast); }
+.button.main { min-height:60px; width:100%; font-size:var(--text-l); }
+.button.main, .button.do, .hp-btn.primary, .hp-event-add-btn, .hp-modal-foot button.save, .hp-today-jump { background:var(--accent); color:var(--on-accent); }
+.button.plain, .hp-btn.danger, .hp-modal-foot button.cancel, .hp-reset button { background:transparent; box-shadow:inset 0 0 0 1px var(--edge); }
+.button:active, .hp-btn:active, .hp-preset-btn:active, .hp-modal-foot button:active, .hp-event-add-btn:active, .hp-reset button:active, .hp-week-nav-btn:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
+/* Disabled is an outline with quiet text, never see-through */
+.button:disabled, .hp-btn:disabled, .hp-status-btn:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--dim); cursor:default; }
+
+/* A link that is a button, in the color that means "you can tap this" */
+.link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
+a { color:var(--accent); }
+
+/* ---------- choices ---------- */
+/* A row of answers, one of them picked. The picked one has a teal outline and bold words. A teal
+   fill is kept for the one button to press next, and for a ticked box */
+.choices { display:flex; gap:var(--space-2); }
+.choice, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-lim-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); flex:1 1 0; min-width:0; min-height:var(--tap);
+  padding:var(--space-2); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
+  font-weight:500; font-size:var(--text-s); line-height:1.25; text-align:center; cursor:pointer; transition:background var(--fast), color var(--fast); }
+.choice[aria-pressed="true"], .hp-level-btn.on, .hp-seg-btn.on, .hp-readiness-btn-option.selected, .hp-lim-btn.on { box-shadow:inset 0 0 0 2px var(--accent); font-weight:700; }
+.choice:active, .hp-level-btn:active, .hp-seg-btn:active, .hp-readiness-btn-option:active, .hp-lim-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
+
+/* ---------- fields ---------- */
+.field { display:block; }
+.field > span, .hp-field label, .hp-event-form-row label { display:block; margin-bottom:var(--space-1); font-size:var(--text-s); color:var(--dim); }
+.input, .hp-field input:not(.hp-step-input), .hp-field select, .hp-event-form-row input, .hp-event-form-row select, .hp-swap-panel select, .hp-search, .hp-textarea, .hp-dv-sub input[type=date] {
+  width:100%; min-height:var(--tap); padding:var(--space-2) var(--space-3); border:1px solid var(--edge); border-radius:var(--radius-s); background:var(--bg); color:var(--ink); font-size:var(--text-m); }
+.input::placeholder, .hp-search::placeholder, .hp-textarea::placeholder { color:var(--dim); opacity:1; }
+
+/* The box is 24 px and the tap area 44 */
+.tick, .hp-checkbox { position:relative; display:flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; border:2px solid var(--edge); border-radius:var(--radius-s); color:transparent; cursor:pointer; }
+.tick::before, .hp-checkbox::before { content:''; position:absolute; left:50%; top:50%; width:var(--tap); height:var(--tap); transform:translate(-50%, -50%); }
+.tick[aria-checked="true"], .hp-checkbox.checked { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+
+/* ---------- groups ---------- */
+.panel, .hp-ref-card, .hp-setup-card, .hp-progress-strip, .hp-cal-day-editor, .hp-event-form, .hp-event-card { background:var(--surface); border-radius:var(--radius-m); }
+.panel { padding:var(--space-4); }
+.row { display:flex; align-items:center; gap:var(--space-3); min-height:var(--tap); padding:var(--space-3) 0; border-bottom:1px solid var(--line); }
+.row:last-child { border-bottom:0; }
+.row > .main { flex:1; min-width:0; }
+.row b { display:block; font-weight:600; }
+.row .quiet { font-size:var(--text-s); }
+
+/* A small fact about a day or an exercise. No box around it, so it doesn't look like a button */
+.tag, .hp-chip, .hp-badge, .hp-adv-badge, .hp-lim-badge, .hp-event-type-tag { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
+.tag.good .icon, .hp-chip.good .icon, .hp-badge.pass .icon { color:var(--accent); }
+.tag.bad .icon, .hp-chip.bad .icon, .hp-badge.fail .icon, .hp-lim-badge.skip .icon { color:var(--alert); }
+
+/* ---------- notes ---------- */
+/* A warning or a safety note: always --ink, with the triangle, and never under --text-s */
+.caution { display:flex; align-items:flex-start; gap:var(--space-2); color:var(--ink); font-size:var(--text-s); line-height:1.5; }
+.caution > div { min-width:0; }
+.caution .icon { margin-top:1px; }
+/* The same, or news, in a box across the screen. The icon says which */
+.banner { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-3) var(--space-4); margin-bottom:var(--space-3); border-radius:var(--radius-m); background:var(--surface); color:var(--ink); font-size:var(--text-s); line-height:1.5; }
+.banner > span { flex:1; min-width:0; }
+.banner.caution { border:1px solid var(--edge); }
+.banner.good > .icon { color:var(--accent); }
+.banner.info > .icon { color:var(--dim); }
+
+/* ---------- sheets ---------- */
+/* From the bottom on a phone, in the middle on anything wider */
+.sheet, .hp-modal { position:fixed; inset:0; z-index:1000; display:none; align-items:flex-end; justify-content:center; background:var(--scrim); }
+.sheet.open, .hp-modal.open { display:flex; }
+.sheet > div, .hp-modal-content { display:flex; flex-direction:column; width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow:hidden; border-radius:var(--radius-m) var(--radius-m) 0 0; background:var(--surface); padding-bottom:env(safe-area-inset-bottom); }
+@media (min-width:561px) {
+  .sheet, .hp-modal { align-items:center; }
+  .sheet > div, .hp-modal-content { border-radius:var(--radius-m); padding-bottom:0; }
+}

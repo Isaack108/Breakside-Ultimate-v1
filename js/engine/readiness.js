@@ -10,14 +10,13 @@ import { DEFAULT_READINESS, planCache, readinessCache } from '../storage/state.j
 // Lighter and Easy also take exercises out, and so does one sore spot: see check-in.js.
 const LIGHTER = 0.67, EASY = 0.4;
 const DAY_BANDS = [
-  { scale:1.0, label:'Full', color:'#4C9A6A' },
-  { scale:LIGHTER, label:'Lighter', color:'#E08A34' },
-  { scale:EASY, label:'Easy', color:'#C6413E' }
+  { scale:1.0, label:'Full' },
+  { scale:LIGHTER, label:'Lighter' },
+  { scale:EASY, label:'Easy' }
 ];
-// A sore spot on an otherwise full day takes Lighter's colour.
 function bandAt(scale, spot, upper = false){
   const band = DAY_BANDS.find(b=>b.scale === scale) || DAY_BANDS[0];
-  return Object.assign({}, band, { spot, upper, color: ((spot || upper) && band === DAY_BANDS[0] ? DAY_BANDS[1] : band).color });
+  return Object.assign({}, band, { spot, upper });
 }
 export const isLighterScale = scale => scale <= LIGHTER && scale > EASY;
 export const isEasyScale = scale => scale <= EASY;

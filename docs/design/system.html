@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakside: design system</title>
+<!-- Every part of the design system, for review and for building screens from. Not published.
+     Serve the project and open /docs/design/system.html. Add ?theme=light for the light theme. -->
+<link rel="icon" href="../../brand/tab-icon-32.png">
+<link rel="stylesheet" href="../../css/tokens.css">
+<link rel="stylesheet" href="../../css/system.css">
+<style>
+main { max-width:680px; margin:0 auto; padding:var(--space-5); }
+section { margin-top:var(--space-7); }
+.stack { display:grid; gap:var(--space-3); margin-top:var(--space-3); }
+.wrap { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2) var(--space-4); margin-top:var(--space-3); }
+.pillars { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3); }
+.on-bg, .on-surface, .on-raised { padding:var(--space-4); border-radius:var(--radius-m); }
+.on-bg { background:var(--bg); box-shadow:inset 0 0 0 1px var(--line); }
+.on-surface { background:var(--surface); }
+.on-raised { background:var(--raised); }
+.spaces { display:flex; align-items:flex-end; gap:var(--space-3); margin-top:var(--space-3); }
+.spaces div { font-size:var(--text-s); color:var(--dim); text-align:center; }
+.spaces i { display:block; margin:0 auto var(--space-1); background:var(--edge); }
+.example { position:static; display:flex; padding-top:var(--space-6); margin-top:var(--space-3); border-radius:var(--radius-m); overflow:hidden; }
+.example > div { padding:var(--space-5); }
+</style>
+</head>
+<body>
+<main id="page"></main>
+<script type="module">
+import { COLOR_ORDER, GAME_LEVELS } from '../../js/data.js';
+import { banner, caution, icon, levelMark, pillarIcon, pillarName } from '../../js/ui/icons.js';
+import { ICON_SHAPES } from '../../vendor/tabler/icons.js';
+if(new URLSearchParams(location.search).get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+// The names players will see (screen map, Names). The app takes them on in PR 5.
+const NAMES = { red: 'Speed', orange: 'Strength', skill: 'Throwing and skills', blue: 'Conditioning', prevention: 'Injury prevention', green: 'Recovery' };
+const pillars = COLOR_ORDER.map(c => '<div>' + pillarName(c, NAMES[c], '') + '</div>').join('');
+const row = (color, name, how, number, unit) => '<div class="row">' + pillarIcon(color) + '<div class="main"><b>' + name + '</b><span class="quiet">' + how + '</span></div><span class="number">' + number + '<small>' + unit + '</small></span></div>';
+const picked = (words, on) => '<div class="choices" role="group" aria-label="Example">' + words.map((w, i) => '<button class="choice" aria-pressed="' + (i === on) + '">' + w + '</button>').join('') + '</div>';
+document.getElementById('page').innerHTML = `
+<h1 class="title-m">Design system</h1>
+<section><h2 class="title-s">Pillars</h2>
+  <p class="quiet">Always the icon with its name, on each of the three backgrounds.</p>
+  <div class="stack">${['bg', 'surface', 'raised'].map(b => '<div class="on-' + b + ' pillars">' + pillars + '</div>').join('')}</div></section>
+<section><h2 class="title-s">Text</h2>
+  <div class="stack"><div class="title-l">Speed day</div><div class="title-m">Speed day</div><div class="title-s">Speed day</div><div class="heading">The title of a card</div>
+  <div>Text at 16 px, for names, answers and anything to read.</div><div class="quiet">Quiet text, for what you can skip.</div></div></section>
+<section><h2 class="title-s">Rows</h2>
+  <div>${row('prevention', 'Warm-up', 'Easy jog to fast strides', '10–12', 'min')}${row('red', 'Falling starts', 'Full rest between', '6×10', 'm')}${row('orange', 'Dumbbell Romanian deadlift', 'Hips back, flat back', '3×8', '')}${row('skill', 'Off-hand throws', 'Easy, both sides', '15', 'min')}${row('blue', 'Tempo runs', 'Able to talk', '8', 'runs')}${row('green', 'Hip mobility', 'Slow and easy', '5', 'min')}</div></section>
+<section><h2 class="title-s">Buttons</h2>
+  <div class="stack"><button class="button main">Start warm-up</button>
+  <div class="wrap"><button class="button do">Save</button><button class="button">Edit</button><button class="button plain">Cancel</button><button class="button" disabled>Not yet</button><button class="link">Change today</button></div></div></section>
+<section><h2 class="title-s">Choices and fields</h2>
+  <div class="stack panel">${picked(['Awful', 'Low', 'Okay', 'Good', 'Great'], 3)}
+  <label class="field"><span>What hurts? (optional)</span><input class="input" placeholder="Left heel"></label>
+  <div class="wrap" style="gap:var(--space-6)"><span class="tick" role="checkbox" tabindex="0" aria-checked="false" aria-label="Not done">${icon('check', 's')}</span><span class="tick" role="checkbox" tabindex="0" aria-checked="true" aria-label="Done">${icon('check', 's')}</span></div></div></section>
+<section><h2 class="title-s">Notes and tags</h2>
+  <div class="stack">${caution('Stop at any grab or tightness. Don\'t test it.')}<div>${banner('caution', '<b>Two hard weeks in a row.</b> Take the next one easier.')}${banner('info', '<b>Taper for Regionals.</b> About half the sets.')}${banner('good', '<b>Recovery week.</b> Less this week, on purpose.')}</div>
+  <div class="wrap"><span class="tag">${pillarName('red', 'Speed · 3 exercises')}</span><span class="tag good">${icon('check', 's')}Played</span><span class="tag bad">${icon('x', 's')}Missed</span></div></div></section>
+<section><h2 class="title-s">How hard a game is</h2><div class="wrap">${GAME_LEVELS.slice(1).map(l => '<span class="tag">' + levelMark(l.level) + l.abbr + '</span>').join('')}</div></section>
+<section><h2 class="title-s">Sheet</h2><div class="sheet example"><div><div class="title-s">Not today?</div><p class="quiet">The rest of the week moves around it.</p><div class="stack"><button class="button main">Move it</button><button class="button plain">Cancel</button></div></div></div></section>
+<section><h2 class="title-s">Icons</h2><div class="wrap">${Object.keys(ICON_SHAPES).map(n => icon(n, 'l')).join('')}</div></section>
+<section><h2 class="title-s">Spaces and corners</h2><div class="spaces">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => '<div><i style="width:var(--space-' + n + ');height:var(--space-' + n + ')"></i>' + n + '</div>').join('')}</div></section>`;
+</script>
+</body>
+</html>

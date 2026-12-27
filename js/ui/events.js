@@ -6,6 +6,7 @@ import { events, saveEvents, saveSettings, setEvents, settings, todayStr } from 
 import { renderAthlete } from './athlete.js';
 import { renderCalendar } from './calendar.js';
 import { $, $$, choose, toast } from './dom.js';
+import { caution, icon } from './icons.js';
 import { renderDays } from './week.js';
 
 // ---------- render: events manager ----------
@@ -15,16 +16,16 @@ function eventCard(ev){
   const main = isMainEvent(ev), days = taperLength(ev), problem = main ? mainEventProblem(ev) : '';
   const recEnd = ev.recoveryDays ? addDays(ev.end, ev.recoveryDays) : ev.end;
   return '<div class="hp-event-card">' +
-    '<div class="hp-event-type-tag">' + esc(ev.type) + '</div>' +
     '<div class="hp-event-info">' +
-      '<div class="hp-event-name">' + esc(ev.name) + (main ? ' <span class="hp-adv-badge">MAIN</span>' : '') + '</div>' +
+      '<div class="hp-event-type-tag">' + icon('trophy', 's') + esc(ev.type) + '</div>' +
+      '<div class="hp-event-name">' + esc(ev.name) + (main ? ' <span class="hp-adv-badge">Main</span>' : '') + '</div>' +
       '<div class="hp-event-dates">' + formatShort(ev.start) + (ev.start!==ev.end ? ' – '+formatShort(ev.end) : '') +
         (days ? ' · taper from ' + formatShort(addDays(ev.start, -days)) : '') + (ev.recoveryDays ? ' · recovery to ' + formatShort(recEnd) : '') +
         (ev.pointLength ? ' · avg point ' + ev.pointLength + 's' : '') + '</div>' +
-      (problem ? '<div class="hp-event-dates" style="color:var(--orange)">' + esc(problem) + '</div>' : '') +
-      (ev.start > todayStr ? '<button class="hp-link-btn" style="padding:6px 0 0" data-main-event="' + esc(ev.id) + '">' + (main ? 'Make it a normal event' : 'Make it a main event') + ' ›</button>' : '') +
+      (problem ? caution(esc(problem)) : '') +
+      (ev.start > todayStr ? '<button class="hp-link-btn" data-main-event="' + esc(ev.id) + '">' + (main ? 'Make it a normal event' : 'Make it a main event') + '</button>' : '') +
     '</div>' +
-    '<button class="hp-event-delete" data-id="' + esc(ev.id) + '" title="Delete event" aria-label="Delete ' + esc(ev.name) + '">✕</button>' +
+    '<button class="hp-event-delete" data-id="' + esc(ev.id) + '" title="Delete event" aria-label="Delete ' + esc(ev.name) + '">' + icon('x') + '</button>' +
   '</div>';
 }
 async function switchMain(id){
@@ -45,7 +46,7 @@ async function switchMain(id){
 export function renderEvents(){
   const listEl = $('#hp-events-list');
   if(!events.length){
-    listEl.innerHTML = '<div style="color:var(--ink-dim); font-size:13px; padding:8px 0;">No tryouts or tournaments scheduled yet.</div>';
+    listEl.innerHTML = '<div class="hp-sub">No tryouts or tournaments scheduled yet.</div>';
   } else {
     const sorted = events.slice().sort((a,b)=> a.start.localeCompare(b.start));
     listEl.innerHTML = sorted.map(eventCard).join('');
@@ -70,19 +71,19 @@ export function renderEvents(){
 function renderEventForm(){
   const el = $('#hp-event-form');
   el.innerHTML =
-    '<div class="hp-event-form-row"><label>Event Name</label>' +
+    '<div class="hp-event-form-row"><label for="hp-ev-name">Event Name</label>' +
       '<input type="text" id="hp-ev-name" placeholder="e.g. Fall Tryouts"></div>' +
     '<div class="hp-event-form-grid">' +
-      '<div class="hp-event-form-row"><label>Type</label><select id="hp-ev-type">' +
+      '<div class="hp-event-form-row"><label for="hp-ev-type">Type</label><select id="hp-ev-type">' +
         '<option>Tryout</option><option>Tournament</option><option>Camp</option><option>Other</option></select></div>' +
-      '<div class="hp-event-form-row"><label>Avg point length (s, optional)</label>' +
+      '<div class="hp-event-form-row"><label for="hp-ev-point">Avg point length (s, optional)</label>' +
         '<input type="number" id="hp-ev-point" min="15" max="180" placeholder="e.g. 45"></div>' +
-      '<div class="hp-event-form-row"><label>Start Date</label><input type="date" id="hp-ev-start"></div>' +
-      '<div class="hp-event-form-row"><label>End Date</label><input type="date" id="hp-ev-end"></div>' +
+      '<div class="hp-event-form-row"><label for="hp-ev-start">Start Date</label><input type="date" id="hp-ev-start"></div>' +
+      '<div class="hp-event-form-row"><label for="hp-ev-end">End Date</label><input type="date" id="hp-ev-end"></div>' +
       '<div class="hp-event-form-row"><label for="hp-ev-main">How much it matters</label><select id="hp-ev-main">' +
         '<option value="">Normal event</option><option value="main">Main event</option></select></div>' +
       '<div class="hp-event-form-row"><label for="hp-ev-prep">Taper Days Before</label><input type="number" id="hp-ev-prep" min="0" max="' + FULL_TAPER_DAYS + '" value="' + FULL_TAPER_DAYS + '"></div>' +
-      '<div class="hp-event-form-row"><label>Recovery Days After</label><input type="number" id="hp-ev-recovery" min="0" max="14" value="2"></div>' +
+      '<div class="hp-event-form-row"><label for="hp-ev-recovery">Recovery Days After</label><input type="number" id="hp-ev-recovery" min="0" max="14" value="2"></div>' +
     '</div>' +
     '<div class="hp-swap-hint" style="margin:0 0 12px">A main event gets a longer taper: about half the sets, then short sprints and rest. ' +
       'Two a season at most, five weeks apart. In a series, pick only the last one.</div>' +
