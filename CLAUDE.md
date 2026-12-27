@@ -67,6 +67,17 @@ Follow this for every pull request in a build order, without waiting for the own
 5. **Review the change.** Have a fresh subagent check the finished change against `docs/REVIEW.md`, and fix anything that affects players. Update the docs that need it: decisions, change plan, roadmap, training principles, README and the in-app guide.
 6. **Open the pull request** after one full `npm test`, with a table of changed tests and why, and any judgment calls. Then turn on auto-merge, unless [it is one the owner merges](#what-to-run). Watch it until it merges, fix failing checks, and confirm that the deploy worked.
 
+### Phase 4 screens
+
+A pull request that changes what players see also follows the [`screen-pr` skill](.claude/skills/screen-pr/SKILL.md) ([why](docs/research/ui-craft.md)):
+
+- **Brief first.** The plan opens with the skill's brief, including the image to match and the states to screenshot.
+- **Compare with that image.** Screenshot, list the differences, fix them. At most three rounds.
+- **Scripts check what can be measured:** `npm run check:screens` for contrast, labels and tap sizes, from PR 3 on.
+- **The `design-critic` subagent runs once** on each **Sign-off** pull request, after the scripts pass. It judges looks; the reviewer still judges safety, data and scope.
+- **Approved screenshots go in `docs/design/approved/`,** for the next screen to match.
+- **Start each pull request in a new session.** The plan file carries what it needs.
+
 ### What to run
 
 GitHub runs the full app tests, the missing-import check and the Firebase tests on every pull request, and nothing merges until all pass. In the session:
@@ -137,6 +148,7 @@ Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, stora
 - [docs/specs/screen-map.md](docs/specs/screen-map.md): every v1.0 screen and how they connect. `docs/design/` has the mockups and logo concepts, which the app never publishes.
 - [docs/brand-brief.md](docs/brand-brief.md): the logo, colors, type and motif, written for a designer.
 - [docs/REVIEW.md](docs/REVIEW.md): what the reviewer subagent checks.
+- [docs/research/ui-craft.md](docs/research/ui-craft.md): how to get polished screens out of Claude Code, and the pillar colors' contrast and color-blindness numbers.
 - `docs/plans/`: the plan for each build-order pull request, from PR 10 on, and for each part of Phase 2.
 - [docs/roadmap.md](docs/roadmap.md): the phases that lead to v1.0, and which are done. Update it when a phase starts or finishes.
 - [docs/training-principles.md](docs/training-principles.md): why each training rule exists and how sure we are of it. Update it whenever a rule or number changes.
