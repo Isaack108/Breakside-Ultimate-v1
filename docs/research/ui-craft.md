@@ -99,7 +99,7 @@ It stays as it is: safety, saved data and scope. It doesn't judge looks, and the
 | Motion | **CSS and View Transitions** | [Already decided](../roadmap.md#motion) |
 | Comparing pictures pixel by pixel | **Nothing for now** | [pixelmatch](https://github.com/mapbox/pixelmatch) (ISC) is small, but screens will change in almost every pull request |
 
-**Icons, compared at 32 px:** [Lucide](https://lucide.dev) (ISC) and [Phosphor](https://phosphoricons.com) (MIT) also fit. Tabler has the clearest set for the pillars: barbell, sprinter, lungs, shield and stretching. None has a real ultimate disc: Tabler's `disc-golf` is a basket. We draw that one in the same style.
+**Icons, compared at 32 px:** [Lucide](https://lucide.dev) (ISC) and [Phosphor](https://phosphoricons.com) (MIT) also fit. Tabler has the clearest set for the pillars: barbell, sprinter, lungs, shield and stretching. (PR 3 uses a leaf for Recovery instead: at 16 px the stretching figure looked like the sprinter.) None has a real ultimate disc: Tabler's `disc-golf` is a basket. We draw that one in the same style.
 
 **How icons ship:** copy only the ones used into one SVG file by script, with the license beside it, and list both like the other files. No icon font, and nothing loaded from another site.
 

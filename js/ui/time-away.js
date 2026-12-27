@@ -6,7 +6,7 @@ import { limitsActive } from '../engine/limits.js';
 import { adviceFor } from '../engine/readiness.js';
 import { returnNotes, tickedToday, timeAwayToday } from '../engine/time-away.js';
 import { $, $$ } from './dom.js';
-import { caution } from './icons.js';
+import { caution, cautionList } from './icons.js';
 import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
 
@@ -45,7 +45,7 @@ async function answerTimeAway(why, days){
 }
 const buttons = (list, key) => '<div class="hp-readiness-buttons stack" role="group">' + list.map(o=>'<button type="button" class="hp-readiness-btn-option" data-' + key + '="' +
   (o.value === undefined ? o.days : o.value) + '">' + esc(o.label) + '</button>').join('') + '</div>';
-const adviceList = why => { const list = adviceFor(why === 'injured' ? 'pain' : why); return list.length ? '<ul class="hp-advice">' + list.map(a=>'<li>' + esc(a) + '</li>').join('') + '</ul>' : ''; };
+const adviceList = why => cautionList(adviceFor(why === 'injured' ? 'pain' : why));
 
 export function timeAwayCardHtml(){
   const { ask, away, back, loading } = timeAwayToday();

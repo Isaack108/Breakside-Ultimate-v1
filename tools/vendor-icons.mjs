@@ -15,7 +15,7 @@ const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'vendo
 
 const ICONS = [
   // The pillars, used for nothing else. The sixth, Skill, is our own disc.
-  'run', 'barbell', 'lungs', 'shield', 'stretching',
+  'run', 'barbell', 'lungs', 'shield', 'leaf',
   // The tabs
   'circle-check', 'calendar-week', 'calendar-event', 'activity', 'list-details', 'book-2',
   // What a message or a note says

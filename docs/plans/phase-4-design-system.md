@@ -35,14 +35,15 @@ The simulation pictures go in the sign-off pack.
 - **Type:** Instrument Sans for text and Big Shoulders for titles and numbers. Inter, Oswald and the typewriter font go. Six text sizes replace 18. The smallest is 13 px, up from 9.5 px.
 - **Color:** near-black, one teal, and the six pillar colors as accents. Teal means "do this", "chosen" or "done". It replaces green, blue and teal, which all did parts of that.
 - **Safety notes and warnings** are in full-strength white, not orange or blue. Orange now only means Strength, and white is the easiest to read in the sun.
-  - **With a warning icon, at 13 px or more:** what a low check-in, a return, a hard practice, a warm-up or a limit changes, and the line about seeing a physio
-  - **White text without one,** because every row can have them: the sprint, throwing and order notes, and the effort cap
+  - **With a warning icon, at 13 px or more:** what a low check-in, a return, a hard practice, a warm-up or a limit changes, what to do about illness, pain or a hit to the head, and the line about seeing a physio
+  - **White text without one,** because every row can have them: the sprint, throwing and order notes, and the effort cap. The line about the day is white too
   - **Banners:** a warning has an outline and the triangle, news has an "i" and no outline, and a recovery week is good news, not a warning
 - **Red for errors, missed days and Skip** is its own pinker shade, always with an icon and words. The Speed pillar keeps the other one.
-- **Each exercise shows its pillar's icon** where it had a colored bar. The week's tally and the exercise list do too.
+- **A chosen answer has a teal outline and bold words.** The solid teal fill is for the button to press next, and for a ticked box.
+- **Each exercise shows its pillar's icon** where it had a colored bar, and its sets and reps in full white. The week's tally and the exercise list do too.
 - **Nothing else is told by color alone:** messages at the bottom of the screen, the Easier and Skip tags, a stage or test that is done, and the exercises that are locked get an icon or words. The rings and bars that fill up are teal at every value.
 - **How hard a game is** shows as five bars, one to five of them raised, not a green, blue, orange or red dot. Those were the pillar colors with another meaning.
-- **The calendar** marks events, taper, recovery days, days off, done and missed with icons, with a key below. It had only colored dots and bars.
+- **The calendar** marks events, taper, recovery days, days off, done and missed with icons, with a key below. It had only colored dots and bars. Today's date is in a white pill, and the chosen day has the teal outline.
 - **Sheets** rise from the bottom of a phone screen, with the buttons in reach. They still open and close the same way.
 - **Bigger tap areas:** every button and tick box is at least 44 px to the finger.
 - **Symbols such as ⇆ ▦ 🔒 ☁** become icons from one set.
@@ -68,7 +69,7 @@ How different a pair looks (CIEDE2000, bigger is easier to tell apart), in the k
 |---|---|---|---|
 | **Prevention and Orange** | 8, green-blind | 13, green-blind | 14, green-blind |
 | **Skill and Blue** | 4, red-blind | 14, green-blind | 17, blue-blind |
-| Closest pair of all | 4, Skill and Blue | 11, Red and Orange, green-blind (16 now) | 10, Red and Prevention, red-blind |
+| Closest pair of all | 4, Skill and Blue | 11, Red and Orange, green-blind (16 now) | 10, Red and Prevention, green-blind |
 
 **Red and Orange get closer than they are now,** from 16 to 11. That is the price of moving the two pairs that were nearly the same, and 11 is still easy to see side by side.
 
@@ -109,6 +110,7 @@ Expected to change:
 |---|---|
 | `brand.test.js`: one theme color | The background color moves from the pages to `css/tokens.css` |
 | `offline.test.js`: files the page asks for, licences, copy of the project | New `css/` and icon files, and the new fonts' licences |
+| `build.test.js`: what Build has added so far | A check icon with "Started" read out replaces ✓ |
 | `modules.test.js`: preloaded files | The icon file is preloaded too |
 | `privacy.test.js`: no script and nothing from another site | The page now loads `css/tokens.css`. Its words don't change |
 

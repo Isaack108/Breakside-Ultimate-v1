@@ -24,7 +24,7 @@ export function limitsBannerHtml(){
   const L = limits();
   const parts = LIMIT_AREAS.filter(a=>L.areas[a.key]).map(a=> a.label + ': ' + (L.areas[a.key] === 'skip' ? 'skip' : 'easier'));
   if(L.skipEx.length) parts.push(L.skipEx.length + ' exercise' + (L.skipEx.length === 1 ? '' : 's') + ' skipped');
-  return '<div class="banner info hp-limits-banner"><span><b>Working around ' + (L.note ? esc(L.note) : 'an injury') + '</b>' +
+  return '<div class="banner caution hp-limits-banner">' + icon('alert-triangle') + '<span><b>Working around ' + (L.note ? esc(L.note) : 'an injury') + '</b>' +
     (L.since ? ' since ' + formatShort(L.since) : '') + '<br>' + esc(parts.join(' · ')) + '</span>' +
     '<button type="button" class="hp-btn" data-open-limits>Edit</button></div>';
 }

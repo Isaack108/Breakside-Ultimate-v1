@@ -6,7 +6,7 @@ import { changesDay, checkInAdvice, followUps, getReadinessScale, nextQuestion, 
 import { readinessEffectText } from '../engine/volume.js';
 import { logCheckIn } from '../engine/week.js';
 import { $, $$, toast } from './dom.js';
-import { caution, icon } from './icons.js';
+import { caution, cautionList, icon } from './icons.js';
 import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
@@ -67,7 +67,7 @@ export function readinessFormHtml(state){
     '</details>' +
     field('Notes', '<textarea class="hp-textarea" data-rf="note" aria-label="Notes" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea>');
 }
-export const adviceHtml = r => checkInAdvice(r).length ? '<ul class="hp-advice">' + checkInAdvice(r).map(a=>'<li>' + esc(a) + '</li>').join('') + '</ul>' : '';
+export const adviceHtml = r => cautionList(checkInAdvice(r));
 export function wireReadinessForm(ctx, state, onChange){
   const preview = ()=>{
     const p = $('[data-rf="preview"]', ctx), waiting = nextQuestion(state);

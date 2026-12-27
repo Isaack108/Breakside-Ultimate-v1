@@ -17,6 +17,8 @@ Decided 2026-12-27, in Phase 4's third pull request ([plan](plans/phase-4-design
 - **One function draws a pillar color, and it always adds the icon and the name.** A pillar color is never a background or a tint, because two pale tints look the same.
 - **The pillar shades were searched for by computer,** for contrast and for color-blind sight. Prevention and Orange went from 8 to 13 apart, and Skill and Blue from 4 to 14 (CIEDE2000). Red and Orange went from 16 to 11, now the closest pair.
 - **How hard a game is shows as bars, not as a color.** Green, blue, orange and red already mean pillars.
+- **Recovery's icon is a leaf.** The stretching figure we had picked looked like Speed's runner at 16 px.
+- **A chosen answer has a teal outline.** A teal fill is only for the button to press next, and for a ticked box.
 - **Icons are Tabler's, copied into the project as code** with our own disc for Skill. The package holds thousands more than we need.
 - **Pillar names stay as they are** on today's screens. Each new screen brings the new ones.
 

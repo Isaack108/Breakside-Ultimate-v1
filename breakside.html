@@ -119,7 +119,7 @@
 /* Game setup panel */
 .hp-setup-card { padding:16px 18px; margin-bottom:18px; }
 .hp-setup-head { display:flex; align-items:center; justify-content:space-between; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer; gap:10px; }
-.hp-setup-title { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1.1; }
+.hp-setup-title { font-weight:700; font-size:var(--text-l); line-height:1.25; }
 .hp-setup-title > span { color:var(--dim); font-family:var(--font-text); font-size:var(--text-s); font-weight:400; line-height:1.5; display:block; margin-top:4px; }
 .hp-setup-caret { color:var(--dim); transition:transform var(--fast); }
 .hp-setup-card.open .hp-setup-caret { transform:rotate(90deg); }
@@ -152,7 +152,7 @@
 .hp-ring circle { stroke:var(--raised); }
 #hp-ring-fg { stroke:var(--accent); stroke-linecap:round; }
 .hp-ring-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:var(--text-s); font-weight:700; }
-.hp-progress-text .big { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1.1; }
+.hp-progress-text .big { font-weight:700; font-size:var(--text-l); line-height:1.25; }
 .hp-progress-text .small { color:var(--dim); font-size:var(--text-s); margin-top:2px; }
 .hp-color-tally { margin-left:auto; display:flex; gap:14px; }
 .hp-tally-item { display:flex; flex-direction:column; align-items:center; gap:4px; }
@@ -171,9 +171,10 @@
 .hp-cal-dow { font-size:var(--text-s); color:var(--dim); text-align:center; padding-bottom:4px; }
 /* The cells touch, so each is as big a target as the screen allows. The gap is a see-through edge. */
 .hp-cal-cell { min-height:52px; border:2px solid transparent; border-radius:var(--radius-s); background:var(--surface) padding-box; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px; padding:5px 0 3px; cursor:pointer; font-size:var(--text-s); }
+.hp-cal-cell .n { min-width:24px; border-radius:var(--radius-pill); text-align:center; }
 .hp-cal-cell.empty { background:none; cursor:default; }
-.hp-cal-cell.today { font-weight:700; box-shadow:inset 0 0 0 2px var(--accent); }
-.hp-cal-cell.selected { background-color:var(--raised); box-shadow:inset 0 0 0 2px var(--ink); }
+.hp-cal-cell.today .n { background:var(--ink); color:var(--bg); font-weight:700; }
+.hp-cal-cell.selected { background-color:var(--raised); box-shadow:inset 0 0 0 2px var(--accent); }
 .hp-cal-cell.off { color:var(--dim); }
 .hp-cal-cell:active:not(.empty) { box-shadow:inset 0 0 0 2px var(--ink); }
 .hp-cal-marks { display:flex; align-items:center; justify-content:center; gap:2px; min-height:16px; }
@@ -182,13 +183,13 @@
 .hp-result { display:inline-flex; }
 .hp-cal-key { margin:0 0 20px; }
 .hp-cal-day-editor { padding:16px; margin-bottom:20px; }
-.hp-cal-day-editor-title { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1.1; margin-bottom:10px; }
+.hp-cal-day-editor-title { font-weight:700; font-size:var(--text-l); line-height:1.25; margin-bottom:10px; }
 .hp-cal-day-editor-note { font-size:var(--text-s); color:var(--dim); margin-top:8px; line-height:1.5; }
 
 .hp-events-list { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
 .hp-event-card { padding:12px 14px; display:flex; align-items:center; gap:12px; }
 .hp-event-info { flex:1; min-width:0; }
-.hp-event-type-tag { margin-bottom:6px; }
+.hp-event-type-tag { margin-bottom:var(--space-2); }
 .hp-event-name { font-weight:600; font-size:var(--text-m); overflow-wrap:anywhere; }
 .hp-event-dates { font-size:var(--text-s); color:var(--dim); margin-top:2px; }
 .hp-event-form { padding:16px; }
@@ -205,7 +206,7 @@
 .hp-day-head { display:flex; align-items:center; gap:10px; padding:13px 16px; cursor:pointer; flex-wrap:wrap; }
 .hp-day-name { font-weight:600; font-size:var(--text-m); width:130px; flex-shrink:0; order:1; }
 .hp-day-name .now { margin-left:6px; color:var(--accent); font-size:var(--text-s); }
-.hp-day-chips { display:flex; gap:6px; flex-wrap:wrap; flex:1; order:2; }
+.hp-day-chips { display:flex; gap:var(--space-1) var(--space-4); flex-wrap:wrap; flex:1; order:2; }
 .hp-day-pct { font-size:var(--text-s); color:var(--dim); flex-shrink:0; order:3; }
 .hp-status-btns { display:flex; gap:6px; flex-shrink:0; order:4; }
 /* A button that is only an icon */
@@ -218,7 +219,7 @@
 .hp-day.open .hp-day-caret { transform:rotate(90deg); }
 .hp-day-body { display:none; padding:0 16px 16px; }
 .hp-day.open .hp-day-body { display:block; }
-.hp-day-note { font-size:var(--text-s); color:var(--dim); padding:0 0 10px; line-height:1.5; }
+.hp-day-note { font-size:var(--text-s); color:var(--ink); padding:0 0 10px; line-height:1.5; }
 .hp-day-body > .caution, .hp-ref-card > .caution { padding:0 0 10px; }
 
 .hp-ex-row { display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--line); }
@@ -227,6 +228,7 @@
 .hp-ex-name { font-size:var(--text-m); font-weight:600; line-height:1.35; }
 .hp-ex-name.done { text-decoration:line-through; color:var(--dim); }
 .hp-ex-num { color:var(--dim); font-weight:600; margin-right:6px; }
+.hp-ex-dose { color:var(--ink); font-weight:600; }
 .hp-ex-meta { font-size:var(--text-s); color:var(--dim); margin-top:2px; line-height:1.5; }
 /* What to do and how hard today: full-strength, like a safety note */
 .hp-ex-tip { font-size:var(--text-s); color:var(--ink); margin-top:4px; line-height:1.5; }
@@ -290,7 +292,7 @@
 .hp-swap-panel .hp-how { margin-bottom:12px; }
 
 .hp-ref-card { padding:18px; margin-bottom:16px; }
-.hp-ref-card h3 { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1.1; margin:0 0 8px; }
+.hp-ref-card h3 { font-weight:700; font-size:var(--text-l); line-height:1.25; margin:0 0 8px; }
 .hp-ref-card p { font-size:var(--text-s); color:var(--dim); line-height:1.6; margin:0 0 10px; }
 .hp-ref-card p .pillar { display:inline; }
 .hp-ref-card p .pillar .icon { margin-right:6px; }
@@ -336,8 +338,9 @@
 .hp-readiness-buttons.stack .hp-readiness-btn-option { flex:none; align-items:flex-start; font-size:var(--text-m); text-align:left; padding:12px 16px; }
 .hp-readiness-buttons.five { gap:6px; }
 .hp-readiness-buttons.five .hp-readiness-btn-option { padding:10px 2px; border-radius:var(--radius-m); }
-.hp-advice { margin:10px 0 0; padding-left:18px; font-size:var(--text-s); line-height:1.5; color:var(--ink); }
-.hp-advice li { margin-bottom:6px; }
+.caution + .caution { margin-top:var(--space-2); }
+.hp-advice { margin:0; padding-left:var(--space-4); }
+.hp-advice li { margin-bottom:var(--space-1); }
 .hp-trends { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-top:12px; }
 .hp-trend { margin:0; }
 .hp-trend figcaption, .hp-trend-foot { display:flex; justify-content:space-between; gap:8px; font-size:var(--text-s); color:var(--dim); }
@@ -429,7 +432,7 @@
 .hp-lim-chip { display:inline-flex; align-items:center; gap:2px; background:var(--raised); border-radius:var(--radius-pill); padding:0 0 0 14px; font-size:var(--text-s); }
 .hp-lim-chip button { display:inline-flex; align-items:center; justify-content:center; border:none; background:transparent; color:var(--dim); min-width:var(--tap); min-height:var(--tap); cursor:pointer; }
 .hp-lim-effect { margin-top:16px; font-size:var(--text-s); line-height:1.55; color:var(--dim); }
-.hp-how-toggle .hp-lim-badge, .hp-how-toggle .hp-adv-badge { margin:2px 0; }
+.hp-how-toggle .hp-lim-badge, .hp-how-toggle .hp-adv-badge { margin:0 var(--space-1); vertical-align:middle; }
 
 @media (max-width: 560px) {
   .hp-wrap { padding:calc(20px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }

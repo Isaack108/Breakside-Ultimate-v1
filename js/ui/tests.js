@@ -40,7 +40,7 @@ export function buildStepsHtml(){
   if(!isBuild()) return '';
   if(stepsWait(addDays(todayStr, 1))) return '<div class="hp-sub">Nothing new joins the plan until your landing check is clean and you have done four landing sessions.</div>';
   const open = openSteps(todayStr), next = nextStep(todayStr);
-  return '<ul class="hp-step-list">' + BUILD_STEPS.map(s=>'<li class="' + (open.indexOf(s.key) >= 0 ? 'hp-good">' + icon('check', 's') : 'quiet">' + icon('lock', 's')) + '<span>' + esc(s.label.charAt(0).toUpperCase() + s.label.slice(1)) +
+  return '<ul class="hp-step-list">' + BUILD_STEPS.map(s=>'<li class="' + (open.indexOf(s.key) >= 0 ? 'hp-good">' + icon('check', 's') + '<span><span class="sr-only">Started: </span>' : 'quiet">' + icon('lock', 's') + '<span>') + esc(s.label.charAt(0).toUpperCase() + s.label.slice(1)) +
       (s === next ? (open.indexOf(s.key) >= 0 ? ' — new now' : ' — next') : '') + '</span></li>').join('') + '</ul>' +
     '<div class="hp-sub">One new kind of work at most joins each week, once you have done the one before. None starts in the five days before a tournament' + (next && next.key === 'fast' ? '. Faster flying sprints also need two relaxed flying sessions in the last six weeks' : '') + '.</div>';
 }

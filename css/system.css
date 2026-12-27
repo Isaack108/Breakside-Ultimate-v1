@@ -41,6 +41,7 @@ button, input, select, textarea { font-family:inherit; }
 .title-s { font-size:var(--display-s); }
 .number { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
 .number small { margin-left:var(--space-1); font-family:var(--font-text); font-weight:400; font-size:var(--text-s); color:var(--dim); }
+.heading { margin:0; font-weight:700; font-size:var(--text-l); line-height:1.25; }
 .quiet { color:var(--dim); }
 
 /* ---------- buttons ---------- */
@@ -61,13 +62,14 @@ button, input, select, textarea { font-family:inherit; }
 a { color:var(--accent); }
 
 /* ---------- choices ---------- */
-/* A row of answers, one of them picked. The picked one is filled and bold, so it doesn't rest on color */
+/* A row of answers, one of them picked. The picked one has a teal outline and bold words. A teal
+   fill is kept for the one button to press next, and for a ticked box */
 .choices { display:flex; gap:var(--space-2); }
 .choice, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-lim-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); flex:1 1 0; min-width:0; min-height:var(--tap);
   padding:var(--space-2); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
   font-weight:500; font-size:var(--text-s); line-height:1.25; text-align:center; cursor:pointer; transition:background var(--fast), color var(--fast); }
-.choice[aria-pressed="true"], .hp-level-btn.on, .hp-seg-btn.on, .hp-readiness-btn-option.selected, .hp-lim-btn.on { background:var(--accent); color:var(--on-accent); font-weight:700; }
+.choice[aria-pressed="true"], .hp-level-btn.on, .hp-seg-btn.on, .hp-readiness-btn-option.selected, .hp-lim-btn.on { box-shadow:inset 0 0 0 2px var(--accent); font-weight:700; }
 .choice:active, .hp-level-btn:active, .hp-seg-btn:active, .hp-readiness-btn-option:active, .hp-lim-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 
 /* ---------- fields ---------- */
@@ -91,15 +93,15 @@ a { color:var(--accent); }
 .row b { display:block; font-weight:600; }
 .row .quiet { font-size:var(--text-s); }
 
-/* A small fact about a day or an exercise */
-.tag, .hp-chip, .hp-badge, .hp-adv-badge, .hp-lim-badge, .hp-event-type-tag { display:inline-flex; align-items:center; gap:var(--space-1); padding:var(--space-1) var(--space-2); border-radius:var(--radius-pill); background:var(--raised); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
+/* A small fact about a day or an exercise. No box around it, so it doesn't look like a button */
+.tag, .hp-chip, .hp-badge, .hp-adv-badge, .hp-lim-badge, .hp-event-type-tag { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
 .tag.good .icon, .hp-chip.good .icon, .hp-badge.pass .icon { color:var(--accent); }
 .tag.bad .icon, .hp-chip.bad .icon, .hp-badge.fail .icon, .hp-lim-badge.skip .icon { color:var(--alert); }
 
 /* ---------- notes ---------- */
 /* A warning or a safety note: always --ink, with the triangle, and never under --text-s */
 .caution { display:flex; align-items:flex-start; gap:var(--space-2); color:var(--ink); font-size:var(--text-s); line-height:1.5; }
-.caution > span { min-width:0; }
+.caution > div { min-width:0; }
 .caution .icon { margin-top:1px; }
 /* The same, or news, in a box across the screen. The icon says which */
 .banner { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-3) var(--space-4); margin-bottom:var(--space-3); border-radius:var(--radius-m); background:var(--surface); color:var(--ink); font-size:var(--text-s); line-height:1.5; }

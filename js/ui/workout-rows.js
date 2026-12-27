@@ -171,7 +171,7 @@ function rowsHtml(d, rows){
           '<div class="hp-ex-name' + (r.checked?' done':'') + '">' +
             (r.orderIndex ? '<span class="hp-ex-num">' + r.orderIndex + '</span>' : '') +
             esc(r.ex.name) + '</div>' +
-          '<div class="hp-ex-meta">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + ' · ' + esc(r.ex.ben) + '</div>' +
+          '<div class="hp-ex-meta"><span class="hp-ex-dose">' + esc(shownVol) + '</span>' + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + ' · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? tip(r.orderNote) : '') +
           (eased.length ? caution('Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', '))) : '') +
           (live && warmUpNote(r.ex, soreSpot, d.back) ? caution(warmUpNote(r.ex, soreSpot, d.back)) : '') +

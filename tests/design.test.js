@@ -17,6 +17,8 @@ const scripts = fs.readdirSync(path.join(ROOT, 'js'), { recursive: true }).filte
 const page = read('breakside.html'), system = uncss(read('css/system.css')), tokens = uncss(read('css/tokens.css'));
 const pageStyle = uncss(page.match(/<style>([\s\S]*?)<\/style>/)[1]);
 
+const rules = css => Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g), m => [m[1].trim(), m[2]]);
+
 const LIGHT = ':root[data-theme="light"]';
 const colorsIn = css => Object.fromEntries(Array.from(css.matchAll(/--([\w-]+): (#[0-9A-F]{6});/g), m => [m[1], m[2]]));
 const dark = colorsIn(tokens.slice(tokens.indexOf(':root {'), tokens.indexOf(LIGHT)));
@@ -126,13 +128,24 @@ test('every variable in use exists', () => {
 });
 
 // Spaces from before the design system go as each screen is rebuilt. Lower these when they do; never raise them.
-const SPACES = { page: 208, scripts: 20 };
+const SPACES = { page: 207, scripts: 20 };
 test('raw spaces only go down', () => {
   const count = text => (text.match(/(?:padding|margin|gap)[\w-]*:[^;}"]*\dpx/g) || []).length;
   assert.ok(count(pageStyle) <= SPACES.page, 'breakside.html has ' + count(pageStyle));
   const inJs = scripts.reduce((n, f) => n + count(read(f)), 0);
   assert.ok(inJs <= SPACES.scripts, 'js/ has ' + inJs);
   assert.ok(count(system) <= 3, 'css/system.css has ' + count(system));
+});
+
+// Any other variable as a text color would be one that no contrast check covers.
+test('text uses only the colors that the contrast checks cover', () => {
+  for(const [file, css] of [['breakside.html', pageStyle], ['css/system.css', system], ['css/tokens.css', tokens]]){
+    const used = Array.from(css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g), m => m[1].trim());
+    assert.deepEqual(used.filter(c => !/^(?:var\(--(?:ink|dim|accent|on-accent|alert|edge|bg|pillar)\)|transparent|inherit|currentColor)$/.test(c)), [], file);
+  }
+  // --bg and --edge aren't for text: one is today's date on a white pill, the others draw lines.
+  assert.deepEqual(rules(pageStyle + system).filter(([, body]) => /(?:^|[\s;])color:var\(--(?:bg|edge|line)\)/.test(body)).map(([sel]) => sel), ['.hp-cal-cell.today .n']);
+  for(const file of scripts) assert.doesNotMatch(unjs(read(file)), /style="[^"]*(?:color|background|opacity|filter)/, file);
 });
 
 test('text is never made paler by making it see-through', () => {
@@ -160,7 +173,8 @@ test('a pillar\'s color is drawn only with its own icon and its name', async () 
     shapes.add(pillarIcon(color).match(/<svg.*<\/svg>/)[0]);
   }
   assert.equal(shapes.size, 6);
-  assert.doesNotMatch(scripts.map(read).join(''), /icon\('(?:run|barbell|lungs|shield|stretching|disc)'/);   // a pillar's icon means the pillar
+  assert.doesNotMatch(scripts.map(read).join(''), /pillarName\([^,()]+,\s*(?:''|""|``)/);
+  assert.doesNotMatch(scripts.map(read).join(''), /icon\('(?:run|barbell|lungs|shield|leaf|disc)'/);   // a pillar's icon means the pillar
 });
 
 test('every icon in use has a drawing, and every drawing is used', async () => {
@@ -184,9 +198,21 @@ test('safety notes and warnings are full-strength text with the triangle', async
     assert.match(rule, /color:var\(--ink\)/, part);
     assert.match(rule, /font-size:var\(--text-s\)/, part);
   }
-  assert.match(pageStyle, /\.hp-ex-tip[^{]*\{[^}]*color:var\(--ink\)/);   // sprint, throw and order notes, and the effort cap
-  // The notes that tell a player to do less or to stop.
-  for(const [file, words] of [['js/ui/limits.js', 'Pain that lasts more than'], ['js/ui/time-away.js', 'Until you answer: '], ['js/ui/readiness.js', 'says']]){
-    assert.match(read(file), new RegExp('caution\\([\'"]?' + words), file);
+  // The row notes (sprint, throw and order notes, the effort cap), the line about the day, and the medical advice.
+  assert.match(pageStyle, /\.hp-ex-tip \{[^}]*color:var\(--ink\)/);
+  assert.match(pageStyle, /\.hp-day-note \{[^}]*color:var\(--ink\)/);
+  // Nothing makes one paler, smaller or hidden in some place.
+  for(const [selector, body] of rules(pageStyle + system).filter(([s]) => /\.(?:caution|banner|hp-ex-tip|hp-day-note|hp-advice)\b/.test(s) && !/\.icon$/.test(s))){
+    assert.doesNotMatch(body.replace(/color:var\(--ink\)|font-size:var\(--text-[sml]\)|display:flex/g, ''), /(?:^|[\s;])color:|font-size:|display:|visibility:|height:0|filter:/, selector);
   }
+  // The notes that tell a player to do less or to stop.
+  for(const [file, words] of [['js/ui/limits.js', 'Pain that lasts more than'], ['js/ui/limits.js', '<b>No '], ['js/ui/time-away.js', 'Until you answer: '], ['js/ui/time-away.js', 'esc(n)'],
+    ['js/ui/readiness.js', 'says'], ['js/ui/today.js', '<b>This is '], ['js/ui/today.js', '(d.readinessScale.source'], ['js/ui/today.js', 'esc(n)'], ['js/ui/today.js', '<b>\' + practiceAdvice(d)'], ['js/ui/today.js', 'tookHardNote(d)'], ['js/ui/today.js', 'tookThrowsNote(d)'],
+    ['js/ui/week.js', '(d.readinessScale.source'], ['js/ui/week.js', 'esc(n)'], ['js/ui/week.js', '<b>\' + practiceAdvice(d)'], ['js/ui/week.js', 'tookHardNote(d)'], ['js/ui/week.js', 'tookThrowsNote(d)'],
+    ['js/ui/workout-rows.js', 'Lighter for your limit: '], ['js/ui/workout-rows.js', 'warmUpNote(r.ex']]){
+    assert.ok(read(file).includes('caution(' + words) || read(file).includes("caution('" + words), file + ': ' + words);
+  }
+  for(const file of ['js/ui/today.js', 'js/ui/week.js']) assert.match(read(file), /banner\('caution', lowWeeksNote/, file);
+  for(const note of ['sprintNote', 'throwNote']) assert.match(read('js/ui/workout-rows.js'), new RegExp('tip\\(esc\\(' + note), note);
+  for(const [file, list] of [['js/ui/readiness.js', 'checkInAdvice('], ['js/ui/time-away.js', 'adviceFor(']]) assert.ok(read(file).includes('cautionList(' + list), file);
 });

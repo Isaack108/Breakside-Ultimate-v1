@@ -36,11 +36,11 @@ export async function renderCalendar(){
       const isToday = dateStr === todayStr;
       const isSelected = dateStr === calSelectedDate;
       const comp = scoreOn(dateStr), result = !comp ? '' : comp.status === 'missed' ? 'missed' : comp.status === 'complete' || comp.status === 'played' ? 'done' : '';
-      const label = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}) +
+      const label = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'}) + (isToday ? ', today' : '') +
         (status.isOff ? ', day off' : status.chipLabel ? ', ' + status.chipLabel : '') + (result ? ', ' + result : '');
       return '<div class="hp-cal-cell' + (isToday?' today':'') + (isSelected?' selected':'') + (status.isOff?' off':'') + '" data-date="' + dateStr + '"' +
         ' role="button" tabindex="0" aria-label="' + esc(label) + '"' + (isSelected ? ' aria-pressed="true"' : '') + '>' +
-        parseISODate(dateStr).getDate() +
+        '<span class="n">' + parseISODate(dateStr).getDate() + '</span>' +
         '<div class="hp-cal-marks">' + dayMark(status) + (result ? resultMark(result) : '') + '</div>' +
         '</div>';
     }).join('');

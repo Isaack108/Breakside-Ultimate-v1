@@ -141,7 +141,7 @@ export function renderAthlete(){
       '<p>A prescribed day left entirely unchecked past end-of-day is logged as a missed session. Missed sessions earn half credit toward recovery-week detection and can make their own week and the next two smaller, instead of the generator assuming you absorbed work you did not do. Medium-or-harder games and practices count as played on their own; only the Recovery work on those days is optional. Taper and recovery days around a tournament are never missed. A casual pickup day still has work that counts. Explicitly marking a day off is always cleaner than ghosting it.</p>' +
       '<div class="hp-mini-text">' +
         '14-day adherence (lifts, speed and Prevention): <b>' + (adherence14 == null ? 'no data yet' : Math.round(adherence14*100) + '%') + '</b><br>' +
-        'Missed sessions (this week and the two before): <b>' + missed + '</b>' + (missed >= 2 ? ' ' + icon('alert-triangle', 's') : '') + '<br>' +
+        'Missed sessions (this week and the two before): <b>' + missed + (missed >= 2 ? ', so weeks are smaller' : '') + '</b><br>' +
         'Tracking since: ' + formatShort(settings.foundationStart) +
       '</div>' +
       (Object.keys(compliance).length

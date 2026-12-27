@@ -184,7 +184,7 @@ is saved, who can see it and how to delete it. In the app it is linked from
    **Save check-in**. Watch numbers and a note are optional.
 4. Train. The workout is at the top, in the order to do it. Tap an exercise
    for how to do it and a rest timer; tap its checkbox when you finish it.
-5. On lifts, tap **▤** and log what you actually lifted (type the number or use
+5. On lifts, tap the **pencil** and log what you actually lifted (type the number or use
    − / +). After training, set **Session effort** under the workout.
 
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
@@ -692,7 +692,7 @@ The wave **restarts at week 1**, with the lifts you were on, after any of:
 If you trained somewhere else, log it by hand in the Athlete tab. It counts as
 lifting only on a day the plan had a lift.
 
-Log your sets with **▤** so you can check the wave is real: once your lifts follow it, week 3
+Log your sets with the **pencil** so you can check the wave is real: once your lifts follow it, week 3
 should be heavier than week 1 at the same RPE. If it is not, the wave is not working, and
 the Athlete tab will show you that.
 
