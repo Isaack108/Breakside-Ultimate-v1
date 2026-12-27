@@ -424,15 +424,14 @@
 .rest-disc .rim { stroke:var(--edge); stroke-width:2; }
 .rest-disc .left { stroke:var(--accent); stroke-width:16; stroke-dasharray:50.27; transition:stroke-dashoffset var(--slow) linear; }
 .rest-disc .groove { stroke:var(--raised); stroke-width:1.5; }
-.hp-rest-bar.done .rest-disc :is(.rim, .left) { stroke:var(--on-accent); }
-.hp-rest-bar.done .rest-disc .groove { stroke:var(--accent); }
+.hp-rest-bar.done .rest-disc .rim { stroke:var(--accent); }
 .hp-rest-bar.done .rest-disc { animation:spring-up var(--glide) var(--spring); }
 .hp-rest-time { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
 .hp-rest-text { flex:1; min-width:0; }
 .hp-rest-label { font-size:var(--text-s); color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hp-rest-btn { min-width:54px; background:var(--surface); font-size:var(--text-s); }
-.hp-rest-bar.done { background:var(--accent); color:var(--on-accent); }
-.hp-rest-bar.done .hp-rest-label { color:var(--on-accent); }
+.hp-rest-bar.done .hp-rest-time { color:var(--accent); }
+.hp-rest-bar.done .hp-rest-label { color:var(--ink); }
 .hp-rest-bar.show ~ .hp-today-jump { bottom:calc(86px + env(safe-area-inset-bottom)); }
 
 /* Injuries & limits */

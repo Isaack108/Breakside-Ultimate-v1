@@ -13,7 +13,7 @@ Decided 2026-12-27, in Phase 4's fourth pull request ([plan](plans/phase-4-motio
 - **No View Transitions and no library.** The owner's preference was "View Transitions and CSS first". A view transition covers the page with a picture and blocks taps until it ends, and quick ticks are the app's most common taps. The browser's Web Animations and CSS move the real parts instead, so a tap always lands.
 - **Every duration is a token, and reduce-motion sets them all to 0.** `js/ui/motion.js` reads the same tokens as the CSS. A test fails if any other file animates.
 - **Finishing today's training shows a teal block with the number done,** and a disc flies across it once, for the tap that finished it. It stays all day.
-- **After pain, illness or a sore spot it is one plain line, "Day done."** The same goes for easing back after time away, and for the day an injury limit is set or raised.
+- **After pain, illness or a sore spot it is one plain line, "Day done."** An answer counts even before *Save check-in*. The same goes for easing back after time away, and for the day an injury limit is set or raised.
 - **A Lighter or Easy day for tiredness still gets the block,** and so does a player with an older limit. They followed the plan, and leaving it out would reward skipping the check-in.
 - **Practice and game days get neither until *Finish* exists** (PR 14). The app can't know whether the game has been played. *Mark all done* says "All ticked." there, not "Nice work — day complete".
 - **The next exercise's box has a teal edge,** on today's training only, and never on Recovery, which is optional.

@@ -81,6 +81,18 @@ test('no celebration after pain, illness or a sore spot: one plain line', async 
   }
 });
 
+test('an answer about pain, illness or a sore spot counts before it is saved', async () => {
+  const day = await dayOf(TODAY), form = (state, date = TODAY) => day.app.call('answersSoFar', { date, state });
+  for(const state of [{ feel: 1, freshness: 5, cause: 'pain' }, { feel: 1, freshness: 5, cause: 'ill' }, { feel: 4, freshness: 2, soreWhere: 'upper' }]){
+    form(state);
+    assert.equal(day.end(), 'plain', JSON.stringify(state));
+  }
+  form({ feel: 1, freshness: 1, cause: 'neither', soreWhere: 'all' });
+  assert.equal(day.end(), 'done');
+  form({ feel: 1, freshness: 5, cause: 'pain' }, '2026-03-10');
+  assert.equal(day.end(), 'done', 'another day\'s');
+});
+
 test('nor while easing back after time away, illness or an injury', async () => {
   const day = await dayOf(TODAY);
   const back = { level: null, ill: false, weeks: 0, hurt: false };

@@ -1,6 +1,6 @@
 // What today shows once everything on it is ticked, and which exercise comes next.
 import { limits } from '../engine/limits.js';
-import { hasSoreSpot, hasUpperSpot, saidIll, saidPain } from '../engine/readiness.js';
+import { hasSoreSpot, hasUpperSpot, opensLimits, saidIll, saidPain } from '../engine/readiness.js';
 import { readinessCache, settings, todayStr } from '../storage/state.js';
 import { $ } from './dom.js';
 import { buzz } from './haptics.js';
@@ -9,9 +9,12 @@ import { fly, glideTo } from './motion.js';
 // Practice and game days are left out: some of their work waits until after it, or is optional,
 // and the app can't know whether it has been played.
 const isTrainingToday = d => d.dateStr === todayStr && !d.status.isOff && !d.isRest && d.cls !== 'blocked' && d.cls !== 'semi';
+// Today's check-in form, which may hold answers that aren't saved yet.
+let form = null;
+export function answersSoFar(f){ form = f; }
 const toughDay = d => {
-  const said = readinessCache[d.dateStr], back = d.back;
-  return saidPain(said) || saidIll(said) || hasSoreSpot(d) || hasUpperSpot(d) ||
+  const said = readinessCache[d.dateStr], back = d.back, unsaved = form && form.date === d.dateStr ? form.state : null;
+  return (!!unsaved && (opensLimits(unsaved) || saidIll(unsaved))) || saidPain(said) || saidIll(said) || hasSoreSpot(d) || hasUpperSpot(d) ||
     (!!back && !!(back.hurt || back.ill || back.level || back.weeks)) ||
     limits().since === d.dateStr || settings.limitsRaisedOn === d.dateStr;
 };
@@ -30,7 +33,7 @@ export function nextUp(d, rows){
 export function dayEndHtml(d, rows){
   const end = dayEnd(d, rows);
   if(!end) return '';
-  if(end === 'plain') return '<p class="day-end-plain" data-part="day-end">Day done.</p>';
+  if(end === 'plain') return '<div class="day-end-plain" data-part="day-end">Day done.</div>';
   return dayEndBlock(rows.length);
 }
 export function dayEndBlock(done){
@@ -45,9 +48,10 @@ const TABS = 80;   // px at the bottom of the screen that the tabs cover
 let finishedBy = null;
 export function tapped(dateStr){ finishedBy = dateStr; $('#hp-said').textContent = ''; }
 export function celebrate(box, d, rows){
-  const mine = finishedBy === d.dateStr, end = dayEnd(d, rows), block = $('[data-part="day-end"]', box);
+  if(finishedBy !== d.dateStr) return;
   finishedBy = null;
-  if(!mine || !block) return;
+  const end = dayEnd(d, rows), block = $('[data-part="day-end"]', box);
+  if(!block) return;
   $('#hp-said').textContent = end === 'done' ? 'All ' + rows.length + ' done.' : block.textContent;   // for a screen reader
   const at = block.getBoundingClientRect();
   if(at.top < 0 || at.bottom > window.innerHeight - TABS) glideTo(block, 'center');

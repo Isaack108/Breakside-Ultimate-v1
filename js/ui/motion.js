@@ -28,7 +28,7 @@ const shown = el => heightOf(el) > 0;
 
 // ---------- opening and closing ----------
 const FLAT = { height: '0', paddingTop: '0', paddingBottom: '0', marginTop: '0', marginBottom: '0' };
-const growing = new WeakMap();   // what is changing height now -> how to stop it
+const growing = new Map();   // what is changing height now -> how to stop it
 // From a height in pixels to the one it has now, taking what is below along. `after` runs at the end.
 function grow(el, from, after){
   const stop = growing.get(el);
@@ -107,6 +107,8 @@ export function watch(el, way = 0){
   const place = placeIn(el);
   const focus = ()=>{ const at = place && $(place, el); if(at && at !== document.activeElement) at.focus({ preventScroll: true }); };
   if(still || !moving() || !shown(el) || !el.childElementCount) return focus;
+  // A page can only slide out where the browser can hide what is off the side.
+  if(way && !(window.CSS && window.CSS.supports('overflow', 'clip'))) return focus;
   if(way){
     $$('.leaving', el).forEach(copy=>copy.remove());
     const pages = keyed(el, 'turn').map(([key, x])=>({ key, copy: leavingCopy(x), box: x.getBoundingClientRect() }));
@@ -172,7 +174,7 @@ function runTo(x, from){
   ring.className = 'next-ring';
   ring.setAttribute('aria-hidden', 'true');
   x.appendChild(ring);
-  const run = play(ring, [{ transform: 'translate(' + px(from.left - to.left) + ',' + px(from.top - to.top) + ')' }, { transform: 'none' }], 'glide', 'spring');
+  const run = play(ring, [{ transform: 'translate(' + px(from.left - to.left) + ',' + px(from.top - to.top) + ')' }, { transform: 'none' }], 'glide');
   run.onfinish = ()=>ring.remove();
 }
 function turnPage(el, pages, way){
@@ -183,6 +185,8 @@ function turnPage(el, pages, way){
     const page = window.innerWidth, { left, right, width } = was.box, small = width < page / 2;
     const gone = way > 0 ? -(small ? width : right) : small ? width : page - left, far = way > 0 ? (small ? width : page - left) : -(small ? width : right);
     was.copy.classList.add('page');
+    was.copy.classList.toggle('small', small);
+    x.classList.toggle('sliding', small);
     x.before(was.copy);
     was.copy.style.width = px(width);
     const at = was.copy.getBoundingClientRect();
@@ -215,6 +219,7 @@ export function leave(el){
   if(run) run.onfinish = ()=>el.remove(); else el.remove();
 }
 export function glideTo(el, block = 'start'){
+  growing.forEach(stop=>stop());   // or it would aim for where things are now, and stop short
   try { el.scrollIntoView({ block, behavior: moving() ? 'smooth' : 'auto' }); } catch(e){ el.scrollIntoView(); }
 }
 // The one long motion. A tap anywhere jumps to its end, and still does what it was meant to.

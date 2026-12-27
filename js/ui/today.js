@@ -15,7 +15,7 @@ import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, loadWeekData, tickRows } from '../engine/week.js';
 import { $, toast } from './dom.js';
-import { dayEnd, tapped } from './day-end.js';
+import { answersSoFar, celebrate, dayEnd, tapped } from './day-end.js';
 import { dayStateButton, openDayState } from './day-state.js';
 import { buzz, feelTap } from './haptics.js';
 import { banner, caution, icon } from './icons.js';
@@ -87,6 +87,7 @@ export async function renderDay(){
   const stored = readinessCache[dateStr] || DEFAULT_READINESS;
   if(dayForm.date !== dateStr) dayForm = { date:dateStr, state:readinessState(stored), dirty:false, editing:false };
   else if(!dayForm.dirty) dayForm.state = readinessState(stored);
+  answersSoFar(dayForm);
   const showForm = !isFuture && (dayForm.editing || dayForm.dirty || (isToday && !stored.logged));
 
   const tmr = addDays(dateStr, 1);
@@ -248,5 +249,6 @@ export async function renderDay(){
     if(!dayEnd(d, rows.map(r=>Object.assign({}, r, { checked: true })))) toast('All ticked.', 'success');
   };
   updateTabBadge();
+  celebrate(el, d, rows);
   play();
 }

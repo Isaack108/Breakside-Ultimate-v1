@@ -196,8 +196,10 @@ app adapt instead of just displaying a fixed plan.
 how long it takes, the morning check-in below it, any logged activity,
 and a one-line preview of tomorrow. Tap an exercise for its how-to, a rest
 timer and swaps. The next exercise's box has a teal edge. When all of today's training is
-ticked, a teal block shows how many you did; after pain, illness or a sore spot it
-is a plain "Day done." Prev / Next or the date picker reach any day; past days show
+ticked, a teal block shows how many you did. After pain, illness or a sore spot, while
+easing back after time away, or on the day you set or raise an injury limit, it is a plain
+"Day done." Practice and game days show neither. A phone that can vibrate gives a small buzz
+when you tick: turn it off under **Vibration on taps** on the Athlete tab. Prev / Next or the date picker reach any day; past days show
 what you checked off. On a phone the tabs sit in a bar at the bottom of the
 screen.
 

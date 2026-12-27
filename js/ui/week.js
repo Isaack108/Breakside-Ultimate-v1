@@ -18,6 +18,7 @@ import { returnNotes } from '../engine/time-away.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
+import { celebrate } from './day-end.js';
 import { dayStateButton, dayStateHtml, openDayState, wireDayStates } from './day-state.js';
 import { banner, caution, icon, levelMark, pillarIcon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
@@ -309,6 +310,8 @@ export async function renderDays(){
 
   renderGameSetup(dates);
   updateTodayJump();
+  const today = days.find(d=>d.dateStr === todayStr);
+  if(today) celebrate(el, today, rowsByDate[todayStr]);
   play();
 }
 export function scrollToToday(smooth){

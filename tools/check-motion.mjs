@@ -131,6 +131,26 @@ check('a tap ends the flight and still counts', {}, async page => {
   is(await ticks(page), n - 1, 'the number of ticks after unticking the last one');
   is(await page.locator('#hp-dv-rows .day-end').count(), 0, 'the number of teal blocks');
 });
+check('finishing the day from the Week tab flies too', {}, async page => {
+  await allButOne(page);
+  await page.click('.hp-tab[data-panel="week"]'); await settle(page);
+  await page.locator('.hp-day.today [data-role="check"]').last().click();
+  await page.waitForSelector('#hp-days .day-end.flying');
+  is(await page.textContent('#hp-said'), 'All 7 done.', 'what a screen reader hears');
+});
+check('Edit brings the check-in to the top', {}, async page => {
+  await page.click('#hp-dv-feel [data-q="feel"][data-v="4"]'); await page.click('#hp-dv-feel [data-q="freshness"][data-v="4"]');
+  await page.click('#hp-dv-save'); await page.waitForSelector('#hp-dv-edit'); await settle(page);
+  await page.click('#hp-dv-edit'); await sleep(1200);
+  const top = await page.locator('#hp-dv-feel').evaluate(el => el.getBoundingClientRect().top);
+  if(top > 60 || top < -5) fail('it stops ' + Math.round(top) + ' px down');
+});
+check('an answer about pain counts before it is saved', {}, async page => {
+  await page.click('#hp-dv-feel [data-q="feel"][data-v="1"]'); await page.click('#hp-dv-feel [data-q="freshness"][data-v="5"]');
+  await page.click('#hp-dv-feel [data-q="cause"][data-v="pain"]');
+  await page.click('#hp-dv-all'); await page.waitForSelector('.day-end-plain');
+  is(await page.locator('.day-end').count(), 0, 'the number of teal blocks');
+});
 check('the disc does not fly when a finished day is opened again', {}, async page => {
   await page.locator('#hp-dv-all').evaluate(el => el.click());
   await page.waitForSelector('.day-end'); await settle(page);
@@ -159,7 +179,7 @@ const pageNow = page => page.evaluate(() => {
   const copy = document.querySelector('#husky-root').cloneNode(true);
   copy.querySelectorAll('.hp-toasts').forEach(el => el.remove());
   copy.querySelectorAll('[style]').forEach(el => el.setAttribute('style', el.getAttribute('style').replace(/[\s;]/g, '')));
-  copy.querySelectorAll('[class]').forEach(el => { el.classList.remove('just-ticked', 'just-unticked', 'just-swapped', 'just-opened', 'just-closed', 'arriving', 'flying'); });
+  copy.querySelectorAll('[class]').forEach(el => { el.classList.remove('just-ticked', 'just-unticked', 'just-swapped', 'just-opened', 'just-closed', 'arriving', 'flying', 'sliding'); });
   ['class', 'style'].forEach(a => copy.querySelectorAll('[' + a + '=""]').forEach(el => el.removeAttribute(a)));
   return copy.innerHTML;
 });

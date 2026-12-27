@@ -25,7 +25,7 @@ import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '
 import { ARM_CARE, doseThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, readinessRpeCap, volFor } from '../engine/volume.js';
 import { tickRows } from '../engine/week.js';
-import { celebrate, dayEndHtml, nextUp, tapped } from './day-end.js';
+import { dayEndHtml, nextUp, tapped } from './day-end.js';
 import { $, $$, toast } from './dom.js';
 import { buzz, feelTap } from './haptics.js';
 import { caution, dayMark, icon, pillarIcon, pillarName } from './icons.js';
@@ -310,7 +310,6 @@ export function wireExerciseRows(container, d, rows, rerender){
       rerender();
     };
   });
-  celebrate(container, d, rows);
 }
 
 function lastLoadFor(exId, beforeDate){
