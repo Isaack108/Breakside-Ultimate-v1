@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Today's main button never marks work that has to be pain-free first
 
-Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-today-training-day.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner signs off the screen.
+Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-today-training-day.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28.
 
 - **The button marks the open part done and opens the next,** until the session player exists (PR 12).
 - **It opens gated work but never ticks it.** After an injury or a long break, ticking accelerations brings back jumps, hard cuts and all-out sprints. After a sore arm, easy throws bring back hard ones, also near a tournament or on the Light goal, where the day's own note is about something else. Their notes say to leave them unticked if anything hurts, and the player still does that. The note shows beside the work as well as at the top.
