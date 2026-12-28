@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### The check-in is one question at a time, and the last answer saves it
 
-Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). It waits for the owner's yes.
+Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28.
 
 - **There is no *Save*.** The last answer that applies saves, so a check-in is two taps. Until then nothing is saved, and the box says so: "Awful so far. Not saved yet."
 - ***Skip* is only on the first question.** After that it is *Back*. Someone who has just said "Awful" isn't offered the full session as the quick way out.
