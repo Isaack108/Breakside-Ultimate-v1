@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### A day asks only for what is safe to do on it
 
-Decided 2026-12-28, in Phase 4's eighth pull request ([plan](plans/phase-4-today-other-days.md)). Our judgment, within the [screen map](specs/screen-map.md#other-kinds-of-day). It waits for the owner's approval.
+Decided 2026-12-28, in Phase 4's eighth pull request ([plan](plans/phase-4-today-other-days.md)). Our judgment, within the [screen map](specs/screen-map.md#other-kinds-of-day). The owner approved it on 2026-12-28.
 
 - **On a practice or game day the main button stops at the session.** Finishing the warm-up opens nothing. *Start after-practice work* is a tap of its own, so Nordics and lifts are never opened before the practice by marking the warm-up done.
 - **A ticked Nordic, Copenhagen or lift means the session is over,** and the warm-up is no longer offered. Ankles and arm care don't, because they can be done in the morning.
