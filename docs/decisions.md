@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Three tabs, and plain names everywhere
 
-Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-tabs.md)). Our judgment, within the [screen map](specs/screen-map.md) the owner agreed to. The owner has not seen it yet.
+Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-tabs.md)). Our judgment, within the [screen map](specs/screen-map.md) the owner agreed to. The owner approved it on 2026-12-28.
 
 - **Each old card moved whole.** The week and the month are in Plan, results in Progress, settings in *You*. Their own pull requests redesign them.
 - ***You* is a list that shows each setting as it is now.** A row opens a page. The screen map has rows for a name, watch, theme and sounds, which come when there is something behind them.
