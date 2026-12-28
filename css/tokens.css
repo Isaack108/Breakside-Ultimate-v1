@@ -36,6 +36,7 @@
   --on-accent: #06211D;
   --accent-deep: #17CDB0;   /* the flight path on a teal block. Never behind small text */
   --disc: #FFFFFF;
+  --path: #2F5E5D;          /* the part of the flight path still to fly. Only a line, never words */
 
   /* An error, a missed day, "skip". Always with an icon and words. Pinker than the Speed pillar */
   --alert: #FF9DB0;
@@ -110,6 +111,7 @@
   --on-accent: #FFFFFF;
   --accent-deep: #0A6457;
   --disc: #FFFFFF;
+  --path: #9CC4BD;
   --alert: #8F0F3C;
   --pillar-red: #C4344A;
   --pillar-orange: #622F1B;

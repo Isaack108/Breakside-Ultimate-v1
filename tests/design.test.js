@@ -128,7 +128,7 @@ test('every variable in use exists', () => {
 });
 
 // Spaces from before the design system go as each screen is rebuilt. Lower these when they do; never raise them.
-const SPACES = { page: 189, scripts: 18 };
+const SPACES = { page: 177, scripts: 15 };
 test('raw spaces only go down', () => {
   const count = text => (text.match(/(?:padding|margin|gap)[\w-]*:[^;}"]*\dpx/g) || []).length;
   assert.ok(count(pageStyle) <= SPACES.page, 'breakside.html has ' + count(pageStyle));
@@ -210,10 +210,10 @@ test('safety notes and warnings are full-strength text with the triangle', async
   for(const [file, words] of [['js/ui/limits.js', 'Pain that lasts more than'], ['js/ui/limits.js', '<b>No '], ['js/ui/time-away.js', 'Until you answer: '], ['js/ui/time-away.js', 'esc(n)'],
     ['js/ui/readiness.js', 'says'], ['js/ui/today.js', '<b>This is '], ['js/ui/today.js', '(d.readinessScale.source'], ['js/ui/today.js', 'esc(n)'], ['js/ui/today.js', '<b>\' + practiceAdvice(d)'], ['js/ui/today.js', 'tookHardNote(d)'], ['js/ui/today.js', 'tookThrowsNote(d)'],
     ['js/ui/week.js', '(d.readinessScale.source'], ['js/ui/week.js', 'esc(n)'], ['js/ui/week.js', '<b>\' + practiceAdvice(d)'], ['js/ui/week.js', 'tookHardNote(d)'], ['js/ui/week.js', 'tookThrowsNote(d)'],
-    ['js/ui/workout-rows.js', 'Lighter for your limit: '], ['js/ui/workout-rows.js', 'warmUpNote(r.ex']]){
+    ['js/ui/workout-rows.js', 'Lighter for your limit: '], ['js/ui/workout-rows.js', 'facts.warmUp)']]){
     assert.ok(read(file).includes('caution(' + words) || read(file).includes("caution('" + words), file + ': ' + words);
   }
   for(const file of ['js/ui/today.js', 'js/ui/week.js']) assert.match(read(file), /banner\('caution', lowWeeksNote/, file);
-  for(const note of ['sprintNote', 'throwNote']) assert.match(read('js/ui/workout-rows.js'), new RegExp('tip\\(esc\\(' + note), note);
+  for(const note of ['stop', 'stopThrow']) assert.ok(read('js/ui/workout-rows.js').includes('tip(esc(facts.' + note + '))'), note);   // tests/today.test.js checks Today's
   for(const [file, list] of [['js/ui/readiness.js', 'checkInAdvice('], ['js/ui/time-away.js', 'adviceFor(']]) assert.ok(read(file).includes('cautionList(' + list), file);
 });

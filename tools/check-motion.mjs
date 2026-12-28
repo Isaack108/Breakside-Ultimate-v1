@@ -45,7 +45,7 @@ async function open({ still = false, record = false, iphone = false } = {}){
     ['animationstart', 'transitionrun'].forEach(type => document.addEventListener(type, e => { if(e.target.getAnimations().some(a => a.effect.getComputedTiming().endTime > 0)) window.moved.push(e.animationName || e.propertyName); }, true));
   }, { seed: PLAYER, iphone });
   await page.goto(SITE + 'breakside.html');
-  await page.waitForSelector('.hp-dv-title');
+  await page.waitForSelector('.day-title');
   return { context, page };
 }
 
@@ -60,16 +60,18 @@ const jobs = [], check = (name, options, run) => jobs.push(() => running.run({ n
   await context.close();
   if(!running.getStore().failed) console.log('✔ ' + name);
 }));
-const ticks = page => page.locator('#hp-dv-rows .hp-checkbox.checked').count();
+const ticks = page => page.locator(BOX + '[aria-checked="true"]').count();
 const middle = (page, selector, n = 0) => page.locator(selector).nth(n).evaluate(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
 const press = async (page, selector, n) => page.touchscreen.tap(...await middle(page, selector, n));
 const center = (page, selector) => page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 const settle = page => page.waitForFunction(() => !document.getAnimations().length && !document.querySelector('.leaving, .growing, .next-ring'));
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 const TODAY = '.tab[data-tab="day"]', PLAN = '.tab[data-tab="plan"]';
-const BOX = '#hp-dv-rows [data-role="check"]';
+const BOX = '#day-parts [data-role="part-tick"]', LINE = '#day-parts [data-role="part-open"]';
+// The main button ignores a tap in the first half second after its words change.
+const SETTLED = 550;
 // Finishes the day but for its last exercise.
-const allButOne = async page => { const n = await page.locator(BOX).count(); for(let i = 0; i < n - 1; i++) await page.locator(BOX).nth(i).evaluate(el => el.click()).then(() => page.waitForFunction(want => document.querySelectorAll('#hp-dv-rows .hp-checkbox.checked').length === want, i + 1)); await settle(page); };
+const allButOne = async page => { const n = await page.locator(BOX).count(); for(let i = 0; i < n - 1; i++) await page.locator(BOX).nth(i).evaluate(el => el.click()).then(() => page.waitForFunction(want => document.querySelectorAll('#day-parts [data-role="part-tick"][aria-checked="true"]').length === want, i + 1)); await settle(page); };
 
 // ---------- taps while things move ----------
 check('two quick ticks both count', {}, async page => {
@@ -79,10 +81,63 @@ check('two quick ticks both count', {}, async page => {
   await settle(page);
   is(await ticks(page), 2, 'the number of ticks');
 });
-check('Next tapped three times quickly goes three days on', {}, async page => {
-  for(let i = 0; i < 3; i++){ await press(page, '#hp-dv-next'); await sleep(70); }
+check('the main button walks through the whole day, and then goes', {}, async page => {
+  const parts = await page.locator(BOX).count();
+  await page.click('#day-main'); await settle(page);
+  for(let i = 1; i <= parts; i++){
+    await sleep(SETTLED);
+    const says = await page.textContent('#day-main'), open = await page.locator('.stop:has(> .line [aria-expanded="true"]) > .line b').textContent();
+    is(says.toLowerCase().replace('all sets of ', ''), ('Mark ' + open + ' done').toLowerCase(), 'the button');
+    await page.click('#day-main'); await settle(page);
+    is(await ticks(page), i, 'the number of ticks');
+  }
+  is(await page.locator('#day-main').count(), 0, 'the number of main buttons at the end');
+  is(await page.locator('#day-parts .day-end').count(), 1, 'the number of teal blocks');
+});
+check('a double tap on the main button marks nothing the player has not seen', {}, async page => {
+  await press(page, '#day-main'); await sleep(90); await press(page, '#day-main');
+  await settle(page); is(await ticks(page), 0, 'the number of ticks after a double tap on Start');
+  await sleep(SETTLED);
+  await press(page, '#day-main'); await sleep(90); await press(page, '#day-main');
+  await settle(page); is(await ticks(page), 1, 'the number of ticks after a double tap on Mark done');
+});
+check('a double tap on Stop does not reach the button under it', {}, async page => {
+  await page.locator(LINE).nth(1).click(); await settle(page); await sleep(SETTLED);
+  await page.locator('[data-rest]:visible').first().click(); await page.waitForSelector('.hp-rest-bar.show'); await sleep(400);
+  const at = await middle(page, '#hp-rest-stop');
+  await page.touchscreen.tap(...at); await sleep(150); await page.touchscreen.tap(...at);
   await settle(page);
-  is(await page.inputValue('#hp-dv-pick'), '2026-03-14', 'the day');
+  is(await ticks(page), 0, 'the number of ticks');
+  await sleep(SETTLED); await page.click('#day-main'); await settle(page);
+  is(await ticks(page), 1, 'the number of ticks once it has settled');
+});
+check('the part the main button opens is on screen', {}, async page => {
+  await page.click('#day-main'); await settle(page); await sleep(900);
+  for(let i = 0; i < 3; i++){
+    await sleep(SETTLED); await page.click('#day-main'); await settle(page); await sleep(900);
+    const top = await page.locator('.stop:has(> .line [aria-expanded="true"])').evaluate(el => el.getBoundingClientRect().top);
+    if(top < 0 || top > 700) fail('part ' + (i + 2) + ' is ' + Math.round(top) + ' px down');
+  }
+});
+check('a weight that was not saved is saved with the tick', {}, async page => {
+  await page.locator(LINE).nth(1).click(); await settle(page); await sleep(SETTLED);
+  await page.locator('.stop [data-stepper="w"] [data-delta="1"]').first().click();
+  await page.click('#day-main'); await settle(page);
+  is(await page.locator('.stop').nth(1).getByText('Logged:').count(), 1, 'the number of logged sets');
+});
+check('Been away? moves up to its question', {}, async page => {
+  await page.click('#day-change'); await settle(page);
+  await page.click('.changes [data-away-open]'); await settle(page); await sleep(1000);
+  const top = await page.locator('#hp-away-card').evaluate(el => el.getBoundingClientRect().top);
+  if(top > 700 || top < -5) fail('it is ' + Math.round(top) + ' px down');
+});
+check('a tap on Today goes back to today', {}, async page => {
+  await page.click(PLAN); await settle(page);
+  const day = page.locator('.hp-day:not(.today)').last(); await day.locator('.hp-day-head').click({ position: { x: 20, y: 20 } }); await settle(page);
+  await day.locator('[data-role="open-day"]').click(); await settle(page);
+  is(await page.locator('#day-today').count(), 1, 'the number of ways back');
+  await page.click(TODAY); await settle(page);
+  is(await page.locator('#day-today').count(), 0, 'the number of ways back, on today');
 });
 check('a tap on the new page counts while it slides in', {}, async page => {
   await page.click(PLAN); await settle(page);
@@ -92,22 +147,23 @@ check('a tap on the new page counts while it slides in', {}, async page => {
   await settle(page);
   is(await page.locator('#hp-setup-body').isVisible(), true, 'that the setup opened');
 });
-check('a tap counts while a how-to closes', {}, async page => {
-  await page.locator('[data-role="info"]').first().evaluate(el => el.click()); await settle(page);
-  await center(page, '[data-role="info"]');
-  await press(page, '[data-role="info"]'); await sleep(80);
+check('a tap counts while a part closes', {}, async page => {
+  await page.locator(LINE).first().evaluate(el => el.click()); await settle(page);
+  await center(page, LINE);
+  await press(page, LINE); await sleep(80);
   await press(page, BOX, 1);
   await settle(page);
   is(await ticks(page), 1, 'the number of ticks');
-  is(await page.locator('.hp-swap-panel').first().isVisible(), false, 'that the how-to is open');
+  is(await page.locator('.inside').first().isVisible(), false, 'that the part is open');
 });
 check('a tap counts while a sheet drops away', {}, async page => {
+  await page.click('#day-change'); await settle(page);
   await page.locator('[data-role="day-state"]').first().click(); await settle(page);
-  const next = await middle(page, '#hp-dv-next');
+  const close = await middle(page, '#day-change');
   await page.keyboard.press('Escape'); await sleep(40);
-  await page.touchscreen.tap(...next);
+  await page.touchscreen.tap(...close);
   await settle(page);
-  is(await page.inputValue('#hp-dv-pick'), '2026-03-12', 'the day');
+  is(await page.getAttribute('#day-change', 'aria-expanded'), 'false', 'that Change today is open');
 });
 check('the flight ends within a second', {}, async page => {
   await allButOne(page);
@@ -130,47 +186,51 @@ check('a tap ends the flight and still counts', {}, async page => {
   await press(page, BOX, n - 1);
   await settle(page);
   is(await ticks(page), n - 1, 'the number of ticks after unticking the last one');
-  is(await page.locator('#hp-dv-rows .day-end').count(), 0, 'the number of teal blocks');
+  is(await page.locator('#day-parts .day-end').count(), 0, 'the number of teal blocks');
 });
 check('finishing the day from the week flies too', {}, async page => {
   await allButOne(page);
   await page.click(PLAN); await settle(page);
-  await page.locator('.hp-day.today [data-role="check"]').last().click();
+  // The last part can hold two exercises, and Plan ticks them one by one.
+  const left = page.locator('.hp-day.today [data-role="check"]:not(.checked)'), n = await left.count();
+  if(!n) fail('nothing is left to tick');
+  for(let i = 0; i < n; i++){ await left.first().click(); if(i < n - 1) await settle(page); }
   await page.waitForSelector('#hp-days .day-end.flying');
   is(await page.textContent('#hp-said'), 'All 7 done.', 'what a screen reader hears');
 });
 check('Edit brings the check-in to the top', {}, async page => {
-  await page.click('#hp-dv-feel [data-q="feel"][data-v="4"]'); await page.click('#hp-dv-feel [data-q="freshness"][data-v="4"]');
-  await page.click('#hp-dv-save'); await page.waitForSelector('#hp-dv-edit'); await settle(page);
-  await page.click('#hp-dv-edit'); await sleep(1200);
-  const top = await page.locator('#hp-dv-feel').evaluate(el => el.getBoundingClientRect().top);
+  await page.click('#day-feel-line'); await page.click('#day-feel [data-q="feel"][data-v="4"]'); await page.click('#day-feel [data-q="freshness"][data-v="4"]');
+  await page.click('#day-save'); await page.waitForSelector('#day-feel [data-fold]', { state: 'hidden' }); await settle(page);
+  await page.click('#day-feel-line'); await settle(page); await page.click('#day-edit'); await sleep(1200);
+  const top = await page.locator('#day-feel').evaluate(el => el.getBoundingClientRect().top);
   if(top > 60 || top < -5) fail('it stops ' + Math.round(top) + ' px down');
 });
 check('an answer about pain counts before it is saved', {}, async page => {
-  await page.click('#hp-dv-feel [data-q="feel"][data-v="1"]'); await page.click('#hp-dv-feel [data-q="freshness"][data-v="5"]');
-  await page.click('#hp-dv-feel [data-q="cause"][data-v="pain"]');
-  await page.click('#hp-dv-all'); await page.waitForSelector('.day-end-plain');
+  await page.click('#day-feel-line'); await page.click('#day-feel [data-q="feel"][data-v="1"]'); await page.click('#day-feel [data-q="freshness"][data-v="5"]');
+  await page.click('#day-feel [data-q="cause"][data-v="pain"]');
+  await page.click('#day-all'); await page.waitForSelector('.day-end-plain');
   is(await page.locator('.day-end').count(), 0, 'the number of teal blocks');
 });
 check('the disc does not fly when a finished day is opened again', {}, async page => {
-  await page.locator('#hp-dv-all').evaluate(el => el.click());
+  await page.locator('#day-all').evaluate(el => el.click());
   await page.waitForSelector('.day-end'); await settle(page);
   await page.click(PLAN); await page.click(TODAY);
-  is(await page.locator('#hp-dv-rows .day-end').count(), 1, 'the number of teal blocks');
+  is(await page.locator('#day-parts .day-end').count(), 1, 'the number of teal blocks');
   is(await page.locator('.flying').count(), 0, 'the number of flights');
 });
 
 // ---------- the same page, moving or not ----------
 // What a player does in a few minutes. Recorded, so each step waits to be seen.
 const tour = [
-  ['tick', page => page.locator(BOX).nth(0).click()], ['tick again', page => page.locator(BOX).nth(1).click()],
-  ['open a how-to', page => page.locator('[data-role="info"]').nth(2).click()], ['close it', page => page.locator('[data-role="info"]').nth(2).click()],
-  ['log a set', page => page.locator('.hp-log-btn').first().click()], ['close it', page => page.locator('.hp-log-btn').first().click()],
-  ['mark all done', page => page.locator('#hp-dv-all').click()],
-  ['next day', page => page.locator('#hp-dv-next').click()], ['back to today', page => page.locator('#hp-dv-prev').click()],
+  ['start', page => page.click('#day-main')], ['mark it done', page => page.click('#day-main')],
+  ['close the next part', page => page.locator(LINE).nth(1).click()], ['tick it', page => page.locator(BOX).nth(1).click()],
+  ['open another', page => page.locator(LINE).nth(2).click()], ['close it', page => page.locator(LINE).nth(2).click()],
+  ['mark all done', page => page.locator('#day-all').click()],
+  ['open change today', page => page.click('#day-change')],
   ['open a sheet', page => page.locator('[data-role="day-state"]').first().click()], ['close it', page => page.keyboard.press('Escape')],
+  ['close change today', page => page.click('#day-change')], ['open the check-in', page => page.click('#day-feel-line')],
   // Nothing new shows until both are answered.
-  ['answer the check-in', async page => { await page.locator('#hp-dv-feel [data-q="feel"][data-v="2"]').click(); await page.locator('#hp-dv-feel [data-q="freshness"][data-v="3"]').click(); }],
+  ['answer the check-in', async page => { await page.locator('#day-feel [data-q="feel"][data-v="2"]').click(); await page.locator('#day-feel [data-q="freshness"][data-v="3"]').click(); }],
   ['week', page => page.click(PLAN)], ['close today', page => page.locator('.hp-day.today .hp-day-head').click({ position: { x: 20, y: 20 } })],
   ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.locator('#hp-cal-next').click()],
   ['progress', page => page.click('.tab[data-tab="progress"]')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],

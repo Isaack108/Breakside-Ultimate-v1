@@ -44,6 +44,10 @@ const on = day => ({ now: day + 'T17:10:00' });
 
 const tap = selector => page => page.locator(selector).first().click();
 const steps = (...list) => async page => { for(const step of list) await step(page); };
+// The main button ignores a tap in the first half second after its words change.
+const settled = page => page.waitForTimeout(550);
+// Opens the day's first part of a pillar.
+const open = color => tap('.stop:has(> .line [data-pillar="' + color + '"]) [data-role="part-open"]');
 const tab = (name, ...then) => steps(tap('.tab[data-tab="' + name + '"]'), ...then);
 const month = (...then) => tab('plan', tap('[data-plan="month"]'), ...then);
 const you = (name, ...then) => steps(tap('#you-button'), tap('#you-' + name), ...then);
@@ -61,20 +65,32 @@ const SCREENS = [
   { name: 'today' },
   { name: 'today-new-player', seed: null },
   { name: 'today-speed', ...on('2026-03-13') },
-  { name: 'today-lifts', go: steps(tap('.hp-log-btn'), tap('[data-stepper="w"] [data-delta="1"]'), tap('[data-role="load-save"]'), tap('[data-role="check"]'), tap('.hp-log-btn')) },
-  { name: 'today-exercise-open', go: tap('[data-role="info"]') },
+  { name: 'today-long-names', ...on('2026-03-12'), seed: { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-01-06' } } },
+  { name: 'today-swapped', seed: { daySubstitutions: { '2026-03-11': { originalColor: 'orange', originalUnits: 4, substituteColor: 'blue', substituteUnits: 4 } } }, go: tap('#day-change') },
+  { name: 'today-longest-button', go: tap('.stop:nth-child(3) [data-role="part-open"]') },
+  { name: 'today-part-open', go: open('orange') },
+  { name: 'today-group-open', ...on('2026-03-13'), go: steps(tap('[data-key="landings"] [data-role="part-open"]'), tap('[data-key="landings"] [data-role="drill-open"]')) },
+  { name: 'today-half-group', ...on('2026-03-13'), go: steps(tap('[data-key="landings"] [data-role="part-open"]'), tap('[data-key="landings"] [data-role="drill-tick"]'), tap('[data-key="landings"] [data-role="part-open"]')) },
+  { name: 'today-started', go: steps(tap('#day-main'), settled, tap('#day-main'), settled) },
+  { name: 'today-resume', go: tap('[data-role="part-tick"]') },
+  { name: 'today-set-logged', go: steps(open('orange'), tap('[data-stepper="w"] [data-delta="1"]'), tap('[data-role="load-save"]')) },
   { name: 'today-lighter', seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }) },
   { name: 'today-easy-with-limits', seed: { ...checkIn({ feel: 1, freshness: 2, soreWhere: 'leg', cause: 'neither' }), settings2: { ...PLAYER.settings2, limits: LIMITS } } },
+  { name: 'today-limits', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, areas: { speed: 'easy', squat: 'easy' } } } } },
+  { name: 'today-back-from-injury', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } }, go: steps(tap('[data-key*="acceleration"] [data-role="part-open"]'), settled) },
+  { name: 'today-check-in', go: steps(tap('#day-feel-line'), tap('#day-feel [data-q="feel"][data-v="2"]')) },
+  { name: 'today-checked-in', seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: tap('#day-feel-line') },
+  { name: 'today-change', go: tap('#day-change') },
+  { name: 'today-another-day', go: tab('plan', tap('.hp-day[data-date="2026-03-13"] .hp-day-head'), tap('.hp-day[data-date="2026-03-13"] [data-role="open-day"]')) },
   { name: 'today-practice', ...on('2026-03-10') },
   { name: 'today-game', ...on('2026-03-15') },
   { name: 'today-off', seed: { 'daystatus2:2026-03-11': { level: 0, off: true } } },
   { name: 'today-tournament', ...on('2026-03-28'), seed: { events: EVENT } },
-  { name: 'today-one-tick', go: tap('[data-role="check"]') },
-  { name: 'today-all-done', go: tap('#hp-dv-all') },
-  { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#hp-dv-all') },
-  { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: tap('#hp-dv-all') },
-  { name: 'rest-timer', go: steps(tap('.hp-ex-row[data-color="orange"] [data-role="info"]'), tap('[data-rest]')) },
-  { name: 'rest-timer-go', go: steps(tap('.hp-ex-row[data-color="orange"] [data-role="info"]'), tap('[data-rest]'), page => page.clock.setFixedTime(new Date('2026-03-11T17:20:00')), page => page.waitForSelector('.hp-rest-bar.done')) },
+  { name: 'today-all-done', go: tap('#day-all') },
+  { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#day-all') },
+  { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: tap('#day-all') },
+  { name: 'rest-timer', go: steps(open('orange'), tap('[data-rest]')) },
+  { name: 'rest-timer-go', go: steps(open('orange'), tap('[data-rest]'), page => page.clock.setFixedTime(new Date('2026-03-11T17:20:00')), page => page.waitForSelector('.hp-rest-bar.done')) },
   { name: 'week', go: tab('plan', tap('#hp-setup-head')) },
   { name: 'week-with-limits', seed: { events: EVENT, settings2: { ...PLAYER.settings2, limits: LIMITS } }, ...on('2026-03-26'), go: tab('plan') },
   { name: 'month', seed: { events: EVENT }, go: month(tap('.hp-cal-cell[data-date="2026-03-15"]')) },
@@ -95,8 +111,8 @@ const SCREENS = [
   { name: 'you-sync-signed-out', go: synced({ available: true, user: null }, you('sync')) },
   { name: 'you-library', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
   { name: 'you-guide', go: you('guide') },
-  { name: 'sheet-day', sheet: true, go: tap('[data-role="day-state"]') },
-  { name: 'sheet-change', sheet: true, go: tap('[data-role="substitute-day"]') },
+  { name: 'sheet-day', sheet: true, go: steps(tap('#day-change'), tap('[data-role="day-state"]')) },
+  { name: 'sheet-change', sheet: true, go: steps(tap('#day-change'), tap('[data-role="substitute-day"]')) },
   { name: 'sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('[data-open-limits]') },
   { name: 'sheet-check-in', sheet: true, go: tab('plan', tap('.hp-day.today [data-role="readiness"]'), tap('#hp-readiness-body [data-q="feel"][data-v="2"]'), tap('#hp-readiness-body [data-q="freshness"][data-v="3"]')) },
   { name: 'sheet-tests', sheet: true, go: tab('progress', tap('#hp-open-test')) },
@@ -141,14 +157,14 @@ function smallTapAreas(least){
 }
 
 // A word that is wider than its button runs over the edge, or into the next one.
-const cutOff = () => Array.from(document.querySelectorAll('button, .tag, .hp-chip, .hp-dv-title, h1, h2, h3')).filter(el => el.checkVisibility() && !el.matches('.sr-only') && el.clientWidth && el.scrollWidth > el.clientWidth + 1)
+const cutOff = () => Array.from(document.querySelectorAll('button, .tag, .hp-chip, h1, h2, h3')).filter(el => el.checkVisibility() && !el.matches('.sr-only') && el.clientWidth && el.scrollWidth > el.clientWidth + 1)
   .map(el => el.textContent.trim().slice(0, 50) + ' (' + el.scrollWidth + ' in ' + el.clientWidth + ')');
 
 // Names no player should meet: they were the code's own. tests/names.test.js has the same list.
 const oldNames = list => { const text = document.body.innerText; return Array.from(text.matchAll(new RegExp(list, 'g')), m => text.slice(Math.max(0, m.index - 25), m.index + 35).replace(/\s+/g, ' ')); };
 
 const browser = await chromium.launch();
-async function open(screen, width, scale = 1){
+async function openScreen(screen, width, scale = 1){
   const context = await browser.newContext({ viewport: { width, height: HEIGHT }, deviceScaleFactor: scale, hasTouch: true, isMobile: true, reducedMotion: 'reduce', timezoneId: 'America/New_York', locale: 'en-US' });
   context.setDefaultTimeout(8000);
   const page = await context.newPage(), errors = [];
@@ -163,7 +179,7 @@ async function open(screen, width, scale = 1){
     if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
   }, { seed, light, buzz: !!screen.buzz });
   await page.goto(SITE + (screen.url || 'breakside.html'), { waitUntil: 'load' });
-  if(!screen.url) await page.waitForSelector('.hp-dv-title');
+  if(!screen.url) await page.waitForSelector('.day-title');
   if(screen.go) await screen.go(page);
   // These players have reduce-motion on, so a picture is never taken halfway through anything.
   const moves = await page.evaluate(() => document.fonts.ready.then(() => document.getAnimations().filter(a => a.effect.getComputedTiming().endTime > 0).map(a => a.animationName || a.transitionProperty || 'a script')));
@@ -174,22 +190,23 @@ async function open(screen, width, scale = 1){
 async function check(screen, width){
   const problems = [];
   let opened;
-  try { opened = await open(screen, width); }
+  try { opened = await openScreen(screen, width); }
   catch(e){ return ['did not open: ' + e.message.split('\n')[0]]; }
   const { context, page, errors } = opened;
   // As tall as its content, so the tabs show once, at the bottom.
   if(!screen.sheet) await page.setViewportSize({ width, height: Math.max(HEIGHT, await page.evaluate(() => document.documentElement.scrollHeight)) });
   await page.screenshot({ path: path.join(OUT, screen.name + '-' + width + (light ? '-light' : '') + '.png') });
+  // Here too, so that the main button and the tabs cover nothing. What a sheet covers can't be tapped.
+  await page.addScriptTag({ path: AXE });
+  const { violations } = await page.evaluate(() => axe.run(document.querySelector('.hp-modal.open, dialog[open]') || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
+  for(const v of violations) problems.push(v.id + ': ' + v.help + ' (' + v.nodes.length + ')\n      ' +
+    v.nodes.slice(0, 4).map(n => n.target.join(' ') + (v.id === 'color-contrast' ? ' ' + (n.any[0] || {}).message : '')).join('\n      '));
   await page.setViewportSize({ width, height: HEIGHT });
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   if(wide > 0) problems.push('scrolls sideways by ' + wide + ' px');
   problems.push(...(await page.evaluate(smallTapAreas, TAP)).map(s => 'tap area under ' + TAP + ' px: ' + s));
   problems.push(...(await page.evaluate(cutOff)).map(s => 'words wider than their place: ' + s));
   if(!screen.url) problems.push(...(await page.evaluate(oldNames, OLD_NAMES.source)).map(s => 'an old name: ' + s));
-  await page.addScriptTag({ path: AXE });
-  const { violations } = await page.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
-  for(const v of violations) problems.push(v.id + ': ' + v.help + ' (' + v.nodes.length + ')\n      ' +
-    v.nodes.slice(0, 4).map(n => n.target.join(' ') + (v.id === 'color-contrast' ? ' ' + (n.any[0] || {}).message : '')).join('\n      '));
   problems.push(...errors.map(e => 'console: ' + e));
   await context.close();
   return problems;
@@ -197,7 +214,7 @@ async function check(screen, width){
 
 // Chrome's own simulation, side by side.
 async function sight(screen){
-  const { context, page } = await open(screen, 390, 1);
+  const { context, page } = await openScreen(screen, 390, 1);
   await page.setViewportSize({ width: 390, height: await page.evaluate(() => document.documentElement.scrollHeight) });
   const session = await context.newCDPSession(page), shots = [];
   for(const [type, label] of [['none', 'Normal sight'], ['protanopia', 'Red-blind'], ['deuteranopia', 'Green-blind'], ['tritanopia', 'Blue-blind'], ['achromatopsia', 'Gray']]){

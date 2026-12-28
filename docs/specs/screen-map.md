@@ -100,7 +100,7 @@ Top to bottom on a training day:
 
 **Not on Today:** Prev and Next, Back to today, a date box, the browser note, and a list of pillars. Other days are in Plan. Swiping to the next day is allowed as an extra, never as the only way.
 
-**The main button** stays in reach as you scroll: *Start warm-up*, then *Resume: falling starts*, then *Done for today*.
+**The main button** stays in reach as you scroll: *Start warm-up*, then *Resume: falling starts*, then *Done for today*. Until the player exists (PR 12) it also says *Mark warm-up done*, opens the next part, and goes when nothing is left. It never ticks work that has to be pain-free first ([decision](../decisions.md#todays-main-button-never-marks-work-that-has-to-be-pain-free-first)).
 
 **One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the check-in. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
 

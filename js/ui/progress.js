@@ -65,14 +65,14 @@ export function renderProgress(){
   el.innerHTML = '<h2 class="sr-only">Progress</h2>' +
     '<div class="hp-ref-card">' +
       '<h3>Lifts</h3>' +
-      '<p>Every strength exercise has a log button, the pencil, on its row. Log the weight, the reps and how hard it was. Week 3 should be heavier than week 1 at the same effort: if it isn\'t, your weights aren\'t going up. On the first lifts, they should climb as every set reaches 10 reps.</p>' +
+      '<p>Open a lift on Today, or tap its pencil in Plan. Log the weight, the reps and how hard it was. Week 3 should be heavier than week 1 at the same effort: if it isn\'t, your weights aren\'t going up. On the first lifts, they should climb as every set reaches 10 reps.</p>' +
       (Object.keys(bestByEx).length
         ? '<table class="hp-mini-table"><tr><th>Lift</th><th>Estimated best</th><th>From, how hard</th><th>When</th></tr>' +
           Object.keys(bestByEx).sort((a,b)=>bestByEx[b].e1rm-bestByEx[a].e1rm).slice(0,10).map(id=>
             '<tr><td>' + esc(exName(id)) + '</td><td class="mono">' + esc(bestByEx[id].e1rm) + '</td><td class="mono">' +
             esc(bestByEx[id].w) + ' x ' + esc(bestByEx[id].reps) + ', ' + esc(bestByEx[id].rpe) + '/10' + '</td><td class="mono">' + esc(bestByEx[id].date) + '</td></tr>').join('') +
           '</table>'
-        : '<div class="hp-sub">Nothing logged yet. Open a strength day, tap the pencil on a lift, and log the set.</div>') +
+        : '<div class="hp-sub">Nothing logged yet. On a strength day, open a lift on Today and save the set.</div>') +
     '</div>' +
 
     '<div class="hp-ref-card" id="hp-tests-card">' +

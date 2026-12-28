@@ -58,6 +58,7 @@
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
 <link rel="modulepreload" href="js/ui/day-end.js">
 <link rel="modulepreload" href="js/ui/day-state.js">
+<link rel="modulepreload" href="js/ui/day-words.js">
 <link rel="modulepreload" href="js/ui/dom.js">
 <link rel="modulepreload" href="js/ui/equipment.js">
 <link rel="modulepreload" href="js/ui/effort.js">
@@ -69,6 +70,7 @@
 <link rel="modulepreload" href="js/ui/limits.js">
 <link rel="modulepreload" href="js/ui/motion.js">
 <link rel="modulepreload" href="js/ui/panels.js">
+<link rel="modulepreload" href="js/ui/parts-list.js">
 <link rel="modulepreload" href="js/ui/progress.js">
 <link rel="modulepreload" href="js/ui/readiness.js">
 <link rel="modulepreload" href="js/ui/rest-timer.js">
@@ -362,19 +364,6 @@
 .hp-toast.success .icon { color:var(--accent); }
 .hp-toast.error .icon { color:var(--alert); }
 
-/* Today (single-day) view */
-.hp-dv-nav { display:flex; align-items:center; gap:var(--space-2); margin-bottom:10px; }
-.hp-dv-title { position:relative; flex:1; text-align:center; min-width:0; overflow:clip; }
-.hp-dv-title .big { font-family:var(--font-display); font-weight:800; font-size:var(--display-m); line-height:1; }
-.hp-dv-title .small { font-size:var(--text-s); color:var(--dim); margin-top:4px; }
-.hp-dv-title .small b { color:var(--ink); }
-.hp-dv-title .small .icon { margin-left:var(--space-1); vertical-align:middle; }
-/* The date itself opens the picker: the field lies over it, with nothing of its own to see */
-#hp-dv-pick { position:absolute; inset:auto 0 0; width:100%; height:var(--tap); padding:0; border:0; background:none; color:transparent; cursor:pointer; }
-#hp-dv-pick::-webkit-calendar-picker-indicator { position:absolute; inset:0; width:100%; height:100%; background:none; cursor:pointer; }
-.hp-dv-sub { display:flex; justify-content:center; align-items:center; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-.hp-card-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
-.hp-ref-card .hp-card-head h3 { margin:0; }
 .hp-kv-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:8px; }
 .hp-kv { background:var(--raised); border-radius:var(--radius-s); padding:10px 12px; }
 .hp-kv .k { font-size:var(--text-s); color:var(--dim); }
@@ -384,8 +373,6 @@
 .hp-details summary { cursor:pointer; font-size:var(--text-s); color:var(--dim); min-height:var(--tap); display:flex; align-items:center; gap:6px; list-style:none; }
 .hp-details summary::-webkit-details-marker { display:none; }
 .hp-details[open] > summary .icon { transform:rotate(90deg); }
-.hp-dv-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-.hp-unsaved { font-size:var(--text-s); color:var(--ink); font-weight:600; }
 
 /* Rest timer */
 .hp-rest-start { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
@@ -436,7 +423,6 @@
   .hp-day-name { width:auto; flex:1 1 auto; }
   .hp-day-chips { order:4; flex:0 0 100%; }
   .hp-status-btns { flex-basis:100%; order:5; justify-content:flex-start; gap:10px; padding-top:2px; }
-  .hp-card-head .hp-status-btns { flex-basis:auto; }
   .hp-day-pct { order:2; }
   .hp-day-caret { order:3; }
   .hp-bank-table td.ben { display:none; }
@@ -447,14 +433,11 @@
   .hp-substitute-options { grid-template-columns:1fr; }
   .hp-grid2, .hp-event-form-grid { grid-template-columns:1fr; }
   .hp-how-ben { display:block; }
-  .hp-dv-nav .hp-week-nav-btn { min-width:var(--tap); padding:0; }
-  .hp-dv-nav .hp-week-nav-btn span { display:none; }
 }
 /* Seven days across, each still 44 px wide */
 @media (max-width: 359px) {
   .hp-cal-grid { margin:0 calc(-1 * var(--space-4)) var(--space-3); }
   .hp-level-btns { grid-auto-columns:minmax(max-content, 1fr); gap:3px; }
-  .hp-dv-title .big { font-size:var(--display-s); }
 }
 </style>
 </head>

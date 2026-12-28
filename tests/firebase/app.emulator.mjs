@@ -56,6 +56,8 @@ async function setRules(content){
 // ---------- players, devices and the cloud ----------
 const newPlayer = () => 'player' + (++players) + '-' + process.pid;
 
+// A part of Today that is one exercise, so that a tap is one tick.
+const PART = '#day-parts .stop:not(:has(.drill)) [data-role="part-tick"]';
 async function newDevice(t, { offlineCopy = false } = {}){
   const context = await browser.newContext({ timezoneId: 'America/New_York', locale: 'en-US' });
   t.after(() => limited('closing the device', context.close()));
@@ -83,7 +85,7 @@ async function newDevice(t, { offlineCopy = false } = {}){
         };
       }, date + 'T12:00');
     },
-    drawn(){ return this.page.waitForSelector('#hp-dv-rows'); },
+    drawn(){ return this.page.waitForSelector('#day-parts'); },
     async signIn(player){
       await limited('signing in', this.page.evaluate(async who => {
         const { Sync, syncInit } = await import('/js/storage/sync.js');
@@ -100,13 +102,13 @@ async function newDevice(t, { offlineCopy = false } = {}){
     labelNow(){ return this.page.textContent('#sync-button'); },
     // The icon in the header, which a page covers.
     async openSync(){ if(!await this.page.isVisible('#hp-sync-card')) await this.page.click('#sync-button'); },
-    // Ticks the nth exercise on Today, the way a player does.
+    // Ticks the nth one on Today, the way a player does.
     async tick(n = 0){
-      const box = this.page.locator('#hp-dv-rows .hp-checkbox').nth(n);
+      const box = this.page.locator(PART).nth(n);
       await box.click();
-      await this.page.waitForFunction(i => document.querySelectorAll('#hp-dv-rows .hp-checkbox')[i].classList.contains('checked'), n);
+      await this.page.waitForFunction(([part, i]) => document.querySelectorAll(part)[i].getAttribute('aria-checked') === 'true', [PART, n]);
     },
-    ticked(){ return this.page.locator('#hp-dv-rows .hp-checkbox.checked').count(); },
+    ticked(){ return this.page.locator(PART + '[aria-checked="true"]').count(); },
     logLift(date, w){
       return this.page.evaluate(async ([d, weight]) => {
         const s = await import('/js/storage/state.js');
@@ -208,7 +210,7 @@ async function staleDevice(t, options){
   await main.open(NEXT_MON);
   await main.signIn(player);
   await main.label('Synced');
-  await main.page.click('#hp-dv-all');
+  await main.page.click('#day-all');
   await main.logLift(NEXT_MON, 225);
   await main.label('Synced');
   await main.open('2026-03-10');
@@ -429,7 +431,7 @@ test('left open overnight, the app asks the server again before it saves yesterd
   await phone.context.route('http://127.0.0.1:8085/**', route => route.abort());
   await phone.offline(true);
   await laptop.open(MON); await laptop.signIn(player); await laptop.label('Synced');
-  await laptop.page.click('#hp-dv-all');
+  await laptop.page.click('#day-all');
   await laptop.label('Synced');
   // It wakes the next day: Firestore has not noticed the lost connection yet.
   await phone.evaluate(async () => {
@@ -710,7 +712,7 @@ async function secondTab(d){
   const page = await d.context.newPage();
   await d.setClock(page, MON);
   await page.goto(d.page.url());
-  await page.waitForSelector('#hp-dv-rows');
+  await page.waitForSelector('#day-parts');
   return Object.assign(Object.create(d), { page });
 }
 const GONE_HERE = 'All data on this device is deleted';
@@ -767,8 +769,8 @@ test('a slow tab does not wipe what was logged after the data was deleted', asyn
   // Meanwhile this tab finishes, and the player trains.
   await phone.evaluate(() => localStorage.removeItem('husky__deleting'));
   await phone.tick(0);
-  assert.equal(await slow.locator('#hp-dv-rows .hp-checkbox').count(), 0, 'the slow tab is still clearing up');
-  await slow.waitForSelector('#hp-dv-rows .hp-checkbox');
+  assert.equal(await slow.locator(PART).count(), 0, 'the slow tab is still clearing up');
+  await slow.waitForSelector(PART);
   assert.equal(await (await secondTab(phone)).ticked(), 1);
 });
 

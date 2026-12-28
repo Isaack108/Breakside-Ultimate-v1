@@ -18,7 +18,8 @@ import { TEST_SLOT } from './time-away.js';
 // Metres per acceleration sprint after 0, 1, 2 and 3 or more trained weeks with a session of them.
 const ACCEL_METRES = [10, 10, 15, 20];
 const ACCEL_SPRINTS = 'r15';
-const FIRST_RUNS_NOTE = 'Straight after the warm-up. Hard work comes back once these are pain-free: if anything hurts, stop and leave them unticked';
+export const PAIN_GATE_NOTE = 'Hard work comes back once these are pain-free: if anything hurts, stop and leave them unticked';
+const FIRST_RUNS_NOTE = 'Straight after the warm-up. ' + PAIN_GATE_NOTE;
 const SHARP_NOTE = 'To stay sharp, not to train: full speed, full rest, then stop';
 const BUILD_UPS_NOTE = 'In place of the warm-up\'s build-up runs. Your last two speed days were cut short.';
 

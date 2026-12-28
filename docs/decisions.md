@@ -6,6 +6,26 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Today's main button never marks work that has to be pain-free first
+
+Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-today-training-day.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28.
+
+- **The button marks the open part done and opens the next,** until the session player exists (PR 12).
+- **It opens gated work but never ticks it.** After an injury or a long break, ticking accelerations brings back jumps, hard cuts and all-out sprints. After a sore arm, easy throws bring back hard ones, also near a tournament or on the Light goal, where the day's own note is about something else. Their notes say to leave them unticked if anything hurts, and the player still does that. The note shows beside the work as well as at the top.
+- **A tap in the half second after its words change does nothing,** so a double tap can't mark a part nobody saw. The same goes for the half second after the rest timer closes, because its *Stop* is in the same place.
+- **It isn't on Easy, practice, game and rest days** until PR 8 says what it offers there.
+- **An exercise's order note shows unless every sentence in it is only about order or progress.** So a note nobody thought of shows, not hides.
+- **Safety notes in a closed group start with the drill's name,** unless they are for every drill in it.
+- **A weight that was changed but not saved is saved when its part is ticked.** It used to be lost.
+- **Unticking a finished group offers an undo,** because one tap clears drills that may have been ticked one by one.
+- **When to stop is in bold, before any other note.** On a throwing exercise it was the last of six lines.
+- **Season dates and barbells are asked about at the end,** after the day itself, until PR 8's single notice slot.
+- **The check-in is one line under the day's name,** above the notes. The form is unchanged until PR 9.
+- **Day navigation is only in Plan.** *Open this day* there shows a day on Today, and a tap on the Today tab goes back to today. Both ask before they drop answers that aren't saved.
+- ***Mark all done* still ticks everything,** gated work included, as it did. It names what it does, and the notes are above it.
+- **The day's minutes say "About".** They are an estimate from fixed times per exercise.
+- **On the narrowest phones the disc is smaller,** so the longest titles keep their room.
+
 ### A day is drawn in parts, and its rows stay as they were
 
 Decided 2026-12-28, in Phase 4's sixth pull request ([plan](plans/phase-4-grouped-parts.md)). Our judgment, within the [screen map](specs/screen-map.md#grouped-parts). Nothing on screen uses the parts until PR 7.

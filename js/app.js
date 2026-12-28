@@ -29,10 +29,10 @@ import { activePanel, goBack, leaveForPrivacy, openPage, rerenderActive, showTab
 import { loadReturnHistory } from './engine/time-away.js';
 import { seasonCardWaiting } from './ui/season.js';
 import { paintSyncState } from './ui/sync-card.js';
-import { dayForm, renderDay } from './ui/today.js';
+import { backToToday, dayForm, renderDay } from './ui/today.js';
 import {
-  calMonthAnchor, dayViewDate, openDay, setCalMonthAnchor, setDayViewDate, setOpenDay, setOpenLoadSlotKey,
-  setOpenSwapSlotKey, setWeekAnchor, weekAnchor
+  calMonthAnchor, closePanels, dayViewDate, openDay, setCalMonthAnchor, setDayViewDate, setOpenDay,
+  setWeekAnchor, weekAnchor
 } from './ui/view.js';
 import { renderDays, updateTodayJump } from './ui/week.js';
 
@@ -106,7 +106,10 @@ async function scoreLoadedHistory(){
 // ---------- tabs and pages ----------
 const tabEls = $$('.tab');
 tabEls.forEach((tab, i)=>{
-  tab.onclick = ()=> showTab(tab.dataset.tab);
+  tab.onclick = ()=>{
+    if(tab.dataset.tab === 'day') backToToday();
+    showTab(tab.dataset.tab);
+  };
   // Arrow keys move along the tabs.
   tab.onkeydown = (e)=>{
     const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -184,7 +187,7 @@ function showFatal(e){
 async function rollOverToNewDay(){
   const prev = todayStr;
   setToday(new Date());
-  if(dayViewDate === prev && !dayForm.dirty){ setDayViewDate(todayStr); setOpenSwapSlotKey(null); setOpenLoadSlotKey(null); }
+  if(dayViewDate === prev && !dayForm.dirty){ setDayViewDate(todayStr); closePanels(); }
   if(weekAnchor === mondayOf(prev)) setWeekAnchor(mondayOf(todayStr));
   if(openDay === prev) setOpenDay(todayStr);
   if(calMonthAnchor === prev.slice(0,7) + '-01') setCalMonthAnchor(todayStr.slice(0,7) + '-01');

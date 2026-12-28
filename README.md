@@ -180,11 +180,11 @@ is saved, who can see it and how to delete it. In the app it is linked from
 2. First, tell it about your schedule: open **Plan**, then **This Week's
    Games & Practices**, and say which days have a practice or a game, and how
    hard. Pickup is a Chill or Light practice. Everything else is built around those.
-3. On **Today**, below the workout, tap how you feel and how sore you are, then
+3. On **Today**, tap **How do you feel?** and say how you feel and how sore you are, then
    **Save check-in**. Watch numbers and a note are optional.
-4. Train. The workout is at the top, in the order to do it. Tap an exercise
-   for how to do it and a rest timer; tap its checkbox when you finish it.
-5. On lifts, tap the **pencil** and log what you actually lifted (type the number or use
+4. Tap **Start warm-up** and train. The button marks each part done and opens the next
+   one. You can also tap any part to open it, or its circle to mark it done.
+5. On lifts, log what you actually lifted in the open part (type the number or use
    − / +). After training, set **Session effort** under the workout.
 
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
@@ -195,15 +195,25 @@ app adapt instead of just displaying a fixed plan.
 Three tabs, in a bar at the bottom of the screen on a phone. Everything else is behind the
 circle at the top right.
 
-**Today** — one day at a time: that day's workout in order with an estimate of
-how long it takes, the morning check-in below it, any logged activity,
-and a one-line preview of tomorrow. Tap an exercise for its how-to, a rest
-timer and swaps. The next exercise's box has a teal edge. When all of today's training is
+**Today** — what kind of day it is, about how long it takes and where, then its parts in
+the order to do them, one line each. Work that goes together is one part, such as
+**Landings** with its four drills.
+
+- **Tap a part** for its how-to, rest timer, weights and swaps. A group opens to its drills,
+  each with its own tick.
+- **Tap its circle** to mark it done, or to undo that. The next part's circle is teal.
+- **The button at the bottom** starts the first part, marks the open one done and opens the
+  next. After an injury, a long break or a sore arm it won't mark the work that has to be
+  pain-free first: tick that yourself, once it is. It isn't there on Easy, practice, game
+  and rest days.
+- **Change today** has swaps, what kind of day it is, injury limits and time away.
+
+When all of today's training is
 ticked, a teal block shows how many you did. After pain, illness or a sore spot, while
 easing back after time away, or on the day you set or raise an injury limit, it is a plain
 "Day done." Practice and game days show neither. A phone that can vibrate gives a small buzz
-when you tick: turn it off in *You*, under **Vibration on taps**. The arrows reach the days around it, and a tap on the
-date reaches any day; past days show what you ticked.
+when you tick: turn it off in *You*, under **Vibration on taps**. Another day opens here from **Plan**, with **Open this day**; past days show
+what you ticked. **Back to today**, or a tap on the Today tab, brings you back.
 
 **Plan** — with a switch at the top, which your phone remembers:
 
@@ -244,7 +254,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 ## How hard a practice or game is
 
 Each day is **Training** (planned for you), **Practice**, **Game** or **Day off**. Tap the
-day's button on Today or in Plan to change it, in the week or the month. A practice
+day's button in Plan to change it, in the week or the month, or open **Change today** on Today. A practice
 or game also has a level, which drives everything else. A game is Medium, High or Max.
 Pickup is a Chill or Light practice.
 
@@ -381,10 +391,10 @@ Plans and swaps then use only what you have.
 | 🟡 | **Injury prevention** | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work, arm care. Mostly the best-proven way to avoid injuries, so it's part of the workout. |
 | 🟢 | **Recovery** | Mobility, foam rolling, light core work and breathing. Optional on game and practice days. |
 
-Exercises are **numbered in the order you should do them**, and the day runs
+Exercises are **listed in the order you should do them**, and the day runs
 speed, throwing and skills, strength, conditioning, injury prevention, recovery. The warm-up and
-landing drills are injury prevention too, but come first. Do the numbered work in order: if you are
-cooked after ①, you know to scale the rest rather than finding out halfway in.
+landing drills are injury prevention too, but come first. Do them in that order: if you are
+cooked after the first, you know to scale the rest rather than finding out halfway in.
 
 **Foundation speed days have no all-out sprints.** You get six accelerations (10 m
 at first, 20 m from your fourth trained week with sprints), stops, and planned cuts at moderate
@@ -472,7 +482,7 @@ Each day header has these buttons:
 
 The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows a lock. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
 
-**No gym, no field, or something hurts?** Tap the two arrows and pick what fits. Tap your choice again to undo it.
+**No gym, no field, or something hurts?** Tap the two arrows in Plan, or **Change today** on Today, and pick what fits. Tap your choice again to undo it.
 
 - **No gym:** *Dumbbells only* or *No equipment* keeps the day's lifts, in versions you can do. *Lift another day* moves them if a safe day is free that week.
 - **No field:** the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, what's left of the field work comes off and isn't moved.
@@ -488,7 +498,7 @@ and never make the week a "recovery week".
 anything on it, its workout is kept as it was, so adding a tournament or next
 week's games re-plans only the days still ahead.
 
-On each exercise row: the **checkbox** marks it done, **tapping the name** or the **two arrows**
+On each exercise in the week (on Today, all of this is inside the part): the **checkbox** marks it done, **tapping the name** or the **two arrows**
 shows how to do it and lets you swap it for another exercise in the same movement
 pattern, and the **pencil** (on lifts only) logs your weight, reps and how hard it was: 10 is nothing left, 8 is two reps left.
 
@@ -550,7 +560,7 @@ you never need to log anything to get your full session.
 ## Coming back after time away
 
 After five days with nothing ticked, or a week if your [training goal](#training-goal) leaves
-days free, Today asks **What kept you away?** You can also open it yourself with **Been away, ill or hurt?**
+days free, Today asks **What kept you away?** You can also open it yourself: **Change today**, then **Been away, ill or hurt?**
 
 | Your answer | What happens |
 |---|---|
@@ -584,7 +594,7 @@ If you don't answer, you ease back by how long you were away.
 
 ## Injuries and limits
 
-Hurt something? Tap **Injured or sore? Set limits** on Today (or *You*, then
+Hurt something? Tap **Change today**, then **Injured or sore? Set limits** (or *You*, then
 **Injuries and limits**). There is no injury list: you mark what hurts by what it
 stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
@@ -715,7 +725,7 @@ The cycle **restarts at week 1**, with the lifts you were on, after any of:
 If you trained somewhere else, log it by hand in Progress. It counts as
 lifting only on a day the plan had a lift.
 
-Log your sets with the **pencil** so you can check the cycle is working: once your lifts follow it, week 3
+Log your sets, inside the lift on Today or with the **pencil** in the week, so you can check the cycle is working: once your lifts follow it, week 3
 should be heavier than week 1 at the same effort. If it isn't, your weights aren't going up, and
 Progress shows you that.
 

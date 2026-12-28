@@ -100,8 +100,12 @@ export function startRest(secs, label){
   holdScreenOn(true);
   paintRest();
 }
+// True for half a second, so that a second tap on Stop doesn't reach what was under it.
+export let restJustClosed = false;
 function stopRest(){
   restTimer = null;
+  restJustClosed = true;
+  setTimeout(()=>{ restJustClosed = false; }, 500);
   if(restTick){ clearInterval(restTick); restTick = null; }
   holdScreenOn(false);
   paintRest();
