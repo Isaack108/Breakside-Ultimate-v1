@@ -176,12 +176,12 @@ is saved, who can see it and how to delete it. In the app it is linked from
 ## The daily loop
 
 1. Open it. It lands on **Today**. (A teal dot on the tab means today's check-in
-   is not logged yet.)
+   is still waiting for you.)
 2. First, tell it about your schedule: open **Plan**, then **This Week's
    Games & Practices**, and say which days have a practice or a game, and how
    hard. Pickup is a Chill or Light practice. Everything else is built around those.
-3. On **Today**, tap **How do you feel?** and say how you feel and how sore you are, then
-   **Save check-in**. Watch numbers and a note are optional.
+3. On **Today**, answer **How do you feel?** and **How sore are you?** The last tap saves, and
+   the workout below changes to fit. **Skip** leaves the day as planned.
 4. Tap **Start warm-up** and train. The button marks each part done and opens the next
    one. You can also tap any part to open it, or its circle to mark it done.
 5. On lifts, log what you actually lifted in the open part (type the number or use
@@ -513,32 +513,38 @@ pattern, and the **pencil** (on lifts only) logs your weight, reps and how hard 
 
 ## Readiness check-in
 
-Two taps each morning, from 1 to 5 with 5 best: **how you feel** and **how sore you
-are**. No watch needed.
+Two taps each morning, at the top of **Today**: **how you feel** and **how sore you
+are**. No watch needed. The questions come one at a time, and the last answer saves. Then they
+fold to one line, such as *Low, barely sore*, and the workout below changes to fit.
 
 | Your answers | Today is |
 |---|---|
-| Both 3 or more | The full session |
-| Either is 2 | A **Lighter** day |
-| Either is 1, or both are 2 | An **Easy** day |
+| Okay or better, and a bit sore or less | The full session |
+| Low, or sore | A **Lighter** day |
+| Awful, or very sore, or both low and sore | An **Easy** day |
+
+- **Tapped the wrong one?** **Back** goes to the question before. Once it is saved, tap the line to
+  answer again or to **Clear check-in**.
+- **Skip** closes it for the day and leaves the day as planned. Tap **How do you feel?** if you
+  change your mind.
 
 Some answers bring one more question:
 
-- **Soreness of 3 or lower asks "All over, or one spot?"** One spot in the hip, leg or
+- **Any soreness from *a bit* up asks "All over, or one spot?"** One spot in the hip, leg or
   foot takes out every sprint, jump and cut today, plus landing drills, calf raises,
   Nordics and Copenhagens. The warm-up becomes easy running; lifts, throwing and easy
   running stay. One spot in the back or upper body leaves only easy throwing and no arm
   care, and hard throwing waits until you have ticked easy throwing on a later day.
-- **An answer of 1 asks "Is it pain or illness?"** and shows when to stop and see a
+- ***Awful* or *very sore* asks "Is it pain or illness?"** and shows when to stop and see a
   clinician.
 
 If you have one sore spot or pain today, your [injury limits](#injuries-and-limits) open
 after you save, unless you already have some set. Mark what hurts if it may last past
 today, or tap Cancel.
 
-**From your watch (optional)** takes its own 0–100 score (Body Battery, WHOOP recovery,
-Oura readiness), sleep, overnight HRV, resting heart rate and stress. **Progress**
-charts the last four weeks of your check-ins. These numbers never change the plan.
+**Add watch numbers,** beside the line, is optional. It takes your watch's own 0–100 score (Body Battery, WHOOP recovery,
+Oura readiness), sleep, overnight HRV, resting heart rate, stress and a note. **Progress**
+charts the last four weeks of your check-ins, with both answers from 1 to 5 and 5 best. These numbers never change the plan.
 
 What each level does:
 

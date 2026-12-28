@@ -77,11 +77,11 @@ test('the form shows a follow-up only when it applies, and no answer is chosen i
   const form = values => app0.call('readinessFormHtml', answer(values));
   assert.equal(form({}).match(/data-q="feel"/g).length, 5);
   assert.equal(form({}).match(/data-q="freshness"/g).length, 5);
-  assert.doesNotMatch(form({}), /aria-checked="true"|data-q="soreWhere"|data-q="cause"/);
+  assert.doesNotMatch(form({}), /aria-pressed="true"|data-q="soreWhere"|data-q="cause"/);
   assert.equal(form({ feel: 4, freshness: 3 }).match(/data-q="soreWhere"/g).length, 3);
   assert.doesNotMatch(form({ feel: 4, freshness: 3 }), /data-q="cause"/);
   assert.equal(form({ feel: 1, freshness: 5 }).match(/data-q="cause"/g).length, 3);
-  assert.equal(form({ feel: 1, freshness: 5, cause: 'ill' }).match(/aria-checked="true"/g).length, 3);
+  assert.equal(form({ feel: 1, freshness: 5, cause: 'ill' }).match(/aria-pressed="true"/g).length, 3);
 });
 
 test('the form offers the five watch numbers and says they do not change the plan', () => {

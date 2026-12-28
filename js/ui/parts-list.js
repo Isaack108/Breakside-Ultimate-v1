@@ -73,7 +73,7 @@ function insideHtml(d, r, rows, facts, open){
 }
 function drillHtml(d, r, rows, facts){
   const key = d.dateStr + ' drill ' + r.slotKey, open = openSwapSlotKey === r.slotKey, { rest } = splitDose(facts.shownVol);
-  return '<div class="drill" data-part="' + key + '" data-ticked="' + !!r.checked + '" data-is="' + r.ex.id + '" data-slot="' + r.slotKey + '">' +
+  return '<div class="drill" data-part="' + key + '" data-ticked="' + !!r.checked + '" data-is="' + r.ex.id + '" data-dose="' + esc(facts.shownVol) + '" data-slot="' + r.slotKey + '">' +
     '<div class="line">' + tickHtml('drill-tick', '', r.ex.name, !!r.checked, icon('check', 's')) +
       '<button type="button" class="line-open" data-role="drill-open" aria-expanded="' + open + '"><span class="line-name">' + nameHtml(r.ex.name, r.checked) + (rest ? '<span class="quiet">' + esc(rest) + '</span>' : '') + '</span>' + doseHtml(facts.shownVol) + '</button></div>' +
     '<div class="line-notes">' + notesOf(d, r, facts).map(n=>n.html(n.text)).join('') + '</div>' +
@@ -86,7 +86,7 @@ function partHtml(d, p, rows, { next, after }){
   const detail = group ? groupDetail(p) : [named, dose.rest].filter(Boolean).join(', ');
   const size = group ? (p.done && !done ? bigNumber(String(p.done), 'of ' + p.total) : isBeforeSession(p) ? bigNumber(String(p.minutes), 'min') : bigNumber(String(p.total), p.key.indexOf('landings') === 0 ? 'drills' : 'moves')) : doseHtml(one.shownVol);
   const notes = done && !open ? loggedHtml(one) : group ? (open ? '' : groupNotes(d, p, facts)) : notesOf(d, first, one).map(n=>n.html(n.text)).join('') + effortTip(d, first, one) + loggedHtml(one);
-  return '<li class="stop' + (done ? ' done' : '') + (after ? ' after' : '') + '" data-part="' + key + '" data-key="' + p.key + '" data-ticked="' + done + '" data-is="' + p.rows.map(r=>r.ex.id).join(' ') + '">' +
+  return '<li class="stop' + (done ? ' done' : '') + (after ? ' after' : '') + '" data-part="' + key + '" data-key="' + p.key + '" data-ticked="' + done + '" data-is="' + p.rows.map(r=>r.ex.id).join(' ') + '"' + (group ? '' : ' data-dose="' + esc(one.shownVol) + '"') + '>' +
     '<div class="line">' + tickHtml('part-tick', ' node', p.name, done ? 'true' : p.done ? 'mixed' : 'false', done ? icon('check') : pillarIcon(first.color), next ? key : '') +
       '<button type="button" class="line-open" data-role="part-open" aria-expanded="' + open + '"><span class="line-name">' + nameHtml(p.name, done) + (detail ? '<span class="quiet">' + esc(detail) + '</span>' : '') + '</span>' + (after ? '' : size) + '</button></div>' +
     '<div class="line-notes">' + notes + '</div>' +

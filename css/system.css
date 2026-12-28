@@ -69,6 +69,8 @@ button, input, select, textarea { font-family:inherit; }
 
 /* A link that is a button, in the color that means "you can tap this" */
 .link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
+/* A way out that isn't the thing to do, such as Skip */
+.link.quiet { color:var(--dim); font-weight:500; }
 a { color:var(--accent); }
 
 /* ---------- the notice line on Today: one question or piece of news, closed until it is tapped ---------- */
@@ -86,20 +88,29 @@ a { color:var(--accent); }
    fill is kept for the one button to press next, and for a ticked box */
 .choices { display:flex; gap:var(--space-2); }
 .choices.stack { flex-direction:column; }
-.choices.stack .choice { justify-content:flex-start; padding:var(--space-2) var(--space-4); font-size:var(--text-m); text-align:left; }
+.choices.stack .choice { flex:none; justify-content:flex-start; padding:var(--space-2) var(--space-4); font-size:var(--text-m); text-align:left; }
 .choice, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-lim-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); flex:1 1 0; min-width:0; min-height:var(--tap);
   padding:var(--space-2); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
   font-weight:500; font-size:var(--text-s); line-height:1.25; text-align:center; cursor:pointer; }
 .choice[aria-pressed="true"], .hp-level-btn.on, .hp-seg-btn.on, .hp-readiness-btn-option.selected, .hp-lim-btn.on { box-shadow:inset 0 0 0 2px var(--accent); font-weight:700; }
+/* Five across, each still 44 px wide on the narrowest phone. Two words go on two lines */
+.choices.five .choice { padding:var(--space-2) var(--space-1); }
+@media (max-width:359px) { .choices.five { gap:var(--space-1); } .choices.five .choice { padding:var(--space-2) 0; } }
 .choice:active, .hp-level-btn:active, .hp-seg-btn:active, .hp-readiness-btn-option:active, .hp-lim-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 
 /* ---------- fields ---------- */
 .field { display:block; }
 .field > span, .hp-field label, .hp-event-form-row label { display:block; margin-bottom:var(--space-1); font-size:var(--text-s); color:var(--dim); }
-.input, .hp-field input:not(.hp-step-input), .hp-field select, .hp-event-form-row input, .hp-event-form-row select, .hp-swap-panel select, .hp-search, .hp-textarea {
+.input, .hp-field input:not(.hp-step-input), .hp-field select, .hp-event-form-row input, .hp-event-form-row select, .hp-swap-panel select, .hp-search {
   width:100%; min-height:var(--tap); padding:var(--space-2) var(--space-3); border:1px solid var(--edge); border-radius:var(--radius-s); background:var(--bg); color:var(--ink); font-size:var(--text-m); }
-.input::placeholder, .hp-search::placeholder, .hp-textarea::placeholder { color:var(--dim); opacity:1; }
+textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
+.field > .quiet { margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; }
+/* One field under another, in a sheet */
+.fields { display:grid; gap:var(--space-5); }
+.fields + .field { margin-top:var(--space-4); }
+.fields > p { margin:0; font-size:var(--text-s); line-height:1.5; }
+.input::placeholder, .hp-search::placeholder { color:var(--dim); opacity:1; }
 
 /* The box is 24 px and the tap area 44 */
 .tick, .hp-checkbox { position:relative; display:flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; border:2px solid var(--edge); border-radius:var(--radius-s); color:transparent; cursor:pointer; }
@@ -187,7 +198,7 @@ a { color:var(--accent); }
 
 /* ---------- notes ---------- */
 /* A warning or a safety note: always --ink, with the triangle, and never under --text-s */
-.caution { display:flex; align-items:flex-start; gap:var(--space-2); color:var(--ink); font-size:var(--text-s); line-height:1.5; }
+.caution { display:flex; align-items:flex-start; gap:var(--space-2); color:var(--ink); font-size:var(--text-s); line-height:1.5; text-wrap:pretty; }
 .caution > div { min-width:0; }
 .caution .icon { margin-top:1px; }
 /* The same, or news, in a box across the screen. The icon says which */
@@ -228,8 +239,7 @@ a { color:var(--accent); }
 /* From the end of the trail to the first part's circle, whatever is between them */
 .flight .flight-curve { position:absolute; left:16px; right:38px; top:92px; z-index:-1; width:calc(100% - 54px); height:calc(100% - 92px + var(--space-4)); margin:0; overflow:visible; }
 .flight-curve path { fill:none; stroke:var(--path); stroke-width:3; stroke-linecap:round; stroke-dasharray:1 9; vector-effect:non-scaling-stroke; }
-.day-head { min-height:150px; }
-.landed, .landed .day-head { min-height:0; }
+.landed { min-height:0; }
 .day-title { max-width:calc(100% - var(--space-8)); line-height:0.92; }
 .day-title.long { font-size:var(--display-m); }
 .day-when { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--space-4); max-width:calc(100% - var(--space-8) - var(--space-4)); }
@@ -237,11 +247,17 @@ a { color:var(--accent); }
 .day-line { max-width:230px; margin:var(--space-3) 0 var(--space-3); color:var(--dim); line-height:1.4; }
 .day-line b { color:var(--ink); font-weight:600; }
 /* The path stops short of words and buttons */
-.day-acts > .button, .day-line { box-shadow:0 0 0 var(--space-2) var(--bg); background-clip:padding-box; }
-.day-line { background:var(--bg); }
-.day-acts { display:flex; flex-wrap:wrap; gap:var(--space-4); margin-top:var(--space-3); }
+.day-acts > .button, .day-acts > .link, .day-line { box-shadow:0 0 0 var(--space-2) var(--bg); background-clip:padding-box; }
+.day-line, .day-acts > .link { background:var(--bg); }
+.day-acts { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2) var(--space-4); }
 .day-acts > .button.plain { background:var(--bg); box-shadow:inset 0 0 0 1px var(--edge), 0 0 0 var(--space-2) var(--bg); }
-.day-title + .day-acts { margin-top:var(--space-5); }
+/* The check-in: one question, and what can be answered */
+.ask-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); min-height:var(--tap); margin-top:calc(-1 * var(--space-3)); }
+.ask-head h3 { margin:0; font-weight:600; font-size:var(--text-m); outline-offset:var(--space-1); }
+.ask-head .link, .ask > .link { padding:0 var(--space-3); margin:0 calc(-1 * var(--space-3)); }
+.ask > .link { margin-bottom:calc(-1 * var(--space-3)); }
+/* Below the answers, so that they stay where the last ones were */
+.so-far { margin:var(--space-3) 0 0; font-size:var(--text-s); line-height:1.5; }
 .day-note { color:var(--ink); font-size:var(--text-s); line-height:1.5; }
 .day-facts { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); }
 .day-acts > .quiet { width:fit-content; margin:0; font-size:var(--text-s); }
@@ -251,12 +267,6 @@ a { color:var(--accent); }
 .day-safety .urgent { margin-bottom:var(--space-2); font-weight:600; }
 .day-safety > .caution + .caution { margin-top:var(--space-2); }
 .day-safety > .banner:last-child { margin-bottom:0; }
-.facts { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:var(--space-3); margin:0; }
-.fact dt { color:var(--dim); font-size:var(--text-s); }
-.fact dd { margin:0; font-weight:600; }
-.said { margin:var(--space-3) 0 0; font-size:var(--text-s); line-height:1.5; white-space:pre-wrap; }
-.actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); margin-top:var(--space-3); }
-.unsaved { font-weight:600; font-size:var(--text-s); }
 
 /* On the narrowest phones a smaller disc leaves the title its room */
 @media (max-width:359px) {
@@ -365,7 +375,7 @@ a { color:var(--accent); }
 .just-ticked .tick > .icon, .just-ticked .hp-checkbox > .icon { animation:spring-up var(--slow) var(--spring); }
 .just-ticked .tick, .just-ticked .hp-checkbox { animation:ring-out var(--glide) var(--ease); }
 .just-ticked .struck { animation:strike var(--slow) var(--ease); }
-.just-swapped .hp-ex-info, .just-swapped > .line .line-name { animation:slide-in var(--slow) var(--ease); }
+.just-swapped .hp-ex-info, .just-swapped > .line .line-name, .day-title.just-swapped, .just-swapped > .day-acts > *, .just-swapped > .ask > *, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
 .just-opened > * > .turns, .just-opened > .turns { animation:turn-open var(--slow) var(--ease); }
 .just-closed > * > .turns, .just-closed > .turns { animation:turn-shut var(--slow) var(--ease); }
 .flying .day-end-disc { animation:across var(--flight) linear; }

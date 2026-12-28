@@ -41,6 +41,13 @@ export function settledScale(plan, band){
 // An answer from 1 to 5, or null. Check-ins from before the two-tap form have words here.
 export const rating = v => typeof v === 'number' && v >= 1 && v <= 5 ? v : null;
 const answers = r => ({ feel: rating(r.feel), freshness: rating(r.freshness) });
+// The ten answers as the player picks them, worst first, and a check-in in one line: "Low, sore in one spot, pain".
+export const FEEL_WORDS = ['Awful', 'Low', 'Okay', 'Good', 'Great'], SORE_WORDS = ['Very sore', 'Sore', 'A bit', 'Barely', 'Not sore'];
+export function answersInWords(r){
+  const { feel, freshness } = answers(r), sore = (SORE_WORDS[freshness - 1] || '').toLowerCase();
+  const spot = asksWhere(r) && (r.soreWhere === 'leg' || r.soreWhere === 'upper') ? ' in one spot' : '';
+  return [FEEL_WORDS[feel - 1], sore && (/sore$/.test(sore) ? sore : sore + ' sore') + spot, saidPain(r) ? 'pain' : saidIll(r) ? 'ill' : ''].filter(Boolean).join(', ');
+}
 const asksWhere = r => { const { freshness } = answers(r); return freshness !== null && freshness <= 3; };
 const asksCause = r => { const { feel, freshness } = answers(r); return feel === 1 || freshness === 1; };
 export function getReadinessScale(readiness){
@@ -48,11 +55,11 @@ export function getReadinessScale(readiness){
   if(!r.logged) return Object.assign(bandAt(1.0, false), { source:'default', note:'No check-in logged — full session as planned.' });
   const { feel, freshness } = answers(r);
   const easy = feel === 1 || freshness === 1 || (feel === 2 && freshness === 2), lighter = feel === 2 || freshness === 2;
-  const said = [feel === null ? '' : 'how you feel ' + feel + ' of 5', freshness === null ? '' : 'how sore you are ' + freshness + ' of 5'].filter(Boolean);
+  const said = answersInWords(r).toLowerCase();
   const spotIn = where => asksWhere(r) && r.soreWhere === where;
   return Object.assign(bandAt(easy ? EASY : lighter ? LIGHTER : 1.0, spotIn('leg'), spotIn('upper')), {
     source:'answers',
-    note: said.length ? 'You rated ' + said.join(' and ') + ' (5 is best).' : 'No answers logged — full session as planned.'
+    note: said ? 'You said: ' + said + '.' : 'No answers logged — full session as planned.'
   });
 }
 // The next question the form still needs answered, or null when it can be saved.

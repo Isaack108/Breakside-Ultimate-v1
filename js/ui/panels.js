@@ -1,9 +1,10 @@
 // Where the player is: one of three tabs, or a page open on top of it (You and what is behind
 // it). Pages stack, and Back goes to the one below, at the height it was left at.
+import { todayStr } from '../storage/state.js';
 import { weekDates } from '../util.js';
 import { metaGet, metaSet } from '../storage/local.js';
-import { readinessCache, todayStr } from '../storage/state.js';
 import { renderCalendar } from './calendar.js';
+import { wantsCheckIn } from './check-in-row.js';
 import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
 import { arrive, moveInto, turnScreen, withoutMotion } from './motion.js';
@@ -26,9 +27,8 @@ const screenOf = name => $('#panel-' + (STANDING[name] || 'you'));
 const isPage = name => name === 'library' || name === 'guide' || isYouPage(name);
 
 export function updateTabBadge(){
-  const r = readinessCache[todayStr];
   const today = $('.tab[data-tab="day"]');
-  if(today) today.classList.toggle('needs-checkin', !(r && r.logged));
+  if(today) today.classList.toggle('needs-checkin', wantsCheckIn());
 }
 function paintPlace(){
   const now = screenOf(activePanel());

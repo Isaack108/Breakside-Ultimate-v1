@@ -269,7 +269,7 @@ The report leaves training around an injury to clinicians, so all of this is our
 
 ## Readiness
 
-Two answers set the day, each from 1 to 5 with 5 best: how you feel, and how sore you are. How players say they feel tracks training load better than a watch's score, which rests on an unpublished formula ([research report](research/field-sports-training.md), section 8). The cut-offs are a coach's judgement (tier C).
+Two answers set the day, each from 1 to 5 with 5 best: how you feel (awful, low, okay, good, great), and how sore you are (very sore, sore, a bit, barely, not sore). Players see only the words. How players say they feel tracks training load better than a watch's score, which rests on an unpublished formula ([research report](research/field-sports-training.md), section 8). The cut-offs are a coach's judgement (tier C).
 
 | Answers | The day |
 |---|---|

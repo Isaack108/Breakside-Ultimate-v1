@@ -109,7 +109,7 @@ export async function openSubstitute(d, openCheckIn){
         close();
         if(dateStr !== todayStr){ openLimitsEditor(PAIN_INTRO); return; }
         await openCheckIn();
-        toast('Rate your soreness 3 or lower, then say where it is.');
+        toast('Say how you feel, then how sore you are. From "A bit" on, it asks where.');
         return;
       }
       busy = true;

@@ -56,6 +56,7 @@
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/calendar.js">
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
+<link rel="modulepreload" href="js/ui/check-in-row.js">
 <link rel="modulepreload" href="js/ui/day-end.js">
 <link rel="modulepreload" href="js/ui/day-state.js">
 <link rel="modulepreload" href="js/ui/day-words.js">
@@ -315,11 +316,8 @@
 /* Readiness check-in */
 .hp-readiness-buttons { display:flex; gap:8px; margin-top:8px; }
 .hp-readiness-btn-option { flex-direction:column; }
-.hp-readiness-btn-option b { display:block; font-size:var(--text-m); }
 .hp-readiness-buttons.stack { flex-direction:column; }
 .hp-readiness-buttons.stack .hp-readiness-btn-option { flex:none; align-items:flex-start; font-size:var(--text-m); text-align:left; padding:12px 16px; }
-.hp-readiness-buttons.five { gap:6px; }
-.hp-readiness-buttons.five .hp-readiness-btn-option { padding:10px 2px; border-radius:var(--radius-m); }
 .caution + .caution { margin-top:var(--space-2); }
 .hp-advice { margin:0; padding-left:var(--space-4); }
 .hp-advice li { margin-bottom:var(--space-1); }
@@ -369,7 +367,6 @@
 .hp-kv { background:var(--raised); border-radius:var(--radius-s); padding:10px 12px; }
 .hp-kv .k { font-size:var(--text-s); color:var(--dim); }
 .hp-kv .v { font-size:var(--text-m); font-weight:700; margin-top:2px; }
-.hp-textarea { min-height:84px; resize:vertical; }
 .hp-details { margin-bottom:12px; }
 .hp-details summary { cursor:pointer; font-size:var(--text-s); color:var(--dim); min-height:var(--tap); display:flex; align-items:center; gap:6px; list-style:none; }
 .hp-details summary::-webkit-details-marker { display:none; }
@@ -607,16 +604,16 @@
     </div>
   </div>
 
-  <div class="hp-modal" id="hp-readiness-modal">
+  <div class="hp-modal" id="hp-readiness-modal" role="dialog" aria-modal="true" aria-labelledby="hp-readiness-title">
     <div class="hp-modal-content">
       <div class="hp-modal-head">
-        <div class="hp-modal-title">Check-in</div>
+        <div class="hp-modal-title" id="hp-readiness-title" tabindex="-1">Check-in</div>
         <div class="hp-readiness-note" id="hp-readiness-date"></div>
       </div>
       <div class="hp-modal-body" id="hp-readiness-body"></div>
       <div class="hp-modal-foot">
         <button id="hp-readiness-save" class="save">Save</button>
-        <button id="hp-readiness-clear" class="cancel">Clear log</button>
+        <button id="hp-readiness-clear" class="cancel">Clear check-in</button>
         <button id="hp-readiness-cancel" class="cancel" data-way-out>Cancel</button>
       </div>
     </div>

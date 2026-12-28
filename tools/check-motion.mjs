@@ -66,6 +66,7 @@ const press = async (page, selector, n) => page.touchscreen.tap(...await middle(
 const center = (page, selector) => page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 const settle = page => page.waitForFunction(() => !document.getAnimations().length && !document.querySelector('.leaving, .growing, .next-ring'));
 const sleep = ms => new Promise(done => setTimeout(done, ms));
+const day = more => ({ seed: { ...PLAYER, ...more } });
 const TODAY = '.tab[data-tab="day"]', PLAN = '.tab[data-tab="plan"]';
 const BOX = '#day-parts [data-role="part-tick"]', LINE = '#day-parts [data-role="part-open"]';
 // The main button ignores a tap in the first half second after its words change.
@@ -200,18 +201,108 @@ check('finishing the day from the week flies too', {}, async page => {
   await page.waitForSelector('#hp-days .day-end.flying');
   is(await page.textContent('#hp-said'), '7 exercises done.', 'what a screen reader hears');
 });
-check('Edit brings the check-in to the top', {}, async page => {
-  await page.click('#day-feel-line'); await page.click('#day-feel [data-q="feel"][data-v="4"]'); await page.click('#day-feel [data-q="freshness"][data-v="4"]');
-  await page.click('#day-save'); await page.waitForSelector('#day-feel [data-fold]', { state: 'hidden' }); await settle(page);
-  await page.click('#day-feel-line'); await settle(page); await page.click('#day-edit'); await sleep(1200);
-  const top = await page.locator('#day-feel').evaluate(el => el.getBoundingClientRect().top);
-  if(top > 60 || top < -5) fail('it stops ' + Math.round(top) + ' px down');
+const ANSWER = (question, value) => '#day-feel [data-q="' + question + '"][data-v="' + value + '"]';
+const say = async (page, ...answers) => { for(const [question, value] of answers) await page.click(ANSWER(question, value)); };
+const saved = page => page.evaluate(() => localStorage.getItem('husky_readiness:2026-03-11')).then(v => v && JSON.parse(v));
+const focused = page => page.evaluate(() => document.activeElement.id || document.activeElement.textContent);
+check('two taps from opening the app change the day in view', {}, async page => {
+  const before = await page.locator(BOX).count(), title = await page.textContent('.day-title');
+  // Real touches: Playwright's click can scroll the page to reach something that is sliding.
+  await press(page, ANSWER('feel', 2)); await page.waitForSelector(ANSWER('freshness', 5)); await settle(page);
+  is(await focused(page), 'How sore are you?', 'what the keyboard is on'); is(await saved(page), null, 'what is saved after one answer');
+  is(await page.locator('#day-feel .ask > .so-far').textContent(), 'Low so far. Not saved yet.', 'what the box says');
+  await press(page, ANSWER('freshness', 5)); await page.waitForSelector('#day-feel-line');
+  is(await page.evaluate(() => scrollY), 0, 'how far the page has moved');
+  await settle(page);
+  is(await focused(page), 'day-feel-line', 'what the keyboard is on at the end');
+  const now = await saved(page);
+  is([now.feel, now.freshness, now.logged].join(), '2,5,true', 'the check-in');
+  is(await page.textContent('#hp-said').then(t => /^Checked in\. You get a Lighter day/.test(t)), true, 'that a screen reader hears what changed');
+  if(await page.locator(BOX).count() === before && await page.textContent('.day-title') === title && !(await page.locator('.just-resized').count())) fail('nothing in the workout changed');
 });
-check('an answer about pain counts before it is saved', {}, async page => {
-  await page.click('#day-feel-line'); await page.click('#day-feel [data-q="feel"][data-v="1"]'); await page.click('#day-feel [data-q="freshness"][data-v="5"]');
-  await page.click('#day-feel [data-q="cause"][data-v="pain"]');
-  await page.click('#day-all'); await page.waitForSelector('.day-end-plain');
+check('a double tap answers one question, and touches nothing under the last one', {}, async page => {
+  const twice = async selector => { const at = await middle(page, selector); await page.touchscreen.tap(...at); await sleep(90); await page.touchscreen.tap(...at); };
+  await twice(ANSWER('feel', 4));
+  is(await page.locator(ANSWER('freshness', 1)).count(), 1, 'the number of soreness questions'); is(await saved(page), null, 'what is saved');
+  await sleep(400); await twice(ANSWER('freshness', 5)); await settle(page);
+  is(await page.locator('#day-feel-line').count(), 1, 'the number of lines'); is(await ticks(page), 0, 'the number of ticks'); is(await page.locator('.stop [aria-expanded="true"]').count(), 0, 'the number of parts open');
+  // The same spot works again straight after.
+  await sleep(400); await page.click('#day-feel-line'); is(await page.locator(ANSWER('feel', 4)).getAttribute('aria-pressed'), 'true', 'that the old answer is marked');
+});
+check('Back, Skip and Cancel save nothing, and a skipped check-in stays closed after a reload', {}, async page => {
+  await page.click(ANSWER('feel', 1)); await page.click('#day-ask-out');
+  is(await page.locator(ANSWER('feel', 1)).getAttribute('aria-pressed'), 'true', 'that the first answer is marked');
+  await sleep(400); await page.click('#day-ask-out'); await settle(page);
+  is(await page.locator('.tab.needs-checkin').count(), 0, 'the number of dots');
+  await page.reload(); await page.waitForSelector('.day-title');
+  is(await page.textContent('#day-feel-line'), 'How do you feel?', 'the line'); is(await page.locator('.tab.needs-checkin').count(), 0, 'the number of dots after a reload');
+  await page.click('#day-feel-line'); is(await page.textContent('#day-ask-out'), 'Cancel', 'the way out'); await sleep(400); await page.click('#day-ask-out');
+  is(await page.locator('#day-feel-line').count(), 1, 'the number of lines'); is(await saved(page), null, 'what is saved');
+});
+check('changing answers starts from the old ones, and Clear asks the question again', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'leg', sleep: 7 } }), async page => {
+  await page.click('#day-feel-line'); await say(page, ['feel', 4]); await sleep(400); await say(page, ['freshness', 3], ['soreWhere', 'all']); await page.waitForSelector('#day-feel-line');
+  const now = await saved(page); is([now.feel, now.freshness, now.soreWhere, now.sleep].join(), '4,3,all,7', 'the check-in');
+  page.once('dialog', d => d.accept());
+  await page.click('#day-feel-line'); await page.click('#day-ask-clear'); await page.waitForSelector('[data-way="skip"]');
+  is((await saved(page)).logged, false, 'that it is logged');
+});
+check('a tap just after midnight answers for no day, and opens the new one', {}, async page => {
+  await page.click(ANSWER('feel', 2)); await settle(page);
+  // The clock moves without the app's once-a-minute look at it.
+  await page.evaluate(() => { const Real = Date, at = new Real('2026-03-12T00:00:10-04:00').getTime(); window.Date = class extends Real { constructor(...a){ if(a.length) super(...a); else super(at); } static now(){ return at; } }; });
+  await page.click(ANSWER('freshness', 5)); await page.waitForSelector('[data-way="skip"]'); await settle(page);
+  is(await saved(page), null, 'what is saved for the old day'); is(await page.evaluate(() => localStorage.getItem('husky_readiness:2026-03-12')), null, 'what is saved for the new one');
+});
+check('a screen reader hears when not to train', {}, async page => {
+  await say(page, ['feel', 1]); await say(page, ['freshness', 5], ['cause', 'ill']); await page.waitForSelector('#day-feel-line');
+  is(await page.textContent('#hp-said').then(t => /^Checked in\. Fever: no training until it is gone/.test(t)), true, 'that the advice comes first');
+});
+check('the keyboard answers as fast as it likes, and stays in the sheet until Escape', {}, async page => {
+  await page.focus(ANSWER('feel', 4)); await page.keyboard.press('Enter');
+  is(await focused(page), 'How sore are you?', 'what the keyboard is on');
+  await page.focus(ANSWER('freshness', 5)); await page.keyboard.press('Enter'); await page.waitForSelector('#day-feel-line');
+  await page.focus('#day-extras'); await page.keyboard.press('Enter'); await settle(page);
+  is(await focused(page), 'hp-readiness-title', 'what the keyboard is on in the sheet');
+  await page.keyboard.press('Escape'); await settle(page);
+  is(await page.locator('#hp-readiness-modal.open').count(), 0, 'the number of sheets open'); is(await focused(page), 'day-extras', 'what the keyboard is on after');
+});
+check('a check-in saved in Plan replaces half of one on Today', {}, async page => {
+  await page.click(ANSWER('feel', 1)); await page.click(PLAN); await settle(page);
+  await page.click('.hp-day.today [data-role="readiness"]'); await page.click('#hp-readiness-body [data-q="feel"][data-v="5"]'); await page.click('#hp-readiness-body [data-q="freshness"][data-v="5"]'); await page.click('#hp-readiness-save'); await settle(page);
+  await page.click(TODAY); await settle(page);
+  is(await page.textContent('#day-feel-line'), 'Great, not sore. Change your check-in', 'the line');
+});
+check('watch numbers change nothing else, and what is typed isn\'t lost by a stray tap', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
+  const plan = () => page.locator('#day-parts').innerText(), before = await plan();
+  await page.click('#day-extras'); await settle(page); await page.fill('#hp-readiness-body textarea', 'Late bus');
+  page.once('dialog', d => d.dismiss()); await page.mouse.click(195, 20);
+  is(await page.locator('#hp-readiness-modal.open').count(), 1, 'the number of sheets open');
+  await page.locator('#hp-readiness-body [data-stepper="sleep"] [data-delta]').last().click(); await page.click('#hp-readiness-save'); await settle(page);
+  const now = await saved(page); is([now.feel, now.freshness, now.note].join(), '2,5,Late bus', 'the check-in'); is(now.sleep > 0, true, 'that sleep is saved');
+  is(await plan(), before, 'the workout'); is(await page.textContent('#day-extras'), 'Edit watch numbers', 'the link');
+});
+check('a weight being typed survives the questions, and a tick counts while the box folds', {}, async page => {
+  await page.locator(LINE).nth(1).click(); await settle(page); await page.locator('.stop [data-stepper="w"] [data-delta="1"]').first().click();
+  const typed = () => page.locator('.stop [data-stepper="w"] .hp-step-val, .stop [data-stepper="w"] input').first().evaluate(el => el.value || el.textContent), before = await typed();
+  await say(page, ['feel', 4]); is(await typed(), before, 'the weight');
+  await say(page, ['freshness', 5]); await page.waitForSelector('#day-feel-line'); await page.locator(BOX).first().evaluate(el => el.click()); await settle(page);
+  is(await ticks(page), 1, 'the number of ticks');
+});
+check('Something hurts opens the question at the top', day({ 'readiness:2026-03-11': { logged: true, feel: 4, freshness: 5 } }), async page => {
+  await page.click('#day-change'); await settle(page); await page.click('[data-role="substitute-day"]'); await settle(page);
+  await page.locator('.hp-modal.open button, dialog[open] button').filter({ hasText: /hurts/i }).first().click(); await sleep(1200);
+  const top = await page.locator('#day-feel .ask').evaluate(el => el.getBoundingClientRect().top);
+  if(top > 300 || top < -5) fail('it stops ' + Math.round(top) + ' px down');
+});
+check('pain keeps the finish plain', {}, async page => {
+  await say(page, ['feel', 1]); await say(page, ['freshness', 5], ['cause', 'pain']);
+  await page.waitForSelector('#day-feel-line'); await page.keyboard.press('Escape'); await settle(page);
   is(await page.locator('.day-end').count(), 0, 'the number of teal blocks');
+});
+check('one sore spot counts before the check-in is saved', {}, async page => {
+  await say(page, ['feel', 1]); await say(page, ['freshness', 3], ['soreWhere', 'leg']);
+  await page.click('#day-all'); await page.waitForSelector('.day-end-plain');
+  is(await page.locator('.day-end').count(), 0, 'the number of teal blocks'); is(await saved(page), null, 'what is saved');
 });
 check('the disc does not fly when a finished day is opened again', {}, async page => {
   await page.locator('#day-all').evaluate(el => el.click());
@@ -222,7 +313,7 @@ check('the disc does not fly when a finished day is opened again', {}, async pag
 });
 
 // ---------- the other kinds of day ----------
-const day = more => ({ seed: { ...PLAYER, ...more } }), dock = page => page.locator('.dock .button').allTextContents().then(all => all.join('|'));
+const dock = page => page.locator('.dock .button').allTextContents().then(all => all.join('|'));
 const PRACTICE = day({ 'daystatus2:2026-03-11': { level: 3, kind: 'practice', off: false } }), EASY = day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } });
 const ringOn = page => page.locator('#day-parts [data-next]').evaluate(el => el.closest('.stop').querySelector('b').textContent);
 check('a practice day goes from the warm-up to the practice to the work after it', PRACTICE, async page => {
@@ -256,6 +347,8 @@ check('a new version only fills the notice line, and keeps a weight being typed'
 // ---------- the same page, moving or not ----------
 // What a player does in a few minutes. Recorded, so each step waits to be seen.
 const tour = [
+  ['say how you feel', page => page.click(ANSWER('feel', 2))], ['go back', page => page.click('#day-ask-out')], ['say it again', page => page.click(ANSWER('feel', 2))],
+  ['say how sore you are', page => page.click(ANSWER('freshness', 4))], ['open the watch numbers', page => page.click('#day-extras')], ['close them', page => page.click('#hp-readiness-cancel')],
   ['read the notice', page => page.click('[data-role="notice"]')], ['close the notice', page => page.click('[data-role="notice"]')],
   ['start', page => page.click('#day-main')], ['mark it done', page => page.click('#day-main')],
   ['close the next part', page => page.locator(LINE).nth(1).click()], ['tick it', page => page.locator(BOX).nth(1).click()],
@@ -263,9 +356,7 @@ const tour = [
   ['mark all done', page => page.locator('#day-all').click()],
   ['open change today', page => page.click('#day-change')],
   ['open a sheet', page => page.locator('[data-role="day-state"]').first().click()], ['close it', page => page.keyboard.press('Escape')],
-  ['close change today', page => page.click('#day-change')], ['open the check-in', page => page.click('#day-feel-line')],
-  // Nothing new shows until both are answered.
-  ['answer the check-in', async page => { await page.locator('#day-feel [data-q="feel"][data-v="2"]').click(); await page.locator('#day-feel [data-q="freshness"][data-v="3"]').click(); }],
+  ['close change today', page => page.click('#day-change')], ['change the check-in', page => page.click('#day-feel-line')], ['leave it', page => page.click('#day-ask-out')],
   ['week', page => page.click(PLAN)], ['close today', page => page.locator('.hp-day.today .hp-day-head').click({ position: { x: 20, y: 20 } })],
   ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.locator('#hp-cal-next').click()],
   ['progress', page => page.click('.tab[data-tab="progress"]')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],
@@ -276,7 +367,7 @@ const pageNow = page => page.evaluate(() => {
   const copy = document.querySelector('#husky-root').cloneNode(true);
   copy.querySelectorAll('.hp-toasts').forEach(el => el.remove());
   copy.querySelectorAll('[style]').forEach(el => el.setAttribute('style', el.getAttribute('style').replace(/[\s;]/g, '')));
-  copy.querySelectorAll('[class]').forEach(el => { el.classList.remove('just-ticked', 'just-unticked', 'just-swapped', 'just-opened', 'just-closed', 'arriving', 'flying', 'sliding'); });
+  copy.querySelectorAll('[class]').forEach(el => { el.classList.remove('just-ticked', 'just-unticked', 'just-swapped', 'just-resized', 'just-opened', 'just-closed', 'arriving', 'flying', 'sliding'); });
   ['class', 'style'].forEach(a => copy.querySelectorAll('[' + a + '=""]').forEach(el => el.removeAttribute(a)));
   return copy.innerHTML;
 });
