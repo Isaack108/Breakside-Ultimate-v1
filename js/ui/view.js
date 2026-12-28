@@ -14,6 +14,9 @@ export function setOpenLoadSlotKey(v){ openLoadSlotKey = v; }
 // On Today: the open part, as its date and key, and whether "Change today" is open.
 export let openPart = null;
 export function setOpenPart(v){ openPart = v; }
+// The question open in Today's notice line.
+export let openNotice = null;
+export function setOpenNotice(v){ openNotice = v; }
 export let changeOpen = false;
 export function setChangeOpen(v){ changeOpen = v; }
 export function closePanels(){ openSwapSlotKey = openLoadSlotKey = openPart = null; changeOpen = false; }

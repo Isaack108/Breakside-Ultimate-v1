@@ -27,6 +27,7 @@ import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
 import { activePanel, goBack, leaveForPrivacy, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
 import { loadReturnHistory } from './engine/time-away.js';
+import { newVersionReady } from './ui/notices.js';
 import { seasonCardWaiting } from './ui/season.js';
 import { paintSyncState } from './ui/sync-card.js';
 import { backToToday, dayForm, renderDay } from './ui/today.js';
@@ -216,10 +217,10 @@ setInterval(checkDateRollover, 60000);
 const OFFLINE_CAPABLE = 'serviceWorker' in navigator && (location.protocol === 'https:' ||
   (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]sw=1\b/.test(location.search)));
 const RUNNING_AS_APP = !!(navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
-// A new version is saved next to the running one and waits. Tapping the message
+// A new version is saved next to the running one and waits. Tapping the notice on Today
 // switches to it and reloads; otherwise it takes over once the app is closed.
 function offerUpdate(reg){
-  toast('A new version of the app is ready. Tap here to load it.', 'info', 20000, ()=>{
+  newVersionReady(()=>{
     const next = reg.waiting;
     if(!next){ location.reload(); return; }
     next.addEventListener('statechange', ()=>{ if(next.state === 'activated') location.reload(); });

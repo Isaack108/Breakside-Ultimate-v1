@@ -38,11 +38,16 @@ const PLAYER = {
   'daystatus2:2026-03-15': { level: 4, kind: 'game', off: false }
 };
 const EVENT = [{ id: 'ev', name: 'Northeast Regional Championships', type: 'Tournament', start: '2026-03-28', end: '2026-03-29', prepDays: 4, recoveryDays: 2, pointLength: null }];
+// Practices so close together that a lift has to follow one of them.
+const PRACTICES = { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-06-02', seasonPhase: 'preseason' },
+  ...Object.fromEntries(['09', '10', '12', '14'].map(n => ['daystatus2:2026-03-' + n, { level: 3, kind: 'practice', off: false }])), 'daystatus2:2026-03-15': { level: 0, off: false } };
+const EASY_WEEKS = { settings2: { ...PLAYER.settings2, foundationStart: '2025-06-02', checklistDateKeyedSince: '2025-06-02', seasonsSince: '2026-01-01', seasons: [{ start: '2025-12-01', end: '2026-03-01' }] }, progressionStart: '2025-06-02' };
 const LIMITS = { areas: { speed: 'skip', jumping: 'easy' }, skipEx: ['o4'], note: 'left hamstring', since: '2026-03-08' };
 const checkIn = answers => ({ 'readiness:2026-03-11': { logged: true, ...answers } });
 const on = day => ({ now: day + 'T17:10:00' });
 
 const tap = selector => page => page.locator(selector).first().click();
+const readNotice = tap('[data-role="notice"]');
 const steps = (...list) => async page => { for(const step of list) await step(page); };
 // The main button ignores a tap in the first half second after its words change.
 const settled = page => page.waitForTimeout(550);
@@ -83,8 +88,23 @@ const SCREENS = [
   { name: 'today-change', go: tap('#day-change') },
   { name: 'today-another-day', go: tab('plan', tap('.hp-day[data-date="2026-03-13"] .hp-day-head'), tap('.hp-day[data-date="2026-03-13"] [data-role="open-day"]')) },
   { name: 'today-practice', ...on('2026-03-10') },
+  { name: 'today-practice-warmed-up', ...on('2026-03-10'), go: steps(tap('#day-main'), settled, tap('#day-main'), settled) },
+  { name: 'today-practice-after', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-tick"]'), tap('[data-key="after"] [data-role="part-tick"]')) },
+  { name: 'today-practice-easy', ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } } },
+  { name: 'today-practice-lift', ...on('2026-03-10'), seed: PRACTICES },
   { name: 'today-game', ...on('2026-03-15') },
+  { name: 'today-pickup', seed: { 'daystatus2:2026-03-11': { level: 1, kind: 'practice', off: false } } },
+  { name: 'today-before-tournament', ...on('2026-03-26'), seed: { events: EVENT } },
+  { name: 'today-after-tournament', ...on('2026-03-30'), seed: { events: EVENT } },
+  { name: 'today-practice-before-tournament', ...on('2026-03-25'), seed: { events: EVENT, 'daystatus2:2026-03-25': { level: 3, kind: 'practice', off: false } } },
+  { name: 'today-rest', ...on('2026-03-16') },
+  { name: 'today-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }) },
+  { name: 'today-easy-resting', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#day-rest') },
+  { name: 'today-easy-ill', seed: checkIn({ feel: 1, freshness: 5, cause: 'ill' }) },
   { name: 'today-off', seed: { 'daystatus2:2026-03-11': { level: 0, off: true } } },
+  { name: 'today-notice-open', go: readNotice },
+  { name: 'today-new-version', go: steps(page => page.evaluate(async () => (await import('./js/ui/notices.js')).newVersionReady(() => {})), readNotice) },
+  { name: 'today-another-easy-week', ...on('2026-03-14'), seed: EASY_WEEKS, go: readNotice },
   { name: 'today-tournament', ...on('2026-03-28'), seed: { events: EVENT } },
   { name: 'today-all-done', go: tap('#day-all') },
   { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#day-all') },

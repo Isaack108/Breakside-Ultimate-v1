@@ -13,6 +13,7 @@ import { loadWeekData } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, toast } from './dom.js';
 import { banner, icon } from './icons.js';
+import { answersHtml, noticeHtml } from './notices.js';
 import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 
@@ -67,9 +68,9 @@ export async function showTestsWhen(el){
 }
 
 // The card on Today, on a good day for what is due.
-export const testDayHtml = d => !isTestDay(d) ? '' : '<div class="hp-ref-card"><h3>Good day to test</h3><div class="hp-sub" style="margin-top:0">' + esc(dueNote(testsDue())) +
-  (readinessCache[todayStr] && readinessCache[todayStr].logged ? '' : ' Check in first: test only if you feel fresh.') + ' Warm up as planned, then do it in place of today\'s sprints, jumps and landing drills, and tick those.</div>' +
-  '<div class="hp-btn-row"><button class="hp-btn primary" id="hp-dv-tests">Open the landing check and tests</button></div></div>';
+export const testDayHtml = d => !isTestDay(d) ? '' : noticeHtml('test-day', 'Good day to test', '<p>' + esc(dueNote(testsDue())) +
+  (readinessCache[todayStr] && readinessCache[todayStr].logged ? '' : ' Check in first: test only if you feel fresh.') + ' Warm up as planned, then do it in place of today\'s sprints, jumps and landing drills, and tick those.</p>' +
+  answersHtml([['data-open-tests', 'Open the landing check and tests']]));
 
 // ---------- render: the landing check and tests ----------
 export async function openTests(){

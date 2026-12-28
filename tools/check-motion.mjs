@@ -27,7 +27,7 @@ const SITE = 'http://127.0.0.1:' + server.address().port + '/';
 
 const PLAYER = { settings2: { tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive', plansSince: '2026-03-01' } };
 const browser = await chromium.launch();
-async function open({ still = false, record = false, iphone = false } = {}){
+async function open({ still = false, record = false, iphone = false, seed = PLAYER } = {}){
   const size = { width: 390, height: 844 };
   const context = await browser.newContext({ viewport: size, hasTouch: true, isMobile: true, reducedMotion: still ? 'reduce' : 'no-preference', timezoneId: 'America/New_York', locale: 'en-US',
     ...(record ? { recordVideo: { dir: OUT, size } } : {}) });
@@ -43,7 +43,7 @@ async function open({ still = false, record = false, iphone = false } = {}){
     const start = Element.prototype.animate;
     Element.prototype.animate = function(...a){ window.moved.push('a script'); return start.apply(this, a); };
     ['animationstart', 'transitionrun'].forEach(type => document.addEventListener(type, e => { if(e.target.getAnimations().some(a => a.effect.getComputedTiming().endTime > 0)) window.moved.push(e.animationName || e.propertyName); }, true));
-  }, { seed: PLAYER, iphone });
+  }, { seed, iphone });
   await page.goto(SITE + 'breakside.html');
   await page.waitForSelector('.day-title');
   return { context, page };
@@ -92,7 +92,7 @@ check('the main button walks through the whole day, and then goes', {}, async pa
     is(await ticks(page), i, 'the number of ticks');
   }
   is(await page.locator('#day-main').count(), 0, 'the number of main buttons at the end');
-  is(await page.locator('#day-parts .day-end').count(), 1, 'the number of teal blocks');
+  is(await page.locator('.flight .day-end').count(), 1, 'the number of teal blocks');
 });
 check('a double tap on the main button marks nothing the player has not seen', {}, async page => {
   await press(page, '#day-main'); await sleep(90); await press(page, '#day-main');
@@ -174,7 +174,9 @@ check('the flight ends within a second', {}, async page => {
   await page.waitForSelector('.day-end.flying');
   await settle(page);
   if(Date.now() - started > 1300) fail('it took ' + (Date.now() - started) + ' ms');
-  is(await page.textContent('#hp-said'), 'All 7 done.', 'what a screen reader hears');
+  is(await page.textContent('#hp-said'), '7 exercises done.', 'what a screen reader hears');
+  const at = await page.locator('.day-end').evaluate(el => el.getBoundingClientRect());
+  if(at.top < 0 || at.bottom > 764) fail('the block is ' + Math.round(at.top) + ' px down');
 });
 check('a tap ends the flight and still counts', {}, async page => {
   await allButOne(page);
@@ -183,10 +185,10 @@ check('a tap ends the flight and still counts', {}, async page => {
   await page.locator(BOX).last().click();
   await page.waitForSelector('.day-end.flying');
   await sleep(120);
-  await press(page, BOX, n - 1);
+  await page.locator(BOX).last().evaluate(el => { document.dispatchEvent(new Event('pointerdown')); el.click(); });
   await settle(page);
   is(await ticks(page), n - 1, 'the number of ticks after unticking the last one');
-  is(await page.locator('#day-parts .day-end').count(), 0, 'the number of teal blocks');
+  is(await page.locator('.flight .day-end').count(), 0, 'the number of teal blocks');
 });
 check('finishing the day from the week flies too', {}, async page => {
   await allButOne(page);
@@ -196,7 +198,7 @@ check('finishing the day from the week flies too', {}, async page => {
   if(!n) fail('nothing is left to tick');
   for(let i = 0; i < n; i++){ await left.first().click(); if(i < n - 1) await settle(page); }
   await page.waitForSelector('#hp-days .day-end.flying');
-  is(await page.textContent('#hp-said'), 'All 7 done.', 'what a screen reader hears');
+  is(await page.textContent('#hp-said'), '7 exercises done.', 'what a screen reader hears');
 });
 check('Edit brings the check-in to the top', {}, async page => {
   await page.click('#day-feel-line'); await page.click('#day-feel [data-q="feel"][data-v="4"]'); await page.click('#day-feel [data-q="freshness"][data-v="4"]');
@@ -215,13 +217,46 @@ check('the disc does not fly when a finished day is opened again', {}, async pag
   await page.locator('#day-all').evaluate(el => el.click());
   await page.waitForSelector('.day-end'); await settle(page);
   await page.click(PLAN); await page.click(TODAY);
-  is(await page.locator('#day-parts .day-end').count(), 1, 'the number of teal blocks');
+  is(await page.locator('.flight .day-end').count(), 1, 'the number of teal blocks');
   is(await page.locator('.flying').count(), 0, 'the number of flights');
+});
+
+// ---------- the other kinds of day ----------
+const day = more => ({ seed: { ...PLAYER, ...more } }), dock = page => page.locator('.dock .button').allTextContents().then(all => all.join('|'));
+const PRACTICE = day({ 'daystatus2:2026-03-11': { level: 3, kind: 'practice', off: false } }), EASY = day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } });
+const ringOn = page => page.locator('#day-parts [data-next]').evaluate(el => el.closest('.stop').querySelector('b').textContent);
+check('a practice day goes from the warm-up to the practice to the work after it', PRACTICE, async page => {
+  is(await dock(page), 'Start warm-up', 'the button'); await page.click('#day-main'); await settle(page); await sleep(SETTLED);
+  // Twice, as an excited finger would: the second tap must not open what comes after practice.
+  await press(page, '#day-main'); await sleep(90); await press(page, '#day-main'); await settle(page);
+  is(await ticks(page), 1, 'the number of parts ticked'); is(await page.locator('.stop [aria-expanded="true"]').count(), 0, 'the number of parts open');
+  is(await ringOn(page), 'Practice', 'the ring'); is(await dock(page), 'Start after-practice work', 'the button');
+  await sleep(SETTLED); await page.click('#day-main'); await settle(page);
+  is(await ticks(page), 1, 'the number of parts ticked'); is(await ringOn(page), 'After practice', 'the ring'); is(await dock(page), 'Mark after-practice work done', 'the button');
+  await sleep(SETTLED); await page.click('#day-main'); await settle(page);
+  is(await dock(page), '', 'the button at the end'); is(await page.locator('.day-end, .day-end-plain').count(), 0, 'the number of finishes');
+});
+check('Rest today closes the easy work, and Show the easy work brings it back', EASY, async page => {
+  is(await dock(page), 'Start mobility|Rest today', 'the buttons');
+  await page.click('#day-rest'); await settle(page);
+  is(await page.locator(BOX).count(), 0, 'the number of parts'); is(await dock(page), '', 'the buttons'); is(await page.locator('.stop b').count(), 1, 'the number of stops');
+  await page.reload(); await page.waitForSelector('#day-work'); await page.click('#day-work'); await settle(page);
+  is(await page.locator(BOX).count(), 3, 'the number of parts'); is(await dock(page), 'Start mobility|Rest today', 'the buttons');
+});
+check('a new version only fills the notice line, and keeps a weight being typed', day({ settings2: { ...PLAYER.settings2, seasonsSince: '2026-03-01', seasons: [{ start: '2026-06-01', end: '2026-08-01' }] } }), async page => {
+  is(await page.locator('.notice').count(), 0, 'the number of notices');
+  await page.locator(LINE).nth(1).click(); await settle(page); await page.locator('.stop [data-stepper="w"] [data-delta="1"]').first().click();
+  const typed = () => page.locator('.stop [data-stepper="w"] .hp-step-val, .stop [data-stepper="w"] input').first().evaluate(el => el.value || el.textContent), before = await typed();
+  await page.evaluate(async () => (await import('./js/ui/notices.js')).newVersionReady(() => { window.loaded = true; })); await settle(page);
+  is(await page.locator('.notice').textContent().then(t => t.startsWith('A new version is ready')), true, 'that the notice is there'); is(await typed(), before, 'the weight');
+  await page.click('[data-role="notice"]'); await settle(page); await page.click('[data-new-version]'); await page.waitForFunction(() => window.loaded);
+  is(await page.evaluate(() => Object.keys(localStorage).some(k => k.includes('overload') && localStorage[k].includes('"w"'))), true, 'that the weight was saved first');
 });
 
 // ---------- the same page, moving or not ----------
 // What a player does in a few minutes. Recorded, so each step waits to be seen.
 const tour = [
+  ['read the notice', page => page.click('[data-role="notice"]')], ['close the notice', page => page.click('[data-role="notice"]')],
   ['start', page => page.click('#day-main')], ['mark it done', page => page.click('#day-main')],
   ['close the next part', page => page.locator(LINE).nth(1).click()], ['tick it', page => page.locator(BOX).nth(1).click()],
   ['open another', page => page.locator(LINE).nth(2).click()], ['close it', page => page.locator(LINE).nth(2).click()],

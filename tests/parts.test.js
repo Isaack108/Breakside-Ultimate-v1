@@ -90,7 +90,7 @@ test('a practice has its landings inside the warm-up, and its Nordics after', as
   const app = await open();
   for(const date of [TUE, add(MON, 3)]) await app.setGame(date, 3);
   const parts = await partsOn(app, TUE);
-  assert.deepEqual(lines(parts), ['Before practice: g23 g24 g25 g17 g18 g20 g22 g26 g27', 'After practice: g1 g2', 'Recovery: g5 g7 g9']);
+  assert.deepEqual(lines(parts), ['Before practice: g23 g24 g25 g17 g18 g20 g22 g26 g27', 'After practice: g1 g2', 'Optional recovery: g5 g7 g9']);
   assert.deepEqual(parts.map(p => p.optional), [false, false, true]);
   // With every other part of the warm-up skipped, the landings still belong before practice.
   await app.setLimits({ areas: {}, skipEx: ['g23', 'g24', 'g25', 'g26', 'g27', 'g28'] });
@@ -111,21 +111,21 @@ test('a lift after practice keeps a warm-up of its own', async () => {
 test('a game the player set and a tournament are named apart', async () => {
   const app = await open();
   await app.setGame(WED, 3, 'game');
-  assert.deepEqual(lines(await partsOn(app, WED)), ['Before the game: g23 g24 g26 g27', 'Recovery: g5 g7 g9']);
+  assert.deepEqual(lines(await partsOn(app, WED)), ['Before the game: g23 g24 g26 g27', 'Optional recovery: g5 g7 g9']);
   await app.addEvent({ start: add(MON, 5), end: add(MON, 6) });
-  assert.deepEqual((await partsOn(app, add(MON, 5))).map(p => p.name), ['Before your first game', 'Recovery']);
+  assert.deepEqual((await partsOn(app, add(MON, 5))).map(p => p.name), ['Before your first game', 'Optional recovery']);
 });
 
-test('an Easy day opens with mobility, which isn\'t called Recovery twice', async () => {
+test('an Easy day opens with mobility, which isn\'t called recovery twice', async () => {
   const app = await open();
   await app.setGame(TUE, 3);
   await reach(app, TUE);
   await app.checkIn(TUE, 'easy');
-  assert.deepEqual(lines(await partsOn(app, TUE)), ['Mobility: g5', 'Before practice: g25', 'Recovery: g7 g9']);
+  assert.deepEqual(lines(await partsOn(app, TUE)), ['Mobility: g5', 'Before practice: g25', 'Optional recovery: g7 g9']);
   // Ticking mobility sends it back to its place on the day. It stays a part of its own there.
   await app.tick(TUE, r => r.ex.id === 'g5');
   const ticked = await partsOn(app, TUE);
-  assert.deepEqual(lines(ticked), ['Before practice: g25', 'Mobility: g5', 'Recovery: g7 g9']);
+  assert.deepEqual(lines(ticked), ['Before practice: g25', 'Mobility: g5', 'Optional recovery: g7 g9']);
   assert.deepEqual(ticked.map(p => [p.key, p.done, p.total]), [['before', 0, 1], ['mobility', 1, 1], ['recovery', 0, 2]]);
   await reach(app, add(TUE, 6));
   assert.deepEqual((await partsOn(app, TUE)).map(p => p.key), ticked.map(p => p.key));

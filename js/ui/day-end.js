@@ -1,40 +1,85 @@
-// What today shows once everything on it is ticked, and which exercise comes next.
+// Which part of today comes next, and what it shows once nothing is left.
+import { dayState, levelSet } from '../engine/calendar.js';
 import { limits } from '../engine/limits.js';
-import { hasSoreSpot, hasUpperSpot, opensLimits, saidIll, saidPain } from '../engine/readiness.js';
+import { partsOf } from '../engine/parts.js';
+import { HAMSTRING_CAT } from '../engine/practice.js';
+import { hasSoreSpot, hasUpperSpot, isEasyScale, opensLimits, saidIll, saidPain } from '../engine/readiness.js';
 import { readinessCache, settings, todayStr } from '../storage/state.js';
 import { $ } from './dom.js';
 import { buzz } from './haptics.js';
-import { fly, glideTo } from './motion.js';
+import { flyOnceSeen, glideTo } from './motion.js';
 
+const isEasyDay = d => isEasyScale(d.readinessScale.scale);
+// A sore spot can leave mobility alone on a day, and there it is the day's work.
+const onlyRecovery = d => !!d.rows && !hasSoreSpot(d) && d.rows.every(r=>r.color === 'green');
+// What a day is to the player, first match first. `d.session` is a practice, a game or an event's day.
+export function kindOfDay(d){
+  // Near a tournament the status names its window, even on a day marked off.
+  const { source } = d.status, isOff = d.status.isOff || dayState(d.dateStr) === 'off';
+  return source === 'event' ? 'event' : isOff ? 'off' : d.session ? 'session' : source === 'recovery' ? 'recovery' : d.isRest && source !== 'taper' ? 'rest' :
+    isEasyDay(d) && d.cls !== 'semi' ? 'easy' : source === 'taper' ? 'taper' : d.cls === 'semi' ? 'pickup' : onlyRecovery(d) ? 'recovery' : 'training';
+}
 // Practice and game days are left out: some of their work waits until after it, or is optional,
-// and the app can't know whether it has been played.
-export const isTrainingToday = d => d.dateStr === todayStr && !d.status.isOff && !d.isRest && d.cls !== 'blocked' && d.cls !== 'semi';
+// and the app can't know whether it has been played. All the work of the days just before a tournament is here.
+export const isTrainingToday = d => d.dateStr === todayStr && ['training', 'easy', 'taper'].indexOf(kindOfDay(d)) >= 0;
 // Today's check-in form, which may hold answers that aren't saved yet.
 let form = null;
 export function answersSoFar(f){ form = f; }
+const unsavedOn = d => form && form.date === d.dateStr ? form.state : null;
+// An Easy day for someone ill or hurt. The advice there can be not to train at all, not even the easy
+// work, so nothing on the screen may ask for it.
+export function restComesFirst(d){
+  const said = [readinessCache[d.dateStr], unsavedOn(d)], away = ((settings.timeAway || {})[d.dateStr] || {}).why;
+  return d.dateStr === todayStr && isEasyDay(d) && (said.some(r=>saidPain(r) || saidIll(r)) || away === 'ill' || away === 'injured' || (!!d.back && !!(d.back.ill || d.back.hurt)));
+}
 const toughDay = d => {
-  const said = readinessCache[d.dateStr], back = d.back, unsaved = form && form.date === d.dateStr ? form.state : null;
+  const said = readinessCache[d.dateStr], back = d.back, unsaved = unsavedOn(d);
   return (!!unsaved && (opensLimits(unsaved) || saidIll(unsaved))) || saidPain(said) || saidIll(said) || hasSoreSpot(d) || hasUpperSpot(d) ||
     (!!back && !!(back.hurt || back.ill || back.level || back.weeks)) ||
     limits().since === d.dateStr || settings.limitsRaisedOn === d.dateStr;
 };
+
+// ---------- what is left ----------
+const isPartDone = p => p.done === p.total;
+export const isBeforeSession = p => p.key.indexOf('before') === 0;
+// Mobility is optional, but it is the warm-up of a day that is only easy work.
+export const opensDay = (d, parts) => parts.find(p=>p.key === 'mobility' && (isEasyDay(d) || !parts.some(x=>/^(?:warm-up|landings|before)/.test(x.key)))) || null;
+// Whether the practice or game is over: these, a lift's own warm-up among them, are never done before it. Ankles and arm care can be, in the morning.
+export const sessionOver = (d, parts) => !!d.session && parts.some(p=>p.rows.some(r=>r.checked && (r.catKey === HAMSTRING_CAT || r.color === 'orange' || r.catKey === 'warm_up')));
+// The parts the app asks for that aren't done, in order. Recovery never is, nor is mobility once other work has
+// started. A practice day near a tournament still has a throwing drill, but the advice there is to add nothing.
+export function workLeft(d, parts){
+  const first = parts.some(p=>!p.optional && p.done) ? null : opensDay(d, parts), over = sessionOver(d, parts);
+  const left = parts.filter(p=>!isPartDone(p) && !p.optional && (!d.session || (isBeforeSession(p) ? !over : p.rows[0].color !== 'skill')));
+  return first && !isPartDone(first) ? [first].concat(left) : left;
+}
+// Whether today asks for work at all: not at rest, nor for someone ill or hurt, nor an Easy practice or pickup,
+// where the advice is to throw and walk through only, or stay home.
+export function asksForWork(d){
+  const kind = kindOfDay(d);
+  return d.dateStr === todayStr && ['off', 'rest', 'recovery'].indexOf(kind) < 0 && !restComesFirst(d) && !(isEasyDay(d) && (kind !== 'easy' || levelSet(d.dateStr) > 0));
+}
 // 'done' is the teal block, 'plain' one line: never a celebration after pain or illness.
 export function dayEnd(d, rows){
-  if(!isTrainingToday(d) || rows.every(r=>r.color === 'green') || !rows.every(r=>r.checked)) return '';
-  return toughDay(d) ? 'plain' : 'done';
+  if(!isTrainingToday(d)) return '';
+  const parts = partsOf(d, rows), asked = parts.filter(p=>!p.optional), all = asked.length ? asked : [opensDay(d, parts)].filter(Boolean);
+  return !all.length || !all.every(isPartDone) ? '' : toughDay(d) ? 'plain' : 'done';
 }
-// The first exercise that isn't ticked. Recovery is optional, so it is never next.
+// The first exercise that isn't ticked, in Plan's list. A practice or game day has none: only Today shows when it is.
 export function nextUp(d, rows){
-  const next = isTrainingToday(d) && rows.find(r=>!r.checked && r.color !== 'green');
-  return next ? next.slotKey : null;
+  const part = isTrainingToday(d) && asksForWork(d) && workLeft(d, partsOf(d, rows))[0];
+  return part ? part.rows.find(r=>!r.checked).slotKey : null;
 }
+
+// ---------- a finished day ----------
+const tickedIn = rows => rows.filter(r=>r.checked).length;
 
 // The disc's trail is drawn in a 320 by 132 space and stretched to the block.
 export function dayEndHtml(d, rows){
   const end = dayEnd(d, rows);
   if(!end) return '';
   if(end === 'plain') return '<div class="day-end-plain" data-part="day-end">Day done.</div>';
-  return dayEndBlock(rows.length);
+  return dayEndBlock(tickedIn(rows));
 }
 export function dayEndBlock(done){
   return '<div class="day-end" data-part="day-end">' +
@@ -44,18 +89,19 @@ export function dayEndBlock(done){
 }
 
 const TABS = 80;   // px at the bottom of the screen that the tabs cover
-// The disc flies only for the tap that finished the day, on this phone.
+// The disc flies only for the tap that finished the day, on this phone. `rows` are as they were before the tap,
+// so optional recovery ticked later doesn't fly it again.
 let finishedBy = null;
-export function tapped(dateStr){ finishedBy = dateStr; $('#hp-said').textContent = ''; }
+export function tapped(d, rows){ finishedBy = dayEnd(d, rows) ? null : d.dateStr; $('#hp-said').textContent = ''; }
 export function celebrate(box, d, rows){
   if(finishedBy !== d.dateStr) return;
   finishedBy = null;
   const end = dayEnd(d, rows), block = $('[data-part="day-end"]', box);
   if(!block) return;
-  $('#hp-said').textContent = end === 'done' ? 'All ' + rows.length + ' done.' : block.textContent;   // for a screen reader
+  $('#hp-said').textContent = end === 'done' ? tickedIn(rows) + (tickedIn(rows) === 1 ? ' exercise' : ' exercises') + ' done.' : block.textContent;   // for a screen reader
   const at = block.getBoundingClientRect();
   if(at.top < 0 || at.bottom > window.innerHeight - TABS) glideTo(block, 'center');
   if(end !== 'done') return;
   buzz('done');
-  fly(block);
+  flyOnceSeen(block);
 }

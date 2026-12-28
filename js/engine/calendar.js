@@ -59,7 +59,7 @@ export function getEffectiveStatus(dateStr){
     if(evPhase.phase==='event'){
       return { level:5, isOff:false, meta:GAME_LEVELS[5], source:'event',
         chipLabel: ev.type + ': ' + ev.name,
-        note: ev.type + ' — treat this as max intensity. Training stays recovery-only around it.' };
+        event:ev, note: ev.type + ' — treat this as max intensity. Training stays recovery-only around it.' };
     }
     if(evPhase.phase==='taper'){
       const daysOut = daysBetween(dateStr, ev.start);
@@ -68,7 +68,7 @@ export function getEffectiveStatus(dateStr){
         note:'Resting up for ' + ev.name + ' — no lifts or hard work, so you arrive fresh. Easy throwing stays in.' };
     }
     if(evPhase.phase==='recovery'){
-      return { level:4, isOff:false, meta:{green:2, blocksHeavy:true, buffersRed:true, buffersOrange:true}, source:'recovery',
+      return { level:4, isOff:false, meta:{green:2, blocksHeavy:true, buffersRed:true, buffersOrange:true}, source:'recovery', event:ev,
         chipLabel:'Recovery from ' + ev.name,
         note:'Recovering from ' + ev.name + ' — kept light regardless of what the calendar would normally schedule.' };
     }

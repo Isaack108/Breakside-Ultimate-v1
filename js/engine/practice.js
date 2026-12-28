@@ -11,7 +11,7 @@ export const SESSION_WARM_UP = 'session_warm_up', HAMSTRING_CAT = 'posterior_cha
 export const BALANCE_PART = 'g25';
 // The parts in order. Easy runs take the place of the build-ups when a limit rules those out.
 const PARTS = [['g23'], ['g24'], [BALANCE_PART], ['g26'], ['g27', 'g28']];
-const BALANCE_SLOT = 2, EASY_RUNS = 'g28';
+const BALANCE_SLOT = 2, WARM_UP_RUNS = 'g27', EASY_RUNS = 'g28';
 const partOf = id => PARTS.findIndex(ids=>ids.indexOf(id) >= 0);
 export const samePart = (a, b) => partOf(a) >= 0 && partOf(a) === partOf(b);
 
@@ -44,6 +44,13 @@ export const isTournament = d => d.session === 'game' && !playsOn(d.dateStr);
 
 const TEAM_WARM_UP = ' If your team runs its own warm-up, jog first, or add the balance and any landings after the team\'s running. Tick the parts the team\'s covers.';
 const laterGames = runs => 'Before each later game: 4–5 minutes of jogging and mobility, then two ' + runs;
+// The same from the warm-up the day has left, once a check-in, a limit or easing back has changed it. '' with no
+// warm-up: then the advice is to throw and walk through only. `hurt` leaves out the build-ups, which may have been
+// ticked before the player said so.
+export function laterGamesText(rows, hurt = false){
+  const has = id => rows.some(r=>r.catKey === SESSION_WARM_UP && r.ex.id === id), runs = has(EASY_RUNS) ? 'easy runs' : has(WARM_UP_RUNS) && !hurt ? 'build-ups' : '';
+  return !rows.some(r=>r.catKey === SESSION_WARM_UP) ? '' : runs ? laterGames(runs) + '.' : laterGames('').split(', then')[0] + '.';
+}
 // Puts the Nordic dose on a day's rows, and says when to do each part around the session.
 export function doseSession(rows, d){
   const parts = rows.filter(r=>r.catKey === SESSION_WARM_UP), first = parts[0], last = parts[parts.length - 1];

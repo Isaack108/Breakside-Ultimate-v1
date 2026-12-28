@@ -1,13 +1,13 @@
 // The words on Today: the day's name and the line under it, an exercise's dose split into a big
 // number and what goes with it, which notes stay in sight, and what the main button does next.
 import { TRAINABLE, estMinutes } from '../data.js';
-import { addDays, parseISODate } from '../util.js';
+import { addDays, daysBetween, parseISODate } from '../util.js';
 import { todayStr } from '../storage/state.js';
 import { sessionOn } from '../engine/calendar.js';
 import { equipmentNeeded, hasGym, needsField, onDay } from '../engine/equipment.js';
 import { isEasyScale } from '../engine/readiness.js';
 import { THROWING_CAT } from '../engine/throwing.js';
-import { isTrainingToday } from './day-end.js';
+import { asksForWork, isBeforeSession, kindOfDay, restComesFirst, sessionOver, workLeft } from './day-end.js';
 
 // ---------- the day ----------
 const rowsOf = (rows, color) => rows.filter(r=>r.color === color);
@@ -18,15 +18,13 @@ function pillarDay(rows){
   if(cardio.length && estMinutes(cardio) >= estMinutes(skill)) return 'Conditioning day';
   return skill.every(r=>r.catKey === THROWING_CAT) ? 'Throwing day' : 'Skills day';
 }
+const NAMES = { off: 'Day off', recovery: 'Recovery day', rest: 'Rest day', taper: 'Resting up', pickup: 'Pickup day', easy: 'Easy day' };
 export function dayTitle(d, rows){
-  if(d.status.isOff) return 'Day off';
-  if(d.status.source === 'event') return 'Event day';
-  if(d.session) return d.session === 'game' ? 'Game day' : 'Practice day';
-  if(d.cls === 'blocked') return 'Game or practice';
-  if(d.isRest) return 'Rest day';
-  if(d.cls === 'semi') return 'Pickup day';
-  if(rows.some(r=>TRAINABLE.indexOf(r.color) >= 0)) return isEasyScale(d.readinessScale.scale) ? 'Easy day' : pillarDay(rows);
-  return isEasyScale(d.readinessScale.scale) ? 'Easy day' : rowsOf(rows, 'prevention').length ? 'Injury prevention' : 'Recovery day';
+  const kind = kindOfDay(d);
+  if(kind === 'event') return !d.status.event.type || d.status.event.type === 'Other' ? 'Event day' : d.status.event.type;
+  if(kind === 'session') return d.session === 'game' ? 'Game day' : 'Practice day';
+  if(NAMES[kind]) return NAMES[kind];
+  return rows.some(r=>TRAINABLE.indexOf(r.color) >= 0) ? pillarDay(rows) : 'Injury prevention';
 }
 // "Practice is tomorrow." for a session in the next three days, or ''.
 const SOON = 3;
@@ -37,12 +35,31 @@ function nextSession(dateStr){
   }
   return '';
 }
-// How long the day takes and where, in `strong` and the words after it. Nothing on a day off, a rest day, or
-// one whose practice or game is the session.
-export function dayLine(d, rows){
-  if(d.status.isOff || d.isRest || d.cls === 'blocked' || !rows.length) return { strong: '', rest: '' };
+// What the day asks for, in `strong` and the words after it: how long, where, and around what. `resting` is
+// an Easy day the player chose to rest on.
+const lineOf = (strong, rest = '') => ({ strong, rest });
+const minutesOf = parts => estMinutes(parts.flatMap(p=>p.rows));
+const inDays = n => n + (n === 1 ? ' day' : ' days');
+export function dayLine(d, rows, parts, resting){
+  const kind = kindOfDay(d), { event, daysOut } = d.status;
+  if(restComesFirst(d)) return lineOf(resting ? 'Resting today.' : 'Rest comes first.', ' Read the notes below.');
+  if(resting) return lineOf('Resting today.', ' This counts.');
+  if(kind === 'event') return lineOf(event.name + '.', event.end > event.start ? ' Day ' + (daysBetween(event.start, d.dateStr) + 1) + ' of ' + (daysBetween(event.start, event.end) + 1) + '.' : '');
+  if(kind === 'off') return lineOf('Nothing is planned.', rows.length ? ' The work here is optional.' : '');
+  if(kind === 'recovery') return lineOf('This counts.', event ? ' You are recovering from ' + event.name + '.' : '');
+  if(kind === 'rest') return lineOf('This counts.');
+  if(kind === 'session') return isEasyScale(d.readinessScale.scale) ? lineOf('') : aroundSession(d, parts);
+  if(!rows.length) return lineOf('');
+  if(kind === 'easy') return lineOf('About ' + minutesOf(parts.filter(p=>!p.optional || p.key === 'mobility')) + ' min of easy work, or rest.', ' Both count.');
+  if(kind === 'taper') return lineOf(inDays(daysOut) + ' to ' + event.name + '.', ' About ' + minutesOf(parts.filter(p=>!p.optional)) + ' min, with no lifts or hard work, so you arrive fresh.');
   const field = rows.some(r=>needsField(r.ex)), gym = rows.some(r=>(r.color === 'orange' || r.color === 'blue') && equipmentNeeded(r.ex)) && onDay(d.dateStr, hasGym);
   return { strong: 'About ' + estMinutes(rows) + ' min', rest: (field && gym ? ', on the field and in the gym' : field ? ' on the field' : gym ? ' in the gym' : '') + '.' + (nextSession(d.dateStr) ? ' ' + nextSession(d.dateStr) : '') };
+}
+
+function aroundSession(d, parts){
+  const name = d.session === 'game' ? 'the game' : 'practice', own = parts.filter(p=>!p.optional), before = own.filter(isBeforeSession), after = own.filter(p=>!isBeforeSession(p));
+  return before.length ? lineOf('About ' + minutesOf(before) + ' min before ' + name, after.length ? ' and ' + minutesOf(after) + ' after.' : '.')
+    : after.length ? lineOf('About ' + minutesOf(after) + ' min after ' + name + '.') : lineOf('This counts as your session.');
 }
 
 // ---------- a dose ----------
@@ -64,21 +81,29 @@ const ORDER_ONLY = [/^Do (?:first|second|third|last)(?: \([^)]*\))?$/, /^Easy pa
   /^Accelerations only for now$/, /^Relaxed flying sprints come after \d+ trained weeks? and \d+ acceleration sessions?$/];
 export const isOrderOnly = note => note.split(/\. /).every(s=>ORDER_ONLY.some(re=>re.test(s.replace(/\.$/, ''))));
 
+// What is left of a note without what the path shows by its order: that the warm-up comes before the practice, and
+// what to do before a tournament's later games, which has a stop of its own.
+export const offPath = note => note.replace(/^Before (?:practice|the game|your first game)(?:\. ?|$)/, '').replace(/^Before each later game: .*$/, '');
+
 // ---------- the main button ----------
 // Ticking these brings back work that a safety rule holds back: all-out sprints, jumps and hard cuts after
 // an injury or a long break, and hard throwing after a sore arm. Their notes say to leave them unticked if
 // anything hurts, so only the player's own tick will do.
 export const liftsALimit = (d, r) => (r.catKey === 'acceleration' && !!d.back && !!(d.back.hurt || d.back.needsRuns)) || (r.catKey === THROWING_CAT && d.throwStep < 0);
-const isDone = p => p.done === p.total;
 const isGated = (d, p) => p.rows.some(r=>!r.checked && liftsALimit(d, r));
-const inWords = p => p.rows.length > 1 || p.name !== p.rows[0].ex.name ? p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name;
+const inWords = p => p.key.indexOf('after') === 0 ? p.name.replace(/^After (?:the )?/, 'after-') + ' work' : p.rows.length > 1 || p.name !== p.rows[0].ex.name ? p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name;
 // What the button offers, or null for none: { does, key, label, next }. `open` is the part that is open.
 export function mainAction(d, parts, open){
-  if(!isTrainingToday(d) || isEasyScale(d.readinessScale.scale)) return null;
-  const todo = parts.filter(p=>!p.optional && !isDone(p)), at = todo.findIndex(p=>p.key === open);
+  if(!asksForWork(d)) return null;
+  const todo = workLeft(d, parts), at = todo.findIndex(p=>p.key === open);
   if(!todo.length) return null;
-  if(at < 0) return { does: 'open', key: todo[0].key, label: (parts.some(p=>!p.optional && p.done) ? 'Resume: ' : 'Start ') + inWords(todo[0]) };
-  const now = todo[at], next = todo[at + 1] || todo.find((p, i)=>i < at && !isGated(d, p)) || null;
-  if(!isGated(d, now)) return { does: 'tick', key: now.key, label: 'Mark ' + (now.rows[0].color === 'orange' ? 'all sets of ' : '') + inWords(now) + ' done', next: next && next.key };
+  // Work after a practice or game is named by that until it has begun, and is never opened by finishing the warm-up.
+  const waits = p => !!d.session && !isBeforeSession(p) && !sessionOver(d, parts);
+  // Said right above the button, because a tired player reads only that.
+  const wait = p => waits(p) ? { wait: 'After ' + (d.session === 'game' ? 'the game' : 'practice') + ', not before' } : {};
+  if(at < 0) return { ...wait(todo[0]), does: 'open', key: todo[0].key, label: waits(todo[0]) ? 'Start after-' + (d.session === 'game' ? 'game' : 'practice') + ' work' :
+    (parts.some(p=>p.done && (!p.optional || p.key === 'mobility')) ? 'Resume: ' : 'Start ') + (isBeforeSession(todo[0]) ? 'warm-up' : inWords(todo[0])) };
+  const now = todo[at], after = todo[at + 1] || todo.find((p, i)=>i < at && !isGated(d, p)) || null, next = after && isBeforeSession(now) !== isBeforeSession(after) ? null : after;
+  if(!isGated(d, now)) return { ...wait(now), does: 'tick', key: now.key, label: 'Mark ' + (now.rows[0].color === 'orange' ? 'all sets of ' : '') + (isBeforeSession(now) ? 'warm-up' : inWords(now)) + ' done', next: next && next.key };
   return next && { does: 'open', key: next.key, label: 'Next: ' + inWords(next) };
 }

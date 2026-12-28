@@ -85,7 +85,8 @@ async function newDevice(t, { offlineCopy = false } = {}){
         };
       }, date + 'T12:00');
     },
-    drawn(){ return this.page.waitForSelector('#day-parts'); },
+    // A rest day has a name but no parts.
+    drawn(){ return this.page.waitForSelector('.day-title'); },
     async signIn(player){
       await limited('signing in', this.page.evaluate(async who => {
         const { Sync, syncInit } = await import('/js/storage/sync.js');

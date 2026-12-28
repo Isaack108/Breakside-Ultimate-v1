@@ -18,14 +18,14 @@ import {
 } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
 import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } from '../engine/practice.js';
-import { BUILD_UPS, changesDay, hasSoreSpot, isLighterScale, isTrimmed } from '../engine/readiness.js';
+import { BUILD_UPS, changesDay, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
 import { extraSwaps } from '../engine/speed.js';
 import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '../engine/taper.js';
 import { ARM_CARE, doseThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, volFor } from '../engine/volume.js';
 import { tickRows } from '../engine/week.js';
-import { dayEndHtml, nextUp, tapped } from './day-end.js';
+import { dayEndHtml, kindOfDay, nextUp, restComesFirst, tapped } from './day-end.js';
 import { $, $$, toast } from './dom.js';
 import { effortNote, effortText, HOW_HARD } from './effort.js';
 import { buzz, feelTap } from './haptics.js';
@@ -110,8 +110,10 @@ function resultChips(d, comp = scoreOn(d.dateStr)){
 
 // What Today says about the day besides its name and its parts, or ''.
 export const dayFactsHtml = d => onDay(d.dateStr, ()=>{
-  const off = d.status.isOff, red = (d.rows || []).filter(r=>r.color === 'red');
-  return (d.status.chipLabel && !off ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
+  const kind = kindOfDay(d), red = (d.rows || []).filter(r=>r.color === 'red');
+  // Left out where the day's name and line, or the practice on its path, already say it.
+  const said = ['off', 'event', 'recovery', 'taper', 'pickup'].indexOf(kind) >= 0 || (kind === 'session' && d.status.source === 'manual');
+  return (d.status.chipLabel && (!said || restComesFirst(d)) ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
     (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) +
     (isDayLocked(d.dateStr) ? chip('Workout kept', icon('lock', 's')) : '') + resultChips(d);
 });
@@ -121,6 +123,16 @@ export function dayNoteText(d){
   return [windowNote(d), lacksNote(d), d.isRest ? '' : taperNote(d) || deloadNote(d)].filter(Boolean).join(' ') || null;
 }
 // What the day is without, if the player said so (see substitute.js).
+const LIFT_AFTER = 'A short lift is added after it because no better day was free this week.';
+const PICKUP = 'The pickup is not the whole workout, so the work below still counts.', PLAY_LATER = 'Do the sprints, landings, jumps and hard cuts before you play, while you are fresh.';
+const isWorkFirst = d => (d.rows || []).some(r=>r.color === 'red' || r.catKey === LANDING_CAT || (TRAINABLE.indexOf(r.color) >= 0 && isHardWork(r.ex)));
+// The part of it that Today's name, line and path don't show, or ''. On an Easy day a pickup is only for walking through.
+export function dayKeptNote(d){
+  const kind = kindOfDay(d);
+  if(kind === 'off') return '';
+  return [kind === 'session' && d.counts.orange > 0 && (d.rows || []).some(r=>r.color === 'orange') ? LIFT_AFTER.replace('it', d.session === 'game' ? 'the game' : 'practice') : '',
+    d.cls === 'semi' && !isEasyScale(d.readinessScale.scale) && (d.rows || []).length ? PICKUP + (isWorkFirst(d) ? ' ' + PLAY_LATER : '') : '', lacksNote(d), d.isRest ? '' : taperNote(d) || deloadNote(d)].filter(Boolean).join(' ');
+}
 const lacksNote = d => [d.noField ? 'No field: no sprints, hard cuts, games or disc work here.' : '',
   d.noLifts ? 'No lift here: it is on another day if a safe one was free.' : '',
   d.gear ? 'No gym: ' + (d.gear === 'none' ? 'nothing here needs equipment.' : 'nothing here needs more than dumbbells.') : ''].filter(Boolean).join(' ');
@@ -134,9 +146,8 @@ function windowNote(d){
     (warmUp ? 'Do the warm-up below first' + (nordics ? ', and the Nordics and Copenhagens after it ends' : '') +
         (rows.some(r=>r.catKey === 'ankle_calf') ? '. The ankle work can follow; the Recovery work is optional.' : '. The Recovery work is optional.')
       : pillarCount(d, 'prevention') ? 'Do the injury prevention work below; the Recovery work is optional.' : 'The Recovery work below is optional.') +
-    (d.counts.orange > 0 ? ' A short lift is added after it because no better day was free this week.' : '');
-  if(d.cls==='semi') return 'Casual pickup day — the pickup is not the whole workout, so the work below still counts.' +
-    (rows.some(r=>r.color === 'red' || r.catKey === LANDING_CAT || (TRAINABLE.indexOf(r.color) >= 0 && isHardWork(r.ex))) ? ' Do the sprints, landings, jumps and hard cuts before you play, while you are fresh.' : '');
+    (d.counts.orange > 0 ? ' ' + LIFT_AFTER : '');
+  if(d.cls==='semi') return 'Casual pickup day — ' + PICKUP.replace('The', 'the') + (isWorkFirst(d) ? ' ' + PLAY_LATER : '');
   return null;
 }
 
@@ -265,8 +276,8 @@ export function wireExerciseRows(container, d, rows, rerender){
       ev.stopPropagation();
       const on = !(checklistCache[dateStr] || new Set()).has(slotKey);
       buzz('tick');
+      if(on) tapped(d, rows);
       await tickRows(d, rows, rows.filter(r=>r.slotKey === slotKey), on);
-      if(on) tapped(dateStr);
       rerender();
     };
     feelTap(chk);

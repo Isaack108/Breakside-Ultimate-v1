@@ -6,6 +6,7 @@ import { askSeasonLater, changePostWeeks, movedSeason, postSeasonNow, previewSea
 import { returnAhead } from '../engine/time-away.js';
 import { $, $$, choose, toast } from './dom.js';
 import { icon } from './icons.js';
+import { answersHtml, noticeHtml } from './notices.js';
 import { openPage, rerenderActive } from './panels.js';
 
 export const phaseName = phase => SEASON_PHASES[phase].label;
@@ -20,11 +21,10 @@ export function seasonCardHtml(){
   cardShown = seasonDue();
   if(!cardShown) return '';
   const again = seasonsGiven().length > 0;
-  return '<div class="hp-ref-card" id="hp-season-card"><h3>When is your ' + (again ? 'next ' : '') + 'season?</h3>' +
-    '<div class="hp-sub" style="margin-top:0">The plan builds strength in the off-season, adds speed and conditioning in the 8 weeks before your season, and lifts less during it. ' +
-      (again ? 'Your last season is over. ' : '') + 'Rough dates are fine: to change them, remove the season and add it again.</div>' +
-    '<div class="hp-readiness-buttons stack" role="group"><button type="button" class="hp-readiness-btn-option" data-season-open>Add season dates</button>' +
-      '<button type="button" class="hp-readiness-btn-option" data-season-later>Not sure</button></div></div>';
+  return noticeHtml('season', 'When is your ' + (again ? 'next ' : '') + 'season?',
+    '<p>The plan builds strength in the off-season, adds speed and conditioning in the 8 weeks before your season, and lifts less during it. ' +
+      (again ? 'Your last season is over. ' : '') + 'Rough dates are fine: to change them, remove the season and add it again.</p>' +
+    answersHtml([['data-season-open', 'Add season dates'], ['data-season-later', 'Not sure']]));
 }
 export function wireSeasonCard(el){
   const add = $('[data-season-open]', el), later = $('[data-season-later]', el);
@@ -48,17 +48,17 @@ function clashText(post){
 }
 const ADD_WEEK = 'Take another week', READY = 'I\'m ready';
 let askShown = false;
+// Whether this is the question, which can wait in the notice line, or what the week asks for, which always shows.
+export const asksEasyWeek = () => !!(postSeasonNow() || {}).ask;
 export function postSeasonCardHtml(){
   const post = postSeasonNow();
   askShown = !!post && post.ask;
   if(!post) return '';
   const back = returnAhead(post.run, post.until);
-  return '<div class="hp-ref-card" id="hp-post-card"><h3>' + (post.ask ? 'Do you need another easy week?' : post.weeks > 1 ? 'Easy week ' + post.week + ' of ' + post.weeks : 'An easy week') + '</h3>' +
-    '<div class="hp-sub" style="margin-top:0">' + (post.ask
-      ? 'Still sore, tired or carrying an injury? Take one. If not, training starts again on ' + nextMonday(post) + ', with ' + thenText(back) + '.' + clashText(post)
-      : (post.why === 'held' ? 'This week stays easy until ' : 'Your season is over, so rest until ') + formatShort(post.until) + '. See a physio about anything that still hurts. You can skip the lift and the aerobic work, but keep the short prevention work. Then ' + (back === 1 ? 'comes ' : 'come ') + thenText(back) + '.') + '</div>' +
-    (post.ask ? '<div class="hp-readiness-buttons stack" role="group"><button type="button" class="hp-readiness-btn-option" data-post="1">' + ADD_WEEK + '</button>' +
-      '<button type="button" class="hp-readiness-btn-option" data-post="0">' + READY + '</button></div>' : '') + '</div>';
+  if(post.ask) return noticeHtml('easy-week', 'Do you need another easy week?', '<p>Still sore, tired or carrying an injury? Take one. If not, training starts again on ' + nextMonday(post) + ', with ' + thenText(back) + '.' + esc(clashText(post)) + '</p>' +
+    answersHtml([['data-post="1"', ADD_WEEK], ['data-post="0"', READY]]));
+  return '<div class="hp-ref-card" id="hp-post-card"><h3>' + (post.weeks > 1 ? 'Easy week ' + post.week + ' of ' + post.weeks : 'An easy week') + '</h3>' +
+    '<div class="hp-sub" style="margin-top:0">' + ((post.why === 'held' ? 'This week stays easy until ' : 'Your season is over, so rest until ') + formatShort(post.until) + '. See a physio about anything that still hurts. You can skip the lift and the aerobic work, but keep the short prevention work. Then ' + (back === 1 ? 'comes ' : 'come ') + thenText(back) + '.') + '</div></div>';
 }
 export function wirePostSeason(el, redraw){
   $$('[data-post]', el).forEach(b=>{ b.onclick = async ()=>{

@@ -6,6 +6,24 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### A day asks only for what is safe to do on it
+
+Decided 2026-12-28, in Phase 4's eighth pull request ([plan](plans/phase-4-today-other-days.md)). Our judgment, within the [screen map](specs/screen-map.md#other-kinds-of-day). The owner approved it on 2026-12-28.
+
+- **On a practice or game day the main button stops at the session.** Finishing the warm-up opens nothing. *Start after-practice work* is a tap of its own, so Nordics and lifts are never opened before the practice by marking the warm-up done.
+- **A ticked Nordic, Copenhagen or lift means the session is over,** and the warm-up is no longer offered. Ankles and arm care don't, because they can be done in the morning.
+- **The button never offers a throwing drill on a practice day.** Near a tournament the plan still has one, but the advice there is not to add to practice.
+- **Nothing asks an ill or hurt player for easy work.** On an Easy day after pain or illness, said in the check-in or under *What kept you away?*, there is no button, no *Mark all done* and no "both count". The line under the day's name says that rest comes first. An Easy practice, game or pickup has no button either, because the advice there is to walk through or stay home. With only a sore leg the button stays: the plan has already taken out what a sore leg can't do.
+- **On any other Easy day, *Rest today* and *Start mobility* look the same,** and no ring points at either. Resting is remembered on that device for the day and changes nothing in the plan or the score.
+- **Mobility that opens a day is its warm-up,** so the button starts with it. It isn't needed to finish the day unless it is all there is. PR 6 left it out because nothing on an Easy day should push, and the choice of resting now does that job.
+- **A day is finished without optional recovery,** and the block counts only what was ticked. It moves to the top of the day.
+- **The days just before a tournament can be finished,** because all their work is in the app. Practice, game and pickup days still can't, until *Finish* (PR 14).
+- **Later games at a tournament get their warm-up from what the day has left.** Easy runs stay easy runs, and with no warm-up left there is no advice to jog.
+- **One notice at a time:** another easy week, a good day to test, a new version, season dates, barbells. Safety notes, time away and easy weeks are never in it.
+- **A new version waits in that line** instead of a message that went after 20 seconds. It shows only on Today, and closing the app still loads it.
+- **What is done shows no notes while it is closed,** only its dose and its weights.
+- **A day marked off near a tournament is a day off,** with *Undo*, as on any other day.
+
 ### Today's main button never marks work that has to be pain-free first
 
 Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-today-training-day.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28.
@@ -13,13 +31,13 @@ Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-toda
 - **The button marks the open part done and opens the next,** until the session player exists (PR 12).
 - **It opens gated work but never ticks it.** After an injury or a long break, ticking accelerations brings back jumps, hard cuts and all-out sprints. After a sore arm, easy throws bring back hard ones, also near a tournament or on the Light goal, where the day's own note is about something else. Their notes say to leave them unticked if anything hurts, and the player still does that. The note shows beside the work as well as at the top.
 - **A tap in the half second after its words change does nothing,** so a double tap can't mark a part nobody saw. The same goes for the half second after the rest timer closes, because its *Stop* is in the same place.
-- **It isn't on Easy, practice, game and rest days** until PR 8 says what it offers there.
+- **It isn't on Easy, practice, game and rest days.** Replaced: see [the entry above](#a-day-asks-only-for-what-is-safe-to-do-on-it).
 - **An exercise's order note shows unless every sentence in it is only about order or progress.** So a note nobody thought of shows, not hides.
 - **Safety notes in a closed group start with the drill's name,** unless they are for every drill in it.
 - **A weight that was changed but not saved is saved when its part is ticked.** It used to be lost.
 - **Unticking a finished group offers an undo,** because one tap clears drills that may have been ticked one by one.
 - **When to stop is in bold, before any other note.** On a throwing exercise it was the last of six lines.
-- **Season dates and barbells are asked about at the end,** after the day itself, until PR 8's single notice slot.
+- **Season dates and barbells are asked about at the end,** after the day itself. Replaced by [one notice at a time](#a-day-asks-only-for-what-is-safe-to-do-on-it).
 - **The check-in is one line under the day's name,** above the notes. The form is unchanged until PR 9.
 - **Day navigation is only in Plan.** *Open this day* there shows a day on Today, and a tap on the Today tab goes back to today. Both ask before they drop answers that aren't saved.
 - ***Mark all done* still ticks everything,** gated work included, as it did. It names what it does, and the notes are above it.
@@ -720,7 +738,7 @@ Firebase serves the same site at `.firebaseapp.com` and `.web.app`. Players shou
 `tools/build-site.mjs` copies the files listed in `sw.js` to `dist/` and writes their hashes and a release name into the published `sw.js`.
 
 - **Why:** nobody has to remember to change a version number, and the browser refuses a file from another release. Only listed files are published.
-- **Updates wait for the player:** a new version is used after they tap the message or close the app, never in the middle of a workout.
+- **Updates wait for the player:** a new version is used after they load it from the line on Today or close the app, never in the middle of a workout.
 
 ### The code is split into ES modules, with no build step
 

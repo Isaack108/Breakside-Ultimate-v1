@@ -8,6 +8,7 @@ import { hasGym } from '../engine/equipment.js';
 import { refreezeLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $$, toast } from './dom.js';
+import { answersHtml, noticeHtml } from './notices.js';
 import { rerenderActive } from './panels.js';
 
 const button = (answer, label, kind) => '<button type="button" class="' + kind + '" data-barbells="' + answer + '">' + label + '</button>';
@@ -15,10 +16,9 @@ const YES = 'Yes, every rep was clean';
 
 export function barbellsCardHtml(d){
   if(d.dateStr !== todayStr || !barbellsDue(d)) return '';
-  return '<div class="hp-ref-card" id="hp-barbells-card"><h3>Ready for barbells?</h3>' +
-    '<div class="hp-sub" style="margin-top:0">You have done ' + allSessions() + ' lifting sessions. Was every rep clean lately: back flat, knees over your toes, no grinding? If so, you can move on to front squats and barbell Romanian deadlifts. They start light, on a Monday clear of tournaments.</div>' +
-    '<div class="hp-readiness-buttons stack" role="group">' + button('yes', YES, 'hp-readiness-btn-option') + button('later', 'Not yet: ask me in two weeks', 'hp-readiness-btn-option') +
-      button('never', 'No barbells where I train', 'hp-readiness-btn-option') + '</div></div>';
+  return noticeHtml('barbells', 'Ready for barbells?',
+    '<p>You have done ' + allSessions() + ' lifting sessions. Was every rep clean lately: back flat, knees over your toes, no grinding? If so, you can move on to front squats and barbell Romanian deadlifts. They start light, on a Monday clear of tournaments.</p>' +
+    answersHtml([['data-barbells="yes"', YES], ['data-barbells="later"', 'Not yet: ask me in two weeks'], ['data-barbells="never"', 'No barbells where I train']]));
 }
 const STEP_TEXT = {
   first: 'You are on the <b>first lifts</b>, with light weights.',
@@ -45,7 +45,7 @@ const CONFIRM = {
 };
 export function wireBarbells(el){
   $$('[data-barbells]', el).forEach(b=>{ b.onclick = async ()=>{
-    const answer = b.dataset.barbells, onToday = !!b.closest('#hp-barbells-card');
+    const answer = b.dataset.barbells, onToday = !!b.closest('[data-notice]');
     if(!onToday && !confirm(CONFIRM[answer])) return;
     await answerBarbells(answer);
     if(answer === 'back') await refreezeLiveDays();
