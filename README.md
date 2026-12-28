@@ -60,8 +60,8 @@ it on an iPhone:
 From then on it opens with no signal. Log your training only in the installed
 app: Safari keeps a separate log.
 
-When a new version is out, the app says so. Tap the message to load it, or close
-the app fully and open it again.
+When a new version is ready, a line on Today says so. Tap it, then **Load it now**, or
+close the app fully and open it again.
 
 **The icon on an iPhone stays the one you installed.** To get a new one, remove
 the app and add it again. Removing it deletes everything saved in it, so first
@@ -185,7 +185,7 @@ is saved, who can see it and how to delete it. In the app it is linked from
 4. Tap **Start warm-up** and train. The button marks each part done and opens the next
    one. You can also tap any part to open it, or its circle to mark it done.
 5. On lifts, log what you actually lifted in the open part (type the number or use
-   − / +). After training, set **Session effort** under the workout.
+   − / +). After training, set **Session effort**.
 
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
 app adapt instead of just displaying a fixed plan.
@@ -204,12 +204,21 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **Tap its circle** to mark it done, or to undo that. The next part's circle is teal.
 - **The button at the bottom** starts the first part, marks the open one done and opens the
   next. After an injury, a long break or a sore arm it won't mark the work that has to be
-  pain-free first: tick that yourself, once it is. It isn't there on Easy, practice, game
-  and rest days.
+  pain-free first: tick that yourself, once it is.
+- **On a practice or game day** the warm-up comes before the session and the Nordics and any
+  lift after it. The button starts the warm-up, then waits: *Start after-practice work* is for
+  when you are back. At a tournament the list also has the shorter warm-up for later games.
+- **On an Easy day** you can do the easy work or tap **Rest today**: both count. If you said you
+  are ill or in pain, there is no button, and the notes say when to start again.
+- **On a rest day or a day off** there is nothing to do, and Today shows what comes next.
+  **Undo** takes back a day off.
+- **Optional recovery** is at the end of the list. You never need it to finish the day.
+- **One question at a time** waits in a line under the check-in, such as when your season is.
+  Tap it when you have a moment.
 - **Change today** has swaps, what kind of day it is, injury limits and time away.
 
 When all of today's training is
-ticked, a teal block shows how many you did. After pain, illness or a sore spot, while
+ticked, a teal block at the top shows how many you did. After pain, illness or a sore spot, while
 easing back after time away, or on the day you set or raise an injury limit, it is a plain
 "Day done." Practice and game days show neither. A phone that can vibrate gives a small buzz
 when you tick: turn it off in *You*, under **Vibration on taps**. Another day opens here from **Plan**, with **Open this day**; past days show

@@ -109,12 +109,16 @@ Top to bottom on a training day:
 | Day | What Today shows | Main button |
 |---|---|---|
 | **Practice** | *Before practice* (the warm-up), *Practice*, *After practice* (Nordics and Copenhagens), and *Optional recovery*, folded | *Start warm-up*, later *Start after-practice work* |
-| **Game** | *Before the game*, *Game* and *Optional recovery* | *Start warm-up* |
+| **Game** | *Before the game*, *Game*, any work *After the game*, and *Optional recovery* | *Start warm-up*, later *Start after-game work* |
 | **Tournament** | The event, day 1 of 2, the first-game warm-up and the shorter one for later games | *Start warm-up* |
 | **Rest day** | "Rest day. This counts." and what is next | None. *Optional recovery* is a quiet link |
 | **Day off** | "Day off", with *Undo* | None |
-| **Easy or Lighter day** | The smaller session, and one line on what was taken out and why | *Start*. On an Easy day with nothing owed, resting is offered equally |
+| **Easy or Lighter day** | The smaller session, and one line on what was taken out and why | *Start*. On an Easy day, *Rest today* is offered equally. None for a player who is ill or hurt |
+| **Just before a tournament** | "Resting up", how many days are left, and a short session | *Start warm-up* |
+| **Just after one** | "Recovery day. This counts." and what is next | None |
 | **All done** | What you did, and tomorrow | None |
+
+A day that is two of these at once takes the first that fits ([plan](../plans/phase-4-today-other-days.md#each-kind-of-day)).
 
 ### Grouped parts
 
@@ -127,7 +131,7 @@ The planner still makes one row per exercise, with the same IDs, order and ticks
 | **Before practice / before the game** | Jog, mobility, balance, landings, cuts and build-ups | One line, minutes | One page as a checklist, one tap for all. Parts the team already does can be ticked one by one |
 | **After practice**, or **Hamstrings and groin** on other days | Nordics and Copenhagens | One line, shown as part of the plan | One page each: they have sets |
 | **Mobility** | Joint mobility on an Easy day, or a training day with a sore spot. It comes first, as the warm-up, when only easy work is left. Part of Recovery on other days | One line | One page, one tap |
-| **Ankles**, **Arm care**, **Recovery** | Their exercises | One line | One page, one tap |
+| **Ankles**, **Arm care**, **Optional recovery** | Their exercises | One line | One page, one tap |
 | **Sprints, cuts, lifts, throws, conditioning** | Each on its own | One line each | One page each |
 
 - **On a tournament day** the first part is *Before your first game*.

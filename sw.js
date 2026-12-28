@@ -80,6 +80,7 @@ const FILES = [
   'js/ui/lifting.js',
   'js/ui/limits.js',
   'js/ui/motion.js',
+  'js/ui/notices.js',
   'js/ui/panels.js',
   'js/ui/parts-list.js',
   'js/ui/progress.js',

@@ -71,6 +71,25 @@ test('a finished training day gets the teal block, and so does one made smaller 
   }
 });
 
+test('optional recovery isn\'t needed to finish, isn\'t counted, and ticked later doesn\'t finish the day again', async () => {
+  const day = await dayOf(TODAY), rest = { ...day.rows[0], slotKey: 'rest', color: 'green', catKey: 'foam', checked: false }, rows = day.rows.concat(rest);
+  assert.equal(day.app.call('dayEnd', day.d, rows), 'done');
+  assert.match(day.app.call('dayEndHtml', day.d, rows), new RegExp('day-end-number">' + day.rows.length + '<'));
+  day.app.call('tapped', day.d, rows);
+  assert.equal(day.app.get('finishedBy'), null, 'already finished');
+  day.app.call('tapped', day.d, day.rows.map((r, i) => ({ ...r, checked: i > 0 })));
+  assert.equal(day.app.get('finishedBy'), TODAY);
+});
+
+test('an Easy day finishes with or without its mobility, and one that is only mobility with it', async () => {
+  const day = await dayOf(TODAY, { seed: says({ feel: 2, freshness: 2, soreWhere: 'all' }) }), set = checked => day.rows.map(r => ({ ...r, checked: checked(r) }));
+  const isMobility = r => r.color === 'green';
+  assert.ok(day.rows.some(isMobility));
+  assert.equal(day.app.call('dayEnd', day.d, set(r => !isMobility(r))), 'done');
+  assert.equal(day.app.call('dayEnd', day.d, set(isMobility)), '');
+  assert.equal(day.app.call('dayEnd', day.d, day.rows.filter(isMobility)), 'done');
+});
+
 test('no celebration after pain, illness or a sore spot: one plain line', async () => {
   for(const [name, seed] of [['pain', says({ feel: 1, freshness: 5, cause: 'pain' })], ['illness', says({ feel: 1, freshness: 5, cause: 'ill' })],
     ['a sore leg', says({ feel: 4, freshness: 3, soreWhere: 'leg' })], ['a sore shoulder', says({ feel: 4, freshness: 3, soreWhere: 'upper' })]]){
@@ -133,7 +152,7 @@ test('the next exercise is the first one not ticked, and never Recovery', async 
   assert.equal(next(day.rows), null);
   assert.equal(next(none.map(r => ({ ...r, color: 'green' }))), null);
   assert.equal(next(none, { ...day.d, dateStr: '2026-03-12' }), null, 'only on today');
-  for(const cls of ['blocked', 'semi']) assert.equal(next(none, { ...day.d, cls }), null, 'some of it waits until after the game');
+  for(const kind of [{ cls: 'blocked', session: 'practice' }, { cls: 'semi' }]) assert.equal(next(none, { ...day.d, ...kind }), null, 'some of it waits until after the game');
   assert.equal((day.app.call('exerciseRowsHtml', day.d, none).match(/ data-next/g) || []).length, 1);
 });
 

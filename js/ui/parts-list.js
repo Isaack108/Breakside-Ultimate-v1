@@ -1,13 +1,18 @@
 // The day's parts on Today, one line each along the flight path, what opens inside one, and the
 // main button that walks through them. js/engine/parts.js decides what a part is.
 import { esc } from '../util.js';
+import { GAME_LEVELS } from '../data.js';
 import { checklistCache } from '../storage/state.js';
+import { levelSet } from '../engine/calendar.js';
 import { onDay } from '../engine/equipment.js';
+import { isTournament, laterGamesText } from '../engine/practice.js';
+import { hasSoreSpot, isEasyScale } from '../engine/readiness.js';
 import { PAIN_GATE_NOTE } from '../engine/speed.js';
 import { returnNotes } from '../engine/time-away.js';
 import { tickRows } from '../engine/week.js';
-import { dayEndHtml, nextUp, tapped } from './day-end.js';
-import { isOrderOnly, liftsALimit, mainAction, splitDose } from './day-words.js';
+import { scoreOn } from '../engine/scoring.js';
+import { asksForWork, isBeforeSession, kindOfDay, opensDay, sessionOver, tapped, workLeft } from './day-end.js';
+import { isOrderOnly, liftsALimit, mainAction, offPath, splitDose } from './day-words.js';
 import { $, $$, toast } from './dom.js';
 import { buzz, feelTap } from './haptics.js';
 import { caution, icon, pillarIcon, pillarName } from './icons.js';
@@ -27,18 +32,19 @@ function notesOf(d, r, facts){
   // Beside the work itself, because the main button leaves this tick to the player.
   const gate = !facts.live || !liftsALimit(d, r) ? '' : r.catKey !== 'acceleration' ? (d.throwsOff === 'arm' ? '' : 'Tick these once they are done without pain.')
     : returnNotes(d.back).find(n=>/acceleration/.test(n)) || ((r.orderNote || '').includes(PAIN_GATE_NOTE) ? '' : PAIN_GATE_NOTE);
+  const order = offPath(r.orderNote || '');
   // When to stop comes first, in bold, so that a longer note can't bury it.
   const stop = text => text ? { html: tip, text: esc(text).replace(/^Stop[^.]*\./, '<b>$&</b>') } : null;
   return [gate ? { html: caution, text: esc(gate) } : null, stop(facts.stop), stop(facts.stopThrow),
     facts.easedFor ? { html: caution, text: 'Lighter for your limit: ' + esc(facts.easedFor) } : null,
     facts.warmUp ? { html: caution, text: esc(facts.warmUp) } : null,
-    r.orderNote && !isOrderOnly(r.orderNote) ? { html: tip, text: esc(r.orderNote) } : null].filter(Boolean);
+    order && !isOrderOnly(order) ? { html: tip, text: esc(order) } : null].filter(Boolean);
 }
 // A group's notes say which drill each is for, unless it is for every one of them.
 function groupNotes(d, p, facts){
   const all = p.rows.map((r, i)=>({ r, notes: notesOf(d, r, facts[i]) })), said = new Set();
   return all.flatMap(({ r, notes })=>notes.map(n=>{
-    const shared = all.every(x=>x.notes.some(m=>m.text === n.text)), text = shared ? n.text : '<b>' + esc(r.ex.name) + ':</b> ' + n.text;
+    const shared = /^If your team /.test(n.text) || all.every(x=>x.notes.some(m=>m.text === n.text)), text = shared ? n.text : '<b>' + esc(r.ex.name) + ':</b> ' + n.text;
     if(said.has(text)) return '';
     said.add(text);
     return n.html(text);
@@ -73,22 +79,51 @@ function drillHtml(d, r, rows, facts){
     '<div class="line-notes">' + notesOf(d, r, facts).map(n=>n.html(n.text)).join('') + '</div>' +
     '<div data-fold="how ' + key + '"' + shownIf(open) + '>' + insideHtml(d, r, rows, facts, open) + '</div></div>';
 }
-function partHtml(d, p, rows, next){
+// `after` is optional work, off the path. What is done and closed says no more than its name, its dose and its weights.
+function partHtml(d, p, rows, { next, after }){
   const key = partId(d, p), open = key === openPart, done = p.done === p.total, group = p.total > 1, first = p.rows[0], facts = p.rows.map(r=>rowFacts(d, r)), one = facts[0];
   const dose = splitDose(one.shownVol), named = first.ex.name.toLowerCase().endsWith(p.name.toLowerCase()) ? '' : first.ex.name;
   const detail = group ? groupDetail(p) : [named, dose.rest].filter(Boolean).join(', ');
-  const size = group ? (p.done && !done ? bigNumber(String(p.done), 'of ' + p.total) : bigNumber(String(p.total), p.key.indexOf('landings') === 0 ? 'drills' : 'moves')) : doseHtml(one.shownVol);
-  const notes = group ? (open ? '' : groupNotes(d, p, facts)) : notesOf(d, first, one).map(n=>n.html(n.text)).join('') + effortTip(d, first, one) + loggedHtml(one);
-  return '<li class="stop' + (done ? ' done' : '') + '" data-part="' + key + '" data-key="' + p.key + '" data-ticked="' + done + '" data-is="' + p.rows.map(r=>r.ex.id).join(' ') + '">' +
+  const size = group ? (p.done && !done ? bigNumber(String(p.done), 'of ' + p.total) : isBeforeSession(p) ? bigNumber(String(p.minutes), 'min') : bigNumber(String(p.total), p.key.indexOf('landings') === 0 ? 'drills' : 'moves')) : doseHtml(one.shownVol);
+  const notes = done && !open ? loggedHtml(one) : group ? (open ? '' : groupNotes(d, p, facts)) : notesOf(d, first, one).map(n=>n.html(n.text)).join('') + effortTip(d, first, one) + loggedHtml(one);
+  return '<li class="stop' + (done ? ' done' : '') + (after ? ' after' : '') + '" data-part="' + key + '" data-key="' + p.key + '" data-ticked="' + done + '" data-is="' + p.rows.map(r=>r.ex.id).join(' ') + '">' +
     '<div class="line">' + tickHtml('part-tick', ' node', p.name, done ? 'true' : p.done ? 'mixed' : 'false', done ? icon('check') : pillarIcon(first.color), next ? key : '') +
-      '<button type="button" class="line-open" data-role="part-open" aria-expanded="' + open + '"><span class="line-name">' + nameHtml(p.name, done) + (detail ? '<span class="quiet">' + esc(detail) + '</span>' : '') + '</span>' + size + '</button></div>' +
+      '<button type="button" class="line-open" data-role="part-open" aria-expanded="' + open + '"><span class="line-name">' + nameHtml(p.name, done) + (detail ? '<span class="quiet">' + esc(detail) + '</span>' : '') + '</span>' + (after ? '' : size) + '</button></div>' +
     '<div class="line-notes">' + notes + '</div>' +
     '<div data-fold="part ' + key + '"' + shownIf(open) + '>' + (group ? p.rows.map((r, i)=>drillHtml(d, r, rows, facts[i])).join('') : insideHtml(d, first, rows, one, open)) + '</div></li>';
 }
+// A stop on the path that isn't the app's to tick: the practice or game itself, or the next session.
+const stopHtml = (key, mark, name, detail, { next, done } = {}) => '<li class="stop mark' + (done ? ' done' : '') + '" data-part="' + key + '" data-ticked="' + !!done + '">' +
+  '<div class="line"><span class="node' + (next ? ' next' : '') + '"' + (next ? ' data-next="' + key + '"' : '') + '>' + (done ? icon('check') : mark) + '</span>' +
+  '<div class="line-name"><b>' + esc(name) + '</b>' + (detail ? '<span class="quiet">' + esc(detail) + '</span>' : '') + '</div></div></li>';
+// The practice, the game or a tournament's later games, or '' where there is nothing to say about them.
+function sessionHtml(d, rows, over, next){
+  const key = d.dateStr + ' session', mark = icon(d.session === 'game' ? 'trophy' : 'calendar', 's'), done = over || (scoreOn(d.dateStr) || {}).status === 'played';
+  // With this advice nothing here may say how hard to play, or to run. Work ticked before the check-in stays in `rows`.
+  const walks = isEasyScale(d.readinessScale.scale) || hasSoreSpot(d), level = levelSet(d.dateStr);
+  if(kindOfDay(d) === 'event' || isTournament(d)){
+    const later = walks ? '' : laterGamesText(rows, !!d.back && !!d.back.hurt);
+    return later && stopHtml(key, mark, 'Later games', later, { next });
+  }
+  return stopHtml(key, mark, d.session === 'game' ? 'Game' : 'Practice', walks || !level ? '' : GAME_LEVELS[level].abbr + '. Counts as your session.', { next, done });
+}
+// On an Easy day nothing has been started on, the easy work and resting are offered side by side, looking the same.
+const offersRest = (d, parts) => kindOfDay(d) === 'easy' && !openKey(d, parts) && !parts.some(p=>p.done);
+// The day along its path: what comes before the session, the session, what comes after it, and then optional
+// recovery, off the path. Whatever isn't optional is always on it.
 export const partsListHtml = (d, rows, parts) => onDay(d.dateStr, ()=>{
-  const next = nextUp(d, rows);
-  return (parts.length ? '<ol class="stops">' + parts.map(p=>partHtml(d, p, rows, p.rows.some(r=>r.slotKey === next))).join('') + '</ol>' : '<p class="quiet">No standalone tasks today.</p>') + dayEndHtml(d, rows);
+  const opens = opensDay(d, parts), own = parts.filter(p=>!p.optional), at = own.filter(isBeforeSession).length;
+  const path = opens ? [opens].concat(own) : own, cut = at + (opens ? 1 : 0), rest = parts.filter(p=>path.indexOf(p) < 0), over = sessionOver(d, parts);
+  // Between the warm-up and the work after it, what comes next is the session itself.
+  const left = asksForWork(d) ? workLeft(d, parts) : null, openNow = openKey(d, parts), after = path.slice(cut);
+  const atSession = !!left && !!d.session && !over && !left.some(isBeforeSession) && !after.some(p=>p.key === openNow) && (!after.length || after.some(p=>p.done < p.total)), next = !left || atSession || offersRest(d, parts) ? null : (left[0] || {}).key;
+  const items = path.map(p=>partHtml(d, p, rows, { next: p.key === next }));
+  if(d.session) items.splice(cut, 0, sessionHtml(d, rows, over, atSession));
+  return (items.some(Boolean) ? '<ol class="stops">' + items.join('') + '</ol>' : '') +
+    (rest.length ? '<ol class="stops extra">' + rest.map(p=>partHtml(d, p, rows, { after: true })).join('') + '</ol>' : '');
 });
+// A day that asks for nothing leads to the next one that does: its name, when it is and how long it takes.
+export const nextStopHtml = (name, when) => '<ol class="stops">' + stopHtml('next session', icon('calendar', 's'), name, when) + '</ol>';
 
 // ---------- taps ----------
 const DOCK_AND_TABS = 160;   // px at the bottom of the screen that the main button and the tabs cover
@@ -99,8 +134,8 @@ function bringIn(box, key){
 async function tick(d, rows, picked, on){
   buzz('tick');
   if(on) await saveTypedSet();
+  if(on) tapped(d, rows);
   await tickRows(d, rows, picked, on);
-  if(on) tapped(d.dateStr);
 }
 function wireTick(el, act){
   el.onkeydown = e=>{ if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); el.click(); } };
@@ -109,7 +144,7 @@ function wireTick(el, act){
 }
 export function wirePartsList(box, d, rows, parts, redraw){
   const isOn = r => (checklistCache[d.dateStr] || new Set()).has(r.slotKey);
-  $$('.stop', box).forEach(el=>{
+  $$('.stop[data-key]', box).forEach(el=>{
     const p = parts.find(x=>x.key === el.dataset.key);
     wireTick($('[data-role="part-tick"]', el), async ()=>{
       const left = p.rows.filter(r=>!isOn(r)), on = left.length > 0;
@@ -134,15 +169,16 @@ export function wirePartsList(box, d, rows, parts, redraw){
 
 // ---------- the main button ----------
 export function mainButtonHtml(d, parts){
-  const act = mainAction(d, parts, openKey(d, parts));
-  return act ? '<div class="dock"><button type="button" class="button main" id="day-main">' + esc(act.label) + '</button></div>' : '';
+  const act = mainAction(d, parts, openKey(d, parts)), even = act && offersRest(d, parts);
+  return !act ? '' : '<div class="dock' + (even ? ' even' : '') + '">' + (act.wait ? '<p>' + act.wait + '</p>' : '') + '<button type="button" class="button main" id="day-main">' + esc(act.label) + '</button>' +
+    (even ? '<button type="button" class="button main" id="day-rest">Rest today</button>' : '') + '</div>';
 }
 // Its words can change under a finger: after a tap, or when another device's ticks arrive. A tap in the first
 // half second after that does nothing, so it can't mark a part the player hasn't seen. Nor does one right after
 // the rest timer closes, because its Stop button is in the same place.
 const SETTLES = 500;
 let says = null, settled = true, settling = 0;
-export function wireMainButton(el, d, rows, parts, redraw){
+export function wireMainButton(el, d, rows, parts, redraw, rest){
   const button = $('#day-main', el), act = mainAction(d, parts, openKey(d, parts)), now = act ? d.dateStr + act.key + act.label : null;
   if(now !== says){
     settled = says === null;
@@ -151,6 +187,8 @@ export function wireMainButton(el, d, rows, parts, redraw){
     if(!settled) settling = setTimeout(()=>{ settled = true; }, SETTLES);
   }
   if(!button || !act) return;
+  const resting = $('#day-rest', el);
+  if(resting) resting.onclick = async ()=>{ if(settled && !restJustClosed) await rest(); };
   if(act.does === 'tick') feelTap(button);
   button.onclick = async ()=>{
     if(!settled || restJustClosed) return;

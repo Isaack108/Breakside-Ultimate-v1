@@ -10,7 +10,7 @@ import { ARM_CARE } from './throwing.js';
 
 // Asked for each time, not when the file loads: some of these files import each other.
 const groupOfCategory = key => ({ warm_up: 'warm-up', [LANDING_CAT]: 'landings', [SESSION_WARM_UP]: 'before', [HAMSTRING_CAT]: 'hamstrings', [ANKLE_CAT]: 'ankles', [ARM_CARE]: 'arm-care' }[key] || null);
-const GROUP_NAMES = { 'warm-up': 'Warm-up', landings: 'Landings', hamstrings: 'Hamstrings and groin', ankles: 'Ankles', 'arm-care': 'Arm care', recovery: 'Recovery', mobility: 'Mobility' };
+const GROUP_NAMES = { 'warm-up': 'Warm-up', landings: 'Landings', hamstrings: 'Hamstrings and groin', ankles: 'Ankles', 'arm-care': 'Arm care', recovery: 'Optional recovery', mobility: 'Mobility' };
 const isOneSession = d => !!d.session && !isTournament(d);
 function groupName(key, d){
   const session = d.session === 'game' ? 'the game' : 'practice';

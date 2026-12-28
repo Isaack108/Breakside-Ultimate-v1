@@ -59,7 +59,8 @@ for(const tier of STAGES) test('nothing is lost, hidden or ticked by the wrong t
       assert.equal((list.match(/data-load-panel=/g) || []).length, rows.filter(r => r.color === 'orange').length, about + ': weights');
       // Every note the week shows is here too. The ones that keep a player safe need no tap.
       for(const [, note] of app.call('exerciseRowsHtml', d, rows).matchAll(/<div class="(?:hp-ex-tip|caution)">(.*?)<\/div>(?=<div|<\/div>)/g)){
-        const text = words(note), order = rows.some(r => r.orderNote && words(r.orderNote) === text) && app.call('isOrderOnly', text);
+        // What the path shows by its order isn't said again.
+        const text = words(app.call('offPath', plainText(note.replace(/<[^>]*>/g, '')))), order = rows.some(r => r.orderNote && words(r.orderNote) === text) && app.call('isOrderOnly', text);
         assert.ok((order ? words(list) : sight).includes(text), about + ': "' + text + '"');
         seen.add(text);
       }
@@ -68,7 +69,7 @@ for(const tier of STAGES) test('nothing is lost, hidden or ticked by the wrong t
         const act = app.call('mainAction', d, parts, key);
         if(!act) continue;
         const p = parts.find(x => x.key === act.key);
-        assert.ok(p && !p.optional && p.done < p.total, about + ': ' + act.label);
+        assert.ok(p && (!p.optional || p.key === (app.call('opensDay', d, parts) || {}).key) && p.done < p.total, about + ': ' + act.label);
         if(act.does === 'tick'){
           assert.equal(act.key, key, about + ': it ticks only the open part');
           assert.ok(!p.rows.some(r => app.call('liftsALimit', d, r)), about + ': ' + act.label);
@@ -114,11 +115,51 @@ test('the day is called what it is', async () => {
   assert.equal(await called(), 'Day off');
 });
 
+test('the days around a tournament, and days that are two kinds at once', async () => {
+  const app = await open(), day = async n => { const { d, rows, parts } = await on(app, add(MON, n)), l = app.call('dayLine', d, rows, parts); return [app.call('dayTitle', d, rows), (l.strong + l.rest).replace(/\d+ min/g, 'N min')]; };
+  await app.addEvent({ name: 'Regionals', type: 'Tournament', start: add(MON, 4), end: add(MON, 5), prepDays: 3, recoveryDays: 1 });
+  assert.deepEqual(await day(3), ['Resting up', '1 day to Regionals. About N min, with no lifts or hard work, so you arrive fresh.']);
+  assert.deepEqual(await day(5), ['Tournament', 'Regionals. Day 2 of 2.']);
+  assert.deepEqual(await day(6), ['Recovery day', 'This counts. You are recovering from Regionals.']);
+  // A practice keeps its warm-up and its stop, and the line says which tournament.
+  for(const n of [2, 6]){
+    await app.setGame(add(MON, n), 3);
+    const today = await on(app, add(MON, n)), [title, line] = await day(n);
+    assert.equal(title, 'Practice day');
+    assert.match(line, /before practice|counts as your session/);
+    assert.match(words(app.call('dayFactsHtml', today.d)), /Regionals/);
+    assert.match(words(drawList(app, today)), /PracticeMedium/);
+  }
+  await app.setGame(add(MON, 2), 0);
+  await reach(app, add(MON, 2));
+  await app.checkIn(add(MON, 2), 'easy');
+  assert.equal((await day(2))[0], 'Easy day');
+  const other = await open();
+  await other.addEvent({ name: 'Beach week', type: 'Other', start: MON, end: MON });
+  const { d, rows, parts } = await on(other, MON);
+  assert.deepEqual([other.call('dayTitle', d, rows), other.call('dayLine', d, rows, parts).strong], ['Event day', 'Beach week.']);
+});
+
+test('near a tournament the button doesn\'t add throwing to a practice', async () => {
+  const app = await open();
+  await app.addEvent({ start: add(MON, 4), end: add(MON, 5), prepDays: 3, recoveryDays: 1 });
+  let met = 0;
+  for(const n of [1, 2, 3]){
+    const date = add(MON, n);
+    await app.setGame(date, 3);
+    await reach(app, date);
+    const today = await on(app, date), left = app.call('workLeft', today.d, today.parts);
+    met += today.parts.some(p => p.rows[0].color === 'skill');
+    assert.ok(left.length && left.every(p => p.rows[0].color !== 'skill'), date);
+  }
+  assert.ok(met, 'a day had some');
+});
+
 test('the line under it says how long, where, and what is coming', async () => {
-  const app = await open(), line = async date => { const { d, rows } = await on(app, date), l = app.call('dayLine', d, rows); return [l.strong.replace(/\d+/, 'N'), l.rest]; };
+  const app = await open(), line = async date => { const { d, rows, parts } = await on(app, date), l = app.call('dayLine', d, rows, parts); return [l.strong.replace(/\d+/, 'N'), l.rest]; };
   assert.deepEqual(await line(MON), ['About N min', ' on the field.']);
   assert.deepEqual(await line(WED), ['About N min', ' in the gym.']);
-  assert.deepEqual(await line(TUE), ['', ''], 'a rest day');
+  assert.deepEqual(await line(TUE), ['This counts.', ''], 'a rest day');
   await app.setGame(add(MON, 3), 3);
   assert.deepEqual(await line(MON), ['About N min', ' on the field. Practice is Thursday.']);
 });
@@ -140,18 +181,170 @@ test('the main button walks through the day and never offers Recovery', async ()
   assert.equal(await action(app, MON), null);
 });
 
-test('no main button on another day, or an Easy, practice, game or rest day', async () => {
+test('no main button on another day, a rest day or a day off', async () => {
   const app = await open();
   assert.equal(await action(app, WED), null, 'a day to come');
-  assert.equal(await action(app, TUE), null, 'a rest day');
   await app.checkIn(MON, 'lighter');
   assert.ok(await action(app, MON), 'a Lighter day trains');
+  await reach(app, TUE);
+  assert.equal(await action(app, TUE), null, 'a rest day');
+  await reach(app, WED);
+  await app.markOff(WED);
+  assert.equal(await action(app, WED), null, 'a day off');
+});
+
+const tickPart = async (app, date, key) => { const { parts } = await on(app, date), p = parts.find(x => x.key === key); await app.tick(date, r => p.rows.some(x => x.slotKey === r.slotKey)); };
+for(const [kind, name] of [['practice', 'practice'], ['game', 'game']]) test('on a ' + name + ' day the button stops at the ' + name + ', then starts the work after it', async () => {
+  const app = await open(kind === 'game' ? { tier: 'advanced', seasonPhase: 'preseason', foundationStart: '2025-06-02' } : {});
+  // Practices all week leave a lift no better day than one of them.
+  for(const at of kind === 'game' ? [0, 1, 2, 3, 4, 5, 6] : [0]) await app.setGame(add(MON, at), 3, kind === 'game' ? 'game' : undefined);
+  let date = MON;
+  while(!(await on(app, date)).parts.some(p => !p.optional && !p.key.startsWith('before'))){ date = add(date, 1); await reach(app, date); }
+  const after = (await on(app, date)).parts.filter(p => !p.optional && !p.key.startsWith('before'));
+  assert.deepEqual(await action(app, date), { does: 'open', key: 'before', label: 'Start warm-up' });
+  assert.deepEqual(await action(app, date, 'before'), { does: 'tick', key: 'before', label: 'Mark warm-up done', next: null }, 'nothing opens before the ' + name);
+  await tickPart(app, date, 'before');
+  assert.deepEqual(await action(app, date), { wait: 'After ' + (name === 'game' ? 'the game' : 'practice') + ', not before', does: 'open', key: after[0].key, label: 'Start after-' + name + ' work' });
+  const begun = await action(app, date, after[0].key);
+  assert.deepEqual([begun.does, begun.next], ['tick', after[1] ? after[1].key : null]);
+  for(const p of after) await tickPart(app, date, p.key);
+  assert.equal(await action(app, date), null);
+});
+
+test('after the practice the warm-up is no longer offered, but ankles in the morning don\'t mean it is over', async () => {
+  const app = await open();
+  await app.setGame(MON, 3);
+  const today = await on(app, MON), over = (ticked) => app.call('sessionOver', today.d, today.parts.map(p => ({ ...p, rows: p.rows.map(r => ({ ...r, checked: ticked(r) })) })));
+  assert.equal(over(r => r.catKey === 'session_warm_up' || r.catKey === 'ankle_calf' || r.catKey === 'arm_care'), false);
+  assert.equal(over(r => r.catKey === 'posterior_chain_prehab'), true);
+  await app.tick(MON, r => r.catKey === 'posterior_chain_prehab');
+  assert.equal(await action(app, MON), null);
+});
+
+test('a tournament has a stop for its later games, by the warm-up that is left', async () => {
+  const app = await open();
+  await app.addEvent({ start: add(MON, 5), end: add(MON, 6) });
+  const date = add(MON, 5);
+  await reach(app, date);
+  const today = await on(app, date), list = words(drawList(app, today));
+  assert.match(list, /Later gamesBefore each later game: 4–5 minutes of jogging and mobility, then two build-ups\./);
+  assert.equal((list.match(/later game:/g) || []).length, 1);
+  assert.deepEqual([(await action(app, date)).label, (await action(app, date, 'before')).next], ['Start warm-up', null]);
+  const text = ids => app.call('laterGamesText', ids.map(id => ({ catKey: 'session_warm_up', ex: { id } })));
+  assert.match(text(['g23', 'g28']), /then two easy runs\.$/);
+  assert.match(text(['g23']), /jogging and mobility\.$/);
+  assert.equal(text([]), '', 'no warm-up left: the advice is to throw and walk through only');
+  await app.checkIn(date, 'easy');
+  assert.doesNotMatch(words(drawList(app, await on(app, date))), /Later games|build-ups/);
+  assert.equal(await action(app, date), null, 'an Easy tournament');
+});
+
+test('an Easy day starts with mobility, and says resting counts as well', async () => {
+  const app = await open();
   await app.checkIn(MON, 'easy');
-  assert.equal(await action(app, MON), null, 'an Easy day');
-  for(const kind of ['practice', 'game']){
-    const other = await open();
-    await other.setGame(MON, 3, kind === 'game' ? 'game' : undefined);
-    assert.equal(await action(other, MON), null, kind);
+  const today = await on(app, MON), dock = async () => { const { d, parts } = await on(app, MON); return words(app.call('mainButtonHtml', d, parts)); };
+  assert.equal(await dock(), 'Start mobilityRest today');
+  assert.match(app.call('dayLine', today.d, today.rows, today.parts).strong, /^About \d+ min of easy work, or rest\.$/);
+  assert.doesNotMatch(drawList(app, today), /data-next/, 'neither is pushed');
+  await tickPart(app, MON, 'mobility');
+  assert.equal(await dock(), 'Resume: ankles', 'one of them, once work has started');
+  assert.match(drawList(app, await on(app, MON)), /^<ol class="stops"><li class="stop done"[^>]*data-key="mobility"/, 'mobility stays where it was');
+  // Work done without it needs no warm-up any more.
+  const other = await open();
+  await other.checkIn(MON, 'easy');
+  await tickPart(other, MON, 'ankles');
+  assert.equal((await action(other, MON)).key.includes('mobility'), false);
+});
+
+test('nothing asks an ill or hurt player for easy work', async () => {
+  const away = why => ({ timeAway: { [MON]: { why, days: 5, asked: true } } });
+  for(const [name, settings, answers, unsaved] of [['ill', {}, { feel: 1, freshness: 5, cause: 'ill' }], ['pain', {}, { feel: 1, freshness: 5, cause: 'pain' }],
+    ['not saved', {}, { feel: 1, freshness: 1, soreWhere: 'all', cause: 'neither' }, { feel: 1, freshness: 5, cause: 'ill' }], ['was ill', away('ill'), { feel: 2, freshness: 2, soreWhere: 'all' }], ['was injured', away('injured'), { feel: 2, freshness: 2, soreWhere: 'all' }]]){
+    const app = await open(settings, MON, { ['readiness:' + MON]: { logged: true, ...answers } });
+    if(unsaved) app.call('answersSoFar', { date: MON, state: unsaved });
+    const { d, rows, parts } = await on(app, MON);
+    assert.equal(app.call('kindOfDay', d), 'easy', name);
+    assert.equal(app.call('mainButtonHtml', d, parts), '', name);
+    assert.deepEqual({ ...app.call('dayLine', d, rows, parts) }, { strong: 'Rest comes first.', rest: ' Read the notes below.' }, name);
+    if(!unsaved) assert.doesNotMatch(await screen(app), /id="day-all"|id="day-rest"|id="day-main"/, name);
+  }
+});
+
+test('a day off stays a day off near a tournament', async () => {
+  for(const off of [2, 6]){
+    const app = await open(), date = add(MON, off);
+    await app.addEvent({ name: 'Regionals', start: add(MON, 4), end: add(MON, 5), prepDays: 3, recoveryDays: 2 });
+    await app.call('changeDay', date, { off: true });
+    await reach(app, date);
+    const { d, rows, parts } = await on(app, date);
+    assert.deepEqual([app.call('kindOfDay', d), app.call('dayTitle', d, rows), app.call('mainButtonHtml', d, parts)], ['off', 'Day off', ''], date);
+    assert.match(await screen(app), /id="day-undo"/, date);
+  }
+});
+
+test('with a sore leg or when hurt, nothing on the path says to play hard or run', async () => {
+  const sore = { feel: 4, freshness: 3, soreWhere: 'leg' };
+  const practice = await open();
+  await practice.setGame(MON, 4);
+  assert.match(words(drawList(practice, await on(practice, MON))), /Counts as your session/);
+  await practice.checkIn(MON, sore);
+  assert.doesNotMatch(words(drawList(practice, await on(practice, MON))), /Counts as your session/);
+  // The warm-up was done before the player said so, so its rows are still there.
+  for(const [answers, settings] of [[sore, {}], [{ feel: 1, freshness: 5, cause: 'pain' }, {}], [{ feel: 1, freshness: 5, cause: 'ill' }, {}]]){
+    const app = await open(settings), date = add(MON, 5);
+    await app.addEvent({ start: date, end: add(MON, 6) });
+    await reach(app, date);
+    await tickPart(app, date, 'before');
+    await app.checkIn(date, answers);
+    assert.doesNotMatch(words(drawList(app, await on(app, date))), /Later games/, JSON.stringify(answers));
+  }
+  const text = practice.call('laterGamesText', [{ catKey: 'session_warm_up', ex: { id: 'g27' } }], true);
+  assert.match(text, /jogging and mobility\.$/);
+});
+
+test('an ill player still sees which tournament it is, and no word that a pickup counts', async () => {
+  const ILL = { feel: 1, freshness: 5, cause: 'ill' }, app = await open(), date = add(MON, 5);
+  await app.addEvent({ name: 'Regionals', start: date, end: add(MON, 6) });
+  await reach(app, date);
+  await app.checkIn(date, ILL);
+  assert.match(await screen(app), /Regionals/);
+  const pickup = await open();
+  await pickup.setGame(MON, 1);
+  await pickup.checkIn(MON, ILL);
+  const html = await screen(pickup);
+  assert.doesNotMatch(html, /still counts/);
+  // What to do when ill comes before anything about the day's work.
+  assert.ok(html.indexOf('class="urgent"') > 0 && html.indexOf('class="urgent"') < html.indexOf('This is an Easy day'));
+});
+
+test('a done part shows its notes again when it is open', async () => {
+  const app = await open(), { d, rows, parts } = await on(app, MON), p = parts.find(x => x.rows[0].color === 'orange' || x.rows[0].color === 'red');
+  await tickPart(app, MON, p.key);
+  const today = await on(app, MON), notes = () => (drawList(app, today).split('data-key="' + p.key + '"')[1] || '').match(/<div class="line-notes">(.*?)<\/div>/)[1];
+  const closed = notes();
+  app.call('setOpenPart', app.call('partId', today.d, today.parts.find(x => x.key === p.key)));
+  assert.ok(notes().length > closed.length);
+});
+
+test('an open notice isn\'t replaced by one that ranks higher', async () => {
+  const app = await open(), slot = () => app.run('noticeSlotHtml(() => [noticeHtml("new", "New", ""), noticeHtml("season", "Season", "")])', 'noticeSlotHtml', 'noticeHtml');
+  assert.match(slot(), /data-notice="new"/);
+  app.call('setOpenNotice', 'season');
+  assert.match(slot(), /data-notice="season"/);
+});
+
+test('an event\'s type can\'t put markup on the page', async () => {
+  const app = await open();
+  await app.addEvent({ type: '<img src=x>', start: MON, end: MON });
+  assert.doesNotMatch(await screen(app), /<img/);
+});
+
+test('Easy practices, games and pickups get no button', async () => {
+  for(const [level, kind] of [[3], [4, 'game'], [1]]){
+    const app = await open();
+    await app.setGame(MON, level, kind);
+    await app.checkIn(MON, 'easy');
+    assert.equal(await action(app, MON), null, kind || 'level ' + level);
   }
 });
 
@@ -287,4 +480,89 @@ test('a check-in reads as words', async () => {
   assert.equal(said(4, 4), 'Good, barely sore');
   assert.equal(said(1, 1), 'Awful, very sore');
   assert.equal(said(5, 5), 'Great, not sore');
+});
+
+// ---------- a day that asks for nothing, a finished one, and notices ----------
+test('resting on an Easy day closes the work, changes nothing saved, and ends when the day does', async () => {
+  const app = await open();
+  await app.checkIn(MON, 'easy');
+  const before = Array.from(app.storage.keys()).sort().join();
+  app.run('metaSet("restingOn", todayStr), 0', 'renderDay');
+  const html = await screen(app);
+  assert.match(words(html), /Resting today\. This counts\./);
+  assert.doesNotMatch(html, /data-role="part-tick"|id="day-all"|id="day-main"/);
+  assert.match(html, /id="day-work"/);
+  assert.match(words(html), /Strength dayWednesday, about \d+ min/, 'and what is next');
+  assert.equal(Array.from(app.storage.keys()).sort().join(), [before, 'husky__restingOn'].join().split(',').sort().join(), 'only on this device');
+  // A better check-in brings the work back, and it stays back.
+  await app.checkIn(MON, 'lighter');
+  assert.match(await screen(app), /data-role="part-tick"/);
+  await app.checkIn(MON, 'easy');
+  assert.match(await screen(app), /data-role="part-tick"/);
+  // So does a tick made in Plan.
+  app.run('metaSet("restingOn", todayStr), 0', 'renderDay');
+  await app.tick(MON, r => r.catKey === 'ankle_calf');
+  assert.match(await screen(app), /data-role="part-tick"/);
+});
+
+test('a day off can be undone from Today, and a practice marked off comes back', async () => {
+  const app = await open();
+  await app.setGame(MON, 4, 'game');
+  await app.markOff(MON);
+  const html = await screen(app);
+  assert.match(html, /id="day-undo"/);
+  assert.match(words(html), /Day offNothing is planned\./);
+  await app.call('changeDay', MON, { off: false });
+  assert.deepEqual([app.call('sessionOn', MON), app.call('levelSet', MON)], ['game', 4]);
+  assert.doesNotMatch(await screen(app), /id="day-undo"/);
+});
+
+test('a finished day starts with its end, and what was done follows without its notes', async () => {
+  const app = await open();
+  await app.tick(MON, r => r.color !== 'green');
+  const html = await screen(app), at = text => html.indexOf(text);
+  assert.ok(at('class="day-end"') > 0 && at('class="day-end"') < at('id="day-effort"') && at('id="day-effort"') < at('data-role="part-tick"'));
+  assert.doesNotMatch(html, /id="day-all"|class="flight-curve"/);
+  assert.doesNotMatch(inSight(html), /Stop at any grab/);
+});
+
+// What the day's name, line and path now show, or its controls. Anything else the week says about a day has to be on Today.
+const REPLACED = [/ — treat this as max intensity/, /^Training stays recovery-only around it/, /^Start with the warm-up below/, /^Resting up for .* — no lifts or hard work, so you arrive fresh/, /^Easy throwing stays in/, /^Recovering from /,
+  /^There is a (?:practice|game) on this day/, /^Rest day — no training/, /^Recovery is part of the plan/, /^If a game comes up, set it/, /day — it counts as your session/, /^Do the (?:warm-up|injury prevention work) below/, /^The ankle work can follow/,
+  /^The Recovery work (?:below )?is optional/, /^Day off — no training/];
+test('everything the week says about a day is on Today, but for what the path shows', async () => {
+  const kept = new Set();
+  for(const c of [{}, { tier: 'advanced', seasonPhase: 'preseason', foundationStart: '2025-06-02', practices: true }, { pickup: true }, { lacks: true }, { event: true }, { main: true, tier: 'advanced' }, { deload: true }]){
+    const { practices, pickup, lacks, event, main, deload, ...settings } = c, app = await open(settings);
+    for(let i = 0; i < 7; i++){ if(practices) await app.setGame(add(MON, i), 3); if(pickup) await app.setGame(add(MON, i), 1); if(lacks) await app.call('changeDay', add(MON, i), { noField: true }); }
+    if(lacks) for(let i = 0; i < 7; i++) await app.call('setGear', add(MON, i), 'none');
+    if(event || main) await app.addEvent({ name: 'Regionals', start: add(MON, main ? 9 : 4), end: add(MON, main ? 10 : 5), prepDays: 3, recoveryDays: 1, ...(main ? { main: true, taperDays: 10 } : {}) });
+    const w = await app.openWeek(MON);
+    for(const day of w.days){
+      const d = deload ? { ...day, deload: true } : day, shown = app.call('dayKeptNote', d);
+      for(const text of (app.call('dayNoteText', d) || '').split(/(?<=[.:]) (?=[A-Z])/)){
+        const said = text.replace(/^Casual pickup day — the/, 'The').replace(/^(A short lift is added after) it/, '$1');
+        if(!text || REPLACED.some(re => re.test(text))) continue;
+        assert.ok(shown.includes(said.replace(/ because.*/, '').slice(0, 40)), d.dateStr + ': "' + text + '" is not in "' + shown + '"');
+        kept.add(text);
+      }
+    }
+  }
+  for(const note of [/^A short lift is added/, /pickup is not the whole workout/, /^No field/, /^No gym/, /days? to Regionals: about half/, /^Lighter week/, /^Nothing extra/]) assert.ok(Array.from(kept).some(t => note.test(t)), 'the cases never met ' + note);
+});
+
+test('one notice at a time, and every safety card outside it', async () => {
+  const app = await open({ seasonsSince: undefined }), slot = list => app.run('noticeSlotHtml(() => ' + JSON.stringify(list) + ')', 'noticeSlotHtml');
+  assert.match(slot(['', 'a', 'b']), />a<\/div>$/);
+  assert.match(slot(['', '']), /id="day-notice"><\/div>$/, 'nothing to say');
+  app.set('settings.timeAway', { [MON]: { why: 'injured', days: 5, asked: true } });
+  await app.setLimits(LIMITS);
+  app.run('newVersionReady(() => {}), 0', 'newVersionReady');
+  const html = await screen(app), notice = html.slice(html.indexOf('id="day-notice"'));
+  assert.equal((html.match(/data-notice="/g) || []).length, 1);
+  assert.match(notice, /^id="day-notice"><div class="notice" data-notice="new-version"/, 'before the season question');
+  assert.equal(app.call('seasonCardWaiting'), false, 'the question behind it was asked for, so a reconnect doesn\'t redraw');
+  assert.match(html, /Easing back/);
+  assert.match(html, /Working around/);
+  assert.ok(html.indexOf('Easing back') < html.indexOf('id="day-notice"'));
 });
