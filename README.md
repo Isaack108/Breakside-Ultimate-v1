@@ -482,7 +482,7 @@ Each day header has these buttons:
 
 The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows a lock. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
 
-**No gym, no field, or something hurts?** Tap the two arrows and pick what fits. Tap your choice again to undo it.
+**No gym, no field, or something hurts?** Tap the two arrows in Plan, or **Change today** on Today, and pick what fits. Tap your choice again to undo it.
 
 - **No gym:** *Dumbbells only* or *No equipment* keeps the day's lifts, in versions you can do. *Lift another day* moves them if a safe day is free that week.
 - **No field:** the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, what's left of the field work comes off and isn't moved.
