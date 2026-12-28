@@ -96,6 +96,7 @@ const FILES = [
   'js/ui/today.js',
   'js/ui/training-goal.js',
   'js/ui/view.js',
+  'js/ui/watch-names.js',
   'js/ui/week.js',
   'js/ui/workout-rows.js',
   'js/ui/you.js',

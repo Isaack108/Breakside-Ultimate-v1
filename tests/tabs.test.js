@@ -9,7 +9,7 @@ const { openApp } = require('./load-app.js');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const html = read('breakside.html');
 const open = (seed = {}) => openApp({ now: '2026-03-11T09:00', seed: { settings2: { tier: 'foundation', foundationStart: '2026-01-05' }, ...seed } });
-const PAGES = ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'body', 'buzz', 'sync'];
+const PAGES = ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'buzz', 'sync'];
 
 test('there are three tabs, each with its screen', () => {
   const tabs = Array.from(html.matchAll(/class="tab[ "][^>]*data-tab="(\w+)"[^>]*aria-controls="([\w-]+)"/g), m => [m[1], m[2]]);
@@ -22,7 +22,7 @@ test('every part of the old tabs has exactly one new home', async () => {
   const homes = { ...Object.fromEntries(PAGES.map(name => [name, page(name)])), progress, plan: html.slice(html.indexOf('id="panel-plan"'), html.indexOf('id="panel-progress"')), library: html.slice(html.indexOf('id="panel-library"'), html.indexOf('id="panel-guide"')), guide: html.slice(html.indexOf('id="panel-guide"')) };
   for(const [part, home] of [
     ['id="hp-goal"', 'goal'], ['id="hp-equipment"', 'equipment'], ['id="hp-season-section"', 'season'], ['id="hp-rest-day"', 'rest'], ['data-open-limits', 'limits'],
-    ['Barbells come after', 'lifting'], ['data-stepper="avgPointLength"', 'points'], ['data-stepper="bodyweight"', 'body'], ['data-stepper="height"', 'body'], ['id="hp-sync-card"', 'sync'],
+    ['Barbells come after', 'lifting'], ['data-stepper="avgPointLength"', 'points'], ['data-watch="garmin"', 'watch'], ['data-stepper="bodyweight"', 'body'], ['data-stepper="height"', 'body'], ['id="hp-sync-card"', 'sync'],
     ['<h3>Lifts</h3>', 'progress'], ['id="hp-tests-card"', 'progress'], ['<h3>Your Stage', 'progress'], ['<h3>Check-ins</h3>', 'progress'], ['<h3>Missed Sessions</h3>', 'progress'], ['<h3>Activity Log</h3>', 'progress'],
     ['id="hp-days"', 'plan'], ['id="hp-setup-head"', 'plan'], ['id="hp-cal-grid"', 'plan'], ['id="hp-event-form"', 'plan'], ['id="hp-search"', 'library'], ['id="guide-content"', 'guide']
   ]) assert.deepEqual(Object.keys(homes).filter(h => homes[h].includes(part)), [home], part);

@@ -22,6 +22,7 @@ import { phaseName, seasonSectionHtml, wireSeasonSection } from './season.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { renderSyncCard, syncWords } from './sync-card.js';
 import { goalSectionHtml, wireGoalSection } from './training-goal.js';
+import { watchPageHtml, watchValue, wireWatchPage } from './watch-names.js';
 import { renderDays } from './week.js';
 
 const again = name => { renderYouPage(name); renderDays(); };
@@ -74,13 +75,14 @@ const YOU_PAGES = {
   lifting: { title: 'Lifting steps', when: ()=> !hasAdvancedLifts(), value: ()=> onBarbells(liftingStep(todayStr)) ? 'Barbells' : 'First lifts', wire: wireBarbells,
     html: ()=> liftingStepsHtml() || '<p class="quiet">There are no steps left: you have Advanced\'s own lifts.</p>' },
   points: { title: 'Point length', value: ()=> settings.avgPointLength ? settings.avgPointLength + ' seconds' : 'Not set', html: pointLengthHtml, wire: numbers },
+  watch: { title: 'Watch', value: watchValue, html: watchPageHtml, wire: el => wireWatchPage(el, ()=>renderYouPage('watch')) },
   body: { title: 'Bodyweight and height', value: ()=> [settings.bodyweight && settings.bodyweight + ' lb', settings.height && settings.height + ' in'].filter(Boolean).join(', ') || 'Not set', html: bodyHtml, wire: numbers },
   buzz: { title: 'Vibration on taps', when: canBuzz, value: ()=> wantsBuzz() ? 'On' : 'Off', html: buzzCardHtml, wire: el => wireBuzzCard(el, ()=>renderYouPage('buzz')) },
   sync: { title: 'Sync and backup', value: ()=> hasClaudeStorage ? '' : syncWords(), html: ()=> '<div class="hp-ref-card" id="hp-sync-card"><div id="hp-sync-card-body"></div></div>', wire: renderSyncCard }
 };
 const YOU_GROUPS = [
   ['Training', ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points']],
-  ['About you', ['body']],
+  ['About you', ['watch', 'body']],
   ['App', ['buzz']],
   ['Account and data', ['sync', 'privacy']],
   ['Learn', ['library', 'guide']]

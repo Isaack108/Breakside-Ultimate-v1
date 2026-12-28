@@ -93,7 +93,7 @@ Top to bottom on a training day:
 4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
 5. **Check-in row:** "How do you feel?" with five answers, then "How sore are you?" in the same place. No other screen opens. Then it folds to one line and the workout changes in view: work that goes slides out, and one line says why. *Skip*, on the first question, folds it away and gives the full session.
    - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come in the same place, and the last answer saves.
-   - After saving, *Add watch numbers* opens a sheet with [that watch's names](../roadmap.md#watch-aware-check-in) and notes. With no watch it is only notes.
+   - After saving, *Add watch numbers* (or *Add Garmin numbers*) opens a sheet with [that watch's names](../roadmap.md#watch-aware-check-in) and notes. With no watch it is *Add note*, and only notes.
 6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
 7. **Change today:** one line that opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
 8. **Tomorrow:** one line, and your weeks on plan.

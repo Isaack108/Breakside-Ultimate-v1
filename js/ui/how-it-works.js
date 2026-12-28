@@ -40,7 +40,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Check-In</h3>
-      <p>Two taps on Today, or the ${icon('activity', 's')} button on any day of the week in <i>Plan</i>: <b>how you feel</b> and <b>how sore you are</b>. On Today the last answer saves, and the workout changes to fit. Tap the line to answer again or to clear it, or <i>Add watch numbers</i> beside it for those and a note. How players say they feel tracks training better than a watch's score, so only these answers change a day. With no check-in you get the full session. Session effort is separate: you set it after training, at the bottom of the workout.</p>
+      <p>Two taps on Today, or the ${icon('activity', 's')} button on any day of the week in <i>Plan</i>: <b>how you feel</b> and <b>how sore you are</b>. On Today the last answer saves, and the workout changes to fit. Tap the line to answer again or to clear it, or the link beside it to add watch numbers and a note. How players say they feel tracks training better than a watch's score, so only these answers change a day. With no check-in you get the full session. Session effort is separate: you set it after training, at the bottom of the workout.</p>
       <table class="hp-ref-table">
         <tr><td>Okay or better, and a bit sore or less</td><td class="d">Full session</td></tr>
         <tr><td>Low, or sore</td><td class="d">Lighter</td></tr>
@@ -161,7 +161,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Wearables: What Is and Is Not Possible</h3>
-      <p>Garmin doesn't let a personal app read its data, so a watch's numbers are typed in by hand, if you want them charted.</p>
+      <p>Garmin doesn't let a personal app read its data, so a watch's numbers are typed in by hand, if you want them charted. Choose Garmin, WHOOP, Oura or another under <i>Watch</i> in <i>You</i>, and your check-in uses the names in its app. With <i>No watch</i> it has no boxes for numbers.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Built for a Phone, Mid-Workout</h3>

@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 9 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 10 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -70,7 +70,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 7 | **Today: training day** | Done ([plan](plans/phase-4-today-training-day.md)). The new Today in direction A, with the grouped parts. **The top shows only the day and one obvious next action** ([feedback 2](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
 | 8 | **Today: every other day** | Done ([plan](plans/phase-4-today-other-days.md)). Practice, game, tournament, rest, off, Easy, Lighter and all done, and the single notice slot | **Yes** |
 | 9 | **Check-in row** | Done ([plan](plans/phase-4-check-in-row.md)). The two answers in place on Today, and the workout changing in view | **Yes** |
-| 10 | **Watch names** | The watch setting, and its names on the optional fields | |
+| 10 | **Watch names** | Done ([plan](plans/phase-4-watch-names.md)). The watch setting, and its names on the optional fields | |
 | 11 | **Exercise sheet** | How-to, swaps as a list, and *This hurts* | **Yes** |
 | 12 | **Session player** | One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
 | 13 | **Player: sets and rest** | Set by set for lifts and full-rest sprints, the draining rest timer, and logging weight | **Yes** |
@@ -135,14 +135,14 @@ Not built yet (checked 2026-12-24): a new player lands straight on Today. The [s
 - their training goal: "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds ([why](decisions.md#players-choose-a-training-goal)). It can be changed in settings. [PR 26](research/change-plan.md#training-goals) built the plans and the setting, so setup only has to ask, and to give Regular to a new player who skips the question.
 - their schedule of games and practices
 - season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). The plan uses them already, and a card on Today asks for them until setup exists. Setup can reuse `js/ui/season.js`.
-- their watch
+- their watch. [PR 10](plans/phase-4-watch-names.md) built the setting, so setup only has to ask, and to save *No watch* if the question is skipped: until it is set, every box shows.
 - their equipment: full gym, dumbbells only or no gym. Phase 3 built the plans and the setting, so setup only has to ask.
 
 It works offline and without an account, and ends on the first workout. The whole path must fit the 3-minute limit in [vision.md](vision.md#fast-first-workout).
 
 ### Watch-aware check-in
 
-The player picks Garmin, WHOOP, Oura, other or none in setup, and can change it in settings.
+Built in PR 10, except for the question in setup. The player picks Garmin, WHOOP, Oura, other or none in setup, and can change it in settings.
 
 | Watch | Name of the 0–100 score field |
 |---|---|
@@ -152,7 +152,7 @@ The player picks Garmin, WHOOP, Oura, other or none in setup, and can change it 
 | Other | A general name, such as "Watch score" |
 | None | No watch fields, only the two-tap check-in |
 
-The other optional fields (sleep, overnight HRV, resting heart rate and stress) use the brand's names too. Check them against each brand's app when building. Watch numbers still [never change the plan](decisions.md#a-watch-score-is-charted-but-never-changes-the-plan).
+The other optional fields (sleep, overnight HRV, resting heart rate and stress) use the brand's names too, and WHOOP and Oura have no stress field ([decision](decisions.md#watch-numbers-have-the-names-in-the-players-own-app)). Watch numbers still [never change the plan](decisions.md#a-watch-score-is-charted-but-never-changes-the-plan).
 
 ### New look and feel
 

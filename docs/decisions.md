@@ -6,6 +6,19 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Watch numbers have the names in the player's own app
+
+Decided 2026-12-28, in Phase 4's tenth pull request ([plan](plans/phase-4-watch-names.md)). Our judgment, within the [roadmap](roadmap.md#watch-aware-check-in).
+
+- **WHOOP and Oura have no stress box.** WHOOP scores stress from 0 to 3 and Oura shows time spent stressed, so neither gives a number from 0 to 100. The other names are in the plan, with the brands' pages they came from.
+- **The names were checked on the brands' websites, not in their apps.** Garmin's own words for sleep weren't found, so it keeps *Sleep last night*. Compare them with a real watch before v1.0.
+- **Until a watch is set, all five boxes show,** with general names and one line about where to set it. Hiding them would take something away from players who already use them.
+- **The link and the sheet say the brand,** such as *Add Oura numbers*, because Oura is a ring and not a watch.
+- **A number never gets another brand's name after a change.** The new names start that day, or the next if the day already has numbers. Earlier days get the general names, and so does a chart that covers both.
+- **The first watch chosen names every day so far.** That is a guess. General names for four weeks would have been safer, but wrong for almost everyone.
+- **A saved number always has its box,** even with *No watch*, so it can be corrected or cleared.
+- **The *n/a* buttons look the same whether or not a number is filled in.** The owner asked for it. The dash in the box is what says that nothing is logged.
+
 ### The check-in is one question at a time, and the last answer saves it
 
 Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28.

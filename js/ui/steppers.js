@@ -17,7 +17,7 @@ export function stepperHtml(field, value, opts){
     '<div class="hp-step-val"><input class="hp-step-input" data-step-val type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"' +
       ' placeholder="—" aria-label="' + esc(aria) + '" value="' + (has ? stepFmt(value, o.digits) : '') + '">' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</div>' +
     '<button class="hp-step-btn" data-delta="1" type="button" aria-label="Increase ' + esc(aria) + '">+</button>' +
-    (o.nullable ? '<button class="hp-step-clear' + (has ? '' : ' on') + '" data-step-clear type="button">n/a</button>' : '') +
+    (o.nullable ? '<button class="hp-step-clear" data-step-clear type="button">n/a</button>' : '') +
     '</div>';
 }
 export function wireSteppers(ctx, state, onChange){
@@ -31,7 +31,6 @@ export function wireSteppers(ctx, state, onChange){
       const v = state[field];
       const has = !(v == null || v === '');
       valEl.value = has ? stepFmt(v, digits) : '';
-      if(clearEl) clearEl.classList.toggle('on', !has);
     };
     // Typing keeps the value current as you go (so Save works without leaving
     // the box); leaving it clamps to the allowed range, and an empty box means
