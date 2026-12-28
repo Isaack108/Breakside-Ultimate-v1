@@ -24,7 +24,7 @@ import { returnPracticeAdvice } from './time-away.js';
 const tooHard = ex => loadsHard(ex, HARD_AREAS);
 // Any sprint, jump or cut, however easy. The field warm-up stays and is eased instead.
 const badForSpot = ex => ex.id !== FIELD_WARM_UP && loadsAny(ex, HARD_AREAS);
-const ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
+export const ANKLE_CAT = 'ankle_calf', MOBILITY_CAT = 'mobility_joint';
 const BALANCE = 'g13', CALF_RAISE = 'g14', EASY_THROWING = 's19';
 const reactiveJump = ex => loadsHard(ex, ['jumping']);
 // After a landing check that wasn't clean, every hard jump waits.

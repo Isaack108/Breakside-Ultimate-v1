@@ -38,6 +38,10 @@ export function doseNordic(ex, d){
   return Object.assign({}, ex, { vol, timeShare: sets / BANK_SETS });
 }
 
+// A tournament has several games. A game the player set is one session, like a practice.
+// One whose event was deleted since still reads as a tournament.
+export const isTournament = d => d.session === 'game' && !playsOn(d.dateStr);
+
 const TEAM_WARM_UP = ' If your team runs its own warm-up, jog first, or add the balance and any landings after the team\'s running. Tick the parts the team\'s covers.';
 const laterGames = runs => 'Before each later game: 4–5 minutes of jogging and mobility, then two ' + runs;
 // Puts the Nordic dose on a day's rows, and says when to do each part around the session.
@@ -45,9 +49,7 @@ export function doseSession(rows, d){
   const parts = rows.filter(r=>r.catKey === SESSION_WARM_UP), first = parts[0], last = parts[parts.length - 1];
   const landing = parts.length && rows.find(r=>r.catKey === 'landing');
   const armCare = rows.find(r=>r.catKey === ARM_CARE);
-  // A tournament has several games. A game the player set is one session, like a practice.
-  // One whose event was deleted since still reads as a tournament.
-  const event = d.session === 'game' && !playsOn(d.dateStr), session = d.session === 'game' ? 'the game' : 'practice';
+  const event = isTournament(d), session = d.session === 'game' ? 'the game' : 'practice';
   const noteFor = r => {
     if(r === last && event) return (r === first ? 'Before your first game. ' : '') + laterGames(r.ex.id === EASY_RUNS ? 'easy runs' : 'build-ups');
     if(r === first) return event ? 'Before your first game' : 'Before ' + session + '.' + (landing || parts.some(p=>p.ex.id === BALANCE_PART) ? TEAM_WARM_UP : '');

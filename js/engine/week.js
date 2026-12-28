@@ -22,6 +22,7 @@ import {
   blueTemplate, buildQueue, computeCustomWeek, getExerciseOrderForSession, makeRow, pickExercise,
   SKILL_ROTATION, speedQueue, withOccurrence
 } from './planner.js';
+import { partsOf } from './parts.js';
 import { BALANCE_PART, doseSession, HAMSTRING_CAT, isBeforeLandings, samePart, SESSION_WARM_UP, warmUpParts } from './practice.js';
 import { getProgressionWeek, progressionCycle } from './progression.js';
 import { doseRepeats } from './repeat-sprints.js';
@@ -671,6 +672,7 @@ export async function snapshotRecentWeeks(){
   }
 }
 
+// Marks what is ticked and counts it, for the day and for each of its parts.
 export function annotateRows(d, rows){
   const checked = checklistCache[d.dateStr] || new Set();
   let done = 0;
@@ -680,7 +682,7 @@ export function annotateRows(d, rows){
     r.progWeek = r.color==='orange' ? getProgressionWeek(d.dateStr) : null;
     r.rpeTarget = r.progWeek ? liftTarget(d, r.ex) : null;
   });
-  return { total: rows.length, done };
+  return { total: rows.length, done, parts: partsOf(d, rows) };
 }
 
 // Ticks exercises, or takes ticks back. The first tick stores the day.

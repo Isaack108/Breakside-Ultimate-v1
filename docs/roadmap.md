@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 5 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 6 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -66,7 +66,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 3 | **Design system** | Done ([plan](plans/phase-4-design-system.md)). Color, type, spacing, buttons, sheets and one icon set, with light-theme slots from the start. A sample page for review. Today's screens have the new colors and type, and the owner approved those and the icons, not the old layouts. [Done when](#design-system-done-when) | **Yes** |
 | 4 | **Motion and haptics** | Done ([plan](plans/phase-4-motion-and-haptics.md)). The shared tools every later screen uses: transitions, springs, list changes, reduce-motion, and haptics. **Today's screens have to feel alive with it, not just get small touches** ([feedback 1](specs/screen-map.md#owner-feedback-to-address)). [Details](#motion) | **Yes,** and a test on a real iPhone and Android phone |
 | 5 | **Three tabs** | Done ([plan](plans/phase-4-three-tabs.md)). Today, Plan and Progress, the avatar and *You*. The old screens move into their new homes. Two things change on them: the pillars get their real names everywhere, guide included, and sync becomes a small icon ([feedback 2 and 3](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
-| 6 | **Grouped parts** | The rule that turns a day's exercises into parts, with tests over many schedules. IDs, order and ticks don't change. Nothing visible yet | |
+| 6 | **Grouped parts** | Done ([plan](plans/phase-4-grouped-parts.md)). The rule that turns a day's exercises into parts, with tests over many schedules. IDs, order and ticks don't change. Nothing visible yet | |
 | 7 | **Today: training day** | The new Today in direction A, with the grouped parts. **The top shows only the day and one obvious next action** ([feedback 2](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
 | 8 | **Today: every other day** | Practice, game, tournament, rest, off, Easy, Lighter and all done, and the single notice slot | **Yes** |
 | 9 | **Check-in row** | The two answers in place on Today, and the workout changing in view | **Yes** |
