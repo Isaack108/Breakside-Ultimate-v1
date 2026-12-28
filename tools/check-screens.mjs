@@ -44,6 +44,7 @@ const PRACTICES = { settings2: { ...PLAYER.settings2, tier: 'advanced', foundati
 const EASY_WEEKS = { settings2: { ...PLAYER.settings2, foundationStart: '2025-06-02', checklistDateKeyedSince: '2025-06-02', seasonsSince: '2026-01-01', seasons: [{ start: '2025-12-01', end: '2026-03-01' }] }, progressionStart: '2025-06-02' };
 const LIMITS = { areas: { speed: 'skip', jumping: 'easy' }, skipEx: ['o4'], note: 'left hamstring', since: '2026-03-08' };
 const checkIn = answers => ({ 'readiness:2026-03-11': { logged: true, ...answers } });
+const wears = is => ({ settings2: { ...PLAYER.settings2, watch: { is, from: null, on: '2026-03-01', was: null } } });
 const on = day => ({ now: day + 'T17:10:00' });
 
 const tap = selector => page => page.locator(selector).first().click();
@@ -128,7 +129,7 @@ const SCREENS = [
     activities: [{ id: 'a', date: '2026-03-07', type: 'Bike to work and back', min: 40, hr: 128, kcal: null, source: 'manual', name: '' }] } },
   { name: 'you', buzz: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('#you-button') },
   { name: 'you-new-player', seed: null, go: tap('#you-button') },
-  ...['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'body', 'sync'].map(page => ({ name: 'you-' + page, go: you(page) })),
+  ...['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'sync'].map(page => ({ name: 'you-' + page, go: you(page) })),
   { name: 'you-buzz', buzz: true, go: you('buzz') },
   { name: 'sync-saved', go: synced({ available: true, user: PERSON, loaded: 'server' }) },
   { name: 'sync-going', go: synced({ available: true, user: PERSON, loaded: 'cache' }) },
@@ -143,6 +144,14 @@ const SCREENS = [
   { name: 'sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('[data-open-limits]') },
   { name: 'sheet-check-in', sheet: true, go: tab('plan', tap('.hp-day.today [data-role="readiness"]'), tap('#hp-readiness-body [data-q="feel"][data-v="2"]'), tap('#hp-readiness-body [data-q="freshness"][data-v="3"]')) },
   { name: 'sheet-watch-numbers', sheet: true, seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: tap('#day-extras') },
+  { name: 'sheet-watch-garmin', sheet: true, seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }) }, go: tap('#day-extras') },
+  { name: 'sheet-watch-whoop', sheet: true, seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4 }) }, go: tap('#day-extras') },
+  { name: 'sheet-watch-none', sheet: true, seed: { ...wears('none'), ...checkIn({ feel: 4, freshness: 4 }) }, go: tap('#day-extras') },
+  { name: 'sheet-check-in-watch', sheet: true, seed: { ...wears('oura'), ...checkIn({ feel: 4, freshness: 4, watchScore: 82 }) }, go: tab('plan', tap('.hp-day.today [data-role="readiness"]')) },
+  { name: 'today-watch', seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4 }) } },
+  { name: 'progress-watch', seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, hrv: 62 }) }, go: tab('progress') },
+  { name: 'you-watch-chosen', seed: wears('whoop'), go: you('watch') },
+  { name: 'you-watch-none', seed: wears('none'), go: you('watch') },
   { name: 'sheet-edit-note', sheet: true, seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }), go: tap('#day-extras') },
   { name: 'sheet-tests', sheet: true, go: tab('progress', tap('#hp-open-test')) },
   { name: 'sheet-choice', sheet: true, go: tab('plan', tap('#hp-setup-head'), tap('[data-repeat="4"]')) },

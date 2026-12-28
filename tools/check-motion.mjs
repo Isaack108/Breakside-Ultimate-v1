@@ -281,6 +281,15 @@ check('watch numbers change nothing else, and what is typed isn\'t lost by a str
   const now = await saved(page); is([now.feel, now.freshness, now.note].join(), '2,5,Late bus', 'the check-in'); is(now.sleep > 0, true, 'that sleep is saved');
   is(await plan(), before, 'the workout'); is(await page.textContent('#day-extras'), 'Edit watch numbers', 'the link');
 });
+check('picking a watch names its numbers, and leaves the keyboard where it was', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
+  const plan = () => page.locator('#day-parts').innerText(), before = await plan();
+  await page.click('#you-button'); await page.click('#you-watch'); await settle(page);
+  await page.focus('#watch-whoop'); await page.keyboard.press('Enter'); await settle(page);
+  is(await focused(page), 'watch-whoop', 'what the keyboard is on'); is(await page.getAttribute('#watch-whoop', 'aria-pressed'), 'true', 'that it is chosen');
+  await page.click('#back'); await settle(page); is(await page.textContent('[data-value="watch"]'), 'WHOOP', 'the list');
+  await page.click('#back'); await settle(page); is(await page.textContent('#day-extras'), 'Add WHOOP numbers', 'the link'); is(await plan(), before, 'the workout');
+  await page.click('#day-extras'); await settle(page); is(await page.textContent('#hp-readiness-title'), 'WHOOP numbers and notes', 'the sheet');
+});
 check('a weight being typed survives the questions, and a tick counts while the box folds', {}, async page => {
   await page.locator(LINE).nth(1).click(); await settle(page); await page.locator('.stop [data-stepper="w"] [data-delta="1"]').first().click();
   const typed = () => page.locator('.stop [data-stepper="w"] .hp-step-val, .stop [data-stepper="w"] input').first().evaluate(el => el.value || el.textContent), before = await typed();

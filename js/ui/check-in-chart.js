@@ -6,9 +6,10 @@ import { readinessCache } from '../storage/state.js';
 import { CHECK_IN_HISTORY_DAYS, rating } from '../engine/readiness.js';
 import { $, $$ } from './dom.js';
 import { icon } from './icons.js';
+import { brandName } from './watch-names.js';
 
 const number = v => v != null && v !== '' && isFinite(Number(v)) ? Number(v) : null;
-// `range` fixes the scale; without it, the scale fits what was logged.
+// `range` fixes the scale; without it, the scale fits what was logged. A watch's own name replaces `label`.
 const MEASURES = [
   { key:'feel', label:'How you feel', head:'Feel', unit:'/5', range:[1, 5], read:rating },
   { key:'freshness', label:'Soreness (5 = not sore)', head:'Sore', unit:'/5', range:[1, 5], read:rating },
@@ -27,10 +28,10 @@ function chartHtml(m, points, firstDay){
   // Only days in a row are joined, so a gap in the line is a day that was not logged.
   const runs = [];
   points.forEach(p=>{ const run = runs[runs.length - 1]; if(run && run[run.length - 1].i === p.i - 1) run.push(p); else runs.push([p]); });
-  const last = points[points.length - 1], say = p => p.v + m.unit + ' · ' + formatShort(p.date);
+  const last = points[points.length - 1], label = brandName(m.key, points[0].date) || m.label, say = p => p.v + m.unit + ' · ' + formatShort(p.date);
   return '<figure class="hp-trend" data-measure="' + m.key + '">' +
-    '<figcaption><span>' + esc(m.label) + '</span><b data-trend-value>' + esc(say(last)) + '</b></figcaption>' +
-    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(m.label + ', ' + points.length + ' days logged, latest ' + say(last)) + '">' +
+    '<figcaption><span>' + esc(label) + '</span><b data-trend-value>' + esc(say(last)) + '</b></figcaption>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label + ', ' + points.length + ' days logged, latest ' + say(last)) + '">' +
       '<line class="base" x1="0" x2="' + W + '" y1="' + (H - 0.5) + '" y2="' + (H - 0.5) + '"/>' +
       '<line class="hair" data-trend-hair x1="0" x2="0" y1="0" y2="' + H + '" visibility="hidden"/>' +
       runs.filter(r=>r.length > 1).map(r=>'<polyline pathLength="1" points="' + r.map(p=>x(p.i) + ',' + y(p.v)).join(' ') + '"/>').join('') +
@@ -50,7 +51,7 @@ export function checkInChartHtml(lastDay){
   if(!shown.length) return '';
   const rows = days.filter(d=>shown.some(({ m })=>m.read(d.r[m.key]) !== null)).reverse();
   return '<div class="hp-trends">' + shown.map(({ m, points })=>chartHtml(m, points, firstDay)).join('') + '</div>' +
-    '<div class="hp-sub">Touch a chart to read a day. The watch\'s numbers are here for you to follow and never change the plan.</div>' +
+    '<div class="hp-sub">Touch a chart to read a day. Numbers from a watch or ring are here for you to follow and never change the plan.</div>' +
     '<details class="hp-details"><summary>' + icon('chevron-right', 's') + 'Show as a table</summary><div style="overflow-x:auto"><table class="hp-mini-table"><tr><th>Date</th>' +
       shown.map(({ m })=>'<th>' + m.head + '</th>').join('') + '</tr>' +
       rows.map(d=>'<tr><td class="mono">' + formatShort(d.date) + '</td>' + shown.map(({ m })=>{

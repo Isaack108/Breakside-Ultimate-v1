@@ -10,8 +10,9 @@ import { $, $$ } from './dom.js';
 import { icon } from './icons.js';
 import { watch } from './motion.js';
 import { updateTabBadge } from './panels.js';
-import { checkInWords, choicesHtml, CLEAR_CHECK_IN, hasWatchNumbers, QUESTIONS, questionsFor, readinessState, renderReadinessModal, saveCheckIn, setAnswer, withAnswers } from './readiness.js';
+import { checkInWords, choicesHtml, CLEAR_CHECK_IN, QUESTIONS, questionsFor, readinessState, renderReadinessModal, saveCheckIn, setAnswer, withAnswers } from './readiness.js';
 import { setOpenReadinessDate } from './view.js';
+import { extrasWords } from './watch-names.js';
 
 // ---------- answers so far ----------
 // They survive a redraw, one that sync starts too. `at` is the question that was opened by hand or
@@ -52,7 +53,7 @@ function lineHtml({ d, stored }){
   if(d.dateStr > todayStr) return '<p class="quiet">Check-in opens on the day.</p>';
   const words = stored.logged ? esc(checkInWords(stored)) : d.dateStr === todayStr ? 'How do you feel?' : 'Log a check-in';
   return '<button type="button" class="button" id="day-feel-line">' + (stored.logged ? icon('check', 's') : '') + words + (stored.logged ? '<span class="sr-only">. Change your check-in</span>' : '') + '</button>' +
-    (stored.logged ? quietLink('day-extras', hasWatchNumbers(stored) ? 'Edit watch numbers' : stored.note ? 'Edit note' : 'Add watch numbers') : '');
+    (stored.logged ? quietLink('day-extras', extrasWords(stored, d.dateStr)) : '');
 }
 export function checkInRowHtml(row){
   const { d, stored } = row, at = d.dateStr > todayStr ? null : questionAt(row), line = (at ? '' : lineHtml(row)) + (row.undo || '');

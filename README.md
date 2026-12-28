@@ -241,7 +241,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 - **Training:** your [training goal](#training-goal), [equipment](#equipment),
   [season](#season-phase), rest day, [injuries and limits](#injuries-and-limits), lifting
   steps and point length.
-- **About you:** bodyweight and height.
+- **About you:** your [watch](#readiness-check-in), and bodyweight and height.
 - **App:** vibration on taps.
 - **Account and data:** [sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.
@@ -542,8 +542,19 @@ If you have one sore spot or pain today, your [injury limits](#injuries-and-limi
 after you save, unless you already have some set. Mark what hurts if it may last past
 today, or tap Cancel.
 
-**Add watch numbers,** beside the line, is optional. It takes your watch's own 0–100 score (Body Battery, WHOOP recovery,
-Oura readiness), sleep, overnight HRV, resting heart rate, stress and a note. **Progress**
+**Add watch numbers,** beside the line, is optional, and takes a note too. Say what you wear in *You*, under
+**Watch**, and the boxes use the names in its app:
+
+| Watch | Its 0–100 score | The other boxes |
+|---|---|---|
+| **Garmin** | Body Battery, when you woke up | Sleep last night, Overnight HRV, Resting heart rate, Average stress |
+| **WHOOP** | Recovery | Hours of sleep, Heart rate variability, Resting heart rate |
+| **Oura** | Readiness | Total sleep, Average HRV, Resting heart rate |
+| **Other,** or not set | Watch score | The same as Garmin |
+| **No watch** | None | None: only a note |
+
+WHOOP and Oura don't give stress as a number from 0 to 100, so they have no box for it. If you change
+watch, days before the change keep general names. **Progress**
 charts the last four weeks of your check-ins, with both answers from 1 to 5 and 5 best. These numbers never change the plan.
 
 What each level does:

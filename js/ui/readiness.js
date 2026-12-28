@@ -14,6 +14,7 @@ import { glideTo, watch } from './motion.js';
 import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openReadinessDate, setOpenReadinessDate } from './view.js';
+import { extrasTitle, hasWatchNumbers, numbersName, scoreHelp, startOfLine, WATCH_FIELDS, watchBoxes, watchIsSet } from './watch-names.js';
 
 // ---------- the questions ----------
 // Two taps, plus one when soreness is 3 or lower and one when either answer is 1.
@@ -55,23 +56,31 @@ export const choicesHtml = (key, state) => '<div class="choices ' + (isRating(ke
 const questionsHtml = state => questionsFor(state).map(k=>'<div class="field" data-part="ask ' + k + '"><span>' + QUESTIONS[k].ask + '</span>' + choicesHtml(k, state) + '</div>').join('');
 
 // ---------- watch numbers and notes ----------
-const WATCH_FIELDS = ['watchScore', 'sleep', 'hrv', 'restingHr', 'avgStress'];
-export const hasWatchNumbers = r => WATCH_FIELDS.some(k=>r[k] != null);
-function watchHtml(state){
-  const number = (label, key, opts, note) => '<div class="field"><span>' + label + '</span>' + stepperHtml(key, state[key], Object.assign({ nullable:true, aria:label }, opts)) + (note ? '<p class="quiet">' + note + '</p>' : '') + '</div>';
-  return '<p class="quiet">Charted in Progress. These numbers never change the plan: only your answers do.</p>' +
-    number('Readiness score', 'watchScore', {step:1, min:0, max:100, def:60, sub:'0-100'}, 'Any watch\'s own score, such as Body Battery when you woke up, WHOOP recovery or Oura readiness.') +
-    number('Sleep last night', 'sleep', {step:0.25, min:0, max:14, def:7.5, digits:2, sub:'hours'}) +
-    number('Overnight HRV', 'hrv', {step:1, min:5, max:250, def:50, sub:'ms'}) +
-    number('Resting heart rate', 'restingHr', {step:1, min:30, max:120, def:55, sub:'bpm'}) +
-    number('Average stress', 'avgStress', {step:1, min:0, max:100, def:30, sub:'0-100'});
+const NUMBER_BOXES = {
+  watchScore: {step:1, min:0, max:100, def:60, sub:'0-100'},
+  sleep: {step:0.25, min:0, max:14, def:7.5, digits:2, sub:'hours'},
+  hrv: {step:1, min:5, max:250, def:50, sub:'ms'},
+  restingHr: {step:1, min:30, max:120, def:55, sub:'bpm'},
+  avgStress: {step:1, min:0, max:100, def:30, sub:'0-100'}
+};
+function watchHtml(state, dateStr){
+  const boxes = watchBoxes(state, dateStr);
+  if(!boxes.length) return '';
+  const number = ({ key, label }) => {
+    const note = key === 'watchScore' ? scoreHelp(dateStr) : '';
+    return '<div class="field"><span>' + label + '</span>' + stepperHtml(key, state[key], Object.assign({ nullable:true, aria:label }, NUMBER_BOXES[key])) + (note ? '<p class="quiet">' + note + '</p>' : '') + '</div>';
+  };
+  return '<p class="quiet">Charted in Progress. These numbers never change the plan: only your answers do.' + (watchIsSet() ? '' : ' Say which watch you have in <b>You</b> to see its own names here.') + '</p>' +
+    boxes.map(number).join('');
 }
-const noteHtml = state => '<label class="field"><span>Notes</span><textarea class="input" data-rf="note" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea></label>';
-export const extrasHtml = state => watchHtml(state) + noteHtml(state);
-export function readinessFormHtml(state){
+const noteHtml = (state, titled) => '<label class="field"><span' + (titled ? ' class="sr-only"' : '') + '>Notes</span><textarea class="input" data-rf="note" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea></label>';
+// With no boxes the sheet's own title is already "Notes".
+export function extrasHtml(state, dateStr){ const numbers = watchHtml(state, dateStr); return numbers + noteHtml(state, !numbers); }
+export function readinessFormHtml(state, dateStr = todayStr){
+  const numbers = watchHtml(state, dateStr);
   return '<div class="fields" data-rf="questions">' + questionsHtml(state) + '</div>' +
     '<div class="field hp-ex-tip" data-rf="preview" data-part="preview"></div>' +
-    '<details class="hp-details"' + (hasWatchNumbers(state) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + 'From your watch (optional)</summary><div class="fields">' + watchHtml(state) + '</div></details>' +
+    (numbers && '<details class="hp-details"' + (hasWatchNumbers(state) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + startOfLine(numbersName(dateStr)) + ' (optional)</summary><div class="fields">' + numbers + '</div></details>') +
     noteHtml(state);
 }
 export const adviceHtml = r => cautionList(checkInAdvice(r));
@@ -119,7 +128,7 @@ export async function saveCheckIn(dateStr, state, redraw){
   return true;
 }
 
-export const CLEAR_CHECK_IN = 'Clear this day\'s check-in, with its watch numbers, notes and session effort?';
+export const CLEAR_CHECK_IN = 'Clear this day\'s check-in, with its numbers, notes and session effort?';
 
 // ---------- the sheet ----------
 // With `only` it holds the watch numbers and notes of a day that has its answers, and saves nothing else.
@@ -128,10 +137,10 @@ export function renderReadinessModal(only = false){
   if(!dateStr) return;
   const opener = document.activeElement, state = readinessState(readinessCache[dateStr]), body = $('#hp-readiness-body'), clear = $('#hp-readiness-clear');
   const opened = Object.assign({}, state), title = $('#hp-readiness-title');
-  title.textContent = only ? 'Watch numbers and notes' : 'Check-in';
+  title.textContent = only ? extrasTitle(state, dateStr) : 'Check-in';
   $('#hp-readiness-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
-  body.innerHTML = only ? '<div class="fields">' + extrasHtml(state) + '</div>'
-    : readinessFormHtml(state);
+  body.innerHTML = only ? '<div class="fields">' + extrasHtml(state, dateStr) + '</div>'
+    : readinessFormHtml(state, dateStr);
   body.scrollTop = 0;
   wireReadinessForm(body, state);
 

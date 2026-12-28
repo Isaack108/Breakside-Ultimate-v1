@@ -30,7 +30,7 @@ test('its date changes with its words', () => {
   const [, date] = page.match(/<p class="date">Last changed ([^<]+)<\/p>/);
   const words = page.slice(page.indexOf('<main>')).replace(/<a [^>]*href="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const now = date + ' ' + createHash('sha256').update(words).digest('hex').slice(0, 12);
-  assert.equal(now, '28 December 2026 b3a138a4675c', 'The words changed: set today\'s date on the page, then update this line.');
+  assert.equal(now, '28 December 2026 9956ee6fda1c', 'The words changed: set today\'s date on the page, then update this line.');
 });
 
 test('the app contacts only what the page says', () => {
@@ -58,7 +58,7 @@ test('the page has been checked against what the app saves', () => {
     'goalPicks', 'goalSteps', 'height', 'legLimitsOn', 'liftsByStep', 'limits', 'limitsRaisedOn',
     'plansSince', 'postExtra', 'postWeeks', 'restDay', 'seasonAskOn', 'seasonHeld', 'seasonPhase', 'seasons',
     'seasonsSince', 'sprintsBackLate', 'sprintsBackOn', 'tier', 'tierManualOverride', 'tierUnlockedAt',
-    'timeAway']);
+    'timeAway', 'watch']);
   assert.deepEqual(fieldsOf(between('activities.push({', '}')), ['hr', 'id', 'kcal', 'min', 'name', 'source']);
   // Check-ins, events, fitness tests and injury limits, as they are saved.
   for(const saved of [
