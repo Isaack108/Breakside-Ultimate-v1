@@ -162,7 +162,8 @@ test('a day started before the split keeps its exercises, ticks and score', asyn
   assert.equal(idsOn(w, MON), idsOn(now, MON));
   assert.deepEqual(colorsOn(w, MON), colorsOn(now, MON));
   assert.deepEqual(w.rowsByDate[MON].map(r => r.catLabel), now.rowsByDate[MON].map(r => r.catLabel));
-  assert.deepEqual(app.call('annotateRows', day(w, MON), w.rowsByDate[MON]), { total: 11, done: 3 });
+  const { total, done } = app.call('annotateRows', day(w, MON), w.rowsByDate[MON]);
+  assert.deepEqual([total, done], [11, 3]);
   assert.deepEqual(summarize(w), summarize(now));
 
   app.setClock(TUE + 'T09:00');

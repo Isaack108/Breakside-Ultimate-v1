@@ -6,6 +6,18 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### A day is drawn in parts, and its rows stay as they were
+
+Decided 2026-12-28, in Phase 4's sixth pull request ([plan](plans/phase-4-grouped-parts.md)). Our judgment, within the [screen map](specs/screen-map.md#grouped-parts). Nothing on screen uses the parts until PR 7.
+
+- **Only neighbors are grouped,** so the parts always hold the day's exercises in the day's own order. Nothing is planned, saved or scored by part.
+- **An exercise belongs to a part by its slot,** so a swap stays where it was.
+- **Nordics on a day without a practice are "Hamstrings and groin".** The screen map only had *After practice*.
+- **Landings on a practice day are always part of *Before practice*,** even when limits took out the rest of that warm-up.
+- **A practice day's lift has a *Warm-up after practice*,** so that the lift never looks like something to do first.
+- **On an Easy day, joint mobility is a part of its own.** It opens the day, and the rest of Recovery closes it. The same goes for a training day with a sore spot, which may be left with nothing else. It stays optional, because nothing on an Easy day should push.
+- **A Light practice has no *Before* and *After practice*.** The planner treats it as a pickup.
+
 ### Three tabs, and plain names everywhere
 
 Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-tabs.md)). Our judgment, within the [screen map](specs/screen-map.md) the owner agreed to. The owner approved it on 2026-12-28.

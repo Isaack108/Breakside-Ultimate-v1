@@ -118,17 +118,19 @@ Top to bottom on a training day:
 
 ### Grouped parts
 
-The planner still makes one row per exercise, with the same IDs and ticks. Only the drawing groups them.
+The planner still makes one row per exercise, with the same IDs, order and ticks. Only the drawing groups them, by the rule in `js/engine/parts.js` ([decision](../decisions.md#a-day-is-drawn-in-parts-and-its-rows-stay-as-they-were)).
 
 | Part | Holds | On Today | In the player |
 |---|---|---|---|
-| **Warm-up** | Field or gym warm-up | One line, minutes | One page, one tap |
+| **Warm-up**, or **Warm-up after practice** before a practice day's lift | Field or gym warm-up | One line, minutes | One page, one tap |
 | **Landings** | The 3–5 landing drills | One line: "4 drills" | One page listing every drill and its dose, one tap for all |
 | **Before practice / before the game** | Jog, mobility, balance, landings, cuts and build-ups | One line, minutes | One page as a checklist, one tap for all. Parts the team already does can be ticked one by one |
-| **After practice** | Nordics and Copenhagens | One line, shown as part of the plan | One page each: they have sets |
+| **After practice**, or **Hamstrings and groin** on other days | Nordics and Copenhagens | One line, shown as part of the plan | One page each: they have sets |
+| **Mobility** | Joint mobility on an Easy day, or a training day with a sore spot. It comes first, as the warm-up, when only easy work is left. Part of Recovery on other days | One line | One page, one tap |
 | **Ankles**, **Arm care**, **Recovery** | Their exercises | One line | One page, one tap |
 | **Sprints, cuts, lifts, throws, conditioning** | Each on its own | One line each | One page each |
 
+- **On a tournament day** the first part is *Before your first game*.
 - **A group's tick is shown as full only when every drill in it is ticked.** A half-done group shows how many.
 - **Skipping or swapping one drill in a group** works from its line in the group page. Limits that remove one drill leave the rest.
 - **Prevention parts look exactly as important as the rest:** same size, same order, never labelled optional or extra. Only Recovery is optional.
