@@ -1,4 +1,4 @@
-// The Equipment card on the Athlete tab.
+// What you train with: a page in You.
 import { formatShort } from '../util.js';
 import { daysWithoutGym, EQUIPMENT, equipmentEntry, gymBackFrom, isLongBreak } from '../engine/equipment.js';
 import { barbellsAgreed, barbellsClosed, barbellsStart, changeEquipment } from '../engine/lifting.js';
@@ -28,7 +28,6 @@ const equipmentName = key => EQUIPMENT.find(x=>x.key === key).label;
 export function equipmentSectionHtml(){
   const has = equipmentEntry().has;
   return '<div class="hp-ref-card" id="hp-equipment-card">' +
-    '<h3>Equipment</h3>' +
     '<p>What you can train with. Plans and swaps use only what you have. Landings, Nordics, Copenhagens and throwing stay.' + (isAdvanced() ? ' So do your sprints, except those with a sled, a band or a box.' : ' So do your sprints.') + '</p>' +
     '<div class="hp-field" style="margin-bottom:0"><label for="hp-equipment">You have</label><select id="hp-equipment">' +
       EQUIPMENT.map(x=>'<option value="' + x.key + '"' + (x.key === has ? ' selected' : '') + '>' + x.label + '</option>').join('') + '</select></div>' +

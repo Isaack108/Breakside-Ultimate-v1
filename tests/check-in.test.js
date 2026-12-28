@@ -204,7 +204,7 @@ test('a Lighter speed day is not called max effort', async () => {
   await app.checkIn(MON, LIGHTER);
   const d = day(await app.openWeek(MON), MON);
   const chips = app.call('dayChipsHtml', d);
-  assert.match(chips, /Red · /);
+  assert.match(chips, /Speed · /);
   assert.doesNotMatch(chips, /max effort/);
 });
 

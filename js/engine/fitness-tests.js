@@ -176,7 +176,7 @@ export function testsClosed(d){
   if(check && check.date < todayStr && todayStr < retestOn(check)) return 'Your last landing check wasn\'t clean. Retest from ' + formatShort(retestOn(check)) + '.';
   if(isPostDay(todayStr)) return 'Tests wait until your easy weeks are over and you have eased back in.';
   if(waitsToReturn(timeAwayToday().back) || d.justBack) return 'Tests wait until you have eased back in.';
-  if(nearEvent(todayStr)) return 'No tests in the ' + EVENT_CLEAR_DAYS + ' days before a tournament or in its taper, or until you have recovered from it.';
+  if(nearEvent(todayStr)) return 'No tests in the ' + EVENT_CLEAR_DAYS + ' days before a tournament or while you rest up for it, or until you have recovered from it.';
   if(isNearHardDay(d)){
     const clear = nextClearDay();
     return 'Not on or next to a hard practice or game: tired legs land badly. ' + (clear ? 'Your next clear day is ' + formatShort(clear) + '.' : 'You have no clear day in the next two weeks. Skip a practice to make one.');

@@ -253,10 +253,10 @@ test('a speed day left with only moderate stops or cuts is not called max effort
     await app.setLimits(limit);
     const w = await app.openWeek(MON), rows = w.rowsByDate[MON], d = { ...w.days[0], rows };
     assert.deepEqual(rows.filter(r => r.color === 'red').map(r => r.ex.id), [left]);
-    assert.match(app.call('dayChipsHtml', d, true), /Red · 1 exercise/);
+    assert.match(app.call('dayChipsHtml', d, true), /Speed · 1 exercise/);
     assert.doesNotMatch(app.call('dayChipsHtml', d, true), /max effort/);
     assert.match(app.call('exerciseRowsHtml', d, rows), /Do first \(while fresh\)/);
-    assert.doesNotMatch(app.call('exerciseRowsHtml', d, rows), /max CNS/);
+    assert.doesNotMatch(app.call('exerciseRowsHtml', d, rows), /fastest work/);
   }
 });
 

@@ -49,6 +49,9 @@ export function taperOn(dateStr){
   return near.sort((a, b)=>a.daysOut - b.daysOut)[0] || null;
 }
 
+// What a player reads for a taper day.
+export const restingUp = (ev, daysOut) => 'Resting up for ' + ev.name + ', ' + daysOut + (daysOut === 1 ? ' day' : ' days') + ' to go';
+
 export function getEffectiveStatus(dateStr){
   const evPhase = windowOn(dateStr);
   if(evPhase){
@@ -61,8 +64,8 @@ export function getEffectiveStatus(dateStr){
     if(evPhase.phase==='taper'){
       const daysOut = daysBetween(dateStr, ev.start);
       return { level:3, isOff:false, meta:{green:1, blocksHeavy:true, buffersRed:true, buffersOrange:false}, source:'taper', daysOut, event:ev,
-        chipLabel:'Taper (' + daysOut + 'd to ' + ev.name + ')',
-        note:'Tapering into ' + ev.name + ' — no lifts or hard work, so you arrive fresh. Easy throwing stays in.' };
+        chipLabel: restingUp(ev, daysOut),
+        note:'Resting up for ' + ev.name + ' — no lifts or hard work, so you arrive fresh. Easy throwing stays in.' };
     }
     if(evPhase.phase==='recovery'){
       return { level:4, isOff:false, meta:{green:2, blocksHeavy:true, buffersRed:true, buffersOrange:true}, source:'recovery',

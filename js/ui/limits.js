@@ -61,7 +61,7 @@ export async function skipExerciseNamed(id){
   });
 }
 // What the draft limits leave out or lighten, from the bank at your tier.
-const PILLAR_NAMES = { orange:'lifting', red:'speed work', blue:'conditioning', skill:'skill work' };
+const PILLAR_NAMES = { orange:'lifting', red:'speed work', blue:'conditioning', skill:'throwing and skills' };
 function limitsEffectHtml(L){
   const skipped = [], lighter = [];
   let lighterLift = false;
@@ -78,7 +78,7 @@ function limitsEffectHtml(L){
   return (gone.length ? caution('<b>No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.') : '') +
     (skipped.length ? '<div><b>Left out (' + skipped.length + '):</b> ' + esc(skipped.join(', ')) + '</div>' : '') +
     (lighter.length ? '<div style="margin-top:6px"><b>Lighter (' + lighter.length + '):</b> ' + esc(lighter.join(', ')) + ' — about a third fewer sets or minutes' +
-      (lighterLift ? ', lifts capped at RPE 7' : '') + '.</div>' : '');
+      (lighterLift ? ', and lifts stop with at least 3 reps left' : '') + '.</div>' : '');
 }
 let limitsDraft = null;
 let limitsIntro = '';

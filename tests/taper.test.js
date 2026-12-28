@@ -87,7 +87,7 @@ test('half the sets at the same weight, and never half of a half', async () => {
   const lift = (await plan(app)).find(d => d.taper && d.rows.some(isLift)), html = await shown(app, lift);
   assert.match(html, /2x6 [^<]*\(trimmed from 3x6\)/);
   assert.deepEqual(app.call('liftTarget', lift), { label: 'RPE 7-8', desc: '(same weight as last time, fewer sets)' });
-  assert.doesNotMatch(html, /RPE \d+ max/);
+  assert.doesNotMatch(html, /stop with at least/);
   const eased = r => app.call('setShare', { ...lift, back: { share: r } }, lift.rows.find(isLift));
   assert.equal(eased(0.7), 0.5);
   assert.equal(eased(0.4), 0.4);
@@ -219,7 +219,7 @@ test('nothing new starts in a main taper', async () => {
   assert.ok(app.call('inMainTaper', out(9)));
   assert.ok(app.call('inMainTaper', out(1)));
   assert.ok(app.call('startsNearEvent', MON));
-  assert.match(app.call('testsClosed', on(await plan(app), out(9))), /in its taper/);
+  assert.match(app.call('testsClosed', on(await plan(app), out(9))), /while you rest up for it/);
   assert.deepEqual((await plan(app)).filter(d => d.dateStr >= out(9) && d.taper && d.rows.some(r => r.ex.id === 'g1')).map(d => d.dateStr), [], 'nor a first Nordic');
   // The exercises are those of the week before.
   assert.equal(app.call('weekBeforeTaper', add(MON, 7)), add(MON, -7));

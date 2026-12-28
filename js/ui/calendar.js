@@ -7,7 +7,7 @@ import { $, $$ } from './dom.js';
 import { dayStateHtml, wireDayStates } from './day-state.js';
 import { dayMark, icon, levelMark } from './icons.js';
 import { watch } from './motion.js';
-import { showPanel } from './panels.js';
+import { showTab } from './panels.js';
 import { calMonthAnchor, setCalMonthAnchor, setDayViewDate } from './view.js';
 
 let calSelectedDate = null, drawnMonth = null;
@@ -28,7 +28,7 @@ export async function renderCalendar(){
   for(const dateStr of gridDates){ if(dateStr) await loadDateStatus(dateStr); }
   if(calSelectedDate) await loadDayPlan(calSelectedDate);   // whether its workout is kept
 
-  const play = watch($('#panel-calendar'), drawnMonth && drawnMonth !== key ? (key > drawnMonth ? 1 : -1) : 0);
+  const play = watch($('#plan-month'), drawnMonth && drawnMonth !== key ? (key > drawnMonth ? 1 : -1) : 0);
   drawnMonth = key;
   $('#hp-cal-nav-label').textContent = monthDate.toLocaleDateString(undefined,{month:'long', year:'numeric'});
 
@@ -49,7 +49,7 @@ export async function renderCalendar(){
         '<div class="hp-cal-marks">' + dayMark(status) + (result ? resultMark(result) : '') + '</div>' +
         '</div>';
     }).join('');
-  $('#hp-cal-key').innerHTML = [[levelMark(3), 'Practice or game, by how hard'], [dayMark({ source: 'event' }), 'Event'], [dayMark({ source: 'taper' }), 'Taper'],
+  $('#hp-cal-key').innerHTML = [[levelMark(3), 'Practice or game, by how hard'], [dayMark({ source: 'event' }), 'Event'], [dayMark({ source: 'taper' }), 'Resting up'],
     [dayMark({ source: 'recovery' }), 'Recovery'], [dayMark({ isOff: true }), 'Day off'], [resultMark('done'), 'Done'], [resultMark('missed'), 'Missed']]
     .map(([mark, text])=>'<span>' + mark + text + '</span>').join('');
 
@@ -72,10 +72,10 @@ export async function renderCalendar(){
         dayStateHtml(calSelectedDate, true) +
         (isEvent ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' Edit or delete the event below to change this.</div>' : '') +
         (inWindow ? '<div class="hp-cal-day-editor-note">' + esc(status.note) + ' You can still set a practice or game here. Edit or delete the event below to change the rest.</div>' : '') +
-        (comp && comp.status !== 'none' ? '<div class="hp-cal-day-editor-note">Logged: ' + comp.d + ' of ' + comp.p + ' prescribed — ' + comp.status + '.</div>' : '') +
+        (comp && comp.status !== 'none' ? '<div class="hp-cal-day-editor-note">Logged: ' + comp.d + ' of ' + comp.p + ' exercises — ' + comp.status + '.</div>' : '') +
         '<button class="hp-link-btn" id="hp-cal-open-day">Open this day</button>' +
       '</div>';
-    $('#hp-cal-open-day', editorEl).onclick = ()=>{ setDayViewDate(calSelectedDate); showPanel('day'); };
+    $('#hp-cal-open-day', editorEl).onclick = ()=>{ setDayViewDate(calSelectedDate); showTab('day'); };
     wireDayStates(editorEl, renderCalendar);
   }
   play();

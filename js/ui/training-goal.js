@@ -1,4 +1,4 @@
-// The Training Goal card on the Athlete tab.
+// Your training goal: a page in You.
 import { addDays, formatShort, mondayOf } from '../util.js';
 import { todayStr } from '../storage/state.js';
 import { chooseGoal, goalOn, goalProgress, GOALS, goalStarts, nextGoal } from '../engine/goals.js';
@@ -23,7 +23,6 @@ function movingUpHtml(){
 export function goalSectionHtml(){
   const key = goalAsked(), next = nextGoal();
   return '<div class="hp-ref-card" id="hp-goal-card">' +
-    '<h3>Training Goal</h3>' +
     '<p>How much training each week holds. It never changes which exercises you are ready for. Every goal keeps your warm-ups, landings, Nordics and Copenhagens.</p>' +
     '<div class="hp-field" style="margin-bottom:0"><label for="hp-goal">Your goal</label><select id="hp-goal">' +
       GOALS.map(g=>'<option value="' + g.key + '"' + (g.key === key ? ' selected' : '') + '>' + g.label + '</option>').join('') + '</select></div>' +
@@ -39,7 +38,7 @@ export function wireGoalSection(el, redraw){
     const when = from <= todayStr ? 'this week' : 'on ' + formatShort(from);
     const yes = await choose('Change to ' + goalName(key) + '?',
       '<p>' + ABOUT[key] + '</p>' + (key === 'light' ? '<p>' + LIGHT_THROWS + '</p>' : '') +
-      '<p>It starts ' + when + '. ' + (up ? 'Sessions are added over a few weeks, one step a week at most. A step waits during a tournament or deload week, or while you are ill, hurt or easing back, after many low check-ins, and after a week you didn\'t train.' : 'What you have already done still counts.' + (from > todayStr ? ' If this week is too much, mark a day off.' : '')) + '</p>',
+      '<p>It starts ' + when + '. ' + (up ? 'Sessions are added over a few weeks, one step a week at most. A step waits during a tournament or lighter week, or while you are ill, hurt or easing back, after many low check-ins, and after a week you didn\'t train.' : 'What you have already done still counts.' + (from > todayStr ? ' If this week is too much, mark a day off.' : '')) + '</p>',
       [{ label: 'Change goal', value: true, cls: 'save' }, { label: 'Cancel', value: false, cls: 'cancel' }]);
     if(yes){
       await chooseGoal(key);

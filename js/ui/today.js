@@ -102,7 +102,7 @@ export async function renderDay(){
   const dp = parseISODate(dateStr);
   const rel = isToday ? 'Today' : dateStr === addDays(todayStr, -1) ? 'Yesterday' : dateStr === addDays(todayStr, 1) ? 'Tomorrow' : '';
   const mins = !d.status.isOff && d.cls !== 'blocked' && tally.total ? estMinutes(rows) : 0;
-  const planTitle = d.status.isOff ? 'Day off' : d.isRest ? 'Rest day' : tally.total ? 'Plan · ' + exerciseCount(tally.total) + (mins ? ' · ~' + mins + ' min' : '') : 'Recovery day';
+  const planTitle = d.status.isOff ? 'Day off' : d.isRest ? 'Rest day' : tally.total ? exerciseCount(tally.total) + (mins ? ' · ~' + mins + ' min' : '') : 'Recovery day';
   const hasTraining = rows.some(r=>TRAINABLE.indexOf(r.color) >= 0);
   const effort = { sessionRpe: stored.sessionRpe == null ? null : stored.sessionRpe };
   const askEffort = !isFuture && (hasTraining || d.cls === 'blocked' || d.cls === 'semi' || effort.sessionRpe != null);
@@ -130,15 +130,13 @@ export async function renderDay(){
   drawnDate = dateStr;
   el.innerHTML =
     '<div class="hp-dv-nav">' +
-      '<button class="hp-week-nav-btn" id="hp-dv-prev" aria-label="Prev day">' + icon('chevron-left') + 'Prev</button>' +
+      '<button class="hp-week-nav-btn" id="hp-dv-prev" aria-label="Prev day">' + icon('chevron-left') + '<span>Prev</span></button>' +
       '<div class="hp-dv-title"><div data-turn="title"><div class="big">' + dp.toLocaleDateString(undefined,{weekday:'long'}) + '</div>' +
-        '<div class="small">' + dp.toLocaleDateString(undefined,{month:'long', day:'numeric', year:'numeric'}) + (rel ? ' · <b>' + rel + '</b>' : '') + '</div></div></div>' +
-      '<button class="hp-week-nav-btn" id="hp-dv-next" aria-label="Next day">Next' + icon('chevron-right') + '</button>' +
+        '<div class="small">' + dp.toLocaleDateString(undefined, { month:'long', day:'numeric', ...(dateStr.slice(0, 4) === todayStr.slice(0, 4) ? {} : { year:'numeric' }) }) + (rel ? ' · <b>' + rel + '</b>' : '') + icon('chevron-down', 's') + '</div></div>' +
+        '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date"></div>' +
+      '<button class="hp-week-nav-btn" id="hp-dv-next" aria-label="Next day"><span>Next</span>' + icon('chevron-right') + '</button>' +
     '</div>' +
-    '<div class="hp-dv-sub">' +
-      (isToday ? '' : '<button class="hp-preset-btn" id="hp-dv-today">Back to today</button>') +
-      '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date">' +
-    '</div>' +
+    (isToday ? '' : '<div class="hp-dv-sub"><button class="hp-preset-btn" id="hp-dv-today">Back to today</button></div>') +
     '<div data-turn="day">' +
     (isToday ? [['away', timeAwayCardHtml()], ['test-day', testDayHtml(d)], ['barbells', barbellsCardHtml(d)], ['post-season', postSeasonCardHtml()], ['season', seasonCardHtml()]].map(part).join('') : '') +
     part(['limits', dateStr >= todayStr ? limitsBannerHtml() : '']) +
@@ -171,7 +169,7 @@ export async function renderDay(){
       (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions" data-part="mark-all"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
       (askEffort ? '<div class="hp-field" id="hp-dv-effort" style="margin:16px 0 0"><label>Session effort — how hard the whole session felt' +
         (d.cls === 'blocked' || d.cls === 'semi' ? ', game or practice included' : '') + '</label>' +
-        stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'RPE 1-10', nullable:true}) + '</div>' : '') +
+        stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div>' : '') +
     '</div>' +
 
     '<div class="hp-ref-card" id="hp-dv-feel" data-part="feel">' +
@@ -187,7 +185,7 @@ export async function renderDay(){
         ? '<table class="hp-mini-table"><tr><th>Activity</th><th>Min</th><th>HR</th></tr>' +
           dayActs.map(a=>'<tr><td>' + esc(a.type) + (a.name ? '<div class="hp-event-dates">' + esc(a.name) + '</div>' : '') +
             '</td><td class="mono">' + esc(a.min ?? '—') + '</td><td class="mono">' + esc(a.hr ?? '—') + '</td></tr>').join('') + '</table>'
-        : '<div class="hp-sub" style="margin-top:0">No activity logged on this day. You can log one in the Athlete tab.</div>') +
+        : '<div class="hp-sub" style="margin-top:0">No activity logged on this day. You can log one in Progress.</div>') +
     '</div>' +
 
     (td ? '<div class="hp-legend" style="text-align:center">Up next — <b>' + formatShort(tmr) + '</b>: ' + esc(daySummaryText(td)) + '</div>' : '') + '</div>';
@@ -196,6 +194,8 @@ export async function renderDay(){
   $('#hp-dv-next', el).onclick = ()=> goDay(addDays(dateStr, 1));
   const todayBtn = $('#hp-dv-today', el);
   if(todayBtn) todayBtn.onclick = ()=> goDay(todayStr);
+  // Firefox only puts a cursor in the field, unless it is asked for the picker.
+  if(/Firefox/.test(navigator.userAgent)) $('#hp-dv-pick', el).onclick = e=>{ try { e.target.showPicker(); } catch(err){} };
   $('#hp-dv-pick', el).onchange = (e)=>{ if(isDate(e.target.value)) goDay(e.target.value); };
 
   if(isToday){

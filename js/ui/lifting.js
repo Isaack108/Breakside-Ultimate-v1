@@ -1,4 +1,4 @@
-// The question about starting barbell lifts: the card on Today and the section on the Athlete tab.
+// The question about starting barbell lifts: the card on Today, and the Lifting steps page in You.
 import { esc, formatShort } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import {
@@ -24,16 +24,16 @@ const STEP_TEXT = {
   first: 'You are on the <b>first lifts</b>, with light weights.',
   later: 'You are on the <b>first lifts</b>, adding weight as they get easier.',
   learn: 'You are on <b>barbell lifts</b>, in the first four weeks: light, to learn them.',
-  light: 'You are on <b>barbell lifts</b> with the 4-week wave. This is a lighter week.',
+  light: 'You are on <b>barbell lifts</b> with the 4-week wave. This is a light week for lifts.',
   steady: 'You are on <b>barbell lifts</b>, at a steady effort this week.',
   heavy: 'You are on <b>barbell lifts</b> with the 4-week wave. This is the heavy week.'
 };
-// The part of the Athlete tab about lifting. Advanced's own lifting has no steps left.
+// Advanced's own lifting has no steps left.
 export function liftingStepsHtml(){
   const step = liftingStep(todayStr);
   if(hasAdvancedLifts()) return '';
   const agreed = !canChooseBarbells(), closed = barbellsClosed();
-  return '<div class="hp-ref-card" id="hp-lifting-card"><h3>Lifting Steps</h3>' +
+  return '<div class="hp-ref-card" id="hp-lifting-card">' +
     '<p>Four lifts a session: a squat, a hinge, a push and a pull. Barbells come after ' + BARBELL_SESSIONS + ' sessions with clean reps, and start with four easy weeks.</p>' +
     '<div class="hp-sub">' + STEP_TEXT[step] + (!hasGym() ? ' ' + esc(closed) + (agreed ? ' They come back once you have one: see Equipment.' : ' You can change that under Equipment.') : agreed && !onBarbells(step) ? ' Barbell lifts start on <b>' + formatShort(barbellsStart()) + '</b>' + (closed ? ', once this is over: ' + esc(closed) : '.')
       : !agreed && closed ? ' ' + esc(closed) : !agreed && settings.barbellsAsked === NO_BARBELLS ? ' You said there are no barbells where you train.' : '') + '</div>' +
@@ -53,6 +53,6 @@ export function wireBarbells(el){
     await rerenderActive();
     toast(answer === 'yes' ? 'Barbell lifts start on ' + formatShort(barbellsStart()) + '. The first four weeks are light.'
       : answer === 'later' ? 'You stay on the first lifts. The app asks again in two weeks.'
-      : 'You stay on the first lifts. You can start barbells from the Athlete tab.', 'success', 8000);
+      : 'You stay on the first lifts. You can start barbells later: go to Today, tap the circle at the top right, then Lifting steps.', 'success', 8000);
   }; });
 }

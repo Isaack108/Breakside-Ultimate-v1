@@ -87,11 +87,11 @@ test('Recovery comes last on a day that has both', async () => {
 });
 
 // ---------- what the player reads ----------
-test('days say Prevention and Recovery, never Green', async () => {
+test('days say Injury prevention and Recovery, never Green', async () => {
   const app = await open();
   await app.setGame(TUE, 3);
   const w = await app.openWeek(MON);
-  assert.match(summary(app, w, WED), /Prevention \d exercises?/);
+  assert.match(summary(app, w, WED), /Injury prevention \d exercises?/);
   assert.match(summary(app, w, TUE), /Recovery \d exercises?/);
   for(const d of w.days){
     const chips = app.call('dayChipsHtml', { ...d, rows: w.rowsByDate[d.dateStr] }), text = summary(app, w, d.dateStr);
@@ -99,7 +99,7 @@ test('days say Prevention and Recovery, never Green', async () => {
   }
   // Before a day's exercises are built there is only a count, and Prevention has none.
   const bare = { ...day(w, WED), rows: undefined };
-  assert.doesNotMatch(app.call('dayChipsHtml', bare) + app.call('daySummaryText', bare), /Prevention|undefined/);
+  assert.doesNotMatch(app.call('dayChipsHtml', bare) + app.call('daySummaryText', bare), /[Pp]revention|undefined/);
 });
 
 test('a practice day says when to do its Prevention work, and calls only Recovery optional', async () => {
@@ -112,7 +112,7 @@ test('a practice day says when to do its Prevention work, and calls only Recover
   const recovery = w.rowsByDate[TUE].filter(r => r.color === RECOVERY);
   assert.equal(app.call('dayNoteText', { ...day(w, TUE), rows: recovery }), 'Practice day — it counts as your session. The Recovery work below is optional.');
   const withAnkle = { ...day(w, TUE), rows: [...recovery, { ...recovery[0], color: PREVENTION, catKey: 'ankle_calf' }] };
-  assert.equal(app.call('dayNoteText', withAnkle), 'Practice day — it counts as your session. Do the Prevention work below; the Recovery work is optional.');
+  assert.equal(app.call('dayNoteText', withAnkle), 'Practice day — it counts as your session. Do the injury prevention work below; the Recovery work is optional.');
 });
 
 // ---------- check-ins ----------

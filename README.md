@@ -167,7 +167,7 @@ Signed in with Google, your history lives in your own private space in the cloud
 
 The [privacy page](https://breakside-ultimate-v1.firebaseapp.com/privacy.html) says what
 is saved, who can see it and how to delete it. In the app it is linked from
-**Athlete → Data, Backup & Sync** and the **Guide**.
+*You* and the guide.
 
 ---
 
@@ -177,8 +177,8 @@ is saved, who can see it and how to delete it. In the app it is linked from
 
 1. Open it. It lands on **Today**. (A teal dot on the tab means today's check-in
    is not logged yet.)
-2. First, tell it about your schedule: on **This Week**, open **Set This Week's
-   Games & Practices** and say which days have a practice or a game, and how
+2. First, tell it about your schedule: open **Plan**, then **This Week's
+   Games & Practices**, and say which days have a practice or a game, and how
    hard. Pickup is a Chill or Light practice. Everything else is built around those.
 3. On **Today**, below the workout, tap how you feel and how sore you are, then
    **Save check-in**. Watch numbers and a note are optional.
@@ -190,7 +190,10 @@ is saved, who can see it and how to delete it. In the app it is linked from
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
 app adapt instead of just displaying a fixed plan.
 
-## The six tabs
+## Finding your way
+
+Three tabs, in a bar at the bottom of the screen on a phone. Everything else is behind the
+circle at the top right.
 
 **Today** — one day at a time: that day's workout in order with an estimate of
 how long it takes, the morning check-in below it, any logged activity,
@@ -199,33 +202,49 @@ timer and swaps. The next exercise's box has a teal edge. When all of today's tr
 ticked, a teal block shows how many you did. After pain, illness or a sore spot, while
 easing back after time away, or on the day you set or raise an injury limit, it is a plain
 "Day done." Practice and game days show neither. A phone that can vibrate gives a small buzz
-when you tick: turn it off under **Vibration on taps** on the Athlete tab. Prev / Next or the date picker reach any day; past days show
-what you checked off. On a phone the tabs sit in a bar at the bottom of the
-screen.
+when you tick: turn it off in *You*, under **Vibration on taps**. The arrows reach the days around it, and a tap on the
+date reaches any day; past days show what you ticked.
 
-**This Week** — your seven days, the work prescribed for each, and the controls
-below. Each day has an **Open in Today view** link.
+**Plan** — with a switch at the top, which your phone remembers:
 
-**Calendar** — set intensity for any date, weeks or months out, and add
-tournaments and tryouts. The small bars under dates show completed (green) and
-missed (red) days.
+- **Week:** your seven days, what is planned for each, and the controls
+  below. Each day has an **Open this day** link.
+- **Month:** set how hard any day's practice or game is, weeks or months out, and add
+  tournaments and tryouts. A check marks a finished day, and a cross a missed one.
 
-**Athlete** — your [training goal](#training-goal), your [equipment](#equipment), your season dates, your stage and what the next one needs, the landing check and tests, four
-weeks of check-ins as charts, your
-lifting log and best estimated 1RMs, adherence stats, body metrics, activity log, and
-**Data, Backup & Sync**.
+**Progress** — your lifting log and estimated bests, the landing check and tests, your stage
+and what the next one needs, four weeks of check-ins as charts, missed sessions, and your
+activity log.
 
-**Exercise Bank** — every exercise, searchable, with what it is for. Tap any
-exercise for a short how-to: the setup, the movement, and the key safety point.
-Build and Advanced work shows here with a lock and the stage's name even before you unlock it, so you can see
-what you are working toward.
+**You** — tap the circle at the top right. It has the first letter of your name once you
+are signed in. A list shows each setting as it is now, and a tap opens it:
 
-**How It Works** — the reasoning behind every rule, in more depth than this README.
+- **Training:** your [training goal](#training-goal), [equipment](#equipment),
+  [season](#season-phase), rest day, [injuries and limits](#injuries-and-limits), lifting
+  steps and point length.
+- **About you:** bodyweight and height.
+- **App:** vibration on taps.
+- **Account and data:** [sync](#cloud-sync-use-it-on-several-devices),
+  [backup](#backing-up-your-data) and privacy.
+- **Learn:** the **exercise library**, where every exercise has what it is for and a short how-to
+  (Build and Advanced work has a lock and the stage's name until you unlock it), and **How Breakside works**,
+  the reasoning behind every rule, in more depth than this README.
 
-## The intensity scale
+*Back* at the top closes a page, and so does your phone's own Back.
+
+**The cloud at the top** shows where your data is saved. Tap it for sync and backup.
+
+| Shape | Means |
+|---|---|
+| Cloud with a check | Saved in your account |
+| Cloud with an arrow | On its way, or waiting for a signal |
+| Cloud crossed out | On this device only |
+| Red triangle | Something needs you |
+
+## How hard a practice or game is
 
 Each day is **Training** (planned for you), **Practice**, **Game** or **Day off**. Tap the
-day's button on Today or This Week to change it, or tap the day in the Calendar. A practice
+day's button on Today or in Plan to change it, in the week or the month. A practice
 or game also has a level, which drives everything else. A game is Medium, High or Max.
 Pickup is a Chill or Light practice.
 
@@ -239,8 +258,8 @@ Pickup is a Chill or Light practice.
 
 A practice and a game at the same level change the rest of the week's training in the same
 way. A game gets the shorter [game warm-up](#the-six-pillars), and landing drills, ankle work
-and Nordics go on other days. Put tournaments in the **Calendar** as events, so you taper
-for them. You can still set a practice or game on a taper or recovery day.
+and Nordics go on other days. Add tournaments under **Plan → Month** as events, so you rest up
+for them. You can still set a practice or game on a day of resting up or recovery.
 
 Games you entered before this control existed are still practices. Change the ones ahead
 to **Game** if you like.
@@ -248,7 +267,7 @@ to **Game** if you like.
 Games can go on **any** day; the week re-plans around wherever you put them.
 
 **A regular schedule is entered once.** Set one week (say Tue and Sat
-practice), then in **Set This Week's Games & Practices** copy it to the next 4
+practice), then in **This Week's Games & Practices** copy it to the next 4
 or 8 weeks. **Add** keeps one-off games you already entered on other days;
 **Replace** clears them, for when your regular schedule changed. Days you
 marked off stay off, tournaments are untouched, and any single day can still
@@ -258,9 +277,9 @@ Within the week, the rest day, the sprint day and the lifting days are chosen
 together: the app scores every combination and keeps:
 
 - **One rest day a week** with no training. A day you marked off counts. Pick a
-  preferred rest day in the Athlete tab, or leave it on Auto; a game on that day
+  preferred rest day in *You*, or leave it on Auto; a game on that day
   always wins and the rest day moves.
-- **A minimum dose:** at least two lifts a week while building (one in-season)
+- **A minimum:** at least two lifts a week while building (one in-season)
   and one speed session, even in a crowded week. Some Advanced weeks
   [split it over two days](#two-short-speed-days). Before, two hard practices and
   a game a week left no lift at all.
@@ -278,16 +297,16 @@ together: the app scores every combination and keeps:
   sprint / lift runs where it can be avoided. When days are scarce, sprints and a
   short lift can share one day (sprints first).
 
-Volume that does not fit is trimmed rather than crammed, and each day stays one
+Work that does not fit is left out rather than crammed in, and each day stays one
 session long: extra throwing or conditioning on a lift or speed day is one block.
 
-A **Tournament or Tryout** (added in the Calendar tab) is different from several
+A **Tournament or Tryout** (added under **Plan → Month**) is different from several
 Max days in a row, and you should use it for anything multi-day. Only an Event
-adds the full arc: a **taper** before it, the event itself, and a **recovery**
-window after. Events also pause your strength cycle (see below) and override manual
+adds all three parts: **resting up** before it, the event itself, and **recovery**
+after. Events also pause your strength cycle (see below) and override manual
 settings on the days they touch.
 
-### Tapers and main events
+### Resting up and main events
 
 When you add an event, say whether it is a **main event**. That is for the one or two you most
 want to peak for: two a season at most, five weeks apart. In a series such as sectionals,
@@ -296,7 +315,7 @@ until it starts.
 
 | | Main event | Normal event |
 |---|---|---|
-| **Taper** | 7 days in Foundation (5–7), 10 after that (5–14) | 3 days (0–3) |
+| **Resting up** | 7 days in Foundation (5–7), 10 after that (5–14) | 3 days (0–3) |
 | **More than 3 days out** | About half the sets, at the same weight and speed. Last lift at least 5 days out. No extra conditioning, and only short, easy throwing | Normal training |
 | **3 days out, or 2** | Three short sprints to stay sharp, plus half your flying sprints if you do them | Three short sprints |
 | **The other last days** | Easy throwing and recovery work | Same |
@@ -305,14 +324,14 @@ until it starts.
 - **The short sprints** never fall on a practice, the day before one, or a day off. You get them
   only if you have been sprinting lately, and a sore spot or an Easy day takes them out.
 - **Nothing new starts before a main event:** no new exercises, barbells, fitness tests or stage.
-- **Practices are the conditioning.** With none in the whole taper you get one short set of
+- **Practices are the conditioning.** With none in all that time you get one short set of
   6 × 20 m runs, 5 or 6 days out. Ask your captain to shorten practice, and don't add sessions.
-- **An event you added before this version** keeps its taper length. If that was more than 3
+- **An event you added before this version** keeps its length of resting up. If that was more than 3
   days, the earlier days now have half-size training instead of none.
 
 ## Training goal
 
-Choose how much a week holds in the Athlete tab. The goal never changes which exercises you are
+Choose how much a week holds in *You*. The goal never changes which exercises you are
 ready for.
 
 | Each week | Light | Regular | Competitive |
@@ -325,7 +344,7 @@ ready for.
 - **Every goal keeps** practice warm-ups, landing drills, Nordics and Copenhagens.
 - **Your score goes by your own plan.** Days with nothing planned are rest days, so you can't miss them.
 - **A change starts on a Monday.** Moving down is at once. Moving up adds sessions a step at a
-  time, one a week at most. A step waits during a taper, tournament or deload week, in easy
+  time, one a week at most. A step waits while you rest up for a tournament, in a tournament week or a lighter week, in easy
   weeks after a season, while you are ill, hurt or easing back, after two weeks with mostly low
   check-ins, and after a week you didn't train. An injury limit holds it back for four weeks at most.
 - **Light's second lift never replaces the speed day.** In a week too crowded for both, the lift goes.
@@ -334,7 +353,7 @@ ready for.
 
 ## Equipment
 
-Say what you can train with in the Athlete tab: **Full gym**, **Dumbbells only** or **No gym**.
+Say what you can train with in *You*: **Full gym**, **Dumbbells only** or **No gym**.
 Plans and swaps then use only what you have.
 
 - **Every lifting session keeps a squat, a hinge, a push and a pull.** With dumbbells that is goblet
@@ -346,7 +365,7 @@ Plans and swaps then use only what you have.
 - **It applies from today.** Finished days and ticked exercises stay. Changing back the same day
   undoes it.
 - **Barbells stop until you have a gym again.** Back within a week, nothing changes. After a longer
-  break they come back on a Monday with a light week, but not in a week with a tournament or taper.
+  break they come back on a Monday with a light week, but not in a week with a tournament or while you rest up for one.
   After four weeks or more they start again with four easy weeks, and Advanced's own lifts come after
   at least eight weeks with barbells.
 - **If you skip running as an injury limit and have no bike,** no conditioning is planned.
@@ -355,16 +374,16 @@ Plans and swaps then use only what you have.
 
 | | Pillar | What it is |
 |---|---|---|
-| 🟠 | **Orange** | Strength & power. Light first lifts, then barbells, then a 4-week RPE wave. |
-| 🟣 | **Skill** | Throwing power and mechanics, cutting footwork, contested-disc work. Low CNS cost, so it fits on days strength and speed cannot. Hard throwing is one day a week. |
-| 🔵 | **Blue** | Conditioning — small-sided games, easy tempo runs, bike work, aerobic base. [Repeat sprints](#repeat-sprints) before the season, from Build on. |
-| 🔴 | **Red** | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. Harder jumps, faster sprints, full-speed cuts and 180° turns in Build; all-out sprints and depth jumps in Advanced. Sprints and cuts are always concentrated into one day. |
-| 🟡 | **Prevention** | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work, arm care. Mostly the best-proven way to avoid injuries, so it's part of the workout. |
+| 🟠 | **Strength** | Light first lifts, then barbells, then a 4-week cycle. |
+| 🟣 | **Throwing and skills** | Throwing power and mechanics, cutting footwork, contested-disc work. Easier on your body, so it fits on days strength and speed cannot. Hard throwing is one day a week. |
+| 🔵 | **Conditioning** | Small-sided games, easy tempo runs, bike work, aerobic base. [Repeat sprints](#repeat-sprints) before the season, from Build on. |
+| 🔴 | **Speed** | Acceleration, deceleration, change of direction, and relaxed flying 10s after a few weeks. Harder jumps, faster sprints, full-speed cuts and 180° turns in Build; all-out sprints and depth jumps in Advanced. Sprints and cuts are always concentrated into one day. |
+| 🟡 | **Injury prevention** | Warm-ups, landing drills, Nordics and Copenhagens, ankle and calf work, arm care. Mostly the best-proven way to avoid injuries, so it's part of the workout. |
 | 🟢 | **Recovery** | Mobility, foam rolling, light core work and breathing. Optional on game and practice days. |
 
 Exercises are **numbered in the order you should do them**, and the day runs
-Red → Skill → Orange → Blue → Prevention → Recovery. The warm-up and landing drills are
-Prevention too, but come first. Do the numbered work in order: if you are
+speed, throwing and skills, strength, conditioning, injury prevention, recovery. The warm-up and
+landing drills are injury prevention too, but come first. Do the numbered work in order: if you are
 cooked after ①, you know to scale the rest rather than finding out halfway in.
 
 **Foundation speed days have no all-out sprints.** You get six accelerations (10 m
@@ -396,7 +415,7 @@ turf at 70–80% effort, aiming for a quiet, still landing.
 | 5 onward | 50 | 25, up to two days |
 
 **A trained week** is a finished one where you ticked at least 75% of its lifts, speed and
-Prevention, and at least half of each, over two days or more with a lift or speed exercise
+injury prevention, and at least half of each, over two days or more with a lift or speed exercise
 among them. Recovery, throwing, arm care and conditioning don't affect it.
 Practices between Tuesday and Saturday can be landing days too. Pickups and lift-only
 days never are.
@@ -414,7 +433,7 @@ parts the team's covers: they count toward a trained week. Before each
 later game of a tournament day, do 4–5 minutes and two build-ups. Pickups and light practices start
 with the ordinary field warm-up.
 
-**The rest of Prevention is placed by the week, not by the day:**
+**The rest of injury prevention is placed by the week, not by the day:**
 
 - **Nordic + Copenhagen** (hamstrings and groin): twice a week. In-season it's once in a
   week with two or more practices (Medium or harder), games or tournament days. They go after practice first,
@@ -471,7 +490,7 @@ week's games re-plans only the days still ahead.
 
 On each exercise row: the **checkbox** marks it done, **tapping the name** or the **two arrows**
 shows how to do it and lets you swap it for another exercise in the same movement
-pattern, and the **pencil** (on lifts only) logs your weight, reps and RPE.
+pattern, and the **pencil** (on lifts only) logs your weight, reps and how hard it was: 10 is nothing left, 8 is two reps left.
 
 ## Readiness check-in
 
@@ -499,14 +518,14 @@ after you save, unless you already have some set. Mark what hurts if it may last
 today, or tap Cancel.
 
 **From your watch (optional)** takes its own 0–100 score (Body Battery, WHOOP recovery,
-Oura readiness), sleep, overnight HRV, resting heart rate and stress. The **Athlete** tab
+Oura readiness), sleep, overnight HRV, resting heart rate and stress. **Progress**
 charts the last four weeks of your check-ins. These numbers never change the plan.
 
 What each level does:
 
 - **Lighter:** no top speed, hard jumps, hard cuts, layouts or hard throwing, and fewer
-  accelerations. Landing drills stay. Lifts lose about a set and stop at RPE 7.
-  Conditioning and skill work drop to about two-thirds.
+  accelerations. Landing drills stay. Lifts lose about a set and stop with at least 3 reps left.
+  Conditioning and throwing drop to about two-thirds.
 - **Easy:** no speed, jumps, lifts or conditioning. You get mobility, balance and
   easy throwing instead.
 
@@ -565,8 +584,8 @@ If you don't answer, you ease back by how long you were away.
 
 ## Injuries and limits
 
-Hurt something? Tap **Injured or sore? Set limits** on Today (or **Athlete →
-Injuries & Limits**). There is no injury list: you mark what hurts by what it
+Hurt something? Tap **Injured or sore? Set limits** on Today (or *You*, then
+**Injuries and limits**). There is no injury list: you mark what hurts by what it
 stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
 | Area | Covers |
@@ -585,15 +604,15 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 | Catching & layouts | catching, contested disc, diving |
 
 - **Easier** drops the exercises that load the area hardest and keeps the rest
-  at about two-thirds of the sets or minutes, with lifts capped at RPE 7.
-- **Skip** drops everything that uses the area. A pillar left empty is not
+  at about two-thirds of the sets or minutes, with lifts stopping with at least 3 reps left.
+- **Skip** drops everything that uses the area. A kind of training left empty is not
   planned at all (skip all running and jumping and there is no speed day); a
-  pillar left partly empty just gets a shorter session. With top-speed sprinting
+  kind left partly empty just gets a shorter session. With top-speed sprinting
   skipped, warm-ups end in easy runs under 70% instead of build-up runs.
   With the groin skipped it also leaves out everything sideways.
 - **One exercise:** tap it in a workout and choose **This hurts**. That also
   takes out what would hurt the same way: all hard throws, all top-speed sprints, or every
-  hard jump if it was a landing drill. Undo from the toast, or bring it back in the editor or the Exercise Bank.
+  hard jump if it was a landing drill. Undo from the toast, or bring it back there or in the exercise library.
 
 Some starting points: a sore heel or plantar fasciitis, running, jumping and
 top speed on Easier. A pulled hamstring, top speed and short sprints & cutting on
@@ -605,7 +624,7 @@ on Skip.
 Limits apply from today on, including a workout you have already started;
 finished days keep what they had. Whatever you have ticked stays ticked, even if you
 then say it hurts. Undo a limit and today's exercises come back, unless you have
-already done the ones that stood in for them. A banner on Today and This Week shows what
+already done the ones that stood in for them. A banner on Today and the week shows what
 you are working around until you clear it. If pain lasts more than a week or
 two or keeps getting worse, see a physio or doctor.
 
@@ -623,10 +642,10 @@ They get harder in steps:
 
 | Step | Sets and reps | Effort |
 |---|---|---|
-| **First 4 lifting sessions** | 2 sets of 8 | RPE 6-7: stop with 3-4 reps left |
-| **After that** | 3 sets of 6-10 | RPE 7-8: stop with 2-3 reps left |
-| **First 4 weeks with barbells** | 3 sets of 8 | RPE 6-7 |
-| **After those** | 3 sets of 6 on heavy squats and deadlifts, 3 sets of 8 on the rest | The 4-week wave below, at RPE 8 at most the first time. In-season, RPE 7-8 every week |
+| **First 4 lifting sessions** | 2 sets of 8 | Stop with 3-4 reps left |
+| **After that** | 3 sets of 6-10 | Stop with 2-3 reps left |
+| **First 4 weeks with barbells** | 3 sets of 8 | Stop with 3-4 reps left |
+| **After those** | 3 sets of 6 on heavy squats and deadlifts, 3 sets of 8 on the rest | The 4-week cycle below, with at least 2 reps left the first time. In-season, 2-3 reps left every week |
 
 - **Never lift to failure.** Before barbells, add weight once every set reaches 10 reps.
 - **Push-ups and glute bridges** have more reps instead of weight: 6-12, then 8-15. The
@@ -634,7 +653,7 @@ They get harder in steps:
 - **Barbells are your choice.** After 8 lifting sessions Today asks whether every rep was
   clean. *Yes* starts them on the next Monday clear of tournaments. *Not yet* asks again in two
   weeks. *No barbells where I train* stops asking and swaps the trap bar for dumbbells. You
-  can start them, or go back to the first lifts, in the Athlete tab.
+  can start them, or go back to the first lifts, in *You*.
 - **Barbells wait** while a limit is on squats, deadlifts or a leg exercise, and while you
   are easing back.
 - **A session counts** when you tick at least half its lifts. Steps change at the start of
@@ -645,7 +664,7 @@ They get harder in steps:
   Advanced's lift-and-jump pairs takes out the other pairs too.
 
 **Advanced** adds lift-and-jump pairs, core work and carries. If you weren't in Advanced
-before these steps existed, they start after 8 weeks with barbells, including one whole wave.
+before these steps existed, they start after 8 weeks with barbells, including one whole cycle.
 If you have chosen a training goal, they also need 12 sessions with barbells.
 
 ### Lifting in-season
@@ -659,50 +678,51 @@ Once you are on barbells, in Advanced too, every in-season week has the same fou
 | Incline dumbbell press | 3 sets of 8 |
 | Pull-ups | 3 sets of 8 |
 
-- **RPE 7-8 every week,** so stop with 2-3 reps left. Your first four weeks with barbells stay
-  at 3 sets of 8 at RPE 6-7. Advanced's first week with these lifts is at RPE 6-7 too.
+- **Stop with 2-3 reps left every week.** Your first four weeks with barbells stay
+  at 3 sets of 8 with 3-4 reps left. So does Advanced's first week with these lifts.
 - **One lift in a week with a tournament,** or with one in the 3 days after it. Other weeks have a second one where it fits. Both
   are then shorter, with the push on one day and the pull on the other.
-- **Advanced's own lifts come back after the season,** at RPE 6-7 in the first week and 7-8 at
-  most in the second. The lift-and-jump pairs count their own two weeks. A main event's taper keeps the lifts you had when it started.
+- **Advanced's own lifts come back after the season,** with 3-4 reps left in the first week and at
+  least 2 in the second. The lift-and-jump pairs count their own two weeks. While you rest up for a main event you keep the lifts you had when it started.
 - **The first lifts don't change** with the season.
 
-## The 4-week strength wave
+## The 4-week lifting cycle
 
-Four weeks after barbells start, and in Advanced, Orange sessions cycle outside the season:
-weeks 1–3 step up in RPE, and week 4 is a [deload](#deload-weeks). [In-season](#lifting-in-season) the effort is steady.
+Four weeks after barbells start, and in Advanced, lifting runs in a cycle outside the season:
+in weeks 1–3 you stop with fewer reps left each week, and week 4 is a [lighter week](#lighter-weeks). [In-season](#lifting-in-season) the effort is steady.
 
 | Week | Target | Sets |
 |---|---|---|
-| 1 | RPE 6-7 (light, learn form) | full |
-| 2 | RPE 7-8 (moderate) | full |
-| 3 | RPE 8-9 (heavy) | full |
-| 4 | RPE 6-7 (deload) | about half |
+| 1 | Stop with 3-4 reps left (light, learn form) | full |
+| 2 | Stop with 2-3 reps left (moderate) | full |
+| 3 | Stop with 1-2 reps left (heavy) | full |
+| 4 | Stop with 3-4 reps left (lighter week) | about half |
 
-Match the **RPE**, not a fixed weight. Adjust load up or down to hit it.
+Match the **reps left**, not a fixed weight. Go up or down in weight to hit it.
 
-The wave **pauses** during tapers, events and recovery windows, and in weeks whose
+The cycle **pauses** around events, from resting up to recovery, and in weeks whose
 lifts mostly didn't happen (under half the lift exercises ticked, or nothing on
 record), so it stays in phase with your season and your actual training. Rest days
 don't pause it.
 
-The wave **restarts at week 1**, with the lifts you were on, after any of:
+The cycle **restarts at week 1**, with the lifts you were on, after any of:
 
 - 14 days in a row with no training: nothing ticked, no Medium-or-harder game or
   practice, no tournament, and no set or activity logged
 - two full Monday-to-Sunday weeks without lifting, even if you kept practicing
 - two easy weeks [after your season](#after-your-season)
 
-If you trained somewhere else, log it by hand in the Athlete tab. It counts as
+If you trained somewhere else, log it by hand in Progress. It counts as
 lifting only on a day the plan had a lift.
 
-Log your sets with the **pencil** so you can check the wave is real: once your lifts follow it, week 3
-should be heavier than week 1 at the same RPE. If it is not, the wave is not working, and
-the Athlete tab will show you that.
+Log your sets with the **pencil** so you can check the cycle is working: once your lifts follow it, week 3
+should be heavier than week 1 at the same effort. If it isn't, your weights aren't going up, and
+Progress shows you that.
 
-## Deload weeks
+## Lighter weeks
 
-A deload is a week with about half the work, so your body can catch up. Every exercise stays:
+A lighter week has about half the work, so your body can catch up. It is planned ahead. A Lighter
+*day* is different: that comes from your [check-in](#readiness-check-in), and only for that day. Every exercise stays:
 
 - **Halved:** the sets of lifts, sprints, jumps and conditioning. With 3 sets, squats, hinges and single-leg lifts keep 2 and the rest keep 1.
 - **In full:** warm-ups, landing drills, Nordics, Copenhagens, ankle work, arm care and throwing.
@@ -710,19 +730,19 @@ A deload is a week with about half the work, so your body can catch up. Every ex
 
 | When | How often |
 |---|---|
-| Off-season and pre-season | Week 4 of the wave |
+| Off-season and pre-season | Week 4 of the cycle |
 | In-season | After six weeks in a row without a tournament or an easier week |
 | Your first 8 trained weeks, and first 4 barbell weeks | None: the loads are still low |
 
-Week 4 is a normal week, with lighter lifts, if one of the three weeks before it was a deload, a main event
-or its taper, easing back after time away, or an easy week after your season. A sick day changes nothing.
-A main event's taper that starts that week or the next also takes a deload's place. A deload
-stays one until Sunday, whatever you change on the calendar. On an easing-back, taper or low check-in
-day the bigger cut counts, never both.
+Week 4 is a normal week, with lighter lifts, if one of the three weeks before it was a lighter week, resting up for a main event
+or the event itself, easing back after time away, or an easy week after your season. A sick day changes nothing.
+Resting up for a main event, from that week or the next, also takes its place. A lighter week
+stays one until Sunday, whatever you change in Plan. On a day of easing back or resting up, or with a low
+check-in, the bigger cut counts, never both.
 
 ## Season phase
 
-Today asks when your season is, and you can add or remove dates in the Athlete tab at any
+Today asks when your season is, and you can add or remove dates in *You* at any
 time. Add every season you play, such as college and club. *Not sure* is fine: the app asks
 again in 8 weeks, and asks for your next season when the last one is over. Before saving, it
 shows what this week and next week become.
@@ -734,12 +754,12 @@ Each week gets the first of these that fits:
 | Is in a season | In-season |
 | Is between two seasons, or a season and a tournament, that are less than four weeks apart | One easy post-season week, then in-season |
 | Is one of the two full weeks after a season, or one you added | Post-season |
-| Is next to an event outside your seasons, or in its taper or recovery days | In-season amounts |
+| Is next to an event outside your seasons, or in the days of resting up or recovery around one | In-season amounts |
 | Starts in the 8 weeks before a season | Pre-season |
 | Is before a season, but earlier than that | Off-season |
 | Has no season ahead | Your events decide: in-season with one in the next four weeks or the last 10 days, pre-season at 4–10 weeks, otherwise off-season |
 
-- **An event up to 3 weeks before or after a season counts as part of it.** The Athlete tab shows the date it moved.
+- **An event up to 3 weeks before or after a season counts as part of it.** The season page in *You* shows the date it moved.
 - **Practices and league games never decide the season.** They still cut that week's extra conditioning.
 - **New dates never make the week you are in harder,** and nor does going back to Auto. In-season and post-season start at once; anything else starts next Monday.
 - **You can set the phase by hand instead.** That starts at once and stays until you change it. During a post-season week it starts on Monday.
@@ -747,16 +767,16 @@ Each week gets the first of these that fits:
 
 | Phase | Effect |
 |---|---|
-| **Off-season** | Highest strength and skill volume (Orange ×1.2, Skill ×1.25) |
-| **Pre-season** | Speed and conditioning get priority in weeks with games or practices (Red and Blue ×1.15). An open week already has as much as fits: one full speed day and two conditioning days |
-| **In-season** | Strength *volume* drops to two-thirds, and [barbell lifts stay the same all season](#lifting-in-season). The games are the load; the lifts hold what you built. |
+| **Off-season** | Highest amount of strength (×1.2) and throwing and skills (×1.25) |
+| **Pre-season** | Speed and conditioning get priority in weeks with games or practices (both ×1.15). An open week already has as much as fits: one full speed day and two conditioning days |
+| **In-season** | Lifting drops to two-thirds, and [barbell lifts stay the same all season](#lifting-in-season). The games are the load; the lifts hold what you built. |
 | **Post-season** | One light lift, up to two easy runs, rides or swims, and short prevention work. No sprints, jumps or throwing drills. |
 
 ### After your season
 
 Two easy weeks come first, so sore spots can heal. You can skip the lift and the
 aerobic work, but keep the short prevention work. Nothing in them counts as missed. In the last one Today asks whether you need another, up to four in all. The
-Athlete tab can add one or take one back.
+season page in *You* can add one or take one back.
 
 Then the plan builds back up: two weeks at 50% and 70% of the sets, or four weeks if you took
 four easy ones. Sprints start short, and hard cuts and jumps come back last. This happens even
@@ -765,23 +785,23 @@ stage you have earned, wait until that is over.
 
 ## Missed sessions
 
-A prescribed day left completely unchecked past end-of-day, and never marked off,
-is logged as missed. **Games and practices rated Medium or harder count as played**
-on their own, so they are never missed. **Neither are taper and recovery days around a
+A training day with nothing ticked by its end, and not marked off,
+counts as missed. **Games and practices rated Medium or harder count as played**
+on their own, so they are never missed. **Neither are the days of rest before and after a
 tournament,** even if you add it afterwards: resting then is the plan. An Easy day after a low check-in isn't scored unless you tick something.
 A casual Chill/Light pickup day still has work that counts. Three
 consequences of a missed day:
 
-- Half credit toward recovery-week detection.
-- It can make its own week and the next two smaller. At 4 or more missed, targets drop about
+- It counts for half toward spotting a recovery week.
+- It can make its own week and the next two smaller. At 4 or more missed, the plan shrinks by about
   15%, which usually means fewer lifts and throwing drills. At 2 or 3 it is 7%, which often
-  rounds away to nothing. The Week tab says how many units came off.
-- Its lifts, speed and Prevention count as not done when the app decides whether the week
+  changes nothing. The week in Plan says so when it is smaller.
+- Its lifts, speed and injury prevention count as not done when the app decides whether the week
   was a [trained one](#foundation-build-and-advanced).
 
-An activity logged that day (Athlete tab → *Activity Log*) downgrades it from *missed* to
-*logged externally* — evidence the session happened and just was not ticked off. If the type
-says lift, weights, strength or gym and the plan had lifts that day, your strength wave moves
+An activity logged that day (Progress → *Activity Log*) means the day no longer counts as
+missed: the session happened and just was not ticked. If the type
+says lift, weights, strength or gym and the plan had lifts that day, your lifting cycle moves
 on and those lifts stop counting against your week.
 
 The last **13 days** are scored (the checklist is stored per real date). Nothing
@@ -802,7 +822,7 @@ sessions on three days a week Build has no room for them, so you would need to s
 those sessions in the six weeks.
 
 **A trained week** is a finished one where you ticked at least 75% of its lifts, speed and
-Prevention, and at least half of each, over two days or more with a lift or speed exercise
+injury prevention, and at least half of each, over two days or more with a lift or speed exercise
 among them. To count here it also needs an acceleration session and a landing session.
 Practices count as played without a tick, but their warm-up, landings and Nordics count
 toward the week only when ticked.
@@ -829,12 +849,12 @@ toward the week only when ticked.
 At most one joins each week, once you have done the ones before it, and none in the five days
 before a tournament. Work you haven't done for six weeks starts over. A step your limits rule
 out is passed over, without bringing the next one forward, and nothing
-new joins in a week when you change a limit on your legs. The Athlete tab shows what has joined and what is next.
+new joins in a week when you change a limit on your legs. Progress shows what has joined and what is next.
 
 **The jumps** come up to two days a week, at least 48 hours apart: on the speed day, and on a
 field day without a lift. They follow two landing drills and come before any sprints. With the
 landing drills there are 35 landings on your first jump days, then 64, then 74, and 50 in-season.
-A deload halves the jumps but not the landing drills. A Lighter, Easy or sore-spot day, a hard practice or
+A lighter week halves the jumps but not the landing drills. A Lighter, Easy or sore-spot day, a hard practice or
 game next to them, or a limit on jumping takes them out, and they aren't owed later.
 
 **Advanced adds** all-out sprints, depth jumps, long bounds, lift-and-jump pairs,
@@ -848,7 +868,7 @@ nothing new joins the plan until that is clean and you have done four landing se
 only if you have trained like this for years. If an earlier version's override put you in
 Advanced, you are now in Build, and your weeks there count.
 
-**Going back** is on the Athlete tab: *Return to Build* or *Return to Foundation*. Harder work
+**Going back** is in Progress: *Return to Build* or *Return to Foundation*. Harder work
 leaves the plan at once, except what you have ticked. Coming up again needs a new clean check. Your trained weeks still count.
 
 ### Two short speed days
@@ -859,7 +879,7 @@ day, with the jumps and stops on the first and the cuts on the second.
 
 **The week needs room for it:** two days at least 48 hours apart, neither of them the day after a lift or next to a
 Medium or harder practice or game. One hard practice usually takes that room, and then you have one speed
-day as before. You also have one with more than two days of playing, a tournament close by, a deload, a limit on
+day as before. You also have one with more than two days of playing, a tournament close by, a lighter week, a limit on
 sprinting, or while you ease back. Before the season, repeat sprints need the same clear days.
 If you add a game or practice after the first short day, the second may be dropped.
 
@@ -884,7 +904,7 @@ aren't owed later, and your first ones never come in the five days before a tour
 
 ## Landing check and tests
 
-Athlete tab → *Landing check and tests*. They open after four trained weeks with sprints and
+Progress → *Landing check and tests*. They open after four trained weeks with sprints and
 landings, and Today says when it is a good day: a speed day at full size. Do them after your
 warm-up, in place of that day's sprints, jumps and landing drills, and tick those.
 
@@ -911,20 +931,20 @@ a tournament until you have recovered from it.
 
 ## Logging other training
 
-To record training outside the plan, use Athlete tab → *Activity Log*. The app doesn't connect to
+To record training outside the plan, use Progress → *Activity Log*. The app doesn't connect to
 Strava or a watch.
 
 ---
 
 # Cloud sync (use it on several devices)
 
-Optional and free. Open **Athlete → Data, Backup & Sync → Sign in with Google** on
+Optional and free. Tap the cloud at the top, or the circle and then **Sync and backup**. Choose **Sign in with Google** on
 each device, with the same account. There is nothing to set up or paste. Every
 check-off, check-in and setting then follows you.
 
 **With no signal** you train and log as usual. What you log is kept on the device,
-even if you close the app, and uploads when you reconnect. The label at the top
-says **Offline**, then **Synced** once everything is saved in your account.
+even if you close the app, and uploads when you reconnect. The cloud at the top
+has an arrow until everything is saved in your account, and then a check.
 
 **First sign-in on a device that already has data:** if your account has different
 data from another device, it asks which copy to use: the cloud's, or this device's
@@ -993,7 +1013,7 @@ limit, sync pauses until the next day and the app keeps working from the device.
 
 # Backing up your data
 
-**Athlete → Data, Backup & Sync → Download backup** saves everything as one JSON
+**You → Sync and backup → Download backup** saves everything as one JSON
 file; **Restore from file** loads it back (on any device). Signed in, a restore
 also replaces the cloud copy. Without an account there is no other copy: if you
 clear your browser data, it is gone. So the app reminds you to download a backup
@@ -1020,7 +1040,7 @@ You are not ticking the checkboxes, or you are leaving days you do not intend to
 train un-marked. Set real rest days to **Day off** — that stops them counting
 against you.
 
-**Everything says Blue and nothing else.**
+**Everything says Conditioning and nothing else.**
 You probably have no games set. With no schedule the generator has no structure to
 build around. Set your games and practices first.
 
@@ -1036,8 +1056,8 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `SEASON_PHASES` | `data.js` | Off/pre/in-season multipliers |
 | `PRESEASON_DAYS`, `EDGE_DAYS`, `GAP_DAYS`, `POST_WEEKS`, `MOST_EXTRA_WEEKS` | `engine/season.js` | How season dates and events become a phase, and how many easy weeks follow a season |
 | `POST_LIFTS`, `POST_AEROBIC`, `POST_SHARE` | `engine/planner.js`, `engine/time-away.js` | What an easy week after a season holds |
-| `TRAINED_WEEKS`, `FULL_WEEKS`, `WEEKS_BETWEEN`, `TRAINING_DAYS` | `engine/deload.js` | Who gets a deload and when |
-| `HALF_UP`, `HALF_DOWN`, `ROUND_UP` | `engine/taper.js` | How much each exercise keeps in a deload |
+| `TRAINED_WEEKS`, `FULL_WEEKS`, `WEEKS_BETWEEN`, `TRAINING_DAYS` | `engine/deload.js` | Who gets a lighter week and when |
+| `HALF_UP`, `HALF_DOWN`, `ROUND_UP` | `engine/taper.js` | How much each exercise keeps in a lighter week |
 | `getReadinessScale` | `engine/readiness.js` | Which answers make a day Lighter or Easy |
 | `applyCheckIn` | `engine/check-in.js` | What a Lighter, Easy or sore-spot day takes out, and what it offers instead |
 | `LOW_DAYS_LIMIT`, `SPEED_DAYS_LOST` | `engine/readiness.js` | When frequent low check-ins halve conditioning, and when build-up runs appear |
@@ -1055,10 +1075,10 @@ Everything is plain, commented JavaScript. Search `js/` for these to adjust:
 | `EXERCISES` | `data.js` | The exercise bank itself — add your own |
 | `HOW_TO` | `data.js` | The how-to cues for each exercise, keyed by exercise id — add one for any exercise you add |
 | `EST_MIN` | `data.js` | Minutes per exercise (including its rest) behind each day's time estimate |
-| `restSecondsFor` | `ui/rest-timer.js` | Default rest-timer lengths when a prescription does not name one |
+| `restSecondsFor` | `ui/rest-timer.js` | Default rest-timer lengths when an exercise does not name one |
 | `BLUE_TEMPLATES`, `SKILL_ROTATION` | `engine/planner.js` | Which conditioning and skill categories each session draws on, per season phase |
 | `LIMIT_AREAS`, `LIMIT_TAGS`, `EASE_SCALE` | `engine/limits.js` | The injury-limit areas, which areas each exercise uses (1) or loads hard (2), and how much an Easier limit leaves |
-| `GAME_LEVELS` | `data.js` | The intensity scale, including which levels block heavy work |
+| `GAME_LEVELS` | `data.js` | How hard a practice or game is, including which levels block heavy work |
 
 After editing, reload the page. If you change a training rule or number, update
 [docs/training-principles.md](docs/training-principles.md) too.

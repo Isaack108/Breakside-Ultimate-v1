@@ -45,14 +45,14 @@ const asksWhere = r => { const { freshness } = answers(r); return freshness !== 
 const asksCause = r => { const { feel, freshness } = answers(r); return feel === 1 || freshness === 1; };
 export function getReadinessScale(readiness){
   const r = readiness || DEFAULT_READINESS;
-  if(!r.logged) return Object.assign(bandAt(1.0, false), { source:'default', note:'No check-in logged — full session as prescribed.' });
+  if(!r.logged) return Object.assign(bandAt(1.0, false), { source:'default', note:'No check-in logged — full session as planned.' });
   const { feel, freshness } = answers(r);
   const easy = feel === 1 || freshness === 1 || (feel === 2 && freshness === 2), lighter = feel === 2 || freshness === 2;
   const said = [feel === null ? '' : 'how you feel ' + feel + ' of 5', freshness === null ? '' : 'how sore you are ' + freshness + ' of 5'].filter(Boolean);
   const spotIn = where => asksWhere(r) && r.soreWhere === where;
   return Object.assign(bandAt(easy ? EASY : lighter ? LIGHTER : 1.0, spotIn('leg'), spotIn('upper')), {
     source:'answers',
-    note: said.length ? 'You rated ' + said.join(' and ') + ' (5 is best).' : 'No answers logged — full session as prescribed.'
+    note: said.length ? 'You rated ' + said.join(' and ') + ' (5 is best).' : 'No answers logged — full session as planned.'
   });
 }
 // The next question the form still needs answered, or null when it can be saved.

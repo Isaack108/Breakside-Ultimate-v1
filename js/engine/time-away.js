@@ -279,7 +279,7 @@ export function returnNotes(back){
   else if(back.wait) out.push('Do one acceleration session first. Then hard cuts, jumps and all-out sprints return.');
   if(back.passed) out.push('Your landing check was clean. Harder jumps come back tomorrow' + (back.hard ? '.' : ', once the rest of your plan allows them.'));
   else if(back.stillUnclean) out.push('Your last landing check wasn\'t clean' + (!back.smallLandings ? ', so from tomorrow landings are low and on two feet' : back.noOneLeg ? ', so landings stay low and on two feet for now' : ', so landings stay short') + '. Harder jumps, jump catches and layouts wait for a clean one. Retest on a speed day from ' + formatShort(back.checkFrom) + '.');
-  else if(back.noJumps && !back.weeks) out.push((isAdvanced() ? 'Reactive' : 'Harder') + ' jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it on the Athlete tab.');
+  else if(back.noJumps && !back.weeks) out.push((isAdvanced() ? 'Reactive' : 'Harder') + ' jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it in Progress.');
   return out;
 }
 // What to do at a practice or game while easing back.

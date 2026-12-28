@@ -95,9 +95,11 @@ async function newDevice(t, { offlineCopy = false } = {}){
       return this;
     },
     label(text, timeout = 20000){
-      return this.page.waitForFunction(want => document.querySelector('#hp-sync-pill').textContent.includes(want), text, { timeout });
+      return this.page.waitForFunction(want => document.querySelector('#sync-button').textContent.includes(want), text, { timeout });
     },
-    labelNow(){ return this.page.textContent('#hp-sync-pill'); },
+    labelNow(){ return this.page.textContent('#sync-button'); },
+    // The icon in the header, which a page covers.
+    async openSync(){ if(!await this.page.isVisible('#hp-sync-card')) await this.page.click('#sync-button'); },
     // Ticks the nth exercise on Today, the way a player does.
     async tick(n = 0){
       const box = this.page.locator('#hp-dv-rows .hp-checkbox').nth(n);
@@ -374,10 +376,10 @@ test('signing out keeps the data here and stops syncing; one account never gets 
   await phone.signIn(newPlayer());
   await phone.tick(0);
   await phone.label('Synced');
-  await phone.page.click('#hp-sync-pill');
+  await phone.openSync();
   await phone.page.click('#hp-sync-signout');
   await phone.label('Sign in to sync');
-  await phone.page.click('.hp-tab[data-panel="day"]');
+  await phone.page.click('.tab[data-tab="day"]');
   await phone.tick(1);
   assert.equal(await phone.ticked(), 2);
   assert.deepEqual(await phone.outbox(), []);
@@ -393,7 +395,7 @@ test('signing out with changes still to upload warns first', async t => {
   await phone.label('Synced');
   await phone.offline(true);
   await phone.tick(0);
-  await phone.page.click('#hp-sync-pill');
+  await phone.openSync();
   await phone.page.click('#hp-sync-signout');
   await phone.page.click('#hp-choice-foot >> text=Stay signed in');
   await phone.offline(false);
@@ -410,7 +412,7 @@ test('restoring a backup while signed in replaces the cloud copy too', async t =
   await phone.logLift(MON, 200);
   await phone.signIn(newPlayer());
   await phone.label('Synced');
-  await phone.page.click('#hp-sync-pill');
+  await phone.openSync();
   await phone.page.setInputFiles('#hp-import-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ keys: backup })) });
   await phone.page.click('#hp-choice-foot >> text=Restore');
   const cloud = await until('the restore to upload', async () => { const c = await cloudOf(phone.uid); return !Object.keys(c.overload || {}).length && c; });
@@ -464,7 +466,7 @@ async function trained(t, player, options){
   return d;
 }
 async function askToDelete(d, choice = 'keep data on this device'){
-  await d.page.click('#hp-sync-pill');
+  await d.openSync();
   await d.page.click('#hp-delete-account');
   await d.page.click('#hp-choice-foot >> text=' + choice);
 }
@@ -498,6 +500,7 @@ test('deleting an account removes the cloud data and the account, and keeps this
   assert.equal(await accountNamed(player), null);
   assert.equal(await phone.ticked(), 1);
   assert.equal(await step(phone), null);
+  await phone.page.click('.tab[data-tab="day"]');
   await phone.tick(1);
   assert.deepEqual(await phone.outbox(), []);
   // Signing up again is a new account, which takes this device's data.
@@ -534,7 +537,7 @@ test('without an account, this device\'s data can be deleted', async t => {
   const phone = await newDevice(t);
   await phone.open(MON);
   await phone.tick(0);
-  await phone.page.click('#hp-sync-pill');
+  await phone.openSync();
   await phone.page.click('#hp-delete-device');
   await phone.page.click('#hp-choice-foot >> text=Cancel');
   assert.equal((await phone.stored('check:' + MON)).length, 1);
@@ -562,7 +565,7 @@ test('the wrong Google account, a closed window, no signal or unsynced changes d
   await toastSays(phone, 'needs a connection');
   await phone.context.unroute(DATA_HOST);
   await phone.offline(false);
-  await phone.page.click('.hp-tab[data-panel="day"]');
+  await phone.page.click('.tab[data-tab="day"]');
   await phone.tick(1);
   await phone.label('Synced');
   assert.ok(await accountNamed(player));
@@ -602,7 +605,7 @@ test('other devices stop syncing, keep their data and put nothing back', async t
   // Reopened the same day: the emulator answers an expired sign-in for a deleted account differently from Google.
   await closed.open(MON);
   await closed.label('Sign in to sync');
-  await closed.page.click('#hp-sync-pill');
+  await closed.openSync();
   await closed.page.click('text=Use without an account >> nth=-1');
   await until('it to unlink', () => closed.evaluate(() => localStorage.getItem('husky__linkedUid') === null));
   await closed.open(TUE);
@@ -634,7 +637,7 @@ test('closing the app part-way never brings the cloud copy back, and it can be f
   assert.ok(await onlyMarker(phone.uid));
   await laptop.page.close(); laptop.page = null;
   // Undone.
-  await phone.page.click('#hp-sync-pill');
+  await phone.openSync();
   await phone.page.click('#hp-delete-keep');
   await phone.label('Synced');
   const back = await cloudOf(phone.uid);
@@ -645,7 +648,7 @@ test('closing the app part-way never brings the cloud copy back, and it can be f
   await toastSays(phone, 'confirm that the account is');
   await phone.context.unroute('**/accounts:delete**');
   await phone.open(MON);
-  await phone.page.click('#hp-sync-pill');
+  await phone.openSync();
   await googleAnswers(phone, player);
   await phone.page.click('#hp-delete-finish');
   await toastSays(phone, 'Your data stays on this device');
@@ -687,10 +690,10 @@ test('a second tab stops with the first', async t => {
   const tab = await phone.context.newPage();
   await phone.setClock(tab, MON);
   await tab.goto(phone.page.url());
-  await until('the second tab: Synced', async () => (await tab.textContent('#hp-sync-pill')).includes('Synced'));
+  await until('the second tab: Synced', async () => (await tab.textContent('#sync-button')).includes('Synced'));
   await deleteWithGoogle(phone, player);
   await toastSays(phone, 'Your data stays on this device');
-  await until('the second tab: Sign in to sync', async () => (await tab.textContent('#hp-sync-pill')).includes('Sign in to sync'));
+  await until('the second tab: Sign in to sync', async () => (await tab.textContent('#sync-button')).includes('Sign in to sync'));
   await phone.page.waitForTimeout(1000);
   assert.ok(await onlyMarker(phone.uid));
   assert.equal(await accountNamed(player), null);
@@ -826,12 +829,12 @@ test('only one tab can delete at a time', async t => {
   const tab = await phone.context.newPage();
   await phone.setClock(tab, MON);
   await tab.goto(phone.page.url());
-  await until('the second tab: Synced', async () => (await tab.textContent('#hp-sync-pill')).includes('Synced'));
-  await phone.page.click('#hp-sync-pill');
+  await until('the second tab: Synced', async () => (await tab.textContent('#sync-button')).includes('Synced'));
+  await phone.openSync();
   await phone.page.click('#hp-delete-account');
   await phone.page.waitForSelector('#hp-choice-modal.open');
   await tab.bringToFront();
-  await tab.click('#hp-sync-pill');
+  await tab.click('#sync-button');
   await tab.click('#hp-delete-account');
   await toastSays({ page: tab }, 'already being deleted');
   assert.equal(await tab.locator('#hp-choice-modal.open').count(), 0);

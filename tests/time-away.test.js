@@ -111,7 +111,7 @@ test('sets are cut to the share, and Nordics and Copenhagens are kept', async ()
   assert.match(html(app, w, lift.dateStr), /lift less than last time, stop with at least 3 reps left/);
   assert.doesNotMatch(html(app, w, lift.dateStr), /Add weight once/);
   const advanced = await after(30, { settings: { tier: 'advanced' } }), a = await advanced.openWeek(MON);
-  assert.match(advanced.call('dayChipsHtml', a.days.find(d => d.counts.orange > 0)), /RPE 6 max/);
+  assert.match(advanced.call('dayChipsHtml', a.days.find(d => d.counts.orange > 0)), /stop with at least 4 reps left/);
   const nordics = allRows(w).filter(r => ['g1', 'g2'].includes(r.ex.id));
   assert.ok(nordics.length && nordics.every(r => r.ex.vol.startsWith('1x')));
   const next = await app.openWeek(add(MON, 7));

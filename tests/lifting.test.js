@@ -88,7 +88,7 @@ test('the first lift of a Foundation session says how to pick the weight and nev
     assert.equal(notes.length, 1, p.about);
     assert.equal(p.lifts[0].orderNote, notes[0], p.about);
     assert.match(notes[0], NO_FAILURE);
-    assert.match(notes[0], p.deload ? /^A deload: / : p.sessions < 4 ? /could lift 11 or 12 times/ : /Add weight once every set reaches 10 reps/);
+    assert.match(notes[0], p.deload ? /^A lighter week: / : p.sessions < 4 ? /could lift 11 or 12 times/ : /Add weight once every set reaches 10 reps/);
   }
 });
 
@@ -134,7 +134,7 @@ test('living through it: two lifts a week step up in the third week, never partw
 
 // ---------- the same dose everywhere it is shown ----------
 test('the card, swap menu and exercise bank show the same dose', async () => {
-  for(const [n, main, target] of [[0, '2x8', EASY], [4, '3x6-10', STEADY]]){
+  for(const [n, main, target] of [[0, '2x8', 'stop with 3-4 reps left'], [4, '3x6-10', 'stop with 2-3 reps left']]){
     const app = await lifted(n), x = await day(app), html = card(app, x, 'o23');
     assert.ok(html.includes('hp-ex-dose">' + main + '</span> · '), html);
     assert.ok(html.includes(target));
@@ -144,7 +144,7 @@ test('the card, swap menu and exercise bank show the same dose', async () => {
     assert.equal(app.call('bankVol', app.call('findExercise', 'o2')), '3x8', 'a barbell lift shows the dose it starts with');
     assert.equal(app.call('bankVol', app.call('findExercise', 'b3')), '10x100m, 30s rest');
     const chip = app.call('dayChipsHtml', { ...x.d, rows: x.rows }, false);
-    assert.ok(chip.includes('4 exercises · ' + target.split(' (')[0]), chip);
+    assert.ok(chip.includes('4 exercises · ' + target), chip);
   }
 });
 
@@ -167,17 +167,17 @@ test('a low check-in trims the lighter dose and never raises it', async () => {
     const app = await lifted(sessions);
     await app.checkIn(WED, answers);
     const html = card(app, await day(app), 'o23');
-    return [html.match(/hp-ex-dose">([^\s<]+)/)[1], html.match(/today: (RPE \d) max/)[1]];
+    return [html.match(/hp-ex-dose">([^\s<]+)/)[1], html.match(/This day:<\/b> stop with at least (\d) reps left/)[1]];
   };
-  assert.deepEqual(await shown(0, 'lighter'), ['2x8', 'RPE 6']);
-  assert.deepEqual(await shown(4, 'lighter'), ['2x6-10', 'RPE 7']);
+  assert.deepEqual(await shown(0, 'lighter'), ['2x8', '4']);
+  assert.deepEqual(await shown(4, 'lighter'), ['2x6-10', '3']);
   // An Easy day has no lifts, unless one was already ticked.
   const app = await lifted(4);
   await app.tick(WED, r => r.ex.id === 'o23');
   await app.checkIn(WED, 'easy');
   const easy = await day(app);
   assert.deepEqual(easy.lifts.map(r => r.ex.id), ['o23']);
-  assert.match(card(app, easy, 'o23'), /hp-ex-dose">1x6-10[\s\S]*today: RPE 6 max/);
+  assert.match(card(app, easy, 'o23'), /hp-ex-dose">1x6-10[\s\S]*This day:<\/b> stop with at least 4 reps left/);
 });
 
 // ---------- finished and started days ----------
@@ -219,7 +219,7 @@ test('Advanced keeps its sets, the heavy third week and no beginner notes', asyn
     assert.deepEqual(x.lifts.filter(r => r.orderNote), []);
     seen.push(...new Set(x.lifts.map(label)));
   }
-  assert.deepEqual(seen, ['RPE 6-7 (light, learn form)', 'RPE 7-8 (moderate)', 'RPE 8-9 (heavy)', 'RPE 6-7 (deload week)']);
+  assert.deepEqual(seen, ['RPE 6-7 (light, learn form)', 'RPE 7-8 (moderate)', 'RPE 8-9 (heavy)', 'RPE 6-7 (lighter week)']);
   assert.equal(app.call('bankVol', app.call('findExercise', 'o1')), '4x5');
 });
 
@@ -240,9 +240,9 @@ test('the time estimate shrinks with the sets', async () => {
   assert.equal(await minutes(0, { tier: 'advanced' }), 55, 'Advanced is unchanged');
 });
 
-test('the deload banner does not promise a drop in effort that Foundation does not have', async () => {
+test('the banner of a lighter week does not promise a drop in effort that Foundation does not have', async () => {
   const text = async tier => (await lifted(0, { tier })).call('deloadBannerHtml');
-  assert.match(await text('advanced'), /RPE drops to 6-7/);
-  assert.doesNotMatch(await text('foundation'), /RPE drops|week 3/);
+  assert.match(await text('advanced'), /lifts stop with 3-4 reps left/);
+  assert.doesNotMatch(await text('foundation'), /3-4 reps left|week 3/);
   assert.match(await text('foundation'), /half the sets.*usual weights and effort/);
 });

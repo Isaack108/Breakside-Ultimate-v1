@@ -58,6 +58,7 @@ export function fold(el, change, after){
 function leavingCopy(el){
   const copy = el.cloneNode(true);
   [copy, ...copy.querySelectorAll('*')].forEach(x=>{ ['id', 'data-part', 'data-fold', 'data-turn', 'data-count', 'data-bar', 'data-next', 'data-date', 'data-slotkey'].forEach(a=>x.removeAttribute(a)); });
+  copy.classList.remove('screen', 'active');
   copy.classList.add('leaving');
   copy.setAttribute('aria-hidden', 'true');
   copy.inert = true;
@@ -100,6 +101,8 @@ export async function withoutMotion(draw){
   still++;
   try { await draw(); } finally { still--; }
 }
+// A page can only slide out where the browser can hide what is off the side.
+const canSlide = () => !!window.CSS && window.CSS.supports('overflow', 'clip');
 // Call it before redrawing `el`, and what it returns once the new screen is there: it then plays
 // the difference. With `way`, 1 for later and -1 for earlier, the whole page slides instead.
 export function watch(el, way = 0){
@@ -107,8 +110,7 @@ export function watch(el, way = 0){
   const place = placeIn(el);
   const focus = ()=>{ const at = place && $(place, el); if(at && at !== document.activeElement) at.focus({ preventScroll: true }); };
   if(still || !moving() || !shown(el) || !el.childElementCount) return focus;
-  // A page can only slide out where the browser can hide what is off the side.
-  if(way && !(window.CSS && window.CSS.supports('overflow', 'clip'))) return focus;
+  if(way && !canSlide()) return focus;
   if(way){
     $$('.leaving', el).forEach(copy=>copy.remove());
     const pages = keyed(el, 'turn').map(([key, x])=>({ key, copy: leavingCopy(x), box: x.getBoundingClientRect() }));
@@ -180,21 +182,32 @@ function runTo(x, from){
 function turnPage(el, pages, way){
   keyed(el, 'turn').forEach(([key, x])=>{
     const was = pages.find(p=>p.key === key);
-    if(!was) return;
-    // Far enough to be off the screen on that side, or out of the title's own space.
-    const page = window.innerWidth, { left, right, width } = was.box, small = width < page / 2;
-    const gone = way > 0 ? -(small ? width : right) : small ? width : page - left, far = way > 0 ? (small ? width : page - left) : -(small ? width : right);
-    was.copy.classList.add('page');
-    was.copy.classList.toggle('small', small);
-    x.classList.toggle('sliding', small);
-    x.before(was.copy);
-    was.copy.style.width = px(width);
-    const at = was.copy.getBoundingClientRect();
-    was.copy.style.left = px(left - at.left);
-    was.copy.style.top = px(was.box.top - at.top);
-    play(x, [{ transform: 'translateX(' + px(far) + ')' }, { transform: 'none' }], 'glide');
-    play(was.copy, [{ transform: 'none' }, { transform: 'translateX(' + px(gone) + ')' }], 'glide').onfinish = ()=>was.copy.remove();
+    if(was) slidePast(x, was, way);
   });
+}
+// `x` comes in from the side as a copy of what was there goes out of the other.
+function slidePast(x, was, way){
+  // Far enough to be off the screen on that side, or out of the title's own space.
+  const page = window.innerWidth, { left, right, width } = was.box, small = width < page / 2;
+  const gone = way > 0 ? -(small ? width : right) : small ? width : page - left, far = way > 0 ? (small ? width : page - left) : -(small ? width : right);
+  was.copy.classList.add('page');
+  was.copy.classList.toggle('small', small);
+  x.classList.toggle('sliding', small);
+  x.before(was.copy);
+  was.copy.style.width = px(width);
+  const at = was.copy.getBoundingClientRect();
+  was.copy.style.left = px(left - at.left);
+  was.copy.style.top = px(was.box.top - at.top);
+  play(x, [{ transform: 'translateX(' + px(far) + ')' }, { transform: 'none' }], 'glide');
+  play(was.copy, [{ transform: 'none' }, { transform: 'translateX(' + px(gone) + ')' }], 'glide').onfinish = ()=>was.copy.remove();
+}
+// From one whole screen to another: a page opening over a tab (1), or going back (-1).
+// `change` shows the new one and returns it.
+export function turnScreen(from, change, way){
+  $$('.leaving.page').forEach(copy=>copy.remove());
+  const was = moving() && canSlide() && shown(from) ? { copy: leavingCopy(from), box: from.getBoundingClientRect() } : null;
+  const to = change();
+  if(was) slidePast(to, was, way);
 }
 
 // ---------- one thing at a time ----------

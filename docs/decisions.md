@@ -6,6 +6,26 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Three tabs, and plain names everywhere
+
+Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-tabs.md)). Our judgment, within the [screen map](specs/screen-map.md) the owner agreed to. The owner approved it on 2026-12-28.
+
+- **Each old card moved whole.** The week and the month are in Plan, results in Progress, settings in *You*. Their own pull requests redesign them.
+- ***You* is a list that shows each setting as it is now.** A row opens a page. The screen map has rows for a name, watch, theme and sounds, which come when there is something behind them.
+- **The phone's Back closes a page, not the app.** It closes a sheet over that page first. Over a tab, sheets still close only from their buttons, until their own pull requests.
+- **Each open page is one entry in the browser's history,** with no address of its own. After a reload the page opens again, so Back always does something.
+- **The sync icon has four shapes,** so its color is never the only sign. A crossed-out cloud, for data on one device only, is quiet: using no account is fine. The triangle is only for something the player has to do.
+- **Effort is reps left, not RPE.** It is the same scale: RPE counts reps left from 10. Carries and medicine-ball throws have no reps to stop short of, so theirs is "out of 10". The planner keeps its RPE labels.
+- **When something lowers the effort, only the lower one shows.** Showing both let a player pick the harder one. The day's list used to leave it out after a low check-in.
+- **"Deload" is "lighter week" and "taper" is "resting up".** Weeks that are light for another reason got other words, so one name means one thing. A *Lighter day* is still from a check-in, and the guide says how they differ.
+- **Screens count exercises, not units.** A unit isn't an exercise, so where work was left out they say so with no number.
+- **Week or Month is remembered on each phone,** and isn't synced.
+- **On a page, *Back* stays in reach and messages show below it.** A message used to cover it for up to 8 seconds.
+- **The day's date opens the date picker,** so the box that showed the date twice is gone.
+- **The privacy page leads back to the page the player left.** It has no script, so the open tab remembers the page until then. Nothing is saved for later.
+- **Signed out by itself shows the triangle with no signal too,** because nothing uploads until the player signs in again.
+- **A test and the screen check look for the old names,** from one list in `tests/old-names.mjs`.
+
 ### The real parts move, and one switch stops them all
 
 Decided 2026-12-27, in Phase 4's fourth pull request ([plan](plans/phase-4-motion-and-haptics.md)). Our judgment. The owner approved it on 2026-12-27.
@@ -34,7 +54,7 @@ Decided 2026-12-27, in Phase 4's third pull request ([plan](plans/phase-4-design
 - **Recovery's icon is a leaf.** The stretching figure we had picked looked like Speed's runner at 16 px.
 - **A chosen answer has a teal outline.** A teal fill is only for the button to press next, and for a ticked box.
 - **Icons are Tabler's, copied into the project as code** with our own disc for Skill. The package holds thousands more than we need.
-- **Pillar names change everywhere at once in PR 5.** The owner wants the real ones, such as Speed instead of Red. This replaces our plan to change them screen by screen.
+- **Pillar names changed everywhere at once in PR 5.** The owner wants the real ones, such as Speed instead of Red. This replaced our plan to change them screen by screen.
 
 ### Logos live in one folder, and the page is the brand's near-black
 

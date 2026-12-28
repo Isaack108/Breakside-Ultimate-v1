@@ -304,7 +304,7 @@ test('every guide gives the weeks for Build and Advanced', () => {
   const fs = require('node:fs'), path = require('node:path');
   const root = path.join(__dirname, '..');
   const read = f => fs.readFileSync(path.join(root, f), 'utf8');
-  for(const f of ['js/ui/athlete.js', 'js/ui/how-it-works.js', 'README.md']) assert.doesNotMatch(read(f), /(?<!4–)\b10[ -]weeks?\b/, f);
+  for(const f of ['js/ui/progress.js', 'js/ui/how-it-works.js', 'README.md']) assert.doesNotMatch(read(f), /(?<!4–)\b10[ -]weeks?\b/, f);
   for(const f of ['js/ui/how-it-works.js', 'README.md']){
     const text = read(f).replace(/<[^>]+>|\*\*/g, '');
     assert.match(text, /Build(:| \|) 8\b/, f);

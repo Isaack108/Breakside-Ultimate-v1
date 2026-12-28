@@ -57,7 +57,7 @@ export function readinessFormHtml(state){
   return '<div data-rf="questions">' + questionsHtml(state) + '</div>' +
     '<div class="hp-ex-tip" style="margin:0 0 12px" data-rf="preview" data-part="preview"></div>' +
     '<details class="hp-details"' + (['watchScore', 'sleep', 'hrv', 'restingHr', 'avgStress'].some(has) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + 'From your watch (optional)</summary>' +
-      '<div class="hp-readiness-note" style="margin:0 0 12px">Charted on the Athlete tab. These numbers never change the plan: only your two answers do.</div>' +
+      '<div class="hp-readiness-note" style="margin:0 0 12px">Charted in Progress. These numbers never change the plan: only your two answers do.</div>' +
       fromWatch('Readiness score', 'watchScore', {step:1, min:0, max:100, def:60, sub:'0-100'}, 'Any watch\'s own score, such as Body Battery when you woke up, WHOOP recovery or Oura readiness.') +
       '<div class="hp-grid2">' +
         fromWatch('Sleep last night', 'sleep', {step:0.25, min:0, max:14, def:7.5, digits:2, sub:'hours'}) +

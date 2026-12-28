@@ -223,6 +223,6 @@ test('the card says In-season instead of the week of the wave', async () => {
     app.call('annotateRows', d, w.rowsByDate[d.dateStr]);
     return app.call('exerciseRowsHtml', d, lifts(w, d)).replace(/<select[^]*?<\/select>/g, '');
   };
-  assert.match(await card('inseason'), /<b>In-season:<\/b> RPE 7-8/);
+  assert.match(await card('inseason'), /<b>In-season:<\/b> [Ss]top with 2-3 reps left/);
   assert.match(await card('offseason'), /<b>Week \d:<\/b>/);
 });
