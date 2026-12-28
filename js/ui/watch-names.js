@@ -29,10 +29,13 @@ function watchEntry(raw = settings.watch){
   return isObj(raw) && watchByKey(raw.is) ? { is: raw.is, from: isDate(raw.from) ? raw.from : null, on: raw.on, was: isObj(raw.was) && watchByKey(raw.was.is) ? raw.was : null } : null;
 }
 export async function chooseWatch(key){
-  const now = watchEntry(), was = !now ? null : now.on === todayStr ? now.was : { is: now.is, from: now.from };
-  // Numbers already typed in today came from the watch before.
-  const next = hasWatchNumbers(readinessCache[todayStr] || {}) ? addDays(todayStr, 1) : todayStr;
-  settings.watch = { is: key, from: !was ? null : was.is === key ? was.from : next, on: todayStr, was };
+  const now = watchEntry(), again = !!now && now.on === todayStr, typed = hasWatchNumbers(readinessCache[todayStr] || {}), tomorrow = addDays(todayStr, 1);
+  if(now && now.is === key) return;
+  let was = !now ? null : again ? now.was : { is: now.is, from: now.from };
+  // Numbers typed in since today's change came from the watch it named, so going back can't name them.
+  if(was && again && typed && now.from === todayStr) was = { is: was.is, from: tomorrow };
+  // Those from before a change came from the watch before.
+  settings.watch = { is: key, from: !was ? null : was.is === key ? was.from : typed ? tomorrow : todayStr, on: todayStr, was };
   await saveSettings();
 }
 // A day from before a change has numbers from some other watch, so it gets the general names.

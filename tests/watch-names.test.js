@@ -106,6 +106,31 @@ test('a change taken back the same day leaves the names as they were', async () 
   assert.equal(names(sheet(fresh, {}, '2026-02-20'))[0], 'Readiness');
 });
 
+test('a tap on the watch already chosen changes nothing', async () => {
+  const app = await open(since('garmin'));
+  await app.call('chooseWatch', 'whoop');
+  await app.checkIn(MON, { feel: 4, freshness: 4, watchScore: 55 });
+  const saved = app.stored('settings2').watch;
+  await app.call('chooseWatch', 'whoop');
+  assert.deepEqual(app.stored('settings2').watch, saved);
+  assert.equal(names(sheet(app, { watchScore: 55 }))[0], 'Recovery');
+});
+
+test('a number typed in between is not renamed when a change is taken back', async () => {
+  for(const between of [[], ['oura']]){
+    const app = await open(since('garmin'));
+    await app.call('chooseWatch', 'whoop');
+    await app.checkIn(MON, { feel: 4, freshness: 4, watchScore: 55 });
+    for(const is of [...between, 'garmin']) await app.call('chooseWatch', is);
+    assert.deepEqual([names(sheet(app, { watchScore: 55 }))[0], names(sheet(app, {}, TUE))[0]], ['Watch score', 'Body Battery'], between.join());
+  }
+  // Numbers from before the change keep the names they had.
+  const app = await open(since('garmin'));
+  await app.checkIn(MON, { feel: 4, freshness: 4, watchScore: 71 });
+  for(const is of ['whoop', 'garmin']) await app.call('chooseWatch', is);
+  assert.equal(names(sheet(app, { watchScore: 71 }))[0], 'Body Battery');
+});
+
 test('the charts use the brand\'s names, and short ones otherwise', async () => {
   const day = { feel: 4, freshness: 4, watchScore: 60, sleep: 7, hrv: 48, restingHr: 52, avgStress: 30 };
   for(const [is, wanted] of Object.entries({

@@ -42,7 +42,7 @@
 - **A number is never hidden.** A day that has one shows its box, whatever the watch is now, so it can be corrected or cleared. A box the watch doesn't have, such as stress with WHOOP or any box with no watch, then has its general name, and the link says *Edit watch numbers*.
 - **A number doesn't get another brand's name.** After a change, the new names start today, or tomorrow if today has numbers already. Days before that keep the general names, and a chart with days from both says *Watch score*.
 - **The first choice names every day so far.** This is a guess (our judgment): the numbers most likely came from that watch.
-- **A change taken back the same day** was a mis-tap, and the names go back to how they were.
+- **A change taken back the same day** was a mis-tap, and the names go back to how they were. If a number was typed in between, today and the days before get the general names instead.
 
 ## Saved data
 
@@ -80,3 +80,4 @@ No training rule changes, so no research section applies. Watch numbers still ne
 - Boxes a watch doesn't have get the general name when a number is saved in them.
 - Garmin keeps *Average stress* and the "when you woke up" line: both also have a live value that isn't the one to type.
 - Charts keep their short titles, and every other place that said "watch" is listed.
+- **From the review of the finished change:** a tap on the watch already chosen does nothing, where it could move its names to tomorrow. A number typed between a change and taking it back no longer gets the wrong brand's name.
