@@ -33,8 +33,13 @@ test('either answer at 2 makes a Lighter day; either at 1, or both at 2, an Easy
   assert.deepEqual([[5, 5], [2, 5], [1, 5]].map(([feel, freshness]) => scale({ feel, freshness }).label), ['Full', 'Lighter', 'Easy']);
 });
 
-test('the note names both answers', () => {
-  assert.match(scale({ feel: 2, freshness: 4 }).note, /feel.*2 of 5.*sore.*4 of 5/i);
+test('the note says the answers in the words the player tapped', () => {
+  const note = values => scale(values).note;
+  assert.equal(note({ feel: 2, freshness: 4 }), 'You said: low, barely sore.');
+  assert.equal(note({ feel: 4, freshness: 2, soreWhere: 'leg' }), 'You said: good, sore in one spot.');
+  assert.equal(note({ feel: 1, freshness: 1, soreWhere: 'all', cause: 'pain' }), 'You said: awful, very sore, pain.');
+  assert.equal(note({ feel: 1, freshness: 5, cause: 'ill' }), 'You said: awful, not sore, ill.');
+  assert.equal(note({ feel: 4, freshness: 5, soreWhere: 'leg', cause: 'pain' }), 'You said: good, not sore.', 'left over from answers that were changed');
 });
 
 test('an answer that is missing, or is from the old check-in, is not a low one', () => {

@@ -25,12 +25,13 @@ import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
+import { dayForm, forgetAnswers, onNewDay } from './ui/check-in-row.js';
 import { activePanel, goBack, leaveForPrivacy, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { newVersionReady } from './ui/notices.js';
 import { seasonCardWaiting } from './ui/season.js';
 import { paintSyncState } from './ui/sync-card.js';
-import { backToToday, dayForm, renderDay } from './ui/today.js';
+import { backToToday, renderDay } from './ui/today.js';
 import {
   calMonthAnchor, closePanels, dayViewDate, openDay, setCalMonthAnchor, setDayViewDate, setOpenDay,
   setWeekAnchor, weekAnchor
@@ -183,12 +184,12 @@ function showFatal(e){
 // used to show yesterday as Today and score the new day's check-in against the
 // old one. When the date has moved on, the app re-plans around the new day in
 // place. It does not reload: with no connection a reload can lose the page.
-// Views that were following today move with it; a date you navigated to, or a
-// check-in with unsaved edits, stays where it is.
+// Views that were following today move with it, and a date you navigated to stays. A check-in
+// that was only half answered goes: its last answer would save it to the day that is over.
 async function rollOverToNewDay(){
   const prev = todayStr;
   setToday(new Date());
-  if(dayViewDate === prev && !dayForm.dirty){ setDayViewDate(todayStr); closePanels(); }
+  if(dayViewDate === prev){ forgetAnswers(); setDayViewDate(todayStr); closePanels(); }
   if(weekAnchor === mondayOf(prev)) setWeekAnchor(mondayOf(todayStr));
   if(openDay === prev) setOpenDay(todayStr);
   if(calMonthAnchor === prev.slice(0,7) + '-01') setCalMonthAnchor(todayStr.slice(0,7) + '-01');
@@ -208,6 +209,7 @@ function checkDateRollover(){
 document.addEventListener('visibilitychange', checkDateRollover);
 window.addEventListener('pageshow', checkDateRollover);
 setInterval(checkDateRollover, 60000);
+onNewDay(checkDateRollover);
 
 // ---------- install as an app ----------
 // A service worker (sw.js) keeps a copy of the app on the device, so the

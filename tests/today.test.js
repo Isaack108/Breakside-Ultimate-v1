@@ -431,7 +431,7 @@ async function screen(app){
 }
 test('every control the old Today had is still there', async () => {
   const app = await open(), html = await screen(app);
-  for(const control of ['id="day-all"', 'id="day-change"', 'data-role="day-state"', 'data-role="substitute-day"', 'data-open-limits', 'data-away-open', 'id="day-feel-line"', 'id="day-save"', 'id="day-main"', 'data-rest'])
+  for(const control of ['id="day-all"', 'id="day-change"', 'data-role="day-state"', 'data-role="substitute-day"', 'data-open-limits', 'data-away-open', 'data-q="feel"', 'id="day-ask-out"', 'id="day-main"', 'data-rest'])
     assert.ok(html.includes(control), control);
   assert.ok(!html.includes('id="day-effort"'), 'effort waits until something is ticked');
   await app.tick(MON, r => r.catKey === 'warm_up');
@@ -439,7 +439,7 @@ test('every control the old Today had is still there', async () => {
   app.set('dayViewDate', WED);
   const other = await screen(app);
   assert.ok(other.includes('id="day-today"') && other.includes('Wednesday') && !other.includes('id="day-main"'));
-  assert.ok(other.includes('data-role="load-save"') && !other.includes('id="day-save"'), 'a check-in opens on its day');
+  assert.ok(other.includes('data-role="load-save"') && !other.includes('data-q='), 'a check-in opens on its day');
 });
 
 test('what the check-in took out and what limits do show without a tap', async () => {
@@ -480,6 +480,140 @@ test('a check-in reads as words', async () => {
   assert.equal(said(4, 4), 'Good, barely sore');
   assert.equal(said(1, 1), 'Awful, very sore');
   assert.equal(said(5, 5), 'Great, not sore');
+});
+
+// ---------- the check-in row ----------
+// What the row shows: the question that is open, the ways out of it, and the line.
+async function row(app){
+  const html = await screen(app), box = html.slice(html.indexOf('id="day-feel"')), end = box.search(/<div class="(?:day-safety|day-facts|part)|<p class="day-note"|<div id="day-parts"/);
+  const at = box.slice(0, end < 0 ? undefined : end);
+  return { asks: (at.match(/data-q="(\w+)"/) || [])[1] || null, way: (at.match(/data-way="(\w+)"/) || [])[1] || null, clear: at.includes('id="day-ask-clear"'),
+    line: words((at.match(/<button[^>]*id="day-feel-line">.*?<\/button>/) || [''])[0]), extras: words((at.match(/<button[^>]*id="day-extras">.*?<\/button>/) || [''])[0]), html: at };
+}
+// Goes to the week's first day with sprints.
+const speedDay = async app => { for(let i = 0; i < 7; i++) if((await on(app, add(MON, i))).d.counts.red > 0){ await reach(app, add(MON, i)); return add(MON, i); } };
+const SCALE = [1, 2, 3, 4, 5];
+test('one question at a time, only those that apply, and nothing is saved before the last', async () => {
+  const app = await open();
+  for(const feel of SCALE) for(const freshness of SCALE) for(const soreWhere of freshness <= 3 ? ['all', 'leg', 'upper'] : [null]) for(const cause of feel === 1 || freshness === 1 ? ['neither', 'pain', 'ill'] : [null]){
+    app.run('forgetAnswers(), 0', 'dayForm');
+    await app.call('renderDay');
+    const given = Object.entries({ feel, freshness, soreWhere, cause }).filter(([, v]) => v !== null), about = JSON.stringify(given);
+    given.forEach(([key, value], i) => {
+      assert.equal(app.call('nextQuestion', app.get('dayForm').state), key, about);
+      app.run('setAnswer(dayForm.state, ' + JSON.stringify(key) + ', ' + JSON.stringify(String(value)) + '), 0', 'dayForm');
+      assert.equal(app.run('afterThis(' + JSON.stringify(key) + ')', 'dayForm'), (given[i + 1] || [null])[0], about + ' after ' + key);
+    });
+    // What is saved is what the old form saved.
+    const state = app.get('dayForm').state;
+    assert.deepEqual([state.feel, state.freshness, state.soreWhere, state.cause], [feel, freshness, soreWhere, cause], about);
+  }
+  assert.equal(app.stored('readiness:' + MON), undefined);
+});
+
+test('the first question can be skipped for the day, and the later ones only lead back', async () => {
+  const app = await open();
+  let now = await row(app);
+  assert.deepEqual([now.asks, now.way, now.clear, now.line], ['feel', 'skip', false, '']);
+  app.run('setAnswer(dayForm.state, "feel", "1"), dayForm.dirty = true, dayForm.at = "freshness", 0', 'dayForm');
+  now = await row(app);
+  assert.deepEqual([now.asks, now.way], ['freshness', 'back']);
+  assert.match(words(now.html), /Awful so far\. Not saved yet\./);
+  app.run('dayForm.at = "feel", 0', 'dayForm');
+  assert.equal((await row(app)).way, 'skip', 'back at the first question');
+  app.run('forgetAnswers(), metaSet("checkInSkipped", todayStr), 0', 'dayForm');
+  now = await row(app);
+  assert.deepEqual([now.asks, now.line], [null, 'How do you feel?']);
+  assert.equal(app.call('wantsCheckIn'), false, 'and the dot goes');
+  assert.equal(app.stored('readiness:' + MON), undefined, 'skipping saves no check-in');
+  app.run('askCheckIn(), 0', 'dayForm');
+  assert.equal((await row(app)).way, 'cancel', 'opened by hand');
+  app.run('forgetAnswers(), 0', 'dayForm');
+  await reach(app, TUE);
+  assert.equal(app.call('wantsCheckIn'), true, 'the next day asks again');
+});
+
+test('the question opens by itself only on a day that asks for something', async () => {
+  const about = async (prepare, settings = {}) => { const app = await open(settings); await prepare(app); return row(app); };
+  for(const [name, prepare] of [['a day off', app => app.markOff(MON)], ['a finished day', app => app.tick(MON)], ['another day', app => app.set('dayViewDate', WED)]]){
+    assert.equal((await about(prepare)).asks, null, name);
+  }
+  assert.equal((await about(app => app.setGame(MON, 3))).asks, 'feel', 'a practice');
+  // What kept them away is asked first.
+  const back = await open(), DAY = '2026-04-20';
+  await back.liveThrough(MON, add(MON, 13));
+  await reach(back, DAY);
+  assert.match(await screen(back), /data-away-why/);
+  assert.deepEqual([(await row(back)).asks, (await row(back)).line], [null, 'How do you feel?']);
+  back.run('settings.timeAway = { [todayStr]: { why: "rested" } }, 0', 'answerTimeAway');
+  assert.equal((await row(back)).asks, 'feel');
+});
+
+test('the line says what was answered, and changing it starts at the first question', async () => {
+  const app = await open();
+  await app.checkIn(MON, { feel: 1, freshness: 5, cause: 'pain' });
+  let now = await row(app);
+  assert.equal(now.asks, null);
+  assert.match(now.line, /^Awful, not sore, pain\. Change your check-in$/);
+  assert.equal(now.extras, 'Add watch numbers');
+  app.run('askCheckIn(), 0', 'dayForm');
+  now = await row(app);
+  assert.deepEqual([now.asks, now.way, now.clear], ['feel', 'cancel', true]);
+  assert.match(now.html, /aria-pressed="true" data-q="feel" data-v="1"/);
+  app.run('forgetAnswers(), 0', 'dayForm');
+  await app.checkIn(MON, { feel: 4, freshness: 4, note: 'Slept well' });
+  assert.equal((await row(app)).extras, 'Edit note');
+  await app.checkIn(MON, { feel: 4, freshness: 4, sleep: 7 });
+  assert.equal((await row(app)).extras, 'Edit watch numbers');
+});
+
+test('changing a check-in to a good one brings back what the first took out', async () => {
+  const app = await open(), ids = async () => (await on(app, MON)).rows.map(r => r.ex.id).join(' '), full = await ids();
+  await app.checkIn(MON, 'lighter');
+  assert.notEqual(await ids(), full);
+  await app.checkIn(MON, 'full');
+  assert.equal(await ids(), full);
+});
+
+test('the last answer keeps what another device saved in the meantime', async () => {
+  const app = await open();
+  await screen(app);
+  app.run('setAnswer(dayForm.state, "feel", "2"), setAnswer(dayForm.state, "freshness", "4"), dayForm.dirty = true, 0', 'dayForm');
+  const saved = app.call('withAnswers', { logged: true, feel: 5, freshness: 5, sleep: 6.5, note: 'Bus', sessionRpe: 7 }, app.get('dayForm').state);
+  assert.deepEqual([saved.feel, saved.freshness, saved.sleep, saved.note, saved.sessionRpe], [2, 4, 6.5, 'Bus', 7]);
+});
+
+test('watch numbers change no answer, and what a low check-in cut short stays written down', async () => {
+  const app = await open(), DAY = await speedDay(app);
+  await app.checkIn(DAY, 'spot');
+  const before = app.stored('readiness:' + DAY), ids = (await on(app, DAY)).rows.map(r => r.ex.id).join(' ');
+  assert.notEqual(before.speedPart, undefined);
+  const opened = app.call('readinessState', before);
+  // Another device added a resting heart rate while the sheet was open.
+  await app.call('logCheckIn', DAY, app.call('withExtras', { ...before, restingHr: 51 }, { ...opened, sleep: 5, watchScore: 20, note: 'Tired', feel: 5 }, opened));
+  const after = app.stored('readiness:' + DAY);
+  assert.deepEqual(after, { ...before, restingHr: 51, sleep: 5, watchScore: 20, note: 'Tired' });
+  assert.equal((await on(app, DAY)).rows.map(r => r.ex.id).join(' '), ids);
+});
+
+test('a day eased after time away says so once, whatever the check-in', async () => {
+  const app = await open({ timeAway: { [MON]: { why: 'injured', days: 5, asked: true } } });
+  await app.checkIn(MON, 'full');
+  const sight = inSight(await screen(app));
+  assert.equal((sight.match(/Lighter day|Easy day/g) || []).length, 1, sight.slice(0, 600));
+});
+
+test('a past day whose check-in is changed says that it keeps its plan', async () => {
+  const app = await open();
+  await app.tick(MON, r => r.catKey === 'warm_up');
+  await reach(app, WED);
+  await app.openWeek(MON);
+  await app.checkIn(MON, 'easy');
+  app.set('dayViewDate', MON);
+  assert.match(words((await row(app)).html), /This day is over, so it keeps the plan it had\./);
+  // The last answer saves at once, so this is where the advice shows.
+  await app.checkIn(MON, { feel: 1, freshness: 5, cause: 'pain' });
+  assert.match(inSight(await screen(app)), /concussion\?.*pain-free.*Chest pain/);
 });
 
 // ---------- a day that asks for nothing, a finished one, and notices ----------

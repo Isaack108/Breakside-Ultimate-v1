@@ -6,6 +6,24 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### The check-in is one question at a time, and the last answer saves it
+
+Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). It waits for the owner's yes.
+
+- **There is no *Save*.** The last answer that applies saves, so a check-in is two taps. Until then nothing is saved, and the box says so: "Awful so far. Not saved yet."
+- ***Skip* is only on the first question.** After that it is *Back*. Someone who has just said "Awful" isn't offered the full session as the quick way out.
+- **Skipping is remembered on that device for the day,** and the dot on the tab goes with it.
+- **It opens by itself only on a day that asks for something.** On a rest day, a day off, a recovery day or a finished day it is the closed line. While *What kept you away?* is open it waits, so there is one question at a time.
+- **Players see words, not numbers,** here, in the reason a day changed, in the guide and in the README. Answers are still saved from 1 to 5, and Progress charts them that way until PR 20.
+- **The line says pain, illness and one sore spot too.** They change later days, so they can't be out of sight.
+- **The second tap of a double tap does nothing:** one in the same spot within 0.35 seconds. Each answer is where the last question's was, and after the last one the workout moves up under the finger.
+- **Half a check-in is dropped at midnight,** and a tap in the first minute after it opens the new day instead of answering for the old one. Before, it kept the app on yesterday. Now that the last answer saves by itself, it would have been saved to the wrong day.
+- **The advice for pain or illness shows on a past day too.** The last answer saves at once, so there is no form left to show it first. A screen reader reads it out before anything else about the day.
+- **The last answer changes only the answers,** and the watch sheet only what was changed in it. Both read the check-in again first, so neither undoes what another device saved.
+- **A weight that was typed but not saved isn't logged by a check-in.** Only ticking its part does that, because a check-in doesn't mean that the lift was done.
+- **A day eased after time away says so once.** With a check-in on it, the same words showed twice.
+- ***Clear check-in*** is at the bottom of the box when the answers are being changed, away from *Cancel*. It asks first, because the watch numbers, the note and the session effort go too.
+
 ### A day asks only for what is safe to do on it
 
 Decided 2026-12-28, in Phase 4's eighth pull request ([plan](plans/phase-4-today-other-days.md)). Our judgment, within the [screen map](specs/screen-map.md#other-kinds-of-day). The owner approved it on 2026-12-28.
@@ -83,7 +101,7 @@ Decided 2026-12-27, in Phase 4's fourth pull request ([plan](plans/phase-4-motio
 - **No View Transitions and no library.** The owner's preference was "View Transitions and CSS first". A view transition covers the page with a picture and blocks taps until it ends, and quick ticks are the app's most common taps. The browser's Web Animations and CSS move the real parts instead, so a tap always lands.
 - **Every duration is a token, and reduce-motion sets them all to 0.** `js/ui/motion.js` reads the same tokens as the CSS. A test fails if any other file animates.
 - **Finishing today's training shows a teal block with the number done,** and a disc flies across it once, for the tap that finished it. It stays all day.
-- **After pain, illness or a sore spot it is one plain line, "Day done."** An answer counts even before *Save check-in*. The same goes for easing back after time away, and for the day an injury limit is set or raised.
+- **After pain, illness or a sore spot it is one plain line, "Day done."** An answer counts even before the check-in is saved. The same goes for easing back after time away, and for the day an injury limit is set or raised.
 - **A Lighter or Easy day for tiredness still gets the block,** and so does a player with an older limit. They followed the plan, and leaving it out would reward skipping the check-in.
 - **Practice and game days get neither until *Finish* exists** (PR 14). The app can't know whether the game has been played. *Mark all done* says "All ticked." there, not "Nice work — day complete".
 - **The next exercise's box has a teal edge,** on today's training only, and never on Recovery, which is optional.

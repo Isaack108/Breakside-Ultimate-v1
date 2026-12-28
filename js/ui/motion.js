@@ -6,6 +6,7 @@
 // and ticking never wait for any of this.
 //
 //   data-part="key"    a piece that can be added, removed or change height: a row, a card
+//                      (with data-is and data-dose, what it holds and how much, so a change shows)
 //   data-fold="key"    a piece that opens and closes in place
 //   data-turn="key"    a region that slides when the day, week or month changes
 //   data-count="key"   words with numbers that run to their new value
@@ -116,7 +117,7 @@ export function watch(el, way = 0){
     const pages = keyed(el, 'turn').map(([key, x])=>({ key, copy: leavingCopy(x), box: x.getBoundingClientRect() }));
     return ()=>{ focus(); turnPage(el, pages, way); };
   }
-  const parts = keyed(el, 'part').map(([key, x])=>({ key, el: x, height: heightOf(x), ticked: x.dataset.ticked, is: x.dataset.is }));
+  const parts = keyed(el, 'part').map(([key, x])=>({ key, el: x, height: heightOf(x), ticked: x.dataset.ticked, is: x.dataset.is, dose: x.dataset.dose }));
   const folds = new Map(keyed(el, 'fold').map(([key, x])=>[key, heightOf(x)]));
   const counts = new Map(keyed(el, 'count').map(([key, x])=>[key, x.textContent]));
   const bars = new Map(keyed(el, 'bar').map(([key, x])=>[key, x.getBoundingClientRect().width]));
@@ -147,6 +148,7 @@ function playParts(el, before, folds){
     if(!was) return;
     if(was.ticked !== x.dataset.ticked) x.classList.add(x.dataset.ticked === 'true' ? 'just-ticked' : 'just-unticked');
     if(was.is !== x.dataset.is) x.classList.add('just-swapped');
+    if(was.dose !== x.dataset.dose) x.classList.add('just-resized');
   });
   // What is gone closes where it was: after the piece that came before it, or else before the one after it.
   let last = null;

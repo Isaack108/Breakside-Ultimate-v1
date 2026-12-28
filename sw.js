@@ -67,6 +67,7 @@ const FILES = [
   'js/ui/bank.js',
   'js/ui/calendar.js',
   'js/ui/check-in-chart.js',
+  'js/ui/check-in-row.js',
   'js/ui/day-end.js',
   'js/ui/day-state.js',
   'js/ui/day-words.js',

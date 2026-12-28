@@ -37,7 +37,7 @@ import { ICON_SHAPES } from '../../vendor/tabler/icons.js';
 if(new URLSearchParams(location.search).get('theme') === 'light') document.documentElement.dataset.theme = 'light';
 const pillars = COLOR_ORDER.map(c => '<div>' + pillarName(c, COLORS[c].label, '') + '</div>').join('');
 const row = (color, name, how, number, unit) => '<div class="row">' + pillarIcon(color) + '<div class="main"><b>' + name + '</b><span class="quiet">' + how + '</span></div><span class="number">' + number + '<small>' + unit + '</small></span></div>';
-const picked = (words, on) => '<div class="choices" role="group" aria-label="Example">' + words.map((w, i) => '<button class="choice" aria-pressed="' + (i === on) + '">' + w + '</button>').join('') + '</div>';
+const picked = (words, on) => '<div class="choices' + (words.length === 5 ? ' five' : '') + '" role="group" aria-label="Example">' + words.map((w, i) => '<button class="choice" aria-pressed="' + (i === on) + '">' + w + '</button>').join('') + '</div>';
 document.getElementById('page').innerHTML = `
 <h1 class="title-m">Design system</h1>
 <section><h2 class="title-s">Pillars</h2>
@@ -60,7 +60,7 @@ document.getElementById('page').innerHTML = `
   <div class="stack"><button class="button main">Start warm-up</button>
   <div class="wrap"><button class="button do">Save</button><button class="button">Edit</button><button class="button plain">Cancel</button><button class="button" disabled>Not yet</button><button class="link">Change today</button></div></div></section>
 <section><h2 class="title-s">Choices and fields</h2>
-  <div class="stack panel">${picked(['Awful', 'Low', 'Okay', 'Good', 'Great'], 3)}
+  <div class="stack panel"><div class="ask-head"><h3>How do you feel?</h3><button class="link quiet">Skip</button></div>${picked(['Awful', 'Low', 'Okay', 'Good', 'Great'], 3)}
   <label class="field"><span>What hurts? (optional)</span><input class="input" placeholder="Left heel"></label>
   <div class="wrap" style="gap:var(--space-6)"><span class="tick" role="checkbox" tabindex="0" aria-checked="false" aria-label="Not done">${icon('check', 's')}</span><span class="tick" role="checkbox" tabindex="0" aria-checked="true" aria-label="Done">${icon('check', 's')}</span><span class="tick next" role="checkbox" tabindex="0" aria-checked="false" aria-label="Next">${icon('check', 's')}</span></div></div></section>
 <section><h2 class="title-s">Notes and tags</h2>
