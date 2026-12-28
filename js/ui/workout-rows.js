@@ -3,7 +3,7 @@
 import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
 import {
-  checklistCache, freezeDay, logSet, overloadLog,
+  checklistCache, freezeDay, isDayLocked, logSet, overloadLog,
   overridesCache, saveSwap, setLogged, todayStr
 } from '../storage/state.js';
 import { doseTurns, isJump, sameJumpSlot } from '../engine/build.js';
@@ -60,6 +60,8 @@ function dayEffort(d){
   const scales = new Set(lifts.map(ex=>effortScale(d, ex)));
   return scales.size > 1 ? '' : effortText(liftTarget(d, pair), scales.size ? Array.from(scales)[0] : effortScale(d));
 }
+// One sprint exercise at full effort. Not for a day made smaller, or one of stops and cuts.
+const lowSpeed = (d, n) => n === 1 && !isTrimmed(d) && !d.back && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS)));
 const chip = (text, mark = '', kind = '') => '<div class="hp-chip' + (kind ? ' ' + kind : '') + '">' + mark + '<span>' + text + '</span></div>';
 export const dayChipsHtml = (d, withTime) => onDay(d.dateStr, ()=>chipsHtml(d, withTime));
 function chipsHtml(d, withTime){
@@ -75,7 +77,7 @@ function chipsHtml(d, withTime){
     const n = pillarCount(d, color);
     if(n <= 0) return;
     const c = COLORS[color];
-    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && n===1 && !isTrimmed(d) && !d.back && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS))) ? ' (low volume, still max effort)' : '');
+    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && lowSpeed(d, n) ? ' (low volume, still max effort)' : '');
     const effort = color === 'orange' ? dayEffort(d) : '';
     html += chip(pillarName(color, c.label + ' · ' + sizeText + (effort ? ' · ' + effort : '')));
   });
@@ -86,16 +88,33 @@ function chipsHtml(d, withTime){
   if(changesDay(d)){
     html += chip([isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · '), icon('alert-triangle', 's'));
   }
+  return html + easingChips(d) + resultChips(d, comp);
+}
+function easingChips(d){
+  let html = '';
   if(d.taper && !d.status.isOff) html += chip(esc(restingUp(d.taper.event, d.taper.daysOut)), icon('trending-down', 's'));
   if(showsDeload(d) && !d.status.isOff && !d.isRest) html += chip('Lighter week · half the sets', icon('trending-down', 's'));
   if(d.back && d.back.weeks) html += chip('Easing back · ' + Math.round(d.back.share * 100) + '%', icon('trending-down', 's'));
   if(d.back && d.back.post) html += chip('Post-season');
+  return html;
+}
+// How the day went, once it has.
+function resultChips(d, comp = scoreOn(d.dateStr)){
+  let html = '';
   if(comp && comp.status === 'missed') html += chip('Missed', icon('x', 's'), 'bad');
   if(comp && comp.status === 'played') html += chip('Played', icon('check', 's'), 'good');
   if(comp && comp.status === 'external') html += chip('Logged externally', icon('check', 's'), 'good');
   else if(activityOnDate(d.dateStr)) html += chip('Activity synced', icon('check', 's'), 'good');
   return html;
 }
+
+// What Today says about the day besides its name and its parts, or ''.
+export const dayFactsHtml = d => onDay(d.dateStr, ()=>{
+  const off = d.status.isOff, red = (d.rows || []).filter(r=>r.color === 'red');
+  return (d.status.chipLabel && !off ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
+    (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) +
+    (isDayLocked(d.dateStr) ? chip('Workout kept', icon('lock', 's')) : '') + resultChips(d);
+});
 
 export function dayNoteText(d){
   if(d.status.isOff) return 'Day off — no training or games scheduled.';
@@ -145,32 +164,68 @@ function swapList(d, r, live){
   return bank && !bank.tier && r.color === 'orange' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
 }
 // Which way to do it and how hard: full-strength, because it keeps players safe.
-const tip = html => '<div class="hp-ex-tip">' + html + '</div>';
+export const tip = html => '<div class="hp-ex-tip">' + html + '</div>';
 const isStepLift = r => LIFT_KINDS.indexOf(r.catKey) >= 0;
-export const exerciseRowsHtml = (d, rows) => onDay(d.dateStr, ()=>rowsHtml(d, rows));
-function rowsHtml(d, rows){
-  const overrides = overridesCache[d.dateStr] || {};
-  // The check-in trims sets on any day, frozen or not: a frozen plan stores
-  // the exercises, not their sets, so skipping the trim on frozen days put the
-  // full volume back after the first tick. Injury limits apply from today on.
+// What a day gives each exercise: its dose after the check-in and the limits, its notes, and what was logged.
+// The check-in trims sets on any day, frozen or not: a frozen plan stores
+// the exercises, not their sets, so skipping the trim on frozen days put the
+// full volume back after the first tick. Injury limits apply from today on.
+export function rowFacts(d, r){
   const live = d.dateStr >= todayStr;
   const readinessScale = d.readinessScale ? d.readinessScale.scale : 1, soreSpot = !!d.readinessScale && hasSoreSpot(d);
-  const logDef = liftLogDefaults(d), near = live && isNearHardDay(d), next = nextUp(d, rows);
+  const baseVol = volFor(r.ex);
+  const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
+  const share = TRAINABLE.indexOf(r.color) >= 0 ? setShare(d, r) : 1;
+  const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, share, eased.length ? EASE_SCALE : 1);
+  let shownVol = setScale < 1 ? adjustVolForReadiness(baseVol, setScale) : baseVol;
+  // A Lighter day also shortens timed conditioning and skill work.
+  const timed = r.color === 'blue' || r.color === 'skill';
+  const minutes = Math.min(eased.length || (isLighterScale(readinessScale) && timed) ? EASE_SCALE : 1, timed ? share : 1);
+  if(minutes < 1) shownVol = trimMinutes(shownVol, minutes);
+  return { live, soreSpot, shownVol, trimmedFrom: shownVol !== baseVol ? String(baseVol).split(',')[0] : '', easedFor: eased.map(a=>a.label.toLowerCase()).join(', '),
+    warmUp: live ? warmUpNote(r.ex, soreSpot, d.back) : '', stop: live ? sprintNote(r.ex) : '', stopThrow: live ? throwNote(r.ex) : '', effortCut: effortScale(d, r.ex),
+    logRec: setLogged(d.dateStr, r.slotKey, r.ex.id), prevLog: lastLoadFor(r.ex.id, d.dateStr), loggable: r.color === 'orange' };
+}
+export const effortTip = (d, r, { effortCut }) => r.rpeTarget ? tip(effortCut < 1 ? '<b>' + (d.dateStr === todayStr ? 'Today' : 'This day') + ':</b> ' + effortText(r.rpeTarget, effortCut, r.ex)
+  : '<b>' + (d.phase === 'inseason' && (d.lifts === 'steady' || d.lifts === 'light') ? 'In-season' : 'Week ' + r.progWeek) + ':</b> ' + effortText(r.rpeTarget, 1, r.ex) + ' ' + effortNote(r.rpeTarget)) : '';
+export const loggedHtml = ({ logRec, prevLog }) => logRec ? '<div class="hp-load-prev logged">Logged: ' + logRec.w + ' x ' + logRec.reps + ', how hard ' + logRec.rpe +
+    (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · estimated best ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'
+  : prevLog ? '<div class="hp-load-prev">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ', how hard ' + prevLog.rpe + '</div>' : '';
+// How to do an exercise, its rest timer, what to swap it for, and what to do if it hurts.
+export function howPanelInner(d, r, rows, { live, soreSpot }){
+  const overrides = overridesCache[d.dateStr] || {}, near = live && isNearHardDay(d);
+  const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || (!exerciseBlocked(ex) && swapFitsCheckIn(d, r, ex)));
+  return howHtml(r.ex, false, live, soreSpot, d.back) +
+    restStartHtml(r.ex, r.color) +
+    '<div class="hp-how-label">Swap exercise</div>' +
+    '<select data-role="swap-select" aria-label="Swap exercise">' +
+      '<option value="">— Auto' + (isStepLift(r) ? '' : ' (rotates weekly)') + ' —</option>' +
+      swapList(d, r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey === LANDING_CAT ? sameLandingSlot(ex.id, r.baseExId) : r.catKey !== SESSION_WARM_UP || samePart(ex.id, r.baseExId))
+        .concat(extras).map(ex=>
+        '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(isJump(r) ? r.ex.vol : volFor(doseTurns(doseThrow(doseNordic(doseLift(ex, d), d), d.throwStep), stageOf(d)))) + '</option>').join('') +
+    '</select>' +
+    '<div class="hp-swap-hint">' + (extras.length ? (r.catKey === ARM_CARE ? 'One that needs no band is listed too.' : 'Runs that need no group or equipment are listed too.') : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') +
+      (live && r.catKey === THROWING_CAT && (!d.hardThrows || noHardThrows(d)) ? ' Hard throwing isn\'t offered today.' : '') + ' Set back to Auto ' + (isStepLift(r) ? 'for the planned lift' : 'to let it rotate') + '.</div>' +
+    (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
+      '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
+      '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits</button></div>' : '');
+}
+export function logPanelInner(d, r, { logRec, prevLog }){
+  const logDef = liftLogDefaults(d);
+  return '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</div>' +
+    '<div class="hp-load-grid">' +
+      stepperHtml('w', logRec ? logRec.w : (prevLog ? prevLog.w : null), {step:5, min:0, max:800, def: prevLog ? prevLog.w : startWeight(r.ex.id), sub:'weight'}) +
+      stepperHtml('reps', logRec ? logRec.reps : (prevLog ? prevLog.reps : logDef.reps), {step:1, min:1, max:30, def:logDef.reps, sub:'reps'}) +
+      stepperHtml('rpe', logRec ? logRec.rpe : (prevLog ? prevLog.rpe : logDef.rpe), {step:0.5, min:5, max:10, digits:1, def:logDef.rpe, sub:'how hard'}) +
+    '</div>' +
+    '<div class="hp-btn-row"><button class="hp-btn primary" data-role="load-save">Save set</button>' +
+      (logRec ? '<button class="hp-btn danger" data-role="load-clear">Delete</button>' : '') + '</div>';
+}
+export const exerciseRowsHtml = (d, rows) => onDay(d.dateStr, ()=>rowsHtml(d, rows));
+function rowsHtml(d, rows){
+  const next = nextUp(d, rows);
   return rows.map(r=>{
-    const baseVol = volFor(r.ex);
-    const eased = live && r.catKey !== 'warm_up' ? easedAreas(r.ex) : [];
-    const share = TRAINABLE.indexOf(r.color) >= 0 ? setShare(d, r) : 1;
-    const setScale = Math.min(TRAINABLE.indexOf(r.color) >= 0 || r.catKey === LANDING_CAT ? readinessScale : 1, share, eased.length ? EASE_SCALE : 1);
-    let shownVol = setScale < 1 ? adjustVolForReadiness(baseVol, setScale) : baseVol;
-    // A Lighter day also shortens timed conditioning and skill work.
-    const timed = r.color === 'blue' || r.color === 'skill';
-    const minutes = Math.min(eased.length || (isLighterScale(readinessScale) && timed) ? EASE_SCALE : 1, timed ? share : 1);
-    if(minutes < 1) shownVol = trimMinutes(shownVol, minutes);
-    const effortCut = effortScale(d, r.ex);
-    const logRec = setLogged(d.dateStr, r.slotKey, r.ex.id);
-    const prevLog = lastLoadFor(r.ex.id, d.dateStr);
-    const loggable = r.color === 'orange';
-    const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || (!exerciseBlocked(ex) && swapFitsCheckIn(d, r, ex)));
+    const facts = rowFacts(d, r), { shownVol, trimmedFrom, logRec, loggable } = facts;
     const key = d.dateStr + ' ' + r.slotKey, isNext = r.slotKey === next;
     return '<div data-part="' + key + '" data-is="' + r.ex.id + '" data-ticked="' + !!r.checked + '">' +
       '<div class="hp-ex-row" data-slotkey="' + r.slotKey + '" data-date="' + d.dateStr + '" data-color="' + r.color + '" data-catkey="' + r.catKey + '" data-exid="' + r.ex.id + '">' +
@@ -181,58 +236,27 @@ function rowsHtml(d, rows){
           '<div class="hp-ex-name' + (r.checked?' done':'') + '">' +
             (r.orderIndex ? '<span class="hp-ex-num">' + r.orderIndex + '</span>' : '') +
             (r.checked ? '<span class="struck">' + esc(r.ex.name) + '</span>' : esc(r.ex.name)) + '</div>' +
-          '<div class="hp-ex-meta"><span class="hp-ex-dose">' + esc(shownVol) + (shownVol !== baseVol ? ' (trimmed from ' + esc(String(baseVol).split(',')[0]) + ')' : '') + '</span> · ' + esc(r.ex.ben) + '</div>' +
+          '<div class="hp-ex-meta"><span class="hp-ex-dose">' + esc(shownVol) + (trimmedFrom ? ' (trimmed from ' + esc(trimmedFrom) + ')' : '') + '</span> · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? tip(r.orderNote) : '') +
-          (eased.length ? caution('Lighter for your limit: ' + esc(eased.map(a=>a.label.toLowerCase()).join(', '))) : '') +
-          (live && warmUpNote(r.ex, soreSpot, d.back) ? caution(warmUpNote(r.ex, soreSpot, d.back)) : '') +
-          (live && sprintNote(r.ex) ? tip(esc(sprintNote(r.ex))) : '') +
-          (live && throwNote(r.ex) ? tip(esc(throwNote(r.ex))) : '') +
-          (r.rpeTarget ? tip(effortCut < 1 ? '<b>' + (d.dateStr === todayStr ? 'Today' : 'This day') + ':</b> ' + effortText(r.rpeTarget, effortCut, r.ex)
-            : '<b>' + (d.phase === 'inseason' && (d.lifts === 'steady' || d.lifts === 'light') ? 'In-season' : 'Week ' + r.progWeek) + ':</b> ' + effortText(r.rpeTarget, 1, r.ex) + ' ' + effortNote(r.rpeTarget)) : '') +
-          (logRec ? '<div class="hp-load-prev logged">Logged: ' + logRec.w + ' x ' + logRec.reps + ', how hard ' + logRec.rpe +
-            (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · estimated best ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'
-            : (prevLog ? '<div class="hp-load-prev">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ', how hard ' + prevLog.rpe + '</div>' : '')) +
+          (facts.easedFor ? caution('Lighter for your limit: ' + esc(facts.easedFor)) : '') +
+          (facts.warmUp ? caution(facts.warmUp) : '') +
+          (facts.stop ? tip(esc(facts.stop)) : '') +
+          (facts.stopThrow ? tip(esc(facts.stopThrow)) : '') +
+          effortTip(d, r, facts) + loggedHtml(facts) +
         '</div>' +
         '<div class="hp-ex-btns">' +
           '<button class="hp-swap-btn" data-role="swap" title="How to do it, rest timer, or swap it" aria-label="How to do ' + esc(r.ex.name) + ', rest timer, or swap it">' + icon('arrows-exchange') + '</button>' +
           (loggable ? '<button class="hp-log-btn' + (logRec?' has-log':'') + '" data-role="log" title="Log the weight, reps and how hard it was" aria-label="Log the weight used for ' + esc(r.ex.name) + '">' + icon('pencil') + '</button>' : '') +
         '</div>' +
       '</div>' +
-      '<div class="hp-swap-panel" data-fold="how ' + key + '" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' +
-        howHtml(r.ex, false, live, soreSpot, d.back) +
-        restStartHtml(r.ex, r.color) +
-        '<div class="hp-how-label">Swap exercise</div>' +
-        '<select data-role="swap-select" aria-label="Swap exercise">' +
-          '<option value="">— Auto' + (isStepLift(r) ? '' : ' (rotates weekly)') + ' —</option>' +
-          swapList(d, r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey === LANDING_CAT ? sameLandingSlot(ex.id, r.baseExId) : r.catKey !== SESSION_WARM_UP || samePart(ex.id, r.baseExId))
-            .concat(extras).map(ex=>
-            '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(isJump(r) ? r.ex.vol : volFor(doseTurns(doseThrow(doseNordic(doseLift(ex, d), d), d.throwStep), stageOf(d)))) + '</option>').join('') +
-        '</select>' +
-        '<div class="hp-swap-hint">' + (extras.length ? (r.catKey === ARM_CARE ? 'One that needs no band is listed too.' : 'Runs that need no group or equipment are listed too.') : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') +
-          (live && r.catKey === THROWING_CAT && (!d.hardThrows || noHardThrows(d)) ? ' Hard throwing isn\'t offered today.' : '') + ' Set back to Auto ' + (isStepLift(r) ? 'for the planned lift' : 'to let it rotate') + '.</div>' +
-        (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
-          '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
-          '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits</button></div>' : '') +
-      '</div>' +
-      (loggable ? '<div class="hp-load-panel" data-fold="log ' + key + '" data-load-panel="' + r.slotKey + '" style="display:' + (openLoadSlotKey===r.slotKey ? 'block':'none') + '">' +
-        '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</div>' +
-        '<div class="hp-load-grid">' +
-          stepperHtml('w', logRec ? logRec.w : (prevLog ? prevLog.w : null), {step:5, min:0, max:800, def: prevLog ? prevLog.w : startWeight(r.ex.id), sub:'weight'}) +
-          stepperHtml('reps', logRec ? logRec.reps : (prevLog ? prevLog.reps : logDef.reps), {step:1, min:1, max:30, def:logDef.reps, sub:'reps'}) +
-          stepperHtml('rpe', logRec ? logRec.rpe : (prevLog ? prevLog.rpe : logDef.rpe), {step:0.5, min:5, max:10, digits:1, def:logDef.rpe, sub:'how hard'}) +
-        '</div>' +
-        '<div class="hp-btn-row"><button class="hp-btn primary" data-role="load-save">Save set</button>' +
-          (logRec ? '<button class="hp-btn danger" data-role="load-clear">Delete</button>' : '') + '</div>' +
-      '</div>' : '') +
+      '<div class="hp-swap-panel" data-fold="how ' + key + '" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' + howPanelInner(d, r, rows, facts) + '</div>' +
+      (loggable ? '<div class="hp-load-panel" data-fold="log ' + key + '" data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '" style="display:' + (openLoadSlotKey===r.slotKey ? 'block':'none') + '">' + logPanelInner(d, r, facts) + '</div>' : '') +
     '</div>';
   }).join('') + dayEndHtml(d, rows) || '<div class="hp-sub" style="margin-top:0">No standalone tasks today.</div>';
 }
 
 export function wireExerciseRows(container, d, rows, rerender){
   const dateStr = d.dateStr;
-  // The first tick or logged set freezes the day, so a schedule change made
-  // mid-workout cannot rewrite the session you are in the middle of.
-  const markStarted = ()=> freezeDay(d, rows, 'started');
   $$('.hp-ex-row', container).forEach(row=>{
     const slotKey = row.dataset.slotkey;
     const chk = row.querySelector('[data-role="check"]');
@@ -262,7 +286,22 @@ export function wireExerciseRows(container, d, rows, rerender){
       rerender();
     };
   });
-
+  wirePanels(container, d, rows, rerender);
+}
+// A weight that was changed and not saved yet, and how to save it. Ticking its part on Today does that.
+let typed = null;
+export async function saveTypedSet(){
+  const save = typed;
+  typed = null;
+  if(save) await save();
+}
+// The taps inside the how-to and log panels.
+export function wirePanels(container, d, rows, rerender){
+  const dateStr = d.dateStr;
+  typed = null;
+  // The first tick or logged set freezes the day, so a schedule change made
+  // mid-workout cannot rewrite the session you are in the middle of.
+  const markStarted = ()=> freezeDay(d, rows, 'started');
   $$('[data-rest]', container).forEach(b=>{
     b.onclick = (ev)=>{ ev.stopPropagation(); startRest(Number(b.dataset.rest), b.dataset.restLabel || ''); };
   });
@@ -282,9 +321,8 @@ export function wireExerciseRows(container, d, rows, rerender){
 
   $$('[data-load-panel]', container).forEach(panel=>{
     const slotKey = panel.dataset.loadPanel;
-    if(slotKey !== openLoadSlotKey) return;
-    const row = $$('.hp-ex-row', container).find(r=>r.dataset.slotkey === slotKey);
-    const exId = row ? row.dataset.exid : null, existing = setLogged(dateStr, slotKey, exId);
+    if(slotKey !== openLoadSlotKey && panel.dataset.shown === undefined) return;
+    const exId = panel.dataset.exid, existing = setLogged(dateStr, slotKey, exId);
     const prev = lastLoadFor(exId, dateStr);
     const logDef = liftLogDefaults(d);
     const state = {
@@ -296,14 +334,18 @@ export function wireExerciseRows(container, d, rows, rerender){
     const saveBtn = panel.querySelector('[data-role="load-save"]');
     // Only once there is a weight, so that a tap that saves nothing isn't felt as one that did.
     const ready = ()=>{ if(saveBtn && state.w != null && !$('.tap-switch', saveBtn)) feelTap(saveBtn); };
-    wireSteppers(panel, state, ready);
-    ready();
-    if(saveBtn) saveBtn.onclick = async (ev)=>{
-      ev.stopPropagation();
-      if(state.w == null){ toast('Enter the weight you used first (tap + or −).', 'warn'); return; }
+    const save = async ()=>{
+      if(state.w == null) return false;
       if(state.reps == null) state.reps = logDef.reps;
       await markStarted();
       await logSet(dateStr, slotKey, exId, { w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? logDef.rpe : state.rpe) });
+      return true;
+    };
+    wireSteppers(panel, state, ()=>{ typed = save; ready(); });
+    ready();
+    if(saveBtn) saveBtn.onclick = async (ev)=>{
+      ev.stopPropagation();
+      if(!await save()){ toast('Enter the weight you used first (tap + or −).', 'warn'); return; }
       buzz('set');
       setOpenLoadSlotKey(null);
       toast('Set logged.', 'success');

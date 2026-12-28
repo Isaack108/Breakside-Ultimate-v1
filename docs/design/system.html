@@ -47,6 +47,9 @@ document.getElementById('page').innerHTML = `
   <div>Text at 16 px, for names, answers and anything to read.</div><div class="quiet">Quiet text, for what you can skip.</div></div></section>
 <section><h2 class="title-s">Rows</h2>
   <div>${row('prevention', 'Warm-up', 'Easy jog to fast strides', '10–12', 'min')}${row('red', 'Falling starts', 'Full rest between', '6×10', 'm')}${row('orange', 'Dumbbell Romanian deadlift', 'Hips back, flat back', '3×8', '')}${row('skill', 'Off-hand throws', 'Easy, both sides', '15', 'min')}${row('blue', 'Tempo runs', 'Able to talk', '8', 'runs')}${row('green', 'Hip mobility', 'Slow and easy', '5', 'min')}</div></section>
+<section><h2 class="title-s">A day's parts</h2>
+  <ol class="stops">${[['Warm-up', 'Field Warm-Up', '10–12', 'min', 'prevention', 'true'], ['Landings', 'Snap-Down, Jump and Stick, and 2 more', '2', 'of 4', 'prevention', 'mixed'], ['Falling Starts to 10m', '90–120 s rest', '6×10', 'm', 'red', 'false']].map(([name, how, n, unit, color, state], i) =>
+    '<li class="stop' + (state === 'true' ? ' done' : '') + '"><div class="line"><span class="tick node' + (i === 1 ? ' next' : '') + '" role="checkbox" tabindex="0" aria-checked="' + state + '" aria-label="' + name + ' done">' + (state === 'true' ? icon('check') : pillarIcon(color)) + '</span><button class="line-open"><span class="line-name"><b>' + name + '</b><span class="quiet">' + how + '</span></span><span class="number">' + n + '<small>' + unit + '</small></span></button></div></li>').join('')}</ol></section>
 <section><h2 class="title-s">Buttons</h2>
   <div class="stack"><button class="button main">Start warm-up</button>
   <div class="wrap"><button class="button do">Save</button><button class="button">Edit</button><button class="button plain">Cancel</button><button class="button" disabled>Not yet</button><button class="link">Change today</button></div></div></section>

@@ -30,6 +30,11 @@ export function answerText(key, value){
   const o = QUESTIONS[key].options.find(x=>x.value === value);
   return o ? (rating(value) ? value + '/5 ' : '') + o.label : null;
 }
+// Both in one line: "Good, barely sore".
+export function checkInWords(r){
+  const word = key => (answerText(key, r[key]) || '').replace(/^\d\/5 /, ''), sore = word('freshness').toLowerCase();
+  return [word('feel'), sore && !/sore$/.test(sore) ? sore + ' sore' : sore].filter(Boolean).join(', ') || 'Checked in';
+}
 // The form's copy of a check-in: only the fields it still has, and only answers it knows.
 export function readinessState(stored){
   const s = {};

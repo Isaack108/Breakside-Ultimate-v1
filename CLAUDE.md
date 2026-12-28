@@ -151,6 +151,7 @@ Leave those for the owner, and say why in the pull request.
 - **Every color, text size, corner and duration goes in `css/tokens.css`,** for both themes. Pillar colors are drawn only by `js/ui/icons.js`, which adds the icon and name. `tests/design.test.js` checks both.
 - **Only `js/ui/motion.js` animates.** Call `watch(el)` before a redraw and run what it returns after it, or use `fold`, `glideTo` and `arrive`. Rows and cards need a `data-part` key, or they jump. `tests/motion.test.js` fails on any other animation, timer length or smooth scroll.
 - **`js/ui/panels.js` knows where the player is.** Open a page with `openPage` and a tab with `showTab`: it draws them, keeps the scroll height and keeps the browser's history in step. A new setting gets a line in `YOU_PAGES` in `js/ui/you.js`.
+- **Today's main button never ticks work that brings harder work back.** `liftsALimit` in `js/ui/day-words.js` lists it: a new rule that waits for a tick goes there. Open another day with `showDay`, which asks about unsaved answers.
 - **A sheet's way out that changes nothing has `data-way-out`,** which the phone's Back taps. Leave it off a question that needs an answer.
 - **Players never read the code's names,** such as Orange, RPE, deload or unit. `tests/names.test.js` fails on them; the list is in `tests/old-names.mjs`. `js/ui/effort.js` turns the planner's RPE into words.
 - **A buzz goes through `js/ui/haptics.js`:** `buzz()` for Android and `feelTap(button)` for iPhones, after each redraw. Never rely on it: many phones have none.

@@ -8,7 +8,7 @@ import { fly, glideTo } from './motion.js';
 
 // Practice and game days are left out: some of their work waits until after it, or is optional,
 // and the app can't know whether it has been played.
-const isTrainingToday = d => d.dateStr === todayStr && !d.status.isOff && !d.isRest && d.cls !== 'blocked' && d.cls !== 'semi';
+export const isTrainingToday = d => d.dateStr === todayStr && !d.status.isOff && !d.isRest && d.cls !== 'blocked' && d.cls !== 'semi';
 // Today's check-in form, which may hold answers that aren't saved yet.
 let form = null;
 export function answersSoFar(f){ form = f; }

@@ -27,8 +27,9 @@ import { activePanel, showTab } from './panels.js';
 import { renderReadinessModal } from './readiness.js';
 import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
 import { isSwapped, openSubstitute } from './substitute.js';
+import { showDay } from './today.js';
 import {
-  openDay, setDayViewDate, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate,
+  openDay, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate,
   setOpenSwapSlotKey, setWeekAnchor, weekAnchor
 } from './view.js';
 import {
@@ -288,8 +289,7 @@ export async function renderDays(){
     };
     dayEl.querySelector('[data-role="open-day"]').onclick = (ev)=>{
       ev.stopPropagation();
-      setDayViewDate(d.dateStr);
-      showTab('day');
+      showDay(d.dateStr);
     };
     dayEl.querySelector('.hp-day-head').onclick = ()=>{
       setOpenDay((openDay===d.dateStr) ? null : d.dateStr);

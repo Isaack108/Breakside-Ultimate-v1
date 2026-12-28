@@ -11,6 +11,12 @@ export let openSwapSlotKey = null;
 export function setOpenSwapSlotKey(v){ openSwapSlotKey = v; }
 export let openLoadSlotKey = null;
 export function setOpenLoadSlotKey(v){ openLoadSlotKey = v; }
+// On Today: the open part, as its date and key, and whether "Change today" is open.
+export let openPart = null;
+export function setOpenPart(v){ openPart = v; }
+export let changeOpen = false;
+export function setChangeOpen(v){ changeOpen = v; }
+export function closePanels(){ openSwapSlotKey = openLoadSlotKey = openPart = null; changeOpen = false; }
 export let openReadinessDate = null;
 export function setOpenReadinessDate(v){ openReadinessDate = v; }
 export let calMonthAnchor = todayStr.slice(0,7) + '-01';

@@ -68,7 +68,7 @@ export function timeAwayCardHtml(){
 // The link that opens the question at any time, unless the card is already there.
 export const timeAwayLinkHtml = () => timeAwayCardHtml().indexOf('data-away-') >= 0 || timeAwayToday().loading ? '' : '<button type="button" class="hp-link-btn" style="display:block" data-away-open>Been away, ill or hurt?</button>';
 export function wireTimeAway(el, redraw){
-  $$('[data-away-open]', el).forEach(b=>{ b.onclick = ()=>{ openQuestion('why'); redraw(); }; });
+  $$('[data-away-open]', el).forEach(b=>{ b.onclick = ()=>{ openQuestion('why'); return redraw(); }; });
   $$('[data-away-why]', el).forEach(b=>{ b.onclick = async ()=>{
     const why = b.dataset.awayWhy, now = timeAwayToday(), all = settings.timeAway || {};
     // Known already: a gap, or a return whose cause is only now being given. A length the

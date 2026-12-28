@@ -1,11 +1,8 @@
-// The Today view: one day's workout and check-in.
-import { estMinutes, TRAINABLE } from '../data.js';
-import { addDays, esc, formatShort, isDate, mondayOf, parseISODate } from '../util.js';
+// The Today view: the day and the one next thing to do, its parts along the flight path, and the check-in.
+import { TRAINABLE } from '../data.js';
+import { addDays, esc, mondayOf, parseISODate } from '../util.js';
 import { storageAPI } from '../storage/local.js';
-import {
-  activities, clearReadiness, DEFAULT_READINESS, isDayLocked,
-  readinessCache, todayStr
-} from '../storage/state.js';
+import { activities, clearReadiness, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
 import { practiceAdvice } from '../engine/check-in.js';
 import { tookHardNote } from '../engine/hard-days.js';
 import { limitsActive } from '../engine/limits.js';
@@ -17,48 +14,58 @@ import { annotateRows, loadWeekData, tickRows } from '../engine/week.js';
 import { $, toast } from './dom.js';
 import { answersSoFar, celebrate, dayEnd, tapped } from './day-end.js';
 import { dayStateButton, openDayState } from './day-state.js';
+import { dayLine, dayTitle } from './day-words.js';
 import { buzz, feelTap } from './haptics.js';
 import { banner, caution, icon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
 import { glideTo, watch } from './motion.js';
-import { updateTabBadge } from './panels.js';
-import { adviceHtml, answerText, readinessFormHtml, readinessState, saveCheckIn, wireReadinessForm } from './readiness.js';
+import { showTab, updateTabBadge } from './panels.js';
+import { mainButtonHtml, partsListHtml, shownIf, wireMainButton, wirePartsList } from './parts-list.js';
+import { adviceHtml, answerText, checkInWords, readinessFormHtml, readinessState, saveCheckIn, wireReadinessForm } from './readiness.js';
 import { barbellsCardHtml, wireBarbells } from './lifting.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openTests, testDayHtml } from './tests.js';
 import { postSeasonCardHtml, seasonCardHtml, wirePostSeason, wireSeasonCard } from './season.js';
 import { timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
 import { isSwapped, openSubstitute } from './substitute.js';
-import { dayViewDate, setDayViewDate, setOpenLoadSlotKey, setOpenSwapSlotKey } from './view.js';
-import {
-  dayChipsHtml, dayNoteText, daySummaryText, exerciseCount, exerciseRowsHtml,
-  wireExerciseRows
-} from './workout-rows.js';
+import { changeOpen, closePanels, dayViewDate, setChangeOpen, setDayViewDate } from './view.js';
+import { dayFactsHtml, dayNoteText, saveTypedSet } from './workout-rows.js';
 
 // ---------- render: Today (single-day) view ----------
-// Unsaved check-in edits survive re-renders (including ones triggered by sync).
-export let dayForm = { date:null, state:null, dirty:false, editing:false };
+// Unsaved check-in edits survive re-renders (including ones triggered by sync). `editing` is the form
+// opened by hand, and `open` the answers.
+const newForm = (date = null, state = null) => ({ date, state, dirty:false, editing:false, open:false });
+export let dayForm = newForm();
 let drawnDate = null;   // the day on screen, so that another one slides in from its side
 
 function readinessSummaryHtml(stored){
   const r = readinessState(stored);
-  const cell = (k, v) => '<div class="hp-kv"><div class="k">' + k + '</div><div class="v">' + (v == null ? '—' : esc(v)) + '</div></div>';
-  const optional = (k, v, unit) => v == null ? '' : cell(k, v + unit);
-  return '<div class="hp-kv-grid">' +
+  const cell = (k, v) => v == null ? '' : '<div class="fact"><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>';
+  const optional = (k, v, unit) => cell(k, v == null ? null : v + unit);
+  return '<dl class="facts">' +
       cell('Feel', answerText('feel', r.feel)) + cell('Soreness', answerText('freshness', r.freshness)) +
-      optional('Where', answerText('soreWhere', r.soreWhere), '') + optional('Pain or illness', answerText('cause', r.cause), '') +
+      cell('Where', answerText('soreWhere', r.soreWhere)) + cell('Pain or illness', answerText('cause', r.cause)) +
       optional('Watch score', r.watchScore, '') + optional('Sleep', r.sleep, ' h') + optional('HRV', r.hrv, ' ms') +
       optional('Resting HR', r.restingHr, ' bpm') + optional('Stress', r.avgStress, '') +
-    '</div>' +
-    (r.note ? '<div class="hp-ex-tip" style="margin-top:10px; white-space:pre-wrap;">' + esc(r.note) + '</div>' : '');
+    '</dl>' + (r.note ? '<p class="said">' + esc(r.note) + '</p>' : '');
 }
 
-function goDay(dateStr){
-  if(dayForm.dirty && !confirm('Discard your unsaved check-in changes?')) return;
-  dayForm = { date:null, state:null, dirty:false, editing:false };
+const mayLeave = () => !dayForm.dirty || confirm('Discard your unsaved check-in changes?');
+function leaveTo(dateStr){
+  dayForm = newForm();
   setDayViewDate(dateStr);
-  setOpenSwapSlotKey(null); setOpenLoadSlotKey(null);
-  renderDay();
+  closePanels();
+}
+// A tap on the Today tab: from another day, it goes back to today.
+export function backToToday(){ if(dayViewDate !== todayStr && mayLeave()) leaveTo(todayStr); }
+
+// *Open this day*, in Plan.
+export function showDay(dateStr){
+  if(dateStr !== dayViewDate){
+    if(!mayLeave()) return;
+    leaveTo(dateStr);
+  }
+  showTab('day');
 }
 
 // Session effort is logged after training, apart from the morning check-in,
@@ -72,134 +79,124 @@ async function saveSessionEffort(dateStr, rpe){
 
 // A card that comes and goes.
 const part = ([key, html]) => html ? '<div class="part" data-part="' + key + '">' + html + '</div>' : '';
+const cards = list => list.map(part).join('');
+const longDate = dateStr => parseISODate(dateStr).toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric', ...(dateStr.slice(0, 4) === todayStr.slice(0, 4) ? {} : { year:'numeric' }) });
+const nameOf = dateStr => dateStr === addDays(todayStr, 1) ? 'Tomorrow' : dateStr === todayStr ? 'Today' : parseISODate(dateStr).toLocaleDateString(undefined, { weekday:'long' });
 
-// The Today tab leads with the workout, the thing you open it for mid-session.
-// The check-in sits below it, open until today's is logged. It must stay below: when a
-// ten-field form came first, it pushed the exercises two and a half screens down.
+// The disc, thrown from the end of the day's parts, and the curve that leads down to the first one.
+const FLIGHT_DISC = '<svg class="flight-disc" viewBox="0 0 64 84" aria-hidden="true"><path class="trail" d="M38 26C35 46 28 65 19 82"/><g transform="rotate(-26 34 16)"><ellipse class="disc" cx="34" cy="16" rx="27" ry="11"/><ellipse class="rim" cx="34" cy="14" rx="16" ry="5.5"/></g></svg>';
+const CURVE = '<svg class="flight-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 0C82 38 60 52 38 55C12 58 0 68 0 100"/></svg>';
+
+// What changed the day, and what to watch for on it. Always in sight.
+function safetyNotes(d, stored, week){
+  const { dateStr } = d, isToday = dateStr === todayStr, eased = changesDay(d) || hasUpperSpot(d), back = d.readinessScale.source === 'back';
+  const [kind, ...effects] = readinessEffectText(d.readinessScale).split('. ');
+  return (dateStr >= todayStr ? limitsBannerHtml() : '') +
+    (dateStr >= todayStr && week.lowWeeks ? banner('caution', lowWeeksNote(week.lowWeeks)) : '') +
+    [eased && stored.logged ? caution('<b>This is ' + kind + '.</b> ' + effects.map(s=>s + '. ').join('') + esc(d.readinessScale.note)) : '',
+      eased && (back || !stored.logged) ? caution((d.readinessScale.source === 'back' ? 'Eased, so you get ' : 'Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ') + readinessEffectText(d.readinessScale) + '.') : '',
+      isToday && stored.logged ? adviceHtml(stored) : '',
+      isToday ? '' : returnNotes(d.back).map(n=>caution(esc(n))).join(''),
+      practiceAdvice(d) ? caution('<b>' + practiceAdvice(d) + '</b>') : '',
+      tookHardNote(d) ? caution(tookHardNote(d)) : '',
+      tookThrowsNote(d) ? caution(tookThrowsNote(d)) : ''].filter(Boolean).join('');
+}
+
+function checkInHtml(d, stored, showForm){
+  const isToday = d.dateStr === todayStr;
+  if(d.dateStr > todayStr) return { line: '<p class="quiet">Check-in opens on the day.</p>', inside: '' };
+  const open = showForm || dayForm.open;
+  const line = '<button type="button" class="button" id="day-feel-line" data-role="check-in" aria-expanded="' + open + '">' +
+    (stored.logged ? icon('check', 's') + esc(checkInWords(stored)) : isToday ? 'How do you feel?' : 'Log a check-in') + '</button>';
+  const inside = !showForm && stored.logged ? readinessSummaryHtml(stored) +
+      (changesDay(d) || hasUpperSpot(d) ? '' : '<p class="quiet">' + (d.back ? '' : 'Full session. ') + esc(d.readinessScale.note) + '</p>') +
+      '<div class="actions"><button type="button" class="button" id="day-edit">Edit</button></div>'
+    : '<div id="day-form">' + readinessFormHtml(dayForm.state) + '</div>' +
+      '<div class="actions"><button type="button" class="button do" id="day-save">Save check-in</button>' +
+        '<button type="button" class="button" id="day-cancel">Cancel</button>' +
+        (stored.logged ? '<button type="button" class="button plain" id="day-clear">Clear log</button>' : '') +
+        '<span class="unsaved" id="day-unsaved"' + (dayForm.dirty ? '' : ' hidden') + '>Unsaved changes</span></div>';
+  return { line, inside: '<div class="part" data-part="feel" id="day-feel"><div data-fold="feel"' + shownIf(open) + '><div class="panel">' + inside + '</div></div></div>' };
+}
+
+// The controls that change the day, behind one line until the change-day sheet replaces them.
+function changeHtml(d){
+  const { dateStr } = d, isToday = dateStr === todayStr, away = isToday ? timeAwayLinkHtml() : '';
+  return '<div class="part" data-part="change"><button type="button" class="row tap" id="day-change" data-role="change" aria-expanded="' + changeOpen + '"><b class="main">Change ' + (isToday ? 'today' : 'this day') + '</b><span class="quiet">' +
+      (isToday ? 'No field, sore or away?' : 'Swaps and kind of day') + '</span></button>' +
+    '<div data-fold="change"' + shownIf(changeOpen) + '><div class="panel changes">' +
+      '<button type="button" class="row tap" data-role="substitute-day"><span class="main">No gym, no field, or something hurts?</span>' + (isSwapped(dateStr) ? '<span class="tag good">' + icon('check', 's') + 'Changed</span>' : '') + '</button>' +
+      '<div class="row"><span class="main">What kind of day it is</span>' + dayStateButton(dateStr, 'This day') + '</div>' +
+      (limitsActive() ? '' : '<div class="row"><button type="button" class="hp-link-btn" data-open-limits>Injured or sore? Set limits</button></div>') +
+      (away ? '<div class="row">' + away + '</div>' : '') + '</div></div></div>';
+}
+
+// The top says only what day it is and what to do next. Everything else is below it or on tap.
 export async function renderDay(){
   const el = $('#panel-day');
   const dateStr = dayViewDate;
   const data = await loadWeekData(mondayOf(dateStr));
   const d = data.week.days.find(x=>x.dateStr === dateStr);
   const rows = data.rowsByDate[dateStr] || [];
-  const tally = annotateRows(d, rows);
+  const tally = annotateRows(d, rows), { parts } = tally;
   const isToday = dateStr === todayStr, isFuture = dateStr > todayStr;
   const stored = readinessCache[dateStr] || DEFAULT_READINESS;
-  if(dayForm.date !== dateStr) dayForm = { date:dateStr, state:readinessState(stored), dirty:false, editing:false };
+  if(dayForm.date !== dateStr) dayForm = newForm(dateStr, readinessState(stored));
   else if(!dayForm.dirty) dayForm.state = readinessState(stored);
   answersSoFar(dayForm);
-  const showForm = !isFuture && (dayForm.editing || dayForm.dirty || (isToday && !stored.logged));
+  const showForm = !isFuture && (dayForm.editing || dayForm.dirty);
 
   const tmr = addDays(dateStr, 1);
   const tData = mondayOf(tmr) === data.dates[0] ? data : await loadWeekData(mondayOf(tmr));
   const td = tData.week.days.find(x=>x.dateStr === tmr);
 
-  const pct = tally.total ? Math.round(100 * tally.done / tally.total) : 0;
-  const note = dayNoteText(d);
-  const isLocked = isDayLocked(dateStr);
-  const hasSub = isSwapped(dateStr);
-  const dayActs = activities.filter(a=>a.date === dateStr);
-  const dp = parseISODate(dateStr);
-  const rel = isToday ? 'Today' : dateStr === addDays(todayStr, -1) ? 'Yesterday' : dateStr === addDays(todayStr, 1) ? 'Tomorrow' : '';
-  const mins = !d.status.isOff && d.cls !== 'blocked' && tally.total ? estMinutes(rows) : 0;
-  const planTitle = d.status.isOff ? 'Day off' : d.isRest ? 'Rest day' : tally.total ? exerciseCount(tally.total) + (mins ? ' · ~' + mins + ' min' : '') : 'Recovery day';
+  const line = dayLine(d, rows), note = dayNoteText(d), facts = dayFactsHtml(d), title = dayTitle(d, rows);
+  const notes = safetyNotes(d, stored, data.week), feel = checkInHtml(d, stored, showForm);
+  const acts = activities.filter(a=>a.date === dateStr);
   const hasTraining = rows.some(r=>TRAINABLE.indexOf(r.color) >= 0);
   const effort = { sessionRpe: stored.sessionRpe == null ? null : stored.sessionRpe };
-  const askEffort = !isFuture && (hasTraining || d.cls === 'blocked' || d.cls === 'semi' || effort.sessionRpe != null);
-
-  let feelHtml;
-  if(isFuture){
-    feelHtml = '<div class="hp-sub" style="margin-top:0">Check-in opens on the day. The plan above can still shift as the week fills in.</div>';
-  } else if(showForm){
-    feelHtml = '<div id="hp-dv-form">' + readinessFormHtml(dayForm.state) + '</div>' +
-      '<div class="hp-dv-actions"><button class="hp-btn primary" id="hp-dv-save">Save check-in</button>' +
-        (dayForm.editing ? '<button class="hp-btn" id="hp-dv-cancel">Cancel</button>' : '') +
-        (stored.logged ? '<button class="hp-btn danger" id="hp-dv-clear">Clear log</button>' : '') +
-      '</div>';
-  } else if(stored.logged){
-    feelHtml = readinessSummaryHtml(stored) +
-      '<div class="hp-sub">' + (changesDay(d) || hasUpperSpot(d)
-        ? caution('<b>This is ' + readinessEffectText(d.readinessScale) + '.</b> ' + esc(d.readinessScale.note))
-        : (d.back ? '' : 'Full session. ') + esc(d.readinessScale.note)) + '</div>' + (isToday ? adviceHtml(stored) : '');
-  } else {
-    feelHtml = '<div class="hp-sub" style="margin-top:0">No check-in was logged for this day.</div>' +
-      '<div class="hp-dv-actions"><button class="hp-btn primary" id="hp-dv-log">Log check-in</button></div>';
-  }
+  const askEffort = !isFuture && (effort.sessionRpe != null || d.cls === 'blocked' || d.cls === 'semi' || (hasTraining && (!isToday || tally.done > 0)));
 
   const play = watch(el, drawnDate && drawnDate !== dateStr ? (dateStr > drawnDate ? 1 : -1) : 0);
   drawnDate = dateStr;
-  el.innerHTML =
-    '<div class="hp-dv-nav">' +
-      '<button class="hp-week-nav-btn" id="hp-dv-prev" aria-label="Prev day">' + icon('chevron-left') + '<span>Prev</span></button>' +
-      '<div class="hp-dv-title"><div data-turn="title"><div class="big">' + dp.toLocaleDateString(undefined,{weekday:'long'}) + '</div>' +
-        '<div class="small">' + dp.toLocaleDateString(undefined, { month:'long', day:'numeric', ...(dateStr.slice(0, 4) === todayStr.slice(0, 4) ? {} : { year:'numeric' }) }) + (rel ? ' · <b>' + rel + '</b>' : '') + icon('chevron-down', 's') + '</div></div>' +
-        '<input type="date" id="hp-dv-pick" value="' + dateStr + '" aria-label="Jump to a date"></div>' +
-      '<button class="hp-week-nav-btn" id="hp-dv-next" aria-label="Next day"><span>Next</span>' + icon('chevron-right') + '</button>' +
-    '</div>' +
-    (isToday ? '' : '<div class="hp-dv-sub"><button class="hp-preset-btn" id="hp-dv-today">Back to today</button></div>') +
-    '<div data-turn="day">' +
-    (isToday ? [['away', timeAwayCardHtml()], ['test-day', testDayHtml(d)], ['barbells', barbellsCardHtml(d)], ['post-season', postSeasonCardHtml()], ['season', seasonCardHtml()]].map(part).join('') : '') +
-    part(['limits', dateStr >= todayStr ? limitsBannerHtml() : '']) +
-    part(['low-weeks', dateStr >= todayStr && data.week.lowWeeks ? banner('caution', lowWeeksNote(data.week.lowWeeks)) : '']) +
-
-    '<div class="hp-ref-card" data-part="plan">' +
-      '<div class="hp-card-head"><h3>' + planTitle + '</h3>' +
-        '<div class="hp-status-btns">' +
-          '<button class="hp-status-btn' + (hasSub?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change this day">' + icon('arrows-exchange') + '</button>' +
-          dayStateButton(dateStr, 'This day') +
-        '</div></div>' +
-      '<div class="hp-day-chips">' + dayChipsHtml(d) + '</div>' +
-      (note ? '<div class="hp-day-note" style="padding:10px 0 0">' + esc(note) + '</div>' : '') +
-      (isToday && !stored.logged && hasTraining ? '<button class="hp-link-btn" id="hp-dv-log-top">Log today\'s check-in</button>' : '') +
-      (limitsActive() ? '' : '<button class="hp-link-btn" style="display:block" data-open-limits>Injured or sore? Set limits</button>') +
-      (isToday ? timeAwayLinkHtml() : '') +
+  el.innerHTML = '<div class="day" data-turn="day">' +
+    '<div class="flight">' + FLIGHT_DISC + (parts.length ? CURVE : '') +
+      '<header class="day-head">' +
+        (isToday ? '' : '<div class="day-when"><b>' + longDate(dateStr) + '</b><button type="button" class="link" id="day-today">Back to today</button></div>') +
+        '<h2 class="day-title title-l' + (title.split(' ').some(w=>w.length > 9) ? ' long' : '') + '">' + title + '</h2>' +
+        (line.strong ? '<p class="day-line"><b>' + line.strong + '</b>' + esc(line.rest) + '</p>' : '') +
+        feel.line +
+      '</header>' +
+      (note ? '<p class="day-note">' + esc(note) + '</p>' : '') +
+      (facts ? '<div class="day-facts">' + facts + '</div>' : '') +
+      feel.inside +
+      part(['safety', notes ? '<div class="day-safety">' + notes + '</div>' : '']) +
+      (isToday ? cards([['away', timeAwayCardHtml()], ['post-season', postSeasonCardHtml()], ['test-day', testDayHtml(d)]]) : '') +
     '</div>' +
 
-    '<div class="hp-ref-card">' +
-      '<div class="hp-card-head"><h3>Workout</h3>' +
-        (tally.total ? '<div class="hp-day-pct" data-count="day">' + tally.done + '/' + tally.total + ' · ' + pct + '%</div>' : '') + '</div>' +
-      (tally.total ? '<div class="hp-bar" style="margin-top:0"><div class="hp-bar-fill" data-bar="day" style="width:' + pct + '%"></div></div>' : '') +
-      (changesDay(d) || hasUpperSpot(d) ? caution((d.readinessScale.source === 'back' ? 'Eased, so you get ' : 'Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ') +
-        readinessEffectText(d.readinessScale) + '.') : '') +
-      (isToday ? '' : returnNotes(d.back).map(n=>caution(esc(n))).join('')) +
-      (practiceAdvice(d) ? caution('<b>' + practiceAdvice(d) + '</b>') : '') +
-      (tookHardNote(d) ? caution(tookHardNote(d)) : '') +
-        (tookThrowsNote(d) ? caution(tookThrowsNote(d)) : '') +
-      '<div id="hp-dv-rows">' + exerciseRowsHtml(d, rows) + '</div>' +
-      (tally.total && tally.done < tally.total && !isFuture ? '<div class="hp-dv-actions" data-part="mark-all"><button class="hp-btn" id="hp-dv-all">Mark all done</button></div>' : '') +
-      (askEffort ? '<div class="hp-field" id="hp-dv-effort" style="margin:16px 0 0"><label>Session effort — how hard the whole session felt' +
-        (d.cls === 'blocked' || d.cls === 'semi' ? ', game or practice included' : '') + '</label>' +
-        stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div>' : '') +
+    '<div id="day-parts">' + partsListHtml(d, rows, parts) + '</div>' +
+    (tally.total && tally.done < tally.total && !isFuture ? '<div class="day-all" data-part="mark-all"><button type="button" class="button plain" id="day-all">Mark all done</button></div>' : '') +
+    (askEffort ? '<div class="part" data-part="effort"><div class="day-effort" id="day-effort"><label>Session effort: how hard the whole session felt' +
+      (d.cls === 'blocked' || d.cls === 'semi' ? ', game or practice included' : '') + '</label>' +
+      stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div></div>' : '') +
+
+    '<div class="day-more">' +
+      acts.map(a=>'<div class="row"><b class="main">' + esc(a.type) + (a.name ? '<span class="quiet">' + esc(a.name) + '</span>' : '') + '</b><span class="quiet">' +
+        [a.min ? a.min + ' min' : '', a.hr ? a.hr + ' bpm' : ''].filter(Boolean).map(esc).join(', ') + '</span></div>').join('') +
+      changeHtml(d) +
+      (td ? '<div class="row"><b class="main">' + nameOf(tmr) + '</b><span class="quiet">' + dayTitle(td, tData.rowsByDate[tmr] || []) + '</span></div>' : '') +
     '</div>' +
+    // These can wait, so they come after the day.
+    (isToday ? cards([['barbells', barbellsCardHtml(d)], ['season', seasonCardHtml()]]) : '') + '</div>' + mainButtonHtml(d, parts);
 
-    '<div class="hp-ref-card" id="hp-dv-feel" data-part="feel">' +
-      '<div class="hp-card-head"><h3>Check-in</h3>' +
-        (stored.logged && !showForm && !isFuture ? '<button class="hp-btn" id="hp-dv-edit">Edit</button>'
-          : (dayForm.dirty ? '<span class="hp-unsaved">Unsaved changes</span>' : '')) + '</div>' +
-      feelHtml +
-    '</div>' +
-
-    '<div class="hp-ref-card">' +
-      '<h3>Activity</h3>' +
-      (dayActs.length
-        ? '<table class="hp-mini-table"><tr><th>Activity</th><th>Min</th><th>HR</th></tr>' +
-          dayActs.map(a=>'<tr><td>' + esc(a.type) + (a.name ? '<div class="hp-event-dates">' + esc(a.name) + '</div>' : '') +
-            '</td><td class="mono">' + esc(a.min ?? '—') + '</td><td class="mono">' + esc(a.hr ?? '—') + '</td></tr>').join('') + '</table>'
-        : '<div class="hp-sub" style="margin-top:0">No activity logged on this day. You can log one in Progress.</div>') +
-    '</div>' +
-
-    (td ? '<div class="hp-legend" style="text-align:center">Up next — <b>' + formatShort(tmr) + '</b>: ' + esc(daySummaryText(td)) + '</div>' : '') + '</div>';
-
-  $('#hp-dv-prev', el).onclick = ()=> goDay(addDays(dateStr, -1));
-  $('#hp-dv-next', el).onclick = ()=> goDay(addDays(dateStr, 1));
-  const todayBtn = $('#hp-dv-today', el);
-  if(todayBtn) todayBtn.onclick = ()=> goDay(todayStr);
-  // Firefox only puts a cursor in the field, unless it is asked for the picker.
-  if(/Firefox/.test(navigator.userAgent)) $('#hp-dv-pick', el).onclick = e=>{ try { e.target.showPicker(); } catch(err){} };
-  $('#hp-dv-pick', el).onchange = (e)=>{ if(isDate(e.target.value)) goDay(e.target.value); };
-
+  const back = $('#day-today', el);
+  if(back) back.onclick = ()=>{ if(mayLeave()){ leaveTo(todayStr); renderDay(); } };
+  $('#day-change', el).onclick = ()=>{ setChangeOpen(!changeOpen); renderDay(); };
   if(isToday){
     wireTimeAway(el, renderDay);
+    // Its question opens at the top, and the link to it is near the bottom.
+    const ask = $('.changes [data-away-open]', el), open = ask && ask.onclick;
+    if(ask) ask.onclick = async ()=>{ await open(); const card = $('#hp-away-card', el); if(card) glideTo(card); };
     wireBarbells(el);
     wireSeasonCard(el);
     wirePostSeason(el, renderDay);
@@ -207,42 +204,21 @@ export async function renderDay(){
     if(testBtn) testBtn.onclick = openTests;
   }
   $('[data-role="day-state"]', el).onclick = ()=> openDayState(dateStr, renderDay);
-
-  const openForm = async ()=>{
+  $('[data-role="substitute-day"]', el).onclick = ()=> openSubstitute(d, async ()=>{
     if(!showForm){ dayForm.editing = true; await renderDay(); }
-    const card = $('#hp-dv-feel', el);
-    if(card) glideTo(card);
-  };
-  $('[data-role="substitute-day"]', el).onclick = ()=> openSubstitute(d, openForm);
-  ['#hp-dv-log', '#hp-dv-log-top', '#hp-dv-edit'].forEach(id=>{ const b = $(id, el); if(b) b.onclick = openForm; });
-  if(showForm){
-    wireReadinessForm($('#hp-dv-form', el), dayForm.state, ()=>{
-      if(dayForm.dirty) return;
-      dayForm.dirty = true;
-      const head = $('#hp-dv-feel .hp-card-head', el);
-      if(head && !head.querySelector('.hp-unsaved')) head.insertAdjacentHTML('beforeend', '<span class="hp-unsaved">Unsaved changes</span>');
-    });
-    $('#hp-dv-save', el).onclick = async ()=>{
-      await saveCheckIn(dateStr, dayForm.state, async ()=>{ dayForm.dirty = false; dayForm.editing = false; await renderDay(); });
-    };
-    const cancelBtn = $('#hp-dv-cancel', el);
-    if(cancelBtn) cancelBtn.onclick = ()=>{ dayForm.dirty = false; dayForm.editing = false; renderDay(); };
-    const clearBtn = $('#hp-dv-clear', el);
-    if(clearBtn) clearBtn.onclick = async ()=>{
-      if(!confirm('Clear this day\'s check-in?')) return;
-      await clearReadiness(dateStr);
-      dayForm = { date:null, state:null, dirty:false, editing:false };
-      await renderDay();
-    };
-  }
-  const effortEl = $('#hp-dv-effort', el);
+    glideTo($('#day-feel', el));
+  });
+  wireCheckIn(el, dateStr, stored, showForm);
+  const effortEl = $('#day-effort', el);
   if(effortEl) wireSteppers(effortEl, effort, async ()=>{ await saveSessionEffort(dateStr, effort.sessionRpe); });
 
-  wireExerciseRows($('#hp-dv-rows', el), d, rows, renderDay);
-  const allBtn = $('#hp-dv-all', el);
+  wirePartsList($('#day-parts', el), d, rows, parts, renderDay);
+  wireMainButton(el, d, rows, parts, renderDay);
+  const allBtn = $('#day-all', el);
   feelTap(allBtn);
   if(allBtn) allBtn.onclick = async ()=>{
     buzz('tick');
+    await saveTypedSet();
     await tickRows(d, rows, rows, true);
     tapped(dateStr);
     await renderDay();
@@ -251,4 +227,29 @@ export async function renderDay(){
   updateTabBadge();
   celebrate(el, d, rows);
   play();
+}
+
+function wireCheckIn(el, dateStr, stored, showForm){
+  const line = $('#day-feel-line', el), on = (id, act) => { const b = $(id, el); if(b) b.onclick = act; };
+  // Answers that aren't saved keep the form open.
+  if(line) line.onclick = ()=>{
+    if(dayForm.dirty){ glideTo($('#day-feel', el)); return; }
+    if(showForm || dayForm.open) dayForm.editing = dayForm.open = false;
+    else if(stored.logged) dayForm.open = true; else dayForm.editing = true;
+    renderDay();
+  };
+  on('#day-edit', async ()=>{ dayForm.editing = true; await renderDay(); glideTo($('#day-feel', el)); });
+  if(!$('#day-form', el)) return;
+  wireReadinessForm($('#day-form', el), dayForm.state, ()=>{
+    dayForm.dirty = true;
+    $('#day-unsaved', el).hidden = false;
+  });
+  on('#day-save', async ()=>{ await saveCheckIn(dateStr, dayForm.state, async ()=>{ dayForm = newForm(); await renderDay(); }); });
+  on('#day-cancel', ()=>{ dayForm = newForm(); renderDay(); });
+  on('#day-clear', async ()=>{
+    if(!confirm('Clear this day\'s check-in?')) return;
+    await clearReadiness(dateStr);
+    dayForm = newForm();
+    await renderDay();
+  });
 }
