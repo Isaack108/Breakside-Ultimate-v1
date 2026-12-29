@@ -15,9 +15,9 @@ const open = (settings2, now = MON) => openApp({ now: now + 'T09:00', seed: sett
 const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.noticeNewDay(); };
 const ids = (w, date) => idsOn(w, date).split(' ').filter(Boolean);
 const day = (w, date) => w.days.find(d => d.dateStr === date);
-const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
 // The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
-const everything = (app, w, date) => app.page( day(w, date), w.rowsByDate[date]);
+const everything = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
 const others = (w, date) => Object.fromEntries(Object.entries(w.rowsByDate).filter(([d]) => d !== date)
   .map(([d, rows]) => [d, rows.filter(r => !NORDICS.includes(r.ex.id)).map(r => r.ex.id + ' ' + r.ex.vol).join(', ')]));
 

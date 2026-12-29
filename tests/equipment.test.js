@@ -291,7 +291,7 @@ test('a kept heavy day is not heavy without a gym', async () => {
   const w = await app.openWeek(day(n)), d = w.days.find(x => x.dateStr === kept);
   assert.ok(d.plan);
   assert.equal(app.call('liftTarget', d).label, 'RPE 7-8');
-  assert.doesNotMatch(app.page( d, w.rowsByDate[kept]), /safety pins|1-2 reps left/);
+  assert.doesNotMatch(app.page(d, w.rowsByDate[kept]), /safety pins|1-2 reps left/);
   await change(app, 'gym');
   assert.deepEqual(steps(await app.openWeek(day(n))), ['heavy']);
 });

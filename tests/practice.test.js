@@ -23,7 +23,7 @@ const partsOn = (w, date) => ids(w, date).filter(id => PARTS.includes(id));
 const landingOn = (w, date) => w.rowsByDate[date].filter(r => r.catKey === 'landing').map(r => r.ex.id);
 const nordicRow = (w, date) => w.rowsByDate[date].find(r => r.ex.id === NORDIC);
 const nordicDays = w => w.days.filter(d => nordicRow(w, d.dateStr)).map(d => d.dateStr);
-const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
 const note = (app, w, date) => app.call('dayNoteText', { ...day(w, date), rows: w.rowsByDate[date] });
 const tournament = (app, start, end = start, more = {}) => app.addEvent({ id: 'ev' + start, start, end, prepDays: 3, recoveryDays: 2, ...more });
 // `n` finished weeks of training behind Monday 2 March.

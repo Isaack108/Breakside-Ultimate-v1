@@ -81,7 +81,7 @@ async function cardOf(app, id){
     const w = await app.openWeek(m);
     for(const d of w.days){
       const row = w.rowsByDate[d.dateStr].find(r => r.ex.id === id);
-      if(row) return app.page( d, [row]);
+      if(row) return app.page(d, [row]);
     }
   }
   assert.fail(id + ' was never planned');
@@ -314,7 +314,7 @@ async function fieldWarmUp(app, date){
   const w = await app.openWeek(app.call('mondayOf', date));
   const row = w.rowsByDate[date].find(r => r.ex.id === 'g15');
   assert.ok(row, date + ' has the field warm-up');
-  return app.page( w.days.find(d => d.dateStr === date), [row]);
+  return app.page(w.days.find(d => d.dateStr === date), [row]);
 }
 
 test('skipping top-speed sprinting turns the warm-up\'s build-up runs into easy running, in both tiers', async () => {

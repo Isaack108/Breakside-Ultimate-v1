@@ -18,9 +18,9 @@ const isHard = (app, r) => TRAINING.includes(r.color) && (app.call('isHardWork',
 const isAcceleration = r => r.catKey === 'acceleration';
 const day = (w, date) => w.days.find(d => d.dateStr === date);
 const speedDays = w => w.days.filter(d => w.rowsByDate[d.dateStr].some(r => r.color === 'red')).map(d => d.dateStr);
-const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
 // The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
-const everything = (app, w, date) => app.page( day(w, date), w.rowsByDate[date]);
+const everything = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
 // A week whose Thursday has jump catches (s11), as long as no hard day is near it.
 const JUMPS = '2026-04-13', THU = '2026-04-16';
 const TIERS = ['foundation', 'advanced'], PHASES = ['offseason', 'preseason', 'inseason'];

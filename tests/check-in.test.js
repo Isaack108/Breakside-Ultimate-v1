@@ -21,9 +21,9 @@ const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.not
 const ids = (w, date) => idsOn(w, date).split(' ').filter(Boolean);
 const colors = (w, date) => w.rowsByDate[date].map(r => r.color);
 const day = (w, date) => w.days.find(d => d.dateStr === date);
-const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
 // The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
-const everything = (app, w, date) => app.page( day(w, date), w.rowsByDate[date]);
+const everything = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
 const monday = (app, date) => app.call('mondayOf', date);
 // Every other day's exercises and sets. Nordics may move to another day, because they
 // are never done on a low day, and a missed sprint can bring build-ups.

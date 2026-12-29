@@ -13,9 +13,9 @@ const done = (more = {}) => ({ p: 4, d: 4, status: 'complete', op: 1, od: 1, sp:
 const day = (w, date) => w.days.find(d => d.dateStr === date);
 const rows = (w, date) => w.rowsByDate[date];
 const allRows = w => w.days.flatMap(d => rows(w, d.dateStr));
-const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), rows(w, date));
+const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), rows(w, date));
 // The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
-const everything = (app, w, date) => app.page( day(w, date), rows(w, date));
+const everything = (app, w, date) => app.page(day(w, date), rows(w, date));
 const backs = w => w.days.map(d => d.back && (d.back.level || d.back.share));
 const training = w => w.days.filter(d => !d.isRest && !d.status.isOff);
 const HARD_AREAS = ['speed', 'cutting', 'jumping'];

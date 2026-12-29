@@ -210,7 +210,7 @@ test('nobody is given a shuttle, and no swap is one', async () => {
       assert.ok(!allIds(w).some(id => TURNING.includes(id)), tier + ' ' + phase);
       for(const d of w.days){
         app.call('annotateRows', d, w.rowsByDate[d.dateStr]);
-        const html = app.page( d, w.rowsByDate[d.dateStr]);
+        const html = app.page(d, w.rowsByDate[d.dateStr]);
         TURNING.forEach(id => assert.ok(!html.includes('data-swap="' + id + '"'), id));
       }
     }

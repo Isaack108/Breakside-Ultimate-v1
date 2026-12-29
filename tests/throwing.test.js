@@ -31,7 +31,7 @@ const datesWith = (w, test) => w.days.filter(d => w.rowsByDate[d.dateStr].some(t
 const hardDays = w => datesWith(w, r => HARD.includes(r.ex.id));
 const armDays = w => datesWith(w, r => r.catKey === ARM);
 const throwingOn = (w, date) => w.rowsByDate[date].filter(isThrowing);
-const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
 const UPPER = { feel: 4, freshness: 3, soreWhere: 'upper' };
 
 // ---------- the whole schedule ----------
@@ -355,7 +355,7 @@ test('a finished day keeps what it did when its check-in says a sore arm later',
 test('the sheet says hard throwing is out only when it is', async () => {
   const app = await open({ weeks: 10 });
   let w = await app.openWeek(MON);
-  const [date] = hardDays(w), hint = () => app.page( day(w, date), throwingOn(w, date)).includes('Hard throwing isn');
+  const [date] = hardDays(w), hint = () => app.page(day(w, date), throwingOn(w, date)).includes('Hard throwing isn');
   await swap(app, date, throwingOn(w, date)[0].slotKey, 's3');
   w = await app.openWeek(MON);
   assert.deepEqual(throwingOn(w, date).map(r => r.ex.id), ['s3']);

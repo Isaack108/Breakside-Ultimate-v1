@@ -387,7 +387,7 @@ test('full-speed cuts take the place of moderate ones, which stay as a swap', as
 
 test('no swap is one whose step has not opened', async () => {
   const app = await build(), w = await app.openWeek(MON);
-  const html = w.days.map(d => app.page( d, rows(w, d.dateStr))).join('');
+  const html = w.days.map(d => app.page(d, rows(w, d.dateStr))).join('');
   for(const id of [...ONE_LEG, ...FAST, CUTS, TURNS]) assert.ok(!html.includes('data-swap="' + id + '"'), id);
   for(const id of TWO_FEET) assert.ok(html.includes('data-swap="' + id + '"'), id);
 });
