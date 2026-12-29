@@ -83,6 +83,7 @@ check('two quick ticks both count', {}, async page => {
   await settle(page);
   is(await ticks(page), 2, 'the number of ticks');
 });
+const PRACTICE = day({ 'daystatus2:2026-03-11': { level: 3, kind: 'practice', off: false } }), EASY = day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } });
 // The session player, opened by the main button.
 const onPage = page => page.locator('#player-name').getAttribute('data-is').catch(() => null), inPlayer = page => page.locator('#panel-player.active').count();
 const play = async page => { await page.click('#day-main'); await page.waitForSelector('#player-done'); await settle(page); await sleep(SETTLED); };
@@ -169,6 +170,16 @@ check('Something hurts? skips, eases and stops', {}, async page => {
   is((await page.textContent('#panel-day')).includes('You stopped for today.'), true, 'that Today says so'); is(await page.locator('#day-main, .day-end').count(), 0, 'the number of main buttons and finishes');
   await page.goForward(); await sleep(400); is(await page.locator('.day-title:visible').count(), 1, 'whether Forward leaves Today up');
   await page.click('#day-carry-on'); await settle(page); is(await page.locator('#day-main').count(), 1, 'the number of main buttons after Carry on');
+});
+check('a drill skipped because it hurts is not ticked by its group on Today', PRACTICE, async page => {
+  await play(page); await openSheet(page, '#player-hurts'); await page.click('#player-sheet [data-skip]'); await settle(page); await sleep(SETTLED); await page.click('#player-close'); await settle(page); await sleep(SETTLED);
+  await page.locator(BOX).first().click(); await settle(page); await sleep(200);
+  is(await page.locator(BOX).first().getAttribute('aria-checked'), 'mixed', 'the group'); is((await page.textContent('#panel-day')).includes('skipped today'), true, 'that it says so');
+});
+check('the player closes with the limits if the day stopped asking for work', {}, async page => {
+  await play(page); await openSheet(page, '#player-hurts'); await page.click('#player-sheet [data-open-limits]'); await settle(page); await sleep(100);
+  await page.evaluate(async () => { const { DEFAULT_READINESS, todayStr } = await import('./js/storage/state.js'), { logCheckIn } = await import('./js/engine/week.js'); await logCheckIn(todayStr, { ...DEFAULT_READINESS, feel: 1, freshness: 5, cause: 'ill' }); });
+  await page.goBack(); await settle(page); await sleep(400); is(await inPlayer(page), 0, 'whether it is still open');
 });
 const HURT = { seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } }, now: '2026-03-13T17:10:00-04:00' };
 check('work that has to be pain-free asks first', HURT, async page => {
@@ -474,7 +485,6 @@ check('Plan opens the same sheet, and Forward and a reload leave it closed', {},
 
 // ---------- the other kinds of day ----------
 const dock = page => page.locator('#panel-day .dock .button').allTextContents().then(all => all.join('|'));
-const PRACTICE = day({ 'daystatus2:2026-03-11': { level: 3, kind: 'practice', off: false } }), EASY = day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } });
 const ringOn = page => page.locator('#day-parts [data-next]').evaluate(el => el.closest('.stop').querySelector('b').textContent);
 check('a practice day goes from the warm-up to the practice to the work after it', PRACTICE, async page => {
   is(await dock(page), 'Start warm-up', 'the button'); await play(page);

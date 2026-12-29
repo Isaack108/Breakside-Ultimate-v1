@@ -39,7 +39,9 @@ export function pageAfter(d, parts, page){
 export const waitsFor = (d, parts, page) => d.session && !page.optional && !isBeforeSession(page.part) && !sessionOver(d, parts) ? 'After ' + (d.session === 'game' ? 'the game' : 'practice') + ', not before' : '';
 const inSets = page => page.rows.every(r=>r.color === 'orange' || r.catKey === HAMSTRING_CAT);
 export function doneLabel(d, parts, page){
-  if(rowsLeft(d, page).length) return inSets(page) ? 'All sets done' : 'Done';
+  const left = rowsLeft(d, page).length;
+  // Once some of a group is ticked or skipped, it says how much more a tap marks.
+  if(left) return inSets(page) ? 'All sets done' : left === page.rows.length ? 'Done' : left === 1 ? 'Mark the last one done' : 'Mark the other ' + left + ' done';
   const next = pageAfter(d, parts, page);
   return !next ? 'Back to Today' : next === SESSION_NEXT ? 'Next' : 'Next: ' + (next.group ? inWords(next.part) : next.name);
 }

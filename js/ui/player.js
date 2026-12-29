@@ -5,8 +5,8 @@ import { todayStr } from '../storage/state.js';
 import { isTournament, laterGamesText } from '../engine/practice.js';
 import { adviceFor, hasSoreSpot } from '../engine/readiness.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
-import { asksForWork, endsPlain, isBeforeSession, isSkippedToday, skipToday, stopForToday } from './day-end.js';
-import { splitDose } from './day-words.js';
+import { asksForWork, endsPlain, isBeforeSession, isSkippedToday, sessionOver, skipToday, stopForToday } from './day-end.js';
+import { inWords, splitDose } from './day-words.js';
 import { $, $$, toast } from './dom.js';
 import { keepAwake } from './awake.js';
 import { amountHtml, exerciseKey, openExercise, refreshExercise, swapChoices } from './exercise-sheet.js';
@@ -30,15 +30,19 @@ async function todayNow(){
 function pageNow({ d, parts, pages }){
   const keys = pagesLeft(d, parts).map(p=>p.key), left = pages.filter(p=>keys.indexOf(p.key) >= 0), here = playerAt && pages.find(p=>p.key === playerAt.key);
   if(playerAt && playerAt.key === SESSION_NEXT) return d.session ? SESSION_NEXT : left[0] || null;
+  // A reload during the practice: the work after it has its own button.
+  if(!playerAt && !started && d.session && !sessionOver(d, parts) && pages.some(p=>isBeforeSession(p.part)) && !left.some(p=>isBeforeSession(p.part))) return SESSION_NEXT;
   if(here || !playerAt) return here || left[0] || null;
   const next = left.find(p=>pages.indexOf(p) >= playerAt.index) || left[0] || null;
-  return playerAt.before && !(next && isBeforeSession(next.part)) ? SESSION_NEXT : next;
+  return playerAt.before && d.session && !(next && isBeforeSession(next.part)) ? SESSION_NEXT : next;
 }
 const goTo = (now, page) => setPlayerAt(page === SESSION_NEXT ? { date: todayStr, key: SESSION_NEXT, index: 0 } :
   { date: todayStr, key: page.key, index: now.pages.findIndex(p=>p.key === page.key), before: !!now.d.session && isBeforeSession(page.part) });
 
+let started = false;   // by its button, and not by a reload
 export function startPlayer(){
   setPlayerAt(null);
+  started = true;
   undo = onPage = null;
   openPage('player');
 }
@@ -63,8 +67,8 @@ function pathHtml({ d, pages }, page){
 const LONG_DOSE = 6;   // characters that fit at full size, with their unit
 const titleHtml = (name, is) => '<h2 class="player-name ' + (is === SESSION_NEXT ? 'title-l' : 'title-m') + '" id="player-name" tabindex="-1" data-part="name" data-is="' + esc(is) + '">' + esc(name) + '</h2>';
 function groupHtml(d, page){
-  const { part } = page, minutes = isBeforeSession(part), size = minutes ? part.minutes : page.rows.length;
-  return titleHtml(page.name, page.key) + '<p class="player-dose">' + (minutes ? 'About ' : '') + '<span class="number">' + size + '<small>' + (minutes ? 'min' : part.key.indexOf('landings') === 0 ? 'drills' : 'moves') + '</small></span></p>' +
+  const { part } = page, minutes = isBeforeSession(part);
+  return '<div class="player-head">' + titleHtml(page.name, page.key) + '<p class="player-size">' + (minutes ? 'About ' + part.minutes + ' min' : page.rows.length + (part.key.indexOf('landings') === 0 ? ' drills' : ' moves')) + '</p></div>' +
     '<div class="player-drills">' + page.rows.map(r=>drillHtml(d, r, rowFacts(d, r))).join('') + '</div>';
 }
 function exerciseHtml({ d, rows, parts }, page){
@@ -75,21 +79,21 @@ function exerciseHtml({ d, rows, parts }, page){
     (notes ? '<div class="player-notes">' + notes + '</div>' : '') + (effort ? '<div class="player-effort">' + effort + '</div>' : '') +
     (cue ? '<p class="player-cue">' + esc(cue) + '</p>' : steps && steps.length ? '<ol class="steps">' + steps.map(s=>'<li>' + esc(s) + '</li>').join('') + '</ol>' : '') +
     '<div class="player-more"><button type="button" class="link" ' + about('exercise-open') + '>How to</button>' + (swapChoices(d, r, rows).length ? '<button type="button" class="link" ' + about('exercise-swap') + '>Swap</button>' : '') + '</div>' +
-    (rest || facts.loggable ? '<div class="inside">' + (rest ? '<div>' + rest + '</div>' : '') +
-      (facts.loggable ? '<div data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '" data-shown>' + logPanelInner(d, r, facts) + '</div>' : '') + '</div>' : '');
+    (rest || facts.loggable ? '<div class="inside">' + (facts.loggable ? '<div data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '" data-shown>' + logPanelInner(d, r, facts) + '</div>' : '') +
+      (rest ? '<div>' + rest + '</div>' : '') + '</div>' : '');
 }
 // Between the warm-up and the practice. Nothing cheerful for someone who has said that something hurts.
 function sessionHtmlFor({ d, rows, parts }){
-  const game = d.session === 'game', name = isTournament(d) ? 'your first game' : game ? 'the game' : 'practice', later = pagesOf(d, parts).filter(p=>!p.optional && !isBeforeSession(p.part) && !isPageDone(p)).map(p=>p.name);
+  const game = d.session === 'game', name = isTournament(d) ? 'your first game' : game ? 'the game' : 'practice', later = pagesLeft(d, parts).filter(p=>!isBeforeSession(p.part));
   return titleHtml(endsPlain(d) ? 'That is all before ' + name : 'Have a good ' + (isTournament(d) ? 'tournament' : game ? 'game' : 'practice'), SESSION_NEXT) +
     (isTournament(d) && laterGamesText(rows, !!d.back && !!d.back.hurt) && !hasSoreSpot(d) ? '<p class="player-cue">' + esc(laterGamesText(rows, !!d.back && !!d.back.hurt)) + '</p>' : '') +
-    (later.length ? '<p class="player-cue">Afterwards, Today has what is left: ' + esc(later.join(', ')) + '.</p>' : '');
+    (later.length ? '<div><h3 class="heading">Still to do after ' + (isTournament(d) ? 'your last game' : name) + '</h3>' + later.map(p=>'<div class="row"><span class="main"><b>' + esc(p.name) + '</b></span>' + (p.group ? '' : doseHtml(rowFacts(d, p.rows[0]).shownVol)) + '</div>').join('') + '</div>' : '');
 }
 export const playerPageHtml = (now, page) => '<div class="player-body" data-turn="page">' + (page === SESSION_NEXT ? sessionHtmlFor(now) : page.group ? groupHtml(now.d, page) : exerciseHtml(now, page)) + '</div>';
 export function playerDockHtml({ d, parts }, page, canUndo){
   const ends = page === SESSION_NEXT, wait = ends ? '' : waitsFor(d, parts, page);
   return (wait ? '<p>' + wait + '</p>' : '') + '<button type="button" class="button main" id="player-done">' + esc(ends ? 'Back to Today' : doneLabel(d, parts, page)) + '</button><div class="player-ways">' +
-    (canUndo ? '<button type="button" class="link" id="player-undo" aria-label="Undo ' + esc(undo.name) + '">Undo</button>' : '') +
+    (canUndo ? '<button type="button" class="link" id="player-undo">Undo ' + esc(undo.name.replace(/ \(.*\)$/, '')) + '</button>' : '') +
     (ends ? '' : '<button type="button" class="link plain" id="player-hurts" aria-haspopup="dialog">Something hurts?</button>') + '</div>';
 }
 
@@ -105,6 +109,7 @@ export async function renderPlayer(way = 0){
   if(!page){ closePlayer(); return; }
   const was = playerAt, key = page === SESSION_NEXT ? page : page.key, moved = !!onPage && onPage.key !== key;
   goTo(now, page);
+  started = false;
   if(undo && undo.from !== key) undo = null;
   const el = $('#panel-player');
   if(!$('.player-page', el)) el.innerHTML = '<div class="player-top"><button type="button" class="round" id="player-close" aria-label="Close">' + icon('x', 'l') + '</button><div class="player-path"></div></div><div class="player-page"></div><div class="dock"></div>';
@@ -132,29 +137,41 @@ function wirePlayer(el, now, page){
   if(page !== SESSION_NEXT && rowsLeft(d, page).length && !painRows(d, page).length) feelTap(done);
   if(undoIt) undoIt.onclick = undoDone;
   if(hurts) hurts.onclick = ()=>openPlayerSheet('hurts', now, page);
-  const rowOf = x => rows.find(r=>r.slotKey === x.dataset.slot);
+  const rowOf = (x, all = rows) => all.find(r=>r.slotKey === x.dataset.slot);
   $$('.drill', el).forEach(x=>{
-    wireTick($('[data-role="drill-tick"]', x), async ()=>{ const r = rowOf(x); await tick(d, rows, [r], !r.checked); await renderPlayer(); });
+    wireTick($('[data-role="drill-tick"]', x), async ()=>{
+      const still = await stillThere(now, page), r = still && rowOf(x, still.now.rows);
+      if(!r) return;
+      await tick(still.now.d, still.now.rows, [r], !rowOf(x).checked);
+      await renderPlayer();
+    });
   });
   $$('[data-exercise]', el).forEach(x=>{ x.onclick = ()=>openExercise(d, rows, rowOf(x), renderPlayer, { rest: !!x.closest('.drill'), swaps: x.dataset.role === 'exercise-swap' }); });
   wirePanels(el, d, rows, renderPlayer);
-  refreshExercise('player', [{ d, rows: page === SESSION_NEXT ? [] : page.rows, all: rows }], renderPlayer);
+  refreshExercise('player', [{ d, rows: page === SESSION_NEXT ? [] : rows }], renderPlayer);
   refreshPlayerSheet(now, page);
 }
 
 // ---------- the button, and undoing it ----------
+// The day and the page as they are now, or null once a midnight, a limit or another device has changed what the player
+// was looking at. Then the page is drawn again, and that tap marks nothing.
+async function stillThere({ d }, page){
+  const now = await todayNow(), same = now.pages.find(p=>p.key === page.key), ids = p => p.rows.map(r=>r.slotKey + r.ex.id).join();
+  if(now.d.dateStr === d.dateStr && asksForWork(now.d) && same && ids(same) === ids(page)) return { now, page: same };
+  await renderPlayer();
+  return null;
+}
 async function finishPage(now, page){
   if(performance.now() < settlesAt) return;
   settlesAt = performance.now() + SETTLES;
   if(page === SESSION_NEXT){ closePlayer(); return; }
-  // The day may have ended, or changed on another device, behind an open sheet.
-  if(now.d.dateStr !== todayStr || !asksForWork(now.d)){ await renderPlayer(); return; }
-  if(painRows(now.d, page).length) openPlayerSheet('pain', now, page); else await completePage(now, page);
+  const still = await stillThere(now, page);
+  if(!still) return;
+  if(painRows(still.now.d, still.page).length) openPlayerSheet('pain', still.now, still.page); else await completePage(still.now, still.page);
 }
 async function completePage({ d, rows }, page){
-  const left = rowsLeft(d, page);
-  if(left.length) await tick(d, rows, left, true);
-  await moveOn(page, left.length ? { date: d.dateStr, name: page.name, key: page.key, slots: left.map(r=>r.slotKey), skips: [] } : null, page.name + ' done.');
+  const left = rowsLeft(d, page), unlog = left.length ? await tick(d, rows, left, true) : null;
+  await moveOn(page, left.length ? { unlog, date: d.dateStr, name: isBeforeSession(page.part) ? 'the warm-up' : page.group ? inWords(page.part) : page.name, key: page.key, slots: left.map(r=>r.slotKey), skips: [] } : null, page.name + ' done.');
 }
 // To the next page, or back to Today after the last one. `did` is what to take back with *Undo*.
 async function moveOn(page, did, says){
@@ -164,11 +181,12 @@ async function moveOn(page, did, says){
   closePlayer();
   if(did) toast(says + ' Tap here to undo.', 'success', 6000, async ()=>{ await takeBack(did); await rerenderActive(); });
 }
-// Only what that tap ticked: a drill ticked by hand before it stays.
-async function takeBack({ date, slots, skips }){
+// Only what that tap did: a drill ticked by hand before it stays, and a weight it logged is a draft again.
+async function takeBack({ date, slots, skips, unlog }){
   const { d, rows } = await todayNow(), ticked = rows.filter(r=>r.checked && slots.indexOf(r.slotKey) >= 0);
   if(d.dateStr !== date) return;
   if(ticked.length) await tick(d, rows, ticked, false);
+  if(unlog) await unlog();
   if(skips.length) skipToday(skips, false);
 }
 async function skipRow({ d }, page, r){
@@ -250,21 +268,29 @@ async function playerSheetTaps(e){
     goTo(now, to);
     await renderPlayer(now.pages.indexOf(to) < now.pages.indexOf(page) ? -1 : 1);
   } else if(at('untick') !== undefined){
-    const p = now.pages.find(x=>x.key === at('untick'));
+    const still = await stillThere(now, now.pages.find(x=>x.key === at('untick')));
+    if(!still) return;
+    const p = still.page, skips = p.rows.filter(r=>isSkippedToday(still.now.d, r));
     undo = null;
-    skipToday(p.rows, false);
-    if(p.rows.some(r=>r.checked)) await tick(now.d, now.rows, p.rows, false);
+    // In a group that isn't finished it takes back the skip, and keeps the ticks.
+    if(skips.length) skipToday(skips, false); else await tick(still.now.d, still.now.rows, p.rows, false);
     await renderPlayer();
-  } else if(at('skip') !== undefined){ dropSheet(); await skipRow(now, page, page.rows.find(r=>r.slotKey === at('skip'))); }
-  else if(e.target.closest('[data-open-limits]')) dropSheet();   // js/ui/limits.js opens them
-  else if(at('stop') !== undefined){ stopForToday(); closePlayer(); }
-  else if(at('hurt') === 'no'){ dropSheet(); await completePage(now, page); }
-  else if(at('hurt') === 'yes'){
-    // Left unticked, as the note beside them says, and not asked for again today.
+  } else if(at('stop') !== undefined){
+    if(now.d.dateStr === todayStr) stopForToday();
+    closePlayer();
+  } else if(at('skip') !== undefined || at('hurt') !== undefined){
+    const slotKey = at('skip'), hurt = at('hurt');
     dropSheet();
-    skipToday(painRows(now.d, page));
-    await renderPlayer();
-    const again = await todayNow();
-    openPlayerSheet('hurts', again, again.pages.find(p=>p.key === page.key) || page);
-  }
+    const still = await stillThere(now, page);
+    if(!still) return;
+    if(slotKey !== undefined) await skipRow(still.now, still.page, still.page.rows.find(r=>r.slotKey === slotKey));
+    else if(hurt === 'no') await completePage(still.now, still.page);
+    else {
+      // Left unticked, as the note beside them says, and not asked for again today.
+      skipToday(painRows(still.now.d, still.page));
+      await renderPlayer();
+      const again = await todayNow();
+      openPlayerSheet('hurts', again, again.pages.find(p=>p.key === page.key) || page);
+    }
+  } else if(e.target.closest && e.target.closest('[data-open-limits]')) dropSheet();   // js/ui/limits.js opens them
 }

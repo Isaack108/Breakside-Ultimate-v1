@@ -72,6 +72,12 @@
 
 Decisions (with *Today's main button never marks work that has to be pain-free first* marked as replaced in part), screen map (Today's button, *Undo*, the player), roadmap, README, the in-app guide, the design system page and `CLAUDE.md`.
 
+## After the reviews
+
+The design critic asked for four things, all done: the weight boxes before the rest timer, a button that says how many drills it marks, an *Undo* that names what it undoes, and the work after a practice as a list with doses. The how-to line is now quieter than the safety notes, a group's size is a small line, and the advice after stopping is right under "You stopped for today".
+
+The change review found eight problems, all fixed with a test: a reload during practice opened the work after it, a group's circle on Today ticked a skipped drill, a typed weight could be logged with another exercise's tick, cancelling the limits left the player open on a day that had ended, the list after a practice had throws the day doesn't ask for, a removed practice still got its goodbye, *Undo* kept the logged weight, and undoing one skip cleared the whole group.
+
 ## Not in this pull request
 
 - *Set done*, set markers, and rest and weight between sets: PR 13.

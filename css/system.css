@@ -404,14 +404,21 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .player-dose .number small { font-size:var(--text-l); }
 .player-notes > * + *, .player-effort > * + * { margin-top:var(--space-2); }
 :is(.player-notes, .player-effort) > :is(.hp-ex-tip, .caution, .hp-load-prev) { font-size:var(--text-m); line-height:1.5; }
-.player-cue, .player .steps { font-size:var(--text-l); line-height:1.45; }
+.player .steps { font-size:var(--text-l); line-height:1.45; }
+/* Quieter than what keeps the player safe */
+.player-cue { color:var(--dim); font-size:var(--text-m); line-height:1.5; }
+.player-size { margin:0; color:var(--dim); font-size:var(--text-l); }
+/* The boxes come before what they are for, so that *Save set* is in sight above the button */
+.player [data-load-panel] { display:flex; flex-direction:column; }
+.player [data-load-panel] > .hp-swap-hint { order:1; padding-top:var(--space-3); }
 .player-more { display:flex; gap:var(--space-6); }
 .player-more .link { min-width:var(--tap); font-size:var(--text-m); text-align:left; }
 .player .inside { margin-bottom:0; }
 .player .inside > :last-child > .hp-rest-start { margin-bottom:0; }
 .player .dock { bottom:0; width:100%; margin:0; padding-bottom:calc(var(--space-1) + env(safe-area-inset-bottom)); }
-.player-ways { display:flex; justify-content:center; gap:var(--space-7); }
-.player-ways .link { padding:0 var(--space-2); font-size:var(--text-m); pointer-events:auto; }
+.player-ways { display:flex; margin-top:var(--space-1); align-items:center; justify-content:center; gap:var(--space-6); }
+.player-ways .link { min-width:0; font-size:var(--text-m); line-height:1.25; pointer-events:auto; }
+.player-ways .link.plain { flex:none; }
 /* The rest timer goes above the button here, so that *Something hurts?* is never covered */
 #husky-root:has(#panel-player.active):has(.hp-rest-bar.show) .dock { visibility:visible; }
 #husky-root:has(#panel-player.active) .hp-rest-bar { bottom:calc(60px + var(--tap) + var(--space-5) + env(safe-area-inset-bottom)); }

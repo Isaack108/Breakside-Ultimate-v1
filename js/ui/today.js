@@ -169,9 +169,11 @@ export async function renderDay(){
         '<h2 class="day-title title-l' + (title.split(' ').some(w=>w.length > 9) ? ' long' : '') + '" data-part="title" data-is="' + esc(title) + '">' + esc(title) + '</h2>' +
         (line.strong ? '<p class="day-line"><b data-count="minutes">' + esc(line.strong) + '</b>' + esc(line.rest) + '</p>' : '') +
         (end ? dayEndHtml(d, rows) : '') +
-      '</header>' + checkInRowHtml(checkIn) +
-      (note ? '<p class="day-note">' + esc(note) + '</p>' : '') +
+      '</header>' +
+      // Right under "You stopped for today", before anything else is asked.
       part(['stopped', hasStopped(d) ? '<div class="day-safety">' + (saidPain(stored) ? '' : cautionList(adviceFor('pain'))) + '</div><div class="day-acts"><button type="button" class="button plain" data-open-limits>Set limits</button><button type="button" class="link" id="day-carry-on">Carry on</button></div>' : '']) +
+      checkInRowHtml(checkIn) +
+      (note ? '<p class="day-note">' + esc(note) + '</p>' : '') +
       (facts ? '<div class="day-facts">' + facts + '</div>' : '') +
       part(['safety', notes ? '<div class="day-safety">' + notes + '</div>' : '']) +
       (isToday ? cards([['away', awayCard], ['post-season', asksWeek ? '' : post]]) + (end ? '' : noticeSlotHtml(notices)) : '') +
@@ -207,7 +209,7 @@ export async function renderDay(){
       if(testBtn) testBtn.onclick = openTests;
     }, async ()=>{
       if(!mayLeave()) return false;
-      await saveTypedSet();
+      await saveTypedSet(rows.filter(r=>!isSkippedToday(d, r)));
       return true;
     });
   }
@@ -232,9 +234,10 @@ export async function renderDay(){
   feelTap(allBtn);
   if(allBtn) allBtn.onclick = async ()=>{
     buzz('tick');
-    await saveTypedSet();
+    const picked = rows.filter(r=>!isSkippedToday(d, r));
+    await saveTypedSet(picked);
     tapped(d, rows);
-    await tickRows(d, rows, rows.filter(r=>!isSkippedToday(d, r)), true);
+    await tickRows(d, rows, picked, true);
     await renderDay();
     if(!dayEnd(d, rows.map(r=>Object.assign({}, r, { checked: true })))) toast('All ticked.', 'success');
   };

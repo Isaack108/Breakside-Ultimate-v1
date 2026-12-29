@@ -16,10 +16,14 @@ Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-sess
 - **Stopping for pain takes the work off Today,** with the advice, *Set limits* and *Carry on*. After a skip or a stop, the day never gets the teal finish, only the plain one. Undoing a skip at once gives it back.
 - **Skips and stops are remembered on that device for the day,** like *Rest today*, and change no plan and no score. A second device still says *Resume*. Set a limit to change both.
 - **On a practice or game day the player ends at the session,** with "Have a good practice". Its list shows only what comes before it, and the work after it opens from its own button.
+- **A reload during the practice stays on that page.** A phone can drop the app while it is in a bag, and it opened the Nordics before the practice was over.
 - **A page that was jumped past comes back at the end.** Work that has to be pain-free doesn't.
-- **A weight that was typed but not saved is a draft.** It is still there after closing the player, and is logged by *Done* or *Save set*. Closing doesn't log it, because the lift may not have been done.
-- ***Undo* stays until the player moves on,** with no timer. After the last *Done* it is a message on Today for six seconds, and the whole workout has an *Undo* for each done part.
+- **Every tap looks at the day again first.** If midnight, a limit or another device has changed the page, the tap marks nothing and the page is drawn again.
+- **A weight that was typed but not saved is a draft.** It is still there after closing the player, and is logged only by ticking that lift or *Save set*. Closing doesn't log it, because the lift may not have been done. *Undo* takes the set back too.
+- ***Undo* stays until the player moves on,** with no timer, and says what it undoes: *Undo Goblet Squat*. After the last *Done* it is a message on Today for six seconds, and the whole workout has an *Undo* for each done part.
 - **A tap in the half second after a page changes does nothing,** on *Done* and on the answers in its sheets, so a double tap can't mark a page nobody saw.
+- **On a group that is partly ticked the button says how much it marks:** *Mark the other 3 done*. A group's circle on Today leaves out a drill that was skipped.
+- **The weight boxes come before the rest timer,** so *Save set* is in sight above the button. The design critic found it covered.
 - **The rest timer sits above the button in the player,** so it never covers *Something hurts?*. PR 13 replaces it.
 - **The advice about pain and *Stop for today* stay in sight** below the skips, however many drills a group has.
 

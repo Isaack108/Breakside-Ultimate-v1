@@ -109,6 +109,7 @@ test('Done finishes a group whose drills are half ticked, and Undo takes back on
   await start(app);
   await app.tick(MON, r => r.slotKey === first);
   await jump(app, 'landings');
+  assert.equal(await inPlayer(app, 'return doneLabel(n.d, n.parts, p);'), 'Mark the other ' + others.length + ' done');
   await press(app);
   assert.deepEqual((await ticked(app)).sort(), [first, ...others].sort());
   await app.call('undoDone');
@@ -232,6 +233,12 @@ test('in a group only the drill that hurts is skipped, and Done leaves it', asyn
   await press(app);
   assert.deepEqual(await ticked(app), drills.filter((x, i) => i !== 1));
   assert.notEqual(await at(app), 'landings');
+  // In the whole workout, Undo takes back only the skip while the group isn't finished.
+  await inPlayer(app, 'sheet = { now: n, page: p, settlesAt: 0 }; await playerSheetTaps({ target: { closest: s => s === "[data-untick]" ? { dataset: { untick: "landings" } } : null } });');
+  assert.deepEqual(await ticked(app), drills.filter((x, i) => i !== 1));
+  assert.equal(app.call('isSkippedToday', (await today(app)).d, pages.find(p => p.key === 'landings').rows[1]), false);
+  await jump(app, 'landings');
+  await skip(app, 1);
   // Another exercise in its place isn't the one that hurt.
   const { d, rows } = await today(app), r = rows.find(x => x.slotKey === drills[1]);
   assert.equal(app.call('isSkippedToday', d, r), true);
@@ -289,7 +296,7 @@ test('the warm-up of a practice ends with the practice, and the work after it ha
   assert.ok(!/Nordic|Copenhagen/.test(listed), listed);
   while(await at(app) !== 'session') await press(app);
   const text = words(await pageHtml(app));
-  assert.match(text, /Have a good practice.*Nordic.*Back to Today/);
+  assert.match(text, /Have a good practiceStill to do after practiceNordic Curl[^A-Z]*\d.*Back to Today/);
   assert.ok(!/Something hurts/.test(text));
   await press(app);
   const { d, parts } = await today(app);
@@ -315,6 +322,42 @@ test('a tournament\'s warm-up ends with the one for later games', async () => {
   assert.match(words(await pageHtml(app)), /Have a good tournamentBefore each later game: /);
 });
 
+test('after the warm-up a reload stays with the practice, and only the button opens the work after it', async () => {
+  const app = await open();
+  await app.setGame(MON, 3);
+  await start(app);
+  while(await at(app) !== 'session') await press(app);
+  app.call('setPlayerAt', null);   // as a reload leaves it
+  await app.call('renderPlayer');
+  assert.equal(await at(app), 'session');
+  await press(app);
+  await start(app);
+  assert.match(await at(app), /^hamstrings|^after/);
+  // The practice is taken off the day: there is nothing to have a good one of.
+  const other = await open();
+  await other.setGame(MON, 3);
+  await start(other);
+  await other.setGame(MON, 0);
+  await other.call('renderPlayer');
+  assert.notEqual(await at(other), 'session');
+  assert.equal(isOpen(other), true);
+});
+test('what is still to do after a practice is only what Today will ask for', async () => {
+  let met = 0;
+  for(const tier of STAGES) for(const n of [3, 4]){
+    const app = await open({ tier }), date = add(MON, n);
+    await app.addEvent({ start: add(MON, 5), end: add(MON, 6) });
+    await app.setGame(date, 3);
+    await reach(app, date);
+    await start(app);
+    for(let i = 0; isOpen(app) && await at(app) !== 'session' && i < 9; i++) await press(app);
+    if(!isOpen(app)) continue;
+    const { pages } = await today(app), said = words(await pageHtml(app));
+    for(const p of pages) for(const r of p.rows) if(r.color === 'skill'){ met++; assert.ok(!said.includes(r.ex.name), said); }
+  }
+  assert.ok(met, 'no practice day had a throwing drill');
+});
+
 // ---------- when the day changes behind it ----------
 test('it closes at midnight, and when the day stops asking for work', async () => {
   for(const change of [app => reach(app, WED), app => app.checkIn(MON, { feel: 1, freshness: 5, cause: 'ill' }), app => app.markOff(MON)]){
@@ -325,6 +368,17 @@ test('it closes at midnight, and when the day stops asking for work', async () =
     await app.call('renderPlayer');
     assert.equal(isOpen(app), false);
     assert.deepEqual(await ticked(app), []);
+  }
+});
+test('a tap on a page that is no longer true marks nothing', async () => {
+  for(const change of [app => app.checkIn(MON, { feel: 1, freshness: 5, cause: 'ill' }), app => reach(app, add(MON, 1)), app => app.setLimits({ areas: {}, skipEx: ['g17'] })]){
+    const app = await open();
+    await start(app);
+    await app.call('(todayNow, async () => { globalThis.old = await todayNow(); globalThis.page = pageNow(old); })');
+    if(!/setLimits/.test(change)) await change(app);
+    else await app.call('(todayNow, async () => { page = { ...page, rows: page.rows.map(r => ({ ...r, ex: { ...r.ex, id: "gone" } })) }; })');
+    await app.call('(todayNow, async () => { settlesAt = 0; await finishPage(old, page); })');
+    assert.deepEqual(await ticked(app), [], String(change));
   }
 });
 test('it is opened again after a reload on the same day only', async () => {
@@ -368,4 +422,16 @@ test('a weight that is being typed is a draft until Done, for its own exercise o
   assert.deepEqual(app.get('overloadLog'), {}, 'nothing is logged');
   app.set('draft', null);
   assert.equal(panel(a), empty);
+  // Ticking something else leaves it a draft. Its own tick logs it, and undoing that takes it back.
+  const save = `{ slotKey: ${JSON.stringify(a.slotKey)}, save: async () => { await logSet(${JSON.stringify(WED)}, ${JSON.stringify(a.slotKey)}, ${JSON.stringify(a.ex.id)}, { w: 135, reps: 6, rpe: 8 }); return () => logSet(${JSON.stringify(WED)}, ${JSON.stringify(a.slotKey)}, ${JSON.stringify(a.ex.id)}, null); } }`;
+  app.run('typed = ' + save + ', 0', 'saveTypedSet');
+  await start(app);
+  await press(app);
+  assert.deepEqual(app.get('overloadLog'), {}, 'the warm-up is not that lift');
+  await jump(app, (await today(app)).pages.find(p => p.rows[0].slotKey === a.slotKey).key);
+  app.run('typed = ' + save + ', 0', 'saveTypedSet');
+  await press(app);
+  assert.equal(app.get('overloadLog')[WED][a.slotKey].w, 135);
+  await app.call('undoDone');
+  assert.deepEqual(app.get('overloadLog')[WED] || {}, {});
 });

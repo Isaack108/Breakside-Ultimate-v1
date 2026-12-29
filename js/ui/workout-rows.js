@@ -256,13 +256,15 @@ export function wireExerciseRows(container, d, rows, rerender){
 }
 // A weight that was changed and not saved yet, and how to save it. Ticking its exercise does that. Until
 // then it is a draft: a look at another page or a redraw keeps it, and another exercise in its place doesn't get it.
-let typed = null;
+let typed = null;   // { slotKey, save }
 let draft = null;   // { id, w, reps, rpe }
 const draftFor = (dateStr, slotKey, exId) => draft && draft.id === [dateStr, slotKey, exId].join(' ') ? draft : null;
-export async function saveTypedSet(){
-  const save = typed;
+// `rows` are the ones being ticked: a weight typed for another lift stays a draft. Resolves to what takes the set back.
+export async function saveTypedSet(rows){
+  const now = typed;
+  if(!now || !rows.some(r=>r.slotKey === now.slotKey)) return null;
   typed = null;
-  if(save) await save();
+  return now.save();
 }
 // The taps inside an open part and a log panel.
 export function wirePanels(container, d, rows, rerender){
@@ -288,13 +290,14 @@ export function wirePanels(container, d, rows, rerender){
     const save = async ()=>{
       if(state.w == null) return false;
       if(state.reps == null) state.reps = logDef.reps;
+      const was = draft;
       draft = null;
       await markStarted();
       await logSet(dateStr, slotKey, exId, { w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? logDef.rpe : state.rpe) });
-      return true;
+      return async ()=>{ await logSet(dateStr, slotKey, exId, existing || null); draft = was; };
     };
-    wireSteppers(panel, state, ()=>{ typed = save; draft = Object.assign({ id: [dateStr, slotKey, exId].join(' ') }, state); ready(); });
-    if(kept) typed = save;
+    wireSteppers(panel, state, ()=>{ typed = { slotKey, save }; draft = Object.assign({ id: [dateStr, slotKey, exId].join(' ') }, state); ready(); });
+    if(kept) typed = { slotKey, save };
     ready();
     if(saveBtn) saveBtn.onclick = async (ev)=>{
       ev.stopPropagation();

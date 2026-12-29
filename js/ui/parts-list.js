@@ -128,12 +128,13 @@ export const partsListHtml = (d, rows, parts) => onDay(d.dateStr, ()=>{
 export const nextStopHtml = (name, when) => '<ol class="stops">' + stopHtml('next session', icon('calendar', 's'), name, when) + '</ol>';
 
 // ---------- taps ----------
-// Shared with the player, so a tick is saved the same way wherever it is made.
+// Shared with the player, so a tick is saved the same way wherever it is made. Resolves to what takes back a weight it logged.
 export async function tick(d, rows, picked, on){
   buzz('tick');
-  if(on) await saveTypedSet();
+  const unlog = on ? await saveTypedSet(picked) : null;
   if(on) tapped(d, rows);
   await tickRows(d, rows, picked, on);
+  return unlog;
 }
 export function wireTick(el, act){
   el.onkeydown = e=>{ if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); el.click(); } };
@@ -145,10 +146,11 @@ export function wirePartsList(box, d, rows, parts, redraw){
   $$('.stop[data-key]', box).forEach(el=>{
     const p = parts.find(x=>x.key === el.dataset.key);
     wireTick($('[data-role="part-tick"]', el), async ()=>{
-      const left = p.rows.filter(r=>!isOn(r)), on = left.length > 0;
+      // A drill that was skipped because it hurts is ticked only by itself.
+      const left = p.rows.filter(r=>!isOn(r) && !(p.total > 1 && isSkippedToday(d, r))), on = left.length > 0, were = p.rows.filter(isOn);
       await tick(d, rows, on ? left : p.rows, on);
       // One tap here clears what may have been ticked one by one.
-      if(!on && p.total > 1) toast(p.name + ' unticked. Tap here to undo.', 'info', 6000, async ()=>{ await tick(d, rows, p.rows, true); await redraw(); });
+      if(!on && p.total > 1) toast(p.name + ' unticked. Tap here to undo.', 'info', 6000, async ()=>{ await tick(d, rows, were, true); await redraw(); });
       await redraw();
     });
     $('[data-role="part-open"]', el).onclick = async ()=>{
