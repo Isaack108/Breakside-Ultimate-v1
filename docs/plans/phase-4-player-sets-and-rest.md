@@ -51,6 +51,13 @@
 - `js/ui/workout-rows.js`: saving the number boxes from a button outside them.
 - `js/ui/parts-list.js` and `js/ui/day-words.js`: "1 of 3 sets done" and *Resume*.
 
+## What the design critic changed
+
+*All sets done* is quiet and on its own line. The page of the weight says "2 of 2 sets done" with its marks full, so the last tap is seen to count, and its three boxes are one below another. While resting, how much the next set is stands out more, the links beside *How to* are quiet, and *Finish at 4* is one of them. Left as they are:
+
+- **Max Velocity Sprints name no distance,** because their dose has none.
+- **The rest bar on Today keeps the exercise's name.** A rest started by hand can be for another exercise than the one on the button.
+
 ## Tests
 
 - **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.

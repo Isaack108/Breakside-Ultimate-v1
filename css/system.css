@@ -411,6 +411,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .player-cue { color:var(--dim); font-size:var(--text-m); line-height:1.5; }
 .player-size { margin:0; color:var(--dim); font-size:var(--text-l); }
 .player-more { display:flex; flex-wrap:wrap; gap:0 var(--space-6); }
+/* On its own line, because it ends the exercise */
+.player-more .apart { flex:1 0 100%; text-align:left; }
 .player-more .link { min-width:var(--tap); font-size:var(--text-m); text-align:left; }
 .player .inside { margin-bottom:0; }
 .player .inside > :last-child > .hp-rest-start { margin-bottom:0; }
@@ -422,7 +424,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* A mark for each set, which fills once it is done. The ones a range can do without have a dashed edge */
 .player-sets { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-2) var(--space-3); }
 .player-sets > b { font-weight:600; font-size:var(--text-l); }
-.player-sets > span { color:var(--dim); font-size:var(--text-l); }
+.player-sets > span { font-size:var(--text-l); }
 .set-marks { display:flex; flex:1 0 100%; gap:var(--space-2); }
 .set-mark { position:relative; flex:1; height:var(--space-3); overflow:hidden; border-radius:var(--radius-pill); box-shadow:inset 0 0 0 1px var(--edge); }
 .set-mark.extra { border:1px dashed var(--edge); box-shadow:none; }
@@ -438,8 +440,9 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .rest-big .groove { stroke:var(--bg); stroke-width:2; }
 .rest-big > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:var(--display-l); line-height:1; }
 /* The disc is the timer here, so the bar waits until it is out of sight */
-#husky-root:has(#panel-player.active .rest-big) .hp-rest-bar { display:none; }
+#husky-root:has(#panel-player.active .rest-big) .hp-rest-bar { display:none; transition:none; }
 /* What was lifted */
+.player-log .hp-load-grid > .grow { flex:1 0 100%; }
 .player-log > * + * { margin-top:var(--space-4); }
 .player-log > p { margin-bottom:0; color:var(--dim); line-height:1.5; }
 .player-ways { display:flex; margin-top:var(--space-1); align-items:center; justify-content:center; gap:var(--space-6); }

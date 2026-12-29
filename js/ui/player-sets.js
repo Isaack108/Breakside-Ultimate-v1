@@ -63,5 +63,6 @@ export const restHtml = sets => '<div class="player-rest" data-part="rest">' + r
 // ---------- the weight ----------
 // Whether to ask about it once the sets are done: not twice. Push-ups have none, unless the player has logged one.
 export const asksWeight = (d, r, { loggable, logRec, prevLog }) => loggable && (hasDraft(d, r) || (!logRec && (!isBodyweight(r.ex.id) || !!prevLog)));
-export const logHtml = (d, r, facts) => '<div class="player-log" data-part="log" data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '" data-shown data-saver="#player-done"><h3 class="heading">What did you lift?</h3>' +
+export const logHtml = (d, r, facts, sets) => (sets ? '<div class="player-sets" data-part="sets"><b>' + sets.done + ' of ' + sets.most + (sets.most === 1 ? ' set' : ' sets') + ' done</b>' + marksHtml(sets) + '</div>' : '') +
+  '<div class="player-log" data-part="log" data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '" data-shown data-saver="#player-done"><h3 class="heading">What did you lift?</h3>' +
   logBoxesHtml(d, r, facts) + '<p>' + HOW_HARD + ' If the sets had different weights, save the heaviest.</p></div>';

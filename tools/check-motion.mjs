@@ -132,8 +132,10 @@ check('a double tap marks nothing the player has not seen', {}, async page => {
 });
 check('a double tap counts one set, and one on Skip rest counts none', {}, async page => {
   await play(page); await done(page);
+  // Whether the small bar is ever drawn, even for a moment, while the disc is up.
+  await page.evaluate(() => { window.both = 0; const look = () => { const bar = document.querySelector('.hp-rest-bar'); if(document.querySelector('.rest-big') && bar.checkVisibility() && bar.getBoundingClientRect().top < innerHeight) window.both++; requestAnimationFrame(look); }; look(); });
   await twice(page, '#player-done'); is(await setsDone(page), '1 of 2 sets done', 'what a double tap on Set done counts'); is(await resting(page), 1, 'the number of discs');
-  is(await page.locator('.hp-rest-bar').isVisible(), false, 'whether the bar is there as well');
+  is(await page.evaluate(() => window.both), 0, 'the number of frames with the bar as well');
   await twice(page, '#player-skip-rest'); is(await setsDone(page), '1 of 2 sets done', 'what a double tap on Skip rest counts'); is(await resting(page), 0, 'the number of discs after it');
   is(await marked(page), 1, 'the number of ticks');
   await twice(page, '#player-done'); is(await marked(page), 2, 'the number of ticks after the last set'); is(await page.textContent('#player-no-log'), 'Skip', 'the button of the weight');

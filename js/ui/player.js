@@ -84,10 +84,14 @@ function exerciseHtml({ d, rows, parts }, page){
   const sets = setsNow(d, r, facts.shownVol), left = rowsLeft(d, page).length > 0, view = viewOf(d, page), rest = sets ? '' : restStartHtml(r.ex, r.color);
   const about = role => 'data-role="' + role + '" data-exercise="' + exerciseKey(d, r) + '" data-slot="' + r.slotKey + '" aria-haspopup="dialog"', long = splitDose(facts.shownVol).big.length > LONG_DOSE;
   const head = '<div class="player-head">' + pillarName(r.color) + titleHtml(r.ex.name, r.ex.id) + '</div>', safety = (notes ? '<div class="player-notes">' + notes + '</div>' : '') + (effort ? '<div class="player-effort">' + effort + '</div>' : '');
-  if(view === 'log') return head + logHtml(d, r, facts);
+  if(view === 'log') return head + logHtml(d, r, facts, sets);
+  // The quiet ones stand apart, and nothing but *How to* stands out during a rest.
+  const quiet = view === 'rest' ? ' quiet' : '';
   const more = '<div class="player-more"><button type="button" class="link" ' + about('exercise-open') + '>How to</button>' + (view === 'work' && swapChoices(d, r, rows).length ? '<button type="button" class="link" ' + about('exercise-swap') + '>Swap</button>' : '') +
-    (left && sets && sets.most > 1 && sets.done < sets.least ? '<button type="button" class="link" id="player-all-sets">All sets done</button>' : '') + (facts.loggable && (r.checked || countOf(r)) ? '<button type="button" class="link" id="player-weight">' + (facts.logRec ? 'Change' : 'Log') + ' weight</button>' : '') + '</div>';
-  if(view === 'rest') return head + restHtml(sets) + (isEnough(sets) ? finishHereHtml(sets) : '') + safety + more;
+    (view === 'rest' && isEnough(sets) ? '<button type="button" class="link" id="player-all-sets">' + finishHere(sets) + '</button>' : '') +
+    (facts.loggable && (r.checked || countOf(r)) ? '<button type="button" class="link' + quiet + '" id="player-weight">' + (facts.logRec ? 'Change' : 'Log') + ' weight</button>' : '') +
+    (left && sets && sets.most > 1 && sets.done < sets.least ? '<button type="button" class="link quiet apart" id="player-all-sets">All sets done</button>' : '') + '</div>';
+  if(view === 'rest') return head + restHtml(sets) + safety + more;
   return head + '<div class="player-dose' + (long ? ' long' : '') + '" data-part="dose" data-dose="' + esc(facts.shownVol) + '">' + amountHtml(facts) + (isSkippedToday(d, r) ? '<b>Skipped today</b>' : '') + '</div>' + (sets && !isSkippedToday(d, r) ? setsHtml(sets) : '') + safety +
     (cue ? '<p class="player-cue">' + esc(cue) + '</p>' : steps && steps.length ? '<ol class="steps">' + steps.map(s=>'<li>' + esc(s) + '</li>').join('') + '</ol>' : '') + more + (rest ? '<div class="inside"><div>' + rest + '</div></div>' : '');
 }
@@ -99,7 +103,7 @@ function sessionHtmlFor({ d, rows, parts }){
     (later.length ? '<div><h3 class="heading">Still to do after ' + (isTournament(d) ? 'your last game' : name) + '</h3>' + later.map(p=>'<div class="row"><span class="main"><b>' + esc(p.name) + '</b></span>' + (p.group ? '' : doseHtml(rowFacts(d, p.rows[0]).shownVol)) + '</div>').join('') + '</div>' : '');
 }
 export const playerPageHtml = (now, page) => '<div class="player-body" data-turn="page">' + (page === SESSION_NEXT ? sessionHtmlFor(now) : page.group ? groupHtml(now.d, page) : exerciseHtml(now, page)) + '</div>';
-const finishHereHtml = sets => '<button type="button" class="button" id="player-all-sets">Finish at ' + sets.done + '</button>';
+const finishHere = sets => 'Finish at ' + sets.done;
 const pairHtml = (first, second) => '<div class="player-pair">' + first + second + '</div>';
 const undoLabel = (d, page) => {
   const sets = setsOf(d, page), log = page !== SESSION_NEXT && isLogging(page);
@@ -111,7 +115,7 @@ export function playerDockHtml({ d, parts }, page, canUndo){
   // Resting, there is nothing to do, so neither button is the main one.
   return (wait ? '<p>' + wait + '</p>' : '') + (view === 'rest' ? pairHtml('<button type="button" class="button" id="player-add-rest">+30 s</button>', '<button type="button" class="button" id="player-skip-rest">Skip rest</button>') :
       view === 'log' ? pairHtml('<button type="button" class="button" id="player-no-log">' + (logging.did ? 'Skip' : 'Back') + '</button>', '<button type="button" class="button main" id="player-done">Save</button>') :
-      view === 'work' && isEnough(sets) ? pairHtml(finishHereHtml(sets), '<button type="button" class="button" id="player-done">Set done</button>') :
+      view === 'work' && isEnough(sets) ? pairHtml('<button type="button" class="button" id="player-all-sets">' + finishHere(sets) + '</button>', '<button type="button" class="button" id="player-done">Set done</button>') :
       '<button type="button" class="button main" id="player-done">' + esc(ends ? 'Back to Today' : doneLabel(d, parts, page, sets)) + '</button>') + '<div class="player-ways">' +
     (did ? '<button type="button" class="link" id="player-undo">Undo ' + esc(did.replace(/ \(.*\)$/, '')) + '</button>' : '') +
     (ends ? '' : '<button type="button" class="link plain" id="player-hurts" aria-haspopup="dialog">Something hurts?</button>') + '</div>';
