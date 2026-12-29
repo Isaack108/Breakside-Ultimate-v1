@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### The player does the workout one page at a time, and Today's button only opens it
 
-Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-session-player.md)). Our judgment, within the [screen map](specs/screen-map.md#session-player).
+Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-session-player.md)). Our judgment, within the [screen map](specs/screen-map.md#session-player). The owner approved it on 2026-12-29, including the question about pain.
 
 - **Today's main button no longer marks anything.** *Start* and *Resume* open the player at the first exercise the day still asks for. Parts can still be ticked on Today.
 - **Work that has to be pain-free is asked about after the tap on *Done*.** "Did anything hurt?" has two answers that look the same. *No, nothing hurt* ticks it. *Yes, something hurt* leaves it unticked. Until now the player had to find the tick box, and could do so without reading the note. *Mark all done* still ticks it, as before.
