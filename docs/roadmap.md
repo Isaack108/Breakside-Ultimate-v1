@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 10 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 12 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -72,7 +72,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 9 | **Check-in row** | Done ([plan](plans/phase-4-check-in-row.md)). The two answers in place on Today, and the workout changing in view | **Yes** |
 | 10 | **Watch names** | Done ([plan](plans/phase-4-watch-names.md)). The watch setting, and its names on the optional fields | |
 | 11 | **Exercise sheet** | Done ([plan](plans/phase-4-exercise-sheet.md)). How-to, swaps as a list, and *This hurts* | **Yes** |
-| 12 | **Session player** | One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
+| 12 | **Session player** | Done ([plan](plans/phase-4-session-player.md)). One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
 | 13 | **Player: sets and rest** | Set by set for lifts and full-rest sprints, the draining rest timer, and logging weight | **Yes** |
 | 14 | **Finish** | The summary, session effort and the day's celebration | **Yes** |
 | 15 | **Change-day sheet** | One sheet for no gym, no field, something hurts, time away and the kind of day. The old controls for them go | **Yes** |

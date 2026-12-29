@@ -7,14 +7,17 @@ import { renderCalendar } from './calendar.js';
 import { wantsCheckIn } from './check-in-row.js';
 import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
-import { arrive, moveInto, turnScreen, withoutMotion } from './motion.js';
+import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';
+import { renderPlayer } from './player.js';
 import { renderProgress } from './progress.js';
 import { renderDay } from './today.js';
 import { weekAnchor } from './view.js';
 import { renderDays, scrollToToday, updateTodayJump } from './week.js';
 import { isYouPage, renderYouPage } from './you.js';
+import { keepAwake } from './awake.js';
 
-let tab = 'day', pages = [];   // pages: [{ name, y, opener }], with how far down the screen below was, and what was tapped there
+// pages: [{ name, y, opener, day }], with how far down the screen below was, what was tapped there, and the day
+let tab = 'day', pages = [];
 // Week or Month in Plan, as this phone last had it.
 let planView = metaGet('planView', 'week') === 'month' ? 'month' : 'week';
 let didInitialTodayScroll = false;
@@ -22,9 +25,11 @@ let didInitialTodayScroll = false;
 // ---------- what is on screen ----------
 // 'day', 'week', 'month' or 'progress', or the page on top.
 export function activePanel(){ return pages.length ? pages[pages.length - 1].name : tab === 'plan' ? planView : tab; }
-const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide' };
+const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide', player: 'player' };
 const screenOf = name => $('#panel-' + (STANDING[name] || 'you'));
 const isPage = name => name === 'library' || name === 'guide' || isYouPage(name);
+// The player is for one day, so it isn't opened again on the next.
+const canReopen = p => p.name === 'player' ? p.day === todayStr : isPage(p.name);
 
 export function updateTabBadge(){
   const today = $('.tab[data-tab="day"]');
@@ -44,6 +49,7 @@ function paintPlace(){
   $('#plan-week').hidden = planView !== 'week';
   $('#plan-month').hidden = planView !== 'month';
   $('.top').classList.toggle('on-page', pages.length > 0);
+  if(activePanel() !== 'player') keepAwake('player', false);
 }
 async function drawPlace(){
   const name = activePanel();
@@ -51,6 +57,7 @@ async function drawPlace(){
   else if(name === 'week') await renderDays();
   else if(name === 'month') await renderCalendar();
   else if(name === 'progress') renderProgress();
+  else if(name === 'player') await renderPlayer();
   else if(isYouPage(name)) renderYouPage(name);
 }
 function toHeight(y){ try { window.scrollTo(0, y); } catch(e){} }
@@ -87,20 +94,24 @@ export async function rerenderActive(){
 const focusOn = el => { if(el) el.focus({ preventScroll: true }); };
 export function openPage(name){
   if(activePanel() === name) return;
-  const at = document.activeElement;
+  const at = document.activeElement, title = name === 'player' ? $('.screen.active .day-title') : null, from = title && title.getBoundingClientRect();
+  let drawn;
   const change = ()=>{
-    pages = pages.concat({ name, y: window.scrollY || 0, opener: at && at.id });
+    pages = pages.concat({ name, y: window.scrollY || 0, opener: at && at.id, day: todayStr });
     const el = screenOf(name);
-    el.classList.remove('fades');   // it slides
+    el.classList.toggle('fades', !!title);   // or it slides
     paintPlace();
-    withoutMotion(drawPlace);
+    drawn = withoutMotion(drawPlace);
     toHeight(0);
     return el;
   };
-  turnScreen(screenOf(activePanel()), change, 1);
+  if(title) change(); else turnScreen(screenOf(activePanel()), change, 1);
   remember();
   updateTodayJump();
-  focusOn($('h2', screenOf(name)));
+  const arrived = ()=>{ const head = $('h2', screenOf(name)); focusOn(head); return head; };
+  // The player loads its day first, and the name of the day turns into its title.
+  if(name === 'player') drawn.then(()=>{ if(activePanel() === name) growInto(arrived(), from); });
+  else arrived();
 }
 function closeTo(left, slides = true){
   const from = screenOf(activePanel()), { y, opener } = pages[left];
@@ -160,7 +171,7 @@ window.addEventListener('popstate', e=>{
   // Forward, to a sheet that is closed: there is nothing to open again.
   else if(e.state && e.state.sheet){ travel(-1); return; }
   const next = (e.state && e.state.pages) || [];
-  if(next.length > pages.length && next.every(p=>isPage(p.name))) reopen(e.state);   // Forward
+  if(next.length > pages.length && next.every(canReopen)) reopen(e.state);   // Forward
   else if(next.length < pages.length){
     if(closeSheet()) travel(pages.length - next.length);
     // Safari may have shown the page sliding away already, under the player's finger.
@@ -192,6 +203,6 @@ export function startPlace(){
   const was = backFromPrivacy() || window.history.state, open = (was && Array.isArray(was.pages) && was.pages) || [];
   if(was && was.sheet) travel(-1);   // a sheet isn't opened again
   if(!open.length) return;
-  if(open.every(p=>isPage(p.name)) && $('.tab[data-tab="' + was.tab + '"]')) reopen(was);
+  if(open.every(canReopen) && $('.tab[data-tab="' + was.tab + '"]')) reopen(was);
   else travel(-open.length);
 }

@@ -228,6 +228,12 @@ export function moveInto(el, home){
   const to = el.getBoundingClientRect();
   if(from.width && to.width) play(el, [{ transform: 'translate(' + px(from.left - to.left) + ',' + px(from.top - to.top) + ')' }, { transform: 'none' }], 'glide', 'spring');
 }
+// A title that becomes the next screen's: `to` starts where the old one was, at `from`, as tall as it was.
+export function growInto(to, from){
+  const box = to && to.getBoundingClientRect();
+  if(!box || !box.height || !from || !from.height) return;
+  play(to, [{ transformOrigin: '0 0', transform: 'translate(' + px(from.left - box.left) + ',' + px(from.top - box.top) + ') scale(' + Math.min(1.5, from.height / box.height) + ')' }, { transformOrigin: '0 0', transform: 'none' }], 'glide');
+}
 // A message goes back where it came from.
 export function leave(el){
   const run = moving() && el.isConnected ? play(el, [{ transform: 'none' }, { transform: 'translateY(-200%)' }]) : null;

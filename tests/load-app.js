@@ -101,6 +101,7 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
     localStorage: fakeStorage(storage),
     document: { visibilityState: 'visible', body: fakeElement(), documentElement: fakeElement(),
       getElementById: () => fakeElement(), createElement: () => fakeElement(), addEventListener(){} },
+    performance: { now: () => clock.now },
     location: { protocol: 'http:', hostname: 'localhost', hash: '', search: '', pathname: '/', href: 'http://localhost/', reload(){} },
     navigator: { onLine: true },
     history: { state: null, replaceState(){}, pushState(){}, go(){} },

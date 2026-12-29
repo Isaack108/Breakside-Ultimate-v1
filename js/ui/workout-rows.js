@@ -184,12 +184,12 @@ export const loggedHtml = ({ logRec, prevLog }) => logRec ? '<div class="hp-load
     (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · estimated best ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'
   : prevLog ? '<div class="hp-load-prev">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ', how hard ' + prevLog.rpe + '</div>' : '';
 export function logPanelInner(d, r, { logRec, prevLog }){
-  const logDef = liftLogDefaults(d);
+  const logDef = liftLogDefaults(d), now = draftFor(d.dateStr, r.slotKey, r.ex.id) || logRec || prevLog;
   return '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</div>' +
     '<div class="hp-load-grid">' +
-      stepperHtml('w', logRec ? logRec.w : (prevLog ? prevLog.w : null), {step:5, min:0, max:800, def: prevLog ? prevLog.w : startWeight(r.ex.id), sub:'weight'}) +
-      stepperHtml('reps', logRec ? logRec.reps : (prevLog ? prevLog.reps : logDef.reps), {step:1, min:1, max:30, def:logDef.reps, sub:'reps'}) +
-      stepperHtml('rpe', logRec ? logRec.rpe : (prevLog ? prevLog.rpe : logDef.rpe), {step:0.5, min:5, max:10, digits:1, def:logDef.rpe, sub:'how hard'}) +
+      stepperHtml('w', now ? now.w : null, {step:5, min:0, max:800, def: prevLog ? prevLog.w : startWeight(r.ex.id), sub:'weight'}) +
+      stepperHtml('reps', now ? now.reps : logDef.reps, {step:1, min:1, max:30, def:logDef.reps, sub:'reps'}) +
+      stepperHtml('rpe', now ? now.rpe : logDef.rpe, {step:0.5, min:5, max:10, digits:1, def:logDef.rpe, sub:'how hard'}) +
     '</div>' +
     '<div class="hp-btn-row"><button class="hp-btn primary" data-role="load-save">Save set</button>' +
       (logRec ? '<button class="hp-btn danger" data-role="load-clear">Delete</button>' : '') + '</div>';
@@ -254,8 +254,11 @@ export function wireExerciseRows(container, d, rows, rerender){
   });
   wirePanels(container, d, rows, rerender);
 }
-// A weight that was changed and not saved yet, and how to save it. Ticking its part on Today does that.
+// A weight that was changed and not saved yet, and how to save it. Ticking its exercise does that. Until
+// then it is a draft: a look at another page or a redraw keeps it, and another exercise in its place doesn't get it.
 let typed = null;
+let draft = null;   // { id, w, reps, rpe }
+const draftFor = (dateStr, slotKey, exId) => draft && draft.id === [dateStr, slotKey, exId].join(' ') ? draft : null;
 export async function saveTypedSet(){
   const save = typed;
   typed = null;
@@ -276,12 +279,8 @@ export function wirePanels(container, d, rows, rerender){
     if(slotKey !== openLoadSlotKey && panel.dataset.shown === undefined) return;
     const exId = panel.dataset.exid, existing = setLogged(dateStr, slotKey, exId);
     const prev = lastLoadFor(exId, dateStr);
-    const logDef = liftLogDefaults(d);
-    const state = {
-      w: existing ? existing.w : (prev ? prev.w : null),
-      reps: existing ? existing.reps : (prev ? prev.reps : logDef.reps),
-      rpe: existing ? existing.rpe : (prev ? prev.rpe : logDef.rpe)
-    };
+    const logDef = liftLogDefaults(d), kept = draftFor(dateStr, slotKey, exId), from = kept || existing || prev || { w: null, reps: logDef.reps, rpe: logDef.rpe };
+    const state = { w: from.w, reps: from.reps, rpe: from.rpe };
     panel.onclick = (ev)=> ev.stopPropagation();
     const saveBtn = panel.querySelector('[data-role="load-save"]');
     // Only once there is a weight, so that a tap that saves nothing isn't felt as one that did.
@@ -289,11 +288,13 @@ export function wirePanels(container, d, rows, rerender){
     const save = async ()=>{
       if(state.w == null) return false;
       if(state.reps == null) state.reps = logDef.reps;
+      draft = null;
       await markStarted();
       await logSet(dateStr, slotKey, exId, { w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? logDef.rpe : state.rpe) });
       return true;
     };
-    wireSteppers(panel, state, ()=>{ typed = save; ready(); });
+    wireSteppers(panel, state, ()=>{ typed = save; draft = Object.assign({ id: [dateStr, slotKey, exId].join(' ') }, state); ready(); });
+    if(kept) typed = save;
     ready();
     if(saveBtn) saveBtn.onclick = async (ev)=>{
       ev.stopPropagation();
@@ -306,6 +307,7 @@ export function wirePanels(container, d, rows, rerender){
     const clearBtn = panel.querySelector('[data-role="load-clear"]');
     if(clearBtn) clearBtn.onclick = async (ev)=>{
       ev.stopPropagation();
+      draft = null;
       await logSet(dateStr, slotKey, exId, null);
       setOpenLoadSlotKey(null);
       rerender();

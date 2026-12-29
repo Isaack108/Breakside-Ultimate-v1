@@ -83,49 +83,101 @@ check('two quick ticks both count', {}, async page => {
   await settle(page);
   is(await ticks(page), 2, 'the number of ticks');
 });
-check('the main button walks through the whole day, and then goes', {}, async page => {
-  const parts = await page.locator(BOX).count();
-  await page.click('#day-main'); await settle(page);
+// The session player, opened by the main button.
+const onPage = page => page.locator('#player-name').getAttribute('data-is').catch(() => null), inPlayer = page => page.locator('#panel-player.active').count();
+const play = async page => { await page.click('#day-main'); await page.waitForSelector('#player-done'); await settle(page); await sleep(SETTLED); };
+const done = async page => { await page.click('#player-done'); await sleep(60); await settle(page); await sleep(SETTLED); };
+// How many of the day's pages are done. Today isn't drawn again until the player closes.
+const marked = page => page.evaluate(async () => {
+  const [{ pagesOf, isPageDone }, { annotateRows, loadWeekData }, { mondayOf }, { todayStr }] = await Promise.all(['ui/player-pages', 'engine/week', 'util', 'storage/state'].map(m => import('./js/' + m + '.js')));
+  const { week, rowsByDate } = await loadWeekData(mondayOf(todayStr)), d = week.days.find(x => x.dateStr === todayStr);
+  return pagesOf(d, annotateRows(d, rowsByDate[todayStr]).parts).filter(isPageDone).length;
+});
+const openSheet = async (page, button) => { await page.click(button); await settle(page); await sleep(SETTLED); };
+check('the player walks through the whole day, and then closes', {}, async page => {
+  const seen = new Set();
+  await play(page); const parts = Number((await page.textContent('.path-count')).split(' of ')[1]);
   for(let i = 1; i <= parts; i++){
-    await sleep(SETTLED);
-    const says = await page.textContent('#day-main'), open = await page.locator('.stop:has(> .line [aria-expanded="true"]) > .line b').textContent();
-    is(says.toLowerCase().replace('all sets of ', ''), ('Mark ' + open + ' done').toLowerCase(), 'the button');
-    await page.click('#day-main'); await settle(page);
-    is(await ticks(page), i, 'the number of ticks');
+    is(await inPlayer(page), 1, 'whether the player is open'); seen.add(await onPage(page));
+    is((await page.textContent('.path-count')).trim(), i + ' of ' + parts, 'where it says it is');
+    is(await page.evaluate(() => document.activeElement.id), 'player-name', 'what a screen reader is on');
+    is(await page.locator('.tabs:visible, .top:visible').count(), 0, 'the number of bars from the other screens');
+    await done(page);
+    is(await marked(page), i, 'the number of ticks');
   }
+  is(seen.size, parts, 'the number of pages seen'); is(await inPlayer(page), 0, 'whether the player is open at the end');
   is(await page.locator('#day-main').count(), 0, 'the number of main buttons at the end');
   is(await page.locator('.flight .day-end').count(), 1, 'the number of teal blocks');
+  await page.locator('.hp-toast:has-text("Tap here to undo")').click(); await settle(page); await sleep(200);
+  is(await marked(page), parts - 1, 'the number of ticks after Undo'); is(await page.locator('.flight .day-end').count(), 0, 'the number of teal blocks after Undo');
 });
-check('a double tap on the main button marks nothing the player has not seen', {}, async page => {
-  await press(page, '#day-main'); await sleep(90); await press(page, '#day-main');
-  await settle(page); is(await ticks(page), 0, 'the number of ticks after a double tap on Start');
+check('a double tap marks nothing the player has not seen', {}, async page => {
+  const start = await middle(page, '#day-main'); await page.touchscreen.tap(...start); await sleep(90); await page.touchscreen.tap(...start);
+  await page.waitForSelector('#player-done'); await settle(page); is(await marked(page), 0, 'the number of ticks after a double tap on Start');
   await sleep(SETTLED);
-  await press(page, '#day-main'); await sleep(90); await press(page, '#day-main');
-  await settle(page); is(await ticks(page), 1, 'the number of ticks after a double tap on Mark done');
+  const spot = await middle(page, '#player-done');
+  for(const wait of [90, 200, 0]){ await page.touchscreen.tap(...spot); await sleep(wait); }
+  await settle(page); is(await marked(page), 1, 'the number of ticks after three quick taps on Done');
+  is(await page.locator('.path-count').textContent(), '2 of 7', 'the page');
 });
-check('a double tap on Stop does not reach the button under it', {}, async page => {
-  await page.locator(LINE).nth(1).click(); await settle(page); await sleep(SETTLED);
-  await page.locator('[data-rest]:visible').first().click(); await page.waitForSelector('.hp-rest-bar.show'); await sleep(400);
-  const at = await middle(page, '#hp-rest-stop');
-  await page.touchscreen.tap(...at); await sleep(150); await page.touchscreen.tap(...at);
-  await settle(page);
-  is(await ticks(page), 0, 'the number of ticks');
-  await sleep(SETTLED); await page.click('#day-main'); await settle(page);
-  is(await ticks(page), 1, 'the number of ticks once it has settled');
+check('a double tap on Stop in the rest timer does not mark the sets done', {}, async page => {
+  await play(page); await done(page);
+  await page.locator('#panel-player [data-rest]').first().click(); await page.waitForSelector('.hp-rest-bar.show'); await sleep(400);
+  is(await page.locator('#player-hurts').evaluate(el => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), true, 'that Something hurts? is in reach while it runs');
+  const spot = await middle(page, '#hp-rest-stop');
+  await page.touchscreen.tap(...spot); await sleep(150); await page.touchscreen.tap(...spot);
+  await settle(page); is(await marked(page), 1, 'the number of ticks');
+  await sleep(SETTLED); await done(page); is(await marked(page), 2, 'the number of ticks once it has settled');
 });
-check('the part the main button opens is on screen', {}, async page => {
-  await page.click('#day-main'); await settle(page); await sleep(900);
-  for(let i = 0; i < 3; i++){
-    await sleep(SETTLED); await page.click('#day-main'); await settle(page); await sleep(900);
-    const top = await page.locator('.stop:has(> .line [aria-expanded="true"])').evaluate(el => el.getBoundingClientRect().top);
-    if(top < 0 || top > 700) fail('part ' + (i + 2) + ' is ' + Math.round(top) + ' px down');
-  }
+check('closing the player keeps everything, and Back and a reload find it again', {}, async page => {
+  await play(page); await done(page); const second = await onPage(page);
+  await page.locator('#panel-player [data-stepper="w"] [data-delta="1"]').click();
+  const typed = () => page.locator('#panel-player [data-stepper="w"] input').inputValue(), weight = await typed(); is(weight === '', false, 'that a weight is there');
+  await page.click('#player-close'); await settle(page);
+  is(await inPlayer(page), 0, 'whether it is open after the X'); is(await marked(page), 1, 'the number of ticks');
+  is((await page.textContent('#day-main')).startsWith('Resume: '), true, 'that Today offers Resume'); is(await page.getByText('Logged:').count(), 0, 'the number of sets logged by leaving');
+  await sleep(SETTLED); await play(page); is(await onPage(page), second, 'the page'); is(await typed(), weight, 'the weight');
+  await page.goBack(); await settle(page); is(await inPlayer(page), 0, 'whether it is open after Back');
+  await page.goForward(); await settle(page); await sleep(200); is(await inPlayer(page), 1, 'whether it is open after Forward');
+  await page.reload(); await page.waitForSelector('#player-done'); is(await onPage(page), second, 'the page after a reload');
+  await page.waitForTimeout(SETTLED); await page.click('#player-close'); await sleep(300); is(await inPlayer(page), 0, 'whether it is open after the X'); is(await page.locator('.day-title:visible').count(), 1, 'Today');
 });
-check('a weight that was not saved is saved with the tick', {}, async page => {
-  await page.locator(LINE).nth(1).click(); await settle(page); await sleep(SETTLED);
-  await page.locator('.stop [data-stepper="w"] [data-delta="1"]').first().click();
-  await page.click('#day-main'); await settle(page);
-  is(await page.locator('.stop').nth(1).getByText('Logged:').count(), 1, 'the number of logged sets');
+check('a weight that was not saved is saved with Done', {}, async page => {
+  await play(page); await done(page);
+  await page.locator('#panel-player [data-stepper="w"] [data-delta="1"]').click(); await done(page);
+  is(await page.evaluate(() => Object.keys(localStorage).some(k => k.includes('overload') && localStorage[k].includes('"w"'))), true, 'that it is logged');
+});
+check('Undo in the player, and jumping in the whole workout', {}, async page => {
+  await play(page); const first = await onPage(page); await done(page); await page.click('#player-undo'); await sleep(60); await settle(page);
+  is(await onPage(page), first, 'the page after Undo'); is(await marked(page), 0, 'the number of ticks after Undo'); is(await page.locator('#player-undo').count(), 0, 'the number of Undo buttons left');
+  await sleep(SETTLED); await done(page); await openSheet(page, '#player-list');
+  await page.locator('#player-sheet [data-go]').nth(3).click(); await settle(page); await sleep(100);
+  is(await sheets(page), 0, 'the number of sheets open'); is(await page.locator('.path-count').textContent(), '4 of 7', 'the page');
+  await openSheet(page, '#player-list'); await page.locator('#player-sheet [data-untick]').click(); await settle(page); await sleep(100);
+  is(await marked(page), 0, 'the number of ticks after Undo in the list'); is(await sheets(page), 1, 'the number of sheets open');
+  await page.goBack(); await settle(page); is(await sheets(page), 0, 'the number of sheets open after Back'); is(await inPlayer(page), 1, 'whether the player is still open');
+});
+check('Something hurts? skips, eases and stops', {}, async page => {
+  await play(page); await done(page); const lift = await onPage(page);
+  await openSheet(page, '#player-hurts'); await page.click('#player-sheet [data-skip]'); await settle(page); await sleep(SETTLED);
+  is(await marked(page), 1, 'the number of ticks after a skip'); is(await onPage(page) !== lift, true, 'that it moved on');
+  await openSheet(page, '#player-hurts'); await page.click('#player-sheet [data-open-limits]'); await settle(page); await sleep(100);
+  is(await page.locator('.hp-modal.open').count(), 1, 'the number of limit sheets open'); is(await sheets(page), 0, 'the number of other sheets');
+  await page.goBack(); await settle(page); is(await page.locator('.hp-modal.open').count(), 0, 'the number of limit sheets after Back'); is(await inPlayer(page), 1, 'whether the player is open under it');
+  await openSheet(page, '#player-hurts'); await page.click('#player-sheet [data-stop]'); await settle(page); await sleep(200);
+  is(await inPlayer(page), 0, 'whether it is open after stopping'); is(await sheets(page), 0, 'the number of sheets left'); is(await page.locator('.hp-modal.open').count(), 0, 'the number of old sheets left');
+  is((await page.textContent('#panel-day')).includes('You stopped for today.'), true, 'that Today says so'); is(await page.locator('#day-main, .day-end').count(), 0, 'the number of main buttons and finishes');
+  await page.goForward(); await sleep(400); is(await page.locator('.day-title:visible').count(), 1, 'whether Forward leaves Today up');
+  await page.click('#day-carry-on'); await settle(page); is(await page.locator('#day-main').count(), 1, 'the number of main buttons after Carry on');
+});
+const HURT = { seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } }, now: '2026-03-13T17:10:00-04:00' };
+check('work that has to be pain-free asks first', HURT, async page => {
+  await play(page); await openSheet(page, '#player-list'); await page.click('#player-sheet [data-go*="acceleration"]'); await settle(page); await sleep(SETTLED); const before = await marked(page);
+  await page.click('#player-done'); await settle(page); is(await sheets(page), 1, 'the number of sheets open'); is(await marked(page), before, 'the number of ticks');
+  await page.goBack(); await settle(page); is(await marked(page), before, 'the number of ticks after Back'); is(await inPlayer(page), 1, 'whether the player is open');
+  await sleep(SETTLED); await page.click('#player-done'); await settle(page); await sleep(SETTLED); await page.click('[data-hurt="yes"]'); await settle(page); await sleep(300);
+  is(await marked(page), before, 'the number of ticks after Yes'); is(await page.locator('#player-sheet-name').textContent(), 'Something hurts?', 'the sheet');
+  is((await page.textContent('#panel-player')).includes('Skipped today'), true, 'that it is skipped');
 });
 check('Been away? moves up to its question', {}, async page => {
   await page.click('#day-change'); await settle(page);
@@ -323,7 +375,7 @@ check('the disc does not fly when a finished day is opened again', {}, async pag
 });
 
 // ---------- an exercise's sheet ----------
-const HOW = '.stop:has(> .line [aria-expanded="true"]) [data-role="exercise-open"]', SHEET = '#exercise-sheet.open';
+const HOW = '.stop:has(> .line [aria-expanded="true"]) [data-role="exercise-open"]', SHEET = '.sheet.open';
 // Wednesday's first lift.
 const sheetOf = async page => { await page.locator(LINE).nth(1).click(); await settle(page); await page.locator(HOW).click(); await settle(page); };
 const sheets = page => page.locator(SHEET).count(), named = page => page.locator('#exercise-name').textContent();
@@ -421,18 +473,17 @@ check('Plan opens the same sheet, and Forward and a reload leave it closed', {},
 });
 
 // ---------- the other kinds of day ----------
-const dock = page => page.locator('.dock .button').allTextContents().then(all => all.join('|'));
+const dock = page => page.locator('#panel-day .dock .button').allTextContents().then(all => all.join('|'));
 const PRACTICE = day({ 'daystatus2:2026-03-11': { level: 3, kind: 'practice', off: false } }), EASY = day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } });
 const ringOn = page => page.locator('#day-parts [data-next]').evaluate(el => el.closest('.stop').querySelector('b').textContent);
 check('a practice day goes from the warm-up to the practice to the work after it', PRACTICE, async page => {
-  is(await dock(page), 'Start warm-up', 'the button'); await page.click('#day-main'); await settle(page); await sleep(SETTLED);
-  // Twice, as an excited finger would: the second tap must not open what comes after practice.
-  await press(page, '#day-main'); await sleep(90); await press(page, '#day-main'); await settle(page);
-  is(await ticks(page), 1, 'the number of parts ticked'); is(await page.locator('.stop [aria-expanded="true"]').count(), 0, 'the number of parts open');
-  is(await ringOn(page), 'Practice', 'the ring'); is(await dock(page), 'Start after-practice work', 'the button');
-  await sleep(SETTLED); await page.click('#day-main'); await settle(page);
-  is(await ticks(page), 1, 'the number of parts ticked'); is(await ringOn(page), 'After practice', 'the ring'); is(await dock(page), 'Mark after-practice work done', 'the button');
-  await sleep(SETTLED); await page.click('#day-main'); await settle(page);
+  is(await dock(page), 'Start warm-up', 'the button'); await play(page);
+  // Twice, as an excited finger would: the second tap must not close the page or open what comes after practice.
+  const spot = await middle(page, '#player-done'); await page.touchscreen.tap(...spot); await sleep(120); await page.touchscreen.tap(...spot); await settle(page);
+  is(await onPage(page), 'session', 'the page'); is(await page.textContent('#player-name'), 'Have a good practice', 'what it says'); await sleep(SETTLED); await done(page);
+  is(await inPlayer(page), 0, 'whether it is open'); is(await ticks(page), 1, 'the number of parts ticked'); is(await ringOn(page), 'Practice', 'the ring'); is(await dock(page), 'Start after-practice work', 'the button');
+  await play(page); is(await page.locator('#panel-player .dock p').textContent(), 'After practice, not before', 'the line above the button');
+  while(await inPlayer(page)) await done(page);
   is(await dock(page), '', 'the button at the end'); is(await page.locator('.day-end, .day-end-plain').count(), 0, 'the number of finishes');
 });
 check('Rest today closes the easy work, and Show the easy work brings it back', EASY, async page => {
@@ -458,8 +509,10 @@ const tour = [
   ['say how you feel', page => page.click(ANSWER('feel', 2))], ['go back', page => page.click('#day-ask-out')], ['say it again', page => page.click(ANSWER('feel', 2))],
   ['say how sore you are', page => page.click(ANSWER('freshness', 4))], ['open the watch numbers', page => page.click('#day-extras')], ['close them', page => page.click('#hp-readiness-cancel')],
   ['read the notice', page => page.click('[data-role="notice"]')], ['close the notice', page => page.click('[data-role="notice"]')],
-  ['start', page => page.click('#day-main')], ['mark it done', page => page.click('#day-main')],
-  ['close the next part', page => page.locator(LINE).nth(1).click()], ['tick it', page => page.locator(BOX).nth(1).click()],
+  ['start', page => page.click('#day-main')], ['done', page => page.click('#player-done')], ['undo', page => page.click('#player-undo')], ['done again', page => page.click('#player-done')],
+  ['the whole workout', page => page.click('#player-list')], ['jump ahead', page => page.locator('#player-sheet [data-go]').nth(3).click()], ['something hurts', page => page.click('#player-hurts')], ['close that', page => page.click('#player-sheet [data-way-out]')],
+  ['close the player', page => page.click('#player-close')],
+  ['open the next part', page => page.locator(LINE).nth(1).click()], ['tick it', page => page.locator(BOX).nth(1).click()],
   ['open another', page => page.locator(LINE).nth(2).click()], ['close it', page => page.locator(LINE).nth(2).click()],
   ['open the next one', page => page.locator(LINE).nth(3).click()], ['how to do it', page => page.locator(HOW).click()], ['swap it', page => page.locator('[data-swap]').first().click()],
   ['back to planned', page => page.locator('[data-swap-back]').click()], ['close its sheet', page => page.click('[data-way-out]:visible')], ['close the part', page => page.locator(LINE).nth(3).click()],

@@ -182,10 +182,10 @@ is saved, who can see it and how to delete it. In the app it is linked from
    hard. Pickup is a Chill or Light practice. Everything else is built around those.
 3. On **Today**, answer **How do you feel?** and **How sore are you?** The last tap saves, and
    the workout below changes to fit. **Skip** leaves the day as planned.
-4. Tap **Start warm-up** and train. The button marks each part done and opens the next
-   one. You can also tap any part to open it, or its circle to mark it done.
-5. On lifts, log what you actually lifted in the open part (type the number or use
-   − / +). After training, set **Session effort**.
+4. Tap **Start warm-up** and train. It shows one exercise at a time: tap **Done** and the next
+   one comes. You can also tap any part on Today to open it, or its circle to mark it done.
+5. On lifts, log what you actually lifted before you tap **All sets done** (type the number or
+   use − / +). After training, set **Session effort**.
 
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
 app adapt instead of just displaying a fixed plan.
@@ -203,9 +203,8 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **Tap *How to do it*,** or a drill's name, for the exercise's own sheet: its steps, what it is
   for, what you can swap it for and what to do if it hurts. Swipe it down to close it.
 - **Tap its circle** to mark it done, or to undo that. The next part's circle is teal.
-- **The button at the bottom** starts the first part, marks the open one done and opens the
-  next. After an injury, a long break or a sore arm it won't mark the work that has to be
-  pain-free first: tick that yourself, once it is.
+- **The button at the bottom** starts the workout, one exercise at a time, or resumes it where
+  you were. See [Doing the workout](#doing-the-workout).
 - **On a practice or game day** the warm-up comes before the session and the Nordics and any
   lift after it. The button starts the warm-up, then waits: *Start after-practice work* is for
   when you are back. At a tournament the list also has the shorter warm-up for later games.
@@ -224,6 +223,25 @@ easing back after time away, or on the day you set or raise an injury limit, it 
 "Day done." Practice and game days show neither. A phone that can vibrate gives a small buzz
 when you tick: turn it off in *You*, under **Vibration on taps**. Another day opens here from **Plan**, with **Open this day**; past days show
 what you ticked. **Back to today**, or a tap on the Today tab, brings you back.
+
+### Doing the workout
+
+**Start warm-up** on Today opens the first exercise over the whole screen: its name, how much to
+do, when to stop and one line on how. Warm-ups, landings and other small drills come as one page
+with a tick for each.
+
+- **Done** (or **All sets done**) marks it and brings the next one. **Undo** is under it until you move on.
+- **The path at the top** shows how far you are. Tap it for the whole workout, to jump ahead, go
+  back or undo a part. What you jumped past comes back at the end.
+- **How to** and **Swap** open the exercise's sheet. The rest timer and the weight log are on the page.
+- **Something hurts?** can skip the exercise for today, set an injury limit, or stop for today.
+  What you did is saved, and **Carry on** on Today takes a stop back. Another device doesn't know
+  about a skip or a stop, so set a limit if it should.
+- **After an injury, a long break or a sore arm** some work has to be pain-free before harder work
+  comes back. **Done** then asks whether anything hurt before it marks it.
+- **✕** or your phone's Back closes it and keeps everything. Today then says **Resume**.
+- **Before a practice or game** it ends with the warm-up. Come back for the work after it.
+- **The screen stays on** while it is open, where the phone allows it.
 
 **Plan** — with a switch at the top, which your phone remembers:
 

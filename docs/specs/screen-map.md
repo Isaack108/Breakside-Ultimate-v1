@@ -100,7 +100,7 @@ Top to bottom on a training day:
 
 **Not on Today:** Prev and Next, Back to today, a date box, the browser note, and a list of pillars. Other days are in Plan. Swiping to the next day is allowed as an extra, never as the only way.
 
-**The main button** stays in reach as you scroll: *Start warm-up*, then *Resume: falling starts*, then *Done for today*. Until the player exists (PR 12) it also says *Mark warm-up done*, opens the next part, and goes when nothing is left. It never ticks work that has to be pain-free first ([decision](../decisions.md#todays-main-button-never-marks-work-that-has-to-be-pain-free-first)).
+**The main button** stays in reach as you scroll: *Start warm-up*, then *Resume: falling starts*, then *Done for today*. It opens the [player](#session-player) and never ticks anything itself. It goes when nothing is left, and while the player has stopped because something hurts.
 
 **One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the check-in. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
 
@@ -157,10 +157,11 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 
 - **Rest:** the screen becomes the timer, a disc that drains, with what's next under it. *Skip rest* and *+30 s*. It counts from the clock, so it is right after the phone sleeps.
 - **After a lift's last set:** weight, reps and effort, filled in from last time. *Save* or *Skip*. One entry per lift, as now.
-- **Undo:** for a few seconds after every *Done*, and any time from the full list.
+- **Undo:** after every *Done* until you move on, and any time from the full list. After the last one it is a message on Today.
+- **Work that has to be pain-free** asks "Did anything hurt?" after *Done*, before it is ticked ([decision](../decisions.md#the-player-does-the-workout-one-page-at-a-time-and-todays-button-only-opens-it)).
 - **Leaving is safe.** ✕ keeps everything, and Today offers *Resume*. Sets done so far stay on this device. An exercise is saved as done only when its last set is.
 - **The screen stays on** where the phone allows it (iPhones from iOS 18.4, and Android).
-- **Something hurts?** One tap from every page: skip this one, ease it, or stop the session. Stopping for pain is never shown as failing, and there is no celebration after it.
+- **Something hurts?** One tap from every page: skip this one today, make it easier with a limit, or stop for today. Stopping for pain is never shown as failing, and there is no celebration after it.
 
 **Practice days:** after the warm-up the player ends with "Have a good practice", and Today offers the after-practice work.
 

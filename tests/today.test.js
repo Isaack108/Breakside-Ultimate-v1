@@ -14,7 +14,9 @@ async function on(app, date){
   const w = await app.openWeek(app.call('mondayOf', date)), d = w.days.find(x => x.dateStr === date), rows = w.rowsByDate[date];
   return { d, rows, parts: app.call('annotateRows', d, rows).parts };
 }
-const action = async (app, date, openPart = null) => { const { d, parts } = await on(app, date); return app.call('mainAction', d, parts, openPart); };
+const action = async (app, date) => { const { d, parts } = await on(app, date); return app.call('mainAction', d, parts); };
+// The part the player would open at.
+const nextPart = async (app, date) => { const { d, parts } = await on(app, date); return (app.call('workLeft', d, parts)[0] || { key: null }).key; };
 
 // The list as text, with everything inside a closed fold taken out: what is in sight without a tap.
 function inSight(html){
@@ -37,7 +39,7 @@ const CASES = [
   { settings: { equipment: { has: 'none', since: '2025-06-02', gone: '2025-06-02' } } }, { hurt: true }, { settings: { goalPicks: [{ from: '2025-06-02', goal: 'light' }] } }
 ];
 const STAGES = ['foundation', 'build', 'advanced'], PHASES = ['offseason', 'preseason', 'inseason'];
-for(const tier of STAGES) test('nothing is lost, hidden or ticked by the wrong tap: ' + tier, async () => {
+for(const tier of STAGES) test('nothing is lost or hidden: ' + tier, async () => {
   const seen = new Set();
   // Each case meets every season across the three stages.
   for(const [n, c] of CASES.entries()){
@@ -63,16 +65,12 @@ for(const tier of STAGES) test('nothing is lost, hidden or ticked by the wrong t
         assert.ok((order ? words(app.sheets(d, rows)) : sight).includes(text), about + ': "' + text + '"');
         seen.add(text);
       }
-      // The button only ever does what it says, and never lifts a safety limit.
-      for(const key of [null, ...parts.map(p => p.key)]){
-        const act = app.call('mainAction', d, parts, key);
-        if(!act) continue;
-        const p = parts.find(x => x.key === act.key);
-        assert.ok(p && (!p.optional || p.key === (app.call('opensDay', d, parts) || {}).key) && p.done < p.total, about + ': ' + act.label);
-        if(act.does === 'tick'){
-          assert.equal(act.key, key, about + ': it ticks only the open part');
-          assert.ok(!p.rows.some(r => app.call('liftsALimit', d, r)), about + ': ' + act.label);
-        }
+      // The button only opens the player (tests/player.test.js), at work the day asks for.
+      const act = app.call('mainAction', d, parts), next = app.call('workLeft', d, parts)[0];
+      if(act){
+        assert.deepEqual(Object.keys(act).filter(k => k !== 'wait'), ['label'], about);
+        assert.match(act.label, /^(?:Start|Resume)/, about);
+        assert.ok(!next.optional || next.key === (app.call('opensDay', d, parts) || {}).key, about + ': ' + act.label);
       }
       assert.ok(app.call('dayTitle', d, rows).length > 5, about);
     }
@@ -164,19 +162,14 @@ test('the line under it says how long, where, and what is coming', async () => {
 });
 
 // ---------- the main button ----------
-test('the main button walks through the day and never offers Recovery', async () => {
-  const app = await open();
-  assert.deepEqual(await action(app, MON), { does: 'open', key: 'warm-up', label: 'Start warm-up' });
-  let at = 'warm-up';
-  const { parts } = await on(app, MON);
-  for(let i = 0; i < parts.length; i++){
-    const act = await action(app, MON, at);
-    assert.deepEqual([act.does, act.key], ['tick', at]);
-    await app.tick(MON, r => parts.find(p => p.key === at).rows.some(x => x.slotKey === r.slotKey));
-    if(!i) assert.equal((await action(app, MON)).label, 'Resume: landings');
-    at = act.next;
+test('the main button starts the day, resumes it at what is left, and never offers Recovery', async () => {
+  const app = await open(), { parts } = await on(app, MON);
+  assert.deepEqual(await action(app, MON), { label: 'Start warm-up' });
+  for(const [i, p] of parts.entries()){
+    assert.equal(await nextPart(app, MON), p.key);
+    await app.tick(MON, r => p.rows.some(x => x.slotKey === r.slotKey));
+    if(!i) assert.deepEqual(await action(app, MON), { label: 'Resume: landings' });
   }
-  assert.equal(at, null);
   assert.equal(await action(app, MON), null);
 });
 
@@ -200,12 +193,10 @@ for(const [kind, name] of [['practice', 'practice'], ['game', 'game']]) test('on
   let date = MON;
   while(!(await on(app, date)).parts.some(p => !p.optional && !p.key.startsWith('before'))){ date = add(date, 1); await reach(app, date); }
   const after = (await on(app, date)).parts.filter(p => !p.optional && !p.key.startsWith('before'));
-  assert.deepEqual(await action(app, date), { does: 'open', key: 'before', label: 'Start warm-up' });
-  assert.deepEqual(await action(app, date, 'before'), { does: 'tick', key: 'before', label: 'Mark warm-up done', next: null }, 'nothing opens before the ' + name);
+  assert.deepEqual(await action(app, date), { label: 'Start warm-up' });
   await tickPart(app, date, 'before');
-  assert.deepEqual(await action(app, date), { wait: 'After ' + (name === 'game' ? 'the game' : 'practice') + ', not before', does: 'open', key: after[0].key, label: 'Start after-' + name + ' work' });
-  const begun = await action(app, date, after[0].key);
-  assert.deepEqual([begun.does, begun.next], ['tick', after[1] ? after[1].key : null]);
+  assert.deepEqual(await action(app, date), { wait: 'After ' + (name === 'game' ? 'the game' : 'practice') + ', not before', label: 'Start after-' + name + ' work' });
+  assert.equal(await nextPart(app, date), after[0].key);
   for(const p of after) await tickPart(app, date, p.key);
   assert.equal(await action(app, date), null);
 });
@@ -228,7 +219,7 @@ test('a tournament has a stop for its later games, by the warm-up that is left',
   const today = await on(app, date), list = words(drawList(app, today));
   assert.match(list, /Later gamesBefore each later game: 4–5 minutes of jogging and mobility, then two build-ups\./);
   assert.equal((list.match(/later game:/g) || []).length, 1);
-  assert.deepEqual([(await action(app, date)).label, (await action(app, date, 'before')).next], ['Start warm-up', null]);
+  assert.deepEqual(await action(app, date), { label: 'Start warm-up' });
   const text = ids => app.call('laterGamesText', ids.map(id => ({ catKey: 'session_warm_up', ex: { id } })));
   assert.match(text(['g23', 'g28']), /then two easy runs\.$/);
   assert.match(text(['g23']), /jogging and mobility\.$/);
@@ -252,7 +243,7 @@ test('an Easy day starts with mobility, and says resting counts as well', async 
   const other = await open();
   await other.checkIn(MON, 'easy');
   await tickPart(other, MON, 'ankles');
-  assert.equal((await action(other, MON)).key.includes('mobility'), false);
+  assert.equal((await nextPart(other, MON)).includes('mobility'), false);
 });
 
 test('nothing asks an ill or hurt player for easy work', async () => {
@@ -347,18 +338,16 @@ test('Easy practices, games and pickups get no button', async () => {
   }
 });
 
-test('after an injury the main button opens the accelerations, says why, and leaves the tick to the player', async () => {
+test('after an injury Today says why the accelerations come first', async () => {
   const app = await open({ timeAway: { [MON]: { why: 'injured', days: 5, asked: true } } });
   const today = await on(app, MON), part = today.parts.find(p => p.rows.some(r => r.catKey === 'acceleration'));
   assert.ok(part, 'the day has accelerations');
-  const act = app.call('mainAction', today.d, today.parts, part.key);
-  assert.ok(!act || (act.does === 'open' && /^Next: /.test(act.label) && act.key !== part.key), JSON.stringify(act));
   assert.match(inSight(drawList(app, today)), /Tick the accelerations once they are/);
 });
 
-// The parts whose ticks bring harder work back: they are written out here, not taken from the app's own rule.
-const buttonTicks = (app, { d, parts }, catKey) => parts.filter(p => p.rows.some(r => r.catKey === catKey)).map(p => (app.call('mainAction', d, parts, p.key) || {}).does === 'tick');
-test('after two weeks or more away the accelerations are the player\'s to tick, all through the return', async () => {
+// The question the player asks before it ticks them is in player.test.js.
+const has = ({ parts }, catKey) => parts.some(p => p.rows.some(r => r.catKey === catKey));
+test('after two weeks or more away the accelerations say why they come first, all through the return', async () => {
   for(const [tier, away] of [['foundation', 14], ['foundation', 28], ['advanced', 14], ['advanced', 28]]){
     const start = '2026-04-06', days = {};
     const app = await openApp({ now: start + 'T09:00', seed: { progressionStart: '2025-11-03', settings2: { tier, foundationStart: '2025-11-03', checklistDateKeyedSince: '2025-11-03' } } });
@@ -372,10 +361,9 @@ test('after two weeks or more away the accelerations are the player\'s to tick, 
     for(let i = 0; i < 12; i++){
       const date = add(start, i);
       await reach(app, date);
-      const today = await on(app, date), about = tier + ' after ' + away + ' days, ' + date, ticks = buttonTicks(app, today, 'acceleration');
-      if(ticks.length && app.call('mainAction', today.d, today.parts, null)){
+      const today = await on(app, date), about = tier + ' after ' + away + ' days, ' + date;
+      if(has(today, 'acceleration') && app.call('mainAction', today.d, today.parts)){
         met++;
-        assert.ok(!ticks.includes(true), about);
         assert.match(inSight(drawList(app, today)), /pain-free/, about + ': it says why');
       }
       // The accelerations stay unticked, as they would if they hurt.
@@ -385,7 +373,7 @@ test('after two weeks or more away the accelerations are the player\'s to tick, 
   }
 });
 
-test('after a sore arm the easy throws are the player\'s to tick, whatever else keeps throwing easy', async () => {
+test('after a sore arm the easy throws say why, whatever else keeps throwing easy', async () => {
   for(const [name, settings, event] of [['alone', {}], ['near a tournament', {}, true], ['on the Light goal', { goalPicks: [{ from: '2025-06-02', goal: 'light' }] }]]){
     const app = await open({ tier: 'build', ...settings, timeAway: { [MON]: { why: 'injured', days: 5, asked: true } } });
     if(event) await app.addEvent({ start: add(MON, 5), end: add(MON, 6) });
@@ -393,10 +381,9 @@ test('after a sore arm the easy throws are the player\'s to tick, whatever else 
     for(let i = 0; i < 7; i++){
       const date = add(MON, i);
       await reach(app, date);
-      const today = await on(app, date), ticks = buttonTicks(app, today, 'throwing_power');
-      if(!ticks.length || !app.call('mainAction', today.d, today.parts, null)) continue;
+      const today = await on(app, date);
+      if(!has(today, 'throwing_power') || !app.call('mainAction', today.d, today.parts)) continue;
       met++;
-      assert.ok(!ticks.includes(true), name + ', ' + date);
       assert.match(inSight(drawList(app, today)), /Tick (?:them|these) once they are done without pain/, name + ', ' + date);
     }
     assert.ok(met > 0, name + ' met no throwing');
@@ -412,14 +399,6 @@ test('another day asks before it drops answers that aren\'t saved', async () => 
   app.run('confirm = () => true, 0', 'showDay');
   app.call('showDay', WED);
   assert.equal(app.get('dayViewDate'), WED);
-});
-
-test('a lift is marked done once all its sets are', async () => {
-  const app = await open();
-  await reach(app, WED);
-  const { parts } = await on(app, WED), lift = parts.find(p => p.rows[0].color === 'orange');
-  assert.equal((await action(app, WED, lift.key)).label, 'Mark all sets of ' + lift.name + ' done');
-  assert.equal((await action(app, WED, 'warm-up')).label, 'Mark warm-up done');
 });
 
 // ---------- the whole screen ----------

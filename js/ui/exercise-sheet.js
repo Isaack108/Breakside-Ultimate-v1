@@ -64,7 +64,7 @@ const spokenDose = vol => { const { big, unit, rest } = splitDose(vol); return [
 // The name and the dose stay in sight while the rest scrolls.
 const headHtml = (r, facts) => '<div><h2 class="title-s" id="exercise-name" tabindex="-1">' + esc(r.ex.name) + '</h2>' + amountHtml(facts) + '</div>' +
   '<button type="button" class="round" data-way-out aria-label="Close">' + icon('x') + '</button>';
-function amountHtml(facts){
+export function amountHtml(facts){
   const { big, unit, rest } = splitDose(facts.shownVol);
   return '<div class="sheet-dose">' + (big || unit ? '<span class="number">' + esc(big) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</span>' : '') +
     [rest, facts.trimmedFrom ? 'trimmed from ' + spokenDose(facts.trimmedFrom) : ''].filter(Boolean).map(t=>'<span class="quiet">' + esc(t) + '</span>').join('') + '</div>';
@@ -76,7 +76,7 @@ function aboutHtml(r){
 }
 function swapsHtml(d, r, rows, { live }){
   const choices = swapChoices(d, r, rows), missing = live ? missingSwaps(d, r) : '';
-  return '<section><h3 class="heading">' + (r.checked ? 'Did something else?' : 'Swap it for') + '</h3>' +
+  return '<section class="sheet-swaps"><h3 class="heading">' + (r.checked ? 'Did something else?' : 'Swap it for') + '</h3>' +
     (choices.length ? '<div class="list">' + choices.map(({ ex, dose })=>'<button type="button" class="row tap" data-swap="' + ex.id + '" data-part="swap ' + ex.id + '"><span class="main"><b>' + esc(ex.name) + '</b><span class="quiet">' + esc(spokenDose(dose)) + '</span></span>' + icon('arrows-exchange', 's') + '</button>').join('') + '</div>'
       : '<p>' + (isPlayerSwap(d, r) ? 'No other swap fits here.' : 'Nothing else fits here.') + '</p>') + (missing ? '<p class="quiet">' + missing + '</p>' : '') + '</section>';
 }
@@ -110,12 +110,15 @@ function drawSheet(moves){
   if(focused) $('#exercise-name').focus({ preventScroll: true });
   if(play) play();
 }
-export function openExercise(d, rows, r, redraw, { rest } = {}){
+// `swaps` opens it at what the exercise can be swapped for.
+export function openExercise(d, rows, r, redraw, { rest, swaps } = {}){
   openRow = { d, rows, r, redraw, rest };
   drawSheet(false);
   sheetInner().onclick = sheetTaps;
   const key = exerciseKey(d, r);
   openSheet(sheetBox(), ()=>$$('.screen.active [data-exercise]').find(el=>el.dataset.exercise === key), ()=>{ openRow = null; });
+  const list = swaps && $('.sheet-swaps', sheetInner());
+  if(list) $('.sheet-body', sheetInner()).scrollTop = list.offsetTop - $('.sheet-body', sheetInner()).offsetTop;
 }
 // After a redraw behind it, such as after a swap, a change on another device or midnight. `days` is every day that is
 // on the screen now, as { d, rows }. A sheet whose exercise isn't on it any more closes.

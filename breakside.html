@@ -53,6 +53,7 @@
 <link rel="modulepreload" href="js/storage/local.js">
 <link rel="modulepreload" href="js/storage/state.js">
 <link rel="modulepreload" href="js/storage/sync.js">
+<link rel="modulepreload" href="js/ui/awake.js">
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/calendar.js">
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
@@ -74,6 +75,8 @@
 <link rel="modulepreload" href="js/ui/notices.js">
 <link rel="modulepreload" href="js/ui/panels.js">
 <link rel="modulepreload" href="js/ui/parts-list.js">
+<link rel="modulepreload" href="js/ui/player-pages.js">
+<link rel="modulepreload" href="js/ui/player.js">
 <link rel="modulepreload" href="js/ui/progress.js">
 <link rel="modulepreload" href="js/ui/readiness.js">
 <link rel="modulepreload" href="js/ui/rest-timer.js">
@@ -542,6 +545,8 @@
 
     <section class="screen" id="panel-you" aria-labelledby="you-title"></section>
 
+    <section class="screen player" id="panel-player" aria-label="Workout"></section>
+
     <section class="screen" id="panel-library" aria-labelledby="library-title">
       <h2 class="title-m" id="library-title" tabindex="-1">Exercise library</h2>
       <input class="hp-search" id="hp-search" type="search" aria-label="Search exercises" placeholder="Search exercises (e.g. 'nordic', 'sprint', 'flick')..." />
@@ -567,6 +572,8 @@
   <div class="sr-only" id="hp-said" role="status"></div>
 
   <div class="sheet" id="exercise-sheet" role="dialog" aria-modal="true" aria-labelledby="exercise-name"><div></div></div>
+
+  <div class="sheet" id="player-sheet" role="dialog" aria-modal="true" aria-labelledby="player-sheet-name"><div></div></div>
 
   <div class="hp-modal" id="hp-choice-modal" role="dialog" aria-modal="true" aria-labelledby="hp-choice-title">
     <div class="hp-modal-content">
