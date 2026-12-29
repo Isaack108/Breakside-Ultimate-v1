@@ -35,7 +35,10 @@ const pageText = async app => words(await inPlayer(app, 'return playerPageHtml(n
 const isTicked = async (app, page) => (await today(app)).rows.filter(r => page.rows.some(x => x.slotKey === r.slotKey)).every(r => r.checked);
 const lifts = async app => (await today(app)).pages.filter(p => p.rows[0].color === 'orange');
 const clock = (app, date, seconds) => app.setClock(date + 'T' + new Date(Date.UTC(2026, 0, 1, 9, 0, seconds)).toISOString().slice(11, 19));
-const paint = async app => { app.call('paintRest'); for(let i = 0; i < 50; i++) await null; await app.call('renderPlayer'); };
+const paint = async app => { app.call('paintRest'); await new Promise(done => setImmediate(done)); await app.call('renderPlayer'); };
+// How often the phone has buzzed.
+const listen = app => app.run('globalThis.buzzes = 0, navigator.vibrate = () => { buzzes++; return true; }, 0', 'restBeep');
+const heard = app => app.run('buzzes', 'restBeep');
 const logged = app => (app.get('overloadLog')[WED] || {});
 // A lift's sets, up to and with the last one.
 const finishLift = async app => { const { most, done } = await sets(app); for(let i = done; i < most; i++){ await setDone(app); if(i < most - 1) await skipRest(app); } };
@@ -186,7 +189,71 @@ test('fewer sets than are done ask for no more', async () => {
   assert.equal(await isTicked(app, lift), true);
 });
 
+test('Resume goes on with the exercise that was begun last, and says so', async () => {
+  const app = await openWed(), [first, second] = await lifts(app);
+  await start(app, first.key);
+  await setDone(app);
+  await jump(app, second.key);
+  await setDone(app);
+  const { d, parts } = await today(app);
+  assert.equal(app.call('mainAction', d, parts).label, 'Resume: ' + second.name, 'although the warm-up is not ticked');
+  await start(app);
+  assert.equal(await at(app), second.key);
+  await jump(app, first.key);
+  await skipRest(app);
+  await undo(app);
+  await jump(app, second.key);
+  await finishLift(app);
+  await app.call('finishLog', false);
+  const after = await today(app);
+  assert.equal(app.call('mainAction', after.d, after.parts).label, 'Resume: warm-up', 'nothing is half done');
+});
+test('a reload during a lift after practice stays with the lift', async () => {
+  const app = await openWed();
+  await app.setGame(WED, 3);
+  const page = (await today(app)).pages.find(p => p.rows[0].catKey === 'posterior_chain_prehab');
+  await start(app);
+  while(await at(app) !== 'session') await setDone(app);
+  await setDone(app);
+  app.call('saveCount', page.rows[0], 1);
+  app.call('setPlayerAt', null);   // as a reload leaves it
+  assert.equal(await at(app), page.key);
+  const { d, parts } = await today(app);
+  assert.doesNotMatch(app.call('mainAction', d, parts).label, /^Start/);
+});
+test('Undo says and does the same thing', async () => {
+  const app = await openWed(), [first, second] = await lifts(app);
+  await start(app, second.key);
+  await setDone(app);
+  await skipRest(app);
+  await jump(app, first.key);
+  await allDone(app);
+  typeWeight(app, first.rows[0], 25);
+  await app.call('finishLog', true);
+  assert.equal(await at(app), second.key);
+  assert.match(await inPlayer(app, 'return playerDockHtml(n, p, !!undo);'), new RegExp('Undo ' + first.name));
+  await undo(app);
+  assert.deepEqual([await at(app), await isTicked(app, first), logged(app)], [first.key, false, {}]);
+  await jump(app, second.key);
+  assert.match(await pageText(app), /Undo set 1/);
+  await undo(app);
+  assert.equal((await sets(app)).done, 0);
+});
+test('Undo after the lift was unticked elsewhere does nothing', async () => {
+  const app = await openWed(), [lift] = await lifts(app), slot = JSON.stringify(lift.rows[0].slotKey);
+  await inPlayer(app, `await takeBack({ date: n.d.dateStr, slots: [${slot}], skips: [], count: 1 });`);
+  assert.equal(await isTicked(app, lift), false);
+});
+
 // ---------- a range ----------
+test('a range that is skipped or ticked asks for no more sets, and doesn\'t say how many were done', async () => {
+  const app = await open({ tier: 'advanced', foundationStart: '2025-01-06' }), page = (await today(app)).pages.find(p => p.rows[0].color === 'red');
+  const buttons = change => inPlayer(app, `const page = { ...n.pages.find(x => x.key === ${JSON.stringify(page.key)}) }; page.rows = [{ ...page.rows[0], ex: { ...findExercise('r1') } }]; saveCount(page.rows[0], 4); ${change} return playerDockHtml(n, page, false) + '|' + playerPageHtml(n, page);`);
+  app.run('globalThis.findExercise = findExercise, 0', 'findExercise');
+  assert.match(await buttons(''), /Finish at 4.*Set done/);
+  assert.doesNotMatch(await buttons('skipToday(page.rows);'), /Finish at 4|Set done/);
+  assert.doesNotMatch(await buttons('page.rows[0].checked = true;'), /Finish at 4|Set done|6 of 6/);
+});
 test('from its low end a range can stop, and neither button pushes the player on', async () => {
   const app = await openWed(), text = done => { const s = { least: 4, most: 6, amount: '', done }; return [words(app.call('setsHtml', s)).trim(), app.call('isEnough', s)]; };
   assert.deepEqual([0, 3, 4, 5, 6].map(text), [['Set 1 of 4 to 6', false], ['Set 4 of 4 to 6', false], ['Set 5 of 6, only if you are still fresh', true], ['Set 6 of 6, only if you are still fresh', true], ['', false]]);
@@ -274,6 +341,41 @@ test('a rest stops when its exercise is no longer asked for', async () => {
   await app.tick(WED);
   await app.call('checkRest');
   assert.ok(app.get('restTimer'));
+});
+test('a rest never ends with a beep for work that has gone, even before anything is drawn again', async () => {
+  for(const [name, change, beeps] of [['nothing changed', () => {}, 1], ['pain', app => app.call('logCheckIn', WED, { ...app.get('DEFAULT_READINESS'), feel: 1, freshness: 3, soreWhere: 'leg', cause: 'pain' }), 0], ['skipped', (app, r) => app.call('skipToday', [r]), 0]]){
+    const app = await openWed(), [lift] = await lifts(app);
+    clock(app, WED, 0);
+    await start(app, lift.key);
+    await setDone(app);
+    await change(app, lift.rows[0]);
+    listen(app);
+    clock(app, WED, 90);
+    app.call('paintRest'); await new Promise(done => setImmediate(done));
+    assert.equal(heard(app), beeps, name);
+    assert.equal(app.get('restTimer'), null, name);
+  }
+});
+test('a rest ends quietly while the player says what hurts', async () => {
+  const app = await openWed(), [lift] = await lifts(app);
+  clock(app, WED, 0);
+  await start(app, lift.key);
+  await setDone(app);
+  app.run('sheet = { kind: "hurts" }, 0', 'openPlayerSheet');
+  assert.equal(app.run('player.quiet()', 'endRest'), true);
+  app.run('sheet = null, 0', 'openPlayerSheet');
+  assert.equal(app.run('player.quiet()', 'endRest'), false);
+});
+test('Today and Plan end a rest for work that has gone when they are drawn', async () => {
+  for(const draw of ['renderDay', 'renderDays']){
+    const app = await openWed(), [lift] = await lifts(app);
+    await start(app, lift.key);
+    await setDone(app);
+    app.call('setDayViewDate', WED);
+    await app.tick(WED, r => r.slotKey === lift.rows[0].slotKey);
+    await app.run(draw + '().then(() => 0, () => 0), 0', draw); await new Promise(done => setTimeout(done, 50));
+    assert.equal(app.get('restTimer'), null, draw);
+  }
 });
 test('skipping what hurts ends its rest', async () => {
   const app = await openWed(), [lift] = await lifts(app);

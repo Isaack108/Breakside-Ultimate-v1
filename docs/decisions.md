@@ -18,9 +18,10 @@ Decided 2026-12-29, in Phase 4's thirteenth pull request ([plan](plans/phase-4-p
 - **The last set ticks the lift, and then the page asks for the weight.** Closing the app there loses only the weight. Push-ups and glute bridges aren't asked, unless one was logged before. With different weights, the page says to save the heaviest: there is still one entry per lift.
 - **"Did anything hurt?" comes after the last set,** and the set counts whatever the answer is.
 - **The first set settles the day, as a tick does,** so a change of schedule can't rewrite a workout that has begun.
-- **Sets and a running rest stay on that device for the day.** The tick replaces the count, so unticking a lift starts it at set 1. A swap starts at set 1 too, and swapping back finds the sets that were done.
-- **A rest ends when its exercise is no longer asked for:** skipped, stopped, ticked, swapped, or taken out by a limit or an Easy day. No beep may call a player back to work that hurt.
+- **Sets and a running rest stay on that device for the day.** Finishing a lift in the player clears its count, so unticking it starts at set 1. A tick on Today keeps the count, which is kinder after a mis-tap. A swap starts at set 1 too, and swapping back finds the sets that were done.
+- **A rest ends when its exercise is no longer asked for:** skipped, stopped, ticked, swapped, or taken out by a limit or an Easy day. No beep may call a player back to work that hurt, so the app looks at the day again right before it beeps. While *Something hurts?* or the limits are open, it stays silent.
 - **Today keeps its main button while a rest runs,** with the timer above it. The timer used to take its place, which left no way back into the player.
+- ***Resume* goes on with the exercise that was begun last,** and its rest, before anything that was jumped past. A lift that was begun after a practice counts as the practice being over.
 - **After a reload the rest ends without a sound** until the player taps something. Browsers only allow sound after a tap.
 
 ### The player does the workout one page at a time, and Today's button only opens it

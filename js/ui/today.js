@@ -22,7 +22,7 @@ import { limitsBannerHtml } from './limits.js';
 import { glideTo, watch } from './motion.js';
 import { showTab, updateTabBadge } from './panels.js';
 import { newVersionHtml, noticeSlotHtml, wireNotice } from './notices.js';
-import { startPlayer } from './player.js';
+import { checkRest, startPlayer } from './player.js';
 import { mainButtonHtml, nextStopHtml, partsListHtml, shownIf, wireMainButton, wirePartsList } from './parts-list.js';
 import { adviceHtml } from './readiness.js';
 import { barbellsCardHtml, wireBarbells } from './lifting.js';
@@ -244,5 +244,6 @@ export async function renderDay(){
   updateTabBadge();
   celebrate(el, d, rows);
   play();
+  await checkRest();
   return d;
 }

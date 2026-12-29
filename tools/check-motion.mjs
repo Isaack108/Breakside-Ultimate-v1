@@ -160,6 +160,15 @@ check('a rest goes on with the player closed, on another page and after a reload
   await page.reload(); await page.waitForSelector('.day-title'); await sleep(300); is(await page.locator('.hp-rest-bar').isVisible(), true, 'whether the bar is there after a reload');
   await play(page); is(await onPage(page), lift, 'the page'); is(await resting(page), 1, 'the number of discs');
 });
+check('a rest ends as soon as Today says that something hurts, or has the lift ticked', {}, async page => {
+  const bars = () => page.locator('.hp-rest-bar.show').count();
+  await play(page); await done(page); await once(page); await page.click('#player-close'); await settle(page); await sleep(SETTLED); is(await bars(), 1, 'the number of bars');
+  await page.locator(BOX).nth(1).click(); await settle(page); await sleep(200); is(await bars(), 0, 'the number of bars once it is ticked');
+  await page.locator(BOX).nth(1).click(); await settle(page); await sleep(SETTLED); await play(page); await tapIn(page, await page.locator('#player-skip-rest').count() ? '#player-skip-rest' : '#player-undo'); await once(page);
+  await page.click('#player-close'); await settle(page); await sleep(SETTLED); is(await bars(), 1, 'the number of bars after another set');
+  for(const [q, v] of [['feel', 1], ['freshness', 2], ['soreWhere', 'leg'], ['cause', 'pain']]){ await page.click(ANSWER(q, v)); await settle(page); await sleep(100); }
+  is(await bars(), 0, 'the number of bars after a check-in with pain');
+});
 check('Something hurts? during a rest ends it', {}, async page => {
   await play(page); await done(page); await once(page);
   await openSheet(page, '#player-hurts'); await page.click('#player-sheet [data-skip]'); await settle(page); await sleep(SETTLED);

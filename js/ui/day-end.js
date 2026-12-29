@@ -41,10 +41,10 @@ export const stopForToday = () => noteHurt({ stopped: true });
 export const carryOn = () => noteHurt({ stopped: false });
 export const hasStopped = d => d.dateStr === todayStr && !!(hurtToday() || {}).stopped;
 // By its place and its exercise, so that a swap is asked for.
-const skipId = r => r.slotKey + ' ' + r.ex.id;
-export const isSkippedToday = (d, r) => d.dateStr === todayStr && !r.checked && ((hurtToday() || {}).skipped || []).indexOf(skipId(r)) >= 0;
+export const exerciseToday = r => r.slotKey + ' ' + r.ex.id;
+export const isSkippedToday = (d, r) => d.dateStr === todayStr && !r.checked && ((hurtToday() || {}).skipped || []).indexOf(exerciseToday(r)) >= 0;
 export function skipToday(rows, on = true){
-  const ids = rows.map(skipId), skipped = ((hurtToday() || {}).skipped || []).filter(id=>ids.indexOf(id) < 0).concat(on ? ids : []);
+  const ids = rows.map(exerciseToday), skipped = ((hurtToday() || {}).skipped || []).filter(id=>ids.indexOf(id) < 0).concat(on ? ids : []);
   // Taken back at once, it was a mis-tap.
   if(!skipped.length && (hurtToday() || {}).stopped === undefined) metaSet('hurtToday', null); else noteHurt({ skipped });
 }
@@ -55,6 +55,24 @@ export const endsPlain = d => {
     limits().since === d.dateStr || settings.limitsRaisedOn === d.dateStr;
 };
 
+// ---------- sets done ----------
+// How many sets of an exercise are done, on this device and for today only, with the one touched last at the end. The
+// player drops the count once the exercise is ticked there. A swap starts again, and going back doesn't.
+const countsToday = () => { const said = metaGet('setsToday', null); return said && said.on === todayStr ? said.done || {} : {}; };
+export const countOf = r => countsToday()[exerciseToday(r)] || 0;
+export function saveCount(r, n){
+  const done = Object.assign({}, countsToday());
+  delete done[exerciseToday(r)];
+  if(n > 0) done[exerciseToday(r)] = n;
+  metaSet('setsToday', Object.keys(done).length ? { on: todayStr, done } : null);
+}
+export const hasBegun = (d, r) => d.dateStr === todayStr && !r.checked && !isSkippedToday(d, r) && countOf(r) > 0;
+// Where to go on, of these parts or pages: the exercise that was begun last, or else the first one.
+export function nextOf(d, items){
+  const order = Object.keys(countsToday()), at = x => Math.max(-1, ...x.rows.filter(r=>hasBegun(d, r)).map(r=>order.indexOf(exerciseToday(r))));
+  return items.reduce((best, x)=>at(x) > at(best) ? x : best, items[0]) || null;
+}
+
 // ---------- what is left ----------
 const isPartDone = p => p.done === p.total;
 const isAsked = (d, p) => p.rows.some(r=>!r.checked && !isSkippedToday(d, r));
@@ -62,7 +80,7 @@ export const isBeforeSession = p => p.key.indexOf('before') === 0;
 // Mobility is optional, but it is the warm-up of a day that is only easy work.
 export const opensDay = (d, parts) => parts.find(p=>p.key === 'mobility' && (isEasyDay(d) || !parts.some(x=>/^(?:warm-up|landings|before)/.test(x.key)))) || null;
 // Whether the practice or game is over: these, a lift's own warm-up among them, are never done before it. Ankles and arm care can be, in the morning.
-export const sessionOver = (d, parts) => !!d.session && parts.some(p=>p.rows.some(r=>r.checked && (r.catKey === HAMSTRING_CAT || r.color === 'orange' || r.catKey === 'warm_up')));
+export const sessionOver = (d, parts) => !!d.session && parts.some(p=>p.rows.some(r=>(r.checked || hasBegun(d, r)) && (r.catKey === HAMSTRING_CAT || r.color === 'orange' || r.catKey === 'warm_up')));
 // The parts the app asks for that aren't done or skipped, in order. Recovery never is, nor is mobility once other work has
 // started. A practice day near a tournament still has a throwing drill, but the advice there is to add nothing.
 export function workLeft(d, parts){
@@ -84,8 +102,8 @@ export function dayEnd(d, rows){
 }
 // The first exercise that isn't ticked, in Plan's list. A practice or game day has none: only Today shows when it is.
 export function nextUp(d, rows){
-  const part = isTrainingToday(d) && asksForWork(d) && workLeft(d, partsOf(d, rows))[0];
-  return part ? part.rows.find(r=>!r.checked && !isSkippedToday(d, r)).slotKey : null;
+  const part = isTrainingToday(d) && asksForWork(d) && nextOf(d, workLeft(d, partsOf(d, rows)));
+  return part ? (part.rows.find(r=>hasBegun(d, r)) || part.rows.find(r=>!r.checked && !isSkippedToday(d, r))).slotKey : null;
 }
 
 // ---------- a finished day ----------

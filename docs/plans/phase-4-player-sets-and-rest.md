@@ -37,7 +37,7 @@
 - **When a check-in or a limit cuts the sets** below what is done, the button says *All sets done* and finishes the exercise. Nothing asks for more.
 - **A swap starts at set 1,** and going back finds the sets that were done.
 - **The first set settles the day, as a tick does,** so a change of schedule in the middle of a workout can't rewrite it. It scores nothing and doesn't reach another device.
-- **The tick replaces the count.** Once a lift is ticked its count is deleted, so unticking it on Today starts at set 1. *Undo* in the player goes back to the set before the last.
+- **The player's tick replaces the count,** so unticking the lift starts at set 1. A tick on Today keeps the count. *Undo* in the player goes back to the set before the last.
 - **A tap in the half second after the page changes by itself does nothing,** so a finger on *Skip rest* when the rest ends can't count the next set.
 - **A lift that is half done has *Log weight* as well,** for someone who stops there.
 - **What was typed in the log is lost by a reload,** as on Today. The lift stays ticked.
@@ -57,6 +57,10 @@
 
 - **Max Velocity Sprints name no distance,** because their dose has none.
 - **The rest bar on Today keeps the exercise's name.** A rest started by hand can be for another exercise than the one on the button.
+
+## What the change review found
+
+A rest went on after a check-in with pain on Today, because only the player looked at the day again. Now Today and Plan do too, and so does the timer itself right before it beeps. Also fixed: *Undo* named one thing and undid another, *Resume* and a reload left the lift in progress, a skipped range still asked for sets, a finished range said six of six, *Undo* after unticking crashed, and the sound didn't come back after a reload.
 
 ## Tests
 

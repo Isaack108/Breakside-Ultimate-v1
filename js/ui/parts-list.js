@@ -11,7 +11,7 @@ import { PAIN_GATE_NOTE } from '../engine/speed.js';
 import { returnNotes } from '../engine/time-away.js';
 import { tickRows } from '../engine/week.js';
 import { scoreOn } from '../engine/scoring.js';
-import { asksForWork, isBeforeSession, isSkippedToday, kindOfDay, opensDay, sessionOver, tapped, workLeft } from './day-end.js';
+import { asksForWork, isBeforeSession, isSkippedToday, kindOfDay, nextOf, opensDay, sessionOver, tapped, workLeft } from './day-end.js';
 import { isOrderOnly, liftsALimit, mainAction, offPath, splitDose } from './day-words.js';
 import { $, $$, toast } from './dom.js';
 import { exerciseKey, openExercise, refreshExercise } from './exercise-sheet.js';
@@ -119,7 +119,7 @@ export const partsListHtml = (d, rows, parts) => onDay(d.dateStr, ()=>{
   const path = opens ? [opens].concat(own) : own, cut = at + (opens ? 1 : 0), rest = parts.filter(p=>path.indexOf(p) < 0), over = sessionOver(d, parts);
   // Between the warm-up and the work after it, what comes next is the session itself.
   const left = asksForWork(d) ? workLeft(d, parts) : null, openNow = openKey(d, parts), after = path.slice(cut);
-  const atSession = !!left && !!d.session && !over && !left.some(isBeforeSession) && !after.some(p=>p.key === openNow) && (!after.length || after.some(p=>p.done < p.total)), next = !left || atSession || offersRest(d, parts) ? null : (left[0] || {}).key;
+  const atSession = !!left && !!d.session && !over && !left.some(isBeforeSession) && !after.some(p=>p.key === openNow) && (!after.length || after.some(p=>p.done < p.total)), next = !left || atSession || offersRest(d, parts) ? null : (nextOf(d, left) || {}).key;
   const items = path.map(p=>partHtml(d, p, { next: p.key === next }));
   if(d.session) items.splice(cut, 0, sessionHtml(d, rows, over, atSession));
   return (items.some(Boolean) ? '<ol class="stops">' + items.join('') + '</ol>' : '') +

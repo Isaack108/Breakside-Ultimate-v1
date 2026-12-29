@@ -2,8 +2,8 @@
 // the rest between them, and for the weight afterwards. js/ui/player.js draws the page and handles its taps.
 import { isBodyweight } from '../engine/lifting.js';
 import { HAMSTRING_CAT } from '../engine/practice.js';
-import { metaGet, metaSet } from '../storage/local.js';
 import { todayStr } from '../storage/state.js';
+import { countOf, exerciseToday } from './day-end.js';
 import { splitDose } from './day-words.js';
 import { HOW_HARD } from './effort.js';
 import { restDiscHtml } from './rest-timer.js';
@@ -22,22 +22,12 @@ export function setsIn(r, vol){
 }
 
 // ---------- how many are done ----------
-// On this device and for today only. The tick is what says that an exercise is done, so its count goes with it.
-// By place and exercise, so that a swap starts again and going back doesn't.
-export const setsKey = r => r.slotKey + ' ' + r.ex.id;
-const countsToday = () => { const said = metaGet('setsToday', null); return said && said.on === todayStr ? said.done || {} : {}; };
-// A rest is also for one day.
-export const restKey = r => todayStr + ' ' + setsKey(r);
-export const countOf = r => countsToday()[setsKey(r)] || 0;
-export function saveCount(r, n){
-  const done = Object.assign({}, countsToday());
-  if(n > 0) done[setsKey(r)] = n; else delete done[setsKey(r)];
-  metaSet('setsToday', Object.keys(done).length ? { on: todayStr, done } : null);
-}
+// js/ui/day-end.js counts them. A rest is for one exercise on one day.
+export const restKey = r => todayStr + ' ' + exerciseToday(r);
 // The sets of an exercise with how many are done. A check-in or a limit can leave fewer than that.
 export function setsNow(d, r, vol){
   const sets = setsIn(r, vol);
-  return sets && Object.assign(sets, { done: r.checked ? sets.most : d.dateStr === todayStr ? Math.min(countOf(r), sets.most) : 0 });
+  return sets && Object.assign(sets, { done: r.checked ? sets.most : d.dateStr === todayStr ? Math.min(countOf(r), sets.most) : 0, ticked: !!r.checked });
 }
 // "1 of 3 sets done", for Today and the whole workout, or ''.
 export function setsSoFar(d, r, vol){
@@ -46,7 +36,6 @@ export function setsSoFar(d, r, vol){
 }
 // A range has enough at its low end. The player can stop there.
 export const isEnough = sets => !!sets && sets.done >= sets.least && sets.done < sets.most;
-export const hasBegun = (d, rows) => d.dateStr === todayStr && rows.some(r=>!r.checked && countOf(r) > 0);
 
 // ---------- what the page shows ----------
 const nextSet = ({ least, most, done }) => 'Set ' + (done + 1) + ' of ' + (done < least && least < most ? least + ' to ' + most : most) + (done >= least ? ', only if you are still fresh' : '');
@@ -54,8 +43,8 @@ export function marksHtml({ least, most, done }){
   return '<div class="set-marks" role="img" aria-label="' + done + ' of ' + most + (most === 1 ? ' set' : ' sets') + ' done">' +
     Array.from({ length: most }, (_, i)=>'<span class="set-mark' + (i >= least ? ' extra' : '') + (i === done ? ' next' : '') + '"><i data-bar="set ' + i + '" style="width:' + (i < done ? 100 : 0) + '%"></i></span>').join('') + '</div>';
 }
-// Under the dose. One set needs no counting.
-export const setsHtml = sets => sets.most === 1 ? '' : '<div class="player-sets" data-part="sets">' + (sets.done < sets.most ? '<b>' + nextSet(sets) + '</b>' : '') + marksHtml(sets) + '</div>';
+// Under the dose. One set needs no counting, and a range that is ticked doesn't say how many were done.
+export const setsHtml = sets => sets.most === 1 || (sets.ticked && sets.least < sets.most) ? '' : '<div class="player-sets" data-part="sets">' + (sets.done < sets.most ? '<b>' + nextSet(sets) + '</b>' : '') + marksHtml(sets) + '</div>';
 // The disc, with what comes after it.
 export const restHtml = sets => '<div class="player-rest" data-part="rest">' + restDiscHtml() + '</div>' +
   '<div class="player-sets" data-part="sets"><b>Next: ' + nextSet(sets).replace('Set', 'set') + '</b>' + (sets.amount ? '<span>' + sets.amount + '</span>' : '') + marksHtml(sets) + '</div>';

@@ -7,8 +7,7 @@ import { sessionOn } from '../engine/calendar.js';
 import { equipmentNeeded, hasGym, needsField, onDay } from '../engine/equipment.js';
 import { isEasyScale } from '../engine/readiness.js';
 import { THROWING_CAT } from '../engine/throwing.js';
-import { asksForWork, hasStopped, isBeforeSession, kindOfDay, restComesFirst, sessionOver, workLeft } from './day-end.js';
-import { hasBegun } from './player-sets.js';
+import { asksForWork, hasBegun, hasStopped, isBeforeSession, kindOfDay, nextOf, restComesFirst, sessionOver, workLeft } from './day-end.js';
 
 // ---------- the day ----------
 const rowsOf = (rows, color) => rows.filter(r=>r.color === color);
@@ -95,7 +94,7 @@ export const liftsALimit = (d, r) => (r.catKey === 'acceleration' && !!d.back &&
 export const inWords = p => p.key.indexOf('after') === 0 ? p.name.replace(/^After (?:the )?/, 'after-') + ' work' : p.rows.length > 1 || p.name !== p.rows[0].ex.name ? p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name;
 // What the button offers, or null for none: { label, wait }. It opens the player, and never ticks anything.
 export function mainAction(d, parts){
-  const next = asksForWork(d) ? workLeft(d, parts)[0] : null;
+  const next = asksForWork(d) ? nextOf(d, workLeft(d, parts)) : null;
   if(!next) return null;
   // Work after a practice or game is named by that until it has begun, and is never opened by finishing the warm-up.
   if(d.session && !isBeforeSession(next) && !sessionOver(d, parts)){
@@ -103,5 +102,5 @@ export function mainAction(d, parts){
     // Said right above the button, because a tired player reads only that.
     return { label: 'Start after-' + (game ? 'game' : 'practice') + ' work', wait: 'After ' + (game ? 'the game' : 'practice') + ', not before' };
   }
-  return { label: (parts.some(p=>(p.done || hasBegun(d, p.rows)) && (!p.optional || p.key === 'mobility')) ? 'Resume: ' : 'Start ') + (isBeforeSession(next) ? 'warm-up' : inWords(next)) };
+  return { label: (parts.some(p=>(p.done || p.rows.some(r=>hasBegun(d, r))) && (!p.optional || p.key === 'mobility')) ? 'Resume: ' : 'Start ') + (isBeforeSession(next) ? 'warm-up' : inWords(next)) };
 }

@@ -25,6 +25,7 @@ import { banner, caution, icon, levelMark, pillarIcon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
 import { fold, glideTo, watch } from './motion.js';
 import { activePanel, showTab } from './panels.js';
+import { checkRest } from './player.js';
 import { renderReadinessModal } from './readiness.js';
 import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
 import { isSwapped, openSubstitute } from './substitute.js';
@@ -321,6 +322,7 @@ export async function renderDays(){
   const today = days.find(d=>d.dateStr === todayStr);
   if(today) celebrate(el, today, rowsByDate[todayStr]);
   play();
+  await checkRest();
 }
 export function scrollToToday(smooth){
   const target = root.querySelector('.hp-day[data-date="' + todayStr + '"]');

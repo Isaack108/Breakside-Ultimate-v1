@@ -97,6 +97,7 @@ function runRest(timer){
 }
 export function addRest(){
   if(!restTimer || restTimer.done) return;
+  primeAudio();
   runRest(Object.assign(restTimer, { endAt: restTimer.endAt + 30000, total: restTimer.total + 30 }));
 }
 // Whether the player is resting between the sets of this exercise.
@@ -122,25 +123,33 @@ const shareOf = timer => Math.min(1, (moving() ? Math.max(0, timer.endAt - Date.
 export const restDiscHtml = () => '<div class="rest-big" role="timer" aria-label="Rest">' +
   '<svg viewBox="0 0 240 240" aria-hidden="true"><circle class="rim" cx="120" cy="120" r="118"/><circle class="left" id="rest-big-left" pathLength="1" cx="120" cy="120" r="97" style="stroke-dashoffset:' + (restTimer ? shareOf(restTimer) - 1 : 0) + '"/><circle class="groove" cx="120" cy="120" r="104"/><circle class="groove" cx="120" cy="120" r="92"/></svg>' +
   '<span id="rest-big-time">' + (restTimer ? fmtClock(leftOf(restTimer)) : '') + '</span></div>';
-// The player shows the end of its own rest by going on to the next set. `atEnd` gets the exercise and says whether it does.
-let atEnd = () => false;
-export function whenRestEnds(fn){ atEnd = fn; }
+// What the player says about the end of a rest it started: whether the exercise is still `wanted`, whether to be `quiet`,
+// and whether it has `shown` the end itself, by going on to the next set.
+let player = { wanted: async () => true, quiet: () => false, shown: () => false };
+export function whenRestEnds(says){ player = says; }
+async function endRest(timer){
+  timer.ending = true;
+  const wanted = !timer.of || await player.wanted(timer.of).catch(()=>true);
+  if(restTimer !== timer) return;
+  timer.ending = false;
+  if(!wanted){ stopRest(); return; }
+  if(leftOf(timer) > 0) return;   // +30 s came first
+  timer.done = true; timer.doneAt = Date.now();
+  // Only alert on time: a phone that slept through the end just shows Go.
+  if(Date.now() - timer.endAt < 3000 && !(timer.of && player.quiet())){
+    restBeep();
+    try { if(navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
+  }
+  keepAwake('rest', false);
+  metaSet('rest', null);
+  if(timer.of && player.shown()) stopRest(); else paintRest();
+}
 export function paintRest(){
   const bar = $('#hp-rest-bar');
   if(!bar) return;
   if(!restTimer){ bar.classList.remove('show', 'done'); return; }
   const left = leftOf(restTimer);
-  if(left === 0 && !restTimer.done){
-    restTimer.done = true; restTimer.doneAt = Date.now();
-    // Only alert on time: a phone that slept through the end just shows Go.
-    if(Date.now() - restTimer.endAt < 3000){
-      restBeep();
-      try { if(navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
-    }
-    keepAwake('rest', false);
-    metaSet('rest', null);
-    if(atEnd(restTimer.of)){ stopRest(); return; }
-  }
+  if(left === 0 && !restTimer.done){ if(!restTimer.ending) endRest(restTimer); return; }
   // A finished timer clears itself if nobody closes it.
   if(restTimer.done && Date.now() - restTimer.doneAt > 30000){ stopRest(); return; }
   bar.classList.add('show');
@@ -159,4 +168,8 @@ $('#hp-rest-stop').onclick = stopRest;
 document.addEventListener('visibilitychange', ()=>{ if(restTimer) paintRest(); });
 // One that was running when the app was closed.
 const keptRest = metaGet('rest', null);
-if(keptRest && keptRest.endAt > Date.now()) runRest(keptRest);
+if(keptRest && keptRest.endAt > Date.now()){
+  runRest(keptRest);
+  // Any tap will do for the sound at its end.
+  document.addEventListener('click', primeAudio, { once: true, capture: true });
+}
