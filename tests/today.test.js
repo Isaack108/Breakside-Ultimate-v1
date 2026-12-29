@@ -51,17 +51,16 @@ for(const tier of STAGES) test('nothing is lost, hidden or ticked by the wrong t
       await reach(app, date);
       if(c.checkIn) await app.checkIn(date, c.checkIn);
       const today = await on(app, date), { d, rows, parts } = today, list = drawList(app, today), sight = inSight(list);
-      // Every exercise is on the page once, with a tick, its swaps and its rest timer.
+      // Every exercise is on the page once, with a tick and a way to its sheet, which has its swaps and *This hurts* (exercise-sheet.test.js).
       assert.equal((list.match(/data-role="part-tick"/g) || []).length, parts.length, about);
       assert.equal((list.match(/data-role="drill-tick"/g) || []).length, parts.filter(p => p.total > 1).reduce((n, p) => n + p.total, 0), about);
-      assert.equal((list.match(/data-role="swap-select"/g) || []).length, rows.length, about + ': swaps');
-      assert.equal((list.match(/data-skip-ex=/g) || []).length, rows.length, about + ': This hurts');
+      assert.equal((list.match(/data-role="exercise-open"/g) || []).length, rows.length, about + ': one way to each sheet');
       assert.equal((list.match(/data-load-panel=/g) || []).length, rows.filter(r => r.color === 'orange').length, about + ': weights');
       // Every note the week shows is here too. The ones that keep a player safe need no tap.
       for(const [, note] of app.call('exerciseRowsHtml', d, rows).matchAll(/<div class="(?:hp-ex-tip|caution)">(.*?)<\/div>(?=<div|<\/div>)/g)){
         // What the path shows by its order isn't said again.
         const text = words(app.call('offPath', plainText(note.replace(/<[^>]*>/g, '')))), order = rows.some(r => r.orderNote && words(r.orderNote) === text) && app.call('isOrderOnly', text);
-        assert.ok((order ? words(list) : sight).includes(text), about + ': "' + text + '"');
+        assert.ok((order ? words(app.sheets(d, rows)) : sight).includes(text), about + ': "' + text + '"');
         seen.add(text);
       }
       // The button only ever does what it says, and never lifts a safety limit.

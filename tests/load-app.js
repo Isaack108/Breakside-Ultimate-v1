@@ -142,6 +142,12 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
     },
     // `kind` is 'game' for a game; without it the day is a practice.
     setGame: async (date, level, kind) => { await reach('loadDateStatus')(date); await reach('saveDateStatus')(date, { level, ...(kind ? { kind } : {}), off: false }); },
+    // What a row's sheet lists as swaps, as ids. `offered` is every one in a week.
+    swaps: (d, rows, r) => copy(reach('swapChoices')(d, r, rows)).map(x => x.ex.id),
+    offered: week => week.days.flatMap(d => week.rowsByDate[d.dateStr].flatMap(r => app.swaps(d, week.rowsByDate[d.dateStr], r))),
+    // The sheets of these rows, on a day that may have more. `page` is a day's rows in the week, and their sheets.
+    sheets: (d, rows, only = rows) => only.map(r => reach('exerciseSheetHtml')(d, rows, r, { rest: true })).join(''),
+    page: (d, rows) => reach('exerciseRowsHtml')(d, rows) + app.sheets(d, rows),
     // The day control: a practice or a game (`kind`) at a level, or 0 for a training day.
     tapLevel: (date, level, kind) => reach('changeDay')(date, { level, kind, off: false }),
     // Swapping a day's work, as the dialog does. null clears the swap.

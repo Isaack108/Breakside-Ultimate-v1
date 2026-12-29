@@ -375,21 +375,21 @@ test('full-speed cuts take the place of moderate ones, which stay as a swap', as
   for(let i = 0; i < 6; i++){
     const w = await app.openWeek(add(MON, 7 * i));
     assert.ok(!idsIn(w).includes('r10'), 'week ' + i);
-    for(const d of w.days) if(rows(w, d.dateStr).some(r => r.ex.id === CUTS)) html.push([d.dateStr, rows(w, d.dateStr).find(r => r.ex.id === CUTS).slotKey, app.call('exerciseRowsHtml', d, rows(w, d.dateStr))]);
+    for(const d of w.days) if(rows(w, d.dateStr).some(r => r.ex.id === CUTS)) html.push([d.dateStr, rows(w, d.dateStr).find(r => r.ex.id === CUTS).slotKey, app.sheets(d, rows(w, d.dateStr))]);
   }
   const [date, slot, text] = html[0];
-  assert.match(text, /value="r10"/);
+  assert.match(text, /data-swap="r10"/);
   app.set("overridesCache['" + date + "']", { [slot]: 'r10' });
   assert.ok(idsIn(await app.openWeek(app.call('mondayOf', date))).includes('r10'));
   await app.setLimits({ areas: { speed: 'skip' } });
   assert.ok(app.call('catsFor', 'red').find(c => c.key === 'multidirectional_cod').list.some(x => x.id === 'r10'), 'a limit on top speed gives the moderate ones back');
 });
 
-test('swap menus offer nothing whose step has not opened', async () => {
+test('no swap is one whose step has not opened', async () => {
   const app = await build(), w = await app.openWeek(MON);
-  const html = w.days.map(d => app.call('exerciseRowsHtml', d, rows(w, d.dateStr))).join('');
-  for(const id of [...ONE_LEG, ...FAST, CUTS, TURNS]) assert.ok(!html.includes('value="' + id + '"'), id);
-  for(const id of TWO_FEET) assert.ok(html.includes('value="' + id + '"'), id);
+  const html = w.days.map(d => app.page( d, rows(w, d.dateStr))).join('');
+  for(const id of [...ONE_LEG, ...FAST, CUTS, TURNS]) assert.ok(!html.includes('data-swap="' + id + '"'), id);
+  for(const id of TWO_FEET) assert.ok(html.includes('data-swap="' + id + '"'), id);
 });
 
 // ---------- between stages ----------

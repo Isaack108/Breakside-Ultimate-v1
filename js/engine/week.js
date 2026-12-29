@@ -47,6 +47,9 @@ const isLift = catKey => LIFT_KINDS.indexOf(catKey) >= 0;
 const easeTimes = (rows, d) => rows.map(r=>TRAINABLE.indexOf(r.color) < 0 || setShare(d, r) === 1 ? r
   : Object.assign({}, r, { ex: Object.assign({}, r.ex, { timeShare: (r.ex.timeShare || 1) * setShare(d, r) }) }));
 
+// Each exercise's sets, reps and note for that day, before any check-in.
+export const doseDay = (rows, d) => easeTimes(doseTopUp(doseRepeats(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(rows, d), d), d), d), d), d), d)), d);
+
 // ---------- build the week's exercise rows ----------
 // Rows are built once for the whole week so exercise rotation stays consistent
 // across days, then displayed in the session's CNS/energy-system order so the
@@ -108,17 +111,16 @@ function buildWeekRows(days, asGym){
   const finishRows = (d, rows)=>{
     const swaps = overridesCache[d.dateStr] || {}, noteUnused = r=>{ if(swaps[r.slotKey] && swaps[r.slotKey] !== r.ex.id) r.not = swaps[r.slotKey]; };
     rows.forEach(noteUnused);
-    const dose = list => easeTimes(doseTopUp(doseRepeats(doseLifts(doseSpeed(doseThrowing(doseSession(doseJumps(doseLanding(list, d), d), d), d), d), d), d)), d);
     // Hard work next to a hard day never joins a new plan. A day that was already started or
     // locked keeps its plan, and what no longer fits is taken out on top of it.
     const clear = clearOfHardDays(d, rows);
-    d.fullRows = dose(d.plan ? rows : clear);
+    d.fullRows = doseDay(d.plan ? rows : clear, d);
     const cleared = !!d.plan && clear !== rows, gone = cleared ? rows.filter(r=>clear.indexOf(r) < 0) : [];
     d.tookThrows = gone.some(r=>isHardThrow(r.ex));
     d.tookLate = gone.some(r=>leftForTaper(d, r));
     d.tookHard = gone.some(r=>!isHardThrow(r.ex) && !leftForTaper(d, r));
     d.planned = d.counts;
-    out[d.dateStr] = checkFlying(d, applyCheckIn(d, cleared ? dose(clear) : d.fullRows));
+    out[d.dateStr] = checkFlying(d, applyCheckIn(d, cleared ? doseDay(clear, d) : d.fullRows));
     out[d.dateStr].forEach(noteUnused);
     d.counts = countsLeft(d, out[d.dateStr]);
   };

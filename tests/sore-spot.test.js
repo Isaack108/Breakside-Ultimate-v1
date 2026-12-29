@@ -15,7 +15,9 @@ const open = (settings2, now = MON) => openApp({ now: now + 'T09:00', seed: sett
 const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.noticeNewDay(); };
 const ids = (w, date) => idsOn(w, date).split(' ').filter(Boolean);
 const day = (w, date) => w.days.find(d => d.dateStr === date);
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), w.rowsByDate[date]);
+// The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
+const everything = (app, w, date) => app.page( day(w, date), w.rowsByDate[date]);
 const others = (w, date) => Object.fromEntries(Object.entries(w.rowsByDate).filter(([d]) => d !== date)
   .map(([d, rows]) => [d, rows.filter(r => !NORDICS.includes(r.ex.id)).map(r => r.ex.id + ' ' + r.ex.vol).join(', ')]));
 
@@ -99,7 +101,7 @@ test('a sore spot takes out sprints, jumps, cuts and Nordics and keeps the rest'
   assert.equal(idsOn(w, MON), 'g15 s2 g13');
   assert.equal(day(w, MON).counts.red, 0);
   assert.equal(day(w, MON).readinessScale.scale, 1);
-  assert.doesNotMatch(html(app, w, MON), /trimmed from/, 'what stays is full size');
+  assert.doesNotMatch(everything(app, w, MON), /trimmed from/, 'what stays is full size');
   const lifts = await open();
   await goTo(lifts, WED);
   const before = ids(await lifts.openWeek(MON), WED);
@@ -120,7 +122,7 @@ test('no sore-spot day has sprints, jumps, cuts or Nordics, in any tier, phase o
         for(const d of w.days){
           const rows = w.rowsByDate[d.dateStr], about = [tier, seasonPhase, d.dateStr, JSON.stringify(answers)].join(' ');
           for(const r of rows) assert.ok(!sprintsJumpsOrCuts(r.ex.id) && !NORDICS.includes(r.ex.id), about + ': ' + r.ex.id);
-          for(const [, id] of html(app, w, d.dateStr).matchAll(/<option value="(\w+)"/g)) assert.ok(!sprintsJumpsOrCuts(id) && !NORDICS.includes(id), about + ': swap ' + id);
+          for(const id of rows.flatMap(r => app.swaps(d, rows, r))) assert.ok(!sprintsJumpsOrCuts(id) && !NORDICS.includes(id), about + ': swap ' + id);
           assert.equal(new Set(rows.map(r => r.ex.id)).size, rows.length, about + ': an exercise twice');
           if(answers === SPOT) for(const c of ['orange', 'blue']) assert.equal(rows.some(r => r.color === c), full[d.dateStr].some(r => r.color === c), about + ': ' + c);
           if(full[d.dateStr].length && d.cls === 'open') assert.ok(rows.length, about + ': nothing left');
@@ -156,11 +158,12 @@ test('soreness all over leaves the plan as it was, and in the upper body changes
 
 test('the warm-up is easy running with nothing sideways, and says why', async () => {
   const app = await open();
-  assert.doesNotMatch(html(app, await app.openWeek(MON), MON), /sore spot/i);
+  assert.doesNotMatch(everything(app, await app.openWeek(MON), MON), /sore spot/i);
   await app.checkIn(MON, SPOT);
   const page = html(app, await app.openWeek(MON), MON);
   assert.match(page, /For your sore spot: easy running under 70%, no build-ups and nothing sideways/);
-  assert.ok(page.includes(app.call('esc', app.get('EASY_WARM_UP_STEP'))) && page.includes(app.call('esc', app.get('STRAIGHT_WARM_UP_STEP'))), 'the how-to matches');
+  const sheets = everything(app, await app.openWeek(MON), MON);
+  assert.ok(sheets.includes(app.call('esc', app.get('EASY_WARM_UP_STEP'))) && sheets.includes(app.call('esc', app.get('STRAIGHT_WARM_UP_STEP'))), 'the how-to matches');
 });
 
 test('the day says what the sore spot took out', async () => {

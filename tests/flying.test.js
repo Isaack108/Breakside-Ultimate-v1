@@ -73,7 +73,7 @@ test('Advanced never gets them, and nobody is offered them as a swap', async () 
   for(let i = 0; i < 6; i++) assert.deepEqual(flyingDays(await adv.openWeek(add(MON, 7 * i))), []);
   for(const app of [adv, await trained({ weeks: 2 })]){
     const w = await app.openWeek(MON);
-    for(const d of w.days) assert.doesNotMatch(app.call('exerciseRowsHtml', d, w.rowsByDate[d.dateStr]), new RegExp('<option value="' + FLYING));
+    assert.ok(!app.offered(w).includes(FLYING));
   }
 });
 

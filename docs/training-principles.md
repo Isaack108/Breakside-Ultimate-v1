@@ -157,8 +157,8 @@ A 20 m run-in, 10 m fast but relaxed, and about 4 minutes between runs: the repo
 - **Tempo runs are easy, under 70% of top speed.** The report says to avoid 70–95% (section 2 [A/B]).
 - **Every stage has the same conditioning,** apart from [repeat sprints](#repeat-sprints) and, in Advanced, point-length repeats. In pre-season it is small-sided games and the bike. In-season it is tempo or the bike, since practices already supply the games.
 - **No shuttles in any stage.** Three shuttle ladders have about 28–42 turns of 180° done tired. The report wants few and fresh ones (section 2 [syn]), and 5-10-5s supply 4–12.
-- **Nobody to play small-sided games with?** After 4 trained weeks the swap menu offers 2 sets of 5 x 20 m, straight and relaxed. The planner never picks it by itself.
-- **No bike today?** Every bike session's swap menu offers a run that needs no equipment and isn't already on that day, unless running is skipped as an injury limit. A player who never has one gets a tempo run in the plan: see [Equipment](#equipment).
+- **Nobody to play small-sided games with?** After 4 trained weeks its sheet offers a swap to 2 sets of 5 x 20 m, straight and relaxed. The planner never picks it by itself.
+- **No bike today?** Every bike session can be swapped for a run that needs no equipment and isn't already on that day, unless running is skipped as an injury limit. A player who never has one gets a tempo run in the plan: see [Equipment](#equipment).
 
 **Size and spill-over**
 

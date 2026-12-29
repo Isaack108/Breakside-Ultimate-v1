@@ -26,11 +26,8 @@ async function trainedFor(n, settings = {}){
 const rowsOf = week => week.days.flatMap(d => week.rowsByDate[d.dateStr]);
 // Every day with an exercise whose id `match` accepts, as { d, rows, row }.
 const find = (week, match) => week.days.flatMap(d => week.rowsByDate[d.dateStr].filter(r => match(r.ex.id)).map(row => ({ d, rows: week.rowsByDate[d.dateStr], row })));
-// What a row's swap menu offers.
-function menu(app, { d, rows, row }){
-  const panel = app.call('exerciseRowsHtml', d, rows).split('data-swap-panel="' + row.slotKey + '"')[1].split('</select>')[0];
-  return Array.from(panel.matchAll(/<option value="(\w+)"/g), m => m[1]);
-}
+// What a row can be swapped for.
+const menu = (app, { d, rows, row }) => app.swaps(d, rows, row);
 async function swap(app, { d, row }, id){
   await app.call('loadDayOverrides', d.dateStr);
   app.set("overridesCache['" + d.dateStr + "']", { [row.slotKey]: id });
@@ -54,7 +51,7 @@ before(async () => {
       const games = [1, 3, 6].map((day, i) => [app.call('addDays', monday, day), [0, 3, 4][Math.floor(n / 3 ** i) % 3]]);
       for(const [date, level] of games) await app.setGame(date, level);
       const week = await app.openWeek(monday);
-      const offered = week.days.flatMap(d => Array.from(app.call('exerciseRowsHtml', d, week.rowsByDate[d.dateStr]).matchAll(/<option value="(\w+)"/g), m => m[1]));
+      const offered = app.offered(week);
       plans.push({ about: phase + ', ' + trained + ' weeks trained, ' + monday + ', Tue/Thu/Sun ' + games.map(g => g[1]).join('/'), phase, week, offered });
       for(const [date] of games) await app.setGame(date, 0);
     }
@@ -62,13 +59,13 @@ before(async () => {
 });
 
 // ---------- what Foundation no longer has ----------
-test('no Foundation plan or swap menu has top speed, 180° turns or repeat sprints', async () => {
+test('no Foundation plan or swap has top speed, 180° turns or repeat sprints', async () => {
   const bank = Object.values((await trainedFor(0)).get('EXERCISES')).flat();
   for(const id of GONE) assert.ok(bank.some(c => c.list.some(ex => ex.id === id && (c.tier || ex.tier))), id + ' is for a later stage');
   assert.equal(plans.length, 243);
   for(const { about, week, offered } of plans){
     assert.deepEqual(rowsOf(week).map(r => r.ex.id).filter(id => GONE.includes(id)), [], about);
-    assert.deepEqual(offered.filter(id => GONE.includes(id)), [], about + ', swap menus');
+    assert.deepEqual(offered.filter(id => GONE.includes(id)), [], about + ', swaps');
   }
 });
 
@@ -153,7 +150,7 @@ test('the rest timer: 90-120 s after accelerations, 4 minutes after top-speed sp
 
 // ---------- nobody to play with ----------
 test('the solo runs are offered in place of small-sided games after four trained weeks', async () => {
-  for(const [n, want] of [[0, [GAMES]], [3, [GAMES]], [4, [GAMES, SOLO]], [9, [GAMES, SOLO]]]){
+  for(const [n, want] of [[0, []], [3, []], [4, [SOLO]], [9, [SOLO]]]){
     const app = await trainedFor(n);
     assert.deepEqual(menu(app, await firstWith(app, [GAMES])), want, n + ' weeks');
   }
@@ -209,7 +206,7 @@ test('a run swapped in for the bike stays after the first tick, a reload and onc
   await swap(app, day, TEMPO);
   assert.deepEqual(await blue(app), [TEMPO]);
   const shown = find(await app.openWeek(monday), id => id === TEMPO).find(x => x.d.dateStr === date);
-  assert.ok(menu(app, shown).includes(TEMPO), 'the menu still shows the choice');
+  assert.match(app.sheets(shown.d, shown.rows, [shown.row]), /Back to planned/, 'the sheet still knows it is a swap');
   await app.tick(date, r => r.color === 'blue');
   assert.deepEqual(await blue(app), [TEMPO]);
   const reopened = await openApp({ now: app.call('addDays', date, 1) + 'T09:00', storage: app.storage });
@@ -225,7 +222,7 @@ test('with running skipped, a bike session offers no run, and a run already swap
   assert.ok(!rowsOf(w).some(r => [TEMPO, EASY_RUN, SOLO].includes(r.ex.id)));
   const bikes = find(w, id => BIKES.includes(id));
   assert.ok(bikes.length > 0);
-  bikes.forEach(hit => assert.deepEqual(menu(app, hit), BIKES));
+  bikes.forEach(hit => assert.deepEqual(menu(app, hit), BIKES.filter(id => id !== hit.row.ex.id)));
 });
 
 test('the bike and small-sided games how-tos point to the swap, and the solo runs are fully described', async () => {

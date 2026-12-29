@@ -13,7 +13,9 @@ const done = (more = {}) => ({ p: 4, d: 4, status: 'complete', op: 1, od: 1, sp:
 const day = (w, date) => w.days.find(d => d.dateStr === date);
 const rows = (w, date) => w.rowsByDate[date];
 const allRows = w => w.days.flatMap(d => rows(w, d.dateStr));
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), rows(w, date));
+const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), rows(w, date));
+// The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
+const everything = (app, w, date) => app.page( day(w, date), rows(w, date));
 const backs = w => w.days.map(d => d.back && (d.back.level || d.back.share));
 const training = w => w.days.filter(d => !d.isRest && !d.status.isOff);
 const HARD_AREAS = ['speed', 'cutting', 'jumping'];
@@ -109,7 +111,7 @@ test('sets are cut to the share, and Nordics and Copenhagens are kept', async ()
   const lift = w.days.find(d => rows(w, d.dateStr).some(r => r.color === 'orange'));
   assert.match(html(app, w, lift.dateStr), /trimmed from 3x/);
   assert.match(html(app, w, lift.dateStr), /lift less than last time, stop with at least 3 reps left/);
-  assert.doesNotMatch(html(app, w, lift.dateStr), /Add weight once/);
+  assert.doesNotMatch(everything(app, w, lift.dateStr), /Add weight once/);
   const advanced = await after(30, { settings: { tier: 'advanced' } }), a = await advanced.openWeek(MON);
   assert.match(advanced.call('dayChipsHtml', a.days.find(d => d.counts.orange > 0)), /stop with at least 4 reps left/);
   const nordics = allRows(w).filter(r => ['g1', 'g2'].includes(r.ex.id));
@@ -421,7 +423,7 @@ test('a check-in and easing back do not multiply: the lower one holds', async ()
   const w = await app.openWeek(MON), d = day(w, MON);
   assert.equal(d.readinessScale.scale, 0.67);
   assert.equal(d.back.share, 0.5);
-  assert.doesNotMatch(html(app, w, MON), /0x/);
+  assert.doesNotMatch(everything(app, w, MON), /0x/);
 });
 
 test('a finished day keeps how it was eased, and a finished day without it is left alone', async () => {

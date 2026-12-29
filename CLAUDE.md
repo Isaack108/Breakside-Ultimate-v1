@@ -50,11 +50,13 @@ npm run check:screens
 
 Add a word from a screen's name to check only those (`-- today`), `-- --light` for the light theme, or `-- --sight` for color-blindness pictures.
 
-Tap through the app while things move, with and without reduce-motion, and record both in `screens/` (same needs; under a minute):
+Tap through the app while things move, with and without reduce-motion, and record both in `screens/` (same needs; about a minute):
 
 ```bash
 npm run check:motion
 ```
+
+Add a word from a check's name to run only those, with no recordings (`-- sheet`).
 
 Make the PNG icons again after replacing an SVG in `brand/` (needs `npm install`, and `npx playwright install chromium` outside cloud sessions):
 
@@ -152,7 +154,8 @@ Leave those for the owner, and say why in the pull request.
 - **Only `js/ui/motion.js` animates.** Call `watch(el)` before a redraw and run what it returns after it, or use `fold`, `glideTo` and `arrive`. Rows and cards need a `data-part` key, or they jump. `tests/motion.test.js` fails on any other animation, timer length or smooth scroll.
 - **`js/ui/panels.js` knows where the player is.** Open a page with `openPage` and a tab with `showTab`: it draws them, keeps the scroll height and keeps the browser's history in step. A new setting gets a line in `YOU_PAGES` in `js/ui/you.js`.
 - **Today's main button never ticks work that brings harder work back.** `liftsALimit` in `js/ui/day-words.js` lists it: a new rule that waits for a tick goes there. Open another day with `showDay`, which asks about unsaved answers.
-- **A sheet's way out that changes nothing has `data-way-out`,** which the phone's Back taps. Leave it off a question that needs an answer.
+- **New sheets open with `openSheet` in `js/ui/sheet.js`,** which handles every way out: swipe, tap outside, Escape, Back and `data-way-out`. An exercise's is `js/ui/exercise-sheet.js`, and its swaps come from `swapChoices`.
+- **An old sheet's way out that changes nothing has `data-way-out`,** which the phone's Back taps. Leave it off a question that needs an answer.
 - **Players never read the code's names,** such as Orange, RPE, deload or unit. `tests/names.test.js` fails on them; the list is in `tests/old-names.mjs`. `js/ui/effort.js` turns the planner's RPE into words.
 - **A buzz goes through `js/ui/haptics.js`:** `buzz()` for Android and `feelTap(button)` for iPhones, after each redraw. Never rely on it: many phones have none.
 - **Shared state is reassigned only where it is declared.** Other modules read `todayStr` or `events` directly but change them through a setter (`setToday`, `setEvents`).

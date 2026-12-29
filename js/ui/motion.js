@@ -251,5 +251,48 @@ function fly(el){
   document.addEventListener('pointerdown', land, true);
   setTimeout(land, lasts('flight') + lasts('slow'));
 }
+// ---------- a finger ----------
+const FAR = 96, FLICK = 0.5, LATELY = 100;   // a swipe closes a sheet once it is this many px down, or this many px per ms fast in its last 100 ms
+// Lets a downward swipe drag `box` along, and calls `close` at the end of one that went far or fast enough. A shorter
+// one springs back. What `scroller()` finds scrolls as usual, and only drags from its top.
+export function dragDown(box, scroller, close){
+  let from = null;
+  const drop = ()=>{ box.style.transition = box.style.transform = ''; };
+  box.addEventListener('touchstart', e=>{
+    const at = e.touches[0], inside = scroller();
+    if(from && from.on) drop();
+    from = e.touches.length > 1 || (inside.contains(e.target) && inside.scrollTop > 0) ? null : { x: at.clientX, y: at.clientY, down: 0, on: false, seen: [{ down: 0, when: Date.now() }] };
+    // A redraw can take away what the finger is on, and the rest of its events go there and not to the box.
+    e.target.addEventListener('touchend', letGo, { once: true });
+    e.target.addEventListener('touchcancel', spring, { once: true });
+  }, { passive: true });
+  box.addEventListener('touchmove', e=>{
+    if(!from) return;
+    const at = e.touches[0], down = at.clientY - from.y;
+    if(!from.on){
+      const across = Math.abs(at.clientX - from.x);
+      if(Math.max(Math.abs(down), across) <= 4) return;   // a tap is never quite still
+      if(down <= across){ from = null; return; }
+      from.on = true;
+    }
+    // Or an iPhone scrolls the page instead.
+    if(e.cancelable) e.preventDefault();
+    from.down = Math.max(0, down);
+    from.seen.push({ down: from.down, when: Date.now() });
+    box.style.transition = 'none';
+    box.style.transform = 'translateY(' + px(from.down) + ')';
+  }, { passive: false });
+  function end(closes){
+    const was = from;
+    from = null;
+    if(!was || !was.on) return;
+    drop();
+    const now = Date.now(), first = was.seen.find(x=>now - x.when <= LATELY), speed = first ? (was.down - first.down) / Math.max(1, now - first.when) : 0;
+    // One that ends on its way back up is a change of mind.
+    if(closes && was.down > FAR / 4 && speed > -FLICK && (was.down > FAR || speed > FLICK)) close();
+  }
+  function letGo(){ end(true); }
+  function spring(){ end(false); }
+}
 // Without a listener for touches, an iPhone doesn't show that a button is pressed.
 document.addEventListener('touchstart', ()=>{}, { passive: true });

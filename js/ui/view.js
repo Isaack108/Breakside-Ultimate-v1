@@ -7,8 +7,6 @@ export let weekAnchor = mondayOf(todayStr); // Monday of the currently displayed
 export function setWeekAnchor(v){ weekAnchor = v; }
 export let openDay = todayStr;
 export function setOpenDay(v){ openDay = v; }
-export let openSwapSlotKey = null;
-export function setOpenSwapSlotKey(v){ openSwapSlotKey = v; }
 export let openLoadSlotKey = null;
 export function setOpenLoadSlotKey(v){ openLoadSlotKey = v; }
 // On Today: the open part, as its date and key, and whether "Change today" is open.
@@ -19,7 +17,7 @@ export let openNotice = null;
 export function setOpenNotice(v){ openNotice = v; }
 export let changeOpen = false;
 export function setChangeOpen(v){ changeOpen = v; }
-export function closePanels(){ openSwapSlotKey = openLoadSlotKey = openPart = null; changeOpen = false; }
+export function closePanels(){ openLoadSlotKey = openPart = null; changeOpen = false; }
 export let openReadinessDate = null;
 export function setOpenReadinessDate(v){ openReadinessDate = v; }
 export let calMonthAnchor = todayStr.slice(0,7) + '-01';

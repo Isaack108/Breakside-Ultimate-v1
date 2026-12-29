@@ -39,9 +39,9 @@ test('a day without a gym keeps its lifts in versions that fit, and moves no wor
       assert.ok(lifts(w, date).length >= Math.min(4, lifts(before, date).length), about);
       assert.deepEqual(units(w), units(before), about);
       assert.ok(['first', 'later'].includes(day(w, date).lifts), about);
-      const html = app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+      const html = app.page( day(w, date), w.rowsByDate[date]);
       assert.doesNotMatch(html, /empty bar|safety pins|1-2 reps left/, about);
-      for(const m of html.matchAll(/<option value="(\w+)"/g)) assert.ok(!['gym'].concat(has === 'none' ? 'dumbbells' : []).includes(app.call('equipmentNeeded', { id: m[1] })), about + ' swap ' + m[1]);
+      for(const r of w.rowsByDate[date]) for(const id of app.swaps(day(w, date), w.rowsByDate[date], r)) assert.ok(!['gym'].concat(has === 'none' ? 'dumbbells' : []).includes(app.call('equipmentNeeded', { id })), about + ' swap ' + id);
       await gear(app, date, null);
       assert.deepEqual(summarize(await app.openWeek(MON)), summarize(before));
     }

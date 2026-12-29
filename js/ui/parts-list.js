@@ -14,12 +14,13 @@ import { scoreOn } from '../engine/scoring.js';
 import { asksForWork, isBeforeSession, kindOfDay, opensDay, sessionOver, tapped, workLeft } from './day-end.js';
 import { isOrderOnly, liftsALimit, mainAction, offPath, splitDose } from './day-words.js';
 import { $, $$, toast } from './dom.js';
+import { exerciseKey, openExercise, refreshExercise } from './exercise-sheet.js';
 import { buzz, feelTap } from './haptics.js';
-import { caution, icon, pillarIcon, pillarName } from './icons.js';
+import { caution, icon, pillarIcon } from './icons.js';
 import { glideTo } from './motion.js';
-import { restJustClosed } from './rest-timer.js';
-import { openPart, openSwapSlotKey, setOpenPart, setOpenSwapSlotKey } from './view.js';
-import { effortTip, howPanelInner, loggedHtml, logPanelInner, rowFacts, saveTypedSet, tip, wirePanels } from './workout-rows.js';
+import { restJustClosed, restStartHtml } from './rest-timer.js';
+import { openPart, setOpenPart } from './view.js';
+import { effortTip, loggedHtml, logPanelInner, rowFacts, saveTypedSet, tip, wirePanels } from './workout-rows.js';
 
 const partId = (d, p) => d.dateStr + ' ' + p.key;
 // The part of this day that is open, or null. It is kept with its date, so another day starts closed.
@@ -28,7 +29,7 @@ export const openKey = (d, parts) => (parts.find(p=>partId(d, p) === openPart) |
 // ---------- notes ----------
 // What stays in sight without a tap, in full-strength text: what keeps a player safe, and anything
 // about the order that isn't only about the order.
-function notesOf(d, r, facts){
+export function notesOf(d, r, facts){
   // Beside the work itself, because the main button leaves this tick to the player.
   const gate = !facts.live || !liftsALimit(d, r) ? '' : r.catKey !== 'acceleration' ? (d.throwsOff === 'arm' ? '' : 'Tick these once they are done without pain.')
     : returnNotes(d.back).find(n=>/acceleration/.test(n)) || ((r.orderNote || '').includes(PAIN_GATE_NOTE) ? '' : PAIN_GATE_NOTE);
@@ -64,23 +65,24 @@ const tickHtml = (role, cls, label, state, inside, next) => '<div class="tick' +
   (next ? ' data-next="' + esc(next) + '"' : '') + '>' + inside + '</div>';
 export const shownIf = on => ' style="display:' + (on ? 'block' : 'none') + '"';
 
-// What opens under an exercise: a part of its own shows it all at once, with its weights.
-function insideHtml(d, r, rows, facts, open){
-  return '<div class="inside">' + (r.orderNote && isOrderOnly(r.orderNote) ? tip(esc(r.orderNote)) : '') +
-    '<p class="quiet">' + pillarName(r.color) + '<br>' + esc(r.ex.ben) + (r.advanced ? ' <span class="tag">Advanced</span>' : '') + (facts.trimmedFrom ? '<br>Trimmed from ' + esc(facts.trimmedFrom) : '') + '</p>' +
+// What opens under a part that is one exercise: what is used during the work. The rest is in its sheet.
+function insideHtml(d, r, facts, open){
+  return '<div class="inside">' +
     (facts.loggable ? '<div data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '"' + (open ? ' data-shown' : '') + '>' + logPanelInner(d, r, facts) + '</div>' : '') +
-    '<div data-swap-panel="' + r.slotKey + '">' + howPanelInner(d, r, rows, facts) + '</div></div>';
+    restStartHtml(r.ex, r.color) +
+    '<button type="button" class="row tap" data-role="exercise-open" data-exercise="' + exerciseKey(d, r) + '" data-slot="' + r.slotKey + '" aria-haspopup="dialog"><span class="main"><b>How to do it</b><span class="quiet">' +
+      (facts.live ? 'Swap it, or skip it if it hurts' : 'Or swap it') + '</span></span>' + icon('chevron-right') + '</button></div>';
 }
-function drillHtml(d, r, rows, facts){
-  const key = d.dateStr + ' drill ' + r.slotKey, open = openSwapSlotKey === r.slotKey, { rest } = splitDose(facts.shownVol);
+// A drill of a group. Its name opens its sheet.
+function drillHtml(d, r, facts){
+  const key = d.dateStr + ' drill ' + r.slotKey, { rest } = splitDose(facts.shownVol);
   return '<div class="drill" data-part="' + key + '" data-ticked="' + !!r.checked + '" data-is="' + r.ex.id + '" data-dose="' + esc(facts.shownVol) + '" data-slot="' + r.slotKey + '">' +
     '<div class="line">' + tickHtml('drill-tick', '', r.ex.name, !!r.checked, icon('check', 's')) +
-      '<button type="button" class="line-open" data-role="drill-open" aria-expanded="' + open + '"><span class="line-name">' + nameHtml(r.ex.name, r.checked) + (rest ? '<span class="quiet">' + esc(rest) + '</span>' : '') + '</span>' + doseHtml(facts.shownVol) + '</button></div>' +
-    '<div class="line-notes">' + notesOf(d, r, facts).map(n=>n.html(n.text)).join('') + '</div>' +
-    '<div data-fold="how ' + key + '"' + shownIf(open) + '>' + insideHtml(d, r, rows, facts, open) + '</div></div>';
+      '<button type="button" class="line-open" data-role="exercise-open" data-exercise="' + exerciseKey(d, r) + '" data-slot="' + r.slotKey + '" aria-haspopup="dialog"><span class="line-name">' + nameHtml(r.ex.name, r.checked) + (rest ? '<span class="quiet">' + esc(rest) + '</span>' : '') + '</span>' + doseHtml(facts.shownVol) + '</button></div>' +
+    '<div class="line-notes">' + notesOf(d, r, facts).map(n=>n.html(n.text)).join('') + '</div></div>';
 }
 // `after` is optional work, off the path. What is done and closed says no more than its name, its dose and its weights.
-function partHtml(d, p, rows, { next, after }){
+function partHtml(d, p, { next, after }){
   const key = partId(d, p), open = key === openPart, done = p.done === p.total, group = p.total > 1, first = p.rows[0], facts = p.rows.map(r=>rowFacts(d, r)), one = facts[0];
   const dose = splitDose(one.shownVol), named = first.ex.name.toLowerCase().endsWith(p.name.toLowerCase()) ? '' : first.ex.name;
   const detail = group ? groupDetail(p) : [named, dose.rest].filter(Boolean).join(', ');
@@ -90,7 +92,7 @@ function partHtml(d, p, rows, { next, after }){
     '<div class="line">' + tickHtml('part-tick', ' node', p.name, done ? 'true' : p.done ? 'mixed' : 'false', done ? icon('check') : pillarIcon(first.color), next ? key : '') +
       '<button type="button" class="line-open" data-role="part-open" aria-expanded="' + open + '"><span class="line-name">' + nameHtml(p.name, done) + (detail ? '<span class="quiet">' + esc(detail) + '</span>' : '') + '</span>' + (after ? '' : size) + '</button></div>' +
     '<div class="line-notes">' + notes + '</div>' +
-    '<div data-fold="part ' + key + '"' + shownIf(open) + '>' + (group ? p.rows.map((r, i)=>drillHtml(d, r, rows, facts[i])).join('') : insideHtml(d, first, rows, one, open)) + '</div></li>';
+    '<div data-fold="part ' + key + '"' + shownIf(open) + '>' + (group ? p.rows.map((r, i)=>drillHtml(d, r, facts[i])).join('') : insideHtml(d, first, one, open)) + '</div></li>';
 }
 // A stop on the path that isn't the app's to tick: the practice or game itself, or the next session.
 const stopHtml = (key, mark, name, detail, { next, done } = {}) => '<li class="stop mark' + (done ? ' done' : '') + '" data-part="' + key + '" data-ticked="' + !!done + '">' +
@@ -117,10 +119,10 @@ export const partsListHtml = (d, rows, parts) => onDay(d.dateStr, ()=>{
   // Between the warm-up and the work after it, what comes next is the session itself.
   const left = asksForWork(d) ? workLeft(d, parts) : null, openNow = openKey(d, parts), after = path.slice(cut);
   const atSession = !!left && !!d.session && !over && !left.some(isBeforeSession) && !after.some(p=>p.key === openNow) && (!after.length || after.some(p=>p.done < p.total)), next = !left || atSession || offersRest(d, parts) ? null : (left[0] || {}).key;
-  const items = path.map(p=>partHtml(d, p, rows, { next: p.key === next }));
+  const items = path.map(p=>partHtml(d, p, { next: p.key === next }));
   if(d.session) items.splice(cut, 0, sessionHtml(d, rows, over, atSession));
   return (items.some(Boolean) ? '<ol class="stops">' + items.join('') + '</ol>' : '') +
-    (rest.length ? '<ol class="stops extra">' + rest.map(p=>partHtml(d, p, rows, { after: true })).join('') + '</ol>' : '');
+    (rest.length ? '<ol class="stops extra">' + rest.map(p=>partHtml(d, p, { after: true })).join('') + '</ol>' : '');
 });
 // A day that asks for nothing leads to the next one that does: its name, when it is and how long it takes.
 export const nextStopHtml = (name, when) => '<ol class="stops">' + stopHtml('next session', icon('calendar', 's'), name, when) + '</ol>';
@@ -155,16 +157,17 @@ export function wirePartsList(box, d, rows, parts, redraw){
     });
     $('[data-role="part-open"]', el).onclick = async ()=>{
       setOpenPart(partId(d, p) === openPart ? null : partId(d, p));
-      setOpenSwapSlotKey(null);
       await redraw();
     };
   });
   $$('.drill', box).forEach(el=>{
     const slotKey = el.dataset.slot, own = rows.filter(r=>r.slotKey === slotKey);
     wireTick($('[data-role="drill-tick"]', el), async ()=>{ await tick(d, rows, own, !isOn(own[0])); await redraw(); });
-    $('[data-role="drill-open"]', el).onclick = async ()=>{ setOpenSwapSlotKey(openSwapSlotKey === slotKey ? null : slotKey); await redraw(); };
   });
+  // A part of its own has its rest timer in it. A drill's is in the sheet.
+  $$('[data-role="exercise-open"]', box).forEach(el=>{ el.onclick = ()=>openExercise(d, rows, rows.find(r=>r.slotKey === el.dataset.slot), redraw, { rest: !!el.closest('.drill') }); });
   wirePanels(box, d, rows, redraw);
+  refreshExercise('day', [{ d, rows }], redraw);
 }
 
 // ---------- the main button ----------
@@ -176,7 +179,7 @@ export function mainButtonHtml(d, parts){
 // Its words can change under a finger: after a tap, or when another device's ticks arrive. A tap in the first
 // half second after that does nothing, so it can't mark a part the player hasn't seen. Nor does one right after
 // the rest timer closes, because its Stop button is in the same place.
-const SETTLES = 500;
+export const SETTLES = 500;
 let says = null, settled = true, settling = 0;
 export function wireMainButton(el, d, rows, parts, redraw, rest){
   const button = $('#day-main', el), act = mainAction(d, parts, openKey(d, parts)), now = act ? d.dateStr + act.key + act.label : null;
@@ -196,7 +199,6 @@ export function wireMainButton(el, d, rows, parts, redraw, rest){
     const p = parts.find(x=>x.key === act.key), next = parts.find(x=>x.key === (act.does === 'tick' ? act.next : act.key));
     if(act.does === 'tick') await tick(d, rows, p.rows.filter(r=>!r.checked), true);
     setOpenPart(next ? partId(d, next) : null);
-    setOpenSwapSlotKey(null);
     await redraw();
     if(next) bringIn(el, next.key);
   };

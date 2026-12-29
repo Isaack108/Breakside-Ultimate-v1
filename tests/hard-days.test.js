@@ -18,7 +18,9 @@ const isHard = (app, r) => TRAINING.includes(r.color) && (app.call('isHardWork',
 const isAcceleration = r => r.catKey === 'acceleration';
 const day = (w, date) => w.days.find(d => d.dateStr === date);
 const speedDays = w => w.days.filter(d => w.rowsByDate[d.dateStr].some(r => r.color === 'red')).map(d => d.dateStr);
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), w.rowsByDate[date]);
+// The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
+const everything = (app, w, date) => app.page( day(w, date), w.rowsByDate[date]);
 // A week whose Thursday has jump catches (s11), as long as no hard day is near it.
 const JUMPS = '2026-04-13', THU = '2026-04-16';
 const TIERS = ['foundation', 'advanced'], PHASES = ['offseason', 'preseason', 'inseason'];
@@ -93,7 +95,7 @@ test('speed the day after a hard day is accelerations only, with landings, and t
   assert.deepEqual(rows.filter(r => r.color === 'red').map(r => r.catKey), ['acceleration']);
   assert.ok(rows.some(r => r.catKey === 'landing'), 'landing drills stay');
   assert.match(html(app, w, date), /Accelerations only, the day after a hard day\. If your legs feel heavy, stop after 4 and still tick it/);
-  assert.doesNotMatch(html(app, w, date), /Relaxed flying sprints/, 'one reason is enough');
+  assert.doesNotMatch(everything(app, w, date), /Relaxed flying sprints/, 'one reason is enough');
 });
 
 test('with accelerations skipped there is no speed the day after a hard day', async () => {
@@ -159,7 +161,7 @@ test('taper and recovery days never fall back on a hard drill when throwing is s
 });
 
 // ---------- swaps ----------
-test('the swap menu leaves out hard drills next to a hard day, and a saved swap to one is ignored', async () => {
+test('the swaps leave out hard drills next to a hard day, and a saved swap to one is ignored', async () => {
   const app = await open(), find = w => {
     for(const d of w.days) for(const r of w.rowsByDate[d.dateStr]) if(!d.status.level && r.catKey === 'contested_disc') return [d.dateStr, r];
     return [];
@@ -168,11 +170,11 @@ test('the swap menu leaves out hard drills next to a hard day, and a saved swap 
   app.set("overridesCache['" + date + "']", { [row.slotKey]: 's10' });
   let w = await app.openWeek(MON);
   assert.equal(w.rowsByDate[date].find(r => r.slotKey === row.slotKey).ex.id, 's10');
-  assert.match(html(app, w, date), /value="s12"/);
+  assert.match(everything(app, w, date), /data-swap="s12"/);
   await app.setGame(add(date, 1), MEDIUM);
   w = await app.openWeek(MON);
   assert.ok(!w.rowsByDate[date].some(r => isHard(app, r)));
-  for(const id of ['s10', 's12', 's7']) assert.ok(!html(app, w, date).includes('value="' + id + '"'), id);
+  for(const id of ['s10', 's12', 's7']) assert.ok(!everything(app, w, date).includes('data-swap="' + id + '"'), id);
   await app.setGame(add(date, 1), 0);
   w = await app.openWeek(MON);
   assert.equal(w.rowsByDate[date].find(r => r.slotKey === row.slotKey).ex.id, 's10', 'the swap is back when the game goes');

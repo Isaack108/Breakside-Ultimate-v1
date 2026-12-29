@@ -175,11 +175,12 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 
 Opens from Today, the player, a day page and the library.
 
-- Name, dose, and the how-to steps first
+- Name, dose, and the how-to steps first. The name and dose stay in sight
+- **Swap:** a list of real choices with the dose you would get today, not a drop-down. *Back to planned* undoes it
 - What it is for, in one line
 - Order and progress notes: "Flying sprints come after 4 trained weeks"
-- **Swap:** a list of real choices with their doses, not a drop-down. *Back to planned* undoes it
-- **This hurts:** skip it from now on, or open limits
+- **This hurts:** skip it from now on, or open limits. It stays in sight at the bottom while the rest scrolls
+- The rest timer, for a drill in a group, which has no other place for it
 
 ## Change-day sheet
 

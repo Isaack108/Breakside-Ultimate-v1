@@ -21,7 +21,9 @@ const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.not
 const ids = (w, date) => idsOn(w, date).split(' ').filter(Boolean);
 const colors = (w, date) => w.rowsByDate[date].map(r => r.color);
 const day = (w, date) => w.days.find(d => d.dateStr === date);
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.call('exerciseRowsHtml',  day(w, date), w.rowsByDate[date]);
+// The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
+const everything = (app, w, date) => app.page( day(w, date), w.rowsByDate[date]);
 const monday = (app, date) => app.call('mondayOf', date);
 // Every other day's exercises and sets. Nordics may move to another day, because they
 // are never done on a low day, and a missed sprint can bring build-ups.
@@ -133,16 +135,15 @@ test('an Advanced lift-and-jump pair becomes a plain lift on a Lighter day', asy
   assert.ok(['o1', 'o2', 'o3'].includes(row.ex.id), row.ex.id);
   assert.equal(row.catKey, 'squat_hinge');
   assert.equal(w.rowsByDate[WED].filter(r => r.color === 'orange').length, 6, 'no lift is lost');
-  assert.match(html(app, w, WED).split('</select>')[1], /value="o[123]"/, 'the swap menu lists plain lifts');
+  assert.ok(app.swaps(day(w, WED), w.rowsByDate[WED], row).some(id => ['o1', 'o2', 'o3'].includes(id)), 'its swaps are plain lifts');
 });
 
-test('swap menus on a low day do not offer what the check-in took out', async () => {
-  const offered = page => Array.from(page.matchAll(/<option value="(\w+)"/g), m => m[1]);
+test('swaps on a low day do not offer what the check-in took out', async () => {
   for(const tier of ['foundation', 'advanced']) for(const level of [LIGHTER, EASY]){
     const app = await open({ tier });
     for(const date of WEEK) await app.checkIn(date, level);
     const w = await app.openWeek(MON);
-    for(const date of WEEK) for(const id of offered(html(app, w, date))) assert.ok(!HARD.includes(id), [tier, level, date, id].join(' '));
+    for(const id of app.offered(w)) assert.ok(!HARD.includes(id), [tier, level, id].join(' '));
   }
 });
 
@@ -154,7 +155,7 @@ test('an Easy day offers mobility, balance and easy throwing, and nothing else',
     await app.checkIn(date, EASY);
     const w = await app.openWeek(MON);
     assert.equal(idsOn(w, date), want, date);
-    assert.doesNotMatch(html(app, w, date), /trimmed from/);
+    assert.doesNotMatch(everything(app, w, date), /trimmed from/);
   }
 });
 
@@ -335,7 +336,7 @@ test('after two trimmed speed days in a row, the next untrimmed training day has
   assert.equal(ids(w, '2026-03-11')[0], 'g15', 'on the field, after a field warm-up');
   assert.equal(ids(w, '2026-03-11')[1], BUILD_UPS);
   assert.doesNotMatch(app.call('dayChipsHtml', day(w, '2026-03-11')), /max effort/);
-  assert.doesNotMatch(html(app, w, '2026-03-11'), /Accelerations only for now|value="r1[56]"/);
+  assert.doesNotMatch(everything(app, w, '2026-03-11'), /Accelerations only for now|data-swap="r1[56]"/);
   // That day is low too, so they wait for the next one.
   await goTo(app, '2026-03-11');
   await app.checkIn('2026-03-11', LIGHTER);

@@ -1,39 +1,31 @@
-// One day's exercises: the rows with their ticks, swaps, how-tos and logged sets, and
+// One day's exercises: the rows with their ticks and logged sets, and
 // the chips and notes about the day. Shared by the Today and week views.
-import { COLOR_ORDER, COLORS, estMinutes, findCategory, TRAINABLE } from '../data.js';
+import { COLOR_ORDER, COLORS, estMinutes, TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
-import {
-  checklistCache, freezeDay, isDayLocked, logSet, overloadLog,
-  overridesCache, saveSwap, setLogged, todayStr
-} from '../storage/state.js';
-import { doseTurns, isJump, sameJumpSlot } from '../engine/build.js';
+import { checklistCache, freezeDay, isDayLocked, logSet, overloadLog, setLogged, todayStr } from '../storage/state.js';
 import { playsOn, restingUp, sessionOn } from '../engine/calendar.js';
-import { noHardThrows, swapFitsCheckIn } from '../engine/check-in.js';
 import { onDay } from '../engine/equipment.js';
-import { isHardWork, isNearHardDay } from '../engine/hard-days.js';
-import { LANDING_CAT, sameLandingSlot } from '../engine/landing.js';
-import { doseLift, LIFT_KINDS, liftLogDefaults, liftTarget, PAIRS, startWeight } from '../engine/lifting.js';
-import {
-  catsFor, catsForPlan, EASE_SCALE, easedAreas, exerciseBlocked, howToSteps, sprintNote, stageOf, trimMinutes, warmUpNote
-} from '../engine/limits.js';
+import { isHardWork } from '../engine/hard-days.js';
+import { LANDING_CAT } from '../engine/landing.js';
+import { LIFT_KINDS, liftLogDefaults, liftTarget, PAIRS, startWeight } from '../engine/lifting.js';
+import { EASE_SCALE, easedAreas, howToSteps, sprintNote, trimMinutes, warmUpNote } from '../engine/limits.js';
 import { isStopOrCut, tierLabel } from '../engine/planner.js';
-import { BALANCE_PART, doseNordic, HAMSTRING_CAT, samePart, SESSION_WARM_UP } from '../engine/practice.js';
+import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from '../engine/practice.js';
 import { BUILD_UPS, changesDay, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
-import { extraSwaps } from '../engine/speed.js';
-import { deloadNote, isSharp, isTopUp, setShare, showsDeload, taperNote } from '../engine/taper.js';
-import { ARM_CARE, doseThrow, THROWING_CAT, throwNote } from '../engine/throwing.js';
+import { deloadNote, setShare, showsDeload, taperNote } from '../engine/taper.js';
+import { throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, volFor } from '../engine/volume.js';
 import { tickRows } from '../engine/week.js';
 import { dayEndHtml, kindOfDay, nextUp, restComesFirst, tapped } from './day-end.js';
 import { $, $$, toast } from './dom.js';
 import { effortNote, effortText, HOW_HARD } from './effort.js';
+import { openExercise } from './exercise-sheet.js';
 import { buzz, feelTap } from './haptics.js';
 import { caution, dayMark, icon, pillarIcon, pillarName } from './icons.js';
-import { skipExerciseNamed } from './limits.js';
-import { restStartHtml, startRest } from './rest-timer.js';
+import { startRest } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
-import { openLoadSlotKey, openSwapSlotKey, setOpenLoadSlotKey, setOpenSwapSlotKey } from './view.js';
+import { openLoadSlotKey, setOpenLoadSlotKey } from './view.js';
 
 // The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
 // which hide the bank's "what it's for" column, still see it when expanded.
@@ -163,17 +155,6 @@ export function daySummaryText(d){
   return parts.join(' · ') || 'Rest';
 }
 
-// The other exercises of a row's kind. A plain lift standing in for an Advanced lift-and-jump
-// pair, or a lift from before the lifting steps, is of a kind no longer planned, so it comes from the bank.
-function swapList(d, r, live){
-  const cat = (live ? catsForPlan : catsFor)(r.color, d.openSteps, d.lifts).find(c=>c.key === r.catKey);
-  if(r.catKey === ARM_CARE) return [];   // all three are on the day already
-  if(isSharp(r.slotKey) || isTopUp(r.slotKey)) return [];   // nothing else fits so close to an event
-  if(cat) return cat.list.concat(cat.replaced.filter(ex=>!live || !exerciseBlocked(ex)));
-  const bank = findCategory(r.color, r.catKey);
-  if(isJump(r)) return bank.list.filter(ex=>sameJumpSlot(ex.id, r.baseExId) && (!live || !exerciseBlocked(ex)));
-  return bank && !bank.tier && r.color === 'orange' ? bank.list.filter(ex=>!live || !exerciseBlocked(ex)) : [];
-}
 // Which way to do it and how hard: full-strength, because it keeps players safe.
 export const tip = html => '<div class="hp-ex-tip">' + html + '</div>';
 const isStepLift = r => LIFT_KINDS.indexOf(r.catKey) >= 0;
@@ -202,25 +183,6 @@ export const effortTip = (d, r, { effortCut }) => r.rpeTarget ? tip(effortCut < 
 export const loggedHtml = ({ logRec, prevLog }) => logRec ? '<div class="hp-load-prev logged">Logged: ' + logRec.w + ' x ' + logRec.reps + ', how hard ' + logRec.rpe +
     (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · estimated best ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'
   : prevLog ? '<div class="hp-load-prev">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ', how hard ' + prevLog.rpe + '</div>' : '';
-// How to do an exercise, its rest timer, what to swap it for, and what to do if it hurts.
-export function howPanelInner(d, r, rows, { live, soreSpot }){
-  const overrides = overridesCache[d.dateStr] || {}, near = live && isNearHardDay(d);
-  const extras = extraSwaps(r, rows, d.dateStr).filter(ex=>!live || (!exerciseBlocked(ex) && swapFitsCheckIn(d, r, ex)));
-  return howHtml(r.ex, false, live, soreSpot, d.back) +
-    restStartHtml(r.ex, r.color) +
-    '<div class="hp-how-label">Swap exercise</div>' +
-    '<select data-role="swap-select" aria-label="Swap exercise">' +
-      '<option value="">— Auto' + (isStepLift(r) ? '' : ' (rotates weekly)') + ' —</option>' +
-      swapList(d, r, live).filter(ex=>!live || swapFitsCheckIn(d, r, ex)).filter(ex=>r.catKey === LANDING_CAT ? sameLandingSlot(ex.id, r.baseExId) : r.catKey !== SESSION_WARM_UP || samePart(ex.id, r.baseExId))
-        .concat(extras).map(ex=>
-        '<option value="' + ex.id + '" ' + (overrides[r.slotKey]===ex.id ? 'selected':'') + '>' + esc(ex.name) + ' — ' + esc(isJump(r) ? r.ex.vol : volFor(doseTurns(doseThrow(doseNordic(doseLift(ex, d), d), d.throwStep), stageOf(d)))) + '</option>').join('') +
-    '</select>' +
-    '<div class="hp-swap-hint">' + (extras.length ? (r.catKey === ARM_CARE ? 'One that needs no band is listed too.' : 'Runs that need no group or equipment are listed too.') : 'Same movement pattern (' + esc(r.catLabel) + ') only.') + (near && r.color === 'skill' ? ' Hard cuts, jumps and layouts aren\'t offered next to a hard day.' : '') +
-      (live && r.catKey === THROWING_CAT && (!d.hardThrows || noHardThrows(d)) ? ' Hard throwing isn\'t offered today.' : '') + ' Set back to Auto ' + (isStepLift(r) ? 'for the planned lift' : 'to let it rotate') + '.</div>' +
-    (live ? '<div class="hp-how-label" style="margin-top:12px">Injured or sore?</div>' +
-      '<div class="hp-rest-start"><button type="button" class="hp-preset-btn" data-skip-ex="' + r.ex.id + '">This hurts: skip it from now on</button>' +
-      '<button type="button" class="hp-link-btn" style="padding:0" data-open-limits>More limits</button></div>' : '');
-}
 export function logPanelInner(d, r, { logRec, prevLog }){
   const logDef = liftLogDefaults(d);
   return '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</div>' +
@@ -256,11 +218,10 @@ function rowsHtml(d, rows){
           effortTip(d, r, facts) + loggedHtml(facts) +
         '</div>' +
         '<div class="hp-ex-btns">' +
-          '<button class="hp-swap-btn" data-role="swap" title="How to do it, rest timer, or swap it" aria-label="How to do ' + esc(r.ex.name) + ', rest timer, or swap it">' + icon('arrows-exchange') + '</button>' +
+          '<button class="hp-swap-btn" data-role="swap" data-exercise="' + key + '" aria-haspopup="dialog" title="How to do it, rest timer, or swap it" aria-label="How to do ' + esc(r.ex.name) + ', rest timer, or swap it">' + icon('arrows-exchange') + '</button>' +
           (loggable ? '<button class="hp-log-btn' + (logRec?' has-log':'') + '" data-role="log" title="Log the weight, reps and how hard it was" aria-label="Log the weight used for ' + esc(r.ex.name) + '">' + icon('pencil') + '</button>' : '') +
         '</div>' +
       '</div>' +
-      '<div class="hp-swap-panel" data-fold="how ' + key + '" data-swap-panel="' + r.slotKey + '" style="display:' + (openSwapSlotKey===r.slotKey ? 'block':'none') + '">' + howPanelInner(d, r, rows, facts) + '</div>' +
       (loggable ? '<div class="hp-load-panel" data-fold="log ' + key + '" data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '" style="display:' + (openLoadSlotKey===r.slotKey ? 'block':'none') + '">' + logPanelInner(d, r, facts) + '</div>' : '') +
     '</div>';
   }).join('') + dayEndHtml(d, rows) || '<div class="hp-sub" style="margin-top:0">No standalone tasks today.</div>';
@@ -281,19 +242,13 @@ export function wireExerciseRows(container, d, rows, rerender){
       rerender();
     };
     feelTap(chk);
-    const togglePanel = (ev)=>{
-      ev.stopPropagation();
-      setOpenSwapSlotKey((openSwapSlotKey === slotKey) ? null : slotKey);
-      setOpenLoadSlotKey(null);
-      rerender();
-    };
-    row.querySelector('[data-role="info"]').onclick = togglePanel;
-    row.querySelector('[data-role="swap"]').onclick = togglePanel;
+    const more = (ev)=>{ ev.stopPropagation(); openExercise(d, rows, rows.find(r=>r.slotKey === slotKey), rerender, { rest: true }); };
+    row.querySelector('[data-role="info"]').onclick = more;
+    row.querySelector('[data-role="swap"]').onclick = more;
     const logBtn = row.querySelector('[data-role="log"]');
     if(logBtn) logBtn.onclick = (ev)=>{
       ev.stopPropagation();
       setOpenLoadSlotKey((openLoadSlotKey === slotKey) ? null : slotKey);
-      setOpenSwapSlotKey(null);
       rerender();
     };
   });
@@ -306,7 +261,7 @@ export async function saveTypedSet(){
   typed = null;
   if(save) await save();
 }
-// The taps inside the how-to and log panels.
+// The taps inside an open part and a log panel.
 export function wirePanels(container, d, rows, rerender){
   const dateStr = d.dateStr;
   typed = null;
@@ -316,20 +271,6 @@ export function wirePanels(container, d, rows, rerender){
   $$('[data-rest]', container).forEach(b=>{
     b.onclick = (ev)=>{ ev.stopPropagation(); startRest(Number(b.dataset.rest), b.dataset.restLabel || ''); };
   });
-  $$('[data-skip-ex]', container).forEach(b=>{
-    b.onclick = (ev)=>{ ev.stopPropagation(); skipExerciseNamed(b.dataset.skipEx); };
-  });
-
-  $$('[data-role="swap-select"]', container).forEach(sel=>{
-    sel.onchange = async (ev)=>{
-      ev.stopPropagation();
-      const slotKey = sel.closest('[data-swap-panel]').dataset.swapPanel;
-      await saveSwap(dateStr, rows.find(r=>r.slotKey === slotKey), sel.value || null);
-      rerender();
-    };
-    sel.onclick = (ev)=> ev.stopPropagation();
-  });
-
   $$('[data-load-panel]', container).forEach(panel=>{
     const slotKey = panel.dataset.loadPanel;
     if(slotKey !== openLoadSlotKey && panel.dataset.shown === undefined) return;

@@ -41,7 +41,7 @@ test('everything timed in the CSS takes its time from a token, and nothing repea
   const timed = Array.from(css.matchAll(/(?:^|[\s;{])(transition|animation):\s*([^;}]+)/g), m => m[2].trim());
   assert.ok(timed.length > 15);
   for(const value of timed) for(const each of value.split(/,(?![^(]*\))/)) assert.match(each, /var\(--(?:fast|slow|glide|flight)\)/, value);
-  assert.doesNotMatch(css, /infinite|scroll-behavior|animation-iteration|(?:transition|animation)-(?:duration|delay)/);
+  assert.doesNotMatch(css, /infinite|(?<!over)scroll-behavior|animation-iteration|(?:transition|animation)-(?:duration|delay)/);
   // A press is the one change of shape that has no duration of its own.
   assert.deepEqual(Array.from(css.matchAll(/:active[^{]*\{[^}]*transform:([^;}]+)/g), m => m[1]), ['scale(var(--press))']);
 });

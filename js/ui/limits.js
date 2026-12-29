@@ -16,7 +16,7 @@ import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
 import { caution, icon } from './icons.js';
-import { rerenderActive } from './panels.js';
+import { rerenderActive, sheetClosed, sheetOpened } from './panels.js';
 
 // ---------- injuries & limits: saving and the editor ----------
 export function limitsBannerHtml(){
@@ -88,7 +88,11 @@ export function openLimitsEditor(why){
   limitsDraft = JSON.parse(JSON.stringify(limits()));
   renderLimitsEditor();
   $('#hp-limits-modal').classList.add('open');
+  sheetOpened(hideLimits);
 }
+// The phone's Back hides it, like Cancel does.
+const hideLimits = () => $('#hp-limits-modal').classList.remove('open');
+const closeLimits = () => { hideLimits(); sheetClosed(); };
 function renderLimitsEditor(){
   const L = limitsDraft;
   const body = $('#hp-limits-body');
@@ -113,7 +117,7 @@ function renderLimitsEditor(){
     (skipped.length
       ? '<div class="hp-lim-chips">' + skipped.map(ex=>'<span class="hp-lim-chip">' + esc(ex.name) +
           '<button type="button" data-unskip="' + ex.id + '" aria-label="Bring back ' + esc(ex.name) + '">' + icon('x', 's') + '</button></span>').join('') + '</div>'
-      : '<p class="hp-lim-intro" style="margin:4px 0 0">None. To skip one, tap it in a workout and choose <i>This hurts</i>.</p>') +
+      : '<p class="hp-lim-intro" style="margin:4px 0 0">None. To skip one, open it in a workout: <i>This hurts</i> is at the bottom.</p>') +
     '<div class="hp-lim-effect" id="hp-lim-effect">' + limitsEffectHtml(L) + '</div>' +
     '<div style="margin:14px 0 4px">' + caution('Pain that lasts more than a week or two, keeps getting worse, or changes how you move is worth showing a physio or doctor.') + '</div>';
   $$('[data-area]', body).forEach(b=>{
@@ -134,14 +138,14 @@ function renderLimitsEditor(){
   $('#hp-lim-note', body).oninput = (e)=>{ limitsDraft.note = e.target.value.slice(0, 80); };
 }
 $('#hp-limits-save').onclick = async ()=>{
-  $('#hp-limits-modal').classList.remove('open');
+  closeLimits();
   const had = limitsActive();
   await saveLimits(limitsDraft);
   toast(limitsActive() ? 'Limits saved. From today the plan works around them.' : had ? 'Limits cleared: back to the full plan.' : 'No limits set.', 'success');
 };
 $('#hp-limits-clear').onclick = ()=>{ limitsDraft = { areas:{}, skipEx:[], note:'' }; renderLimitsEditor(); };
-$('#hp-limits-cancel').onclick = ()=>{ $('#hp-limits-modal').classList.remove('open'); };
-$('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) $('#hp-limits-modal').classList.remove('open'); };
+$('#hp-limits-cancel').onclick = closeLimits;
+$('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) closeLimits(); };
 // Any "Set limits" / "Edit" button anywhere in the app opens the editor.
 root.addEventListener('click', (e)=>{
   const t = e.target && e.target.closest ? e.target.closest('[data-open-limits]') : null;

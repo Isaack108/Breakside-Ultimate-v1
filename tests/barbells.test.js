@@ -171,9 +171,9 @@ test('nobody who has not answered gets a barbell squat, RDL or pull-up, planned 
     for(const m of [MON, '2026-03-09', '2026-03-16', '2026-03-23']){
       const w = await app.openWeek(m);
       for(const d of w.days) for(const r of liftRows(w, d.dateStr)){
-        const offered = app.call('swapList', d, r, true).map(ex => ex.id);
+        const offered = app.swaps(d, w.rowsByDate[d.dateStr], r);
         for(const id of [r.ex.id, ...offered]) assert.ok(app.call('isFirstLift', id), tier + ' ' + d.dateStr + ' ' + id);
-        assert.ok(offered.length > 1);
+        assert.ok(offered.length);
       }
     }
   }

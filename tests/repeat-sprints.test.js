@@ -202,7 +202,7 @@ test('limits on sprinting or running take them out, and so does saying another s
 });
 
 // ---------- shuttles ----------
-test('nobody is given a shuttle, and no menu offers one', async () => {
+test('nobody is given a shuttle, and no swap is one', async () => {
   for(const tier of ['foundation', 'build', 'advanced']) for(const phase of ['offseason', 'preseason', 'inseason']){
     const app = await open({ tier, phase });
     for(let week = 0; week < 4; week++){
@@ -210,8 +210,8 @@ test('nobody is given a shuttle, and no menu offers one', async () => {
       assert.ok(!allIds(w).some(id => TURNING.includes(id)), tier + ' ' + phase);
       for(const d of w.days){
         app.call('annotateRows', d, w.rowsByDate[d.dateStr]);
-        const html = app.call('exerciseRowsHtml', d, w.rowsByDate[d.dateStr]);
-        TURNING.forEach(id => assert.ok(!html.includes('value="' + id + '"'), id));
+        const html = app.page( d, w.rowsByDate[d.dateStr]);
+        TURNING.forEach(id => assert.ok(!html.includes('data-swap="' + id + '"'), id));
       }
     }
   }

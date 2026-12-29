@@ -132,7 +132,7 @@ export const EXERCISES = {
   ],
   blue: [
     // Repeat sprints come last in Build, before the season only (see engine/repeat-sprints.js).
-    // The four with 180° turns while tired are `swapOnly` and in no swap menu, so they are
+    // The four with 180° turns while tired are `swapOnly` and in no list of swaps, so they are
     // only seen on old days.
     { key:'rsa', label:'Repeat Sprints', units:2, list:[
       {id:'b1', name:'Repeat Sprints (20 m)', vol:'2x(6x20m), 30s rest, 3 min between sets', tier:'build', step:'repeats', ben:'Sprint after sprint without slowing down, as late in a long point'},
@@ -155,7 +155,7 @@ export const EXERCISES = {
     ]},
     { key:'game_specific', label:'Game-Specific', units:1, list:[
       {id:'b7', name:'Small-Sided Games (3v3)', vol:'4x4 min, 2 min rest', ben:'Sport-specific conditioning + decisions under fatigue'},
-      // `swapOnly`: never planned, only offered in the swap menu (see engine/speed.js).
+      // `swapOnly`: never planned, only offered as a swap (see engine/speed.js).
       {id:'b23', name:'Relaxed 20 m Repeats (no group)', vol:'2x(5x20m), 40-60s rest, 3 min between sets', swapOnly:true, ben:'Straight, relaxed running for when there is nobody to play with'}
     ]},
     { key:'game_sim_rsa', label:'Game-Like Repeat Sprints', units:2, tier:'advanced', list:[
@@ -477,15 +477,15 @@ export const HOW_TO = {
   b5: ['Warm up for 5–10 minutes on a stationary or air bike.',
        'Sprint all-out for 15 seconds against solid resistance, then pedal easily for 45 seconds.',
        'Repeat 8 times. There is no impact, so this is a good choice when your legs are beat up.',
-       'No bike? Swap this for a run in the swap menu.'],
+       'No bike? Swap it for a run in your workout.'],
   b6: ['Warm up for 5–10 minutes.',
        'Go all-out for 20 seconds, then rest 10 seconds, for 8 rounds (4 minutes total).',
        'On a rower, drive with legs, then body, then arms, and return in the reverse order.',
-       'No bike or rower? Swap this for a run in the swap menu.'],
+       'No bike or rower? Swap it for a run in your workout.'],
   b7: ['Play 3-on-3 ultimate on a small field, about 20 by 30 yd, with small end zones.',
        'Play 4-minute games at full intensity with 2 minutes of rest between them.',
        'Use a short stall count (such as 6) to force quick decisions.',
-       'Nobody to play with? After 4 trained weeks, the swap menu offers solo runs instead.'],
+       'Nobody to play with? After 4 trained weeks, you can swap it for solo runs in your workout.'],
   b23: ['Mark 20 m in a straight line on grass or turf. Warm up fully first.',
         'Run it strong but relaxed: tall, loose shoulders, no turn at the end. This is not a sprint.',
         'Walk back and rest 40–60 seconds between runs. Do 5, rest 3 minutes, then do 5 more. Stop if a muscle grabs or feels tight.'],
