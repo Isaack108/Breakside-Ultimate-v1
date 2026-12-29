@@ -202,7 +202,7 @@ export async function saveTicks(dateStr, done){
   }
   await saveDayChecklist(dateStr);
 }
-// Saves the player's pick in a row's swap menu, null for Auto. On a row already ticked, it is what was done.
+// Saves the player's swap for a row, or null for the planned exercise. On a row already ticked, it is what was done.
 export async function saveSwap(dateStr, row, exId){
   const swaps = overridesCache[dateStr] || (overridesCache[dateStr] = {}), plan = planCache[dateStr];
   if(exId) swaps[row.slotKey] = exId; else delete swaps[row.slotKey];

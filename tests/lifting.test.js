@@ -35,9 +35,9 @@ async function day(app, date = WED){
   return { d, rows, lifts: lifts(rows) };
 }
 const doses = x => Object.fromEntries(x.lifts.map(r => [r.ex.id, r.ex.vol]));
-// A lift's card, and what its swap menu offers.
+// A lift's card, and what it can be swapped for.
 const card = (app, x, id) => app.call('exerciseRowsHtml', x.d, x.rows.filter(r => r.ex.id === id));
-const menu = html => Object.fromEntries(Array.from(html.split('</select>')[0].matchAll(/<option value="(\w+)"[^>]*>[^<]* — ([^<]*)</g), m => [m[1], m[2]]));
+const menu = (app, x, id) => Object.fromEntries(app.call('swapChoices', x.d, x.rows.find(r => r.ex.id === id), x.rows).map(c => [c.ex.id, c.dose]));
 const WEDNESDAY_START = { o23: '2x8', o25: '2x8', o27: '2x6-12', o9: '2x8/side' };
 const WEDNESDAY_LATER = { o23: '3x6-10', o25: '3x6-10', o27: '3x8-15', o9: '3x6-10/side' };
 const WEDNESDAY_ADVANCED = { o20: '4x(3 squat @85% + 3 jumps)', o4: '4x6/side, 3010', o8: '4x6-8', o10: '4x8', o12: '3x10/side', o14: '3x40m' };
@@ -133,13 +133,13 @@ test('living through it: two lifts a week step up in the third week, never partw
 });
 
 // ---------- the same dose everywhere it is shown ----------
-test('the card, swap menu and exercise bank show the same dose', async () => {
+test('the card, the swaps and the exercise bank show the same dose', async () => {
   for(const [n, main, target] of [[0, '2x8', 'stop with 3-4 reps left'], [4, '3x6-10', 'stop with 2-3 reps left']]){
     const app = await lifted(n), x = await day(app), html = card(app, x, 'o23');
     assert.ok(html.includes('hp-ex-dose">' + main + '</span> · '), html);
     assert.ok(html.includes(target));
     assert.match(html, NO_FAILURE);
-    assert.deepEqual(menu(html), { o23: main, o24: main + '/side' });
+    assert.deepEqual(menu(app, x, 'o23'), { o24: main + '/side' });
     assert.equal(app.call('bankVol', app.call('findExercise', 'o25')), main);
     assert.equal(app.call('bankVol', app.call('findExercise', 'o2')), '3x8', 'a barbell lift shows the dose it starts with');
     assert.equal(app.call('bankVol', app.call('findExercise', 'b3')), '10x100m, 30s rest');

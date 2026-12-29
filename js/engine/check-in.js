@@ -19,7 +19,7 @@ import { isSprintRepeat } from './repeat-sprints.js';
 import { ONE_LEG_SLOT } from './scoring.js';
 import { findSwap, FLYING, isFlying } from './speed.js';
 import { ARM_CARE, isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
-import { returnPracticeAdvice } from './time-away.js';
+import { returnPracticeAdvice, TEST_SLOT } from './time-away.js';
 
 const tooHard = ex => loadsHard(ex, HARD_AREAS);
 // Any sprint, jump or cut, however easy. The field warm-up stays and is eased instead.
@@ -211,7 +211,9 @@ export function stillRemoved(a, now){
 }
 // Whether a check-in rules out hard throwing.
 export const noHardThrows = d => isTrimmed(d) || hasUpperSpot(d);
-// Whether the swap menu may offer an exercise for a row today.
+// Rows that hold one exercise whatever is swapped in: easy throwing in place of harder, and the first runs back.
+export const takesNoSwap = r => r.slotKey.endsWith(TEST_SLOT) || (r.catKey === THROWING_CAT && [ARM_SLOT, OFFERED_SLOT].some(s=>r.slotKey.endsWith(s)));
+// Whether a row may be swapped to an exercise today.
 export function swapFitsCheckIn(d, r, ex){
   if(r.baseExId === BUILD_UPS || isTopUp(r.slotKey)) return false;
   const scale = d.readinessScale.scale;
@@ -220,7 +222,7 @@ export function swapFitsCheckIn(d, r, ex){
   if(isTraining(r) && hasUpperSpot(d) && loadsThrowing(ex)) return false;
   if((isTraining(r) && isNearHardDay(d) && tooHardNearby(ex)) || tooManyJumps(d, r, ex)) return false;
   if(d.back && r.catKey !== LANDING_CAT && ((!d.back.hard && isHardWork(ex)) || waitsForCheck(ex, d.back))) return false;
-  if(isEasyScale(scale)) return !isTraining(r) && !tooHard(ex);
+  if(isEasyScale(scale)) return !isTraining(r) && !tooHard(ex) && ex.id !== CALF_RAISE;   // it would leave the day (see staysOnEasy)
   return !isLighterScale(scale) || !tooHard(ex);
 }
 // What to do at a practice or game after a low check-in or with a sore spot.

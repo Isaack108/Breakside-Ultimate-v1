@@ -6,6 +6,22 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### An exercise has one sheet, and its swaps are a list
+
+Decided 2026-12-29, in Phase 4's eleventh pull request ([plan](plans/phase-4-exercise-sheet.md)). Our judgment, within the [screen map](specs/screen-map.md#exercise-sheet). The owner approved it on 2026-12-29.
+
+- **Today and Plan's week open the same sheet.** An open part on Today keeps only what is used during the work: the weight log and the rest timer.
+- ***This hurts* stays in sight at the bottom,** because someone in pain shouldn't have to scroll past the steps and every swap.
+- **The swaps come before *What it's for*,** and the name and dose stay in sight while the rest scrolls. The design critic found the swaps hidden on opening.
+- **Each swap shows the dose the player would get today.** The drop-down showed doses from before the check-in, the limits and the planner's own changes.
+- **Swaps that did nothing are gone from the list.** The day ignored harder throws picked for easy throwing that a check-in had put in. An Easy day dropped calf raises picked for the balance drill. The first sprints back after time away also stay as they are.
+- **The planned exercise isn't in the list while a swap is on.** *Back to planned* clears the swap, so the exercise rotates again. It is there only if the planned one would really come back: after a new limit or check-in, the day might give something else.
+- **On a ticked exercise the list says *Did something else?*,** because a swap there records what was done.
+- **A swap tapped within half a second of the list changing does nothing,** so a finger can't land on an exercise it hasn't seen. The main button has had the same rule since PR 7.
+- **A weight typed but not saved goes when an exercise is swapped or skipped,** as before. Saving it could log it for the wrong lift.
+- **The limits have an entry in the browser's history too,** because the sheet opens them. Back closes them, like *Cancel*.
+- **The exercise library keeps its own how-to until PR 22.** It has no day, so it has no swaps or doses to offer.
+
 ### Watch numbers have the names in the player's own app
 
 Decided 2026-12-28, in Phase 4's tenth pull request ([plan](plans/phase-4-watch-names.md)). Our judgment, within the [roadmap](roadmap.md#watch-aware-check-in).
@@ -93,7 +109,7 @@ Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-
 
 - **Each old card moved whole.** The week and the month are in Plan, results in Progress, settings in *You*. Their own pull requests redesign them.
 - ***You* is a list that shows each setting as it is now.** A row opens a page. The screen map has rows for a name, watch, theme and sounds, which come when there is something behind them.
-- **The phone's Back closes a page, not the app.** It closes a sheet over that page first. Over a tab, sheets still close only from their buttons, until their own pull requests.
+- **The phone's Back closes a page, not the app.** It closes a sheet over that page first. Over a tab, the exercise sheet and the limits close with it as well. The other sheets there still close only from their buttons, until their own pull requests.
 - **Each open page is one entry in the browser's history,** with no address of its own. After a reload the page opens again, so Back always does something.
 - **The sync icon has four shapes,** so its color is never the only sign. A crossed-out cloud, for data on one device only, is quiet: using no account is fine. The triangle is only for something the player has to do.
 - **Effort is reps left, not RPE.** It is the same scale: RPE counts reps left from 10. Carries and medicine-ball throws have no reps to stop short of, so theirs is "out of 10". The planner keeps its RPE labels.

@@ -53,7 +53,7 @@ for(const [state, { settings = {}, events, answers, limits, games }] of Object.e
   for(const d of w.days){
     const day = { ...d, rows: w.rowsByDate[d.dateStr] };
     app.call('annotateRows', day, day.rows);
-    const html = app.call('dayChipsHtml', day) + app.call('exerciseRowsHtml', day, day.rows) + (app.call('dayNoteText', day) || '') + app.call('daySummaryText', day);
+    const html = app.call('dayChipsHtml', day) + app.page(day, day.rows) + (app.call('dayNoteText', day) || '') + app.call('daySummaryText', day);
     assert.deepEqual(found(wordsIn(html), list), [], d.day);
   }
 });
@@ -83,7 +83,7 @@ test('only the lower effort shows on a Lighter day, on the card and in the day\'
   await app.checkIn(date, { feel: 2, freshness: 4 });
   const w = await app.openWeek(MON), d = { ...w.days.find(x => x.dateStr === date), rows: w.rowsByDate[date] };
   app.call('annotateRows', d, d.rows);
-  for(const html of [app.call('exerciseRowsHtml', d, d.rows), app.call('dayChipsHtml', d)]){
+  for(const html of [app.page(d, d.rows), app.call('dayChipsHtml', d)]){
     assert.match(html, /stop with at least \d reps left/);
     assert.doesNotMatch(html, /stop with \d-\d reps left/);
   }

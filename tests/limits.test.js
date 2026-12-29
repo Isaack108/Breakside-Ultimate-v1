@@ -81,20 +81,20 @@ async function cardOf(app, id){
     const w = await app.openWeek(m);
     for(const d of w.days){
       const row = w.rowsByDate[d.dateStr].find(r => r.ex.id === id);
-      if(row) return app.call('exerciseRowsHtml', d, [row]);
+      if(row) return app.page(d, [row]);
     }
   }
   assert.fail(id + ' was never planned');
 }
-// Everything planned over four weeks, and everything its swap menus offer.
+// Everything planned over four weeks, and everything offered as a swap.
 async function plannedAndOffered(app){
   const planned = [], offered = [];
   for(const m of [MON, '2026-03-09', '2026-03-16', '2026-03-23']){
     const w = await app.openWeek(m);
     w.days.forEach(d => {
       planned.push(...w.rowsByDate[d.dateStr].map(r => r.ex.id));
-      offered.push(...Array.from(app.call('exerciseRowsHtml', d, w.rowsByDate[d.dateStr]).matchAll(/<option value="(\w+)"/g), x => x[1]));
     });
+    offered.push(...app.offered(w));
   }
   return { planned: new Set(planned), offered: new Set(offered) };
 }
@@ -314,7 +314,7 @@ async function fieldWarmUp(app, date){
   const w = await app.openWeek(app.call('mondayOf', date));
   const row = w.rowsByDate[date].find(r => r.ex.id === 'g15');
   assert.ok(row, date + ' has the field warm-up');
-  return app.call('exerciseRowsHtml', w.days.find(d => d.dateStr === date), [row]);
+  return app.page(w.days.find(d => d.dateStr === date), [row]);
 }
 
 test('skipping top-speed sprinting turns the warm-up\'s build-up runs into easy running, in both tiers', async () => {
@@ -337,7 +337,7 @@ test('skipping top-speed sprinting turns the warm-up\'s build-up runs into easy 
       assert.match(html, /Jog easily.*Dynamic mobility.*glute bridges/s, tier + ': the rest of the warm-up stays');
     }
     // Nobody reopens the how-to of a warm-up they know, so the card says it too.
-    assert.match((await fieldWarmUp(app, MON)).split('data-swap-panel')[0], /under 70%/, tier);
+    assert.match((await fieldWarmUp(app, MON)).split('sheet-head')[0], /under 70%/, tier);
     await app.setLimits({ areas: {} });
     assert.match(await fieldWarmUp(app, MON), FAST, tier + ': back once the limit is cleared');
   }
@@ -361,7 +361,7 @@ test('skipping the groin eases the warm-up\'s running and keeps it straight ahea
       assert.match(html, /straight ahead.*Dynamic mobility.*glute bridges/s, tier);
       assert.doesNotMatch(html, /while you skip top-speed sprinting/, tier + ': that is not the limit that is set');
     }
-    assert.match((await fieldWarmUp(app, MON)).split('data-swap-panel')[0], /under 70%, no build-ups and nothing sideways/, tier);
+    assert.match((await fieldWarmUp(app, MON)).split('sheet-head')[0], /under 70%, no build-ups and nothing sideways/, tier);
   }
 });
 

@@ -71,6 +71,7 @@ button, input, select, textarea { font-family:inherit; }
 .link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
 /* A way out that isn't the thing to do, such as Skip */
 .link.quiet { color:var(--dim); font-weight:500; }
+.link.plain { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
 a { color:var(--accent); }
 
 /* ---------- the notice line on Today: one question or piece of news, closed until it is tapped ---------- */
@@ -102,7 +103,7 @@ a { color:var(--accent); }
 /* ---------- fields ---------- */
 .field { display:block; }
 .field > span, .hp-field label, .hp-event-form-row label { display:block; margin-bottom:var(--space-1); font-size:var(--text-s); color:var(--dim); }
-.input, .hp-field input:not(.hp-step-input), .hp-field select, .hp-event-form-row input, .hp-event-form-row select, .hp-swap-panel select, .hp-search {
+.input, .hp-field input:not(.hp-step-input), .hp-field select, .hp-event-form-row input, .hp-event-form-row select, .hp-search {
   width:100%; min-height:var(--tap); padding:var(--space-2) var(--space-3); border:1px solid var(--edge); border-radius:var(--radius-s); background:var(--bg); color:var(--ink); font-size:var(--text-m); }
 textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .field > .quiet { margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; }
@@ -147,11 +148,12 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* A list of rows, some of which open a page: the name, what it is set to, and an arrow */
 .list { margin-top:var(--space-5); }
 .list h3 { margin:0; font-weight:400; font-size:var(--text-s); }
-.row.tap { width:100%; padding-left:0; padding-right:0; border-width:0 0 1px; border-color:var(--line); background:none; color:var(--ink); font-size:var(--text-m); text-align:left; text-decoration:none; cursor:pointer; }
+.row.tap { width:100%; padding-left:0; padding-right:0; border-width:0 0 1px; border-color:var(--line); background:none; color:var(--ink); font-size:var(--text-m); text-align:left; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .row.tap:last-child { border-bottom:0; }
 .row.tap .quiet { font-size:var(--text-m); text-align:right; }
 .row.tap .icon { color:var(--dim); }
 .row.tap:active { background:var(--surface); }
+:is(.inside, .sheet) .row.tap:active { background:var(--raised); }
 
 /* ---------- the frame: header, tabs and pages ---------- */
 .top { position:relative; z-index:11; display:flex; align-items:center; gap:var(--space-2); min-height:var(--tap); margin-bottom:var(--space-4); }
@@ -225,6 +227,34 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
   .sheet, .hp-modal { align-items:center; }
   .sheet > div, .hp-modal-content { border-radius:var(--radius-m); padding-bottom:0; }
 }
+
+/* A sheet's title and way out, what scrolls, and what stays in sight below it. The bar says it can be swiped away */
+.sheet-head { position:relative; display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-3); flex:none; padding:var(--space-6) var(--space-5) var(--space-2); }
+.sheet-head > div { min-width:0; }
+.sheet-head h2 { outline:0; overflow-wrap:break-word; }
+.sheet-head > .round { flex:none; margin:calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0 0; }
+.sheet-body { flex:1 1 auto; min-height:0; padding:var(--space-2) var(--space-5) var(--space-6); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.sheet-body > * + * { margin-top:var(--space-6); }
+.sheet-body p { margin:var(--space-1) 0 0; line-height:1.5; }
+.sheet-body p .pillar { display:inline; }   /* it starts a sentence */
+.sheet-body p .pillar .icon { margin-right:var(--space-1); }
+.sheet-foot { position:relative; flex:none; display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-2); padding:var(--space-3) var(--space-5) var(--space-3); border-top:1px solid var(--line); }
+.sheet-foot::before { content:''; position:absolute; left:0; right:0; bottom:calc(100% + 1px); height:var(--space-6); background:linear-gradient(to top, var(--surface), transparent); pointer-events:none; }   /* there is more above */
+.sheet-foot > .heading { width:100%; }
+.sheet-foot > .button { flex:1 1 auto; }
+@media (max-width:560px) { .sheet-head::before { content:''; position:absolute; left:calc(50% - 18px); top:var(--space-2); width:36px; height:4px; border-radius:var(--radius-pill); background:var(--edge); } }
+
+/* ---------- an exercise's sheet ---------- */
+.sheet-dose { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 var(--space-3); margin-top:var(--space-2); }
+.sheet-swapped { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--space-3); font-size:var(--text-s); }
+.sheet-body > .sheet-notes { margin-top:0; }
+.sheet-notes > .hp-ex-tip, .sheet-notes > .caution { font-size:var(--text-m); line-height:1.5; }
+.sheet-notes > * + * { margin-top:var(--space-2); }
+.steps { margin:var(--space-2) 0 0; padding-left:var(--space-5); line-height:1.5; }
+.steps li + li { margin-top:var(--space-2); }
+.sheet-body .list { margin-top:var(--space-1); }
+.sheet-body .list .quiet { display:block; font-size:var(--text-s); text-align:left; }
+.sheet-foot .heading > .quiet { display:block; font-weight:400; font-size:var(--text-s); }
 
 /* ---------- the day ---------- */
 /* Today: the day's name with the disc beside it, and its flight path down through the parts. The
@@ -312,9 +342,13 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .drill .line { gap:var(--space-3); }
 #day-parts ~ .day-all, #day-parts ~ .part { margin-top:var(--space-4); }
 /* The one teal button is the main one */
-.inside .hp-btn.primary { background:var(--raised); color:var(--ink); }
-[data-swap-panel] .hp-how { margin-bottom:var(--space-3); }
-[data-swap-panel] select { width:100%; min-height:var(--tap); padding:var(--space-2) var(--space-3); border:1px solid var(--edge); border-radius:var(--radius-s); background:var(--bg); color:var(--ink); font-size:var(--text-m); }
+.inside .hp-btn.primary, .sheet-body .hp-btn.primary { background:var(--raised); color:var(--ink); }
+:is(.inside, .sheet-body) .hp-rest-start > button { min-width:0; padding:0 var(--space-3); font-size:var(--text-s); }
+/* The way to its sheet is the last thing in an open part */
+.inside > .row { margin-bottom:calc(-1 * var(--space-3)); }
+.inside > div + .row { margin-top:var(--space-2); border-top:1px solid var(--line); }
+.inside > .row:first-child { margin-top:calc(-1 * var(--space-3)); }
+.inside > .row .quiet { display:block; font-size:var(--text-s); text-align:left; }
 .day-effort label { display:block; margin-bottom:var(--space-2); font-size:var(--text-s); }
 .day-more { margin-top:var(--space-6); border-top:1px solid var(--line); }
 .day-more > .part:not(:last-child) { border-bottom:1px solid var(--line); }
@@ -375,7 +409,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .just-ticked .tick > .icon, .just-ticked .hp-checkbox > .icon { animation:spring-up var(--slow) var(--spring); }
 .just-ticked .tick, .just-ticked .hp-checkbox { animation:ring-out var(--glide) var(--ease); }
 .just-ticked .struck { animation:strike var(--slow) var(--ease); }
-.just-swapped .hp-ex-info, .just-swapped > .line .line-name, .day-title.just-swapped, .just-swapped > .day-acts > *, .just-swapped > .ask > *, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
+.just-swapped .hp-ex-info, .sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .just-swapped > .day-acts > *, .just-swapped > .ask > *, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
 .just-opened > * > .turns, .just-opened > .turns { animation:turn-open var(--slow) var(--ease); }
 .just-closed > * > .turns, .just-closed > .turns { animation:turn-shut var(--slow) var(--ease); }
 .flying .day-end-disc { animation:across var(--flight) linear; }

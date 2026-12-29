@@ -71,7 +71,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 8 | **Today: every other day** | Done ([plan](plans/phase-4-today-other-days.md)). Practice, game, tournament, rest, off, Easy, Lighter and all done, and the single notice slot | **Yes** |
 | 9 | **Check-in row** | Done ([plan](plans/phase-4-check-in-row.md)). The two answers in place on Today, and the workout changing in view | **Yes** |
 | 10 | **Watch names** | Done ([plan](plans/phase-4-watch-names.md)). The watch setting, and its names on the optional fields | |
-| 11 | **Exercise sheet** | How-to, swaps as a list, and *This hurts* | **Yes** |
+| 11 | **Exercise sheet** | Done ([plan](plans/phase-4-exercise-sheet.md)). How-to, swaps as a list, and *This hurts* | **Yes** |
 | 12 | **Session player** | One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
 | 13 | **Player: sets and rest** | Set by set for lifts and full-rest sprints, the draining rest timer, and logging weight | **Yes** |
 | 14 | **Finish** | The summary, session effort and the day's celebration | **Yes** |

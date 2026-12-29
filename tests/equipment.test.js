@@ -46,7 +46,7 @@ test('how-tos that need nothing special give something from home for a bench or 
 // Everything a week shows and offers as a swap.
 const offered = (app, w) => {
   const names = new Map(Object.values(app.get('EXERCISES')).flat().flatMap(c => c.list).map(ex => [ex.id, ex]));
-  return [...new Set(w.days.flatMap(d => (app.call('exerciseRowsHtml', d, w.rowsByDate[d.dateStr]).match(/<option value="(\w+)"/g) || []).map(s => s.split('"')[1])))].map(id => names.get(id));
+  return [...new Set(w.days.flatMap(d => w.rowsByDate[d.dateStr].map(r => r.ex.id)).concat(app.offered(w)))].map(id => names.get(id));
 };
 const SCHEDULES = [[], [[2, 3]], [[1, 1], [3, 3]], [[1, 3], [3, 3], [5, 4]]];
 test('no plan or swap needs what the player lacks, at any stage, phase, goal or limit', async () => {
@@ -291,7 +291,7 @@ test('a kept heavy day is not heavy without a gym', async () => {
   const w = await app.openWeek(day(n)), d = w.days.find(x => x.dateStr === kept);
   assert.ok(d.plan);
   assert.equal(app.call('liftTarget', d).label, 'RPE 7-8');
-  assert.doesNotMatch(app.call('exerciseRowsHtml', d, w.rowsByDate[kept]), /safety pins|1-2 reps left/);
+  assert.doesNotMatch(app.page(d, w.rowsByDate[kept]), /safety pins|1-2 reps left/);
   await change(app, 'gym');
   assert.deepEqual(steps(await app.openWeek(day(n))), ['heavy']);
 });

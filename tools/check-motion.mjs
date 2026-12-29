@@ -4,6 +4,7 @@
 // Needs npm install, and once on a new computer: npx playwright install chromium
 //
 //   npm run check:motion
+//   npm run check:motion -- sheet Back     only the checks with one of these words in their name
 //
 // Chromium has no iPhone switch, so this only checks that a stand-in for it passes taps on.
 // How it feels, and scrolling from it, need a real iPhone.
@@ -27,14 +28,14 @@ const SITE = 'http://127.0.0.1:' + server.address().port + '/';
 
 const PLAYER = { settings2: { tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive', plansSince: '2026-03-01' } };
 const browser = await chromium.launch();
-async function open({ still = false, record = false, iphone = false, seed = PLAYER } = {}){
+async function open({ still = false, record = false, iphone = false, seed = PLAYER, now = '2026-03-11T17:10:00-04:00' } = {}){
   const size = { width: 390, height: 844 };
   const context = await browser.newContext({ viewport: size, hasTouch: true, isMobile: true, reducedMotion: still ? 'reduce' : 'no-preference', timezoneId: 'America/New_York', locale: 'en-US',
     ...(record ? { recordVideo: { dir: OUT, size } } : {}) });
   context.setDefaultTimeout(8000);
   const page = await context.newPage();
   page.on('pageerror', e => fail('error in the page: ' + e.message));
-  await page.clock.install({ time: new Date('2026-03-11T17:10:00-04:00') });
+  await page.clock.install({ time: new Date(now) });
   await page.addInitScript(({ seed, iphone }) => {
     if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, JSON.stringify(v)));
     if(iphone) Object.defineProperty(HTMLInputElement.prototype, 'switch', { value: false, configurable: true });
@@ -54,12 +55,12 @@ const running = new AsyncLocalStorage();
 let bad = 0;
 const fail = what => { const at = running.getStore() || { name: 'the pages' }; at.failed = true; bad++; console.log('✖ ' + at.name + (at.step ? ', ' + at.step : '') + ': ' + what); };
 const is = (now, want, what) => { if(now !== want) fail(what + ' is ' + now + ', not ' + want); };
-const jobs = [], check = (name, options, run) => jobs.push(() => running.run({ name }, async () => {
+const jobs = [], check = (name, options, run) => jobs.push({ name, go: () => running.run({ name }, async () => {
   const { context, page } = await open(options);
-  try { await run(page); } catch(e){ fail(e.message.split('\n')[0]); }
+  try { await run(page); } catch(e){ fail(e.message.split('\n').slice(0, 3).join(' ')); }
   await context.close();
   if(!running.getStore().failed) console.log('✔ ' + name);
-}));
+}) });
 const ticks = page => page.locator(BOX + '[aria-checked="true"]').count();
 const middle = (page, selector, n = 0) => page.locator(selector).nth(n).evaluate(el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
 const press = async (page, selector, n) => page.touchscreen.tap(...await middle(page, selector, n));
@@ -321,6 +322,104 @@ check('the disc does not fly when a finished day is opened again', {}, async pag
   is(await page.locator('.flying').count(), 0, 'the number of flights');
 });
 
+// ---------- an exercise's sheet ----------
+const HOW = '.stop:has(> .line [aria-expanded="true"]) [data-role="exercise-open"]', SHEET = '#exercise-sheet.open';
+// Wednesday's first lift.
+const sheetOf = async page => { await page.locator(LINE).nth(1).click(); await settle(page); await page.locator(HOW).click(); await settle(page); };
+const sheets = page => page.locator(SHEET).count(), named = page => page.locator('#exercise-name').textContent();
+const onOpener = page => page.evaluate(() => (document.activeElement.dataset || {}).role || document.activeElement.id);
+const sheetLeft = page => page.evaluate(() => !!(history.state || {}).sheet);
+// A real finger, from one height to another, in `ms`.
+async function swipe(page, from, to, ms, steps = 8){
+  const finger = await page.context().newCDPSession(page), send = (type, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y }] });
+  await send('touchStart', from);
+  for(let i = 1; i <= steps; i++){ await sleep(ms / steps); await send('touchMove', from + (to - from) * i / steps); }
+  await send('touchEnd');
+}
+const bodyTop = page => page.locator('.sheet-body').evaluate(el => el.scrollTop), boxTop = page => page.locator(SHEET + ' > div').evaluate(el => el.getBoundingClientRect().top);
+check('every way out closes an exercise\'s sheet, with the keyboard back where it was and nothing left in the history', {}, async page => {
+  await page.locator(LINE).nth(1).click(); await settle(page);
+  const ways = { 'the phone\'s Back': () => page.goBack(), Escape: () => page.keyboard.press('Escape'), 'a tap outside': () => page.touchscreen.tap(195, 20), 'the cross': () => page.click(SHEET + ' [data-way-out]'), 'a swipe down': async () => { const top = await boxTop(page); await swipe(page, top + 30, top + 230, 300); } };
+  for(const [way, go] of Object.entries(ways)){
+    await page.locator(HOW).click(); await settle(page); await sleep(100);
+    is(await sheets(page), 1, 'the number of sheets open before ' + way); is(await onOpener(page), 'exercise-name', 'what the keyboard is on in it'); is(await sheetLeft(page), true, 'that Back has a sheet to close');
+    await go(); await settle(page); await sleep(150);
+    is(await sheets(page), 0, 'the number of sheets open after ' + way); is(await onOpener(page), 'exercise-open', 'what the keyboard is on after ' + way); is(await sheetLeft(page), false, 'that something is left in the history after ' + way);
+  }
+  is(await page.locator('.stop [aria-expanded="true"]').count(), 1, 'the number of parts still open');
+});
+check('a short pull springs back, a flick closes, and what is scrolled down scrolls', {}, async page => {
+  await sheetOf(page);
+  const top = await boxTop(page);
+  await swipe(page, top + 30, top + 80, 400); await settle(page);
+  is(await sheets(page), 1, 'the number of sheets open after a short pull'); is(Math.round(await boxTop(page) - top), 0, 'how far down it stays');
+  await swipe(page, 640, 480, 300); await sleep(500);
+  const down = await bodyTop(page); if(down < 40) fail('it did not scroll: ' + down);
+  await swipe(page, 400, 460, 300); await settle(page); await sleep(300);
+  is(await sheets(page), 1, 'the number of sheets open after scrolling up'); if(await bodyTop(page) >= down) fail('it did not scroll back up');
+  await page.locator('.sheet-body').evaluate(el => { el.scrollTop = 0; });
+  await swipe(page, top + 30, top + 95, 40, 2); await settle(page);
+  is(await sheets(page), 0, 'the number of sheets open after a flick');
+});
+check('a swap in the sheet changes Today, and Back to planned undoes it', {}, async page => {
+  await sheetOf(page);
+  const planned = await named(page), other = await page.locator('[data-swap] b').first().textContent(), line = () => page.locator('.stop').nth(1).locator('.line b').textContent();
+  await page.locator('[data-swap]').first().click(); await settle(page);
+  is(await named(page), other, 'the sheet'); is(await line(), other, 'the part on Today'); is(await sheets(page), 1, 'the number of sheets open'); is(await onOpener(page), 'exercise-name', 'what the keyboard is on');
+  await page.locator('[data-swap-back]').click(); await sleep(60); is(await named(page), other, 'the sheet, after a tap too soon to mean it');
+  await sleep(SETTLED); await page.locator('[data-swap-back]').click(); await settle(page);
+  is(await named(page), planned, 'the sheet after going back'); is(await line(), planned, 'the part on Today after going back');
+  await page.goBack(); await settle(page); is(await sheets(page), 0, 'the number of sheets open'); is(await onOpener(page), 'exercise-open', 'what the keyboard is on after');
+});
+check('a weight being typed survives a look at the sheet, and goes with a swap', {}, async page => {
+  await page.locator(LINE).nth(1).click(); await settle(page); await page.locator('.stop [data-stepper="w"] [data-delta="1"]').first().click();
+  const typed = () => page.locator('.stop [data-stepper="w"] .hp-step-val, .stop [data-stepper="w"] input').first().evaluate(el => el.value || el.textContent), before = await typed();
+  await page.locator(HOW).click(); await settle(page); await page.keyboard.press('Escape'); await settle(page); is(await typed(), before, 'the weight');
+  await page.locator(HOW).click(); await settle(page); await page.locator('[data-swap]').first().click(); await settle(page);
+  is(await page.evaluate(() => Object.keys(localStorage).some(k => k.includes('overload') && localStorage[k].includes('"w"'))), false, 'that a weight typed for one lift is saved for another');
+});
+check('a change from another device keeps the keyboard in the sheet, and a finger that was dragging it does not leave it low', {}, async page => {
+  await sheetOf(page);
+  const top = await boxTop(page), finger = await page.context().newCDPSession(page), send = (type, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y }] });
+  const arrives = () => page.evaluate(async () => { const { limits } = await import('./js/engine/limits.js'), { saveLimits } = await import('./js/ui/limits.js'), id = document.querySelector('[data-swap]').dataset.swap; await saveLimits({ ...limits(), skipEx: [id] }); return id; });
+  await page.focus('.sheet-body');
+  await send('touchStart', top + 200); for(const y of [230, 260, 280]) await send('touchMove', top + y);
+  const gone = await arrives(); await settle(page); is(await page.locator('[data-swap="' + gone + '"]').count(), 0, 'the number of swaps after the change');
+  await sleep(150); await send('touchEnd'); await settle(page);
+  is(await sheets(page), 1, 'the number of sheets open'); is(Math.round(await boxTop(page)) < top + 60, true, 'that it is back up');
+  is(await page.locator(SHEET + ' > div').evaluate(el => el.style.transform), '', 'what holds it down');
+  is(await onOpener(page), 'exercise-name', 'what the keyboard is on'); is(await page.locator('.hp-wrap').evaluate(el => el.inert), true, 'that the page behind is out of reach');
+  await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('Escape'); await settle(page);
+  is(await sheets(page), 0, 'the number of sheets open after Escape'); is(await page.locator('.hp-wrap').evaluate(el => el.inert), false, 'that the page behind is still out of reach');
+});
+check('Skip it closes the sheet, takes the exercise out, and Undo brings it back', {}, async page => {
+  await sheetOf(page);
+  const was = await named(page), day = () => page.locator('#day-parts').textContent();
+  await page.click(SHEET + ' [data-skip]'); await settle(page); await sleep(150);
+  is(await sheets(page), 0, 'the number of sheets open'); is((await day()).includes(was), false, 'that it is still in the day'); is(await sheetLeft(page), false, 'that something is left in the history');
+  await page.locator('#hp-toasts .hp-toast').first().click(); await settle(page); is((await day()).includes(was), true, 'that Undo brings it back');
+});
+check('Set limits opens the limits in place of the sheet, and Back closes them and nothing else', {}, async page => {
+  await sheetOf(page);
+  await page.click(SHEET + ' [data-open-limits]'); await settle(page); await sleep(200);
+  is(await sheets(page), 0, 'the number of sheets open'); is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of limits open');
+  await page.goBack(); await settle(page); await sleep(150);
+  is(await page.locator('#hp-limits-modal.open').count(), 0, 'the number of limits open after Back'); is(await at(page), 'day', 'the screen'); is(await sheetLeft(page), false, 'that something is left in the history');
+  await page.locator(HOW).click(); await settle(page); await page.click(SHEET + ' [data-open-limits]'); await sleep(200); await page.click('#hp-limits-cancel'); await sleep(200);
+  is(await sheetLeft(page), false, 'that something is left in the history after Cancel');
+});
+check('a drill\'s rest timer closes its sheet and starts', { now: '2026-03-13T17:10:00-04:00', ...day({ 'daystatus2:2026-03-10': { level: 3, kind: 'practice', off: false }, 'daystatus2:2026-03-15': { level: 4, kind: 'game', off: false } }) }, async page => {
+  await page.locator('[data-key="landings"] [data-role="part-open"]').click(); await settle(page); await page.locator(HOW).first().click(); await settle(page);
+  await page.locator(SHEET + ' [data-rest]').first().click(); await page.waitForSelector('.hp-rest-bar.show'); is(await sheets(page), 0, 'the number of sheets open');
+});
+check('Plan opens the same sheet, and Forward and a reload leave it closed', {}, async page => {
+  await page.click(PLAN); await settle(page); await page.locator('.hp-day.today [data-role="swap"]').nth(1).click(); await settle(page);
+  is(await sheets(page), 1, 'the number of sheets open'); await page.goBack(); await settle(page); is(await sheets(page), 0, 'the number of sheets open after Back'); is(await onOpener(page), 'swap', 'what the keyboard is on'); is(await at(page), 'week', 'the screen');
+  await page.goForward(); await sleep(250); is(await sheets(page), 0, 'the number of sheets open after Forward'); is(await sheetLeft(page), false, 'that something is left in the history');
+  await page.locator('.hp-day.today [data-role="swap"]').nth(1).click(); await settle(page); await page.reload(); await page.waitForSelector('.day-title', { state: 'attached' }); await sleep(300);
+  is(await sheets(page), 0, 'the number of sheets open after a reload'); is(await sheetLeft(page), false, 'that something is left in the history after a reload');
+});
+
 // ---------- the other kinds of day ----------
 const dock = page => page.locator('.dock .button').allTextContents().then(all => all.join('|'));
 const PRACTICE = day({ 'daystatus2:2026-03-11': { level: 3, kind: 'practice', off: false } }), EASY = day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } });
@@ -362,6 +461,8 @@ const tour = [
   ['start', page => page.click('#day-main')], ['mark it done', page => page.click('#day-main')],
   ['close the next part', page => page.locator(LINE).nth(1).click()], ['tick it', page => page.locator(BOX).nth(1).click()],
   ['open another', page => page.locator(LINE).nth(2).click()], ['close it', page => page.locator(LINE).nth(2).click()],
+  ['open the next one', page => page.locator(LINE).nth(3).click()], ['how to do it', page => page.locator(HOW).click()], ['swap it', page => page.locator('[data-swap]').first().click()],
+  ['back to planned', page => page.locator('[data-swap-back]').click()], ['close its sheet', page => page.click('[data-way-out]:visible')], ['close the part', page => page.locator(LINE).nth(3).click()],
   ['mark all done', page => page.locator('#day-all').click()],
   ['open change today', page => page.click('#day-change')],
   ['open a sheet', page => page.locator('[data-role="day-state"]').first().click()], ['close it', page => page.keyboard.press('Escape')],
@@ -386,7 +487,7 @@ async function take(name, still, out){
   for(const [what, go] of tour){
     running.getStore().step = what;
     await page.evaluate(() => { window.moved = []; });
-    try { await go(page); } catch(e){ fail(e.message.split('\n')[0]); }
+    try { await go(page); } catch(e){ fail(e.message.split('\n').slice(0, 3).join(' ')); }
     await sleep(what === 'mark all done' ? 1300 : 650);
     if(!still) await settle(page).catch(() => fail('something never stopped moving, or a copy was left behind'));
     const moved = await page.evaluate(() => Array.from(new Set(window.moved)));
@@ -469,20 +570,22 @@ check('neither the keyboard nor a screen reader finds the switch', { iphone: tru
 });
 
 // ---------- run them ----------
+// Words after -- run only the checks with one of them in their name, and record nothing.
+const only = process.argv.slice(2), some = only.length ? jobs.filter(job => only.some(word => job.name.includes(word))) : jobs;
 // The recordings go first and by themselves, so that nothing slows them down.
 fs.mkdirSync(OUT, { recursive: true });
 const both = [['with motion', false, 'motion.webm'], ['with reduce-motion on', true, 'motion-reduced.webm']];
-const [moving, still] = await Promise.all(both.map(([name, ...rest]) => running.run({ name }, () => take(name, ...rest))));
+const [moving, still] = only.length ? [[], []] : await Promise.all(both.map(([name, ...rest]) => running.run({ name }, () => take(name, ...rest))));
 tour.forEach(([what], i) => {
   if(moving[i] === still[i]) return;
   let at = 0;
   while(moving[i][at] === still[i][at]) at++;
   running.run({ name: 'the page differs with reduce-motion on', step: what }, () => fail(moving[i].slice(Math.max(0, at - 60), at + 80) + '  |  ' + still[i].slice(Math.max(0, at - 60), at + 80)));
 });
-if(!bad) console.log('✔ every step moves, stops, and ends on the page a reduce-motion player sees');
-await Promise.all(Array.from({ length: 3 }, async () => { for(let job; (job = jobs.shift());) await job(); }));
+if(!bad && !only.length) console.log('✔ every step moves, stops, and ends on the page a reduce-motion player sees');
+await Promise.all(Array.from({ length: 3 }, async () => { for(let job; (job = some.shift());) await job.go(); }));
 
 await browser.close();
 server.close();
-console.log(bad ? '\n' + bad + ' problem' + (bad === 1 ? '' : 's') : '\nEverything passed. The recordings are screens/motion.webm and screens/motion-reduced.webm');
+console.log(bad ? '\n' + bad + ' problem' + (bad === 1 ? '' : 's') : '\nEverything passed.' + (only.length ? '' : ' The recordings are screens/motion.webm and screens/motion-reduced.webm'));
 process.exitCode = bad ? 1 : 0;

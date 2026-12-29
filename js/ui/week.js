@@ -20,6 +20,7 @@ import { annotateRows, changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
 import { celebrate } from './day-end.js';
 import { dayStateButton, dayStateHtml, openDayState, wireDayStates } from './day-state.js';
+import { refreshExercise } from './exercise-sheet.js';
 import { banner, caution, icon, levelMark, pillarIcon } from './icons.js';
 import { limitsBannerHtml } from './limits.js';
 import { fold, glideTo, watch } from './motion.js';
@@ -30,7 +31,7 @@ import { isSwapped, openSubstitute } from './substitute.js';
 import { showDay } from './today.js';
 import {
   openDay, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate,
-  setOpenSwapSlotKey, setWeekAnchor, weekAnchor
+  setWeekAnchor, weekAnchor
 } from './view.js';
 import {
   dayChipsHtml, dayNoteText, exerciseRowsHtml, wireExerciseRows
@@ -293,13 +294,15 @@ export async function renderDays(){
     };
     dayEl.querySelector('.hp-day-head').onclick = ()=>{
       setOpenDay((openDay===d.dateStr) ? null : d.dateStr);
-      setOpenSwapSlotKey(null); setOpenLoadSlotKey(null);
+      setOpenLoadSlotKey(null);
       renderDays();
     };
     wireExerciseRows(dayEl, d, rows, renderDays);
 
     el.appendChild(dayEl);
   });
+
+  refreshExercise('week', days.map(d=>({ d, rows: rowsByDate[d.dateStr] })), renderDays);
 
   const overallPct = totalTasks ? Math.round(100*totalDone/totalTasks) : 0;
   const circumference = 150.8;

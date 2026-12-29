@@ -359,9 +359,10 @@ test('Nordic and Copenhagen sets each follow the weeks that had them', async () 
   assert.deepEqual([await doses([]), await doses([0]), await doses([1]), await doses([0, 1])], ['11', '31', '13', '33']);
 });
 
-test('the swap menu shows today\'s Nordic dose', async () => {
+test('a swap shows today\'s Nordic dose', async () => {
   const app = await open(), w = await app.openWeek(MON);
-  assert.match(html(app, w, WED), /<option value="g1" >[^<]*1x3-5 slow/);
+  const rows = w.rowsByDate[WED], [nordic] = app.call('swapChoices', day(w, WED), rows.find(r => r.ex.id === COPENHAGEN), rows).filter(x => x.ex.id === NORDIC);
+  assert.equal(nordic.dose, '1x3-5 slow');
 });
 
 // ---------- check-ins ----------
@@ -431,13 +432,12 @@ test('the reminder for later games follows a sprint limit', async () => {
   assert.doesNotMatch(last.orderNote, /two build-ups/i);
 });
 
-test('swap menus offer only the same part of the warm-up', async () => {
+test('swaps are only for the same part of the warm-up', async () => {
   const app = await open();
   await app.setGame(TUE, MEDIUM);
   const w = await app.openWeek(MON);
-  for(const [id, want] of [[JOG, [JOG]], [BALANCE, [BALANCE]], [CUTS, [CUTS]], [BUILD_UPS, [BUILD_UPS, EASY_RUNS]]]){
-    const page = app.call('exerciseRowsHtml', day(w, TUE), w.rowsByDate[TUE].filter(r => r.ex.id === id));
-    assert.deepEqual(Array.from(page.matchAll(/<option value="(\w+)"/g), m => m[1]), want);
+  for(const [id, want] of [[JOG, []], [BALANCE, []], [CUTS, []], [BUILD_UPS, [EASY_RUNS]]]){
+    assert.deepEqual(app.swaps(day(w, TUE), w.rowsByDate[TUE], w.rowsByDate[TUE].find(r => r.ex.id === id)), want);
   }
 });
 

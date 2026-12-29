@@ -199,8 +199,9 @@ circle at the top right.
 the order to do them, one line each. Work that goes together is one part, such as
 **Landings** with its four drills.
 
-- **Tap a part** for its how-to, rest timer, weights and swaps. A group opens to its drills,
-  each with its own tick.
+- **Tap a part** for its rest timer and weights. A group opens to its drills, each with its own tick.
+- **Tap *How to do it*,** or a drill's name, for the exercise's own sheet: its steps, what it is
+  for, what you can swap it for and what to do if it hurts. Swipe it down to close it.
 - **Tap its circle** to mark it done, or to undo that. The next part's circle is teal.
 - **The button at the bottom** starts the first part, marks the open one done and opens the
   next. After an injury, a long break or a sore arm it won't mark the work that has to be
@@ -417,7 +418,7 @@ on a pickup day, or until you have done accelerations again after a break, pain,
 illness, a sore spot in the leg or clearing a limit on sprints. They never start in the five days before a
 tournament.
 
-**No group, or no bike?** Tap the exercise and look under *Swap exercise*. A bike
+**No group, or no bike?** Open the exercise and look under *Swap it for*. A bike
 session always offers a run instead, unless you have skipped *Running conditioning*.
 Small-sided games offer solo runs once you have four trained weeks.
 
@@ -462,8 +463,8 @@ with the ordinary field warm-up.
   with one set of each and reach three after three weeks that had them.
 - **Ankle & calf** (balance reach and calf raises): twice a week on other days.
 - **Arm care** (band external rotation, Y/T raises and a towel squeeze): about six minutes
-  twice a week, at least two days apart. After practice, never before. No band? The swap
-  menu has a lying version, and [without a gym](#equipment) you get it anyway. It's sensible but less proven than the rest, so skipping it
+  twice a week, at least two days apart. After practice, never before. No band? Swap it
+  for the lying version, and [without a gym](#equipment) you get it anyway. It's sensible but less proven than the rest, so skipping it
   doesn't stop a week from counting.
 
 A block is only added to a day with room for it.
@@ -507,9 +508,8 @@ and never make the week a "recovery week".
 anything on it, its workout is kept as it was, so adding a tournament or next
 week's games re-plans only the days still ahead.
 
-On each exercise in the week (on Today, all of this is inside the part): the **checkbox** marks it done, **tapping the name** or the **two arrows**
-shows how to do it and lets you swap it for another exercise in the same movement
-pattern, and the **pencil** (on lifts only) logs your weight, reps and how hard it was: 10 is nothing left, 8 is two reps left.
+On each exercise in the week: the **checkbox** marks it done, **tapping the name** or the **two arrows**
+opens the same sheet as on Today, and the **pencil** (on lifts only) logs your weight, reps and how hard it was: 10 is nothing left, 8 is two reps left.
 
 ## Readiness check-in
 
@@ -646,7 +646,7 @@ stops you doing. Each area can be **Full**, **Easier** or **Skip**:
   kind left partly empty just gets a shorter session. With top-speed sprinting
   skipped, warm-ups end in easy runs under 70% instead of build-up runs.
   With the groin skipped it also leaves out everything sideways.
-- **One exercise:** tap it in a workout and choose **This hurts**. That also
+- **One exercise:** open it in a workout. **This hurts** is at the bottom: tap **Skip it from now on**. That also
   takes out what would hurt the same way: all hard throws, all top-speed sprints, or every
   hard jump if it was a landing drill. Undo from the toast, or bring it back there or in the exercise library.
 

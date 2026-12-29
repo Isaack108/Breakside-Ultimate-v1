@@ -64,11 +64,10 @@ test('no Foundation plan has a reactive jump, or any other Advanced exercise', a
   }
 });
 
-test('no swap menu offers a reactive jump in Foundation', async () => {
+test('no swap is a reactive jump in Foundation', async () => {
   const app = await trainedFor(0);
-  const w = await app.openWeek(MON);
-  const offered = w.days.flatMap(d => Array.from(app.call('exerciseRowsHtml', d, w.rowsByDate[d.dateStr]).matchAll(/<option value="(\w+)"/g), m => m[1]));
-  assert.ok(offered.includes('r16'), 'the menus were read');
+  const offered = app.offered(await app.openWeek(MON));
+  assert.ok(offered.includes('r16'), 'the lists were read');
   assert.deepEqual(offered.filter(id => [...REACTIVE, 'r6', 'r8'].includes(id)), []);
 });
 
@@ -245,13 +244,13 @@ test('the skater hop is short and sideways, and held', async () => {
   assert.match(how, /hold/i);
 });
 
-test('a swap menu offers only drills for the same slot, so a block never doubles up', async () => {
+test('swaps are only drills for the same slot, so a block never doubles up', async () => {
   const app = await trainedFor(0);
   const w = await app.openWeek(MON);
   const menus = landingOn(w, MON).map(r =>
-    [r.ex.id, Array.from(app.call('exerciseRowsHtml', w.days[0], [r]).matchAll(/<option value="(\w+)"/g), m => m[1])]);
+    [r.ex.id, app.swaps(w.days[0], w.rowsByDate[MON], r)]);
   assert.equal(menus.length, 4);
-  for(const [id, offered] of menus) assert.deepEqual(offered, [[SNAP], [STICK], [HOP, SKATER], [POGO, BOX]].find(s => s.includes(id)));
+  for(const [id, offered] of menus) assert.deepEqual(offered, [[SNAP], [STICK], [HOP, SKATER], [POGO, BOX]].find(s => s.includes(id)).filter(x => x !== id));
 });
 
 // ---------- injury limits and low check-ins ----------

@@ -12,7 +12,7 @@ const HARD = ['s1', 's2', 's5', 's16'], FULL_EFFORT = ['s5', 's16'], EASY_THROWI
 const TIERS = ['foundation', 'advanced'], PHASES = ['offseason', 'preseason', 'inseason'];
 const add = (date, n) => { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const between = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
-// Picks another exercise from a row's swap menu.
+// Picks another exercise for a row.
 const swap = async (app, date, slot, id) => { await app.call('loadDayOverrides', date); app.set("overridesCache['" + date + "']", { [slot]: id }); };
 const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.noticeNewDay(); };
 const limit = (areas, skipEx = []) => ({ limits: { areas, skipEx, note: '', since: '2026-01-01' } });
@@ -238,11 +238,11 @@ test('hard throwing is only offered on its day, and a saved swap to it is ignore
   const app = await open({ weeks: 10 });
   let w = await app.openWeek(MON);
   const [date] = hardDays(w), other = datesWith(w, isThrowing).find(d => d !== date), row = throwingOn(w, other)[0];
-  const offered = (html, id) => html.includes('<option value="' + id + '"');
+  const offered = date => throwingOn(w, date).flatMap(r => app.swaps(day(w, date), w.rowsByDate[date], r).concat(r.ex.id));
   const rowsOnly = d => app.call('exerciseRowsHtml', day(w, d), throwingOn(w, d));
-  assert.ok(HARD.slice(0, 3).every(id => offered(rowsOnly(date), id)));
-  assert.ok(HARD.every(id => !offered(rowsOnly(other), id)));
-  assert.match(rowsOnly(other), /Hard throwing isn't offered today/);
+  assert.ok(HARD.slice(0, 3).every(id => offered(date).includes(id)));
+  assert.ok(HARD.every(id => !offered(other).includes(id)));
+  assert.match(app.sheets(day(w, other), w.rowsByDate[other], throwingOn(w, other)), /Hard throwing isn't offered today/);
   assert.match(rowsOnly(date), /Your one hard throwing day this week.*Swap this for Break-Mark/);
   assert.match(rowsOnly(other), /Stop if your shoulder or elbow hurts/);
   await swap(app, other, row.slotKey, 's5');
@@ -284,7 +284,7 @@ test('arm care is fully described, has a version with no band, and comes after p
   assert.ok(date);
   assert.match(html(app, w, date), /After practice, not before/);
   const row = w.rowsByDate[date].find(r => r.ex.id === 'g29');
-  assert.match(app.call('exerciseRowsHtml', day(w, date), [row]), /value="g32"/);
+  assert.match(app.sheets(day(w, date), w.rowsByDate[date], [row]), /data-swap="g32"/);
   await swap(app, date, row.slotKey, 'g32');
   w = await app.openWeek(MON);
   assert.deepEqual(w.rowsByDate[date].filter(r => r.catKey === ARM).map(r => r.ex.id), ['g32', 'g30', 'g31']);
@@ -352,10 +352,10 @@ test('a finished day keeps what it did when its check-in says a sore arm later',
   assert.equal(day(await app.openWeek(MON), add(MON, 1)).readinessScale.upper, true);
 });
 
-test('the swap menu says hard throwing is out only when it is', async () => {
+test('the sheet says hard throwing is out only when it is', async () => {
   const app = await open({ weeks: 10 });
   let w = await app.openWeek(MON);
-  const [date] = hardDays(w), hint = () => app.call('exerciseRowsHtml', day(w, date), throwingOn(w, date)).includes('Hard throwing isn');
+  const [date] = hardDays(w), hint = () => app.page(day(w, date), throwingOn(w, date)).includes('Hard throwing isn');
   await swap(app, date, throwingOn(w, date)[0].slotKey, 's3');
   w = await app.openWeek(MON);
   assert.deepEqual(throwingOn(w, date).map(r => r.ex.id), ['s3']);
