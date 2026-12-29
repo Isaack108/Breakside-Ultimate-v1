@@ -440,7 +440,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .rest-big .groove { stroke:var(--bg); stroke-width:2; }
 .rest-big > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:var(--display-l); line-height:1; }
 /* The disc is the timer here, so the bar waits until it is out of sight */
-#husky-root:has(#panel-player.active .rest-big) .hp-rest-bar { display:none; transition:none; }
+#husky-root:has(#panel-player.active .rest-big) .hp-rest-bar { display:none; transition:translate var(--slow) var(--ease); }
 /* What was lifted */
 .player-log .hp-load-grid > .grow { flex:1 0 100%; }
 .player-log > * + * { margin-top:var(--space-4); }
