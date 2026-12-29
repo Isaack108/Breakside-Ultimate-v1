@@ -6,6 +6,27 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### The player does the workout one page at a time, and Today's button only opens it
+
+Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-session-player.md)). Our judgment, within the [screen map](specs/screen-map.md#session-player). The owner approved it on 2026-12-29, including the question about pain.
+
+- **Today's main button no longer marks anything.** *Start* and *Resume* open the player at the first exercise the day still asks for. Parts can still be ticked on Today.
+- **Work that has to be pain-free is asked about after the tap on *Done*.** "Did anything hurt?" has two answers that look the same. *No, nothing hurt* ticks it. *Yes, something hurt* leaves it unticked. Until now the player had to find the tick box, and could do so without reading the note. *Mark all done* still ticks it, as before.
+- ***Skip today* is new, and only for today.** The exercise stays unticked, and neither the player nor Today's button asks for it again. Skipping from now on changes the plan and could put another exercise in its place on the spot, so it stays in the exercise's own sheet.
+- **Stopping for pain takes the work off Today,** with the advice, *Set limits* and *Carry on*. After a skip or a stop, the day never gets the teal finish, only the plain one. Undoing a skip at once gives it back.
+- **Skips and stops are remembered on that device for the day,** like *Rest today*, and change no plan and no score. A second device still says *Resume*. Set a limit to change both.
+- **On a practice or game day the player ends at the session,** with "Have a good practice". Its list shows only what comes before it, and the work after it opens from its own button.
+- **A reload during the practice stays on that page.** A phone can drop the app while it is in a bag, and it opened the Nordics before the practice was over.
+- **A page that was jumped past comes back at the end.** Work that has to be pain-free doesn't.
+- **Every tap looks at the day again first.** If midnight, a limit or another device has changed the page, the tap marks nothing and the page is drawn again.
+- **A weight that was typed but not saved is a draft.** It is still there after closing the player, and is logged only by ticking that lift or *Save set*. Closing doesn't log it, because the lift may not have been done. *Undo* takes the set back too.
+- ***Undo* stays until the player moves on,** with no timer, and says what it undoes: *Undo Goblet Squat*. After the last *Done* it is a message on Today for six seconds, and the whole workout has an *Undo* for each done part.
+- **A tap in the half second after a page changes does nothing,** on *Done* and on the answers in its sheets, so a double tap can't mark a page nobody saw.
+- **On a group that is partly ticked the button says how much it marks:** *Mark the other 3 done*. A group's circle on Today leaves out a drill that was skipped.
+- **The weight boxes come before the rest timer,** so *Save set* is in sight above the button. The design critic found it covered.
+- **The rest timer sits above the button in the player,** so it never covers *Something hurts?*. PR 13 replaces it.
+- **The advice about pain and *Stop for today* stay in sight** below the skips, however many drills a group has.
+
 ### An exercise has one sheet, and its swaps are a list
 
 Decided 2026-12-29, in Phase 4's eleventh pull request ([plan](plans/phase-4-exercise-sheet.md)). Our judgment, within the [screen map](specs/screen-map.md#exercise-sheet). The owner approved it on 2026-12-29.
@@ -75,13 +96,13 @@ Decided 2026-12-28, in Phase 4's eighth pull request ([plan](plans/phase-4-today
 
 Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-today-training-day.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28.
 
-- **The button marks the open part done and opens the next,** until the session player exists (PR 12).
-- **It opens gated work but never ticks it.** After an injury or a long break, ticking accelerations brings back jumps, hard cuts and all-out sprints. After a sore arm, easy throws bring back hard ones, also near a tournament or on the Light goal, where the day's own note is about something else. Their notes say to leave them unticked if anything hurts, and the player still does that. The note shows beside the work as well as at the top.
+- **The button marks the open part done and opens the next,** until the session player exists (PR 12). Replaced: see [the player](#the-player-does-the-workout-one-page-at-a-time-and-todays-button-only-opens-it).
+- **It opens gated work but never ticks it.** Replaced in part: [the player asks first](#the-player-does-the-workout-one-page-at-a-time-and-todays-button-only-opens-it). After an injury or a long break, ticking accelerations brings back jumps, hard cuts and all-out sprints. After a sore arm, easy throws bring back hard ones, also near a tournament or on the Light goal, where the day's own note is about something else. Their notes say to leave them unticked if anything hurts, and the player still does that. The note shows beside the work as well as at the top.
 - **A tap in the half second after its words change does nothing,** so a double tap can't mark a part nobody saw. The same goes for the half second after the rest timer closes, because its *Stop* is in the same place.
 - **It isn't on Easy, practice, game and rest days.** Replaced: see [the entry above](#a-day-asks-only-for-what-is-safe-to-do-on-it).
 - **An exercise's order note shows unless every sentence in it is only about order or progress.** So a note nobody thought of shows, not hides.
 - **Safety notes in a closed group start with the drill's name,** unless they are for every drill in it.
-- **A weight that was changed but not saved is saved when its part is ticked.** It used to be lost.
+- **A weight that was changed but not saved is saved when its part is ticked,** and since PR 12 it is still there until then. It used to be lost.
 - **Unticking a finished group offers an undo,** because one tap clears drills that may have been ticked one by one.
 - **When to stop is in bold, before any other note.** On a throwing exercise it was the last of six lines.
 - **Season dates and barbells are asked about at the end,** after the day itself. Replaced by [one notice at a time](#a-day-asks-only-for-what-is-safe-to-do-on-it).

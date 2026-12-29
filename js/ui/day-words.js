@@ -7,7 +7,7 @@ import { sessionOn } from '../engine/calendar.js';
 import { equipmentNeeded, hasGym, needsField, onDay } from '../engine/equipment.js';
 import { isEasyScale } from '../engine/readiness.js';
 import { THROWING_CAT } from '../engine/throwing.js';
-import { asksForWork, isBeforeSession, kindOfDay, restComesFirst, sessionOver, workLeft } from './day-end.js';
+import { asksForWork, hasStopped, isBeforeSession, kindOfDay, restComesFirst, sessionOver, workLeft } from './day-end.js';
 
 // ---------- the day ----------
 const rowsOf = (rows, color) => rows.filter(r=>r.color === color);
@@ -42,6 +42,7 @@ const minutesOf = parts => estMinutes(parts.flatMap(p=>p.rows));
 const inDays = n => n + (n === 1 ? ' day' : ' days');
 export function dayLine(d, rows, parts, resting){
   const kind = kindOfDay(d), { event, daysOut } = d.status;
+  if(hasStopped(d)) return lineOf('You stopped for today.', ' What you did is saved.');
   if(restComesFirst(d)) return lineOf(resting ? 'Resting today.' : 'Rest comes first.', ' Read the notes below.');
   if(resting) return lineOf('Resting today.', ' This counts.');
   if(kind === 'event') return lineOf(event.name + '.', event.end > event.start ? ' Day ' + (daysBetween(event.start, d.dateStr) + 1) + ' of ' + (daysBetween(event.start, event.end) + 1) + '.' : '');
@@ -88,22 +89,18 @@ export const offPath = note => note.replace(/^Before (?:practice|the game|your f
 // ---------- the main button ----------
 // Ticking these brings back work that a safety rule holds back: all-out sprints, jumps and hard cuts after
 // an injury or a long break, and hard throwing after a sore arm. Their notes say to leave them unticked if
-// anything hurts, so only the player's own tick will do.
+// anything hurts, so the player asks before it ticks them.
 export const liftsALimit = (d, r) => (r.catKey === 'acceleration' && !!d.back && !!(d.back.hurt || d.back.needsRuns)) || (r.catKey === THROWING_CAT && d.throwStep < 0);
-const isGated = (d, p) => p.rows.some(r=>!r.checked && liftsALimit(d, r));
-const inWords = p => p.key.indexOf('after') === 0 ? p.name.replace(/^After (?:the )?/, 'after-') + ' work' : p.rows.length > 1 || p.name !== p.rows[0].ex.name ? p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name;
-// What the button offers, or null for none: { does, key, label, next }. `open` is the part that is open.
-export function mainAction(d, parts, open){
-  if(!asksForWork(d)) return null;
-  const todo = workLeft(d, parts), at = todo.findIndex(p=>p.key === open);
-  if(!todo.length) return null;
+export const inWords = p => p.key.indexOf('after') === 0 ? p.name.replace(/^After (?:the )?/, 'after-') + ' work' : p.rows.length > 1 || p.name !== p.rows[0].ex.name ? p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name;
+// What the button offers, or null for none: { label, wait }. It opens the player, and never ticks anything.
+export function mainAction(d, parts){
+  const next = asksForWork(d) ? workLeft(d, parts)[0] : null;
+  if(!next) return null;
   // Work after a practice or game is named by that until it has begun, and is never opened by finishing the warm-up.
-  const waits = p => !!d.session && !isBeforeSession(p) && !sessionOver(d, parts);
-  // Said right above the button, because a tired player reads only that.
-  const wait = p => waits(p) ? { wait: 'After ' + (d.session === 'game' ? 'the game' : 'practice') + ', not before' } : {};
-  if(at < 0) return { ...wait(todo[0]), does: 'open', key: todo[0].key, label: waits(todo[0]) ? 'Start after-' + (d.session === 'game' ? 'game' : 'practice') + ' work' :
-    (parts.some(p=>p.done && (!p.optional || p.key === 'mobility')) ? 'Resume: ' : 'Start ') + (isBeforeSession(todo[0]) ? 'warm-up' : inWords(todo[0])) };
-  const now = todo[at], after = todo[at + 1] || todo.find((p, i)=>i < at && !isGated(d, p)) || null, next = after && isBeforeSession(now) !== isBeforeSession(after) ? null : after;
-  if(!isGated(d, now)) return { ...wait(now), does: 'tick', key: now.key, label: 'Mark ' + (now.rows[0].color === 'orange' ? 'all sets of ' : '') + (isBeforeSession(now) ? 'warm-up' : inWords(now)) + ' done', next: next && next.key };
-  return next && { does: 'open', key: next.key, label: 'Next: ' + inWords(next) };
+  if(d.session && !isBeforeSession(next) && !sessionOver(d, parts)){
+    const game = d.session === 'game';
+    // Said right above the button, because a tired player reads only that.
+    return { label: 'Start after-' + (game ? 'game' : 'practice') + ' work', wait: 'After ' + (game ? 'the game' : 'practice') + ', not before' };
+  }
+  return { label: (parts.some(p=>p.done && (!p.optional || p.key === 'mobility')) ? 'Resume: ' : 'Start ') + (isBeforeSession(next) ? 'warm-up' : inWords(next)) };
 }

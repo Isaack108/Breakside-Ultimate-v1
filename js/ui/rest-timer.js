@@ -1,6 +1,7 @@
 // The rest timer between sets: how long to rest, the bar on screen, and the beep.
 import { esc } from '../util.js';
 import { volFor } from '../engine/volume.js';
+import { keepAwake } from './awake.js';
 import { $ } from './dom.js';
 import { moving } from './motion.js';
 
@@ -53,21 +54,7 @@ export function restStartHtml(ex, color){
 const DISC = 50.27;   // around the circle that fills the disc
 let restTimer = null;   // { endAt, total, label, done, doneAt }
 let restTick = null;
-let wakeLock = null;
 let audioCtx = null;
-async function holdScreenOn(on){
-  try {
-    if(on){
-      if(!wakeLock && navigator.wakeLock && document.visibilityState === 'visible'){
-        const lock = await navigator.wakeLock.request('screen');
-        wakeLock = lock;
-        lock.addEventListener('release', ()=>{ if(wakeLock === lock) wakeLock = null; });
-      }
-    } else if(wakeLock){
-      const lock = wakeLock; wakeLock = null; await lock.release();
-    }
-  } catch(e){ wakeLock = null; }
-}
 // Browsers only allow sound after a tap, so the tap that starts the timer
 // unlocks it for the beep at the end.
 function primeAudio(){
@@ -97,7 +84,7 @@ export function startRest(secs, label){
   primeAudio();
   restTimer = { endAt: Date.now() + secs * 1000, total: secs, label: label || '', done:false, doneAt:0 };
   if(!restTick) restTick = setInterval(paintRest, 250);
-  holdScreenOn(true);
+  keepAwake('rest', true);
   paintRest();
 }
 // True for half a second, so that a second tap on Stop doesn't reach what was under it.
@@ -107,7 +94,7 @@ function stopRest(){
   restJustClosed = true;
   setTimeout(()=>{ restJustClosed = false; }, 500);
   if(restTick){ clearInterval(restTick); restTick = null; }
-  holdScreenOn(false);
+  keepAwake('rest', false);
   paintRest();
 }
 function paintRest(){
@@ -122,7 +109,7 @@ function paintRest(){
       restBeep();
       try { if(navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e){}
     }
-    holdScreenOn(false);
+    keepAwake('rest', false);
   }
   // A finished timer clears itself if nobody closes it.
   if(restTimer.done && Date.now() - restTimer.doneAt > 30000){ stopRest(); return; }
@@ -142,9 +129,4 @@ $('#hp-rest-add').onclick = ()=>{
   paintRest();
 };
 $('#hp-rest-stop').onclick = stopRest;
-// The screen lock is dropped whenever the page is hidden; take it back on return.
-document.addEventListener('visibilitychange', ()=>{
-  if(!restTimer) return;
-  if(document.visibilityState === 'visible' && !restTimer.done) holdScreenOn(true);
-  paintRest();
-});
+document.addEventListener('visibilitychange', ()=>{ if(restTimer) paintRest(); });

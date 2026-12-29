@@ -16,7 +16,7 @@ import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, root, toast } from './dom.js';
 import { caution, icon } from './icons.js';
-import { rerenderActive, sheetClosed, sheetOpened } from './panels.js';
+import { activePanel, rerenderActive, sheetClosed, sheetOpened } from './panels.js';
 
 // ---------- injuries & limits: saving and the editor ----------
 export function limitsBannerHtml(){
@@ -91,7 +91,11 @@ export function openLimitsEditor(why){
   sheetOpened(hideLimits);
 }
 // The phone's Back hides it, like Cancel does.
-const hideLimits = () => $('#hp-limits-modal').classList.remove('open');
+const hideLimits = () => {
+  $('#hp-limits-modal').classList.remove('open');
+  // The day may have ended or changed under it, and the player waits to close until it is gone.
+  if(activePanel() === 'player') rerenderActive();
+};
 const closeLimits = () => { hideLimits(); sheetClosed(); };
 function renderLimitsEditor(){
   const L = limitsDraft;

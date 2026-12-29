@@ -76,6 +76,14 @@ const synced = (state, ...then) => steps(page => page.evaluate(async state => {
 }, state), ...then);
 const PERSON = { displayName: 'Alexandria', email: 'alexandria.montgomery-featherstone@example-university.edu' };
 
+// The session player. `done` taps its button and answers, `n` times. `jumpTo` goes to a page through the whole workout.
+const start = steps(tap('#day-main'), page => page.waitForSelector('#player-done'), settled);
+const done = (n = 1) => async page => { for(let i = 0; i < n; i++){ await tap('#player-done')(page); await settled(page); } };
+const hurts = steps(tap('#player-hurts'), settled);
+const jumpTo = key => steps(tap('#player-list'), settled, tap('#player-sheet [data-go*="' + key + '"]'), settled);
+const LONG = { ...on('2026-03-12'), seed: { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-01-06' } } };
+const BACK = { ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } } };
+
 // name, then `seed` (saved data on top of PLAYER), `now`, `buzz` (a phone that vibrates), `go` (what to tap), or `url` for another page.
 const SCREENS = [
   { name: 'today' },
@@ -83,11 +91,11 @@ const SCREENS = [
   { name: 'today-speed', ...on('2026-03-13') },
   { name: 'today-long-names', ...on('2026-03-12'), seed: { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-01-06' } } },
   { name: 'today-swapped', seed: { daySubstitutions: { '2026-03-11': { originalColor: 'orange', originalUnits: 4, substituteColor: 'blue', substituteUnits: 4 } } }, go: tap('#day-change') },
-  { name: 'today-longest-button', go: tap('.stop:nth-child(3) [data-role="part-open"]') },
+  { name: 'today-longest-button', ...LONG, go: tap('[data-role="part-tick"]') },
   { name: 'today-part-open', go: open('orange') },
   { name: 'today-group-open', ...on('2026-03-13'), go: steps(tap('[data-key="landings"] [data-role="part-open"]'), settled) },
   { name: 'today-half-group', ...on('2026-03-13'), go: steps(tap('[data-key="landings"] [data-role="part-open"]'), tap('[data-key="landings"] [data-role="drill-tick"]'), tap('[data-key="landings"] [data-role="part-open"]')) },
-  { name: 'today-started', go: steps(tap('#day-main'), settled, tap('#day-main'), settled) },
+  { name: 'today-started', go: steps(tap('[data-role="part-tick"]'), settled, tap('.stop:nth-child(2) [data-role="part-open"]'), settled) },
   { name: 'today-resume', go: tap('[data-role="part-tick"]') },
   { name: 'today-set-logged', go: steps(open('orange'), tap('[data-stepper="w"] [data-delta="1"]'), tap('[data-role="load-save"]')) },
   { name: 'today-lighter', seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }) },
@@ -105,7 +113,7 @@ const SCREENS = [
   { name: 'today-change', go: tap('#day-change') },
   { name: 'today-another-day', go: tab('plan', tap('.hp-day[data-date="2026-03-13"] .hp-day-head'), tap('.hp-day[data-date="2026-03-13"] [data-role="open-day"]')) },
   { name: 'today-practice', ...on('2026-03-10') },
-  { name: 'today-practice-warmed-up', ...on('2026-03-10'), go: steps(tap('#day-main'), settled, tap('#day-main'), settled) },
+  { name: 'today-practice-warmed-up', ...on('2026-03-10'), go: tap('[data-role="part-tick"]') },
   { name: 'today-practice-after', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-tick"]'), tap('[data-key="after"] [data-role="part-tick"]')) },
   { name: 'today-practice-easy', ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } } },
   { name: 'today-practice-lift', ...on('2026-03-10'), seed: PRACTICES },
@@ -126,6 +134,29 @@ const SCREENS = [
   { name: 'today-all-done', go: tap('#day-all') },
   { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#day-all') },
   { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: tap('#day-all') },
+  { name: 'today-stopped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-stop]')) },
+  { name: 'today-skipped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-skip]'), settled, tap('#player-close')) },
+  { name: 'player-warm-up', go: start },
+  { name: 'player-lift', go: steps(start, done()) },
+  { name: 'player-long', ...LONG, go: steps(start, done()) },
+  { name: 'player-long-warm-up', ...LONG, go: start },
+  { name: 'player-group', ...on('2026-03-13'), go: steps(start, done(), tap('#panel-player [data-role="drill-tick"]')) },
+  { name: 'player-sprint', ...on('2026-03-13'), go: steps(start, done(2)) },
+  { name: 'player-ankles', ...on('2026-03-14'), go: steps(start, jumpTo('ankles')) },
+  { name: 'player-lighter', seed: checkIn({ feel: 2, freshness: 4 }), go: steps(start, done()) },
+  { name: 'player-limits', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, areas: { speed: 'easy', squat: 'easy' } } } }, go: steps(start, done(1)) },
+  { name: 'player-back-from-injury', ...BACK, go: steps(start, jumpTo('acceleration')) },
+  { name: 'player-looking-back', go: steps(start, done(), jumpTo('warm-up')) },
+  { name: 'player-rest', go: steps(start, done(), tap('#panel-player [data-rest]')) },
+  { name: 'player-before-practice', ...on('2026-03-10'), go: start },
+  { name: 'player-good-practice', ...on('2026-03-10'), go: steps(start, done()) },
+  { name: 'player-good-tournament', ...on('2026-03-28'), seed: { events: EVENT }, go: steps(start, done()) },
+  { name: 'player-after-practice', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-tick"]'), settled, start) },
+  { name: 'player-list', sheet: true, go: steps(start, done(2), tap('#player-list')) },
+  { name: 'player-list-practice', sheet: true, ...on('2026-03-10'), go: steps(start, tap('#player-list')) },
+  { name: 'player-hurts', sheet: true, go: steps(start, done(), hurts) },
+  { name: 'player-hurts-group', sheet: true, ...on('2026-03-10'), go: steps(start, hurts) },
+  { name: 'player-pain-question', sheet: true, ...BACK, go: steps(start, jumpTo('acceleration'), tap('#player-done')) },
   { name: 'rest-timer', go: steps(open('orange'), tap('[data-rest]')) },
   { name: 'rest-timer-go', go: steps(open('orange'), tap('[data-rest]'), page => page.clock.setFixedTime(new Date('2026-03-11T17:20:00')), page => page.waitForSelector('.hp-rest-bar.done')) },
   { name: 'week', go: tab('plan', tap('#hp-setup-head')) },
