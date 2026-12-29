@@ -32,7 +32,7 @@ const rowsOf = (d, color) => d.rows.filter(r => r.color === color);
 const datesWith = (days, fits) => days.filter(d => d.rows.some(fits)).map(d => d.dateStr);
 const isSharp = r => r.slotKey.endsWith(':sharp'), isTopUp = r => r.slotKey.endsWith(':top-up'), isFlying = r => ['r24', 'r25', 'r26'].includes(r.ex.id);
 const isLift = r => r.color === 'orange';
-const shown = (app, d) => app.call('exerciseRowsHtml',  d, d.rows);
+const shown = (app, d) => app.call('exerciseRowsHtml', d, d.rows);
 
 // ---------- which days ----------
 test('a main event tapers for 7 days in Foundation and 10 later, or as long as the player chose', async () => {
