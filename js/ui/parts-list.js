@@ -17,6 +17,7 @@ import { $, $$, toast } from './dom.js';
 import { exerciseKey, openExercise, refreshExercise } from './exercise-sheet.js';
 import { buzz, feelTap } from './haptics.js';
 import { caution, icon, pillarIcon } from './icons.js';
+import { setsSoFar } from './player-sets.js';
 import { restJustClosed, restStartHtml } from './rest-timer.js';
 import { openPart, setOpenPart } from './view.js';
 import { effortTip, loggedHtml, logPanelInner, rowFacts, saveTypedSet, tip, wirePanels } from './workout-rows.js';
@@ -85,7 +86,7 @@ export function drillHtml(d, r, facts){
 function partHtml(d, p, { next, after }){
   const key = partId(d, p), open = key === openPart, done = p.done === p.total, group = p.total > 1, first = p.rows[0], facts = p.rows.map(r=>rowFacts(d, r)), one = facts[0];
   const dose = splitDose(one.shownVol), named = first.ex.name.toLowerCase().endsWith(p.name.toLowerCase()) ? '' : first.ex.name;
-  const detail = group ? groupDetail(p) : [named, dose.rest, isSkippedToday(d, first) ? SKIPPED : ''].filter(Boolean).join(', ');
+  const detail = group ? groupDetail(p) : [named, setsSoFar(d, first, one.shownVol) || dose.rest, isSkippedToday(d, first) ? SKIPPED : ''].filter(Boolean).join(', ');
   const size = group ? (p.done && !done ? bigNumber(String(p.done), 'of ' + p.total) : isBeforeSession(p) ? bigNumber(String(p.minutes), 'min') : bigNumber(String(p.total), p.key.indexOf('landings') === 0 ? 'drills' : 'moves')) : doseHtml(one.shownVol);
   const notes = done && !open ? loggedHtml(one) : group ? (open ? '' : groupNotes(d, p, facts)) : notesOf(d, first, one).map(n=>n.html(n.text)).join('') + effortTip(d, first, one) + loggedHtml(one);
   return '<li class="stop' + (done ? ' done' : '') + (after ? ' after' : '') + '" data-part="' + key + '" data-key="' + p.key + '" data-ticked="' + done + '" data-is="' + p.rows.map(r=>r.ex.id).join(' ') + '"' + (group ? '' : ' data-dose="' + esc(one.shownVol) + '"') + '>' +

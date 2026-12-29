@@ -6,6 +6,23 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Lifts and sprints go set by set, and the screen becomes the rest timer
+
+Decided 2026-12-29, in Phase 4's thirteenth pull request ([plan](plans/phase-4-player-sets-and-rest.md)). Our judgment, within the [screen map](specs/screen-map.md#session-player). **Waiting for the owner's yes.**
+
+- **The dose says which work has sets:** Strength, Speed, Nordics and Copenhagens, when it starts with a number of sets ("6x10m"). Cuts are given in reps and build-up runs have a walk-back rest, so they keep one *Done*, as all other work does.
+- **A set of a one-sided exercise is both sides.**
+- ***Skip rest* isn't teal, and looks the same as *+30 s*.** A big teal *Skip rest* would push players through the rest that sprints and lifts need.
+- **Nordics and Copenhagens rest 90 seconds, not 30,** also under *Start* on Today and in the sheets. The rest now starts by itself, so its length is advice. Our judgment (tier C): the report gives no number.
+- **A range can stop from its low end.** After the fourth of 4–6 sprints, *Finish at 4* and *Set done* are the same size, and the page says "only if you are still fresh".
+- **The last set ticks the lift, and then the page asks for the weight.** Closing the app there loses only the weight. Push-ups and glute bridges aren't asked, unless one was logged before. With different weights, the page says to save the heaviest: there is still one entry per lift.
+- **"Did anything hurt?" comes after the last set,** and the set counts whatever the answer is.
+- **The first set settles the day, as a tick does,** so a change of schedule can't rewrite a workout that has begun.
+- **Sets and a running rest stay on that device for the day.** The tick replaces the count, so unticking a lift starts it at set 1. A swap starts at set 1 too, and swapping back finds the sets that were done.
+- **A rest ends when its exercise is no longer asked for:** skipped, stopped, ticked, swapped, or taken out by a limit or an Easy day. No beep may call a player back to work that hurt.
+- **Today keeps its main button while a rest runs,** with the timer above it. The timer used to take its place, which left no way back into the player.
+- **After a reload the rest ends without a sound** until the player taps something. Browsers only allow sound after a tap.
+
 ### The player does the workout one page at a time, and Today's button only opens it
 
 Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-session-player.md)). Our judgment, within the [screen map](specs/screen-map.md#session-player). The owner approved it on 2026-12-29, including the question about pain.
@@ -23,8 +40,8 @@ Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-sess
 - ***Undo* stays until the player moves on,** with no timer, and says what it undoes: *Undo Goblet Squat*. After the last *Done* it is a message on Today for six seconds, and the whole workout has an *Undo* for each done part.
 - **A tap in the half second after a page changes does nothing,** on *Done* and on the answers in its sheets, so a double tap can't mark a page nobody saw.
 - **On a group that is partly ticked the button says how much it marks:** *Mark the other 3 done*. A group's circle on Today leaves out a drill that was skipped.
-- **The weight boxes come before the rest timer,** so *Save set* is in sight above the button. The design critic found it covered.
-- **The rest timer sits above the button in the player,** so it never covers *Something hurts?*. PR 13 replaces it.
+- **The weight boxes come before the rest timer,** so *Save set* is in sight above the button. The design critic found it covered. *Replaced by [sets and rest](#lifts-and-sprints-go-set-by-set-and-the-screen-becomes-the-rest-timer): the weight has its own view.*
+- **The rest timer sits above the button in the player,** so it never covers *Something hurts?*. *Replaced for the exercise that is resting, whose page is the timer. The bar is still there on other pages.*
 - **The advice about pain and *Stop for today* stay in sight** below the skips, however many drills a group has.
 
 ### An exercise has one sheet, and its swaps are a list

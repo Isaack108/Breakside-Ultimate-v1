@@ -8,7 +8,7 @@ import { wantsCheckIn } from './check-in-row.js';
 import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
 import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';
-import { renderPlayer } from './player.js';
+import { checkRest, renderPlayer } from './player.js';
 import { renderProgress } from './progress.js';
 import { renderDay } from './today.js';
 import { weekAnchor } from './view.js';
@@ -59,6 +59,7 @@ async function drawPlace(){
   else if(name === 'progress') renderProgress();
   else if(name === 'player') await renderPlayer();
   else if(isYouPage(name)) renderYouPage(name);
+  if(name !== 'player') await checkRest();
 }
 function toHeight(y){ try { window.scrollTo(0, y); } catch(e){} }
 

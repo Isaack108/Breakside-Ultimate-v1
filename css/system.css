@@ -366,8 +366,10 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .dock.even { display:flex; gap:var(--space-2); }
 .dock.even .button { flex:1; padding:0 var(--space-2); background:var(--raised); color:var(--ink); font-size:var(--text-m); }
 @media (max-width:560px) { .dock { bottom:calc(61px + env(safe-area-inset-bottom)); margin-bottom:calc(-1 * var(--space-8)); padding-bottom:var(--space-3); } }
-/* The rest timer takes its place */
-#husky-root:has(.hp-rest-bar.show) .dock { visibility:hidden; }
+/* The rest timer goes above the button, which is the way back to the exercise it is for */
+#husky-root:has(#panel-day.active .dock .button) .hp-rest-bar { bottom:calc(60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); }
+#husky-root:has(.hp-rest-bar.show) #panel-day .dock { margin-top:calc(2 * var(--space-8)); }
+@media (max-width:560px) { #husky-root:has(#panel-day.active .dock .button) .hp-rest-bar { bottom:calc(61px + 60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); } }
 
 /* ---------- the session player ---------- */
 /* One exercise over the whole screen, readable at arm's length. The header and the tabs make room */
@@ -408,21 +410,44 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* Quieter than what keeps the player safe */
 .player-cue { color:var(--dim); font-size:var(--text-m); line-height:1.5; }
 .player-size { margin:0; color:var(--dim); font-size:var(--text-l); }
-/* The boxes come before what they are for, so that *Save set* is in sight above the button */
-.player [data-load-panel] { display:flex; flex-direction:column; }
-.player [data-load-panel] > .hp-swap-hint { order:1; padding-top:var(--space-3); }
-.player-more { display:flex; gap:var(--space-6); }
+.player-more { display:flex; flex-wrap:wrap; gap:0 var(--space-6); }
 .player-more .link { min-width:var(--tap); font-size:var(--text-m); text-align:left; }
 .player .inside { margin-bottom:0; }
 .player .inside > :last-child > .hp-rest-start { margin-bottom:0; }
 .player .dock { bottom:0; width:100%; margin:0; padding-bottom:calc(var(--space-1) + env(safe-area-inset-bottom)); }
+/* Two buttons side by side: the main one is bigger, and two that look the same are as big */
+.player-pair { display:flex; gap:var(--space-2); }
+.player-pair .button { flex:1 1 0; min-height:60px; padding:0 var(--space-3); font-size:var(--text-l); }
+.player-pair .button.main { flex-grow:2; }
+/* A mark for each set, which fills once it is done. The ones a range can do without have a dashed edge */
+.player-sets { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-2) var(--space-3); }
+.player-sets > b { font-weight:600; font-size:var(--text-l); }
+.player-sets > span { color:var(--dim); font-size:var(--text-l); }
+.set-marks { display:flex; flex:1 0 100%; gap:var(--space-2); }
+.set-mark { position:relative; flex:1; height:var(--space-3); overflow:hidden; border-radius:var(--radius-pill); box-shadow:inset 0 0 0 1px var(--edge); }
+.set-mark.extra { border:1px dashed var(--edge); box-shadow:none; }
+.set-mark.next { box-shadow:inset 0 0 0 2px var(--accent); }
+.set-mark.extra.next { border:2px dashed var(--accent); box-shadow:none; }
+.set-mark i { position:absolute; left:0; top:0; bottom:0; border-radius:var(--radius-pill); background:var(--accent); }
+/* The rest: the disc from above, emptying, with the time in it */
+.player-rest { padding:var(--space-2) 0; }
+.rest-big { position:relative; width:240px; height:240px; margin:0 auto; }
+.rest-big svg { width:100%; height:100%; transform:rotate(-90deg); fill:none; }
+.rest-big .rim { stroke:var(--edge); stroke-width:2; }
+.rest-big .left { stroke:var(--accent); stroke-width:34; stroke-dasharray:1; transition:stroke-dashoffset var(--slow) linear; }
+.rest-big .groove { stroke:var(--bg); stroke-width:2; }
+.rest-big > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:var(--display-l); line-height:1; }
+/* The disc is the timer here, so the bar waits until it is out of sight */
+#husky-root:has(#panel-player.active .rest-big) .hp-rest-bar { display:none; }
+/* What was lifted */
+.player-log > * + * { margin-top:var(--space-4); }
+.player-log > p { margin-bottom:0; color:var(--dim); line-height:1.5; }
 .player-ways { display:flex; margin-top:var(--space-1); align-items:center; justify-content:center; gap:var(--space-6); }
 .player-ways .link { min-width:0; font-size:var(--text-m); line-height:1.25; pointer-events:auto; }
 .player-ways .link.plain { flex:none; }
 /* The rest timer goes above the button here, so that *Something hurts?* is never covered */
-#husky-root:has(#panel-player.active):has(.hp-rest-bar.show) .dock { visibility:visible; }
 #husky-root:has(#panel-player.active) .hp-rest-bar { bottom:calc(60px + var(--tap) + var(--space-5) + env(safe-area-inset-bottom)); }
-#husky-root:has(#panel-player.active):has(.hp-rest-bar.show) .player-page { padding-bottom:calc(2 * var(--space-8)); }
+#husky-root:has(#panel-player.active):has(.hp-rest-bar.show) .player-page:not(:has(.rest-big)) { padding-bottom:calc(2 * var(--space-8)); }
 /* The whole workout, in a sheet */
 .sheet .node { display:flex; align-items:center; justify-content:center; border:2px solid var(--edge); background:var(--surface); }
 .sheet .node.here { border-color:var(--accent); }

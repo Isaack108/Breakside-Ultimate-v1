@@ -184,8 +184,8 @@ is saved, who can see it and how to delete it. In the app it is linked from
    the workout below changes to fit. **Skip** leaves the day as planned.
 4. Tap **Start warm-up** and train. It shows one exercise at a time: tap **Done** and the next
    one comes. You can also tap any part on Today to open it, or its circle to mark it done.
-5. On lifts, log what you actually lifted before you tap **All sets done** (type the number or
-   use − / +). After training, set **Session effort**.
+5. On lifts and sprints, tap **Set done** after each set. After a lift's last one, say what you
+   lifted (type the number or use − / +). After training, set **Session effort**.
 
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
 app adapt instead of just displaying a fixed plan.
@@ -230,16 +230,25 @@ what you ticked. **Back to today**, or a tap on the Today tab, brings you back.
 do, when to stop and one line on how. Warm-ups, landings and other small drills come as one page
 with a tick for each.
 
-- **Done** (or **All sets done**) marks it and brings the next one. **Undo** is under it until you move on.
+- **Done** marks it and brings the next one. **Undo** is under it until you move on.
+- **Lifts, sprints, jumps, Nordics and Copenhagens go set by set.** **Set done** starts the rest, and
+  the screen becomes the timer. When it ends, the phone beeps and the next set is there. **+30 s** and
+  **Skip rest** change it. If you did them without the phone, tap **All sets done**.
+- **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish at 4**. Do more only while you are fresh.
+- **After a lift's last set** it asks what you lifted, filled in from last time. **Save** it or **Skip**.
+  If the sets had different weights, save the heaviest.
+- **The rest goes on** if you close the player, look at another exercise or the phone sleeps. A bar
+  shows it. After the app reloads it ends without a sound until you tap something.
 - **The path at the top** shows how far you are. Tap it for the whole workout, to jump ahead, go
   back or undo a part. What you jumped past comes back at the end.
-- **How to** and **Swap** open the exercise's sheet. The rest timer and the weight log are on the page.
+- **How to** and **Swap** open the exercise's sheet. **Log weight** or **Change weight** is beside them once a lift has begun.
 - **Something hurts?** can skip the exercise for today, set an injury limit, or stop for today.
   What you did is saved, and **Carry on** on Today takes a stop back. Another device doesn't know
   about a skip or a stop, so set a limit if it should.
 - **After an injury, a long break or a sore arm** some work has to be pain-free before harder work
   comes back. **Done** then asks whether anything hurt before it marks it.
-- **✕** or your phone's Back closes it and keeps everything. Today then says **Resume**.
+- **✕** or your phone's Back closes it and keeps everything, the sets you have done included. Today then
+  says **Resume**. Another device knows about finished exercises, but not about single sets.
 - **Before a practice or game** it ends with the warm-up. Come back for the work after it.
 - **The screen stays on** while it is open, where the phone allows it.
 

@@ -79,9 +79,16 @@ const PERSON = { displayName: 'Alexandria', email: 'alexandria.montgomery-feathe
 // The session player. `done` taps its button and answers, `n` times. `jumpTo` goes to a page through the whole workout.
 const start = steps(tap('#day-main'), page => page.waitForSelector('#player-done'), settled);
 const done = (n = 1) => async page => { for(let i = 0; i < n; i++){ await tap('#player-done')(page); await settled(page); } };
+// One set and the rest after it, skipped.
+const skipRest = steps(tap('#player-skip-rest'), settled), set = steps(done(), skipRest);
+const rested = steps(page => page.clock.setFixedTime(new Date('2026-03-11T17:11:03')), page => page.waitForFunction(() => /^0:/.test(document.querySelector('#rest-big-time').textContent)));
 const hurts = steps(tap('#player-hurts'), settled);
 const jumpTo = key => steps(tap('#player-list'), settled, tap('#player-sheet [data-go*="' + key + '"]'), settled);
+const jumpBack = steps(tap('#player-list'), settled, tap('#player-sheet .stop:nth-child(2) [data-go]'), settled);
+// Four to six sprints, the only sets in a range.
+const toRange = steps(jumpTo('top_speed'), tap('#panel-player [data-role="exercise-swap"]'), settled, tap('#exercise-sheet [data-swap]:has-text("Max Velocity")'), settled, page => page.locator('#exercise-sheet [data-way-out]').first().click({ timeout: 1000 }).catch(() => {}), settled);
 const LONG = { ...on('2026-03-12'), seed: { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-01-06' } } };
+const FAST = { ...on('2026-03-13'), seed: LONG.seed };
 const BACK = { ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } } };
 
 // name, then `seed` (saved data on top of PLAYER), `now`, `buzz` (a phone that vibrates), `go` (what to tap), or `url` for another page.
@@ -147,7 +154,19 @@ const SCREENS = [
   { name: 'player-limits', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, areas: { speed: 'easy', squat: 'easy' } } } }, go: steps(start, done(1)) },
   { name: 'player-back-from-injury', ...BACK, go: steps(start, jumpTo('acceleration')) },
   { name: 'player-looking-back', go: steps(start, done(), jumpTo('warm-up')) },
-  { name: 'player-rest', go: steps(start, done(), tap('#panel-player [data-rest]')) },
+  { name: 'player-rest', go: steps(start, done(2), rested) },
+  { name: 'player-second-set', go: steps(start, done(), set) },
+  { name: 'player-log', go: steps(start, done(), set, done()) },
+  { name: 'player-log-last-time', seed: { overload: { '2026-03-04': { x: { exId: 'o23', w: 35, reps: 8, rpe: 7 } } } }, go: steps(start, done(), set, done()) },
+  { name: 'player-lift-logged', go: steps(start, done(), set, done(), tap('#panel-player [data-stepper="w"] [data-delta="1"]'), done(), jumpBack) },
+  { name: 'player-rest-sprint', ...on('2026-03-13'), go: steps(start, done(2), done()) },
+  { name: 'player-rest-long', ...LONG, go: steps(start, done(2)) },
+  { name: 'player-range', ...FAST, go: steps(start, toRange, set, set, set, set) },
+  { name: 'player-rest-range', ...FAST, go: steps(start, toRange, set, set, set, done()) },
+  { name: 'player-rest-elsewhere', go: steps(start, done(2), jumpTo('warm-up')) },
+  { name: 'today-rest-running', go: steps(tap('[data-role="part-tick"]'), settled, start, done(), tap('#player-close')) },
+  { name: 'player-one-set', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-tick"]'), settled, start) },
+  { name: 'today-half-lift', go: steps(tap('[data-role="part-tick"]'), settled, start, set, tap('#player-close')) },
   { name: 'player-before-practice', ...on('2026-03-10'), go: start },
   { name: 'player-good-practice', ...on('2026-03-10'), go: steps(start, done()) },
   { name: 'player-good-tournament', ...on('2026-03-28'), seed: { events: EVENT }, go: steps(start, done()) },
@@ -156,7 +175,7 @@ const SCREENS = [
   { name: 'player-list-practice', sheet: true, ...on('2026-03-10'), go: steps(start, tap('#player-list')) },
   { name: 'player-hurts', sheet: true, go: steps(start, done(), hurts) },
   { name: 'player-hurts-group', sheet: true, ...on('2026-03-10'), go: steps(start, hurts) },
-  { name: 'player-pain-question', sheet: true, ...BACK, go: steps(start, jumpTo('acceleration'), tap('#player-done')) },
+  { name: 'player-pain-question', sheet: true, ...BACK, go: steps(start, jumpTo('acceleration'), tap('#player-all-sets')) },
   { name: 'rest-timer', go: steps(open('orange'), tap('[data-rest]')) },
   { name: 'rest-timer-go', go: steps(open('orange'), tap('[data-rest]'), page => page.clock.setFixedTime(new Date('2026-03-11T17:20:00')), page => page.waitForSelector('.hp-rest-bar.done')) },
   { name: 'week', go: tab('plan', tap('#hp-setup-head')) },

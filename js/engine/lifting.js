@@ -318,6 +318,7 @@ const BODYWEIGHT_NOTES = {
   o26: 'Too hard? Use both feet. 15 is easy? Put your shoulders on a bench or sofa, then hold a loaded backpack on your hips.',
   o27: 'Too hard? Put your hands on a bench or table. 15 is easy? Raise your feet or wear a loaded backpack.'
 };
+export const isBodyweight = id => !!BODYWEIGHT_NOTES[id];
 const isHeavyLift = id => [SQUAT, HINGE].indexOf(liftKindOf(id)) >= 0 && (!isFirstLift(id) || id === TRAP_BAR);
 // The exercise with its dose for that day. Advanced's lifts, and anything else, come back as they were.
 export function doseLift(ex, d){

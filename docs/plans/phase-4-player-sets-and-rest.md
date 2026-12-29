@@ -1,0 +1,73 @@
+# Phase 4, PR 13: sets and rest in the player
+
+[Build order](../roadmap.md#phase-4-build-order), PR 13. **Sign-off:** auto-merge stays off and the owner looks first.
+
+## Brief
+
+- **Job:** "Which set am I on, and when is the next one?" The one next action is *Set done*. While resting it is to rest.
+- **Match:** [a lift in the player](../design/approved/player-lift.png) for the exercise and the weight log. No picture of the big timer exists: the disc comes from [the rest bar](../design/approved/rest-timer-resting.png). Screen map: [Session player](../specs/screen-map.md#session-player).
+- **Owner feedback:** no point names this pull request. Point 1 (static) applies: the mark of the set just done grows into the disc, the disc drains, and the marks fill.
+- **Real content:** Goblet Squat, 2×8; Falling Starts, 6×10 m, with its stop note; one set of Nordics; an Advanced contrast lift, "4×(3 squat @85% + 3 jumps)"; Max Velocity Sprints, 4–6 sets with 4 minutes of rest; accelerations that have to be pain-free.
+- **States to screenshot:** before the first set, resting on a lift and on a sprint, the second set, the last set of a range, the weight log empty and filled in from last time, a lift done and looked back at, one set only, the longest name and dose, the bar when another exercise is on screen, and Today with a lift half done. 390 and 320 px, both themes.
+- **Parts used:** `.title-m`, `.number`, `.button`, `.link`, `.dock`, `caution()`, `pillarName()`, the number boxes. New: the set marks and the big disc, because nothing shows sets or time yet.
+- **Motion and haptics:** *Set done* buzzes, its mark fills, and the disc grows out of it. The disc drains without a break. When the rest ends it closes and the next set is there. With reduce-motion on, each change is at once, and the disc and the time go down once a second.
+- **Must not change:** plans, scores, exercise IDs and order, what a tick or a logged weight looks like in saved data, safety wording, and which work asks "Did anything hurt?".
+- **Done when:** the checks under [Tests](#tests) pass.
+
+## What changes for the player
+
+1. **Lifts, sprints and jumps with full rests, Nordics and Copenhagens go set by set.** Under the dose is "Set 2 of 6" and a mark for each set. *Set done* fills one and starts the rest. The last one finishes the exercise. Everything else keeps its one *Done*: warm-ups, landings, throws, cutting drills, build-up runs, ankles, arm care and conditioning.
+2. **While resting the screen is the timer:** the exercise's name, a big disc that drains with the time in it, and under it the next set and how much it is. Safety notes, target effort and last time's weight stay in sight. *Skip rest* and *+30 s* look the same, because the thing to do is rest. When the time is up it beeps, Android phones buzz, and the next set is on the screen with no tap.
+3. **It counts from the clock,** so it is right after the phone sleeps, after closing the player and after a reload. On any other screen the bar shows it, as now.
+4. **After a lift's last set** the lift is ticked, and the page asks "What did you lift?": weight, reps and how hard, filled in from last time. *Save* or *Skip*. There is still one entry per lift. The boxes are gone from the page before that, so the page of a lift is only the lift. Push-ups and glute bridges don't ask, because they have no weight, unless one was logged before. A lift that is done has *Log weight*, or *Change weight*.
+5. ***All sets done*** is a quiet link beside *How to*, for someone who left the phone in the bag. On a range, such as 4–6 sprints, it is also how to stop at 4, 5 or 6: after the fourth, the page says "Set 5 of 6, only if you are still fresh", with *Finish at 4* and *Set done* the same size.
+6. ***Undo set 2*** takes back the last tap. After the last set it unticks the lift too, and takes back the weight.
+7. **Sets are kept on this device for the day,** by exercise, so ✕, a reload or a look at another exercise loses nothing. Today and the whole workout say "1 of 3 sets done", and the main button says *Resume*.
+8. **A rest ends when its exercise is no longer asked for:** skipped, stopped, ticked on Today, swapped, taken out by a limit or an Easy day, or left over from yesterday. No beep calls the player back to work that has gone.
+9. **Today keeps its main button while a rest runs,** with the timer above it. Until now the timer hid the button, so closing the player during a rest left no way back to it but *Stop*.
+
+## Decisions to record
+
+- **Which work goes set by set is read from the dose:** the pillar is Strength or Speed, or it is a Nordic or Copenhagen, and the dose starts with a number of sets ("6x10m"). Cuts are given in reps, and build-up runs have a walk-back rest, so both keep *Done*. Deceleration Sprints go set by set, because their how-to says to recover fully between runs.
+- **A set of a one-sided exercise is both sides.**
+- ***Skip rest* isn't teal.** A big teal *Skip rest* would push players through the rest that sprints and lifts need. On this one screen there is nothing to do.
+- **Nordics and Copenhagens rest 90 seconds, not 30** (our judgment, tier C: the report gives no number). Until now the timer only offered 30 seconds and the player started it. Now it starts by itself, so its length is advice, and hard slow lowering needs more. The *Start* buttons on Today and in the sheets offer 1:30 too. The other rests don't change.
+- **The last set ticks the exercise before the weight is asked,** so closing the app there loses only the weight.
+- **"Did anything hurt?" comes after the last set** of work that has to be pain-free, as before. The set counts whatever the answer is. Closed without an answer, the button says *All sets done* and asks again. *Something hurts?* is there after every set and during the rest.
+- **When a check-in or a limit cuts the sets** below what is done, the button says *All sets done* and finishes the exercise. Nothing asks for more.
+- **A swap starts at set 1,** and going back finds the sets that were done.
+- **The first set settles the day, as a tick does,** so a change of schedule in the middle of a workout can't rewrite it. It scores nothing and doesn't reach another device.
+- **The tick replaces the count.** Once a lift is ticked its count is deleted, so unticking it on Today starts at set 1. *Undo* in the player goes back to the set before the last.
+- **A tap in the half second after the page changes by itself does nothing,** so a finger on *Skip rest* when the rest ends can't count the next set.
+- **A lift that is half done has *Log weight* as well,** for someone who stops there.
+- **What was typed in the log is lost by a reload,** as on Today. The lift stays ticked.
+- **If the sets had different weights, save the heaviest.** The page says so.
+
+## How it is built
+
+- `js/ui/player-sets.js` (new, so also in `FILES` and `modulepreload`): which work has sets, how many are done (`metaSet('setsToday')`), and the marks, the rest and the weight log as HTML.
+- `js/ui/rest-timer.js`: a rest knows which exercise it is for, is kept on the device while it runs, paints the big disc as well as the bar, and hands its end to the player when that is showing it.
+- `js/ui/player.js`: an exercise's page has three views: the work, the rest and the log. `js/ui/player-pages.js`: `doneLabel` takes the sets.
+- `js/ui/workout-rows.js`: saving the number boxes from a button outside them.
+- `js/ui/parts-list.js` and `js/ui/day-words.js`: "1 of 3 sets done" and *Resume*.
+
+## Tests
+
+- **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.
+- **Changed: `tests/player.test.js`:** *All sets done* becomes *Set done*, so its helper that presses the button goes on until the exercise is done, and the draft test saves from the log.
+- **Changed: `tests/privacy.test.js` and `privacy.html`:** sets and a running rest are kept on the phone.
+- **Changed: `tools/check-screens.mjs` and `tools/check-motion.mjs`:** the new states, a double tap on *Set done* and on *Skip rest*, a rest that ends while a finger is on the screen, closing during a rest, and *Save*, *Skip* and *Back* on the weight.
+- **No plan or score may change.** Ticks and weights are saved by the same functions, so the previous version opens them. The first set saves the day's plan with the same function as a tick, so nothing new syncs.
+
+## Docs
+
+Decisions, training principles (rest after Nordics), screen map, roadmap, README, the in-app guide, the design system page and `CLAUDE.md`.
+
+## Not in this pull request
+
+- The summary and the day's celebration: PR 14.
+- A weight for each set: not in v1.0 ([open questions](../specs/screen-map.md#open-questions)).
+- An alert when the phone is locked: Phase 5. After a reload the rest ends without a sound until the player taps something, because browsers only allow sound after a tap.
+- The old rest buttons on Today, in the sheets and on conditioning pages stay.
+
+Research sections that apply: [section 2](../research/field-sports-training.md) for the sprint rests, which are in the doses already. No dose changes.

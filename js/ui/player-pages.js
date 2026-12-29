@@ -37,11 +37,12 @@ export function pageAfter(d, parts, page){
 }
 // Said above the button, because a tired player reads only that.
 export const waitsFor = (d, parts, page) => d.session && !page.optional && !isBeforeSession(page.part) && !sessionOver(d, parts) ? 'After ' + (d.session === 'game' ? 'the game' : 'practice') + ', not before' : '';
-const inSets = page => page.rows.every(r=>r.color === 'orange' || r.catKey === HAMSTRING_CAT);
-export function doneLabel(d, parts, page){
+// `sets` is how many sets the page has and how many are done, or null (see player-sets.js).
+export function doneLabel(d, parts, page, sets){
   const left = rowsLeft(d, page).length;
+  if(left && sets) return sets.done < sets.most ? 'Set done' : 'All sets done';
   // Once some of a group is ticked or skipped, it says how much more a tap marks.
-  if(left) return inSets(page) ? 'All sets done' : left === page.rows.length ? 'Done' : left === 1 ? 'Mark the last one done' : 'Mark the other ' + left + ' done';
+  if(left) return left === page.rows.length ? 'Done' : left === 1 ? 'Mark the last one done' : 'Mark the other ' + left + ' done';
   const next = pageAfter(d, parts, page);
   return !next ? 'Back to Today' : next === SESSION_NEXT ? 'Next' : 'Next: ' + (next.group ? inWords(next.part) : next.name);
 }

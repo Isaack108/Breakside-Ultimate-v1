@@ -155,8 +155,10 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 | Lifts, sprints and jumps with full rests, Nordics and Copenhagens | *Set done* | Fills one set and starts the rest timer. The last set finishes the exercise |
 | Warm-ups, landings, throws, cutting drills, ankles, arm care, conditioning | *Done* | Finishes the whole thing |
 
-- **Rest:** the screen becomes the timer, a disc that drains, with what's next under it. *Skip rest* and *+30 s*. It counts from the clock, so it is right after the phone sleeps.
-- **After a lift's last set:** weight, reps and effort, filled in from last time. *Save* or *Skip*. One entry per lift, as now.
+- **Rest:** the screen becomes the timer, a disc that drains, with what's next under it. *Skip rest* and *+30 s* look the same, because there is nothing to do but rest. It counts from the clock, so it is right after the phone sleeps. On any other screen it is a bar, above Today's main button.
+- **After a lift's last set:** the lift is ticked, then weight, reps and effort, filled in from last time. *Save* or *Skip*. One entry per lift, as now.
+- **A range,** such as 4–6 sprints, can stop from its low end: *Finish at 4* and *Set done* are the same size.
+- ***All sets done*** is a quiet link, for sets done without the phone.
 - **Undo:** after every *Done* until you move on, and any time from the full list. After the last one it is a message on Today.
 - **Work that has to be pain-free** asks "Did anything hurt?" after *Done*, before it is ticked ([decision](../decisions.md#the-player-does-the-workout-one-page-at-a-time-and-todays-button-only-opens-it)).
 - **Leaving is safe.** ✕ keeps everything, and Today offers *Resume*. Sets done so far stay on this device. An exercise is saved as done only when its last set is.

@@ -8,6 +8,7 @@ import { equipmentNeeded, hasGym, needsField, onDay } from '../engine/equipment.
 import { isEasyScale } from '../engine/readiness.js';
 import { THROWING_CAT } from '../engine/throwing.js';
 import { asksForWork, hasStopped, isBeforeSession, kindOfDay, restComesFirst, sessionOver, workLeft } from './day-end.js';
+import { hasBegun } from './player-sets.js';
 
 // ---------- the day ----------
 const rowsOf = (rows, color) => rows.filter(r=>r.color === color);
@@ -102,5 +103,5 @@ export function mainAction(d, parts){
     // Said right above the button, because a tired player reads only that.
     return { label: 'Start after-' + (game ? 'game' : 'practice') + ' work', wait: 'After ' + (game ? 'the game' : 'practice') + ', not before' };
   }
-  return { label: (parts.some(p=>p.done && (!p.optional || p.key === 'mobility')) ? 'Resume: ' : 'Start ') + (isBeforeSession(next) ? 'warm-up' : inWords(next)) };
+  return { label: (parts.some(p=>(p.done || hasBegun(d, p.rows)) && (!p.optional || p.key === 'mobility')) ? 'Resume: ' : 'Start ') + (isBeforeSession(next) ? 'warm-up' : inWords(next)) };
 }
