@@ -148,11 +148,12 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* A list of rows, some of which open a page: the name, what it is set to, and an arrow */
 .list { margin-top:var(--space-5); }
 .list h3 { margin:0; font-weight:400; font-size:var(--text-s); }
-.row.tap { width:100%; padding-left:0; padding-right:0; border-width:0 0 1px; border-color:var(--line); background:none; color:var(--ink); font-size:var(--text-m); text-align:left; text-decoration:none; cursor:pointer; }
+.row.tap { width:100%; padding-left:0; padding-right:0; border-width:0 0 1px; border-color:var(--line); background:none; color:var(--ink); font-size:var(--text-m); text-align:left; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .row.tap:last-child { border-bottom:0; }
 .row.tap .quiet { font-size:var(--text-m); text-align:right; }
 .row.tap .icon { color:var(--dim); }
 .row.tap:active { background:var(--surface); }
+:is(.inside, .sheet) .row.tap:active { background:var(--raised); }
 
 /* ---------- the frame: header, tabs and pages ---------- */
 .top { position:relative; z-index:11; display:flex; align-items:center; gap:var(--space-2); min-height:var(--tap); margin-bottom:var(--space-4); }
