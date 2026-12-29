@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### An exercise has one sheet, and its swaps are a list
 
-Decided 2026-12-29, in Phase 4's eleventh pull request ([plan](plans/phase-4-exercise-sheet.md)). Our judgment, within the [screen map](specs/screen-map.md#exercise-sheet).
+Decided 2026-12-29, in Phase 4's eleventh pull request ([plan](plans/phase-4-exercise-sheet.md)). Our judgment, within the [screen map](specs/screen-map.md#exercise-sheet). The owner approved it on 2026-12-29.
 
 - **Today and Plan's week open the same sheet.** An open part on Today keeps only what is used during the work: the weight log and the rest timer.
 - ***This hurts* stays in sight at the bottom,** because someone in pain shouldn't have to scroll past the steps and every swap.
