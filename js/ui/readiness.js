@@ -86,6 +86,7 @@ export function readinessFormHtml(state, dateStr = todayStr){
   const numbers = watchHtml(state, dateStr);
   return '<div class="fields" data-rf="questions">' + questionsHtml(state) + '</div>' +
     '<div class="field hp-ex-tip" data-rf="preview" data-part="preview"></div>' +
+    (dateStr === todayStr ? '<div class="check-in-limits"><button type="button" class="button plain" id="check-in-limits" data-open-limits>' + icon('bandage', 's') + 'Injured or hurting? Set limits</button></div>' : '') +
     (numbers && '<details class="hp-details"' + (hasWatchNumbers(state) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + startOfLine(numbersName(dateStr)) + ' (optional)</summary><div class="fields">' + numbers + '</div></details>') +
     noteHtml(state);
 }
@@ -192,9 +193,9 @@ export function renderReadinessModal(){
     if(!first && differ(state, saved, EXTRAS)) save(true);
     focusBack(opener);
   };
-  const close = ()=>{ if(!isOpen) return; hide(); sheetClosed(); };
+  const close = ()=>{ if(!isOpen) return; hide(); sheetClosed(onBack); };
   // Pain or one sore spot today opens the injury limits, unless some are set.
-  const askLimits = ()=>{ if(dateStr === todayStr && opensLimits(saved) && differ(saved, asked, ANSWERS) && !limitsActive()) dropLimits = openLimitsEditor(LIMITS_WHY); };
+  const askLimits = ()=>{ if(dateStr === todayStr && opensLimits(saved) && differ(saved, asked, ANSWERS) && !limitsActive() && !$('#hp-limits-modal').classList.contains('open')) dropLimits = openLimitsEditor(LIMITS_WHY); };
   // Every way out asks first: someone who has just said that they are ill or hurt mustn't lose it.
   const mayGo = () => !isUnfinished() || confirm('Your check-in isn\'t finished, so your answers won\'t be saved. Leave anyway?');
   const leave = ()=>{ if(mayGo()){ close(); if(!first) askLimits(); } };

@@ -76,7 +76,7 @@ const YOU_PAGES = {
   watch: { title: 'Watch', value: watchValue, html: watchPageHtml, wire: el => wireWatchPage(el, ()=>renderYouPage('watch')) },
   body: { title: 'Bodyweight and height', value: ()=> [settings.bodyweight && settings.bodyweight + ' lb', settings.height && settings.height + ' in'].filter(Boolean).join(', ') || 'Not set', html: bodyHtml, wire: numbers },
   buzz: { title: 'Vibration on taps', when: canBuzz, value: ()=> wantsBuzz() ? 'On' : 'Off', html: buzzCardHtml, wire: el => wireBuzzCard(el, ()=>renderYouPage('buzz')) },
-  sound: { title: 'Sound when a rest ends', value: restSoundWords, html: restSoundHtml, wire: el => wireRestSound(el, ()=>renderYouPage('sound')) },
+  sound: { title: 'Rest alert', value: restSoundWords, html: restSoundHtml, wire: el => wireRestSound(el, ()=>renderYouPage('sound')) },
   sync: { title: 'Sync and backup', value: ()=> hasClaudeStorage ? '' : syncWords(), html: ()=> '<div class="hp-ref-card" id="hp-sync-card"><div id="hp-sync-card-body"></div></div>', wire: renderSyncCard }
 };
 const YOU_GROUPS = [

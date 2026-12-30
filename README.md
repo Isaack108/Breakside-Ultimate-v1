@@ -215,14 +215,15 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **On a rest day or a day off** there is nothing to do, and Today shows what comes next.
   **Undo** takes back a day off.
 - **Optional recovery** is at the end of the list. You never need it to finish the day.
-- **The card under the day's name** says what is going on with you: your check-in, how it or anything else
-  changed the day, and your injury limits. Only what applies is there. Tap a row for the check-in, the
-  reasons or the limits. What you must do to stay safe is written out below the card, or above it if
+- **Under the day's name** is how long it takes and how much of the plan it is, such as "About 28 min · Lighter day".
+  It follows your check-in and injury limits. Tap it for the reasons.
+- **The card below** has your check-in, your injury limits when you have some, and **Change today**. Tap a row to open it. What you must do to stay safe is written out below the card, or above it if
   you should rest.
 - **One question at a time** waits in a line under the card, such as when your season is.
   Tap it when you have a moment.
-- **Change today** has **Mark all done**, for a day you did without the app, swaps, what kind of day it
+- **Change today,** the last row of the card, has **Mark all done**, for a day you did without the app, swaps, what kind of day it
   is, injury limits and time away.
+- **Tomorrow** shows what kind of day comes next, which pillars are in it, how long it takes and the main things to do.
 
 When all of today's training is
 ticked, a teal block at the top shows how many you did. After pain, illness or a sore spot, while
@@ -243,8 +244,8 @@ with a tick for each.
   the screen becomes the timer. When it ends, the phone beeps, the screen lights up and the disc says
   **Go** until you have done the next set. Android phones also vibrate. **+30 s** and **Skip rest** change
   it. If you did the sets without the phone, tap the path at the top, then the button under the list.
-- **The beep plays over your music,** but not while an iPhone is on silent. An iPhone can't do both: to hear it
-  on silent, open *You*, then **Sound when a rest ends**, and it will stop your music. Nothing sounds while the phone is locked.
+- **The beep plays over your music,** but may stay quiet while an iPhone is on silent. An iPhone can't do both: to hear it
+  on silent, open *You*, then **Rest alert**, and pick **Always play**, which stops your music. **Try it** there plays it. Starting a rest makes no sound. Nothing sounds while the phone is locked.
 - **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish exercise**. Do more only while you are fresh.
 - **After a lift's last set** it asks what you lifted, filled in from last time. **Save** it or **Skip**.
   If the sets had different weights, save the heaviest.
@@ -281,7 +282,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
   [season](#season-phase), rest day, [injuries and limits](#injuries-and-limits), lifting
   steps and point length.
 - **About you:** your [watch](#readiness-check-in), and bodyweight and height.
-- **App:** the sound when a rest ends, and vibration on taps.
+- **App:** the rest alert, and vibration on taps.
 - **Account and data:** [sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.
 - **Learn:** the **exercise library**, where every exercise has what it is for and a short how-to
@@ -530,7 +531,7 @@ Each day header has these buttons:
 
 The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows a lock. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
 
-**No gym, no field, or something hurts?** Tap the two arrows in Plan, or **Change today** on Today, and pick what fits. Tap your choice again to undo it.
+**No gym or no field?** Tap the two arrows in Plan, or **Change today** on Today, and pick what fits. Tap your choice again to undo it.
 
 - **No gym:** *Dumbbells only* or *No equipment* keeps the day's lifts, in versions you can do. *Lift another day* moves them if a safe day is free that week.
 - **No field:** the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, what's left of the field work comes off and isn't moved.
@@ -656,7 +657,7 @@ If you don't answer, you ease back by how long you were away.
 
 ## Injuries and limits
 
-Hurt something? Tap **Change today**, then **Injured or sore? Set limits** (or *You*, then
+Hurt something? Open your check-in on Today and tap **Injured or hurting? Set limits** (or *You*, then
 **Injuries and limits**). There is no injury list: you mark what hurts by what it
 stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 

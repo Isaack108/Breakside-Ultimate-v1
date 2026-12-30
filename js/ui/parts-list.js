@@ -130,8 +130,6 @@ export const partsListHtml = (d, rows, parts) => onDay(d.dateStr, ()=>{
   return (items.some(Boolean) ? '<ol class="stops">' + items.join('') + '</ol>' : '') +
     (rest.length ? '<ol class="stops extra">' + rest.map(p=>partHtml(d, p, { after: true })).join('') + '</ol>' : '');
 });
-// A day that asks for nothing leads to the next one that does: its name, when it is and how long it takes.
-export const nextStopHtml = (name, when) => '<ol class="stops">' + stopHtml('next session', icon('calendar', 's'), name, when) + '</ol>';
 
 // ---------- taps ----------
 // Shared with the player, so a tick is saved the same way wherever it is made. Resolves to what takes back a weight it logged.

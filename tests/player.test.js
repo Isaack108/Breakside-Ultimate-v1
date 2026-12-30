@@ -299,7 +299,7 @@ test('stopping takes the work off Today until the player carries on, and the day
   assert.equal(isOpen(app), false);
   let { d, rows, parts } = await today(app);
   assert.equal(app.call('mainAction', d, parts), null);
-  assert.deepEqual(app.call('dayLine', d, rows, parts), { strong: 'You stopped for today.', rest: ' What you did is saved.' });
+  assert.deepEqual(app.call('dayLine', d, rows, parts), { strong: 'You stopped for today', rest: 'What you did is saved.' });
   assert.equal((await ticked(app)).length, 1);
   await start(app);
   assert.equal(isOpen(app), false, 'nor does the player open by the phone\'s Forward');

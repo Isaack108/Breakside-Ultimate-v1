@@ -300,8 +300,19 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .day-title.long { font-size:var(--display-m); }
 .day-when { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--space-4); max-width:calc(100% - var(--space-8) - var(--space-4)); }
 .day-when .link { position:relative; z-index:1; }
-.day-line { max-width:230px; margin:var(--space-3) 0 var(--space-3); color:var(--dim); line-height:1.4; }
-.day-line b { color:var(--ink); font-weight:600; }
+.day-line { width:fit-content; max-width:calc(100% - var(--space-8)); margin:var(--space-2) 0; color:var(--dim); line-height:1.4; }
+.day-line p { margin:0; }
+.day-size + p { margin-top:calc(-1 * var(--space-2)); }   /* the level's tap area reaches below its words */
+@media (max-width:359px) { .day-line { max-width:none; } .day-size > div > *, .level-link { font-size:var(--text-s); } }
+/* "About 55 min · Lighter day". Each has its dot in front, and the box cuts off the one that starts a line */
+.day-size { overflow:hidden; }
+.day-size > div { display:flex; flex-wrap:wrap; align-items:center; margin-left:calc(-1 * var(--space-5)); }
+.day-size > div > * { position:relative; display:inline-flex; align-items:center; padding:0 0 0 var(--space-5); font-weight:600; }
+.day-size > div > *::before { content:''; position:absolute; left:var(--space-2); top:calc(50% - 2px); width:4px; height:4px; border-radius:50%; background:var(--dim); }
+.day-size b { color:var(--ink); }
+.level-link { min-height:var(--tap); gap:var(--space-1); border:0; background:none; color:var(--ink); font-size:var(--text-m); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.level-link .icon { color:var(--dim); }
+.level-link:active { color:var(--accent); }
 /* The path stops short of words and buttons */
 .day-acts > .button, .day-acts > .link, .day-line { box-shadow:0 0 0 var(--space-2) var(--bg); background-clip:padding-box; }
 .day-line, .day-acts > .link { background:var(--bg); }
@@ -391,12 +402,26 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .inside > .row .quiet { display:block; font-size:var(--text-s); text-align:left; }
 .day-effort label { display:block; margin-bottom:var(--space-2); font-size:var(--text-s); }
 .day-more { margin-top:var(--space-6); border-top:1px solid var(--line); }
-.day-more > .part:not(:last-child) { border-bottom:1px solid var(--line); }
 .day-more .row { min-height:56px; }
-.day-more > .part > .tap > .main { flex:1 0 auto; white-space:nowrap; }
+.day-more:empty { display:none; }
 .day-more > .row > .quiet { font-size:var(--text-m); text-align:right; }
 .day-more .main .quiet { display:block; font-weight:400; }
-.changes { margin-bottom:var(--space-4); padding:0 var(--space-4); }
+/* In the check-in: not one of the answers above it */
+.check-in-limits { margin:var(--space-4) 0; padding-top:var(--space-4); border-top:1px solid var(--line); }
+.check-in-limits > .button { width:100%; }
+/* The day ahead. Smaller and quieter than today's work, and without its path */
+.preview { margin-top:var(--space-6); padding:var(--space-4); }
+.preview p, .preview h3 { margin:0; }
+.preview .quiet { font-size:var(--text-s); }
+.preview-when { font-weight:600; }
+.preview-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
+.preview-marks { display:flex; flex:none; align-items:center; gap:var(--space-2); color:var(--dim); }
+.preview ul { list-style:none; margin:var(--space-3) 0 0; padding:0; }
+.preview li { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; color:var(--dim); }
+.preview li .main { flex:1; min-width:0; }
+.preview li .number { flex:none; font-family:var(--font-text); font-size:var(--text-m); font-weight:600; line-height:1.4; text-align:right; white-space:nowrap; }
+.preview li .number small { margin-left:var(--space-1); font-family:var(--font-text); font-size:var(--text-s); font-weight:400; }
+.preview-more { padding-left:calc(var(--space-4) + var(--space-3)); }
 
 /* Holds the main button in reach above the tabs. What scrolls under it fades into the page */
 .dock { position:sticky; bottom:0; z-index:5; max-width:560px; margin:var(--space-4) auto 0; padding:var(--space-6) 0 calc(var(--space-3) + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) var(--space-6)); pointer-events:none; }
@@ -534,7 +559,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .just-ticked .tick > .icon, .just-ticked .hp-checkbox > .icon { animation:spring-up var(--slow) var(--spring); }
 .just-ticked .tick, .just-ticked .hp-checkbox { animation:ring-out var(--glide) var(--ease); }
 .just-ticked .struck { animation:strike var(--slow) var(--ease); }
-.just-swapped .hp-ex-info, .sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .status > .just-swapped > .quiet, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
+.just-swapped .hp-ex-info, .sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .status > .just-swapped > .quiet, .level-link.just-swapped, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
 .just-opened > * > .turns, .just-opened > .turns { animation:turn-open var(--slow) var(--ease); }
 .just-closed > * > .turns, .just-closed > .turns { animation:turn-shut var(--slow) var(--ease); }
 .flying .day-end-disc { animation:across var(--flight) linear; }

@@ -54,6 +54,11 @@ Given on 2026-12-30, after the third look at PR 13:
 | 22 | **They picked the card,** for every screen with status rows | 13, 16 and 17 |
 | 23 | **A check-in takes three taps:** the row opens the sheet, and it saves by itself once both answers and any follow-up are in. *Undo*, and no *Save* | 13 |
 | 24 | **The rest sound must leave the player's music playing.** That matters more than hearing it on silent, if an iPhone can't do both. It can't | 13 |
+| 25 | **Starting a rest makes no sound, and the end mixes with music.** It lowers the music briefly if possible, which an iPhone can't. A setting, *Rest alert*, offers "Mix with my music", the default, or "Always play, even on silent (stops music)" | 13 |
+| 26 | **The day's level stands beside its length,** as in "About 55 min · Lighter day", and a tap opens the reasons. It follows the check-in and the limits. The card has no "Today" row | 13 |
+| 27 | **"Change today" is the card's last row** | 13 |
+| 28 | **The check-in sheet has "Injured or hurting? Set limits",** which opens the full editor. The Injury row stays when limits are set | 13 |
+| 29 | **Tomorrow shows what kind of day it is at a glance:** its pillar icons, its length and the main one or two things, in the style of Today | 13 |
 
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
@@ -130,15 +135,15 @@ One question per screen, large tap targets, and a progress line drawn as a fligh
 Top to bottom on a training day:
 
 1. **Header:** the mark and your avatar, with sync as a small icon beside it. Tapping the icon opens the sync page in *You*, which says in words where your data is saved. If sync fails, the icon changes shape as well as color.
-2. **The day:** its name ("Speed day"), minutes, where, and one line on why today.
+2. **The day:** its name ("Speed day"), then its length and level ("About 55 min · Lighter day"), with the reasons for the level on a tap, and where.
 3. **The main button.** See below.
 4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
-5. **The status card** ([rule 7](#rules-for-every-screen)): "How do you feel?", then the check-in, the day if it changed ("Today · Lighter day"), and "Injury · 2 limits". The first opens the check-in sheet. It saves and closes with the last answer, a message offers *Undo*, and the workout changes in view: work that goes slides out. Without a check-in it is the full session.
+5. **The status card** ([rule 7](#rules-for-every-screen)): "How do you feel?", then the check-in, what else took work out, "Injury · 2 limits", and always last "Change today". The first opens the check-in sheet. It saves and closes with the last answer, a message offers *Undo*, and the workout changes in view: work that goes slides out. Without a check-in it is the full session.
    - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come below the first two, in the same sheet.
-   - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note and *Clear check-in*. Opened again, it stays open and saves each change. With no watch there is only the note.
+   - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note, *Injured or hurting? Set limits* and *Clear check-in*. Opened again, it stays open and saves each change. With no watch there is only the note.
 6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
-7. **Change today:** one line that opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
-8. **Tomorrow:** one line, and your weeks on plan.
+7. **Change today,** the last row of the status card, opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
+8. **Tomorrow:** a small, quiet card with the kind of day, its pillar icons, its length and the main one or two things. Then your weeks on plan.
 
 **Not on Today:** Prev and Next, Back to today, a date box, the browser note, and a list of pillars. Other days are in Plan. Swiping to the next day is allowed as an extra, never as the only way.
 

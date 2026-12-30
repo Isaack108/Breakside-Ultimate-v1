@@ -87,7 +87,7 @@ export async function openSubstitute(d){
   ].filter(g=>g.choices.length));
   const all = groups.flatMap(g=>g.choices), close = ()=>{
     modal.classList.remove('open');
-    const shown = $('.screen.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="substitute-day"]', shown) || $('[data-role="substitute-day"]', shown);
+    const shown = $('.screen.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="substitute-day"]', shown) || $('[data-role="substitute-day"]', shown) || $('#status-change', shown);
     if(button) button.focus();
   };
   $('#hp-substitute-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });

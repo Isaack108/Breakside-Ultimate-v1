@@ -424,40 +424,94 @@ test('another page can be looked at during a rest, and the rest is there on the 
 });
 
 // ---------- its sound ----------
-// A sound file and Web Audio that only write down what they are asked.
+// A sound file, Web Audio and Safari's switch between them, which only write down what they are asked.
 const fakeSound = (app, plays = true) => app.run(`globalThis.did = []; globalThis.URL = { createObjectURL: () => 'blob:beep' }; globalThis.Blob = class {};
-  globalThis.Audio = class { constructor(){ this.paused = true; this.muted = false; } play(){ did.push(this.muted ? 'unlock' : 'file'); this.paused = false; return ${plays} || this.muted ? Promise.resolve() : Promise.reject(new Error('no')); } pause(){ this.paused = true; } };
+  let kind = 'auto'; navigator.audioSession = { get type(){ return kind; }, set type(v){ if(v !== kind) did.push(v); kind = v; } };
+  globalThis.Audio = class { set muted(v){ did.push('muted ' + v); } load(){ did.push('load'); } play(){ did.push('file'); return ${plays} ? Promise.resolve() : Promise.reject(new Error('no')); } pause(){} };
+  globalThis.timers = []; globalThis.setTimeout = f => timers.push(f);
   const node = { connect(){}, start(){ did.push('beep'); }, stop(){}, frequency: {}, gain: { setValueAtTime(){}, exponentialRampToValueAtTime(){} } };
-  window.AudioContext = class { constructor(){ this.state = 'running'; this.currentTime = 0; } resume(){} suspend(){} createOscillator(){ return node; } createGain(){ return node; } }; 0`, 'playSound');
-const soundOf = async (choice, plays) => {
+  window.AudioContext = class { constructor(){ did.push('context'); this.state = 'running'; this.at = 0; } get currentTime(){ return this.at++; } resume(){} close(){ did.push('close'); } createOscillator(){ return node; } createGain(){ return node; } }; 0`, 'playSound');
+const didSo = app => Array.from(app.run('did.splice(0)', 'playSound')), aTurn = () => new Promise(done => setImmediate(done));
+// Lets the first timer that waits run out.
+const timeOut = async app => { app.run('timers.shift()(), 0', 'playSound'); await aTurn(); };
+const withSound = async (choice, plays) => {
   const app = await open();
   fakeSound(app, plays);
   if(choice) app.call('metaSet', 'restSound', choice);
-  app.call('startRest', 1, 'Goblet Squat');
-  await new Promise(done => setImmediate(done));
-  app.call('playSound');
-  await new Promise(done => setImmediate(done));
-  return Array.from(app.run('did', 'playSound'));
+  return app;
 };
-test('unless the player chooses otherwise, the end of a rest beeps over music, and never plays the file that would stop it', async () => {
-  assert.deepEqual(await soundOf(), ['beep', 'beep', 'beep']);
-  assert.deepEqual(await soundOf('mixed'), ['beep', 'beep', 'beep']);
-  assert.deepEqual(await soundOf('always'), ['beep', 'beep', 'beep'], 'a choice this app no longer has');
-});
-test('the choice for silent plays a file, which the tap that starts the rest unlocks', async () => {
-  assert.deepEqual(await soundOf('silent'), ['unlock', 'file']);
-  assert.deepEqual(await soundOf('silent', false), ['unlock', 'file', 'beep', 'beep', 'beep'], 'turned down by the browser');
-  assert.deepEqual(await soundOf('off'), []);
-});
-test('Safari is told to mix the beep with music, and never to take over when a rest starts', async () => {
-  for(const [choice, type] of [[null, 'ambient'], ['silent', 'auto']]){
-    const app = await open();
-    fakeSound(app);
-    app.run('navigator.audioSession = { type: "" }; 0', 'playSound');
-    if(choice) app.call('metaSet', 'restSound', choice);
-    app.call('startRest', 1, 'Goblet Squat');
-    assert.equal(app.run('navigator.audioSession.type', 'playSound'), type);
+const soundOf = async (choice, plays) => {
+  const app = await withSound(choice, plays);
+  app.call('startRest', 1, 'Goblet Squat');
+  await aTurn();
+  const start = didSo(app);
+  app.call('playSound');
+  await aTurn();
+  return { start, end: didSo(app) };
+};
+const BEEPED = ['beep', 'beep', 'beep'];
+test('starting a rest makes no sound and plays no file, whatever is chosen', async () => {
+  for(const choice of [null, 'mixed', 'loud', 'off']){
+    const { start } = await soundOf(choice);
+    assert.ok(!start.some(x => /beep|file|muted/.test(x)), choice + ': ' + start);
   }
+});
+test('unless the player chooses otherwise, the end beeps over music, and never plays the file that would stop it', async () => {
+  // Safari is told to mix before there is anything that could stop the music.
+  for(const choice of [null, 'mixed', 'always', 'silent']) assert.deepEqual(await soundOf(choice), { start: ['ambient', 'context'], end: BEEPED }, choice + '');
+});
+test('the choice for silent plays a file, and only at the end', async () => {
+  assert.deepEqual(await soundOf('loud'), { start: ['load'], end: ['file'] });
+  assert.deepEqual(await soundOf('loud', false), { start: ['load'], end: ['file'] }, 'turned down by the browser');
+  assert.deepEqual(await soundOf('off'), { start: [], end: [] });
+});
+test('a rest that is stopped lets go of the phone\'s sound, and the next one starts afresh', async () => {
+  const app = await withSound();
+  app.call('startRest', 60, 'Goblet Squat');
+  app.call('addRest');
+  assert.deepEqual(didSo(app), ['ambient', 'context'], 'one for the whole rest');
+  app.call('stopRest');
+  assert.deepEqual(didSo(app), ['auto', 'close']);
+  app.call('startRest', 60, 'Goblet Squat');
+  assert.deepEqual(didSo(app), ['ambient', 'context']);
+  app.call('stopRest');
+});
+test('a phone that holds the sound back gets no late beep in the next rest', async () => {
+  const app = await withSound();
+  app.call('startRest', 60, 'Goblet Squat');
+  app.run('window.AudioContext.prototype.resume = () => new Promise(() => {}), 0', 'playSound');
+  app.run('audioCtx.state = "suspended", 0', 'playSound');
+  app.run('timers.length = 0', 'playSound');
+  didSo(app);
+  const played = app.call('playSound');
+  await timeOut(app);
+  assert.equal(await played, false);
+  assert.deepEqual(didSo(app), ['auto', 'close'], 'nothing waits in it');
+});
+test('trying the sound just before a rest ends cuts nothing off', async () => {
+  const app = await withSound();
+  app.call('startRest', 60, 'Goblet Squat');
+  app.run('timers.length = 0', 'playSound');
+  const tried = app.call('playSound', true), real = app.call('playSound');
+  didSo(app);
+  await timeOut(app);
+  assert.equal(await tried, true);
+  assert.deepEqual(didSo(app), [], 'the first one leaves it open');
+  await timeOut(app);
+  assert.equal(await real, true);
+  assert.deepEqual(didSo(app), ['auto', 'close']);
+});
+test('once the file has played, choosing to mix never lets Safari take over again', async () => {
+  const app = await withSound('loud');
+  app.call('startRest', 60, '');
+  app.call('playSound');
+  await aTurn();
+  app.call('stopRest');
+  didSo(app);
+  app.call('metaSet', 'restSound', 'mixed');
+  app.call('startRest', 60, '');
+  app.call('stopRest');
+  assert.deepEqual(didSo(app), ['ambient', 'context', 'close']);
 });
 
 // ---------- the weight ----------

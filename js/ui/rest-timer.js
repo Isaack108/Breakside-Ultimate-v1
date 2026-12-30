@@ -6,7 +6,7 @@ import { volFor } from '../engine/volume.js';
 import { keepAwake } from './awake.js';
 import { $ } from './dom.js';
 import { flash, moving } from './motion.js';
-import { playSound, primeSound } from './rest-sound.js';
+import { holdSound, playSound, primeSound } from './rest-sound.js';
 
 // ---------- rest timer ----------
 // Rest between sets, read from the prescription where it says ("90s rest",
@@ -61,6 +61,7 @@ export function startRest(secs, label, of = null, enough = false){
 }
 function runRest(timer){
   restTimer = timer;
+  holdSound(true);
   metaSet('rest', timer);
   if(!restTick) restTick = setInterval(paintRest, 250);
   keepAwake('rest', true);
@@ -80,6 +81,7 @@ export let restJustClosed = false;
 export function stopRest(){
   if(!restTimer) return;
   restTimer = null;
+  holdSound(false);
   metaSet('rest', null);
   restJustClosed = true;
   setTimeout(()=>{ restJustClosed = false; }, 500);
@@ -113,7 +115,7 @@ async function endRest(timer){
     playSound();
     try { if(navigator.vibrate) navigator.vibrate(LONG_BUZZ); } catch(e){}
     flash();
-  }
+  } else holdSound(false);
   keepAwake('rest', false);
   metaSet('rest', null);
   if(timer.of && player.shown()) stopRest(); else paintRest();

@@ -56,8 +56,11 @@
 <link rel="modulepreload" href="js/ui/awake.js">
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/calendar.js">
+<link rel="modulepreload" href="js/ui/change-day.js">
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
 <link rel="modulepreload" href="js/ui/day-end.js">
+<link rel="modulepreload" href="js/ui/day-level.js">
+<link rel="modulepreload" href="js/ui/day-preview.js">
 <link rel="modulepreload" href="js/ui/day-state.js">
 <link rel="modulepreload" href="js/ui/day-words.js">
 <link rel="modulepreload" href="js/ui/dom.js">
@@ -577,6 +580,7 @@
 
   <div class="sheet" id="player-sheet" role="dialog" aria-modal="true" aria-labelledby="player-sheet-name"><div></div></div>
 
+  <div class="sheet" id="change-sheet" role="dialog" aria-modal="true" aria-labelledby="change-title"><div></div></div>
   <div class="sheet" id="why-sheet" role="dialog" aria-modal="true" aria-labelledby="why-title"><div></div></div>
 
   <div class="hp-modal" id="hp-choice-modal" role="dialog" aria-modal="true" aria-labelledby="hp-choice-title">
@@ -604,20 +608,6 @@
     </div>
   </div>
 
-  <div class="hp-modal" id="hp-limits-modal" role="dialog" aria-modal="true" aria-labelledby="hp-limits-title">
-    <div class="hp-modal-content">
-      <div class="hp-modal-head">
-        <div class="hp-modal-title" id="hp-limits-title">Injuries &amp; limits</div>
-      </div>
-      <div class="hp-modal-body" id="hp-limits-body"></div>
-      <div class="hp-modal-foot">
-        <button id="hp-limits-save" class="save">Save</button>
-        <button id="hp-limits-clear" class="cancel">Clear all</button>
-        <button id="hp-limits-cancel" class="cancel" data-way-out>Cancel</button>
-      </div>
-    </div>
-  </div>
-
   <div class="hp-modal" id="hp-readiness-modal" role="dialog" aria-modal="true" aria-labelledby="hp-readiness-title">
     <div class="hp-modal-content">
       <div class="hp-modal-head">
@@ -628,6 +618,21 @@
       <div class="hp-modal-foot">
         <button id="hp-readiness-clear" class="cancel">Clear check-in</button>
         <button id="hp-readiness-cancel" class="cancel" data-way-out>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- After the check-in, because it opens over it -->
+  <div class="hp-modal" id="hp-limits-modal" role="dialog" aria-modal="true" aria-labelledby="hp-limits-title">
+    <div class="hp-modal-content">
+      <div class="hp-modal-head">
+        <div class="hp-modal-title" id="hp-limits-title">Injuries &amp; limits</div>
+      </div>
+      <div class="hp-modal-body" id="hp-limits-body"></div>
+      <div class="hp-modal-foot">
+        <button id="hp-limits-save" class="save">Save</button>
+        <button id="hp-limits-clear" class="cancel">Clear all</button>
+        <button id="hp-limits-cancel" class="cancel" data-way-out>Cancel</button>
       </div>
     </div>
   </div>

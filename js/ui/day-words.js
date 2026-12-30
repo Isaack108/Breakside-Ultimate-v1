@@ -11,12 +11,16 @@ import { asksForWork, hasBegun, hasStopped, isBeforeSession, kindOfDay, nextOf, 
 
 // ---------- the day ----------
 const rowsOf = (rows, color) => rows.filter(r=>r.color === color);
+// The pillars a training day is named after.
+export function leadPillars(rows){
+  const hard = ['red', 'orange'].filter(color=>rowsOf(rows, color).length), cardio = rowsOf(rows, 'blue');
+  return hard.length ? hard : cardio.length && estMinutes(cardio) >= estMinutes(rowsOf(rows, 'skill')) ? ['blue'] : ['skill'];
+}
 function pillarDay(rows){
-  const speed = rowsOf(rows, 'red').length > 0, strength = rowsOf(rows, 'orange').length > 0;
-  if(speed || strength) return speed && strength ? 'Speed and strength' : speed ? 'Speed day' : 'Strength day';
-  const cardio = rowsOf(rows, 'blue'), skill = rowsOf(rows, 'skill');
-  if(cardio.length && estMinutes(cardio) >= estMinutes(skill)) return 'Conditioning day';
-  return skill.every(r=>r.catKey === THROWING_CAT) ? 'Throwing day' : 'Skills day';
+  const lead = leadPillars(rows);
+  if(lead.length > 1) return 'Speed and strength';
+  if(lead[0] !== 'skill') return { red: 'Speed day', orange: 'Strength day', blue: 'Conditioning day' }[lead[0]];
+  return rowsOf(rows, 'skill').every(r=>r.catKey === THROWING_CAT) ? 'Throwing day' : 'Skills day';
 }
 const NAMES = { off: 'Day off', recovery: 'Recovery day', rest: 'Rest day', taper: 'Resting up', pickup: 'Pickup day', easy: 'Easy day' };
 export function dayTitle(d, rows){
@@ -35,32 +39,32 @@ function nextSession(dateStr){
   }
   return '';
 }
-// What the day asks for, in `strong` and the words after it: how long, where, and around what. `resting` is
-// an Easy day the player chose to rest on.
+// What the day asks for: its length or its one fact in `strong`, and a sentence for under it in `rest`. How much of the
+// plan it is stands beside the first (day-level.js). `resting` is an Easy day the player chose to rest on.
 const lineOf = (strong, rest = '') => ({ strong, rest });
-const minutesOf = parts => estMinutes(parts.flatMap(p=>p.rows));
+const minutesOf = parts => estMinutes(parts.flatMap(p=>p.rows)), about = parts => 'About ' + minutesOf(parts) + ' min';
 const inDays = n => n + (n === 1 ? ' day' : ' days');
 export function dayLine(d, rows, parts, resting){
   const kind = kindOfDay(d), { event, daysOut } = d.status;
-  if(hasStopped(d)) return lineOf('You stopped for today.', ' What you did is saved.');
-  if(restComesFirst(d)) return lineOf(resting ? 'Resting today.' : 'Rest comes first.', ' Read the notes below.');
-  if(resting) return lineOf('Resting today.', ' This counts.');
-  if(kind === 'event') return lineOf(event.name + '.', event.end > event.start ? ' Day ' + (daysBetween(event.start, d.dateStr) + 1) + ' of ' + (daysBetween(event.start, event.end) + 1) + '.' : '');
-  if(kind === 'off') return lineOf('Nothing is planned.', rows.length ? ' The work here is optional.' : '');
-  if(kind === 'recovery') return lineOf('This counts.', event ? ' You are recovering from ' + event.name + '.' : '');
-  if(kind === 'rest') return lineOf('This counts.');
+  if(hasStopped(d)) return lineOf('You stopped for today', 'What you did is saved.');
+  if(restComesFirst(d)) return lineOf(resting ? 'Resting today' : '', 'Read the notes below.');
+  if(resting) return lineOf('Resting today', 'This counts.');
+  if(kind === 'event') return lineOf(event.name, event.end > event.start ? 'Day ' + (daysBetween(event.start, d.dateStr) + 1) + ' of ' + (daysBetween(event.start, event.end) + 1) + '.' : '');
+  if(kind === 'off') return lineOf('Nothing is planned', rows.length ? 'The work here is optional.' : '');
+  if(kind === 'recovery') return lineOf('This counts', event ? 'You are recovering from ' + event.name + '.' : '');
+  if(kind === 'rest') return lineOf('This counts');
   if(kind === 'session') return isEasyScale(d.readinessScale.scale) ? lineOf('') : aroundSession(d, parts);
   if(!rows.length) return lineOf('');
-  if(kind === 'easy') return lineOf('About ' + minutesOf(parts.filter(p=>!p.optional || p.key === 'mobility')) + ' min of easy work, or rest.', ' Both count.');
-  if(kind === 'taper') return lineOf(inDays(daysOut) + ' to ' + event.name + '.', ' About ' + minutesOf(parts.filter(p=>!p.optional)) + ' min, with no lifts or hard work, so you arrive fresh.');
+  if(kind === 'easy') return lineOf(about(parts.filter(p=>!p.optional || p.key === 'mobility')), 'Or rest. Both count.');
+  if(kind === 'taper') return lineOf(about(parts.filter(p=>!p.optional)), inDays(daysOut) + ' to ' + event.name + '. No lifts or hard work, so you arrive fresh.');
   const field = rows.some(r=>needsField(r.ex)), gym = rows.some(r=>(r.color === 'orange' || r.color === 'blue') && equipmentNeeded(r.ex)) && onDay(d.dateStr, hasGym);
-  return { strong: 'About ' + estMinutes(rows) + ' min', rest: (field && gym ? ', on the field and in the gym' : field ? ' on the field' : gym ? ' in the gym' : '') + '.' + (nextSession(d.dateStr) ? ' ' + nextSession(d.dateStr) : '') };
+  return lineOf('About ' + estMinutes(rows) + ' min', [field && gym ? 'On the field and in the gym.' : field ? 'On the field.' : gym ? 'In the gym.' : '', nextSession(d.dateStr)].filter(Boolean).join(' '));
 }
-
+// The minutes are the app's work, so the line under them says that the session itself isn't in them.
 function aroundSession(d, parts){
   const name = d.session === 'game' ? 'the game' : 'practice', own = parts.filter(p=>!p.optional), before = own.filter(isBeforeSession), after = own.filter(p=>!isBeforeSession(p));
-  return before.length ? lineOf('About ' + minutesOf(before) + ' min before ' + name, after.length ? ' and ' + minutesOf(after) + ' after.' : '.')
-    : after.length ? lineOf('About ' + minutesOf(after) + ' min after ' + name + '.') : lineOf('This counts as your session.');
+  return before.length && after.length ? lineOf(about(own), minutesOf(before) + ' min before ' + name + ' and ' + minutesOf(after) + ' after.')
+    : own.length ? lineOf(about(own), (before.length ? 'Before ' : 'After ') + name + '.') : lineOf('This counts as your session');
 }
 
 // ---------- a dose ----------

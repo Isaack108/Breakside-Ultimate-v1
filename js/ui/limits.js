@@ -81,12 +81,15 @@ function limitsEffectHtml(L){
 }
 let limitsDraft = null, limitsOpener = null;
 let limitsIntro = '';
+// The check-in may be open under it, and can't be reached until this is closed.
+const under = () => $('#hp-readiness-modal');
 // `why` is said at the top when something other than a button opens the editor.
 export function openLimitsEditor(why){
   limitsIntro = why || '';
   limitsOpener = document.activeElement;
   limitsDraft = JSON.parse(JSON.stringify(limits()));
   renderLimitsEditor();
+  under().inert = true;
   $('#hp-limits-modal').classList.add('open');
   sheetOpened(hideLimits);
   // For undoing the check-in that opened it. What the player has marked by then stays.
@@ -96,11 +99,12 @@ export function openLimitsEditor(why){
 // The phone's Back hides it, like Cancel does.
 const hideLimits = () => {
   $('#hp-limits-modal').classList.remove('open');
+  under().inert = false;
   focusBack(limitsOpener);
   // The day may have ended or changed under it, and the player waits to close until it is gone.
   if(activePanel() === 'player') rerenderActive();
 };
-const closeLimits = () => { hideLimits(); sheetClosed(); };
+const closeLimits = () => { hideLimits(); sheetClosed(hideLimits); };
 function renderLimitsEditor(){
   const L = limitsDraft;
   const body = $('#hp-limits-body');

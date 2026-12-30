@@ -118,6 +118,23 @@ On 2026-12-30 ([points 22 to 24](../specs/screen-map.md#owner-feedback-to-addres
 - **What the change review found,** all fixed: *Plan* didn't say when not to train after an "I'm ill", the guide still said that the beep plays on silent, the limits weren't offered when an earlier answer had already asked for them, a half-typed note could save the answers again after *Undo* or after midnight, and *Undo* could close limits that were being marked.
 - **Tests:** `tests/today.test.js` (saving and undoing), `tests/player-sets.test.js` (the sound), `tools/check-motion.mjs` and `tools/check-screens.mjs` (the sheet without *Save*).
 
+## The owner's fifth look
+
+On 2026-12-30 ([points 25 to 29](../specs/screen-map.md#owner-feedback-to-address)): a start beep that stopped the music, and five changes on Today.
+
+- **Job:** Today says how big the day is and why, in one line, and everything that changes it is in one card. The next action is still *Start workout*.
+- **Match:** Today as it was, and `docs/design/today/a-flight-path.html`. The preview uses its icons, names and numbers.
+- **Real content:** "Within your limits", "Around your sore spot", "Conditioning day" and "Small-Sided Games (3v3)", at 390 and 320 px, in both themes.
+- **States to screenshot:** before a check-in, Lighter, Easy with limits, limits only, a sore spot, a practice, ill, rest, finished, a past day, the *Change today* sheet, and the limits over the check-in.
+- **Motion:** a changed level slides in, as a changed row does. The new sheet moves like the others.
+- **Must not change:** plans, scores, what is saved and synced, safety wording, the 12 body areas with *Easier* and *Skip*, and that pain or one sore spot offers the limits.
+- **Done when:** nothing plays when a rest starts, whatever is chosen. The level is at least 44 points tall and works with a keyboard. Every area and choice can be set from the check-in, and its first answer is still there after.
+- **Sound:** what went wrong and what an iPhone allows are in [decisions](../decisions.md#one-kind-of-row-one-main-button-and-a-rest-that-ends-out-loud). A choice of *Always play* made in the earlier preview counts as no choice, so that nobody's music stops by surprise.
+- **Found while building:** the limits opened behind the check-in, where they couldn't be tapped.
+- **What the design critic changed:** the preview had Today's path and big numbers, and read as more of today's work. Now it is smaller and quieter, "Tomorrow" is brighter, and the day's own pillar is the big icon. The length and level fit on one line at 320 px. The limits button is apart from the answers and drawn as an outline. In *Change today*, only the limits row mentions hurting. Left as it is: the length is as bright as the level, because the owner asked for both.
+- **What the change review found,** all fixed: the preview offered sprints to someone in pain today, a double tap on *Mark all done* saved an effort nobody gave, "Full day" showed near a tournament and after low weeks, coming back from another app could leave a rest silent, a beep the phone held back could play in the next rest, two beeps close together cut each other off, a reload left the phone's Back a step behind, and the limits could open twice.
+- **Tests:** `tests/player-sets.test.js` (nothing sounds at the start), `tests/today.test.js` (the level, the card, the preview), and `tools/check-motion.mjs` (all 12 areas from the check-in).
+
 ## Tests
 
 - **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.

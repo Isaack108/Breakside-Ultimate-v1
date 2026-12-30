@@ -36,6 +36,7 @@ export function openSheet(el, opener, closed){
 }
 export function dropSheet(){
   if(!shut) return;
-  shut();
-  sheetClosed();
+  const out = shut;
+  out();
+  sheetClosed(out);
 }
