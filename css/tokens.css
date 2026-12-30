@@ -78,6 +78,7 @@
   --radius-pill: 999px;
 
   --tap: 44px;            /* the least a finger needs */
+  --dose: 6.125rem;       /* the column of numbers in a list of exercises: as wide as the longest, 3×30–40 */
   /* Motion. Everything that moves takes its time from here: see js/ui/motion.js */
   --fast: 150ms;          /* an answer to a tap, a change of tab */
   --slow: 250ms;          /* a sheet, or something opening or closing */

@@ -92,6 +92,7 @@ const FILES = [
   'js/ui/player.js',
   'js/ui/progress.js',
   'js/ui/readiness.js',
+  'js/ui/rest-sound.js',
   'js/ui/rest-timer.js',
   'js/ui/season.js',
   'js/ui/sheet.js',

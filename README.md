@@ -199,6 +199,8 @@ circle at the top right.
 the order to do them, one line each. Work that goes together is one part, such as
 **Landings** with its four drills.
 
+- **Every row** has the name, one smaller line under it, and how much to do on the right. A row with
+  one exercise has its name, and a row with several has the name of the group.
 - **Tap a part** for its rest timer and weights. A group opens to its drills, each with its own tick.
 - **Tap *How to do it*,** or a drill's name, for the exercise's own sheet: its steps, what it is
   for, what you can swap it for and what to do if it hurts. Swipe it down to close it.
@@ -215,7 +217,8 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **Optional recovery** is at the end of the list. You never need it to finish the day.
 - **One question at a time** waits in a line under the check-in, such as when your season is.
   Tap it when you have a moment.
-- **Change today** has swaps, what kind of day it is, injury limits and time away.
+- **Change today** has **Mark all done**, for a day you did without the app, swaps, what kind of day it
+  is, injury limits and time away.
 
 When all of today's training is
 ticked, a teal block at the top shows how many you did. After pain, illness or a sore spot, while
@@ -226,15 +229,19 @@ what you ticked. **Back to today**, or a tap on the Today tab, brings you back.
 
 ### Doing the workout
 
-**Start warm-up** on Today opens the first exercise over the whole screen: its name, how much to
+**Start workout** on Today opens the first exercise over the whole screen: its name, how much to
 do, when to stop and one line on how. Warm-ups, landings and other small drills come as one page
 with a tick for each.
 
-- **Done** marks it and brings the next one. **Undo** is under it until you move on.
+- **The big button** always does the next thing: **Set done**, **Done**, **Finish exercise** and, at the end,
+  **Finish workout**, or **Save and finish** after a lift. **Undo** is under it until you move on.
 - **Lifts, sprints, jumps, Nordics and Copenhagens go set by set.** **Set done** starts the rest, and
-  the screen becomes the timer. When it ends, the phone beeps and the next set is there. **+30 s** and
-  **Skip rest** change it. If you did them without the phone, tap **All sets done**.
-- **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish at 4**. Do more only while you are fresh.
+  the screen becomes the timer. When it ends, the phone beeps, the screen lights up and the disc says
+  **Go** until you have done the next set. Android phones also vibrate. **+30 s** and **Skip rest** change
+  it. If you did the sets without the phone, tap the path at the top, then the button under the list.
+- **You hear the beep even on silent.** Music from another app stops for about a second. To change that,
+  open *You*, then **Sound when a rest ends**. Nothing sounds while the phone is locked.
+- **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish exercise**. Do more only while you are fresh.
 - **After a lift's last set** it asks what you lifted, filled in from last time. **Save** it or **Skip**.
   If the sets had different weights, save the heaviest.
 - **The rest goes on** if you close the player, look at another exercise or the phone sleeps. A bar
@@ -248,7 +255,7 @@ with a tick for each.
 - **After an injury, a long break or a sore arm** some work has to be pain-free before harder work
   comes back. **Done** then asks whether anything hurt before it marks it.
 - **✕** or your phone's Back closes it and keeps everything, the sets you have done included. Today then
-  says **Resume**. Another device knows about finished exercises, but not about single sets.
+  says **Resume workout**. Another device knows about finished exercises, but not about single sets.
 - **Before a practice or game** it ends with the warm-up. Come back for the work after it.
 - **The screen stays on** while it is open, where the phone allows it.
 
@@ -270,7 +277,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
   [season](#season-phase), rest day, [injuries and limits](#injuries-and-limits), lifting
   steps and point length.
 - **About you:** your [watch](#readiness-check-in), and bodyweight and height.
-- **App:** vibration on taps.
+- **App:** the sound when a rest ends, and vibration on taps.
 - **Account and data:** [sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.
 - **Learn:** the **exercise library**, where every exercise has what it is for and a short how-to

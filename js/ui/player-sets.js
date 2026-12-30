@@ -6,7 +6,7 @@ import { todayStr } from '../storage/state.js';
 import { countOf, exerciseToday } from './day-end.js';
 import { splitDose } from './day-words.js';
 import { HOW_HARD } from './effort.js';
-import { restDiscHtml } from './rest-timer.js';
+import { restDiscHtml, restOverHtml } from './rest-timer.js';
 import { hasDraft, logBoxesHtml } from './workout-rows.js';
 
 // ---------- the sets of a dose ----------
@@ -45,9 +45,11 @@ export function marksHtml({ least, most, done }){
 }
 // Under the dose. One set needs no counting, and a range that is ticked doesn't say how many were done.
 export const setsHtml = sets => sets.most === 1 || (sets.ticked && sets.least < sets.most) ? '' : '<div class="player-sets" data-part="sets">' + (sets.done < sets.most ? '<b>' + nextSet(sets) + '</b>' : '') + marksHtml(sets) + '</div>';
-// The disc, with what comes after it.
-export const restHtml = sets => '<div class="player-rest" data-part="rest">' + restDiscHtml() + '</div>' +
-  '<div class="player-sets" data-part="sets"><b>Next: ' + nextSet(sets).replace('Set', 'set') + '</b>' + (sets.amount ? '<span>' + sets.amount + '</span>' : '') + marksHtml(sets) + '</div>';
+// The disc, with what comes after it. `over` once the time is up: it stays until the next set is done, for a player who
+// looks at the phone later. After enough sets of a range nothing says Go, because another one is only for fresh legs.
+export const restHtml = (sets, over) => '<div class="player-rest" data-part="rest">' + (over ? restOverHtml(isEnough(sets) ? 'Rested' : 'Go') :
+    restDiscHtml()) + '</div>' +
+  '<div class="player-sets" data-part="sets"><b>' + (over ? nextSet(sets) : 'Next: ' + nextSet(sets).replace('Set', 'set')) + '</b>' + (sets.amount ? '<span>' + sets.amount + '</span>' : '') + marksHtml(sets) + '</div>';
 
 // ---------- the weight ----------
 // Whether to ask about it once the sets are done: not twice. Push-ups have none, unless the player has logged one.

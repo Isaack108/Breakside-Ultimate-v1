@@ -14,10 +14,11 @@ import { buzz, feelTap } from './haptics.js';
 import { cautionList, icon, pillarIcon, pillarName } from './icons.js';
 import { growInto, watch } from './motion.js';
 import { activePanel, goBack, openPage, rerenderActive } from './panels.js';
-import { doseHtml, drillHtml, notesOf, SETTLES, SKIPPED, stopHtml, tick, wireTick } from './parts-list.js';
+import { doseHtml, drillHtml, groupSizeHtml, notesOf, SETTLES, SKIPPED, stopHtml, tick, wireTick } from './parts-list.js';
 import { cuesOf, doneLabel, isPageDone, legOf, pageAfter, pagesLeft, pagesOf, painRows, rowsLeft, SESSION_NEXT, waitsFor } from './player-pages.js';
 import { asksWeight, isEnough, logHtml, restHtml, restKey, setsHtml, setsNow, setsSoFar } from './player-sets.js';
-import { addRest, endRestOf, isRestBetween, primeAudio, restIsOf, restSecondsFor, restStartHtml, startRest, stopRest, whenRestEnds } from './rest-timer.js';
+import { addRest, endRestOf, isRestBetween, restIsOf, restSecondsFor, restStartHtml, startRest, stopRest, whenRestEnds } from './rest-timer.js';
+import { primeSound } from './rest-sound.js';
 import { dropSheet, openSheet } from './sheet.js';
 import { playerAt, setPlayerAt } from './view.js';
 import { dropDraft, effortTip, loggedHtml, rowFacts, saveBoxes, wirePanels } from './workout-rows.js';
@@ -40,17 +41,21 @@ function pageNow({ d, parts, pages }){
 const goTo = (now, page) => setPlayerAt(page === SESSION_NEXT ? { date: todayStr, key: SESSION_NEXT, index: 0 } :
   { date: todayStr, key: page.key, index: now.pages.findIndex(p=>p.key === page.key), before: !!now.d.session && isBeforeSession(page.part) });
 
-// What an exercise's page shows: 'work', 'rest' between two sets, or 'log', which asks what was lifted.
+// What an exercise's page shows: 'work', 'rest' between two sets, 'go' once that rest is over, or 'log', which asks what was lifted.
+let rested = null;   // { of, done }: the exercise and the set whose rest has ended by itself
+const isRested = (r, sets) => !!rested && !!sets && rested.of === restKey(r) && rested.done === sets.done;
 let logging = null;   // { key, did }: the page that asks, and what its last tap did, or null when it was opened to look back
 const isLogging = page => !!logging && logging.key === page.key && (!logging.did || isPageDone(page));
 const setsOf = (d, page) => page === SESSION_NEXT || page.group ? null : setsNow(d, page.rows[0], rowFacts(d, page.rows[0]).shownVol);
-const viewOf = (d, page) => page === SESSION_NEXT || page.group ? 'work' : isLogging(page) ? 'log' : rowsLeft(d, page).length && isRestBetween(restKey(page.rows[0])) ? 'rest' : 'work';
+// A limit or a check-in can cut the sets in the middle of a rest. Then there is no set to rest for.
+const hasSetsLeft = (d, r) => { const sets = setsNow(d, r, rowFacts(d, r).shownVol); return !sets || sets.done < sets.most; };
+const viewOf = (d, page) => page === SESSION_NEXT || page.group ? 'work' : isLogging(page) ? 'log' : !rowsLeft(d, page).length || !hasSetsLeft(d, page.rows[0]) ? 'work' : isRestBetween(restKey(page.rows[0])) ? 'rest' : isRested(page.rows[0], setsOf(d, page)) ? 'go' : 'work';
 
 let started = false;   // by its button, and not by a reload
 export function startPlayer(){
   setPlayerAt(null);
   started = true;
-  undo = onPage = logging = null;
+  undo = onPage = logging = rested = null;
   openPage('player');
 }
 function closePlayer(){
@@ -81,19 +86,19 @@ function groupHtml(d, page){
 function exerciseHtml({ d, rows, parts }, page){
   // What it waits for is said above the button.
   const r = page.rows[0], wait = waitsFor(d, parts, page), facts = rowFacts(d, r), { cue, steps } = cuesOf(d, r, facts), notes = notesOf(d, r, facts).filter(n=>n.text !== wait).map(n=>n.html(n.text)).join(''), effort = effortTip(d, r, facts) + loggedHtml(facts);
-  const sets = setsNow(d, r, facts.shownVol), left = rowsLeft(d, page).length > 0, view = viewOf(d, page), rest = sets ? '' : restStartHtml(r.ex, r.color);
+  const sets = setsNow(d, r, facts.shownVol), left = rowsLeft(d, page).length > 0, view = viewOf(d, page), rest = sets ? '' : restStartHtml(r.ex, r.color), button = (id, words) => '<button type="button" class="button" id="' + id + '">' + words + '</button>';
   const about = role => 'data-role="' + role + '" data-exercise="' + exerciseKey(d, r) + '" data-slot="' + r.slotKey + '" aria-haspopup="dialog"', long = splitDose(facts.shownVol).big.length > LONG_DOSE;
   const head = '<div class="player-head">' + pillarName(r.color) + titleHtml(r.ex.name, r.ex.id) + '</div>', safety = (notes ? '<div class="player-notes">' + notes + '</div>' : '') + (effort ? '<div class="player-effort">' + effort + '</div>' : '');
-  if(view === 'log') return head + logHtml(d, r, facts, sets);
-  // The quiet ones stand apart, and nothing but *How to* stands out during a rest.
-  const quiet = view === 'rest' ? ' quiet' : '';
-  const more = '<div class="player-more"><button type="button" class="link" ' + about('exercise-open') + '>How to</button>' + (view === 'work' && swapChoices(d, r, rows).length ? '<button type="button" class="link" ' + about('exercise-swap') + '>Swap</button>' : '') +
-    (view === 'rest' && isEnough(sets) ? '<button type="button" class="link" id="player-all-sets">' + finishHere(sets) + '</button>' : '') +
-    (facts.loggable && (r.checked || countOf(r)) ? '<button type="button" class="link' + quiet + '" id="player-weight">' + (facts.logRec ? 'Change' : 'Log') + ' weight</button>' : '') +
-    (left && sets && sets.most > 1 && sets.done < sets.least ? '<button type="button" class="link quiet apart" id="player-all-sets">All sets done</button>' : '') + '</div>';
+  if(view === 'log') return head + logHtml(d, r, facts, sets) + '<div class="acts">' + button('player-no-log', logging.did ? 'Skip' : 'Back') + '</div>';
+  // Everything but the main button, all of it looking the same.
+  const more = '<div class="acts">' + (view === 'rest' ? button('player-add-rest', '+30 s') : '') + (left && isEnough(sets) && view !== 'rest' ? button('player-one-more', 'Set ' + (sets.done + 1) + ' done') : '') + (left && isEnough(sets) && view === 'rest' ? button('player-all-sets', 'Finish exercise') : '') +
+    '<button type="button" class="button" ' + about('exercise-open') + '>How to</button>' + (view !== 'rest' && swapChoices(d, r, rows).length ? '<button type="button" class="button" ' + about('exercise-swap') + '>Swap</button>' : '') +
+    (view !== 'rest' && facts.loggable && (r.checked || countOf(r)) ? button('player-weight', (facts.logRec ? 'Change' : 'Log') + ' weight') : '') + rest + '</div>';
   if(view === 'rest') return head + restHtml(sets) + safety + more;
+  // How to do the set is there again, as it was before the first one.
+  if(view === 'go') return head + restHtml(sets, true) + safety + [splitDose(facts.shownVol).rest, cue].filter(Boolean).map(t=>'<p class="player-cue">' + esc(t) + '</p>').join('') + more;
   return head + '<div class="player-dose' + (long ? ' long' : '') + '" data-part="dose" data-dose="' + esc(facts.shownVol) + '">' + amountHtml(facts) + (isSkippedToday(d, r) ? '<b>Skipped today</b>' : '') + '</div>' + (sets && !isSkippedToday(d, r) ? setsHtml(sets) : '') + safety +
-    (cue ? '<p class="player-cue">' + esc(cue) + '</p>' : steps && steps.length ? '<ol class="steps">' + steps.map(s=>'<li>' + esc(s) + '</li>').join('') + '</ol>' : '') + more + (rest ? '<div class="inside"><div>' + rest + '</div></div>' : '');
+    (cue ? '<p class="player-cue">' + esc(cue) + '</p>' : steps && steps.length ? '<ol class="steps">' + steps.map(s=>'<li>' + esc(s) + '</li>').join('') + '</ol>' : '') + more;
 }
 // Between the warm-up and the practice. Nothing cheerful for someone who has said that something hurts.
 function sessionHtmlFor({ d, rows, parts }){
@@ -103,26 +108,24 @@ function sessionHtmlFor({ d, rows, parts }){
     (later.length ? '<div><h3 class="heading">Still to do after ' + (isTournament(d) ? 'your last game' : name) + '</h3>' + later.map(p=>'<div class="row"><span class="main"><b>' + esc(p.name) + '</b></span>' + (p.group ? '' : doseHtml(rowFacts(d, p.rows[0]).shownVol)) + '</div>').join('') + '</div>' : '');
 }
 export const playerPageHtml = (now, page) => '<div class="player-body" data-turn="page">' + (page === SESSION_NEXT ? sessionHtmlFor(now) : page.group ? groupHtml(now.d, page) : exerciseHtml(now, page)) + '</div>';
-const finishHere = sets => 'Finish at ' + sets.done;
-const pairHtml = (first, second) => '<div class="player-pair">' + first + second + '</div>';
 const undoLabel = (d, page) => {
   const sets = setsOf(d, page), log = page !== SESSION_NEXT && isLogging(page);
   if(log && !logging.did) return '';
   return sets && sets.most > 1 && (log || (sets.done && rowsLeft(d, page).length)) ? 'set ' + sets.done : log ? page.name : '';
 };
+// Whether the tap that finishes a page brings a question: about pain, or what was lifted.
+const asksFirst = (d, page) => painRows(d, page).length > 0 || (!!setsOf(d, page) && asksWeight(d, page.rows[0], rowFacts(d, page.rows[0])));
 export function playerDockHtml({ d, parts }, page, canUndo){
   const ends = page === SESSION_NEXT, wait = ends ? '' : waitsFor(d, parts, page), view = viewOf(d, page), sets = setsOf(d, page), did = canUndo ? undo.name : undoLabel(d, page);
-  // Resting, there is nothing to do, so neither button is the main one.
-  return (wait ? '<p>' + wait + '</p>' : '') + (view === 'rest' ? pairHtml('<button type="button" class="button" id="player-add-rest">+30 s</button>', '<button type="button" class="button" id="player-skip-rest">Skip rest</button>') :
-      view === 'log' ? pairHtml('<button type="button" class="button" id="player-no-log">' + (logging.did ? 'Skip' : 'Back') + '</button>', '<button type="button" class="button main" id="player-done">Save</button>') :
-      view === 'work' && isEnough(sets) && rowsLeft(d, page).length ? pairHtml('<button type="button" class="button" id="player-all-sets">' + finishHere(sets) + '</button>', '<button type="button" class="button" id="player-done">Set done</button>') :
-      '<button type="button" class="button main" id="player-done">' + esc(ends ? 'Back to Today' : doneLabel(d, parts, page, sets)) + '</button>') + '<div class="player-ways">' +
+  // One button, whose words and color say what state the page is in. Resting there is nothing to do, so then it isn't teal.
+  return (wait ? '<p>' + wait + '</p>' : '') + (view === 'rest' ? '<button type="button" class="button main calm" id="player-skip-rest">Skip rest</button>' :
+      '<button type="button" class="button main" id="player-done">' + (ends ? 'Back to Today' : view === 'log' ? (logging.did && !pageAfter(d, parts, page) ? 'Save and finish' : 'Save weight') : doneLabel(d, parts, page, sets, asksFirst(d, page))) + '</button>') + '<div class="player-ways">' +
     (did ? '<button type="button" class="link" id="player-undo">Undo ' + esc(did.replace(/ \(.*\)$/, '')) + '</button>' : '') +
-    (ends ? '' : '<button type="button" class="link plain" id="player-hurts" aria-haspopup="dialog">Something hurts?</button>') + '</div>';
+    (ends ? '' : '<button type="button" class="link" id="player-hurts" aria-haspopup="dialog">Something hurts?</button>') + '</div>';
 }
 
 // ---------- drawing ----------
-let onPage = null;   // { key, says, view }: the page on screen, its button's words and what it shows
+let onPage = null;   // { key, says, view, done }: the page on screen, its button's words, what it shows and how many sets are done
 let settlesAt = 0;  // when its button takes a tap. A double tap would reach the page it brings
 let undo = null;    // { date, name, key, slots, skips, count, from }: what the last *Done* or *Skip* did, and the page it led to
 // `way` is 1 for a later page and -1 for an earlier one. Without it, it goes by where the two are.
@@ -148,7 +151,7 @@ export async function renderPlayer(way = 0){
   if(!onPage || onPage.says !== says) settlesAt = performance.now() + SETTLES;
   dock.innerHTML = playerDockHtml(now, page, !!undo);
   if(moved) window.scrollTo(0, 0);
-  onPage = { key, says, view };
+  onPage = { key, says, view, done: sets ? sets.done : 0 };
   keepAwake('player', page !== SESSION_NEXT);
   wirePlayer(el, now, page);
   playPath();
@@ -164,11 +167,12 @@ function wirePlayer(el, now, page){
   $('#player-list', el).onclick = ()=>openPlayerSheet('list', now, page);
   const done = $('#player-done', el), hurts = $('#player-hurts', el), view = viewOf(d, page), on = (id, act) => { const x = $(id, el); if(x) x.onclick = ()=>{ if(isSettled()) act(); }; };
   // The sound at the end of the rest needs the tap itself, and not what comes after it.
-  if(done) done.onclick = view === 'log' ? ()=>{ if(isSettled()) finishLog(true); } : ()=>{ primeAudio(); finishPage(now, page); };
+  if(done) done.onclick = view === 'log' ? ()=>{ if(isSettled()) finishLog(true); } : ()=>{ primeSound(); finishPage(now, page, isEnough(setsOf(d, page))); };
   on('#player-no-log', ()=>finishLog(false));
   on('#player-add-rest', addRest);
   on('#player-skip-rest', async ()=>{ stopRest(); await renderPlayer(); });
   on('#player-all-sets', ()=>finishPage(now, page, true));
+  on('#player-one-more', ()=>{ primeSound(); finishPage(now, page); });
   on('#player-weight', async ()=>{ logging = { key: page.key, did: null }; undo = null; await renderPlayer(); });
   if(done && page !== SESSION_NEXT && rowsLeft(d, page).length && !painRows(d, page).length) feelTap(done);
   on('#player-undo', undoDone);
@@ -218,8 +222,9 @@ async function finishSet({ d, rows }, r, sets){
   // As a tick does: from here on a change of schedule leaves today's workout as it is.
   await freezeDay(d, rows, 'started');
   saveCount(r, sets.done + 1);
+  rested = null;
   const secs = restSecondsFor(r.ex, r.color);
-  startRest(secs, r.ex.name, restKey(r));
+  startRest(secs, r.ex.name, restKey(r), sets.done + 1 >= sets.least);
   await renderPlayer();
   $('#hp-said').textContent = 'Set ' + (sets.done + 1) + ' done. Rest for ' + secs + ' seconds.';
 }
@@ -227,7 +232,7 @@ async function finishSet({ d, rows }, r, sets){
 // yesterday's. Nothing may call a player back to work that has gone. Asked after every redraw, wherever the player is.
 async function isRestWanted(of){
   const now = await todayNow();
-  return asksForWork(now.d) && now.rows.some(r=>restKey(r) === of && !r.checked && !isSkippedToday(now.d, r));
+  return asksForWork(now.d) && now.rows.some(r=>restKey(r) === of && !r.checked && !isSkippedToday(now.d, r) && hasSetsLeft(now.d, r));
 }
 export async function checkRest(){
   const of = restIsOf(), wanted = !of || await isRestWanted(of);
@@ -240,6 +245,7 @@ whenRestEnds({
   // Over while its page is in sight: the next set is there without a tap.
   shown: ()=>{
     if(activePanel() !== 'player' || !onPage || onPage.view !== 'rest' || !playerAt) return false;
+    rested = { of: restIsOf(), done: onPage.done };
     renderPlayer().then(()=>{ $('#hp-said').textContent = 'Rest is over. Next set.'; });
     return true;
   }
@@ -305,6 +311,7 @@ async function undoSet(d, page){
   const r = page.rows[0], { done } = setsOf(d, page);
   if(!done) return;
   saveCount(r, done - 1);
+  rested = null;
   endRestOf(restKey(r));
   await renderPlayer();
 }
@@ -316,16 +323,18 @@ const sheetEl = () => $('#player-sheet'), sheetIn = () => $('#player-sheet > div
 const headOf = title => '<div class="sheet-head"><div><h2 class="title-s" id="player-sheet-name" tabindex="-1">' + title + '</h2></div><button type="button" class="round" data-way-out aria-label="Close">' + icon('x') + '</button></div>';
 const choiceHtml = (attrs, name, detail) => '<button type="button" class="row tap" ' + attrs + '><span class="main"><b>' + name + '</b>' + (detail ? '<span class="quiet">' + detail + '</span>' : '') + '</span></button>';
 function wholeHtml({ d, pages }, page){
-  const before = page === SESSION_NEXT || isBeforeSession(page.part);
+  const before = page === SESSION_NEXT || isBeforeSession(page.part), sets = setsOf(d, page);
   const items = legOf(d, pages, before).map(p=>{
-    const done = isPageDone(p), here = page !== SESSION_NEXT && p.key === page.key, some = p.rows.filter(r=>r.checked).length, skips = p.rows.filter(r=>isSkippedToday(d, r)).length, says = [here ? 'You are here' : p.optional ? 'Optional' : '', p.group ? '' : setsSoFar(d, p.rows[0], rowFacts(d, p.rows[0]).shownVol), skips ? (p.group ? skips + ' ' : '') + SKIPPED : ''].filter(Boolean).join(', ');
+    const done = isPageDone(p), here = page !== SESSION_NEXT && p.key === page.key, some = p.rows.filter(r=>r.checked).length, skips = p.rows.filter(r=>isSkippedToday(d, r)).length, says = [here ? 'You are here' : p.optional ? 'Optional' : p.part.when, p.group ? '' : setsSoFar(d, p.rows[0], rowFacts(d, p.rows[0]).shownVol), skips ? (p.group ? skips + ' ' : '') + SKIPPED : ''].filter(Boolean).join(', ');
     return '<li class="stop' + (done ? ' done' : '') + (p.optional ? ' after' : '') + '" data-part="' + p.key + '" data-ticked="' + done + '"><div class="line"><span class="node' + (here ? ' here' : '') + '">' + (done ? icon('check') : pillarIcon(p.rows[0].color)) + '</span>' +
       '<button type="button" class="line-open" data-go="' + p.key + '"' + (here ? ' aria-current="step"' : '') + '><span class="line-name"><b>' + (done ? '<span class="struck">' + esc(p.name) + '</span>' : esc(p.name)) + '</b>' + (says ? '<span class="quiet">' + says.charAt(0).toUpperCase() + says.slice(1) + '</span>' : '') + '</span>' +
-        (p.group ? (some && !done ? '<span class="number">' + some + '<small>of ' + p.rows.length + '</small></span>' : '') : done ? '' : doseHtml(rowFacts(d, p.rows[0]).shownVol)) + '</button>' +
+        (done ? '' : p.group ? groupSizeHtml(p.key, some, p.rows.length) : doseHtml(rowFacts(d, p.rows[0]).shownVol)) + '</button>' +
       (done || skips ? '<button type="button" class="link" data-untick="' + p.key + '" aria-label="Undo ' + esc(p.name) + '">Undo</button>' : '') + '</div></li>';
   });
   const session = d.session ? stopHtml('session', icon(d.session === 'game' ? 'trophy' : 'calendar', 's'), d.session === 'game' ? 'Game' : 'Practice', '') : '';
-  return headOf('Today\'s workout') + '<div class="sheet-body" tabindex="0"><ol class="stops">' + (before ? items.join('') + session : session + items.join('')) + '</ol></div>';
+  return headOf('Today\'s workout') + '<div class="sheet-body" tabindex="0"><ol class="stops">' + (before ? items.join('') + session : session + items.join('')) + '</ol></div>' +
+    // For sets done without a tap. Here and not on the page, where it would look like another *Set done*.
+    (sets && !page.group && rowsLeft(d, page).length && sets.done < sets.most ? '<div class="sheet-foot"><button type="button" class="button" data-all="sets">Mark ' + esc(page.name) + ' done</button></div>' : '');
 }
 function hurtSheetHtml(d, page){
   const left = rowsLeft(d, page);
@@ -364,7 +373,7 @@ async function playerSheetTaps(e){
   const at = name => { const x = e.target.closest && e.target.closest('[data-' + name + ']'); return x ? x.dataset[name] : undefined; }, open = sheet;
   if(!open) return;
   // It has only just risen under the finger.
-  if(performance.now() < open.settlesAt && ['skip', 'stop', 'hurt', 'untick'].some(name=>at(name) !== undefined)) return;
+  if(performance.now() < open.settlesAt && ['skip', 'stop', 'hurt', 'untick', 'all'].some(name=>at(name) !== undefined)) return;
   const { now, page } = open;
   if(at('go') !== undefined){
     const to = now.pages.find(p=>p.key === at('go'));
@@ -379,6 +388,10 @@ async function playerSheetTaps(e){
     // In a group that isn't finished it takes back the skip, and keeps the ticks.
     if(skips.length) skipToday(skips, false); else await tick(still.now.d, still.now.rows, p.rows, false);
     await renderPlayer();
+  } else if(at('all') !== undefined){
+    dropSheet();
+    settlesAt = 0;
+    await finishPage(now, page, true);
   } else if(at('stop') !== undefined){
     stopRest();
     if(now.d.dateStr === todayStr) stopForToday();

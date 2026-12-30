@@ -81,15 +81,21 @@ for(const tier of STAGES) test('nothing is lost or hidden: ' + tier, async () =>
 
 test('no dose loses a word or a number', async () => {
   const app = await open(), doses = app.run('Object.values(EXERCISES).flat().flatMap(c => c.list || []).map(e => e.vol)', 'EXERCISES');
-  const plain = s => s.replace(/a side/g, '/side').replace(/[–-]/g, '-').replace(/×/g, 'x').replace(/[\s,()]/g, '');
+  const plain = s => s.replace(/a side/g, '/side').replace(/sec/g, 's').replace(/[–-]/g, '-').replace(/×/g, 'x').replace(/[\s,()]/g, '');
   assert.ok(doses.length > 100, doses.length + ' doses');
   for(const vol of doses.concat('4x6x2', '6x10m, 90-120s rest', '3x(5x20m), 2 min rest', '10-12 min', '')){
     const { big, unit, rest } = app.call('splitDose', vol);
-    assert.equal(plain(big + unit + rest), plain(vol), vol);
-    assert.ok(unit.length <= 12, vol + ': ' + unit);
+    // It gets a unit where it has none, and the × before one goes.
+    const own = /rep/.test(vol) ? unit : unit.replace(/^reps/, '');
+    assert.equal(plain(big + (own === 'sets' ? 'x' : own.trim().replace('sec', 's')) + rest), plain(vol), vol);
+    if(big) assert.ok(unit, vol + ': every number has its unit under it');
+    assert.ok(unit.length <= 14, vol + ': ' + unit);
   }
   assert.deepEqual(app.call('splitDose', '6x10m, 90-120s rest'), { big: '6×10', unit: 'm', rest: '90–120 s rest' });
-  assert.deepEqual(app.call('splitDose', '2x8/side'), { big: '2×8', unit: 'a side', rest: '' });
+  assert.deepEqual(app.call('splitDose', '2x8'), { big: '2×8', unit: 'reps', rest: '' });
+  assert.deepEqual(app.call('splitDose', '4-6x, 3-5min rest'), { big: '4–6', unit: 'sets', rest: '3–5 min rest' });
+  assert.deepEqual(app.call('splitDose', '2x8/side'), { big: '2×8', unit: 'reps a side', rest: '' });
+  assert.deepEqual(app.call('splitDose', '3x20-30s/side'), { big: '3×20–30', unit: 'sec a side', rest: '' });
 });
 
 test('only notes about order or progress wait behind a tap', async () => {
@@ -165,11 +171,11 @@ test('the line under it says how long, where, and what is coming', async () => {
 // ---------- the main button ----------
 test('the main button starts the day, resumes it at what is left, and never offers Recovery', async () => {
   const app = await open(), { parts } = await on(app, MON);
-  assert.deepEqual(await action(app, MON), { label: 'Start warm-up' });
+  assert.deepEqual(await action(app, MON), { label: 'Start workout' });
   for(const [i, p] of parts.entries()){
     assert.equal(await nextPart(app, MON), p.key);
     await app.tick(MON, r => p.rows.some(x => x.slotKey === r.slotKey));
-    if(!i) assert.deepEqual(await action(app, MON), { label: 'Resume: landings' });
+    if(!i) assert.deepEqual(await action(app, MON), { label: 'Resume workout' });
   }
   assert.equal(await action(app, MON), null);
 });
@@ -234,11 +240,11 @@ test('an Easy day starts with mobility, and says resting counts as well', async 
   const app = await open();
   await app.checkIn(MON, 'easy');
   const today = await on(app, MON), dock = async () => { const { d, parts } = await on(app, MON); return words(app.call('mainButtonHtml', d, parts)); };
-  assert.equal(await dock(), 'Start mobilityRest today');
+  assert.equal(await dock(), 'Start easy workRest today');
   assert.match(app.call('dayLine', today.d, today.rows, today.parts).strong, /^About \d+ min of easy work, or rest\.$/);
   assert.doesNotMatch(drawList(app, today), /data-next/, 'neither is pushed');
   await tickPart(app, MON, 'mobility');
-  assert.equal(await dock(), 'Resume: ankles', 'one of them, once work has started');
+  assert.equal(await dock(), 'Resume easy work', 'one of them, once work has started');
   assert.match(drawList(app, await on(app, MON)), /^<ol class="stops"><li class="stop done"[^>]*data-key="mobility"/, 'mobility stays where it was');
   // Work done without it needs no warm-up any more.
   const other = await open();

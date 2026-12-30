@@ -68,7 +68,7 @@ export function timeAwayCardHtml(){
     (today ? adviceList(today.why) : '') + (checkOnly ? '' : '<button type="button" class="hp-link-btn" data-away-open>Change what kept you away</button>') + '</div>';
 }
 // The link that opens the question at any time, unless the card is already there.
-export const timeAwayLinkHtml = () => timeAwayCardHtml().indexOf('data-away-') >= 0 || timeAwayToday().loading ? '' : '<button type="button" class="hp-link-btn" style="display:block" data-away-open>Been away, ill or hurt?</button>';
+export const timeAwayLinkHtml = () => timeAwayCardHtml().indexOf('data-away-') >= 0 || timeAwayToday().loading ? '' : '<button type="button" class="button" data-away-open>Ease back in</button>';
 export function wireTimeAway(el, redraw){
   $$('[data-away-open]', el).forEach(b=>{ b.onclick = ()=>{ openQuestion('why'); return redraw(); }; });
   $$('[data-away-why]', el).forEach(b=>{ b.onclick = async ()=>{

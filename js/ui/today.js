@@ -123,15 +123,16 @@ function safetyNotes(d, stored, week){
 }
 
 // The controls that change the day, behind one line until the change-day sheet replaces them.
-function changeHtml(d){
+function changeHtml(d, canMarkAll){
   const { dateStr } = d, isToday = dateStr === todayStr, away = isToday ? timeAwayLinkHtml() : '';
   return '<div class="part" data-part="change"><button type="button" class="row tap" id="day-change" data-role="change" aria-expanded="' + changeOpen + '"><b class="main">Change ' + (isToday ? 'today' : 'this day') + '</b><span class="quiet">' +
-      (isToday ? 'No field, sore or away?' : 'Swaps and kind of day') + '</span></button>' +
+      (isToday ? 'No field, sore or done?' : 'Swaps and kind of day') + '</span></button>' +
     '<div data-fold="change"' + shownIf(changeOpen) + '><div class="panel changes">' +
-      '<button type="button" class="row tap" data-role="substitute-day"><span class="main">No gym, no field, or something hurts?</span>' + (isSwapped(dateStr) ? '<span class="tag good">' + icon('check', 's') + 'Changed</span>' : '') + '</button>' +
+      (canMarkAll ? '<div class="row"><span class="main">Did all of it already?</span><button type="button" class="button" id="day-all">Mark all done</button></div>' : '') +
+      '<div class="row"><span class="main">No gym, no field, or something hurts?</span><button type="button" class="button" data-role="substitute-day">' + (isSwapped(dateStr) ? icon('check', 's') + 'Swapped' : 'Swap') + '</button></div>' +
       '<div class="row"><span class="main">What kind of day it is</span>' + dayStateButton(dateStr, 'This day') + '</div>' +
-      (limitsActive() ? '' : '<div class="row"><button type="button" class="hp-link-btn" data-open-limits>Injured or sore? Set limits</button></div>') +
-      (away ? '<div class="row">' + away + '</div>' : '') + '</div></div></div>';
+      (limitsActive() ? '' : '<div class="row"><span class="main">Injured or sore?</span><button type="button" class="button" data-open-limits>Set limits</button></div>') +
+      (away ? '<div class="row"><span class="main">Been away, ill or hurt?</span>' + away + '</div>' : '') + '</div></div></div>';
 }
 
 // The top says only what day it is and what to do next. Everything else is below it or on tap.
@@ -171,7 +172,9 @@ export async function renderDay(){
       stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div></div>' : '';
   // One question at a time: what kept someone away comes first.
   const awayCard = isToday ? timeAwayCardHtml() : '', asksAway = /data-away-(?:why|days)/.test(awayCard);
-  const checkIn = { d, stored, asks: !end && !quietDay && !asksAway && !hasStopped(d), undo: kind === 'off' && dateStr >= todayStr ? '<button type="button" class="button plain" id="day-undo">Undo</button>' : '' }, ways = parts.length || ahead || d.session;
+  const checkIn = { d, stored, asks: !end && !quietDay && !asksAway && !hasStopped(d), undo: kind === 'off' && dateStr >= todayStr ? '<button type="button" class="button" id="day-undo">Undo</button>' : '' }, ways = parts.length || ahead || d.session;
+  // Not beside the main button, which it would look like another of: see changeHtml.
+  const canMarkAll = rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0;
   el.innerHTML = '<div class="day" data-turn="day">' +
     '<div class="flight' + (end ? ' landed' : '') + '">' + (end ? '' : FLIGHT_DISC + (ways ? CURVE : '')) +
       '<header class="day-head">' +
@@ -181,7 +184,7 @@ export async function renderDay(){
         (end ? dayEndHtml(d, rows) : '') +
       '</header>' +
       // Right under "You stopped for today", before anything else is asked.
-      part(['stopped', hasStopped(d) ? '<div class="day-safety">' + (saidPain(stored) ? '' : cautionList(adviceFor('pain'))) + '</div><div class="day-acts"><button type="button" class="button plain" data-open-limits>Set limits</button><button type="button" class="link" id="day-carry-on">Carry on</button></div>' : '']) +
+      part(['stopped', hasStopped(d) ? '<div class="day-safety">' + (saidPain(stored) ? '' : cautionList(adviceFor('pain'))) + '</div><div class="day-acts"><button type="button" class="button" data-open-limits>Set limits</button><button type="button" class="button" id="day-carry-on">Carry on</button></div>' : '']) +
       checkInRowHtml(checkIn) +
       (note ? '<p class="day-note">' + esc(note) + '</p>' : '') +
       (facts ? '<div class="day-facts">' + facts + '</div>' : '') +
@@ -192,14 +195,13 @@ export async function renderDay(){
 
     (ahead ? nextStop(ahead) : '') +
     '<div id="day-parts">' + (resting ? '' : partsListHtml(d, rows, parts)) + '</div>' +
-    (resting && !restComesFirst(d) ? '<div class="part" data-part="show-work"><button type="button" class="link" id="day-work">Show the easy work</button></div>' : '') +
-    (rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0 ? '<div class="day-all" data-part="mark-all"><button type="button" class="button plain" id="day-all">Mark all done</button></div>' : '') +
+    (resting && !restComesFirst(d) ? '<div class="part" data-part="show-work"><button type="button" class="button" id="day-work">Show the easy work</button></div>' : '') +
     (end ? '' : effortHtml) +
 
     '<div class="day-more">' +
       acts.map(a=>'<div class="row"><b class="main">' + esc(a.type) + (a.name ? '<span class="quiet">' + esc(a.name) + '</span>' : '') + '</b><span class="quiet">' +
         [a.min ? a.min + ' min' : '', a.hr ? a.hr + ' bpm' : ''].filter(Boolean).map(esc).join(', ') + '</span></div>').join('') +
-      changeHtml(d) +
+      changeHtml(d, canMarkAll) +
       (end ? '' : tomorrow) +
     '</div></div>' + (resting ? '' : mainButtonHtml(d, parts));
 
@@ -250,6 +252,7 @@ export async function renderDay(){
     await saveTypedSet(picked);
     tapped(d, rows);
     await tickRows(d, rows, picked, true);
+    setChangeOpen(false);
     await renderDay();
     if(!dayEnd(d, rows.map(r=>Object.assign({}, r, { checked: true })))) toast('All ticked.', 'success');
   };

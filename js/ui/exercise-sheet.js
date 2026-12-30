@@ -85,11 +85,11 @@ const hurtsHtml = r => { const skipped = limits().skipEx.indexOf(r.ex.id) >= 0; 
   (skipped ? '' : '<button type="button" class="button plain" data-skip="' + r.ex.id + '">Skip it from now on</button>') + '<button type="button" class="button plain" data-open-limits>Set limits</button></div>'; };
 // `rest` adds the rest timer, for a row that has none of its own on the screen behind.
 export const exerciseSheetHtml = (d, rows, r, { rest } = {}) => onDay(d.dateStr, ()=>{
-  const facts = rowFacts(d, r), { live, soreSpot } = facts, steps = howToSteps(r.ex, live, soreSpot, d.back), notes = notesOf(d, r, facts).map(n=>n.html(n.text)).join('') + effortTip(d, r, facts);
+  const facts = rowFacts(d, r), { live, soreSpot } = facts, steps = howToSteps(r.ex, live, soreSpot, d.back), notes = notesOf(d, r, facts).map(n=>n.html(n.text)).join('') + effortTip(d, r, facts), timer = rest && live ? restStartHtml(r.ex, r.color) : '';
   return '<div class="sheet-head" data-part="exercise" data-is="' + r.ex.id + '">' + headHtml(r, facts) + '</div><div class="sheet-body" tabindex="0">' + swappedHtml(d, r) +
     (notes ? '<div class="sheet-notes">' + notes + '</div>' : '') +
     (steps.length ? '<section><h3 class="heading">How to do it</h3><ol class="steps">' + steps.map(s=>'<li>' + esc(s) + '</li>').join('') + '</ol></section>' : '') +
-    (rest && live ? restStartHtml(r.ex, r.color) : '') + swapsHtml(d, r, rows, facts) + aboutHtml(r) + '</div>' + (live ? hurtsHtml(r) : '');
+    (timer ? '<div class="acts">' + timer + '</div>' : '') + swapsHtml(d, r, rows, facts) + aboutHtml(r) + '</div>' + (live ? hurtsHtml(r) : '');
 });
 
 // ---------- opening it, and keeping it up to date ----------

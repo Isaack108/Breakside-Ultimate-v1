@@ -64,15 +64,16 @@ function aroundSession(d, parts){
 }
 
 // ---------- a dose ----------
-const LONGEST_UNIT = 12;   // letters that fit beside the number
+const LONGEST_UNIT = 14;   // letters that fit under the number
 const spelled = text => text.replace(/(\d)-(?=\d)/g, '$1–').replace(/(\d)x(?=[\d(])/g, '$1×').replace(/ x(?=\d)/g, ' ×').replace(/(\d)(?=(?:min|m|s|yd)\b)/g, '$1 ').replace(/\/side/g, ' a side');
-// "6x10m, 90-120s rest" is a big 6×10, a small "m", and "90–120 s rest" for the line below. Nothing is left out.
+// "6x10m, 90-120s rest" is a big 6×10, a small "m", and "90–120 s rest" for the line below. Nothing is left out, and a
+// dose without a unit gets one, so that every row has the same two: "2x8" is 2×8 reps, and "4-6x" is 4–6 sets.
 export function splitDose(vol){
   const text = String(vol || '').trim(), sets = text.match(/^(\d+x)\((\d+x\d+)([a-z]*)\)(.*)$/);
   const [, big = '', after = ''] = (sets ? sets[1] + sets[2] + sets[3] + sets[4] : text).match(/^(\d+(?:-\d+)?(?:x\d+(?:-\d+)?)*x?)?(.*)$/);
   const cut = after.search(/, |^\(/), unit = (cut < 0 ? after : after.slice(0, cut)).trim(), rest = cut < 0 ? '' : after.slice(cut).replace(/^, /, '').trim();
-  const number = spelled(big).replace(/x$/, '×').replace(/(\d)x(?=\d)/g, '$1×'), small = spelled(unit).trim(), fits = small.length <= LONGEST_UNIT;
-  return { big: number, unit: fits ? small : '', rest: [fits ? '' : small, spelled(rest)].filter(Boolean).join(', ') };
+  const number = spelled(big).replace(/(\d)x(?=\d)/g, '$1×'), small = spelled(unit).trim().replace(/^s\b/, 'sec').replace(/^a side$/, number.includes('×') ? 'reps a side' : 'a side'), fits = small.length <= LONGEST_UNIT, onlySets = /x$/.test(number);
+  return { big: number.replace(/x$/, ''), unit: onlySets ? 'sets' : fits && small ? small : number.includes('×') ? 'reps' : '', rest: [fits && !onlySets ? '' : small, spelled(rest)].filter(Boolean).join(', ') };
 }
 
 // ---------- notes ----------
@@ -92,7 +93,8 @@ export const offPath = note => note.replace(/^Before (?:practice|the game|your f
 // anything hurts, so the player asks before it ticks them.
 export const liftsALimit = (d, r) => (r.catKey === 'acceleration' && !!d.back && !!(d.back.hurt || d.back.needsRuns)) || (r.catKey === THROWING_CAT && d.throwStep < 0);
 export const inWords = p => p.key.indexOf('after') === 0 ? p.name.replace(/^After (?:the )?/, 'after-') + ' work' : p.rows.length > 1 || p.name !== p.rows[0].ex.name ? p.name.charAt(0).toLowerCase() + p.name.slice(1) : p.name;
-// What the button offers, or null for none: { label, wait }. It opens the player, and never ticks anything.
+// What the button offers, or null for none: { label, wait }. It opens the player, and never ticks anything. Its words say
+// only whether the work is to start or to resume: the ring on the list says with what.
 export function mainAction(d, parts){
   const next = asksForWork(d) ? nextOf(d, workLeft(d, parts)) : null;
   if(!next) return null;
@@ -102,5 +104,5 @@ export function mainAction(d, parts){
     // Said right above the button, because a tired player reads only that.
     return { label: 'Start after-' + (game ? 'game' : 'practice') + ' work', wait: 'After ' + (game ? 'the game' : 'practice') + ', not before' };
   }
-  return { label: (parts.some(p=>(p.done || p.rows.some(r=>hasBegun(d, r))) && (!p.optional || p.key === 'mobility')) ? 'Resume: ' : 'Start ') + (isBeforeSession(next) ? 'warm-up' : inWords(next)) };
+  return { label: (parts.some(p=>(p.done || p.rows.some(r=>hasBegun(d, r))) && (!p.optional || p.key === 'mobility')) ? 'Resume ' : 'Start ') + (isBeforeSession(next) ? 'warm-up' : kindOfDay(d) === 'easy' ? 'easy work' : 'workout') };
 }

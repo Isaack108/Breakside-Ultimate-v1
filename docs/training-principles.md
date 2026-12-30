@@ -713,7 +713,7 @@ Swapping a day's main work for another kind plans the original work elsewhere in
 | Nordic and Copenhagen as defaults | Yes | A |
 | Warm-up before every practice and game | Yes | A for the warm-up, C for the exact parts and doses |
 | Nordic and Copenhagen sets, by weeks that had them | 1, 2, 2, then 3 | C |
-| Rest between Nordic and Copenhagen sets | 90 s. The report gives no number; hard slow lowering needs more than the 30 s of other prevention work | C |
+| Rest between Nordic and Copenhagen sets | Nordics 90 s, Copenhagens 60 s. The owner's numbers, 2026-12-30. The report gives none; both need more than the 30 s of other prevention work | C |
 | Speed on one day a week | Yes, or the same work over two short days in some Advanced weeks | B; C for the split |
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
 | Depth jumps and long bounds kept out of Foundation and Build | Yes | B |

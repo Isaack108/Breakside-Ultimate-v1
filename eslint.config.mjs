@@ -12,7 +12,7 @@ export default [
   {
     files: ['js/**/*.js'],
     languageOptions: {
-      globals: names('Blob URL clearInterval clearTimeout confirm console document fetch indexedDB localStorage ' +
+      globals: names('Audio Blob URL clearInterval clearTimeout confirm console document fetch indexedDB localStorage ' +
         'location navigator performance requestAnimationFrame sessionStorage setInterval setTimeout window')
     },
     rules

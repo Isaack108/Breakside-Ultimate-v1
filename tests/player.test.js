@@ -109,10 +109,32 @@ test('what Done says', async () => {
   assert.equal(await label(), 'Set done', 'a lift');
   const { pages } = await today(app);
   await jump(app, pages[0].key);
-  assert.equal(await label(), 'Next: ' + pages[1].name, 'one that is done');
+  assert.equal(await label(), 'Next', 'one that is done');
   await press(app);
   assert.equal(await at(app), pages[1].key);
   assert.equal((await ticked(app)).length, 1, 'looking back ticks nothing');
+});
+
+test('the tap that finishes the workout, or the warm-up before practice, says so', async () => {
+  const label = app => inPlayer(app, 'return doneLabel(n.d, n.parts, p, setsOf(n.d, p), asksFirst(n.d, p));');
+  const app = await open(), last = (await today(app)).pages.filter(p => !p.optional).at(-1);
+  await start(app);
+  await jump(app, last.key);
+  assert.match(await label(app), /^(?:Done|All done|Set done)$/, 'the rest of it is still open');
+  await app.tick(MON, r => r.color !== 'green' && !last.rows.some(x => x.slotKey === r.slotKey));
+  assert.equal(await label(app), 'Finish workout');
+  // A lift asks for its weight first, so its last set doesn't finish anything yet.
+  const lift = await open();
+  await reach(lift, WED);
+  const end = (await today(lift)).pages.find(p => p.rows[0].color === 'orange');
+  await lift.tick(WED, r => r.color !== 'green' && r.slotKey !== end.rows[0].slotKey);
+  await start(lift);
+  await jump(lift, end.key);
+  assert.equal(await label(lift), 'Set done');
+  const practice = await open();
+  await practice.setGame(MON, 3);
+  await start(practice);
+  assert.equal(await label(practice), 'Finish warm-up');
 });
 
 test('Done finishes a group whose drills are half ticked, and Undo takes back only what it ticked', async () => {
@@ -120,7 +142,7 @@ test('Done finishes a group whose drills are half ticked, and Undo takes back on
   await start(app);
   await app.tick(MON, r => r.slotKey === first);
   await jump(app, 'landings');
-  assert.equal(await inPlayer(app, 'return doneLabel(n.d, n.parts, p);'), 'Mark the other ' + others.length + ' done');
+  assert.equal(await inPlayer(app, 'return doneLabel(n.d, n.parts, p);'), 'All done');
   await press(app);
   assert.deepEqual((await ticked(app)).sort(), [first, ...others].sort());
   await app.call('undoDone');
@@ -282,7 +304,7 @@ test('stopping takes the work off Today until the player carries on, and the day
   await start(app);
   assert.equal(isOpen(app), false, 'nor does the player open by the phone\'s Forward');
   app.call('carryOn');
-  assert.match(app.call('mainAction', d, parts).label, /^Resume: /);
+  assert.match(app.call('mainAction', d, parts).label, /^Resume workout$/);
   assert.equal(app.call('dayEnd', d, rows.map(r => ({ ...r, checked: true }))), 'plain');
   await reach(app, add(WED, 1));
   ({ d, parts } = await today(app));

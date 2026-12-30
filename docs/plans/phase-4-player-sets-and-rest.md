@@ -31,7 +31,7 @@
 - **Which work goes set by set is read from the dose:** the pillar is Strength or Speed, or it is a Nordic or Copenhagen, and the dose starts with a number of sets ("6x10m"). Cuts are given in reps, and build-up runs have a walk-back rest, so both keep *Done*. Deceleration Sprints go set by set, because their how-to says to recover fully between runs.
 - **A set of a one-sided exercise is both sides.**
 - ***Skip rest* isn't teal.** A big teal *Skip rest* would push players through the rest that sprints and lifts need. On this one screen there is nothing to do.
-- **Nordics and Copenhagens rest 90 seconds, not 30** (our judgment, tier C: the report gives no number). Until now the timer only offered 30 seconds and the player started it. Now it starts by itself, so its length is advice, and hard slow lowering needs more. The *Start* buttons on Today and in the sheets offer 1:30 too. The other rests don't change.
+- *Changed by [the owner's second look](#the-owners-second-look): Copenhagens rest 60.* **Nordics and Copenhagens rest 90 seconds, not 30** (our judgment, tier C: the report gives no number). Until now the timer only offered 30 seconds and the player started it. Now it starts by itself, so its length is advice, and hard slow lowering needs more. The *Start* buttons on Today and in the sheets offer 1:30 too. The other rests don't change.
 - **The last set ticks the exercise before the weight is asked,** so closing the app there loses only the weight.
 - **"Did anything hurt?" comes after the last set** of work that has to be pain-free, as before. The set counts whatever the answer is. Closed without an answer, the button says *All sets done* and asks again. *Something hurts?* is there after every set and during the rest.
 - **When a check-in or a limit cuts the sets** below what is done, the button says *All sets done* and finishes the exercise. Nothing asks for more.
@@ -70,6 +70,21 @@ On 2026-12-30, after the first preview: [points 4 to 13](../specs/screen-map.md#
 - `practiceNotes` in `js/engine/check-in.js` splits the practice advice into what always shows, what helps, and why. Plan still shows the first two as one text.
 - `returnNotes` in `js/engine/time-away.js` splits into how far along easing back is and what has to wait. Only the second has the triangle.
 - No plan, score or saved field changes.
+
+## The owner's second look
+
+On 2026-12-30, after trying it on an iPhone: [points 14 to 19](../specs/screen-map.md#owner-feedback-to-address). The choices are in [decisions](../decisions.md#one-kind-of-row-one-main-button-and-a-rest-that-ends-out-loud).
+
+- **Job:** Today and the workout read as one list and one next action, and nobody misses the end of a rest.
+- **Match:** the approved Today, with the rows, numbers and buttons the owner described.
+- **Real content:** "Dumbbell Romanian Deadlift", "Single-Leg Balance Reach", 3×20–30, 10×100, and a group half done, at 390 and 320 px.
+- **States to screenshot:** each kind of day, a group open, an exercise open, *Change today* open, the rest, *Go*, *Rested*, *Finish exercise*, *Finish workout*, the bar when it is over, and the sound page.
+- **Motion and haptics:** one flash and a long vibration at the end of a rest. With reduce-motion, no flash: the teal disc and *Go* say it.
+- **Must not change:** plans, scores, what syncs, safety wording, and that pain-free work asks before it is ticked, also from the whole workout.
+- **How:** `js/ui/rest-sound.js` (new) has the sound and its page in *You*. `viewOf` in `js/ui/player.js` has a fourth view, *go*. `flash` is in `js/ui/motion.js`. `splitDose` gives every number a unit. `.line-open` in `css/system.css` is a grid with a `--dose` column.
+- **The design critic** had the bar's *Go* stand alone, the drills of a group start at the same edge as the rest, "reps a side" and "of 4 done" under the numbers, and *+30 s* beside *How to*. Left as they are: *Set 5 done* stays small, because the owner asked for one main button, and the instructions under a row stay in sight.
+- **The change review** found that a limit set during a rest still called the player to the set it had taken out. Now it ends the rest. Also fixed: *Go* left out how to do the set, the bar said *Go* after enough sprints, a sound turned on during a rest stayed silent, and a skipped rest could say *Go*. `npm run check:motion` found that marking all sets from the whole workout did nothing.
+- **Can't be tested here:** the sound on a silent iPhone, and whether music starts again after it.
 
 ## Tests
 

@@ -84,6 +84,11 @@ const done = (n = 1) => async page => { for(let i = 0; i < n; i++){ await tap('#
 // One set and the rest after it, skipped.
 const skipRest = steps(tap('#player-skip-rest'), settled), set = steps(done(), skipRest);
 const rested = steps(page => page.clock.setFixedTime(new Date('2026-03-11T17:11:03')), page => page.waitForFunction(() => /^0:/.test(document.querySelector('#rest-big-time').textContent)));
+// All of it at once, from *Change today*.
+const markAll = steps(tap('#day-change'), tap('#day-all'));
+// The sets of the exercise on screen, from the whole workout.
+const allSets = steps(tap('#player-list'), settled, tap('[data-all]'));
+const restOver = steps(async page => page.clock.setFixedTime(await page.evaluate(() => Date.now() + 600000)), page => page.waitForSelector('.rest-big.over'));
 const hurts = steps(tap('#player-hurts'), settled);
 const jumpTo = key => steps(tap('#player-list'), settled, tap('#player-sheet [data-go*="' + key + '"]'), settled);
 const jumpBack = steps(tap('#player-list'), settled, tap('#player-sheet .stop:nth-child(2) [data-go]'), settled);
@@ -144,9 +149,9 @@ const SCREENS = [
   { name: 'today-new-version', go: steps(page => page.evaluate(async () => (await import('./js/ui/notices.js')).newVersionReady(() => {})), readNotice) },
   { name: 'today-another-easy-week', ...on('2026-03-14'), seed: EASY_WEEKS, go: readNotice },
   { name: 'today-tournament', ...on('2026-03-28'), seed: { events: EVENT } },
-  { name: 'today-all-done', go: tap('#day-all') },
-  { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#day-all') },
-  { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: tap('#day-all') },
+  { name: 'today-all-done', go: markAll },
+  { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: markAll },
+  { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: markAll },
   { name: 'today-stopped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-stop]')) },
   { name: 'today-skipped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-skip]'), settled, tap('#player-close')) },
   { name: 'player-warm-up', go: start },
@@ -161,6 +166,9 @@ const SCREENS = [
   { name: 'player-back-from-injury', ...BACK, go: steps(start, jumpTo('acceleration')) },
   { name: 'player-looking-back', go: steps(start, done(), jumpTo('warm-up')) },
   { name: 'player-rest', go: steps(start, done(2), rested) },
+  { name: 'player-go', go: steps(start, done(2), restOver) },
+  { name: 'player-go-range', ...FAST, go: steps(start, toRange, set, set, set, done(), restOver) },
+  { name: 'player-finish', ...on('2026-03-13'), go: steps(async page => { for(const n of [1, 2, 3, 4, 5]){ await tap('.stops > .stop:nth-child(' + n + ') [data-role="part-tick"]')(page); await settled(page); } }, start, done()) },
   { name: 'player-second-set', go: steps(start, done(), set) },
   { name: 'player-log', go: steps(start, done(), set, done()) },
   { name: 'player-log-last-time', seed: { overload: { '2026-03-04': { x: { exId: 'o23', w: 35, reps: 8, rpe: 7 } } } }, go: steps(start, done(), set, done()) },
@@ -181,7 +189,7 @@ const SCREENS = [
   { name: 'player-list-practice', sheet: true, ...on('2026-03-10'), go: steps(start, tap('#player-list')) },
   { name: 'player-hurts', sheet: true, go: steps(start, done(), hurts) },
   { name: 'player-hurts-group', sheet: true, ...on('2026-03-10'), go: steps(start, hurts) },
-  { name: 'player-pain-question', sheet: true, ...BACK, go: steps(start, jumpTo('acceleration'), tap('#player-all-sets')) },
+  { name: 'player-pain-question', sheet: true, ...BACK, go: steps(start, jumpTo('acceleration'), allSets) },
   { name: 'rest-timer', go: steps(open('orange'), tap('[data-rest]')) },
   { name: 'rest-timer-go', go: steps(open('orange'), tap('[data-rest]'), page => page.clock.setFixedTime(new Date('2026-03-11T17:20:00')), page => page.waitForSelector('.hp-rest-bar.done')) },
   { name: 'week', go: tab('plan', tap('#hp-setup-head')) },
@@ -203,6 +211,7 @@ const SCREENS = [
   { name: 'you-sync-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, you('sync')) },
   { name: 'you-sync-signed-out', go: synced({ available: true, user: null }, you('sync')) },
   { name: 'you-library', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
+  { name: 'you-sound', go: you('sound') },
   { name: 'you-guide', go: you('guide') },
   { name: 'exercise-lift', sheet: true, go: steps(open('orange'), how) },
   { name: 'exercise-swaps', sheet: true, go: steps(open('orange'), how, toEnd) },

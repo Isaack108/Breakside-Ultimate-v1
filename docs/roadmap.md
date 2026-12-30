@@ -210,3 +210,14 @@ Simple trends for lifts, test results and consistency.
 4. Use it for a real week
 5. Link the [privacy page](../privacy.html) from Google's sign-in screen, in the owner's Google Cloud console
 6. Tag v1.0
+
+### Timer alerts on a locked phone
+
+A web page can't set an alarm on the phone, and it stops running soon after the phone locks. So a server has to send a push notification at the moment the rest ends. Checked on 2026-12-30:
+
+- **On iPhone** it needs iOS 16.4 or later, the app on the Home Screen, and a yes to notifications. Whether it makes a sound is up to the phone's settings and Focus. On silent it probably only shows and vibrates.
+- **It needs signal** when the rest starts and when it ends, and can arrive a few seconds late. The timer in the app stays as the one that always works.
+- **To build:** the permission, a service worker that shows the notification, a server that waits and sends, cancelling when a rest is skipped or made longer, rules for who may ask for one, and the privacy page.
+- **Cost:** Firebase's own way (Cloud Functions with Cloud Tasks) needs the pay-as-you-go Blaze plan and a card on file. At this size it should cost $0: each month 2 million function calls and 1 million tasks are free, then $0.40 a million each. A budget alert only warns and doesn't stop spending. It would change the [decision to stay on the free Spark plan](decisions.md), so **the owner decides before anything is built.**
+- **Other ways:** a small server at another host with a free plan, or a wrapper app from the App Store, which could set an alarm without signal or a server but needs a paid Apple developer account. Neither has been checked in detail.
+- **First step:** try one push on the owner's iPhone, locked and on silent. If it can't be noticed, don't build the rest.

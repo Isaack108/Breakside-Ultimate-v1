@@ -9,7 +9,7 @@ const { openApp } = require('./load-app.js');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const html = read('breakside.html');
 const open = (seed = {}) => openApp({ now: '2026-03-11T09:00', seed: { settings2: { tier: 'foundation', foundationStart: '2026-01-05' }, ...seed } });
-const PAGES = ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'buzz', 'sync'];
+const PAGES = ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'sound', 'buzz', 'sync'];
 
 test('there are three tabs, each with its screen', () => {
   const tabs = Array.from(html.matchAll(/class="tab[ "][^>]*data-tab="(\w+)"[^>]*aria-controls="([\w-]+)"/g), m => [m[1], m[2]]);

@@ -29,6 +29,17 @@ Given on 2026-12-30, about Today in PR 13's preview. PR 13 answers 4 to 8. PRs 1
 | 12 | **Fewer chips on each day card** | 16 and 17 |
 | 13 | **"Go to today" must never cover content** | 16 and 17 |
 
+Given on 2026-12-30, after trying PR 13 on an iPhone:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 14 | **Every row of exercises has the same structure:** the title, one smaller line below it at the same left edge, and one rule for titles | 13, then every list |
+| 15 | **Sets are in a fixed column on the right,** right-aligned, with every number the same size and its unit always in the same place. Long names wrap in their own column | 13, then every list |
+| 16 | **One main button per screen, which changes with the state** (start, resume, finish). Everything else is less prominent, and the same size and style | 13, then every screen |
+| 17 | **The end of a rest must be unmistakable while the app is open:** sound where possible, a clear change on screen, and vibration where the phone has it | 13 |
+| 18 | **Alerts on a locked phone** come with the timer alerts, with their cost said first | [Phase 5](../roadmap.md#timer-alerts-on-a-locked-phone) |
+| 19 | **90 seconds of rest for Nordics, 60 for Copenhagens** | 13 |
+
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
 ## Rules for every screen
@@ -115,7 +126,7 @@ Top to bottom on a training day:
 
 **Not on Today:** Prev and Next, Back to today, a date box, the browser note, and a list of pillars. Other days are in Plan. Swiping to the next day is allowed as an extra, never as the only way.
 
-**The main button** stays in reach as you scroll: *Start warm-up*, then *Resume: falling starts*, then *Done for today*. It opens the [player](#session-player) and never ticks anything itself. It goes when nothing is left, and while the player has stopped because something hurts.
+**The main button** stays in reach as you scroll: *Start workout*, then *Resume workout*, then none once the day is done. It opens the [player](#session-player) and never ticks anything itself. It goes when nothing is left, and while the player has stopped because something hurts.
 
 **One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the check-in. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
 
@@ -141,7 +152,7 @@ The planner still makes one row per exercise, with the same IDs, order and ticks
 
 | Part | Holds | On Today | In the player |
 |---|---|---|---|
-| **Warm-up**, or **Warm-up after practice** before a practice day's lift | Field or gym warm-up | One line, minutes | One page, one tap |
+| Its own name, with *After practice* under it before a practice day's lift | Field or gym warm-up | One line, minutes | One page, one tap |
 | **Landings** | The 3–5 landing drills | One line: "4 drills" | One page listing every drill and its dose, one tap for all |
 | **Before practice / before the game** | Jog, mobility, balance, landings, cuts and build-ups | One line, minutes | One page as a checklist, one tap for all. Parts the team already does can be ticked one by one |
 | **After practice**, or **Hamstrings and groin** on other days | Nordics and Copenhagens | One line, shown as part of the plan | One page each: they have sets |
@@ -170,10 +181,10 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 | Lifts, sprints and jumps with full rests, Nordics and Copenhagens | *Set done* | Fills one set and starts the rest timer. The last set finishes the exercise |
 | Warm-ups, landings, throws, cutting drills, ankles, arm care, conditioning | *Done* | Finishes the whole thing |
 
-- **Rest:** the screen becomes the timer, a disc that drains, with what's next under it. *Skip rest* and *+30 s* look the same, because there is nothing to do but rest. It counts from the clock, so it is right after the phone sleeps. On any other screen it is a bar, above Today's main button.
+- **Rest:** the screen becomes the timer, a disc that drains, with what's next under it. *Skip rest* isn't teal, because there is nothing to do but rest. When it ends the disc is full and says *Go* until the next set is done. It counts from the clock, so it is right after the phone sleeps. On any other screen it is a bar, above Today's main button.
 - **After a lift's last set:** the lift is ticked, then weight, reps and effort, filled in from last time. *Save* or *Skip*. One entry per lift, as now.
-- **A range,** such as 4–6 sprints, can stop from its low end: *Finish at 4* and *Set done* are the same size.
-- ***All sets done*** is a quiet link, for sets done without the phone.
+- **A range,** such as 4–6 sprints, can stop from its low end: then the main button is *Finish exercise*, and *Set 5 done* is a small one.
+- **For sets done without the phone,** the whole workout has a button that marks this exercise done.
 - **Undo:** after every *Done* until you move on, and any time from the full list. After the last one it is a message on Today.
 - **Work that has to be pain-free** asks "Did anything hurt?" after *Done*, before it is ticked ([decision](../decisions.md#the-player-does-the-workout-one-page-at-a-time-and-todays-button-only-opens-it)).
 - **Leaving is safe.** ✕ keeps everything, and Today offers *Resume*. Sets done so far stay on this device. An exercise is saved as done only when its last set is.

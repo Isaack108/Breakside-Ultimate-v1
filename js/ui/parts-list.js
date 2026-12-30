@@ -37,6 +37,7 @@ export function notesOf(d, r, facts){
   // When to stop comes first, in bold, so that a longer note can't bury it.
   const stop = text => text ? { html: tip, text: esc(text).replace(/^Stop[^.]*\./, '<b>$&</b>') } : null;
   return [gate ? { html: caution, text: esc(gate), gate: true } : null, stop(facts.stop), stop(facts.stopThrow),
+    // Why it is less, and not what to do: no triangle.
     facts.easedFor ? { html: tip, text: 'Lighter for your limit: ' + esc(facts.easedFor) } : null,
     facts.warmUp ? { html: caution, text: esc(facts.warmUp) } : null,
     order && !isOrderOnly(order) ? { html: tip, text: esc(order) } : null].filter(Boolean);
@@ -53,7 +54,11 @@ function groupNotes(d, p, facts){
 }
 
 // ---------- a line ----------
+// Every row on every list is the same: the name with one smaller line under it, and in a column of its own the number with
+// its unit under that. The column is as wide as the longest dose (--dose), so names wrap beside it and never move it.
 const bigNumber = (big, small) => big || small ? '<span class="number">' + esc(big) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span>' : '';
+// How many a group has, or how far it is.
+export const groupSizeHtml = (key, done, total) => done && done < total ? bigNumber(String(done), 'of ' + total + ' done') : bigNumber(String(total), key.indexOf('landings') === 0 ? 'drills' : 'moves');
 export const doseHtml = vol => { const { big, unit } = splitDose(vol); return bigNumber(big, unit); };
 const nameHtml = (name, done) => '<b>' + (done ? '<span class="struck">' + esc(name) + '</span>' : esc(name)) + '</b>';
 const NAMED = 2;   // drills of a group that its line names
@@ -68,9 +73,10 @@ export const shownIf = on => ' style="display:' + (on ? 'block' : 'none') + '"';
 
 // What opens under a part that is one exercise: what is used during the work. The rest is in its sheet.
 function insideHtml(d, r, facts, open){
+  const rest = restStartHtml(r.ex, r.color);
   return '<div class="inside">' +
     (facts.loggable ? '<div data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '"' + (open ? ' data-shown' : '') + '>' + logPanelInner(d, r, facts) + '</div>' : '') +
-    restStartHtml(r.ex, r.color) +
+    (rest ? '<div class="acts">' + rest + '</div>' : '') +
     '<button type="button" class="row tap" data-role="exercise-open" data-exercise="' + exerciseKey(d, r) + '" data-slot="' + r.slotKey + '" aria-haspopup="dialog"><span class="main"><b>How to do it</b><span class="quiet">' +
       (facts.live ? 'Swap it, or skip it if it hurts' : 'Or swap it') + '</span></span>' + icon('chevron-right') + '</button></div>';
 }
@@ -85,13 +91,12 @@ export function drillHtml(d, r, facts){
 // `after` is optional work, off the path. What is done and closed says no more than its name, its dose and its weights.
 function partHtml(d, p, { next, after }){
   const key = partId(d, p), open = key === openPart, done = p.done === p.total, group = p.total > 1, first = p.rows[0], facts = p.rows.map(r=>rowFacts(d, r)), one = facts[0];
-  const dose = splitDose(one.shownVol), named = first.ex.name.toLowerCase().endsWith(p.name.toLowerCase()) ? '' : first.ex.name;
-  const detail = group ? groupDetail(p) : [named, setsSoFar(d, first, one.shownVol) || dose.rest, isSkippedToday(d, first) ? SKIPPED : ''].filter(Boolean).join(', ');
-  const size = group ? (p.done && !done ? bigNumber(String(p.done), 'of ' + p.total) : isBeforeSession(p) ? bigNumber(String(p.minutes), 'min') : bigNumber(String(p.total), p.key.indexOf('landings') === 0 ? 'drills' : 'moves')) : doseHtml(one.shownVol);
+  const dose = splitDose(one.shownVol), detail = group ? groupDetail(p) : [after ? 'Optional' : p.when, setsSoFar(d, first, one.shownVol) || dose.rest, isSkippedToday(d, first) ? SKIPPED : ''].filter(Boolean).join(', ');
+  const size = group ? (!p.done && isBeforeSession(p) ? bigNumber(String(p.minutes), 'min') : groupSizeHtml(p.key, p.done, p.total)) : doseHtml(one.shownVol);
   const notes = done && !open ? loggedHtml(one) : group ? (open ? '' : groupNotes(d, p, facts)) : notesOf(d, first, one).map(n=>n.html(n.text)).join('') + effortTip(d, first, one) + loggedHtml(one);
   return '<li class="stop' + (done ? ' done' : '') + (after ? ' after' : '') + '" data-part="' + key + '" data-key="' + p.key + '" data-ticked="' + done + '" data-is="' + p.rows.map(r=>r.ex.id).join(' ') + '"' + (group ? '' : ' data-dose="' + esc(one.shownVol) + '"') + '>' +
     '<div class="line">' + tickHtml('part-tick', ' node', p.name, done ? 'true' : p.done ? 'mixed' : 'false', done ? icon('check') : pillarIcon(first.color), next ? key : '') +
-      '<button type="button" class="line-open" data-role="part-open" aria-expanded="' + open + '"><span class="line-name">' + nameHtml(p.name, done) + (detail ? '<span class="quiet">' + esc(detail) + '</span>' : '') + '</span>' + (after ? '' : size) + '</button></div>' +
+      '<button type="button" class="line-open" data-role="part-open" aria-expanded="' + open + '"><span class="line-name">' + nameHtml(p.name, done) + (detail ? '<span class="quiet">' + esc(detail) + '</span>' : '') + '</span>' + size + '</button></div>' +
     '<div class="line-notes">' + notes + '</div>' +
     '<div data-fold="part ' + key + '"' + shownIf(open) + '>' + (group ? p.rows.map((r, i)=>drillHtml(d, r, facts[i])).join('') : insideHtml(d, first, one, open)) + '</div></li>';
 }

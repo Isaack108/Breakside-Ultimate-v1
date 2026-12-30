@@ -249,6 +249,15 @@ export function flyOnceSeen(el){
   const seen = new window.IntersectionObserver(found=>{ if(found.some(x=>x.isIntersecting)){ seen.disconnect(); fly(el); } }, { threshold: 0.6 });
   seen.observe(el);
 }
+// Lights up the whole screen once, for the end of a rest: it has to be seen by someone who isn't looking. Once only,
+// because a screen that blinks can set off a seizure. Taps go through it.
+export function flash(){
+  if(!moving()) return;
+  const light = document.createElement('div');
+  light.className = 'flash';
+  light.onanimationend = ()=>light.remove();
+  document.body.appendChild(light);
+}
 // The one long motion. A tap anywhere jumps to its end, and still does what it was meant to.
 function fly(el){
   if(!el.getAnimations) return;

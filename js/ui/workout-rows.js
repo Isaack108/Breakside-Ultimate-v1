@@ -193,8 +193,8 @@ export function logBoxesHtml(d, r, { logRec, prevLog }){
 }
 export function logPanelInner(d, r, facts){
   return '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</div>' + logBoxesHtml(d, r, facts) +
-    '<div class="hp-btn-row"><button class="hp-btn primary" data-role="load-save">Save set</button>' +
-      (facts.logRec ? '<button class="hp-btn danger" data-role="load-clear">Delete</button>' : '') + '</div>';
+    '<div class="acts"><button type="button" class="button" data-role="load-save">Save weight</button>' +
+      (facts.logRec ? '<button type="button" class="button" data-role="load-clear">Delete</button>' : '') + '</div>';
 }
 export const exerciseRowsHtml = (d, rows) => onDay(d.dateStr, ()=>rowsHtml(d, rows));
 function rowsHtml(d, rows){
