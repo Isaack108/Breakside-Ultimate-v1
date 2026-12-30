@@ -41,7 +41,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Check-In</h3>
-      <p>Two taps on Today, or the ${icon('activity', 's')} button on any day of the week in <i>Plan</i>: <b>how you feel</b> and <b>how sore you are</b>. On Today the last answer saves, and the workout changes to fit. Tap the line to answer again, to add watch numbers and a note, or to clear it. If the day gets smaller, one line says so, and the ${icon('info-circle', 's')} button beside it gives the reasons. The triangle ${icon('alert-triangle', 's')} is only for safety: do what it says. How players say they feel tracks training better than a watch's score, so only these answers change a day. With no check-in you get the full session. Session effort is separate: you set it after training, at the bottom of the workout.</p>
+      <p>Tap <i>How do you feel?</i> on Today, or the ${icon('activity', 's')} button on any day of the week in <i>Plan</i>: <b>how you feel</b> and <b>how sore you are</b>. Tap <i>Save</i>, and the workout changes to fit. Tap the row to answer again, to add watch numbers and a note, or to clear it. If the day gets smaller, the row below it says so: tap it for the reasons. Your injury limits have a row there too. The triangle ${icon('alert-triangle', 's')} is only for safety: do what it says. How players say they feel tracks training better than a watch's score, so only these answers change a day. With no check-in you get the full session. Session effort is separate: you set it after training, at the bottom of the workout.</p>
       <table class="hp-ref-table">
         <tr><td>Okay or better, and a bit sore or less</td><td class="d">Full session</td></tr>
         <tr><td>Low, or sore</td><td class="d">Lighter</td></tr>

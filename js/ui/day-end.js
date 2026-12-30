@@ -23,15 +23,11 @@ export function kindOfDay(d){
 // Practice and game days are left out: some of their work waits until after it, or is optional,
 // and the app can't know whether it has been played. All the work of the days just before a tournament is here.
 export const isTrainingToday = d => d.dateStr === todayStr && ['training', 'easy', 'taper'].indexOf(kindOfDay(d)) >= 0;
-// Today's check-in form, which may hold answers that aren't saved yet.
-let form = null;
-export function answersSoFar(f){ form = f; }
-const unsavedOn = d => form && form.date === d.dateStr ? form.state : null;
 // An Easy day for someone ill or hurt. The advice there can be not to train at all, not even the easy
 // work, so nothing on the screen may ask for it.
 export function restComesFirst(d){
-  const said = [readinessCache[d.dateStr], unsavedOn(d)], away = ((settings.timeAway || {})[d.dateStr] || {}).why;
-  return d.dateStr === todayStr && isEasyDay(d) && (said.some(r=>saidPain(r) || saidIll(r)) || away === 'ill' || away === 'injured' || (!!d.back && !!(d.back.ill || d.back.hurt)));
+  const said = readinessCache[d.dateStr], away = ((settings.timeAway || {})[d.dateStr] || {}).why;
+  return d.dateStr === todayStr && isEasyDay(d) && (saidPain(said) || saidIll(said) || away === 'ill' || away === 'injured' || (!!d.back && !!(d.back.ill || d.back.hurt)));
 }
 // What the player was told hurts today: { on, skipped, stopped }. Remembered on this device for the day, and changes
 // nothing in the plan or the score. *Carry on* after stopping brings the work back, but not the celebration.
@@ -49,8 +45,8 @@ export function skipToday(rows, on = true){
   if(!skipped.length && (hurtToday() || {}).stopped === undefined) metaSet('hurtToday', null); else noteHurt({ skipped });
 }
 export const endsPlain = d => {
-  const said = readinessCache[d.dateStr], back = d.back, unsaved = unsavedOn(d);
-  return (!!unsaved && (opensLimits(unsaved) || saidIll(unsaved))) || saidPain(said) || saidIll(said) || hasSoreSpot(d) || hasUpperSpot(d) ||
+  const said = readinessCache[d.dateStr], back = d.back;
+  return saidPain(said) || saidIll(said) || hasSoreSpot(d) || hasUpperSpot(d) ||
     (!!back && !!(back.hurt || back.ill || back.level || back.weeks)) || (d.dateStr === todayStr && !!hurtToday()) ||
     limits().since === d.dateStr || settings.limitsRaisedOn === d.dateStr;
 };

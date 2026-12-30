@@ -40,6 +40,13 @@ Given on 2026-12-30, after trying PR 13 on an iPhone:
 | 18 | **Alerts on a locked phone** come with the timer alerts, with their cost said first | [Phase 5](../roadmap.md#timer-alerts-on-a-locked-phone) |
 | 19 | **90 seconds of rest for Nordics, 60 for Copenhagens** | 13 |
 
+Given on 2026-12-30, after the second look at PR 13:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 20 | **What is going on with you is one thing,** not a pill, a line and a card. Preferred: one card with uniform rows, like a grouped settings list. For comparison: one summary line that opens one sheet with all of it. Replaces the layout in point 5 | 13 |
+| 21 | **The one they pick goes everywhere status rows appear,** including Plan. Replaces the layout in point 9: the small icon that marks affected days stays | 13, 16 and 17 |
+
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
 ## Rules for every screen
@@ -50,7 +57,8 @@ Given on 2026-12-30, after trying PR 13 on an iPhone:
 4. **A few text sizes and one spacing scale,** set once in the design system.
 5. **Pillar colors are small accents,** such as a dot or a line, never whole panels.
 6. **Motion makes the app feel alive,** and it is short and never blocks a tap. See [Motion and haptics](#motion-and-haptics).
-7. **Everything works offline and signed out.**
+7. **How the player or a day is doing goes in one card of rows,** the status card. Every row is the same height, at least 44 points, with an icon in the same place on the left, a label, a short value and an arrow on the right. A tap opens its sheet. A row shows only when it applies. Safety instructions stay outside the card, in sight. **The owner is still choosing between this and one summary line.**
+8. **Everything works offline and signed out.**
 
 ## Map
 
@@ -117,9 +125,9 @@ Top to bottom on a training day:
 2. **The day:** its name ("Speed day"), minutes, where, and one line on why today.
 3. **The main button.** See below.
 4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
-5. **Check-in row:** "How do you feel?" with five answers, then "How sore are you?" in the same place. No other screen opens. Then it folds to one line and the workout changes in view: work that goes slides out, and one line says why. *Skip*, on the first question, folds it away and gives the full session.
-   - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come in the same place, and the last answer saves.
-   - After saving, a tap on the line opens the check-in sheet: the answers, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note and *Clear check-in*. With no watch there is only the note.
+5. **The status card** ([rule 7](#rules-for-every-screen)): "How do you feel?", then the check-in, the day if it changed ("Today · Lighter day"), and "Injury · 2 limits". The first opens the check-in sheet. After *Save* the workout changes in view: work that goes slides out. Without a check-in it is the full session.
+   - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come below the first two, in the same sheet.
+   - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note and *Clear check-in*. With no watch there is only the note.
 6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
 7. **Change today:** one line that opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
 8. **Tomorrow:** one line, and your weeks on plan.
@@ -128,7 +136,7 @@ Top to bottom on a training day:
 
 **The main button** stays in reach as you scroll: *Start workout*, then *Resume workout*, then none once the day is done. It opens the [player](#session-player) and never ticks anything itself. It goes when nothing is left, and while the player has stopped because something hurts.
 
-**One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the check-in. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
+**One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the status card. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
 
 ### Other kinds of day
 

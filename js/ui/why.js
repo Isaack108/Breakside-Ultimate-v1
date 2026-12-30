@@ -6,9 +6,10 @@ import { openSheet } from './sheet.js';
 
 const reasons = {};   // by the line's key: { title, paras }, as it was last drawn
 // `paras` are the sheet's paragraphs, as plain text. A line with `safety` is something to do so as not to get hurt or
-// worse, and has the triangle. Most others say that the day got smaller, which is the usual `mark`.
+// worse, and has the triangle. What changed the day is a row in the card instead (status-card.js), which opens the same sheet.
+export function keepReasons(key, title, paras){ reasons[key] = { title, paras: paras.filter(Boolean) }; }
 export function whyLine(key, words, paras, { safety, mark, title = words } = {}){
-  reasons[key] = { title, paras: paras.filter(Boolean) };
+  keepReasons(key, title, paras);
   return lineWithInfo(esc(words), key, esc(title), safety, mark);
 }
 export const whySheetHtml = key => '<div class="sheet-head"><div><h2 class="title-s" id="why-title" tabindex="-1">' + esc(reasons[key].title) + '</h2></div>' +

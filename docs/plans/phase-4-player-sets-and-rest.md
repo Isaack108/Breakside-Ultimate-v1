@@ -86,6 +86,28 @@ On 2026-12-30, after trying it on an iPhone: [points 14 to 19](../specs/screen-m
 - **The change review** found that a limit set during a rest still called the player to the set it had taken out. Now it ends the rest. Also fixed: *Go* left out how to do the set, the bar said *Go* after enough sprints, a sound turned on during a rest stayed silent, and a skipped rest could say *Go*. `npm run check:motion` found that marking all sets from the whole workout did nothing.
 - **Can't be tested here:** the sound on a silent iPhone, and whether music starts again after it.
 
+## The owner's third look
+
+On 2026-12-30: the check-in pill, the day line and the injury card look like three kinds of control and take up a lot of space ([points 20 and 21](../specs/screen-map.md#owner-feedback-to-address)). The choices are in [decisions](../decisions.md#what-is-going-on-with-you-is-one-card).
+
+- **Job:** one card answers "what's going on with me today?" It stays quieter than the main button.
+- **Match:** a grouped settings list, in our own parts: `.panel`, and the `.row.tap` that *You* uses (name, value, chevron), with an icon in a fixed column on the left.
+- **Rows, and only those that apply:** the check-in ("How do you feel?", then "Check-in · Low, sore spot"), the day ("Today · Lighter day"), whatever else changed it (less conditioning after low weeks, nothing hard for speed, easier throwing), and "Injury · 2 limits" on Today's own day. Each opens its sheet: the check-in, the reasons, the limits editor.
+- **For comparison:** one summary line that opens one sheet with all three sections. It is built in a copy, for the pictures, and is kept as a patch in `docs/design/sign-off/player-sets/` until the owner picks.
+- **Stays outside the card, in full:** the practice instruction, medical advice, "see a clinician", what has to wait while easing back, and throwing that waits for a day without pain. When an ill or hurt player should rest, that comes above the card.
+- **The check-in moves into its sheet.** Answering in place goes, with *Back*, *Skip* and "not saved yet": the sheet has *Save*, says what the day becomes before it saves, and holds the watch numbers and note. Every way out with new answers asks first, also the phone's Back, or an "I'm ill" could be lost. *Cancel* on a day without a check-in takes the dot off the tab, as *Skip* did. *Something hurts* opens the sheet. This costs two more taps a day, which the owner has to hear.
+- **At midnight** an open check-in sheet for the day that is over closes, so a morning's answers can't be saved to yesterday. *Save* does the same in the minute before the app notices. One opened in Plan for an earlier day stays.
+- **Real content:** "Awful, sore spot", "Around your sore spot", all rows at once, at 390 and 320 px, in both themes.
+- **States to screenshot:** before a check-in, after one, Easy with limits, a sore spot, a practice with a sore arm, ill, a past day, a day after low weeks, and the end of a day.
+- **Motion:** a new row opens in place and a changed value slides in. With reduce-motion, neither.
+- **Must not change:** plans, scores, what is saved and synced, safety wording, and that pain or one sore spot offers the injury limits after saving.
+- **Done when:** every row is at least 44 points tall and the same height, nothing is cut off at 320 px, and each row opens its sheet and gives the keyboard back.
+- **Tests expected to change:** the check-in row, midnight, and the injury line in `tests/today.test.js` and `tests/midnight.test.js`, and the check-in steps in `tools/check-screens.mjs` and `tools/check-motion.mjs`. No plan or score test may change.
+- **What the plan review found:** the phone's Back left the app from an open check-in, *Cancel* dropped answers without asking, *Save* just after midnight went to the old day, and the limits editor didn't give the keyboard back. All are in the points above.
+- **What the change review found:** a double tap on *Save* closed the injury limits that open after pain or a sore spot, a row called less work before a tournament "Speed", advice after time away with an illness came below the card, and the keyboard lost its place if Today was redrawn under a sheet. All are fixed.
+- **What the design critic changed:** the first row has a value before a check-in ("Check in"), "Easy day" under "Practice day" became "Only easy work", the practice's intensity hides when the player should rest or only throw, and the notes around the card line up with its columns. It would pick the card. Left as they are: values are one size smaller under 360 px, because they wrapped at full size; "Conditioning · Less this week" keeps its own row, because it isn't today's check-in that decides it; and labels stay heavier than values, as in *You*.
+- **Pictures:** before, the card and the line side by side, before a check-in, on a full card, and what each opens.
+
 ## Tests
 
 - **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.

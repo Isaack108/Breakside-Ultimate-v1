@@ -24,13 +24,13 @@ import { banner, caution, icon, levelMark, pillarIcon, remark } from './icons.js
 import { fold, glideTo, watch } from './motion.js';
 import { activePanel, showTab } from './panels.js';
 import { checkRest } from './player.js';
-import { renderReadinessModal } from './readiness.js';
+import { openCheckIn } from './readiness.js';
 import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
 import { isSwapped, openSubstitute } from './substitute.js';
 import { returnHtml } from './time-away.js';
 import { showDay } from './today.js';
 import {
-  openDay, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate,
+  openDay, setOpenDay, setOpenLoadSlotKey,
   setWeekAnchor, weekAnchor
 } from './view.js';
 import {
@@ -278,15 +278,14 @@ export async function renderDays(){
 
     dayEl.querySelector('[data-role="substitute-day"]').onclick = (ev)=>{
       ev.stopPropagation();
-      openSubstitute(d, ()=>{ setOpenReadinessDate(d.dateStr); renderReadinessModal(); });
+      openSubstitute(d);
     };
     dayEl.querySelector('[data-role="day-state"]').onclick = (ev)=>{ ev.stopPropagation(); openDayState(d.dateStr, renderDays); };
     dayEl.querySelector('[data-role="readiness"]').onclick = (ev)=>{
       ev.stopPropagation();
       // Same rule as the Today tab: a check-in describes a morning that has happened.
       if(d.dateStr > todayStr){ toast('Check-in opens on the day.', 'warn'); return; }
-      setOpenReadinessDate(d.dateStr);
-      renderReadinessModal();
+      openCheckIn(d.dateStr);
     };
     dayEl.querySelector('[data-role="open-day"]').onclick = (ev)=>{
       ev.stopPropagation();

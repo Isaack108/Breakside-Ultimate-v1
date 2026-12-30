@@ -105,7 +105,7 @@ export const dayFactsHtml = d => onDay(d.dateStr, ()=>{
   const kind = kindOfDay(d), red = (d.rows || []).filter(r=>r.color === 'red');
   // Left out where the day's name and line, or the practice on its path, already say it.
   const said = ['off', 'event', 'recovery', 'taper', 'pickup'].indexOf(kind) >= 0 || (kind === 'session' && d.status.source === 'manual');
-  return (d.status.chipLabel && (!said || restComesFirst(d)) ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
+  return (d.status.chipLabel && (!said || (kind !== 'session' && restComesFirst(d))) ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
     (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) + resultChips(d);
 });
 

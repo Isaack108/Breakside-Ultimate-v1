@@ -4,20 +4,16 @@ import { addDays, esc, mondayOf, parseISODate } from '../util.js';
 import { metaGet, metaSet, storageAPI } from '../storage/local.js';
 import { activities, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
 import { practiceNotes, sessionName } from '../engine/check-in.js';
-import { tookHardNote } from '../engine/hard-days.js';
 import { limitsActive } from '../engine/limits.js';
-import { adviceFor, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isTrimmed, lowWeeksAdvice, lowWeeksNote, saidPain } from '../engine/readiness.js';
+import { adviceFor, lowWeeksAdvice, saidPain } from '../engine/readiness.js';
 import { throwsWait, tookThrowsNote } from '../engine/throwing.js';
-import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, changeDay, loadWeekData, tickRows } from '../engine/week.js';
-import { askCheckIn, checkInRowHtml, dayForm, forgetAnswers, keepAnswers, mayLeave, wireCheckInRow } from './check-in-row.js';
 import { $, toast } from './dom.js';
 import { carryOn, celebrate, dayEnd, dayEndHtml, hasStopped, isSkippedToday, kindOfDay, restComesFirst, tapped } from './day-end.js';
 import { dayStateButton, openDayState } from './day-state.js';
 import { dayLine, dayTitle } from './day-words.js';
 import { buzz, feelTap } from './haptics.js';
 import { caution, cautionList, icon } from './icons.js';
-import { limitsCardHtml, wireLimitsCard } from './limits.js';
 import { glideTo, watch } from './motion.js';
 import { showTab, updateTabBadge } from './panels.js';
 import { newVersionHtml, noticeSlotHtml, wireNotice } from './notices.js';
@@ -26,6 +22,7 @@ import { mainButtonHtml, nextStopHtml, partsListHtml, shownIf, wireMainButton, w
 import { adviceHtml } from './readiness.js';
 import { barbellsCardHtml, wireBarbells } from './lifting.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
+import { statusCardHtml, statusRows, wireStatusCard } from './status-card.js';
 import { openTests, testDayHtml } from './tests.js';
 import { asksEasyWeek, postSeasonCardHtml, seasonCardHtml, wirePostSeason, wireSeasonCard } from './season.js';
 import { returnHtml, timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
@@ -38,19 +35,15 @@ import { dayFactsHtml, dayKeptNote, saveTypedSet } from './workout-rows.js';
 let drawnDate = null;   // the day on screen, so that another one slides in from its side
 
 function leaveTo(dateStr){
-  forgetAnswers();
   setDayViewDate(dateStr);
   closePanels();
 }
 // A tap on the Today tab: from another day, it goes back to today.
-export function backToToday(){ if(dayViewDate !== todayStr && mayLeave()) leaveTo(todayStr); }
+export function backToToday(){ if(dayViewDate !== todayStr) leaveTo(todayStr); }
 
 // *Open this day*, in Plan.
 export function showDay(dateStr){
-  if(dateStr !== dayViewDate){
-    if(!mayLeave()) return;
-    leaveTo(dateStr);
-  }
+  if(dateStr !== dayViewDate) leaveTo(dateStr);
   showTab('day');
 }
 
@@ -59,7 +52,6 @@ export function showDay(dateStr){
 async function saveSessionEffort(dateStr, rpe){
   const cur = readinessCache[dateStr] || Object.assign({}, DEFAULT_READINESS);
   readinessCache[dateStr] = Object.assign({}, cur, { sessionRpe: rpe });
-  if(dayForm.date === dateStr && dayForm.state) dayForm.state.sessionRpe = rpe;
   await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
 }
 
@@ -95,31 +87,17 @@ async function nextSessionDay(dateStr){
 }
 const nextStop = found => found ? nextStopHtml(dayTitle(found.d, found.rows), nameOf(found.d.dateStr) + (found.d.session ? '' : ', about ' + estMinutes(found.rows) + ' min')) : '';
 
-// What to do about how the player is, in sight, and one line for whatever changed the day, with its reasons on tap.
-const sentences = text => text.split(/(?<=[.?]) (?=[A-Z])/);
-// Why the day is smaller: what the check-in or easing back leaves out, and what it goes by.
-function easedLine(d){
-  const { note, source } = d.readinessScale, [kind, ...effects] = readinessEffectText(d.readinessScale).split('. ');
-  const spot = isTrimmed(d) ? '' : hasSoreSpot(d) ? 'Around your sore spot' : 'Easy throwing only', easy = isEasyScale(d.readinessScale.scale);
-  // On an Easy day the title says so already.
-  const words = spot || (!easy ? 'Lighter day' : kindOfDay(d) === 'easy' ? 'Only easy work' : 'Easy day');
-  return whyLine('eased', words, [isTrimmed(d) ? '' : 'You get ' + kind + '.', ...effects.map(s=>s.replace(/\.?$/, '.')), ...(source === 'back' ? ['You are easing back, so the first days are smaller.'] : [note]),
-    source === 'answers' && d.dateStr >= todayStr && !restComesFirst(d) ? 'Your answers decide this. Change them, and the day changes with them.' : ''], { title: spot || (easy ? 'Easy day' : 'Lighter day') });
-}
-function safetyNotes(d, stored, week){
-  const { dateStr } = d, isToday = dateStr === todayStr, unwell = isToday && restComesFirst(d), low = dateStr >= todayStr ? week.lowWeeks : 0;
-  const ill = unwell ? '<div class="urgent">' + adviceHtml(stored) + '</div>' : '';
-  return ill + [!ill && stored.logged ? adviceHtml(stored) : '',
+// What to do about how the player is, all of it in sight. What only says how the day changed is in the card.
+// When not to train, for someone ill or hurt, comes before everything else.
+const urgentHtml = (d, stored) => d.dateStr === todayStr && restComesFirst(d) ? adviceHtml(stored) : '';
+function safetyNotes(d, stored, low){
+  const isToday = d.dateStr === todayStr, unwell = isToday && restComesFirst(d);
+  return [!unwell && stored.logged ? adviceHtml(stored) : '',
     lowWeeksAdvice(low) ? caution('<b>' + lowWeeksAdvice(low) + '</b>') : '',
     practiceNotes(d, unwell).map((n, i)=>whyLine('session-' + i, n.does, [n.more, n.why], { safety: n.safety, title: sessionName(d) })).join(''),
     isToday ? '' : returnHtml(d.back),
     // It says to wait for a day without pain, so all of it shows.
-    tookThrowsNote(d) && throwsWait(d) ? caution(tookThrowsNote(d)) : '',
-    changesDay(d) || hasUpperSpot(d) ? easedLine(d) : '',
-    low ? whyLine('low-weeks', 'Less conditioning this week', sentences(lowWeeksNote(low))) : '',
-    tookHardNote(d) ? whyLine('hard', d.tookLate ? 'Less work before the tournament' : 'No hard sprints, cuts or jumps', [tookHardNote(d)]) : '',
-    tookThrowsNote(d) && !throwsWait(d) ? whyLine('throws', d.throwsOff === 'post' ? 'No throwing today' : 'Easier throws', [tookThrowsNote(d)]) : '',
-    isToday ? limitsCardHtml() : ''].join('');
+    tookThrowsNote(d) && throwsWait(d) ? caution(tookThrowsNote(d)) : ''].join('');
 }
 
 // The controls that change the day, behind one line until the change-day sheet replaces them.
@@ -145,7 +123,6 @@ export async function renderDay(){
   const tally = annotateRows(d, rows), { parts } = tally;
   const isToday = dateStr === todayStr, isFuture = dateStr > todayStr;
   const stored = readinessCache[dateStr] || DEFAULT_READINESS;
-  keepAnswers(dateStr, stored);
 
   const tmr = addDays(dateStr, 1);
   const tData = mondayOf(tmr) === data.dates[0] ? data : await loadWeekData(mondayOf(tmr));
@@ -156,7 +133,7 @@ export async function renderDay(){
   const ahead = quietDay ? await nextSessionDay(dateStr) : null, tomorrow = td && !ahead ? '<div class="row"><b class="main">' + nameOf(tmr) + '</b><span class="quiet">' + esc(dayTitle(td, tData.rowsByDate[tmr] || [])) + '</span></div>' : '';
 
   const line = end ? { strong: '' } : dayLine(d, rows, parts, resting), note = end ? '' : dayKeptNote(d), facts = dayFactsHtml(d), title = dayTitle(d, rows);
-  const notes = safetyNotes(d, stored, data.week);
+  const low = dateStr >= todayStr ? data.week.lowWeeks : 0, urgent = urgentHtml(d, stored), notes = safetyNotes(d, stored, low);
   const acts = activities.filter(a=>a.date === dateStr);
   const hasTraining = rows.some(r=>TRAINABLE.indexOf(r.color) >= 0);
   const effort = { sessionRpe: stored.sessionRpe == null ? null : stored.sessionRpe };
@@ -170,9 +147,7 @@ export async function renderDay(){
   const effortHtml = askEffort ? '<div class="part" data-part="effort"><div class="day-effort" id="day-effort"><label>Session effort: how hard the whole session felt' +
       (d.session || kind === 'pickup' ? ', game or practice included' : '') + '</label>' +
       stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div></div>' : '';
-  // One question at a time: what kept someone away comes first.
-  const awayCard = isToday ? timeAwayCardHtml() : '', asksAway = /data-away-(?:why|days)/.test(awayCard);
-  const checkIn = { d, stored, asks: !end && !quietDay && !asksAway && !hasStopped(d), undo: kind === 'off' && dateStr >= todayStr ? '<button type="button" class="button" id="day-undo">Undo</button>' : '' }, ways = parts.length || ahead || d.session;
+  const awayCard = isToday ? timeAwayCardHtml() : '', awayFirst = !!awayCard && !urgent && restComesFirst(d), undo = kind === 'off' && dateStr >= todayStr, ways = parts.length || ahead || d.session;
   // Not beside the main button, which it would look like another of: see changeHtml.
   const canMarkAll = rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0;
   el.innerHTML = '<div class="day" data-turn="day">' +
@@ -185,11 +160,14 @@ export async function renderDay(){
       '</header>' +
       // Right under "You stopped for today", before anything else is asked.
       part(['stopped', hasStopped(d) ? '<div class="day-safety">' + (saidPain(stored) ? '' : cautionList(adviceFor('pain'))) + '</div><div class="day-acts"><button type="button" class="button" data-open-limits>Set limits</button><button type="button" class="button" id="day-carry-on">Carry on</button></div>' : '']) +
-      checkInRowHtml(checkIn) +
+      part(['urgent', urgent && '<div class="day-safety urgent">' + urgent + '</div>']) +
+      (awayFirst ? part(['away', awayCard]) : '') +
+      statusCardHtml(statusRows(d, stored, low)) +
+      (undo ? '<div class="day-acts"><button type="button" class="button" id="day-undo">Undo</button></div>' : '') +
       (note ? '<p class="day-note">' + esc(note) + '</p>' : '') +
       (facts ? '<div class="day-facts">' + facts + '</div>' : '') +
       part(['safety', notes ? '<div class="day-safety">' + notes + '</div>' : '']) +
-      (isToday ? cards([['away', awayCard], ['post-season', asksWeek ? '' : post]]) + (end ? '' : noticeSlotHtml(notices)) : '') +
+      (isToday ? cards([['away', awayFirst ? '' : awayCard], ['post-season', asksWeek ? '' : post]]) + (end ? '' : noticeSlotHtml(notices)) : '') +
       (end ? effortHtml + '<div class="day-after">' + tomorrow + '</div>' + noticeSlotHtml(notices) : '') +
     '</div>' +
 
@@ -206,7 +184,7 @@ export async function renderDay(){
     '</div></div>' + (resting ? '' : mainButtonHtml(d, parts));
 
   const back = $('#day-today', el);
-  if(back) back.onclick = ()=>{ if(mayLeave()){ leaveTo(todayStr); renderDay(); } };
+  if(back) back.onclick = ()=>{ leaveTo(todayStr); renderDay(); };
   $('#day-change', el).onclick = ()=>{ setChangeOpen(!changeOpen); renderDay(); };
   if(isToday){
     wireTimeAway(el, renderDay);
@@ -220,25 +198,19 @@ export async function renderDay(){
       const testBtn = $('[data-open-tests]', box);
       if(testBtn) testBtn.onclick = openTests;
     }, async ()=>{
-      if(!mayLeave()) return false;
       await saveTypedSet(rows.filter(r=>!isSkippedToday(d, r)));
       return true;
     });
   }
-  const undo = $('#day-undo', el), work = $('#day-work', el);
-  if(undo) undo.onclick = async ()=>{ await changeDay(dateStr, { off: false }); await renderDay(); };
+  const undoBtn = $('#day-undo', el), work = $('#day-work', el);
+  if(undoBtn) undoBtn.onclick = async ()=>{ await changeDay(dateStr, { off: false }); await renderDay(); };
   const carry = $('#day-carry-on', el);
   if(carry) carry.onclick = ()=>{ carryOn(); renderDay(); };
   if(work) work.onclick = ()=>{ setResting(false); renderDay(); };
   $('[data-role="day-state"]', el).onclick = ()=> openDayState(dateStr, renderDay);
-  $('[data-role="substitute-day"]', el).onclick = ()=> openSubstitute(d, async ()=>{
-    askCheckIn();
-    await renderDay();
-    glideTo($('#day-feel', el));
-  });
-  wireCheckInRow(el, checkIn, renderDay);
+  $('[data-role="substitute-day"]', el).onclick = ()=> openSubstitute(d);
+  wireStatusCard(el, dateStr);
   wireWhys(el);
-  wireLimitsCard(el);
   const effortEl = $('#day-effort', el);
   if(effortEl) wireSteppers(effortEl, effort, async ()=>{ await saveSessionEffort(dateStr, effort.sessionRpe); });
 

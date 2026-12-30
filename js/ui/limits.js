@@ -1,4 +1,4 @@
-// Injuries and limits on screen: the line on Today, the editor, and saving a change (which
+// Injuries and limits on screen: the editor, the list in You, and saving a change (which
 // also updates plans already frozen for today and later).
 import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort } from '../util.js';
@@ -14,9 +14,8 @@ import { FLYING, isFlying } from '../engine/speed.js';
 import { lacksEquipment } from '../engine/equipment.js';
 import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
-import { $, $$, root, toast } from './dom.js';
+import { $, $$, focusBack, root, toast } from './dom.js';
 import { caution, icon, remark } from './icons.js';
-import { fold } from './motion.js';
 import { activePanel, rerenderActive, sheetClosed, sheetOpened } from './panels.js';
 
 // ---------- injuries & limits: saving and the editor ----------
@@ -27,23 +26,6 @@ export function limitsListHtml(){
   return '<ul class="limits-list">' + [[hurt, L.since ? (hurt ? 'since ' : 'Since ') + formatShort(L.since) : ''].filter(Boolean).join(', ')]
     .concat(LIMIT_AREAS.filter(a=>L.areas[a.key]).map(a=>a.label + ': ' + (L.areas[a.key] === 'skip' ? 'skip' : 'easier')), L.skipEx.map(findExercise).filter(Boolean).map(ex=>ex.name + ': skip'))
     .filter(Boolean).map(t=>'<li>' + esc(t) + '</li>').join('') + '</ul>';
-}
-// The one line on Today, with the list behind a tap.
-let listOpen = false;
-export function limitsCardHtml(){
-  if(!limitsActive()) return '';
-  const n = limitCount();
-  return '<div class="limits-card"><div class="limits-line"><button type="button" data-limits-list aria-expanded="' + listOpen + '">' + icon('bandage', 's') + '<span><b>Working around an injury</b> · ' + n + ' limit' + (n === 1 ? '' : 's') + '</span></button>' +
-    '<button type="button" class="link" data-open-limits aria-label="Edit limits">Edit</button></div><div data-fold="limits" style="display:' + (listOpen ? 'block' : 'none') + '">' + limitsListHtml() + '</div></div>';
-}
-export function wireLimitsCard(el){
-  const line = $('[data-limits-list]', el);
-  if(line) line.onclick = ()=>{
-    const list = $('[data-fold="limits"]', el);
-    listOpen = !listOpen;
-    line.setAttribute('aria-expanded', String(listOpen));
-    fold(list, ()=>{ list.style.display = listOpen ? 'block' : 'none'; });
-  };
 }
 export async function saveLimits(next){
   const wasActive = limitsActive(), before = limits();
@@ -97,11 +79,12 @@ function limitsEffectHtml(L){
     (lighter.length ? '<div style="margin-top:6px"><b>Lighter (' + lighter.length + '):</b> ' + esc(lighter.join(', ')) + ' — about a third fewer sets or minutes' +
       (lighterLift ? ', and lifts stop with at least 3 reps left' : '') + '.</div>' : '');
 }
-let limitsDraft = null;
+let limitsDraft = null, limitsOpener = null;
 let limitsIntro = '';
 // `why` is said at the top when something other than a button opens the editor.
 export function openLimitsEditor(why){
   limitsIntro = why || '';
+  limitsOpener = document.activeElement;
   limitsDraft = JSON.parse(JSON.stringify(limits()));
   renderLimitsEditor();
   $('#hp-limits-modal').classList.add('open');
@@ -110,6 +93,7 @@ export function openLimitsEditor(why){
 // The phone's Back hides it, like Cancel does.
 const hideLimits = () => {
   $('#hp-limits-modal').classList.remove('open');
+  focusBack(limitsOpener);
   // The day may have ended or changed under it, and the player waits to close until it is gone.
   if(activePanel() === 'player') rerenderActive();
 };

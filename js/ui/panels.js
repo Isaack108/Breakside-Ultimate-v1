@@ -4,7 +4,7 @@ import { todayStr } from '../storage/state.js';
 import { weekDates } from '../util.js';
 import { metaGet, metaSet } from '../storage/local.js';
 import { renderCalendar } from './calendar.js';
-import { wantsCheckIn } from './check-in-row.js';
+import { wantsCheckIn } from './status-card.js';
 import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
 import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';

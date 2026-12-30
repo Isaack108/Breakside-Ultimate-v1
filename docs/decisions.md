@@ -6,6 +6,21 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### What is going on with you is one card
+
+The owner asked for this on 2026-12-30, about Today in Phase 4's thirteenth pull request ([points 20 and 21](specs/screen-map.md#owner-feedback-to-address)), and will choose between the card and one summary line. The card is built. The line is a patch beside its pictures in `docs/design/sign-off/player-sets/`, until they choose. The details below are our judgment. **Waiting for the owner's yes.**
+
+- **Rows, in this order:** the check-in, the day, less conditioning, speed, throwing, and the injury limits. Each shows only when it applies, so most days have one to three.
+- **A value is a few words.** The check-in's has how the player feels and one more thing: pain or illness first, then one sore spot, then how sore. The sheet has all of it.
+- **Before a check-in the first row is "How do you feel?" with "Check in",** so that it reads as something to do, and every row has a value.
+- **The day's row says "Today",** or "This day" on another day. Its value is what the player gets, "Only easy work", not "Easy day": under the title "Practice day" that sounded like another day. For someone who should rest it is "Rest first". A finished day whose check-in was changed later says "Kept as planned".
+- **Outside the card, in full:** practice instructions, medical advice, "see a clinician", and what has to wait. When a player should rest, that comes above the card. A row never has the triangle. The practice's intensity ("Practice: Medium") hides when an instruction says to rest or only throw.
+- **The check-in opens in its sheet,** so it takes four taps instead of two. It shows what the day becomes before *Save*, and the watch numbers and note are in the same place.
+- **Every way out of a check-in with new answers asks first,** also the phone's Back. Someone who has just said that they are ill mustn't lose it to a stray tap and get the full workout.
+- ***Cancel* on a day without a check-in takes the dot off the tab,** as *Skip* did. Other ways out leave it.
+- **At midnight an open check-in for the day that is over closes,** and *Save* in the minute before the app notices does the same. A message says that it wasn't saved.
+- **The injury row opens the limits to edit.** The list of limits that unfolded on Today is gone: the editor and *You* show them.
+
 ### Instructions stay in sight, and explanations are a tap away
 
 The owner asked for this on 2026-12-30, about the preview of Phase 4's thirteenth pull request ([the points](specs/screen-map.md#owner-feedback-to-address)). It applies to every screen from now on. The details below are our judgment. **Waiting for the owner's yes.**
@@ -13,8 +28,8 @@ The owner asked for this on 2026-12-30, about the preview of Phase 4's thirteent
 - **A line says what to do or what changed, and an info button beside it opens a sheet with the reasons.** `whyLine` in `js/ui/why.js` draws both.
 - **What prevents harm is never behind the button.** Medical advice stays in full. So do "warm up fully", "no layouts" and, for a sore leg, "no sprinting, jumping or cutting", which makes those practice lines longer than the owner's example. "Tell your captain" is behind it. With a sore arm, "No hucks or pulls. Stop throwing if your shoulder or elbow hurts" shows beside the practice line. After three low weeks, "see a clinician" shows. A player who is ill or in pain reads "or stay home" without a tap; after a plain Easy check-in it is in the sheet.
 - **The triangle is only for safety instructions.** "Lighter for your limit", missed sessions, a heavy game week and problems with an event's dates have an info circle or no icon. A failed sync and other errors have a circle with an exclamation mark.
-- **The injury line counts areas and skipped exercises.** It is on Today's own day only. Until PR 16, Plan shows no limits.
-- **Tapping a saved check-in opens the sheet,** with the answers, watch numbers, a note and *Clear*. The first check-in still happens in place. If only a number or the note changes, nothing else is saved again.
+- **The injury line counts areas and skipped exercises** (now a row in [the card](#what-is-going-on-with-you-is-one-card)). It is on Today's own day only. Until PR 16, Plan shows no limits.
+- **Tapping a saved check-in opens the sheet,** with the answers, watch numbers, a note and *Clear*. **(Replaced)** The first check-in still happens in place: now [it opens the sheet too](#what-is-going-on-with-you-is-one-card). If only a number or the note changes, nothing else is saved again.
 - **"Workout kept" is gone from Today.** It showed on a day the player had chosen to keep with *Keep this workout*. The lock beside that control, in Plan and under *Change today*, says the same.
 
 ### Lifts and sprints go set by set, and the screen becomes the rest timer
@@ -100,7 +115,7 @@ Decided 2026-12-28, in Phase 4's tenth pull request ([plan](plans/phase-4-watch-
 
 ### The check-in is one question at a time, and the last answer saves it
 
-Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28.
+Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28. **Replaced on 2026-12-30** by [one card](#what-is-going-on-with-you-is-one-card), if the owner approves it: the questions are in a sheet with *Save*, so what is below about answering in place, *Back* and *Skip* no longer holds.
 
 - **There is no *Save*.** The last answer that applies saves, so a check-in is two taps. Until then nothing is saved, and the box says so: "Awful so far. Not saved yet."
 - ***Skip* is only on the first question.** After that it is *Back*. Someone who has just said "Awful" isn't offered the full session as the quick way out.
@@ -149,7 +164,7 @@ Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-toda
 - **When to stop is in bold, before any other note.** On a throwing exercise it was the last of six lines.
 - **Season dates and barbells are asked about at the end,** after the day itself. Replaced by [one notice at a time](#a-day-asks-only-for-what-is-safe-to-do-on-it).
 - **The check-in is one line under the day's name,** above the notes. The form is unchanged until PR 9.
-- **Day navigation is only in Plan.** *Open this day* there shows a day on Today, and a tap on the Today tab goes back to today. Both ask before they drop answers that aren't saved.
+- **Day navigation is only in Plan.** *Open this day* there shows a day on Today, and a tap on the Today tab goes back to today. (Until the check-in moved into its sheet, both asked before they dropped answers that weren't saved.)
 - ***Mark all done* still ticks everything,** gated work included, as it did. It names what it does, and the notes are above it.
 - **The day's minutes say "About".** They are an estimate from fixed times per exercise.
 - **On the narrowest phones the disc is smaller,** so the longest titles keep their room.
@@ -193,7 +208,7 @@ Decided 2026-12-27, in Phase 4's fourth pull request ([plan](plans/phase-4-motio
 - **No View Transitions and no library.** The owner's preference was "View Transitions and CSS first". A view transition covers the page with a picture and blocks taps until it ends, and quick ticks are the app's most common taps. The browser's Web Animations and CSS move the real parts instead, so a tap always lands.
 - **Every duration is a token, and reduce-motion sets them all to 0.** `js/ui/motion.js` reads the same tokens as the CSS. A test fails if any other file animates.
 - **Finishing today's training shows a teal block with the number done,** and a disc flies across it once, for the tap that finished it. It stays all day.
-- **After pain, illness or a sore spot it is one plain line, "Day done."** An answer counts even before the check-in is saved. The same goes for easing back after time away, and for the day an injury limit is set or raised.
+- **After pain, illness or a sore spot it is one plain line, "Day done."** (An answer counted before it was saved, until the check-in moved into its sheet, which covers the workout.) The same goes for easing back after time away, and for the day an injury limit is set or raised.
 - **A Lighter or Easy day for tiredness still gets the block,** and so does a player with an older limit. They followed the plan, and leaving it out would reward skipping the check-in.
 - **Practice and game days get neither until *Finish* exists** (PR 14). The app can't know whether the game has been played. *Mark all done* says "All ticked." there, not "Nice work — day complete".
 - **The next exercise's box has a teal edge,** on today's training only, and never on Recovery, which is optional.

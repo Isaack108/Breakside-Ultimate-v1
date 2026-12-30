@@ -255,15 +255,14 @@ test('an Easy day starts with mobility, and says resting counts as well', async 
 
 test('nothing asks an ill or hurt player for easy work', async () => {
   const away = why => ({ timeAway: { [MON]: { why, days: 5, asked: true } } });
-  for(const [name, settings, answers, unsaved] of [['ill', {}, { feel: 1, freshness: 5, cause: 'ill' }], ['pain', {}, { feel: 1, freshness: 5, cause: 'pain' }],
-    ['not saved', {}, { feel: 1, freshness: 1, soreWhere: 'all', cause: 'neither' }, { feel: 1, freshness: 5, cause: 'ill' }], ['was ill', away('ill'), { feel: 2, freshness: 2, soreWhere: 'all' }], ['was injured', away('injured'), { feel: 2, freshness: 2, soreWhere: 'all' }]]){
+  for(const [name, settings, answers] of [['ill', {}, { feel: 1, freshness: 5, cause: 'ill' }], ['pain', {}, { feel: 1, freshness: 5, cause: 'pain' }],
+    ['was ill', away('ill'), { feel: 2, freshness: 2, soreWhere: 'all' }], ['was injured', away('injured'), { feel: 2, freshness: 2, soreWhere: 'all' }]]){
     const app = await open(settings, MON, { ['readiness:' + MON]: { logged: true, ...answers } });
-    if(unsaved) app.call('answersSoFar', { date: MON, state: unsaved });
     const { d, rows, parts } = await on(app, MON);
     assert.equal(app.call('kindOfDay', d), 'easy', name);
     assert.equal(app.call('mainButtonHtml', d, parts), '', name);
     assert.deepEqual({ ...app.call('dayLine', d, rows, parts) }, { strong: 'Rest comes first.', rest: ' Read the notes below.' }, name);
-    if(!unsaved) assert.doesNotMatch(await screen(app), /id="day-all"|id="day-rest"|id="day-main"/, name);
+    assert.doesNotMatch(await screen(app), /id="day-all"|id="day-rest"|id="day-main"/, name);
   }
 });
 
@@ -311,7 +310,7 @@ test('an ill player still sees which tournament it is, and no word that a pickup
   const html = await screen(pickup);
   assert.doesNotMatch(html, /still counts/);
   // What to do when ill comes before anything about the day's work.
-  assert.ok(html.indexOf('class="urgent"') > 0 && html.indexOf('class="urgent"') < html.indexOf('data-why="eased"'));
+  assert.ok(html.indexOf('day-safety urgent') > 0 && html.indexOf('day-safety urgent') < html.indexOf('data-why="eased"'));
 });
 
 test('a done part shows its notes again when it is open', async () => {
@@ -397,17 +396,6 @@ test('after a sore arm the easy throws say why, whatever else keeps throwing eas
   }
 });
 
-test('another day asks before it drops answers that aren\'t saved', async () => {
-  const app = await open();
-  app.set('dayForm.dirty', true);
-  app.run('confirm = () => false, 0', 'showDay');
-  app.call('showDay', WED);
-  assert.equal(app.get('dayViewDate'), MON);
-  app.run('confirm = () => true, 0', 'showDay');
-  app.call('showDay', WED);
-  assert.equal(app.get('dayViewDate'), WED);
-});
-
 // ---------- the whole screen ----------
 async function screen(app){
   app.run('root.querySelector = (real => sel => sel === "#panel-day" ? (globalThis.dayPanel ||= real(sel)) : real(sel))(root.querySelector), 0', 'root');
@@ -416,7 +404,7 @@ async function screen(app){
 }
 test('every control the old Today had is still there', async () => {
   const app = await open(), html = await screen(app);
-  for(const control of ['id="day-all"', 'id="day-change"', 'data-role="day-state"', 'data-role="substitute-day"', 'data-open-limits', 'data-away-open', 'data-q="feel"', 'id="day-ask-out"', 'id="day-main"', 'data-rest'])
+  for(const control of ['id="day-all"', 'id="day-change"', 'data-role="day-state"', 'data-role="substitute-day"', 'data-open-limits', 'data-away-open', 'data-check-in', 'id="day-main"', 'data-rest'])
     assert.ok(html.includes(control), control);
   assert.ok(!html.includes('id="day-effort"'), 'effort waits until something is ticked');
   await app.tick(MON, r => r.catKey === 'warm_up');
@@ -434,21 +422,16 @@ test('that a check-in made the day smaller, and that limits are set, show withou
   const sight = inSight(await screen(app));
   assert.match(sight, /Lighter day/);
   assert.doesNotMatch(sight, /You said|No top speed/, 'the reasons are in the sheet');
-  assert.match(sight, new RegExp('Working around an injury · ' + app.call('limitCount') + ' limits'));
+  assert.match(sight, new RegExp('Injury' + app.call('limitCount') + ' limits'));
   const back = await open({ timeAway: { [MON]: { why: 'injured', days: 5, asked: true } } });
   assert.match(inSight(await screen(back)), /Easing back/);
 });
 
-test('a tap on the Today tab goes back to today, and asks before it drops answers', async () => {
+test('a tap on the Today tab goes back to today', async () => {
   const app = await open();
   app.set('dayViewDate', WED);
   app.call('backToToday');
   assert.equal(app.get('dayViewDate'), MON);
-  app.set('dayViewDate', WED);
-  app.set('dayForm.dirty', true);
-  app.run('confirm = () => false, 0', 'backToToday');
-  app.call('backToToday');
-  assert.equal(app.get('dayViewDate'), WED);
 });
 
 test('an open part is closed the next morning', async () => {
@@ -462,90 +445,76 @@ test('an open part is closed the next morning', async () => {
 });
 
 test('a check-in reads as words', async () => {
-  const app = await open(), said = (feel, freshness) => app.call('checkInWords', { feel, freshness });
+  const app = await open(), said = (feel, freshness) => app.call('shortCheckIn', { feel, freshness });
   assert.equal(said(4, 4), 'Good, barely sore');
   assert.equal(said(1, 1), 'Awful, very sore');
   assert.equal(said(5, 5), 'Great, not sore');
 });
 
-// ---------- the check-in row ----------
-// What the row shows: the question that is open, the ways out of it, and the line.
-async function row(app){
-  const html = await screen(app), box = html.slice(html.indexOf('id="day-feel"')), end = box.search(/<div class="(?:day-safety|day-facts|part)|<p class="day-note"|<div id="day-parts"/);
-  const at = box.slice(0, end < 0 ? undefined : end);
-  return { asks: (at.match(/data-q="(\w+)"/) || [])[1] || null, way: (at.match(/data-way="(\w+)"/) || [])[1] || null, clear: at.includes('id="day-ask-clear"'),
-    line: words((at.match(/<button[^>]*id="day-feel-line">.*?<\/button>/) || [''])[0]), html: at };
-}
+// ---------- the card about the player ----------
+// Its rows in order, each as { key, label, value, opens }.
+const card = html => Array.from(html.matchAll(/<button type="button" class="row tap" id="status-([\w-]+)"[^>]*? (data-check-in|data-open-limits|data-why="[\w-]+") aria-haspopup="dialog">(.*?)<\/button>/g),
+  ([, key, opens, inside]) => ({ key, label: words(inside.match(/<b.*?<\/b>/)[0]), value: words(inside.match(/<span class="quiet">.*?<\/span>/)[0]), opens }));
+const rowsOf = async app => card(await screen(app));
+const brief = rows => rows.map(r => [r.label, r.value].filter(Boolean).join(': '));
 // Goes to the week's first day with sprints.
 const speedDay = async app => { for(let i = 0; i < 7; i++) if((await on(app, add(MON, i))).d.counts.red > 0){ await reach(app, add(MON, i)); return add(MON, i); } };
 const SCALE = [1, 2, 3, 4, 5];
-test('one question at a time, only those that apply, and nothing is saved before the last', async () => {
+test('the sheet asks only the questions that apply, and changing an answer drops a follow-up', async () => {
   const app = await open();
   for(const feel of SCALE) for(const freshness of SCALE) for(const soreWhere of freshness <= 3 ? ['all', 'leg', 'upper'] : [null]) for(const cause of feel === 1 || freshness === 1 ? ['neither', 'pain', 'ill'] : [null]){
-    app.run('forgetAnswers(), 0', 'dayForm');
-    await app.call('renderDay');
+    app.run('globalThis.answers = readinessState(null), 0', 'readinessState');
     const given = Object.entries({ feel, freshness, soreWhere, cause }).filter(([, v]) => v !== null), about = JSON.stringify(given);
-    given.forEach(([key, value], i) => {
-      assert.equal(app.call('nextQuestion', app.get('dayForm').state), key, about);
-      app.run('setAnswer(dayForm.state, ' + JSON.stringify(key) + ', ' + JSON.stringify(String(value)) + '), 0', 'dayForm');
-      assert.equal(app.run('afterThis(' + JSON.stringify(key) + ')', 'dayForm'), (given[i + 1] || [null])[0], about + ' after ' + key);
+    given.forEach(([key, value]) => {
+      assert.equal(app.run('nextQuestion(globalThis.answers)', 'readinessState'), key, about);
+      app.run('setAnswer(globalThis.answers, ' + JSON.stringify(key) + ', ' + JSON.stringify(String(value)) + '), 0', 'setAnswer');
     });
-    // What is saved is what the old form saved.
-    const state = app.get('dayForm').state;
+    const state = app.run('globalThis.answers', 'setAnswer');
+    assert.equal(app.call('nextQuestion', state), null, about);
     assert.deepEqual([state.feel, state.freshness, state.soreWhere, state.cause], [feel, freshness, soreWhere, cause], about);
   }
-  assert.equal(app.stored('readiness:' + MON), undefined);
 });
 
-test('the first question can be skipped for the day, and the later ones only lead back', async () => {
+test('the card has a row only for what applies, each opening its own sheet', async () => {
+  const app = await open(), LIMITS = { areas: { squat: 'easy' }, skipEx: [], note: '', since: MON };
+  assert.deepEqual(await rowsOf(app), [{ key: 'check-in', label: 'How do you feel?', value: 'Check in', opens: 'data-check-in' }]);
+  await app.checkIn(MON, { feel: 5, freshness: 5 });
+  assert.deepEqual(brief(await rowsOf(app)), ['Check-in: Great, not sore'], 'a full day has nothing to explain');
+  await app.checkIn(MON, { feel: 2, freshness: 2, soreWhere: 'upper' });
+  await app.setLimits(LIMITS);
+  assert.deepEqual(await rowsOf(app), [{ key: 'check-in', label: 'Check-in', value: 'Low, sore spot', opens: 'data-check-in' }, { key: 'eased', label: 'Today', value: 'Only easy work', opens: 'data-why="eased"' },
+    { key: 'injury', label: 'Injury', value: '1 limit', opens: 'data-open-limits' }]);
+  await app.setLimits({ ...LIMITS, areas: { squat: 'easy', speed: 'skip' } });
+  assert.equal((await rowsOf(app)).at(-1).value, '2 limits');
+  // Limits are for today on, and a check-in opens on its day.
+  await reach(app, WED);
+  app.set('dayViewDate', MON);
+  assert.deepEqual(brief(await rowsOf(app)), ['Check-in: Low, sore spot', 'This day: Only easy work']);
+  app.set('dayViewDate', TUE);
+  assert.deepEqual(brief(await rowsOf(app)), ['Check-in: None']);
+  app.set('dayViewDate', add(WED, 1));
+  assert.deepEqual(brief(await rowsOf(app)), []);
+});
+
+test('a check-in is short in its row, and pain and illness are always said', async () => {
+  const app = await open(), short = r => app.call('shortCheckIn', { logged: true, ...r });
+  assert.equal(short({ feel: 4, freshness: 4 }), 'Good, barely sore');
+  assert.equal(short({ feel: 2, freshness: 3, soreWhere: 'leg' }), 'Low, sore spot');
+  assert.equal(short({ feel: 1, freshness: 1, soreWhere: 'upper', cause: 'pain' }), 'Awful, pain');
+  assert.equal(short({ feel: 1, freshness: 5, cause: 'ill' }), 'Awful, ill');
+  assert.equal(short({}), 'Checked in');
+  for(const feel of SCALE) for(const freshness of SCALE) for(const soreWhere of [null, 'all', 'leg']) for(const cause of [null, 'neither', 'pain', 'ill']) assert.ok(short({ feel, freshness, soreWhere, cause }).length <= 18);
+});
+
+test('saying no to the check-in takes the dot off the tab for the day, and saves nothing', async () => {
   const app = await open();
-  let now = await row(app);
-  assert.deepEqual([now.asks, now.way, now.clear, now.line], ['feel', 'skip', false, '']);
-  app.run('setAnswer(dayForm.state, "feel", "1"), dayForm.dirty = true, dayForm.at = "freshness", 0', 'dayForm');
-  now = await row(app);
-  assert.deepEqual([now.asks, now.way], ['freshness', 'back']);
-  assert.match(words(now.html), /Awful so far\. Not saved yet\./);
-  app.run('dayForm.at = "feel", 0', 'dayForm');
-  assert.equal((await row(app)).way, 'skip', 'back at the first question');
-  app.run('forgetAnswers(), metaSet("checkInSkipped", todayStr), 0', 'dayForm');
-  now = await row(app);
-  assert.deepEqual([now.asks, now.line], [null, 'How do you feel?']);
-  assert.equal(app.call('wantsCheckIn'), false, 'and the dot goes');
-  assert.equal(app.stored('readiness:' + MON), undefined, 'skipping saves no check-in');
-  app.run('askCheckIn(), 0', 'dayForm');
-  assert.equal((await row(app)).way, 'cancel', 'opened by hand');
-  app.run('forgetAnswers(), 0', 'dayForm');
+  assert.equal(app.call('wantsCheckIn'), true);
+  app.call('skipCheckIn');
+  assert.equal(app.call('wantsCheckIn'), false);
+  assert.deepEqual(brief(await rowsOf(app)), ['How do you feel?: Check in'], 'the row stays');
+  assert.equal(app.stored('readiness:' + MON), undefined);
   await reach(app, TUE);
   assert.equal(app.call('wantsCheckIn'), true, 'the next day asks again');
-});
-
-test('the question opens by itself only on a day that asks for something', async () => {
-  const about = async (prepare, settings = {}) => { const app = await open(settings); await prepare(app); return row(app); };
-  for(const [name, prepare] of [['a day off', app => app.markOff(MON)], ['a finished day', app => app.tick(MON)], ['another day', app => app.set('dayViewDate', WED)]]){
-    assert.equal((await about(prepare)).asks, null, name);
-  }
-  assert.equal((await about(app => app.setGame(MON, 3))).asks, 'feel', 'a practice');
-  // What kept them away is asked first.
-  const back = await open(), DAY = '2026-04-20';
-  await back.liveThrough(MON, add(MON, 13));
-  await reach(back, DAY);
-  assert.match(await screen(back), /data-away-why/);
-  assert.deepEqual([(await row(back)).asks, (await row(back)).line], [null, 'How do you feel?']);
-  back.run('settings.timeAway = { [todayStr]: { why: "rested" } }, 0', 'answerTimeAway');
-  assert.equal((await row(back)).asks, 'feel');
-});
-
-test('the line says what was answered, and changing it starts at the first question', async () => {
-  const app = await open();
-  await app.checkIn(MON, { feel: 1, freshness: 5, cause: 'pain' });
-  let now = await row(app);
-  assert.equal(now.asks, null);
-  assert.match(now.line, /^Awful, not sore, pain\. Change your check-in or add to it$/);
-  assert.doesNotMatch(now.html, /watch numbers|Add note/, 'they are in the sheet the line opens');
-  app.run('askCheckIn(), 0', 'dayForm');
-  now = await row(app);
-  assert.deepEqual([now.asks, now.way, now.clear], ['feel', 'cancel', true]);
-  assert.match(now.html, /aria-pressed="true" data-q="feel" data-v="1"/);
 });
 
 test('changing a check-in to a good one brings back what the first took out', async () => {
@@ -556,11 +525,9 @@ test('changing a check-in to a good one brings back what the first took out', as
   assert.equal(await ids(), full);
 });
 
-test('the last answer keeps what another device saved in the meantime', async () => {
+test('new answers keep what another device saved in the meantime', async () => {
   const app = await open();
-  await screen(app);
-  app.run('setAnswer(dayForm.state, "feel", "2"), setAnswer(dayForm.state, "freshness", "4"), dayForm.dirty = true, 0', 'dayForm');
-  const saved = app.call('withAnswers', { logged: true, feel: 5, freshness: 5, sleep: 6.5, note: 'Bus', sessionRpe: 7 }, app.get('dayForm').state);
+  const saved = app.call('withAnswers', { logged: true, feel: 5, freshness: 5, sleep: 6.5, note: 'Bus', sessionRpe: 7 }, { ...app.call('readinessState', null), feel: 2, freshness: 4 });
   assert.deepEqual([saved.feel, saved.freshness, saved.sleep, saved.note, saved.sessionRpe], [2, 4, 6.5, 'Bus', 7]);
 });
 
@@ -603,7 +570,8 @@ test('the reasons for a smaller day and a gentler practice are one tap away', as
   assert.match(inSight(html), /Practice today: throw and walk through only\. No hucks or pulls\. Stop throwing if your shoulder or elbow hurts\./);
   assert.doesNotMatch(inSight(html), /Staying home is fine|You said/);
   assert.match(html, /<div class="caution why-line">.*?data-why="session-0"/);
-  assert.match(html, /<div class="remark why-line">.*?data-why="eased"/);
+  assert.equal(card(html).find(r => r.key === 'eased').value, 'Only easy work');
+  assert.ok(html.indexOf('data-why="session-0"') > html.lastIndexOf('id="status-'), 'the practice line is outside the card');
   assert.match(sheet('session-0'), /Staying home is fine too.*is full of them/);
   assert.match(sheet('eased'), /No speed, jumps, lifts or conditioning.*You said: low, sore in one spot/i);
   // Someone ill is told to stay home without a tap.
@@ -611,15 +579,23 @@ test('the reasons for a smaller day and a gentler practice are one tap away', as
   assert.match(inSight(await screen(app)), /throw and walk through only, or stay home\./);
 });
 
-test('the injury line counts the limits and shows on Today only', async () => {
-  const app = await open();
-  assert.equal(app.call('limitsCardHtml'), '');
-  await app.setLimits({ areas: { squat: 'easy' }, skipEx: [], note: '', since: MON });
-  assert.match(words(app.call('limitsCardHtml')), /an injury · 1 limit(?!s)/);
-  assert.match(await screen(app), /data-limits-list aria-expanded="false"/);
-  app.set('dayViewDate', WED);
-  assert.doesNotMatch(await screen(app), /data-limits-list/, 'not on another day');
-  assert.doesNotMatch(fs.readFileSync(require('node:path').join(__dirname, '../js/ui/week.js'), 'utf8'), /limitsCardHtml|limitsListHtml/, 'nor in Plan');
+test('for someone who was ill, when not to train comes before the card, which never offers easy work', async () => {
+  const app = await open({ timeAway: { [MON]: { why: 'ill', days: 5, asked: true } } });
+  const html = await screen(app);
+  assert.ok(html.indexOf('id="hp-away-card"') >= 0 && html.indexOf('id="hp-away-card"') < html.indexOf('id="status-check-in"'), 'the advice is first');
+  assert.equal(html.split('id="hp-away-card"').length, 2, 'and there once');
+  assert.deepEqual(brief(await rowsOf(app)), ['How do you feel?: Check in', 'Today: Rest first']);
+});
+
+test('a lift taken out by a tournament added later is not called speed', async () => {
+  const app = await open(), lifts = (await app.call('loadWeekData', MON)).week.days.find(d => d.counts.orange && d.dateStr > MON).dateStr;
+  await reach(app, lifts);
+  await app.tick(lifts, r => r.catKey === 'warm_up');
+  await app.addEvent({ name: 'Regionals', start: add(lifts, 2), end: add(lifts, 3), prepDays: 1, recoveryDays: 2 });
+  app.set('dayViewDate', lifts);
+  const rows = brief(await rowsOf(app));
+  assert.ok(rows.includes('Tournament soon: Less work'), rows.join('; '));
+  assert.ok(!rows.some(r => /^Speed/.test(r)), rows.join('; '));
 });
 
 test('a day eased after time away says so once, whatever the check-in', async () => {
@@ -636,8 +612,8 @@ test('a past day whose check-in is changed says that it keeps its plan', async (
   await app.openWeek(MON);
   await app.checkIn(MON, 'easy');
   app.set('dayViewDate', MON);
-  assert.match(words((await row(app)).html), /This day is over, so it keeps the plan it had\./);
-  // The last answer saves at once, so this is where the advice shows.
+  assert.deepEqual(brief(await rowsOf(app)), ['Check-in: Awful, not sore', 'This day: Kept as planned']);
+  assert.match(words(app.call('whySheetHtml', 'settled')), /This day is over, so it keeps the plan it had\./);
   await app.checkIn(MON, { feel: 1, freshness: 5, cause: 'pain' });
   assert.match(inSight(await screen(app)), /concussion\?.*pain-free.*Chest pain/);
 });
@@ -723,6 +699,6 @@ test('one notice at a time, and every safety card outside it', async () => {
   assert.match(notice, /^id="day-notice"><div class="notice" data-notice="new-version"/, 'before the season question');
   assert.equal(app.call('seasonCardWaiting'), false, 'the question behind it was asked for, so a reconnect doesn\'t redraw');
   assert.match(html, /Easing back/);
-  assert.match(html, /Working around/);
+  assert.ok(html.indexOf('id="status-injury"') > 0 && html.indexOf('id="status-injury"') < html.indexOf('id="day-notice"'));
   assert.ok(html.indexOf('Easing back') < html.indexOf('id="day-notice"'));
 });

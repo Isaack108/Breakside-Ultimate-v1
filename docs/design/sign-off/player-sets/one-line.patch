@@ -1,0 +1,115 @@
+diff --git a/css/system.css b/css/system.css
+index 221319c..0441e4e 100644
+--- a/css/system.css
++++ b/css/system.css
+@@ -320,6 +320,10 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
+ .day-safety > :is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
+ .day-safety > .why-line + .why-line { margin-top:0; }
+ /* In You: what the player is working around */
++.status-section { margin:var(--space-5) 0; padding-top:var(--space-4); border-top:1px solid var(--line); }
++.status-section h3 { margin:0 0 var(--space-1); font-size:var(--text-m); }
++.status-section p { margin:var(--space-1) 0 0; line-height:1.5; }
++.status .main { max-width:none; flex:1; }
+ .limits-list { margin:0; padding:0 var(--space-3) var(--space-3) var(--space-5); line-height:1.6; }
+ 
+ /* On the narrowest phones a smaller disc leaves the title its room */
+diff --git a/js/ui/readiness.js b/js/ui/readiness.js
+index f9217de..3832e78 100644
+--- a/js/ui/readiness.js
++++ b/js/ui/readiness.js
+@@ -11,7 +11,7 @@ import { cautionList, icon, remark } from './icons.js';
+ import { openLimitsEditor } from './limits.js';
+ import { glideTo, watch } from './motion.js';
+ import { rerenderActive, sheetClosed, sheetOpened } from './panels.js';
+-import { skipCheckIn } from './status-card.js';
++import { sectionsHtml, skipCheckIn } from './status-card.js';
+ import { stepperHtml, wireSteppers } from './steppers.js';
+ import { openReadinessDate, setOpenReadinessDate } from './view.js';
+ import { hasWatchNumbers, numbersName, scoreHelp, startOfLine, WATCH_FIELDS, watchBoxes, watchIsSet } from './watch-names.js';
+@@ -85,16 +85,19 @@ const noteHtml = state => '<label class="field"><span>Notes</span><textarea clas
+ export function readinessFormHtml(state, dateStr = todayStr){
+   const numbers = watchHtml(state, dateStr);
+   return '<div class="fields" data-rf="questions">' + questionsHtml(state) + '</div>' +
+-    '<div class="field hp-ex-tip" data-rf="preview" data-part="preview"></div>' +
++    '<div class="field hp-ex-tip" data-rf="preview" data-part="preview"></div>' + (dateStr === todayStr ? sectionsHtml() : '') +
+     (numbers && '<details class="hp-details"' + (hasWatchNumbers(state) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + startOfLine(numbersName(dateStr)) + ' (optional)</summary><div class="fields">' + numbers + '</div></details>') +
+     noteHtml(state);
+ }
+ export const adviceHtml = r => cautionList(checkInAdvice(r));
+ function wireReadinessForm(ctx, state){
+   const box = $('[data-rf="questions"]', ctx), note = $('[data-rf="note"]', ctx);
++  const first = JSON.stringify(state);
+   const preview = ()=>{
+     const p = $('[data-rf="preview"]', ctx), waiting = nextQuestion(state);
+     if(!p) return;
++    // The section below says why, until an answer changes.
++    if($('.status-section', ctx) && JSON.stringify(state) === first && !nextQuestion(state)){ p.innerHTML = adviceHtml(state); return; }
+     if(waiting === 'feel' || waiting === 'freshness'){ p.innerHTML = '<span class="quiet">Answer both to see what you get. With no check-in it is the full session.</span>'; return; }
+     const band = getReadinessScale(Object.assign({}, state, {logged:true}));
+     const says = '<b>You get ' + readinessEffectText(band) + '.</b>';
+@@ -153,6 +156,7 @@ export function renderReadinessModal(){
+   body.innerHTML = readinessFormHtml(state, dateStr);
+   body.scrollTop = 0;
+   wireReadinessForm(body, state);
++  $('#hp-readiness-title').textContent = dateStr === todayStr ? 'Today' : 'Check-in';
+ 
+   const isChanged = () => JSON.stringify(state) !== JSON.stringify(opened);
+   const hide = ()=>{ modal.classList.remove('open'); setOpenReadinessDate(null); dropSheetNow = null; focusBack(opener); };
+@@ -190,7 +194,7 @@ export function renderReadinessModal(){
+     if(!stored.logged && dateStr === todayStr) skipCheckIn();
+     close();
+   };
+-  modal.onclick = (e)=>{ if(e.target === modal) leave(); };
++  modal.onclick = (e)=>{ if(e.target === modal || e.target.closest('[data-open-limits]')) leave(); };
+   modal.onkeydown = (e)=>{ if(e.key === 'Escape') leave(); };
+   modal.classList.add('open');
+   title.focus({ preventScroll:true });
+diff --git a/js/ui/status-card.js b/js/ui/status-card.js
+index ccb2430..056b852 100644
+--- a/js/ui/status-card.js
++++ b/js/ui/status-card.js
+@@ -13,10 +13,10 @@ import { readinessEffectText } from '../engine/volume.js';
+ import { restComesFirst } from './day-end.js';
+ import { $, ignoreNextTap } from './dom.js';
+ import { icon } from './icons.js';
+-import { limitCount } from './limits.js';
++import { limitCount, limitsListHtml } from './limits.js';
+ import { updateTabBadge } from './panels.js';
+ import { openCheckIn, shortCheckIn } from './readiness.js';
+-import { keepReasons } from './why.js';
++import { keepReasons, reasonsHtml } from './why.js';
+ 
+ // ---------- the check-in ----------
+ // *Cancel* on a day without one is remembered on this device, for that day.
+@@ -29,7 +29,18 @@ export function skipCheckIn(){ metaSet('checkInSkipped', todayStr); updateTabBad
+ // `opens` is the attribute that says which sheet it opens. With the id, a redraw keeps the keyboard on the row.
+ const statusRowHtml = ({ key, mark, label, value, opens }) => '<button type="button" class="row tap" id="status-' + key + '" data-part="status-' + key + '" data-is="' + esc(value) + '" ' + opens + ' aria-haspopup="dialog">' +
+   icon(mark) + '<b class="main">' + esc(label) + '</b><span class="quiet">' + esc(value) + '</span>' + icon('chevron-right', 's') + '</button>';
+-export const statusCardHtml = rows => rows.length ? '<div class="panel status">' + rows.map(statusRowHtml).join('') + '</div>' : '';
++// One line for all of them. What else changed the day is only in its sheet.
++let shownRows = [];
++export function statusCardHtml(rows){
++  shownRows = rows;
++  if(!rows.length) return '';
++  const [checkIn, change, injury] = ['check-in', '', 'injury'].map(key=>rows.find(r=>key ? r.key === key : r.opens.startsWith('data-why')));
++  const said = checkIn && (checkIn.value !== 'Check in' ? checkIn.value.split(', ')[0].replace('None', 'No check-in') : checkIn.label), words = [said, change && change.value, injury && injury.value].filter(Boolean).join(' · ');
++  return '<div class="panel status"><button type="button" class="row tap" id="status-check-in" data-part="status-line" data-is="' + esc(words) + '" data-check-in aria-haspopup="dialog">' + icon('activity') + '<b class="main">' + esc(words) + '</b>' + icon('chevron-right', 's') + '</button></div>';
++}
++// The other two sections of its sheet: why the day changed, and the limits.
++export const sectionsHtml = () => shownRows.filter(r=>r.key !== 'check-in').map(r=>'<section class="status-section"><h3>' + (r.key === 'injury' ? 'Injury: ' + r.value : esc(r.label + ': ' + r.value)) + '</h3>' +
++  (r.key === 'injury' ? limitsListHtml() + '<button type="button" class="button" data-open-limits>Edit limits</button>' : reasonsHtml(r.key)) + '</section>').join('');
+ 
+ function checkInRow({ dateStr }, stored){
+   if(dateStr > todayStr) return null;   // it opens on the day
+diff --git a/js/ui/why.js b/js/ui/why.js
+index b95a33f..8631aa2 100644
+--- a/js/ui/why.js
++++ b/js/ui/why.js
+@@ -12,6 +12,7 @@ export function whyLine(key, words, paras, { safety, mark, title = words } = {})
+   keepReasons(key, title, paras);
+   return lineWithInfo(esc(words), key, esc(title), safety, mark);
+ }
++export const reasonsHtml = key => reasons[key].paras.map(p=>'<p>' + esc(p) + '</p>').join('');
+ export const whySheetHtml = key => '<div class="sheet-head"><div><h2 class="title-s" id="why-title" tabindex="-1">' + esc(reasons[key].title) + '</h2></div>' +
+   '<button type="button" class="round" data-way-out aria-label="Close">' + icon('x') + '</button></div>' +
+   '<div class="sheet-body" tabindex="0"><div>' + reasons[key].paras.map(p=>'<p>' + esc(p) + '</p>').join('') + '</div></div>';

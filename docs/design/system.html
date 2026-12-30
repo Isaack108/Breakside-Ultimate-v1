@@ -65,7 +65,7 @@ document.getElementById('page').innerHTML = `
   <div class="stack"><button class="button main">Start workout</button>
   <div class="wrap"><button class="button do">Save</button><button class="button">Edit</button><button class="button plain">Cancel</button><button class="button" disabled>Not yet</button><button class="link">Change today</button></div></div></section>
 <section><h2 class="title-s">Choices and fields</h2>
-  <div class="stack panel"><div class="ask-head"><h3>How do you feel?</h3><button class="link quiet">Skip</button></div>${picked(['Awful', 'Low', 'Okay', 'Good', 'Great'], 3)}
+  <div class="stack panel"><h3>How do you feel?</h3>${picked(['Awful', 'Low', 'Okay', 'Good', 'Great'], 3)}
   <label class="field"><span>What hurts? (optional)</span><input class="input" placeholder="Left heel"></label>
   <div class="wrap" style="gap:var(--space-6)"><span class="tick" role="checkbox" tabindex="0" aria-checked="false" aria-label="Not done">${icon('check', 's')}</span><span class="tick" role="checkbox" tabindex="0" aria-checked="true" aria-label="Done">${icon('check', 's')}</span><span class="tick next" role="checkbox" tabindex="0" aria-checked="false" aria-label="Next">${icon('check', 's')}</span></div></div></section>
 <section><h2 class="title-s">Notes and tags</h2>
@@ -78,6 +78,8 @@ document.getElementById('page').innerHTML = `
   <div class="stack"><div class="top"><button class="link" style="display:inline-flex">${icon('chevron-left')}Back</button><div class="top-right"><button class="round" aria-label="Synced">${icon('cloud-check')}</button><button class="round bad" aria-label="Sync error">${icon('alert-circle')}</button><button class="round avatar" aria-label="You"><span>A</span></button></div></div>
   <div><button class="row tap"><b class="main">Training goal</b><span class="quiet">Competitive</span>${icon('chevron-right', 's')}</button><button class="row tap"><b class="main">Rest day</b><span class="quiet">Auto</span>${icon('chevron-right', 's')}</button></div>
   <div class="tabs" role="tablist" aria-label="Example" style="position:static">${[['Today', 'circle-check'], ['Plan', 'calendar'], ['Progress', 'progress']].map(([name, shape], i) => '<button class="tab' + (i ? '' : ' active') + '" role="tab" aria-selected="' + !i + '">' + (i ? '' : '<i class="tab-mark"></i>') + icon(shape, 'l') + name + '</button>').join('')}</div></div></section>
+<section><h2 class="title-s">Status card</h2><p class="quiet">How the player or a day is doing, on any screen: <code>statusCardHtml</code> in <code>js/ui/status-card.js</code>. Only the rows that apply, and never a safety instruction.</p>
+  <div class="panel status">${[['activity', 'Check-in', 'Low, sore spot'], ['trending-down', 'Today', 'Only easy work'], ['bandage', 'Injury', '2 limits']].map(([shape, label, value]) => '<button class="row tap">' + icon(shape) + '<b class="main">' + label + '</b><span class="quiet">' + value + '</span>' + icon('chevron-right', 's') + '</button>').join('')}</div></section>
 <section><h2 class="title-s">Icons</h2><div class="wrap">${Object.keys(ICON_SHAPES).map(n => icon(n, 'l')).join('')}</div></section>
 <section><h2 class="title-s">Spaces and corners</h2><div class="spaces">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => '<div><i style="width:var(--space-' + n + ');height:var(--space-' + n + ')"></i>' + n + '</div>').join('')}</div></section>`;
 </script>

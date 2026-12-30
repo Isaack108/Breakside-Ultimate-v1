@@ -163,7 +163,14 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .row.tap .quiet { font-size:var(--text-m); text-align:right; }
 .row.tap .icon { color:var(--dim); }
 .row.tap:active { background:var(--surface); }
-:is(.inside, .sheet) .row.tap:active { background:var(--raised); }
+:is(.inside, .sheet, .status) .row.tap:active { background:var(--raised); }
+/* How the player and the day are: one card, whose rows all have the icon, the name, a short value and the arrow in the
+   same places. Built by status-card.js. A row grows only when a phone's larger text needs a second line */
+.status { padding:0; overflow:hidden; }
+.status > .row.tap { min-height:var(--tap); padding:var(--space-1) var(--space-3) var(--space-1) var(--space-4); }
+.status .main { flex:none; max-width:60%; }
+.status .quiet { flex:1; min-width:0; }
+@media (max-width:359px) { .row.tap .quiet { font-size:var(--text-s); } }
 
 /* ---------- the frame: header, tabs and pages ---------- */
 .top { position:relative; z-index:11; display:flex; align-items:center; gap:var(--space-2); min-height:var(--tap); margin-bottom:var(--space-4); }
@@ -300,31 +307,19 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .day-line, .day-acts > .link { background:var(--bg); }
 .day-acts { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2) var(--space-4); }
 .day-acts > .button.plain { background:var(--bg); box-shadow:inset 0 0 0 1px var(--edge), 0 0 0 var(--space-2) var(--bg); }
-/* The check-in: one question, and what can be answered */
-.ask-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); min-height:var(--tap); margin-top:calc(-1 * var(--space-3)); }
-.ask-head h3 { margin:0; font-weight:600; font-size:var(--text-m); outline-offset:var(--space-1); }
-.ask-head .link, .ask > .link { padding:0 var(--space-3); margin:0 calc(-1 * var(--space-3)); }
-.ask > .link { margin-bottom:calc(-1 * var(--space-3)); }
-/* Below the answers, so that they stay where the last ones were */
-.so-far { margin:var(--space-3) 0 0; font-size:var(--text-s); line-height:1.5; }
 .day-note { color:var(--ink); font-size:var(--text-s); line-height:1.5; }
 .day-facts { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); }
 .day-acts > .quiet { width:fit-content; margin:0; font-size:var(--text-s); }
 .day-note, .day-facts, .day-safety, .day-acts > .quiet { background:var(--bg); }
 /* No loose dots of the path between one note and the next */
 .day-note, .day-facts, .day-safety { box-shadow:0 0 0 var(--space-4) var(--bg); }
-.day-safety .urgent { margin-bottom:var(--space-2); font-weight:600; }
+/* The triangle is under the status card's icons, and the words under its labels */
+.day-safety { padding-left:var(--space-4); }
+.day-safety .caution, .day-safety .remark { gap:var(--space-4); }
+.urgent { font-weight:600; }
 .day-safety > :is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
 .day-safety > .why-line + .why-line { margin-top:0; }
-/* What the player is working around: one line, and the list on tap */
-.limits-card { margin-top:var(--space-2); padding-left:var(--space-3); border-radius:var(--radius-m); background:var(--surface); font-size:var(--text-s); }
-.limits-line { display:flex; align-items:center; }
-/* One line on the narrowest phones too */
-@media (max-width:359px){ .limits-line [data-limits-list] > .icon { display:none; } }
-.limits-line > [data-limits-list] { display:flex; flex:1; align-items:center; gap:var(--space-2); min-width:0; min-height:var(--tap); padding:0; border:0; background:none; color:var(--ink); font-size:var(--text-s); text-align:left; cursor:pointer; }
-.limits-line .icon { color:var(--dim); }
-.limits-line b { font-weight:600; }
-.limits-line > .link { min-width:var(--tap); padding:0 var(--space-3) 0 var(--space-1); }
+/* In You: what the player is working around */
 .limits-list { margin:0; padding:0 var(--space-3) var(--space-3) var(--space-5); line-height:1.6; }
 
 /* On the narrowest phones a smaller disc leaves the title its room */
@@ -398,7 +393,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .day-more { margin-top:var(--space-6); border-top:1px solid var(--line); }
 .day-more > .part:not(:last-child) { border-bottom:1px solid var(--line); }
 .day-more .row { min-height:56px; }
-.day-more > .part > .tap > .main { white-space:nowrap; }
+.day-more > .part > .tap > .main { flex:1 0 auto; white-space:nowrap; }
 .day-more > .row > .quiet { font-size:var(--text-m); text-align:right; }
 .day-more .main .quiet { display:block; font-weight:400; }
 .changes { margin-bottom:var(--space-4); padding:0 var(--space-4); }
@@ -539,7 +534,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .just-ticked .tick > .icon, .just-ticked .hp-checkbox > .icon { animation:spring-up var(--slow) var(--spring); }
 .just-ticked .tick, .just-ticked .hp-checkbox { animation:ring-out var(--glide) var(--ease); }
 .just-ticked .struck { animation:strike var(--slow) var(--ease); }
-.just-swapped .hp-ex-info, .sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .just-swapped > .day-acts > *, .just-swapped > .ask > *, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
+.just-swapped .hp-ex-info, .sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .status > .just-swapped > .quiet, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
 .just-opened > * > .turns, .just-opened > .turns { animation:turn-open var(--slow) var(--ease); }
 .just-closed > * > .turns, .just-closed > .turns { animation:turn-shut var(--slow) var(--ease); }
 .flying .day-end-disc { animation:across var(--flight) linear; }
