@@ -37,7 +37,7 @@ export function notesOf(d, r, facts){
   // When to stop comes first, in bold, so that a longer note can't bury it.
   const stop = text => text ? { html: tip, text: esc(text).replace(/^Stop[^.]*\./, '<b>$&</b>') } : null;
   return [gate ? { html: caution, text: esc(gate), gate: true } : null, stop(facts.stop), stop(facts.stopThrow),
-    facts.easedFor ? { html: caution, text: 'Lighter for your limit: ' + esc(facts.easedFor) } : null,
+    facts.easedFor ? { html: tip, text: 'Lighter for your limit: ' + esc(facts.easedFor) } : null,
     facts.warmUp ? { html: caution, text: esc(facts.warmUp) } : null,
     order && !isOrderOnly(order) ? { html: tip, text: esc(order) } : null].filter(Boolean);
 }

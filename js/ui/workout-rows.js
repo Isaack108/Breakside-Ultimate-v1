@@ -2,7 +2,7 @@
 // the chips and notes about the day. Shared by the Today and week views.
 import { COLOR_ORDER, COLORS, estMinutes, TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
-import { checklistCache, freezeDay, isDayLocked, logSet, overloadLog, setLogged, todayStr } from '../storage/state.js';
+import { checklistCache, freezeDay, logSet, overloadLog, setLogged, todayStr } from '../storage/state.js';
 import { playsOn, restingUp, sessionOn } from '../engine/calendar.js';
 import { onDay } from '../engine/equipment.js';
 import { isHardWork } from '../engine/hard-days.js';
@@ -78,7 +78,7 @@ function chipsHtml(d, withTime){
     html += chip('~' + estMinutes(d.rows) + ' min');
   }
   if(changesDay(d)){
-    html += chip([isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · '), icon('alert-triangle', 's'));
+    html += chip([isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · '), icon('trending-down', 's'));
   }
   return html + easingChips(d) + resultChips(d, comp);
 }
@@ -106,8 +106,7 @@ export const dayFactsHtml = d => onDay(d.dateStr, ()=>{
   // Left out where the day's name and line, or the practice on its path, already say it.
   const said = ['off', 'event', 'recovery', 'taper', 'pickup'].indexOf(kind) >= 0 || (kind === 'session' && d.status.source === 'manual');
   return (d.status.chipLabel && (!said || restComesFirst(d)) ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
-    (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) +
-    (isDayLocked(d.dateStr) ? chip('Workout kept', icon('lock', 's')) : '') + resultChips(d);
+    (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) + resultChips(d);
 });
 
 export function dayNoteText(d){
@@ -214,7 +213,7 @@ function rowsHtml(d, rows){
             (r.checked ? '<span class="struck">' + esc(r.ex.name) + '</span>' : esc(r.ex.name)) + '</div>' +
           '<div class="hp-ex-meta"><span class="hp-ex-dose">' + esc(shownVol) + (trimmedFrom ? ' (trimmed from ' + esc(trimmedFrom) + ')' : '') + '</span> · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? tip(r.orderNote) : '') +
-          (facts.easedFor ? caution('Lighter for your limit: ' + esc(facts.easedFor)) : '') +
+          (facts.easedFor ? tip('Lighter for your limit: ' + esc(facts.easedFor)) : '') +
           (facts.warmUp ? caution(facts.warmUp) : '') +
           (facts.stop ? tip(esc(facts.stop)) : '') +
           (facts.stopThrow ? tip(esc(facts.stopThrow)) : '') +

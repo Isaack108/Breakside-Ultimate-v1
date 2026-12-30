@@ -36,7 +36,8 @@ Put this at the top of `docs/plans/phase-4-<name>.md`. Keep it under a page, and
 - One obvious next action. Details on tap. Group with space before adding a line, and with a line before adding a box.
 - Use the pillars' real names (Speed, not Red), from the screen map's Names table.
 - Every pillar color comes with its icon and name. `pillarName()` and `pillarIcon()` do it, and nothing else may use the color.
-- Safety notes and warnings use `caution()` or `banner('caution', …)`: full-strength text, never quiet.
+- **Instructions stay visible, explanations go behind a tap** ([the owner's rule](../../../docs/specs/screen-map.md#owner-feedback-to-address)). `whyLine()` in `js/ui/why.js` draws a short line with an info button, whose sheet has the reasons. Never put behind it what prevents harm.
+- **The triangle is only for a real safety instruction:** `caution()`, `banner('caution', …)` or `whyLine` with `safety`, in full-strength text, never quiet. What the app changed, or news, uses `remark()` or `banner('info', …)`.
 - Write what the player does or sees, in plain words. A button and what follows it use the same word.
 - Motion is part of the design, not a finishing touch: the owner found the app static. Whatever changes moves from where it was to where it goes, and every tap gets an answer at once. Nothing fades in for decoration. Use `js/ui/motion.js` and `js/ui/haptics.js`, and add nothing that animates by itself.
 - Avoid identical cards, small all-caps labels, "A · B · C" strings, monospaced data, arrows on buttons, and one colored word in a heading.

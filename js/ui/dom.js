@@ -8,7 +8,7 @@ export const $ = (sel, ctx) => (ctx||root).querySelector(sel);
 export const $$ = (sel, ctx) => Array.from((ctx||root).querySelectorAll(sel));
 
 // ---------- toasts & choice dialog ----------
-const recentToasts = {}, TOAST_ICONS = { success: 'check', warn: 'alert-triangle', error: 'alert-triangle' };
+const recentToasts = {}, TOAST_ICONS = { success: 'check', warn: 'info-circle', error: 'alert-circle' };
 export function toast(msg, kind, ms, onTap){
   const text = String(msg);
   const now = Date.now();

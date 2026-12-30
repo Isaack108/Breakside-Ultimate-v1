@@ -88,6 +88,7 @@ const FILES = [
   'js/ui/parts-list.js',
   'js/ui/player-pages.js',
   'js/ui/player-sets.js',
+  'js/ui/why.js',
   'js/ui/player.js',
   'js/ui/progress.js',
   'js/ui/readiness.js',

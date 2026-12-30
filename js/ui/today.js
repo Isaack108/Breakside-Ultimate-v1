@@ -3,12 +3,11 @@ import { estMinutes, TRAINABLE } from '../data.js';
 import { addDays, esc, mondayOf, parseISODate } from '../util.js';
 import { metaGet, metaSet, storageAPI } from '../storage/local.js';
 import { activities, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
-import { practiceAdvice } from '../engine/check-in.js';
+import { practiceNotes, sessionName } from '../engine/check-in.js';
 import { tookHardNote } from '../engine/hard-days.js';
 import { limitsActive } from '../engine/limits.js';
-import { adviceFor, changesDay, hasUpperSpot, lowWeeksNote, saidPain } from '../engine/readiness.js';
-import { tookThrowsNote } from '../engine/throwing.js';
-import { returnNotes } from '../engine/time-away.js';
+import { adviceFor, changesDay, hasSoreSpot, hasUpperSpot, isEasyScale, isTrimmed, lowWeeksAdvice, lowWeeksNote, saidPain } from '../engine/readiness.js';
+import { throwsWait, tookThrowsNote } from '../engine/throwing.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, changeDay, loadWeekData, tickRows } from '../engine/week.js';
 import { askCheckIn, checkInRowHtml, dayForm, forgetAnswers, keepAnswers, mayLeave, wireCheckInRow } from './check-in-row.js';
@@ -17,8 +16,8 @@ import { carryOn, celebrate, dayEnd, dayEndHtml, hasStopped, isSkippedToday, kin
 import { dayStateButton, openDayState } from './day-state.js';
 import { dayLine, dayTitle } from './day-words.js';
 import { buzz, feelTap } from './haptics.js';
-import { banner, caution, cautionList, icon } from './icons.js';
-import { limitsBannerHtml } from './limits.js';
+import { caution, cautionList, icon } from './icons.js';
+import { limitsCardHtml, wireLimitsCard } from './limits.js';
 import { glideTo, watch } from './motion.js';
 import { showTab, updateTabBadge } from './panels.js';
 import { newVersionHtml, noticeSlotHtml, wireNotice } from './notices.js';
@@ -29,9 +28,10 @@ import { barbellsCardHtml, wireBarbells } from './lifting.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openTests, testDayHtml } from './tests.js';
 import { asksEasyWeek, postSeasonCardHtml, seasonCardHtml, wirePostSeason, wireSeasonCard } from './season.js';
-import { timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
+import { returnHtml, timeAwayCardHtml, timeAwayLinkHtml, wireTimeAway } from './time-away.js';
 import { isSwapped, openSubstitute } from './substitute.js';
 import { changeOpen, closePanels, dayViewDate, setChangeOpen, setDayViewDate } from './view.js';
+import { whyLine, wireWhys } from './why.js';
 import { dayFactsHtml, dayKeptNote, saveTypedSet } from './workout-rows.js';
 
 // ---------- render: Today (single-day) view ----------
@@ -95,21 +95,31 @@ async function nextSessionDay(dateStr){
 }
 const nextStop = found => found ? nextStopHtml(dayTitle(found.d, found.rows), nameOf(found.d.dateStr) + (found.d.session ? '' : ', about ' + estMinutes(found.rows) + ' min')) : '';
 
-// What changed the day, and what to watch for on it. Always in sight.
+// What to do about how the player is, in sight, and one line for whatever changed the day, with its reasons on tap.
+const sentences = text => text.split(/(?<=[.?]) (?=[A-Z])/);
+// Why the day is smaller: what the check-in or easing back leaves out, and what it goes by.
+function easedLine(d){
+  const { note, source } = d.readinessScale, [kind, ...effects] = readinessEffectText(d.readinessScale).split('. ');
+  const spot = isTrimmed(d) ? '' : hasSoreSpot(d) ? 'Around your sore spot' : 'Easy throwing only', easy = isEasyScale(d.readinessScale.scale);
+  // On an Easy day the title says so already.
+  const words = spot || (!easy ? 'Lighter day' : kindOfDay(d) === 'easy' ? 'Only easy work' : 'Easy day');
+  return whyLine('eased', words, [isTrimmed(d) ? '' : 'You get ' + kind + '.', ...effects.map(s=>s.replace(/\.?$/, '.')), ...(source === 'back' ? ['You are easing back, so the first days are smaller.'] : [note]),
+    source === 'answers' && d.dateStr >= todayStr && !restComesFirst(d) ? 'Your answers decide this. Change them, and the day changes with them.' : ''], { title: spot || (easy ? 'Easy day' : 'Lighter day') });
+}
 function safetyNotes(d, stored, week){
-  const { dateStr } = d, isToday = dateStr === todayStr, eased = changesDay(d) || hasUpperSpot(d), back = d.readinessScale.source === 'back';
-  const [kind, ...effects] = readinessEffectText(d.readinessScale).split('. ');
-  const ill = isToday && restComesFirst(d) ? '<div class="urgent">' + adviceHtml(stored) + '</div>' : '';
-  // Easing back has its own card, with the reasons.
-  return ill + (dateStr >= todayStr ? limitsBannerHtml() : '') +
-    (dateStr >= todayStr && week.lowWeeks ? banner('caution', lowWeeksNote(week.lowWeeks)) : '') +
-    [eased && stored.logged && !back ? caution('<b>This is ' + kind + '.</b> ' + effects.map(s=>s + '. ').join('') + esc(d.readinessScale.note)) : '',
-      eased && (back || !stored.logged) ? caution((d.readinessScale.source === 'back' ? 'Eased, so you get ' : 'Adjusted for ' + (isToday ? 'today\'s' : 'this day\'s') + ' check-in: ') + readinessEffectText(d.readinessScale) + '.') : '',
-      stored.logged && !ill ? adviceHtml(stored) : '',
-      isToday ? '' : returnNotes(d.back).map(n=>caution(esc(n))).join(''),
-      practiceAdvice(d) ? caution('<b>' + practiceAdvice(d) + '</b>') : '',
-      tookHardNote(d) ? caution(tookHardNote(d)) : '',
-      tookThrowsNote(d) ? caution(tookThrowsNote(d)) : ''].filter(Boolean).join('');
+  const { dateStr } = d, isToday = dateStr === todayStr, unwell = isToday && restComesFirst(d), low = dateStr >= todayStr ? week.lowWeeks : 0;
+  const ill = unwell ? '<div class="urgent">' + adviceHtml(stored) + '</div>' : '';
+  return ill + [!ill && stored.logged ? adviceHtml(stored) : '',
+    lowWeeksAdvice(low) ? caution('<b>' + lowWeeksAdvice(low) + '</b>') : '',
+    practiceNotes(d, unwell).map((n, i)=>whyLine('session-' + i, n.does, [n.more, n.why], { safety: n.safety, title: sessionName(d) })).join(''),
+    isToday ? '' : returnHtml(d.back),
+    // It says to wait for a day without pain, so all of it shows.
+    tookThrowsNote(d) && throwsWait(d) ? caution(tookThrowsNote(d)) : '',
+    changesDay(d) || hasUpperSpot(d) ? easedLine(d) : '',
+    low ? whyLine('low-weeks', 'Less conditioning this week', sentences(lowWeeksNote(low))) : '',
+    tookHardNote(d) ? whyLine('hard', d.tookLate ? 'Less work before the tournament' : 'No hard sprints, cuts or jumps', [tookHardNote(d)]) : '',
+    tookThrowsNote(d) && !throwsWait(d) ? whyLine('throws', d.throwsOff === 'post' ? 'No throwing today' : 'Easier throws', [tookThrowsNote(d)]) : '',
+    isToday ? limitsCardHtml() : ''].join('');
 }
 
 // The controls that change the day, behind one line until the change-day sheet replaces them.
@@ -225,6 +235,8 @@ export async function renderDay(){
     glideTo($('#day-feel', el));
   });
   wireCheckInRow(el, checkIn, renderDay);
+  wireWhys(el);
+  wireLimitsCard(el);
   const effortEl = $('#day-effort', el);
   if(effortEl) wireSteppers(effortEl, effort, async ()=>{ await saveSessionEffort(dateStr, effort.sessionRpe); });
 

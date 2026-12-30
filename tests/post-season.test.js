@@ -86,7 +86,8 @@ test('a practice keeps its warm-up without build-ups or landings, and one sessio
   const nordic = rows.find(r => r.ex.id === 'g1');
   assert.equal(nordic.ex.vol, '1x3-4 slow');
   assert.doesNotMatch(nordic.orderNote, /next session/);
-  assert.match(app.call('practiceAdvice', d), /season is over/);
+  assert.match(app.call('practiceAdvice', d), /keep it relaxed or skip it\. No sprinting, no layouts and no hucks/);
+  assert.match(app.call('practiceNotes', d)[0].why, /season is over/);
 });
 
 test('a day locked during the season, and a day swapped, hold nothing hard either', async () => {

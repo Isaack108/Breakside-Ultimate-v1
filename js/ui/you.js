@@ -15,7 +15,7 @@ import { equipmentSectionHtml, wireEquipmentSection } from './equipment.js';
 import { buzzCardHtml, canBuzz, wantsBuzz, wireBuzzCard } from './haptics.js';
 import { icon } from './icons.js';
 import { liftingStepsHtml, wireBarbells } from './lifting.js';
-import { limitsBannerHtml } from './limits.js';
+import { limitCount, limitsListHtml } from './limits.js';
 import { watch } from './motion.js';
 import { openPage } from './panels.js';
 import { phaseName, seasonSectionHtml, wireSeasonSection } from './season.js';
@@ -31,10 +31,7 @@ function goalValue(){
   const next = nextGoal(), name = key => GOALS.find(g=>g.key === key).label;
   return next ? name(next.goal) + ' from ' + formatShort(next.from) : name(goalOn(mondayOf(todayStr)));
 }
-function limitsValue(){
-  const L = limits(), n = Object.keys(L.areas).length + L.skipEx.length;
-  return limitsActive() ? n + ' set' : 'None';
-}
+const limitsValue = () => limitsActive() ? limitCount() + ' set' : 'None';
 
 function restDayHtml(){
   return '<div class="hp-ref-card">' +
@@ -55,7 +52,7 @@ function wireRestDay(el){
 function limitsHtml(){
   return '<div class="hp-ref-card">' +
     '<p>Hurt something? Mark what hurts rather than the diagnosis. Each area (top-speed sprinting, jumping, running, the main lifts, pulling and grip, throwing, catching) can be Full, Easier or Skip, and single exercises can be skipped by name. The plan works around it from today on.</p>' +
-    (limitsActive() ? limitsBannerHtml()
+    (limitsActive() ? limitsListHtml() + '<div class="hp-btn-row"><button class="hp-btn" data-open-limits>Edit limits</button></div>'
       : '<div class="hp-sub" style="margin-top:0">No limits set: you get the full plan.</div><div class="hp-btn-row"><button class="hp-btn" data-open-limits>Set limits</button></div>') + '</div>';
 }
 const pointLengthHtml = () => '<div class="hp-ref-card"><p>How long you are usually on the field for one point. It sets the length of Advanced intervals in-season.</p>' +

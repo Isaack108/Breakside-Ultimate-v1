@@ -128,6 +128,8 @@ const OFF_NOTES = {
 };
 // What a started or locked day says when its hard throwing no longer fits.
 export const tookThrowsNote = d => d.tookThrows && d.dateStr >= todayStr ? OFF_NOTES[d.throwsOff || (d.hardThrows ? 'step' : 'week')] : '';
+// Whether it says to wait for a day without pain.
+export const throwsWait = d => d.throwsOff === 'arm';
 
 // ---------- arm care ----------
 // What every throwing and arm-care card says.

@@ -77,6 +77,7 @@
 <link rel="modulepreload" href="js/ui/parts-list.js">
 <link rel="modulepreload" href="js/ui/player-pages.js">
 <link rel="modulepreload" href="js/ui/player-sets.js">
+<link rel="modulepreload" href="js/ui/why.js">
 <link rel="modulepreload" href="js/ui/player.js">
 <link rel="modulepreload" href="js/ui/progress.js">
 <link rel="modulepreload" href="js/ui/readiness.js">
@@ -214,7 +215,7 @@
 .hp-day-body { display:none; padding:0 16px 16px; }
 .hp-day.open .hp-day-body { display:block; }
 .hp-day-note { font-size:var(--text-s); color:var(--ink); padding:0 0 10px; line-height:1.5; }
-.hp-day-body > .caution, .hp-ref-card > .caution { padding:0 0 10px; }
+.hp-day-body > :is(.caution, .remark), .hp-ref-card > :is(.caution, .remark) { padding:0 0 10px; }
 
 .hp-ex-row { display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--line); }
 .hp-ex-info { flex:1; min-width:0; cursor:pointer; }
@@ -323,7 +324,7 @@
 .hp-readiness-btn-option { flex-direction:column; }
 .hp-readiness-buttons.stack { flex-direction:column; }
 .hp-readiness-buttons.stack .hp-readiness-btn-option { flex:none; align-items:flex-start; font-size:var(--text-m); text-align:left; padding:12px 16px; }
-.caution + .caution { margin-top:var(--space-2); }
+:is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
 .hp-advice { margin:0; padding-left:var(--space-4); }
 .hp-advice li { margin-bottom:var(--space-1); }
 .hp-trends { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-top:12px; }
@@ -401,7 +402,6 @@
 .hp-rest-bar.show ~ .hp-today-jump { bottom:calc(86px + env(safe-area-inset-bottom)); }
 
 /* Injuries & limits */
-.hp-limits-banner { align-items:center; }
 .hp-lim-intro { font-size:var(--text-s); line-height:1.55; color:var(--dim); margin:0 0 14px; }
 .hp-lim-group { font-size:var(--text-s); color:var(--dim); margin:16px 0 4px; }
 .hp-lim-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
@@ -575,6 +575,8 @@
   <div class="sheet" id="exercise-sheet" role="dialog" aria-modal="true" aria-labelledby="exercise-name"><div></div></div>
 
   <div class="sheet" id="player-sheet" role="dialog" aria-modal="true" aria-labelledby="player-sheet-name"><div></div></div>
+
+  <div class="sheet" id="why-sheet" role="dialog" aria-modal="true" aria-labelledby="why-title"><div></div></div>
 
   <div class="hp-modal" id="hp-choice-modal" role="dialog" aria-modal="true" aria-labelledby="hp-choice-title">
     <div class="hp-modal-content">

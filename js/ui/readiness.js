@@ -1,20 +1,20 @@
 // The check-in's questions and what it saves, shared by the row on Today (check-in-row.js) and the sheet.
-// The sheet asks everything at once for a day in Plan, or only the watch numbers and notes for Today.
+// The sheet asks everything at once: for a day in Plan, and to change a saved one on Today or add watch numbers.
 import { esc, parseISODate } from '../util.js';
 import { clearReadiness, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
 import { limitsActive } from '../engine/limits.js';
 import { answersInWords, changesDay, checkInAdvice, FEEL_WORDS, followUps, getReadinessScale, nextQuestion, opensLimits, SORE_WORDS } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { logCheckIn } from '../engine/week.js';
-import { dayForm, forgetAnswers } from './check-in-row.js';
-import { $, $$, toast } from './dom.js';
-import { caution, cautionList, icon } from './icons.js';
+import { dayForm, focusOnRow, forgetAnswers, sayCheckIn } from './check-in-row.js';
+import { $, $$, root, toast } from './dom.js';
+import { cautionList, icon, remark } from './icons.js';
 import { openLimitsEditor } from './limits.js';
 import { glideTo, watch } from './motion.js';
 import { rerenderActive } from './panels.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openReadinessDate, setOpenReadinessDate } from './view.js';
-import { extrasTitle, hasWatchNumbers, numbersName, scoreHelp, startOfLine, WATCH_FIELDS, watchBoxes, watchIsSet } from './watch-names.js';
+import { hasWatchNumbers, numbersName, scoreHelp, startOfLine, WATCH_FIELDS, watchBoxes, watchIsSet } from './watch-names.js';
 
 // ---------- the questions ----------
 // Two taps, plus one when soreness is 3 or lower and one when either answer is 1.
@@ -73,9 +73,7 @@ function watchHtml(state, dateStr){
   return '<p class="quiet">Charted in Progress. These numbers never change the plan: only your answers do.' + (watchIsSet() ? '' : ' Say which watch you have in <b>You</b> to see its own names here.') + '</p>' +
     boxes.map(number).join('');
 }
-const noteHtml = (state, titled) => '<label class="field"><span' + (titled ? ' class="sr-only"' : '') + '>Notes</span><textarea class="input" data-rf="note" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea></label>';
-// With no boxes the sheet's own title is already "Notes".
-export function extrasHtml(state, dateStr){ const numbers = watchHtml(state, dateStr); return numbers + noteHtml(state, !numbers); }
+const noteHtml = state => '<label class="field"><span>Notes</span><textarea class="input" data-rf="note" maxlength="1000" placeholder="Energy, niggles, what went well…">' + esc(state.note) + '</textarea></label>';
 export function readinessFormHtml(state, dateStr = todayStr){
   const numbers = watchHtml(state, dateStr);
   return '<div class="fields" data-rf="questions">' + questionsHtml(state) + '</div>' +
@@ -92,7 +90,7 @@ function wireReadinessForm(ctx, state){
     if(waiting === 'feel' || waiting === 'freshness'){ p.innerHTML = '<span class="quiet">Two taps set the day. With no check-in you get the full session.</span>'; return; }
     const band = getReadinessScale(Object.assign({}, state, {logged:true}));
     const says = '<b>You get ' + readinessEffectText(band) + '.</b>';
-    p.innerHTML = (changesDay({ readinessScale: band }) || band.upper ? caution(says) : says) + adviceHtml(state);
+    p.innerHTML = (changesDay({ readinessScale: band }) || band.upper ? remark(says) : says) + adviceHtml(state);
   };
   wireSteppers(ctx, state);
   const wireQuestions = ()=> $$('[data-q]', box).forEach(btn=>{
@@ -131,29 +129,32 @@ export async function saveCheckIn(dateStr, state, redraw){
 export const CLEAR_CHECK_IN = 'Clear this day\'s check-in, with its numbers, notes and session effort?';
 
 // ---------- the sheet ----------
-// With `only` it holds the watch numbers and notes of a day that has its answers, and saves nothing else.
-export function renderReadinessModal(only = false){
+export function renderReadinessModal(){
   const modal = $('#hp-readiness-modal'), dateStr = openReadinessDate;
   if(!dateStr) return;
-  const opener = document.activeElement, state = readinessState(readinessCache[dateStr]), body = $('#hp-readiness-body'), clear = $('#hp-readiness-clear');
+  const opener = document.activeElement, stored = readinessCache[dateStr] || {}, state = readinessState(stored), body = $('#hp-readiness-body'), clear = $('#hp-readiness-clear');
   const opened = Object.assign({}, state), title = $('#hp-readiness-title');
-  title.textContent = only ? extrasTitle(state, dateStr) : 'Check-in';
   $('#hp-readiness-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
-  body.innerHTML = only ? '<div class="fields">' + extrasHtml(state, dateStr) + '</div>'
-    : readinessFormHtml(state, dateStr);
+  body.innerHTML = readinessFormHtml(state, dateStr);
   body.scrollTop = 0;
   wireReadinessForm(body, state);
 
   const close = ()=>{ modal.classList.remove('open'); setOpenReadinessDate(null); if(opener && opener.isConnected) opener.focus({ preventScroll:true }); };
   // Half a check-in on Today is out of date after this.
-  const done = async ()=>{ if(!only && dayForm.date === dateStr) forgetAnswers(); close(); await rerenderActive(); };
+  const done = async said =>{
+    const fromRow = opener && opener.id === 'day-feel-line';
+    if(dayForm.date === dateStr) forgetAnswers();
+    close();
+    await rerenderActive();
+    if(said) sayCheckIn(dateStr, getReadinessScale(readinessCache[dateStr]));
+    if(fromRow) focusOnRow(root);
+  };
   $('#hp-readiness-save').onclick = async (e)=>{
     e.stopPropagation();
-    if(only){ await logCheckIn(dateStr, withExtras(readinessCache[dateStr], state, opened)); await done(); }
-    else if(!await saveCheckIn(dateStr, state, done)) return;
-    toast(only ? 'Saved.' : 'Check-in saved.', 'success');
+    if(!await saveSheet(dateStr, state, opened, !!stored.logged, done)) return;
+    toast('Check-in saved.', 'success');
   };
-  clear.style.display = only || !(readinessCache[dateStr] || {}).logged ? 'none' : '';
+  clear.style.display = stored.logged ? '' : 'none';
   clear.onclick = async (e)=>{
     e.stopPropagation();
     if(!confirm(CLEAR_CHECK_IN)) return;
@@ -167,5 +168,12 @@ export function renderReadinessModal(only = false){
   modal.onkeydown = (e)=>{ if(e.key === 'Escape') leave(); };
   modal.classList.add('open');
   title.focus({ preventScroll:true });
-  if(only && state.note && !hasWatchNumbers(state)) body.scrollTop = body.scrollHeight;   // *Edit note*
+}
+// A saved check-in whose answers weren't touched gets only its new numbers and note, and asks nothing again.
+export async function saveSheet(dateStr, state, opened, wasLogged, done){
+  const now = readinessCache[dateStr], changed = !wasLogged || !(now && now.logged) || Object.keys(QUESTIONS).some(k=>state[k] !== opened[k]);
+  if(changed) return saveCheckIn(dateStr, withExtras(withAnswers(now, state), state, opened), ()=>done(true));
+  await logCheckIn(dateStr, withExtras(now, state, opened));
+  await done();
+  return true;
 }

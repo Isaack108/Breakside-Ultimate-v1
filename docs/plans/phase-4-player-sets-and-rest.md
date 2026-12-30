@@ -62,6 +62,15 @@
 
 A rest went on after a check-in with pain on Today, because only the player looked at the day again. Now Today and Plan do too, and so does the timer itself right before it beeps. Also fixed: *Undo* named one thing and undid another, *Resume* and a reload left the lift in progress, a skipped range still asked for sets, a finished range said six of six, *Undo* after unticking crashed, and the sound didn't come back after a reload.
 
+## What the owner asked to change
+
+On 2026-12-30, after the first preview: [points 4 to 13](../specs/screen-map.md#owner-feedback-to-address). This pull request answers 4 to 8, all on Today, and writes down 9 to 13 for Plan. The choices within them are in [decisions](../decisions.md#instructions-stay-in-sight-and-explanations-are-a-tap-away).
+
+- `js/ui/why.js` (new): a line with an info button, and its sheet.
+- `practiceNotes` in `js/engine/check-in.js` splits the practice advice into what always shows, what helps, and why. Plan still shows the first two as one text.
+- `returnNotes` in `js/engine/time-away.js` splits into how far along easing back is and what has to wait. Only the second has the triangle.
+- No plan, score or saved field changes.
+
 ## Tests
 
 - **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.

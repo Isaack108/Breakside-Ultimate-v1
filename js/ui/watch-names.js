@@ -57,9 +57,6 @@ export const scoreHelp = dateStr => { const w = watchOn(dateStr); return w.names
 // 'Garmin numbers', or 'watch numbers'. Oura makes a ring, so a brand is never called a watch.
 export const numbersName = dateStr => { const w = watchOn(dateStr); return (w.names ? w.label : 'watch') + ' numbers'; };
 export const startOfLine = text => text.charAt(0).toUpperCase() + text.slice(1);
-// The link beside a day's check-in, and the title of the sheet it opens.
-export const extrasWords = (r, dateStr) => hasWatchNumbers(r) ? 'Edit ' + numbersName(dateStr) : r.note ? 'Edit note' : watchBoxes(r, dateStr).length ? 'Add ' + numbersName(dateStr) : 'Add note';
-export const extrasTitle = (r, dateStr) => watchBoxes(r, dateStr).length ? startOfLine(numbersName(dateStr)) + ' and notes' : 'Notes';
 // The brand's name for a chart that starts on a day, or '' for the chart's own.
 export const brandName = (key, firstDay) => nameIn(watchOn(firstDay), key) || '';
 

@@ -6,6 +6,17 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Instructions stay in sight, and explanations are a tap away
+
+The owner asked for this on 2026-12-30, about the preview of Phase 4's thirteenth pull request ([the points](specs/screen-map.md#owner-feedback-to-address)). It applies to every screen from now on. The details below are our judgment. **Waiting for the owner's yes.**
+
+- **A line says what to do or what changed, and an info button beside it opens a sheet with the reasons.** `whyLine` in `js/ui/why.js` draws both.
+- **What prevents harm is never behind the button.** Medical advice stays in full. So do "warm up fully", "no layouts" and, for a sore leg, "no sprinting, jumping or cutting", which makes those practice lines longer than the owner's example. "Tell your captain" is behind it. With a sore arm, "No hucks or pulls. Stop throwing if your shoulder or elbow hurts" shows beside the practice line. After three low weeks, "see a clinician" shows. A player who is ill or in pain reads "or stay home" without a tap; after a plain Easy check-in it is in the sheet.
+- **The triangle is only for safety instructions.** "Lighter for your limit", missed sessions, a heavy game week and problems with an event's dates have an info circle or no icon. A failed sync and other errors have a circle with an exclamation mark.
+- **The injury line counts areas and skipped exercises.** It is on Today's own day only. Until PR 16, Plan shows no limits.
+- **Tapping a saved check-in opens the sheet,** with the answers, watch numbers, a note and *Clear*. The first check-in still happens in place. If only a number or the note changes, nothing else is saved again.
+- **"Workout kept" is gone from Today.** It showed on a day the player had chosen to keep with *Keep this workout*. The lock beside that control, in Plan and under *Change today*, says the same.
+
 ### Lifts and sprints go set by set, and the screen becomes the rest timer
 
 Decided 2026-12-29, in Phase 4's thirteenth pull request ([plan](plans/phase-4-player-sets-and-rest.md)). Our judgment, within the [screen map](specs/screen-map.md#session-player). **Waiting for the owner's yes.**
@@ -150,7 +161,7 @@ Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-
 - ***You* is a list that shows each setting as it is now.** A row opens a page. The screen map has rows for a name, watch, theme and sounds, which come when there is something behind them.
 - **The phone's Back closes a page, not the app.** It closes a sheet over that page first. Over a tab, the exercise sheet and the limits close with it as well. The other sheets there still close only from their buttons, until their own pull requests.
 - **Each open page is one entry in the browser's history,** with no address of its own. After a reload the page opens again, so Back always does something.
-- **The sync icon has four shapes,** so its color is never the only sign. A crossed-out cloud, for data on one device only, is quiet: using no account is fine. The triangle is only for something the player has to do.
+- **The sync icon has four shapes,** so its color is never the only sign. A crossed-out cloud, for data on one device only, is quiet: using no account is fine. Something the player has to do had a triangle, and since 2026-12-30 has a [circle with an exclamation mark](#instructions-stay-in-sight-and-explanations-are-a-tap-away).
 - **Effort is reps left, not RPE.** It is the same scale: RPE counts reps left from 10. Carries and medicine-ball throws have no reps to stop short of, so theirs is "out of 10". The planner keeps its RPE labels.
 - **When something lowers the effort, only the lower one shows.** Showing both let a player pick the harder one. The day's list used to leave it out after a low check-in.
 - **"Deload" is "lighter week" and "taper" is "resting up".** Weeks that are light for another reason got other words, so one name means one thing. A *Lighter day* is still from a check-in, and the guide says how they differ.
@@ -159,7 +170,7 @@ Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-
 - **On a page, *Back* stays in reach and messages show below it.** A message used to cover it for up to 8 seconds.
 - **The day's date opens the date picker,** so the box that showed the date twice is gone.
 - **The privacy page leads back to the page the player left.** It has no script, so the open tab remembers the page until then. Nothing is saved for later.
-- **Signed out by itself shows the triangle with no signal too,** because nothing uploads until the player signs in again.
+- **Signed out by itself shows the warning icon with no signal too,** because nothing uploads until the player signs in again.
 - **A test and the screen check look for the old names,** from one list in `tests/old-names.mjs`.
 
 ### The real parts move, and one switch stops them all
@@ -183,7 +194,7 @@ Decided 2026-12-27, in Phase 4's third pull request ([plan](plans/phase-4-design
 - **Every color, text size, corner and duration is in `css/tokens.css`,** for the dark and light themes. A test fails on one anywhere else.
 - **Text is Instrument Sans, and titles and numbers are Big Shoulders,** as in direction A. The smallest text is 13 px.
 - **Teal means "do this", "chosen" or "done".** Green and blue did part of that before, and both are pillar colors.
-- **Warnings and safety notes are full-strength white with a triangle,** not orange or blue. Orange means Strength. White is also the easiest to read in the sun.
+- **Safety notes are full-strength white with a triangle,** not orange or blue. (Since 2026-12-30 [nothing else has the triangle](#instructions-stay-in-sight-and-explanations-are-a-tap-away).) Orange means Strength. White is also the easiest to read in the sun.
 - **One function draws a pillar color, and it always adds the icon and the name.** A pillar color is never a background or a tint, because two pale tints look the same.
 - **The pillar shades were searched for by computer,** for contrast and for color-blind sight. Prevention and Orange went from 8 to 13 apart, and Skill and Blue from 4 to 14 (CIEDE2000). Red and Orange went from 16 to 11, now the closest pair.
 - **How hard a game is shows as bars, not as a color.** Green, blue, orange and red already mean pillars.

@@ -187,7 +187,7 @@ test('a sore spot says what to do at practice', async () => {
   assert.equal(await advice(FULL), '');
   assert.match(await advice(SPOT), /throw and walk through only.*no sprinting, jumping or cutting/i);
   assert.match(await advice(LIGHTER_SPOT), /no sprinting, jumping or cutting/i);
-  assert.match(await advice(EASY_SPOT), /stay home/i);
+  assert.match(await advice(EASY_SPOT), /throw and walk through only.*staying home is fine/i);
 });
 
 // ---------- removed for good ----------

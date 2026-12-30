@@ -82,6 +82,10 @@ a { color:var(--accent); }
 .notice > .row .icon { transition:transform var(--slow) var(--ease); }
 .notice > .row[aria-expanded="true"] .icon { transform:rotate(180deg); }
 .notice-body { background:var(--bg); padding-bottom:var(--space-4); font-size:var(--text-s); line-height:1.5; }
+/* A question that fits on one line, with its answer beside it */
+.prompt { display:flex; align-items:center; gap:0 var(--space-3); min-height:var(--tap); font-size:var(--text-s); }
+.prompt > * { background:var(--bg); }
+.prompt > .round { margin-left:auto; margin-right:calc(-1 * var(--space-3)); }
 .notice-body p { margin:0 0 var(--space-3); color:var(--ink); }
 
 /* ---------- choices ---------- */
@@ -201,8 +205,16 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* ---------- notes ---------- */
 /* A warning or a safety note: always --ink, with the triangle, and never under --text-s */
 .caution { display:flex; align-items:flex-start; gap:var(--space-2); color:var(--ink); font-size:var(--text-s); line-height:1.5; text-wrap:pretty; }
-.caution > div { min-width:0; }
-.caution .icon { margin-top:1px; }
+/* Any other note. The triangle is only for safety, so this has the info circle */
+.remark { display:flex; align-items:flex-start; gap:var(--space-2); color:var(--ink); font-size:var(--text-s); line-height:1.5; text-wrap:pretty; }
+:is(.caution, .remark) > div { min-width:0; }
+:is(.caution, .remark) > .icon { margin-top:2px; }
+.remark > .icon { color:var(--dim); }
+/* One line, with the reasons behind its info button */
+.why-line { align-items:center; min-height:var(--tap); }
+.why-line > .icon { margin-top:0; }
+.why-line b { font-weight:600; }
+.why-line > .round { flex:none; margin-left:calc(-1 * var(--space-2)); }
 /* The same, or news, in a box across the screen. The icon says which */
 .banner { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-3) var(--space-4); margin-bottom:var(--space-3); border-radius:var(--radius-m); background:var(--surface); color:var(--ink); font-size:var(--text-s); line-height:1.5; }
 .banner > span { flex:1; min-width:0; }
@@ -236,6 +248,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .sheet-body { flex:1 1 auto; min-height:0; padding:var(--space-2) var(--space-5) var(--space-6); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .sheet-body > * + * { margin-top:var(--space-6); }
 .sheet-body p { margin:var(--space-1) 0 0; line-height:1.5; }
+#why-sheet p + p { margin-top:var(--space-3); }
 .sheet-body p .pillar { display:inline; }   /* it starts a sentence */
 .sheet-body p .pillar .icon { margin-right:var(--space-1); }
 .sheet-foot { position:relative; flex:none; display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-2); padding:var(--space-3) var(--space-5) var(--space-3); border-top:1px solid var(--line); }
@@ -295,8 +308,18 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* No loose dots of the path between one note and the next */
 .day-note, .day-facts, .day-safety { box-shadow:0 0 0 var(--space-4) var(--bg); }
 .day-safety .urgent { margin-bottom:var(--space-2); font-weight:600; }
-.day-safety > .caution + .caution { margin-top:var(--space-2); }
-.day-safety > .banner:last-child { margin-bottom:0; }
+.day-safety > :is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
+.day-safety > .why-line + .why-line { margin-top:0; }
+/* What the player is working around: one line, and the list on tap */
+.limits-card { margin-top:var(--space-2); padding-left:var(--space-3); border-radius:var(--radius-m); background:var(--surface); font-size:var(--text-s); }
+.limits-line { display:flex; align-items:center; }
+/* One line on the narrowest phones too */
+@media (max-width:359px){ .limits-line [data-limits-list] > .icon { display:none; } }
+.limits-line > [data-limits-list] { display:flex; flex:1; align-items:center; gap:var(--space-2); min-width:0; min-height:var(--tap); padding:0; border:0; background:none; color:var(--ink); font-size:var(--text-s); text-align:left; cursor:pointer; }
+.limits-line .icon { color:var(--dim); }
+.limits-line b { font-weight:600; }
+.limits-line > .link { min-width:var(--tap); padding:0 var(--space-3) 0 var(--space-1); }
+.limits-list { margin:0; padding:0 var(--space-3) var(--space-3) var(--space-5); line-height:1.6; }
 
 /* On the narrowest phones a smaller disc leaves the title its room */
 @media (max-width:359px) {
@@ -334,7 +357,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .line:has(+ .line-notes:not(:empty)), .line:has(+ .line-notes:not(:empty)) .line-open { min-height:52px; }
 .line-notes:not(:empty) { margin-top:calc(-1 * var(--space-1)); padding-bottom:var(--space-3); }
 .line-notes > * { margin:0 0 var(--space-1); }
-.line-notes .caution + .caution { margin-top:0; }
+.line-notes :is(.caution, .remark) + :is(.caution, .remark) { margin-top:0; }
 .inside { margin-bottom:var(--space-4); padding:var(--space-4); border-radius:var(--radius-m); background:var(--surface); }
 .inside > p { margin:0 0 var(--space-4); font-size:var(--text-s); line-height:1.5; }
 .inside > div + div { margin-top:var(--space-5); }

@@ -9,10 +9,9 @@ const ALL = ['watchScore', 'sleep', 'hrv', 'restingHr', 'avgStress'];
 const GENERAL = ['Watch score', 'Sleep last night', 'Overnight HRV', 'Resting heart rate', 'Average stress'];
 const open = (watch, day = MON) => openApp({ now: day + 'T09:00', seed: { settings2: { ...SETTINGS, ...(watch !== undefined && { watch }) } } });
 const since = (is, from = null, on = '2026-03-01') => ({ is, from, on, was: null });
-const sheet = (app, values = {}, date = MON) => app.call('extrasHtml', app.call('readinessState', { logged: true, feel: 4, freshness: 4, ...values }), date);
+const sheet = (app, values = {}, date = MON) => app.call('readinessFormHtml', app.call('readinessState', { logged: true, feel: 4, freshness: 4, ...values }), date);
 const boxes = html => Array.from(html.matchAll(/<div class="field"><span>([^<]+)<\/span><div class="hp-stepper[^>]*data-stepper="(\w+)"/g), m => [m[2], m[1]]);
 const names = html => boxes(html).map(b => b[1]);
-const link = (app, values, date = MON) => app.call('extrasWords', { logged: true, ...values }, date);
 const charts = html => Object.fromEntries(Array.from(html.matchAll(/data-measure="(\w+)"><figcaption><span>([^<]+)/g), m => [m[1], m[2]]));
 
 test('each watch has its own names, and no box for a number it does not give', async () => {
@@ -36,8 +35,6 @@ test('with no watch there are only notes', async () => {
   assert.deepEqual(boxes(html), []);
   assert.match(html, /<textarea/);
   assert.doesNotMatch(html, /plan|Progress|atch/);
-  assert.deepEqual([link(app, {}), link(app, { note: 'Bus' })], ['Add note', 'Edit note']);
-  assert.equal(app.call('extrasTitle', {}, MON), 'Notes');
   assert.doesNotMatch(app.call('readinessFormHtml', app.call('readinessState', {}), MON), /<details|atch/);
 });
 
@@ -51,21 +48,17 @@ test('until it is set, and with one the app does not know, every box has its gen
   assert.doesNotMatch(sheet(await open(since('other'))), /<b>You<\/b>/, 'once it is set, nothing asks');
 });
 
-test('the link, the sheets and the list name the brand', async () => {
+test('the check-in sheet and the list name the brand', async () => {
   const app = await open(since('oura'));
-  assert.deepEqual([link(app, {}), link(app, { note: 'Bus' }), link(app, { sleep: 7 })], ['Add Oura numbers', 'Edit note', 'Edit Oura numbers']);
-  assert.equal(app.call('extrasTitle', {}, MON), 'Oura numbers and notes');
   assert.match(app.call('readinessFormHtml', app.call('readinessState', {}), MON), /Oura numbers \(optional\)<\/summary>/);
   assert.match(app.run('listHtml()', 'listHtml'), /data-value="watch">Oura</);
-  const other = await open(since('other'));
-  assert.deepEqual([link(other, {}), other.call('extrasTitle', {}, MON)], ['Add watch numbers', 'Watch numbers and notes']);
+  assert.match(sheet(await open(since('other'))), /Watch numbers \(optional\)<\/summary>/);
 });
 
 test('a saved number always has its box, under a general name if the watch has none', async () => {
   assert.deepEqual(boxes(sheet(await open(since('whoop')), { avgStress: 30 })).pop(), ['avgStress', 'Average stress']);
   const app = await open(since('none')), html = sheet(app, { watchScore: 0, sleep: 7 });
   assert.deepEqual(names(html), ['Watch score', 'Sleep last night']);
-  assert.deepEqual([link(app, { sleep: 7 }), app.call('extrasTitle', { sleep: 7 }, MON)], ['Edit watch numbers', 'Watch numbers and notes']);
 });
 
 test('a change names the days from then on, and no number gets another brand\'s name', async () => {
@@ -91,7 +84,6 @@ test('a day that already has numbers keeps their names when the watch changes', 
   await app.call('chooseWatch', 'oura');
   assert.equal(app.stored('settings2').watch.from, TUE);
   assert.equal(names(sheet(app, { watchScore: 71 }))[0], 'Watch score');
-  assert.equal(link(app, { watchScore: 71 }), 'Edit watch numbers');
   assert.match(app.run('listHtml()', 'listHtml'), /data-value="watch">Oura</);
   assert.match(app.run('YOU_PAGES.watch.html()', 'YOU_PAGES'), /This starts tomorrow/);
 });

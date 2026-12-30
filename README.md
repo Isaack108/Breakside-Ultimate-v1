@@ -286,7 +286,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 | Cloud with a check | Saved in your account |
 | Cloud with an arrow | On its way, or waiting for a signal |
 | Cloud crossed out | On this device only |
-| Red triangle | Something needs you |
+| Red circle with an exclamation mark | Something needs you |
 
 ## How hard a practice or game is
 
@@ -551,7 +551,7 @@ fold to one line, such as *Low, barely sore*, and the workout below changes to f
 | Awful, or very sore, or both low and sore | An **Easy** day |
 
 - **Tapped the wrong one?** **Back** goes to the question before. Once it is saved, tap the line to
-  answer again or to **Clear check-in**.
+  answer again, add watch numbers or a note, or **Clear check-in**.
 - **Skip** closes it for the day and leaves the day as planned. Tap **How do you feel?** if you
   change your mind.
 
@@ -569,8 +569,8 @@ If you have one sore spot or pain today, your [injury limits](#injuries-and-limi
 after you save, unless you already have some set. Mark what hurts if it may last past
 today, or tap Cancel.
 
-**Add watch numbers,** beside the line, is optional, and takes a note too. Say what you wear in *You*, under
-**Watch**, and the boxes use the names in its app:
+**Watch numbers** are optional, and so is a note. Both are in the check-in sheet: tap the line that says what you
+answered. Say what you wear in *You*, under **Watch**, and the boxes use the names in its app:
 
 | Watch | Its 0–100 score | The other boxes |
 |---|---|---|
@@ -687,8 +687,8 @@ on Skip.
 Limits apply from today on, including a workout you have already started;
 finished days keep what they had. Whatever you have ticked stays ticked, even if you
 then say it hurts. Undo a limit and today's exercises come back, unless you have
-already done the ones that stood in for them. A banner on Today and the week shows what
-you are working around until you clear it. If pain lasts more than a week or
+already done the ones that stood in for them. One line on Today, *Working around an injury*, says
+how many limits you have until you clear them. Tap it for the list, or **Edit** to change them. If pain lasts more than a week or
 two or keeps getting worse, see a physio or doctor.
 
 ## Lifting in Foundation and Build

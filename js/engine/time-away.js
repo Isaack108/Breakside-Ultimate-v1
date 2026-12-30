@@ -264,30 +264,36 @@ export function easedWeeks(){
 
 // ---------- in words ----------
 const percentOf = share => Math.round(share * 100) + '%';
-// What easing back does to a day, one sentence for each part that applies.
-export function returnNotes(back){
+// What easing back does to a day, one sentence for each part that applies: first how far along it is, then what
+// has to wait, and for what.
+export const returnNotes = back => returnProgress(back).concat(returnWaits(back));
+export function returnProgress(back){
   if(!back) return [];
   const out = [];
-  const noRuns = !firstRuns();
   if(back.level) out.push(back.ill ? (back.level === 'easy' ? 'First day back after being ill: Easy.' : 'Second day back after being ill: Lighter.') + ' Tick something each day you train, practices included, so the plan moves on.' : 'First day back: Lighter.');
   if(back.weeks) out.push('Easing back, week ' + (back.week + 1) + ' of ' + back.weeks + ': about ' + percentOf(back.share) + ' of the sets, with lighter weights than last time.' +
     ' Tick what you do: a week counts once you have trained on two days.' +
     (back.hard ? ' All-out sprints come after this week.' : ' Hard work waits' + (back.week + 1 < HARD_FROM[back.weeks] ? '.' : ' until next week.')));
-  if(back.post) return out;
+  if(back.passed && !back.post) out.push('Your landing check was clean. Harder jumps come back tomorrow' + (back.hard ? '.' : ', once the rest of your plan allows them.'));
+  return out;
+}
+export function returnWaits(back){
+  if(!back || back.post) return [];
+  const out = [], noRuns = !firstRuns();
   if((back.hurt || back.wait) && noRuns) out.push('Hard cuts, jumps and all-out sprints wait for accelerations, which your limits leave out for now.');
   else if(back.hurt) out.push('Hard cuts, jumps and all-out sprints wait until walking, jogging and then your accelerations are pain-free. Tick the accelerations once they are.');
   else if(back.wait) out.push('Do one acceleration session first. Then hard cuts, jumps and all-out sprints return.');
-  if(back.passed) out.push('Your landing check was clean. Harder jumps come back tomorrow' + (back.hard ? '.' : ', once the rest of your plan allows them.'));
-  else if(back.stillUnclean) out.push('Your last landing check wasn\'t clean' + (!back.smallLandings ? ', so from tomorrow landings are low and on two feet' : back.noOneLeg ? ', so landings stay low and on two feet for now' : ', so landings stay short') + '. Harder jumps, jump catches and layouts wait for a clean one. Retest on a speed day from ' + formatShort(back.checkFrom) + '.');
+  if(back.passed) return out;
+  if(back.stillUnclean) out.push('Your last landing check wasn\'t clean' + (!back.smallLandings ? ', so from tomorrow landings are low and on two feet' : back.noOneLeg ? ', so landings stay low and on two feet for now' : ', so landings stay short') + '. Harder jumps, jump catches and layouts wait for a clean one. Retest on a speed day from ' + formatShort(back.checkFrom) + '.');
   else if(back.noJumps && !back.weeks) out.push((isAdvanced() ? 'Reactive' : 'Harder') + ' jumps wait for a new landing check, on ' + formatShort(back.checkFrom) + ' or later. Log it in Progress.');
   return out;
 }
-// What to do at a practice or game while easing back.
-export function returnPracticeAdvice(back){
-  if(!back) return '';
-  if(back.hurt) return 'Practice or game today: tell your captain. No sprinting, jumping or hard cutting until your accelerations are pain-free.';
-  if(back.post) return 'Practice or game today: your season is over, so keep it relaxed or skip it. No sprinting, no layouts and no hucks.';
-  if(!back.weeks || back.hard) return '';
-  return 'Practice or game today: warm up fully, tell your captain you are just back, ' +
-    (back.share < 0.8 ? 'sit out about ' + (back.share > 0.5 ? 'a third' : 'half') + ', and no layouts.' : 'and no layouts yet.');
+// What to do at a practice or game while easing back, for practiceNotes in check-in.js, or null.
+export function returnPracticeNote(back){
+  if(!back) return null;
+  if(back.hurt) return { does: 'no sprinting, jumping or hard cutting until your accelerations are pain-free', more: 'Tell your captain.', why: 'Walking comes first, then jogging, then accelerations.' };
+  if(back.post) return { does: 'keep it relaxed or skip it. No sprinting, no layouts and no hucks', more: '', why: 'Your season is over, and these weeks are for recovering from it.' };
+  if(!back.weeks || back.hard) return null;
+  return { does: 'warm up fully, ' + (back.share < 0.8 ? 'sit out about ' + (back.share > 0.5 ? 'a third' : 'half') + ', and no layouts' : 'and no layouts yet'), more: 'Tell your captain you are just back.',
+    why: 'A full practice or game would be a big step up from what you have done lately.' };
 }

@@ -49,6 +49,8 @@ const on = day => ({ now: day + 'T17:10:00' });
 
 const tap = selector => page => page.locator(selector).first().click();
 const say = (question, answer) => tap('#day-feel [data-q="' + question + '"][data-v="' + answer + '"]');
+// The saved check-in's sheet, down to its watch numbers and note.
+const watchBox = async page => { await page.click('#day-feel-line'); const box = page.locator('#hp-readiness-body details:not([open]) summary'); if(await box.count()) await box.click(); await page.locator('#hp-readiness-body textarea').scrollIntoViewIfNeeded(); };
 const readNotice = tap('[data-role="notice"]');
 const steps = (...list) => async page => { for(const step of list) await step(page); };
 // The main button ignores a tap in the first half second after its words change.
@@ -107,6 +109,11 @@ const SCREENS = [
   { name: 'today-set-logged', go: steps(open('orange'), tap('[data-stepper="w"] [data-delta="1"]'), tap('[data-role="load-save"]')) },
   { name: 'today-lighter', seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }) },
   { name: 'today-easy-with-limits', seed: { ...checkIn({ feel: 1, freshness: 2, soreWhere: 'leg', cause: 'neither' }), settings2: { ...PLAYER.settings2, limits: LIMITS } } },
+  { name: 'today-why-lighter', sheet: true, seed: checkIn({ feel: 2, freshness: 4 }), go: tap('[data-why="eased"]') },
+  { name: 'today-why-practice', sheet: true, ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } }, go: tap('[data-why="session-0"]') },
+  { name: 'today-practice-lighter', ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 2, freshness: 2, soreWhere: 'upper' }, settings2: { ...PLAYER.settings2, limits: LIMITS } } },
+  { name: 'today-practice-ill', ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 1, freshness: 4, cause: 'ill' } } },
+  { name: 'today-limits-open', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: steps(tap('[data-limits-list]'), settled) },
   { name: 'today-limits', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, areas: { speed: 'easy', squat: 'easy' } } } } },
   { name: 'today-back-from-injury', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } }, go: steps(tap('[data-key*="acceleration"] [data-role="part-open"]'), settled) },
   { name: 'today-check-in-sore', go: say('feel', 2) },
@@ -114,7 +121,7 @@ const SCREENS = [
   { name: 'today-check-in-pain', go: steps(say('feel', 1), say('freshness', 2), say('soreWhere', 'leg')) },
   { name: 'today-check-in-skipped', go: tap('#day-ask-out') },
   { name: 'today-check-in-saved', go: steps(say('feel', 4), say('freshness', 5)) },
-  { name: 'today-check-in-changing', seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: tap('#day-feel-line') },
+  { name: 'sheet-check-in-change', sheet: true, seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: tap('#day-feel-line') },
   { name: 'today-check-in-sore-leg', ...on('2026-03-13'), seed: { 'readiness:2026-03-13': { logged: true, feel: 2, freshness: 2, soreWhere: 'leg', watchScore: 40 } } },
   { name: 'today-check-in-past', seed: { 'readiness:2026-03-09': { logged: true, feel: 1, freshness: 1, soreWhere: 'leg', cause: 'pain' } }, go: tab('plan', tap('.hp-day[data-date="2026-03-09"] .hp-day-head'), tap('.hp-day[data-date="2026-03-09"] [data-role="open-day"]')) },
   { name: 'today-change', go: tap('#day-change') },
@@ -134,7 +141,6 @@ const SCREENS = [
   { name: 'today-easy-resting', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#day-rest') },
   { name: 'today-easy-ill', seed: checkIn({ feel: 1, freshness: 5, cause: 'ill' }) },
   { name: 'today-off', seed: { 'daystatus2:2026-03-11': { level: 0, off: true } } },
-  { name: 'today-notice-open', go: readNotice },
   { name: 'today-new-version', go: steps(page => page.evaluate(async () => (await import('./js/ui/notices.js')).newVersionReady(() => {})), readNotice) },
   { name: 'today-another-easy-week', ...on('2026-03-14'), seed: EASY_WEEKS, go: readNotice },
   { name: 'today-tournament', ...on('2026-03-28'), seed: { events: EVENT } },
@@ -213,16 +219,16 @@ const SCREENS = [
   { name: 'sheet-change', sheet: true, go: steps(tap('#day-change'), tap('[data-role="substitute-day"]')) },
   { name: 'sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('[data-open-limits]') },
   { name: 'sheet-check-in', sheet: true, go: tab('plan', tap('.hp-day.today [data-role="readiness"]'), tap('#hp-readiness-body [data-q="feel"][data-v="2"]'), tap('#hp-readiness-body [data-q="freshness"][data-v="3"]')) },
-  { name: 'sheet-watch-numbers', sheet: true, seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: tap('#day-extras') },
-  { name: 'sheet-watch-garmin', sheet: true, seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }) }, go: tap('#day-extras') },
-  { name: 'sheet-watch-whoop', sheet: true, seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4 }) }, go: tap('#day-extras') },
-  { name: 'sheet-watch-none', sheet: true, seed: { ...wears('none'), ...checkIn({ feel: 4, freshness: 4 }) }, go: tap('#day-extras') },
+  { name: 'sheet-watch-numbers', sheet: true, seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: watchBox },
+  { name: 'sheet-watch-garmin', sheet: true, seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }) }, go: watchBox },
+  { name: 'sheet-watch-whoop', sheet: true, seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4 }) }, go: watchBox },
+  { name: 'sheet-watch-none', sheet: true, seed: { ...wears('none'), ...checkIn({ feel: 4, freshness: 4 }) }, go: watchBox },
   { name: 'sheet-check-in-watch', sheet: true, seed: { ...wears('oura'), ...checkIn({ feel: 4, freshness: 4, watchScore: 82 }) }, go: tab('plan', tap('.hp-day.today [data-role="readiness"]')) },
   { name: 'today-watch', seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4 }) } },
   { name: 'progress-watch', seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, hrv: 62 }) }, go: tab('progress') },
   { name: 'you-watch-chosen', seed: wears('whoop'), go: you('watch') },
   { name: 'you-watch-none', seed: wears('none'), go: you('watch') },
-  { name: 'sheet-edit-note', sheet: true, seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }), go: tap('#day-extras') },
+  { name: 'sheet-edit-note', sheet: true, seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }), go: watchBox },
   { name: 'sheet-tests', sheet: true, go: tab('progress', tap('#hp-open-test')) },
   { name: 'sheet-choice', sheet: true, go: tab('plan', tap('#hp-setup-head'), tap('[data-repeat="4"]')) },
   { name: 'privacy', url: 'privacy.html' },

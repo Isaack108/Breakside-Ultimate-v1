@@ -158,6 +158,7 @@ Leave those for the owner, and say why in the pull request.
 - **New sheets open with `openSheet` in `js/ui/sheet.js`,** which handles every way out: swipe, tap outside, Escape, Back and `data-way-out`. An exercise's is `js/ui/exercise-sheet.js`, and its swaps come from `swapChoices`.
 - **An old sheet's way out that changes nothing has `data-way-out`,** which the phone's Back taps. Leave it off a question that needs an answer.
 - **Players never read the code's names,** such as Orange, RPE, deload or unit. `tests/names.test.js` fails on them; the list is in `tests/old-names.mjs`. `js/ui/effort.js` turns the planner's RPE into words.
+- **What to do shows, and why is a tap away.** `whyLine` in `js/ui/why.js` draws the line and its info button. The triangle (`caution`) is only for a safety instruction, which never hides; other notes use `remark`. `tests/design.test.js` checks who has it.
 - **A buzz goes through `js/ui/haptics.js`:** `buzz()` for Android and `feelTap(button)` for iPhones, after each redraw. Never rely on it: many phones have none.
 - **Shared state is reassigned only where it is declared.** Other modules read `todayStr` or `events` directly but change them through a setter (`setToday`, `setEvents`).
 - **A new file in `js/` needs a `modulepreload` line** in `breakside.html` **and a line in `FILES`** in `sw.js`, and top-level names must be unique across all modules. The tests check all three.

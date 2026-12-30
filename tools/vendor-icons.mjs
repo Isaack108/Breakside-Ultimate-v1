@@ -21,7 +21,8 @@ const ICONS = [
   // Where your data is saved: synced, on its way, or on this device only
   'cloud-check', 'cloud-up', 'cloud-off',
   // What a message or a note says
-  'alert-triangle', 'info-circle', 'check', 'activity', 'lock',
+  // (the triangle is for safety instructions only, the circle for something that went wrong)
+  'alert-triangle', 'alert-circle', 'info-circle', 'bandage', 'check', 'activity', 'lock',
   // Buttons
   'arrows-exchange', 'pencil', 'x', 'chevron-left', 'chevron-right', 'chevron-down',
   // Days on the calendar

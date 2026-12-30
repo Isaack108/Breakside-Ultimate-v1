@@ -386,7 +386,7 @@ test('a low check-in says what to do at a practice inside a taper too', async ()
   await app.checkIn(MON, 'easy');
   assert.equal(app.call('practiceAdvice', day(await app.openWeek(MON), MON)), '');
   await app.setGame(MON, MEDIUM);
-  assert.match(app.call('practiceAdvice', day(await app.openWeek(MON), MON)), /stay home/);
+  assert.match(app.call('practiceAdvice', day(await app.openWeek(MON), MON)), /staying home is fine/i);
 });
 
 test('Nordics a low check-in takes out of one practice can follow the next', async () => {

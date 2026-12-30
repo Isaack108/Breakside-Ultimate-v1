@@ -190,11 +190,15 @@ test('every icon in use has a drawing, and every drawing is used', async () => {
   assert.match(read('vendor/tabler/LICENSE'), /MIT License/);
 });
 
-test('safety notes and warnings are full-strength text with the triangle', async () => {
-  const { banner, caution } = await import('../js/ui/icons.js');
+test('safety instructions are full-strength text with the triangle, and nothing else has it', async () => {
+  const { banner, caution, remark } = await import('../js/ui/icons.js');
   const { ICON_SHAPES } = await import('../vendor/tabler/icons.js');
-  for(const html of [caution('Stop'), banner('caution', 'Stop')]) assert.ok(html.includes(ICON_SHAPES['alert-triangle']) && html.includes('Stop'));
-  for(const part of ['.caution', '.banner']){
+  const triangle = html => html.includes(ICON_SHAPES['alert-triangle']);
+  for(const html of [caution('Stop'), banner('caution', 'Stop')]) assert.ok(triangle(html) && html.includes('Stop'));
+  for(const html of [remark('Lighter'), banner('info', 'Lighter'), banner('good', 'Lighter')]) assert.ok(!triangle(html) && html.includes('Lighter'));
+  // Only the parts that draw a safety instruction name it, and the guide, which says what it means.
+  assert.deepEqual(scripts.filter(file => read(file).includes('alert-triangle')).sort(), ['js/ui/how-it-works.js', 'js/ui/icons.js']);
+  for(const part of ['.caution', '.remark', '.banner']){
     const rule = system.match(new RegExp('^\\' + part + ' \\{([^}]*)\\}', 'm'))[1];
     assert.match(rule, /color:var\(--ink\)/, part);
     assert.match(rule, /font-size:var\(--text-s\)/, part);
@@ -203,17 +207,15 @@ test('safety notes and warnings are full-strength text with the triangle', async
   assert.match(pageStyle, /\.hp-ex-tip \{[^}]*color:var\(--ink\)/);
   assert.match(pageStyle, /\.hp-day-note \{[^}]*color:var\(--ink\)/);
   // Nothing makes one paler, smaller or hidden in some place.
-  for(const [selector, body] of rules(pageStyle + system).filter(([s]) => /\.(?:caution|banner|hp-ex-tip|hp-day-note|hp-advice)\b/.test(s) && !/\.icon$/.test(s))){
+  for(const [selector, body] of rules(pageStyle + system).filter(([s]) => /\.(?:caution|remark|banner|hp-ex-tip|hp-day-note|hp-advice)\b/.test(s) && !/\.icon$/.test(s))){
     assert.doesNotMatch(body.replace(/color:var\(--ink\)|font-size:var\(--text-[sml]\)|display:flex/g, ''), /(?:^|[\s;])color:|font-size:|display:|visibility:|height:0|filter:/, selector);
   }
-  // The notes that tell a player to do less or to stop.
-  for(const [file, words] of [['js/ui/limits.js', 'Pain that lasts more than'], ['js/ui/limits.js', '<b>No '], ['js/ui/time-away.js', 'Until you answer: '], ['js/ui/time-away.js', 'esc(n)'],
-    ['js/ui/readiness.js', 'says'], ['js/ui/today.js', '<b>This is '], ['js/ui/today.js', '(d.readinessScale.source'], ['js/ui/today.js', 'esc(n)'], ['js/ui/today.js', '<b>\' + practiceAdvice(d)'], ['js/ui/today.js', 'tookHardNote(d)'], ['js/ui/today.js', 'tookThrowsNote(d)'],
-    ['js/ui/week.js', '(d.readinessScale.source'], ['js/ui/week.js', 'esc(n)'], ['js/ui/week.js', '<b>\' + practiceAdvice(d)'], ['js/ui/week.js', 'tookHardNote(d)'], ['js/ui/week.js', 'tookThrowsNote(d)'],
-    ['js/ui/workout-rows.js', 'Lighter for your limit: '], ['js/ui/workout-rows.js', 'facts.warmUp)']]){
-    assert.ok(read(file).includes('caution(' + words) || read(file).includes("caution('" + words), file + ': ' + words);
-  }
-  for(const file of ['js/ui/today.js', 'js/ui/week.js']) assert.match(read(file), /banner\('caution', lowWeeksNote/, file);
+  // What to do, or not to do, so as not to get hurt or worse.
+  for(const [file, words] of [['js/ui/limits.js', "caution('Pain that lasts more than"], ['js/ui/time-away.js', 'returnWaits(back).map(n=>caution('], ['js/ui/today.js', "caution('<b>' + lowWeeksAdvice("], ['js/ui/today.js', 'throwsWait(d) ? caution('],
+    ['js/ui/today.js', '{ safety: n.safety,'], ['js/ui/week.js', '(n.safety ? caution : remark)('], ['js/ui/week.js', "banner('caution', lowWeeksAdvice("], ['js/ui/week.js', '(throwsWait(d) ? caution : remark)('], ['js/ui/workout-rows.js', 'caution(facts.warmUp)']]) assert.ok(read(file).includes(words), file + ': ' + words);
+  // What the app changed, and why.
+  for(const [file, words] of [['js/ui/limits.js', "remark('<b>No "], ['js/ui/time-away.js', 'returnProgress(back).map(n=>remark('], ['js/ui/week.js', 'remark(tookHardNote(d))'], ['js/ui/week.js', "banner('info', lowWeeksNote("], ['js/ui/readiness.js', 'remark(says)'],
+    ['js/ui/workout-rows.js', "tip('Lighter for your limit: "], ['js/ui/parts-list.js', "{ html: tip, text: 'Lighter for your limit"]]) assert.ok(read(file).includes(words), file + ': ' + words);
   for(const note of ['stop', 'stopThrow']) assert.ok(read('js/ui/workout-rows.js').includes('tip(esc(facts.' + note + '))'), note);   // tests/today.test.js checks Today's
   for(const [file, list] of [['js/ui/readiness.js', 'checkInAdvice('], ['js/ui/time-away.js', 'adviceFor(']]) assert.ok(read(file).includes('cautionList(' + list), file);
 });

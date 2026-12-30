@@ -14,12 +14,27 @@ Given on 2026-12-27, when the owner approved the design system's **colors, type 
 | 2 | **The top of Today is cluttered:** a sync pill, a browser note, the big day name, Prev and Next, Back to today and a date box, then a plan card with a swap button, a dropdown, the pillar list and a limits link. **The top should show only the day and one obvious next action.** Move day navigation to Plan or a swipe, shrink sync status to a small icon, and move swaps, the kind-of-day control and limits into the change-day sheet | [Today](#today), [Change-day sheet](#change-day-sheet) | 5, 7, 15 and 16 |
 | 3 | **Use the pillars' real names everywhere,** such as Speed instead of Red | [Names](#names) | 5 |
 
+Given on 2026-12-30, about Today in PR 13's preview. PR 13 answers 4 to 8. PRs 16, 17 and 23 have to show in their sign-off how they answer theirs.
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 4 | **Explanations go behind a tap; instructions stay visible.** "Lighter day" is one line with an info button, and so is "Practice today: throw and walk through only" | 13, then every screen |
+| 5 | **The injury card is one line,** "Working around an injury · 5 limits", with *Edit*, and a tap shows the list. Once on Today, not on every screen | 13 |
+| 6 | **"When is your season?" is a one-line prompt.** Setup asks it properly | 13, and 23 for setup |
+| 7 | **"Workout kept" wasn't clear,** so it is gone from Today. Watch numbers are in the check-in sheet, not in the top row | 13 |
+| 8 | **The warning triangle is only for real safety instructions,** so it keeps its meaning | 13, then every screen |
+| 9 | **Plan has the same compact injury line,** and a small icon marks the days it affects | 16 and 17 |
+| 10 | **Hide pillars with nothing planned,** such as 0/0 | 16 and 17 |
+| 11 | **The season paragraph in Plan is one line,** with the details on tap | 16 and 17 |
+| 12 | **Fewer chips on each day card** | 16 and 17 |
+| 13 | **"Go to today" must never cover content** | 16 and 17 |
+
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
 ## Rules for every screen
 
 1. **One obvious next action.** Each screen has one main button. Everything else is quieter.
-2. **Details open on tap.** Benefits, order notes and "why" text live in the exercise sheet. **Safety text never hides:** a stop sign, a "lighter for your limit" note or a "first one after a break" note is always visible where you do the work.
+2. **Details open on tap.** Benefits, order notes and "why" text live in the exercise sheet. **What to do stays visible, and why is a tap away,** behind an info button. **Safety text never hides:** a stop sign, a "lighter for your limit" note or a "first one after a break" note is always visible where you do the work. The triangle is only for a safety instruction.
 3. **Plain words.** No units, codes or color names, on any screen or in the guide. See [Names](#names).
 4. **A few text sizes and one spacing scale,** set once in the design system.
 5. **Pillar colors are small accents,** such as a dot or a line, never whole panels.
@@ -93,7 +108,7 @@ Top to bottom on a training day:
 4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
 5. **Check-in row:** "How do you feel?" with five answers, then "How sore are you?" in the same place. No other screen opens. Then it folds to one line and the workout changes in view: work that goes slides out, and one line says why. *Skip*, on the first question, folds it away and gives the full session.
    - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come in the same place, and the last answer saves.
-   - After saving, *Add watch numbers* (or *Add Garmin numbers*) opens a sheet with [that watch's names](../roadmap.md#watch-aware-check-in) and notes. With no watch it is *Add note*, and only notes.
+   - After saving, a tap on the line opens the check-in sheet: the answers, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note and *Clear check-in*. With no watch there is only the note.
 6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
 7. **Change today:** one line that opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
 8. **Tomorrow:** one line, and your weeks on plan.
@@ -113,7 +128,7 @@ Top to bottom on a training day:
 | **Tournament** | The event, day 1 of 2, the first-game warm-up and the shorter one for later games | *Start warm-up* |
 | **Rest day** | "Rest day. This counts." and what is next | None. *Optional recovery* is a quiet link |
 | **Day off** | "Day off", with *Undo* | None |
-| **Easy or Lighter day** | The smaller session, and one line on what was taken out and why | *Start*. On an Easy day, *Rest today* is offered equally. None for a player who is ill or hurt |
+| **Easy or Lighter day** | The smaller session, and one line, "Lighter day", whose info button says what was taken out and why | *Start*. On an Easy day, *Rest today* is offered equally. None for a player who is ill or hurt |
 | **Just before a tournament** | "Resting up", how many days are left, and a short session | *Start warm-up* |
 | **Just after one** | "Recovery day. This counts." and what is next | None |
 | **All done** | What you did, and tomorrow | None |
@@ -198,6 +213,8 @@ One sheet replaces the swap button, the kind-of-day menu, and the links for limi
 It opens for any day from Plan, showing only what applies to that day.
 
 ## Plan
+
+**First read [the owner's points 9 to 13](#owner-feedback-to-address).**
 
 Replaces Week and Calendar. A switch at the top changes between **Week** and **Month**, and the screen remembers which.
 

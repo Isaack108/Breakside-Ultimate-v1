@@ -343,7 +343,7 @@ check('a double tap answers one question, and touches nothing under the last one
   await sleep(400); await twice(ANSWER('freshness', 5)); await settle(page);
   is(await page.locator('#day-feel-line').count(), 1, 'the number of lines'); is(await ticks(page), 0, 'the number of ticks'); is(await page.locator('.stop [aria-expanded="true"]').count(), 0, 'the number of parts open');
   // The same spot works again straight after.
-  await sleep(400); await page.click('#day-feel-line'); is(await page.locator(ANSWER('feel', 4)).getAttribute('aria-pressed'), 'true', 'that the old answer is marked');
+  await sleep(400); await page.click('#day-feel-line'); await settle(page); is(await page.locator('#hp-readiness-body [data-q="feel"][data-v="4"]').getAttribute('aria-pressed'), 'true', 'that the old answer is marked');
 });
 check('Back, Skip and Cancel save nothing, and a skipped check-in stays closed after a reload', {}, async page => {
   await page.click(ANSWER('feel', 1)); await page.click('#day-ask-out');
@@ -355,11 +355,13 @@ check('Back, Skip and Cancel save nothing, and a skipped check-in stays closed a
   await page.click('#day-feel-line'); is(await page.textContent('#day-ask-out'), 'Cancel', 'the way out'); await sleep(400); await page.click('#day-ask-out');
   is(await page.locator('#day-feel-line').count(), 1, 'the number of lines'); is(await saved(page), null, 'what is saved');
 });
-check('changing answers starts from the old ones, and Clear asks the question again', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'leg', sleep: 7 } }), async page => {
-  await page.click('#day-feel-line'); await say(page, ['feel', 4]); await sleep(400); await say(page, ['freshness', 3], ['soreWhere', 'all']); await page.waitForSelector('#day-feel-line');
+check('the saved line opens the sheet with the old answers, and Clear asks the question again', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'leg', sleep: 7 } }), async page => {
+  const sheet = '#hp-readiness-body ', change = async (...taps) => { await page.click('#day-feel-line'); await settle(page); for(const [q, v] of taps) await page.click(sheet + '[data-q="' + q + '"][data-v="' + v + '"]'); };
+  await change(['feel', 4], ['freshness', 3], ['soreWhere', 'all']); await page.click('#hp-readiness-save'); await settle(page);
+  is(await focused(page), 'day-feel-line', 'what the keyboard is on after saving'); is(await page.textContent('#hp-said').then(t => /^Checked in\./.test(t)), true, 'that a screen reader hears it');
   const now = await saved(page); is([now.feel, now.freshness, now.soreWhere, now.sleep].join(), '4,3,all,7', 'the check-in');
   page.once('dialog', d => d.accept());
-  await page.click('#day-feel-line'); await page.click('#day-ask-clear'); await page.waitForSelector('[data-way="skip"]');
+  await change(); await page.click('#hp-readiness-clear'); await page.waitForSelector('[data-way="skip"]');
   is((await saved(page)).logged, false, 'that it is logged');
 });
 check('a tap just after midnight answers for no day, and opens the new one', {}, async page => {
@@ -377,25 +379,46 @@ check('the keyboard answers as fast as it likes, and stays in the sheet until Es
   await page.focus(ANSWER('feel', 4)); await page.keyboard.press('Enter');
   is(await focused(page), 'How sore are you?', 'what the keyboard is on');
   await page.focus(ANSWER('freshness', 5)); await page.keyboard.press('Enter'); await page.waitForSelector('#day-feel-line');
-  await page.focus('#day-extras'); await page.keyboard.press('Enter'); await settle(page);
+  await page.focus('#day-feel-line'); await page.keyboard.press('Enter'); await settle(page);
   is(await focused(page), 'hp-readiness-title', 'what the keyboard is on in the sheet');
   await page.keyboard.press('Escape'); await settle(page);
-  is(await page.locator('#hp-readiness-modal.open').count(), 0, 'the number of sheets open'); is(await focused(page), 'day-extras', 'what the keyboard is on after');
+  is(await page.locator('#hp-readiness-modal.open').count(), 0, 'the number of sheets open'); is(await focused(page), 'day-feel-line', 'what the keyboard is on after');
+});
+check('the reasons open from their button, and every way out gives the keyboard back', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
+  const shut = async how => {
+    await page.focus('[data-why="eased"]'); await page.keyboard.press('Enter'); await settle(page);
+    is(await focused(page), 'why-title', 'what the keyboard is on in the sheet');
+    await how(); await settle(page);
+    is(await page.locator('#why-sheet.open').count(), 0, 'the number of sheets open'); is(await page.evaluate(() => document.activeElement.dataset.why), 'eased', 'what the keyboard is on after'); is(await deep(page), 0, 'the number of pages open');
+  };
+  await shut(() => page.keyboard.press('Escape')); await shut(() => page.click('#why-sheet [data-way-out]')); await shut(() => page.goBack());
+});
+check('the injury line opens its list, keeps it open through a redraw, and Edit opens the limits', day({ settings2: { ...PLAYER.settings2, limits: { areas: { speed: 'skip', squat: 'easy' }, skipEx: [], note: 'left hamstring', since: '2026-03-08' } } }), async page => {
+  const list = page.locator('.limits-list');
+  is(await list.isVisible(), false, 'that the list shows'); await page.click('[data-limits-list]'); await settle(page);
+  is(await list.isVisible(), true, 'that the list shows after a tap'); is(await list.locator('li').count(), 3, 'the number of lines');
+  await say(page, ['feel', 4], ['freshness', 5]); is(await list.isVisible(), true, 'that the list shows after a check-in');
+  await page.click('[data-limits-list]'); await settle(page); is(await list.isVisible(), false, 'that the list shows after a second tap');
+  await page.click('.limits-line [data-open-limits]'); await settle(page); is(await page.locator('.hp-modal.open, .sheet.open').count(), 1, 'the number of sheets open');
+});
+check('the season question goes to its page, or away', {}, async page => {
+  await page.click('.prompt [data-season-open]'); await settle(page); is(await at(page), 'season', 'the page');
+  await page.click('#back'); await settle(page); await page.click('.prompt [data-season-later]'); await settle(page); is(await page.locator('.prompt').count(), 0, 'the number of questions');
 });
 check('a check-in saved in Plan replaces half of one on Today', {}, async page => {
   await page.click(ANSWER('feel', 1)); await page.click(PLAN); await settle(page);
   await page.click('.hp-day.today [data-role="readiness"]'); await page.click('#hp-readiness-body [data-q="feel"][data-v="5"]'); await page.click('#hp-readiness-body [data-q="freshness"][data-v="5"]'); await page.click('#hp-readiness-save'); await settle(page);
   await page.click(TODAY); await settle(page);
-  is(await page.textContent('#day-feel-line'), 'Great, not sore. Change your check-in', 'the line');
+  is(await page.textContent('#day-feel-line'), 'Great, not sore. Change your check-in or add to it', 'the line');
 });
 check('watch numbers change nothing else, and what is typed isn\'t lost by a stray tap', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
   const plan = () => page.locator('#day-parts').innerText(), before = await plan();
-  await page.click('#day-extras'); await settle(page); await page.fill('#hp-readiness-body textarea', 'Late bus');
+  await page.click('#day-feel-line'); await settle(page); await page.click('#hp-readiness-body summary'); await page.fill('#hp-readiness-body textarea', 'Late bus');
   page.once('dialog', d => d.dismiss()); await page.mouse.click(195, 20);
   is(await page.locator('#hp-readiness-modal.open').count(), 1, 'the number of sheets open');
   await page.locator('#hp-readiness-body [data-stepper="sleep"] [data-delta]').last().click(); await page.click('#hp-readiness-save'); await settle(page);
   const now = await saved(page); is([now.feel, now.freshness, now.note].join(), '2,5,Late bus', 'the check-in'); is(now.sleep > 0, true, 'that sleep is saved');
-  is(await plan(), before, 'the workout'); is(await page.textContent('#day-extras'), 'Edit watch numbers', 'the link');
+  is(await plan(), before, 'the workout'); is(await page.locator('.hp-modal.open').count(), 0, 'the number of sheets open after');
 });
 check('picking a watch names its numbers, and leaves the keyboard where it was', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
   const plan = () => page.locator('#day-parts').innerText(), before = await plan();
@@ -403,8 +426,8 @@ check('picking a watch names its numbers, and leaves the keyboard where it was',
   await page.focus('#watch-whoop'); await page.keyboard.press('Enter'); await settle(page);
   is(await focused(page), 'watch-whoop', 'what the keyboard is on'); is(await page.getAttribute('#watch-whoop', 'aria-pressed'), 'true', 'that it is chosen');
   await page.click('#back'); await settle(page); is(await page.textContent('[data-value="watch"]'), 'WHOOP', 'the list');
-  await page.click('#back'); await settle(page); is(await page.textContent('#day-extras'), 'Add WHOOP numbers', 'the link'); is(await plan(), before, 'the workout');
-  await page.click('#day-extras'); await settle(page); is(await page.textContent('#hp-readiness-title'), 'WHOOP numbers and notes', 'the sheet');
+  await page.click('#back'); await settle(page); is(await plan(), before, 'the workout');
+  await page.click('#day-feel-line'); await settle(page); is(await page.textContent('#hp-readiness-body summary'), 'WHOOP numbers (optional)', 'the sheet');
 });
 check('a weight being typed survives the questions, and a tick counts while the box folds', {}, async page => {
   await page.locator(LINE).nth(1).click(); await settle(page); await page.locator('.stop [data-stepper="w"] [data-delta="1"]').first().click();
@@ -569,8 +592,8 @@ check('a new version only fills the notice line, and keeps a weight being typed'
 // What a player does in a few minutes. Recorded, so each step waits to be seen.
 const tour = [
   ['say how you feel', page => page.click(ANSWER('feel', 2))], ['go back', page => page.click('#day-ask-out')], ['say it again', page => page.click(ANSWER('feel', 2))],
-  ['say how sore you are', page => page.click(ANSWER('freshness', 4))], ['open the watch numbers', page => page.click('#day-extras')], ['close them', page => page.click('#hp-readiness-cancel')],
-  ['read the notice', page => page.click('[data-role="notice"]')], ['close the notice', page => page.click('[data-role="notice"]')],
+  ['say how sore you are', page => page.click(ANSWER('freshness', 4))], ['open the check-in', page => page.click('#day-feel-line')], ['close it', page => page.click('#hp-readiness-cancel')],
+  ['why it is a Lighter day', page => page.click('[data-why="eased"]')], ['close the reasons', page => page.click('#why-sheet [data-way-out]')],
   ['start', page => page.click('#day-main')], ['done', page => page.click('#player-done')], ['undo', page => page.click('#player-undo')], ['done again', page => page.click('#player-done')],
   ['a set done', page => page.click('#player-done')], ['skip the rest', page => page.click('#player-skip-rest')], ['the last set', page => page.click('#player-done')],
   ['a weight', page => page.locator('#panel-player [data-stepper="w"] [data-delta="1"]').click(), 'nothing has to move'], ['save it', page => page.click('#player-done')],
@@ -583,7 +606,7 @@ const tour = [
   ['mark all done', page => page.locator('#day-all').click()],
   ['open change today', page => page.click('#day-change')],
   ['open a sheet', page => page.locator('[data-role="day-state"]').first().click()], ['close it', page => page.keyboard.press('Escape')],
-  ['close change today', page => page.click('#day-change')], ['change the check-in', page => page.click('#day-feel-line')], ['leave it', page => page.click('#day-ask-out')],
+  ['close change today', page => page.click('#day-change')], ['change the check-in', page => page.click('#day-feel-line')], ['leave it', page => page.click('#hp-readiness-cancel')],
   ['week', page => page.click(PLAN)], ['close today', page => page.locator('.hp-day.today .hp-day-head').click({ position: { x: 20, y: 20 } })],
   ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.locator('#hp-cal-next').click()],
   ['progress', page => page.click('.tab[data-tab="progress"]')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],

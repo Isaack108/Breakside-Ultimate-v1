@@ -171,7 +171,7 @@ function showFatal(e){
   const wrap = $('.hp-wrap');
   const box = document.createElement('div');
   box.className = 'banner caution';
-  box.innerHTML = icon('alert-triangle') + '<span><b>The dashboard hit an error while loading.</b> ' + esc((e && e.message) || e) +
+  box.innerHTML = icon('alert-circle') + '<span><b>The dashboard hit an error while loading.</b> ' + esc((e && e.message) || e) +
     '<br>Your saved data has not been deleted. Download a backup, then try reloading.' +
     '<div class="hp-btn-row" style="margin-top:10px"><button class="hp-btn" data-f="backup">Download backup</button>' +
     '<button class="hp-btn" data-f="reload">Reload</button></div></span>';
