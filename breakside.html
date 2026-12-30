@@ -215,6 +215,7 @@
 .hp-day.open .hp-day-caret { transform:rotate(90deg); }
 .hp-day-body { display:none; padding:0 16px 16px; }
 .hp-day.open .hp-day-body { display:block; }
+.hp-day-advice { padding:0 var(--space-4) var(--space-3); }
 .hp-day-note { font-size:var(--text-s); color:var(--ink); padding:0 0 10px; line-height:1.5; }
 .hp-day-body > :is(.caution, .remark), .hp-ref-card > :is(.caution, .remark) { padding:0 0 10px; }
 
@@ -625,7 +626,6 @@
       </div>
       <div class="hp-modal-body" id="hp-readiness-body"></div>
       <div class="hp-modal-foot">
-        <button id="hp-readiness-save" class="save">Save</button>
         <button id="hp-readiness-clear" class="cancel">Clear check-in</button>
         <button id="hp-readiness-cancel" class="cancel" data-way-out>Cancel</button>
       </div>

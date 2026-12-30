@@ -1,7 +1,7 @@
 // The check-in: its questions, its sheet and what it saves. The sheet opens from the first row of the status card
 // on Today (status-card.js), and from a day in Plan.
 import { esc, parseISODate, toISODate } from '../util.js';
-import { clearReadiness, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
+import { clearReadiness, DEFAULT_READINESS, readinessCache, takeBackReadiness, todayStr } from '../storage/state.js';
 import { limitsActive } from '../engine/limits.js';
 import { answersInWords, changesDay, checkInAdvice, FEEL_WORDS, followUps, getReadinessScale, hasUpperSpot, nextQuestion, opensLimits, SORE_WORDS } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
@@ -17,11 +17,11 @@ import { openReadinessDate, setOpenReadinessDate } from './view.js';
 import { hasWatchNumbers, numbersName, scoreHelp, startOfLine, WATCH_FIELDS, watchBoxes, watchIsSet } from './watch-names.js';
 
 // ---------- the questions ----------
-// Two taps, plus one when soreness is 3 or lower and one when either answer is 1.
+// Two answers, plus one when soreness is 3 or lower and one when either answer is 1.
 const rated = words => words.map((label, i)=>({ value:i + 1, label }));
 export const QUESTIONS = {
-  feel: { ask:'How do you feel?', options:rated(FEEL_WORDS), need:'How do you feel? Tap an answer.' },
-  freshness: { ask:'How sore are you?', options:rated(SORE_WORDS), need:'How sore are you? Tap an answer.' },
+  feel: { ask:'How do you feel?', options:rated(FEEL_WORDS) },
+  freshness: { ask:'How sore are you?', options:rated(SORE_WORDS) },
   soreWhere: { ask:'All over, or one spot?', need:'One more tap: sore all over, or in one spot?', options:[
     { value:'all', label:'All over' }, { value:'leg', label:'One spot: hip, leg or foot' }, { value:'upper', label:'One spot: back or upper body' }] },
   cause: { ask:'Is it pain or illness?', need:'One more tap: is it pain or illness?', options:[
@@ -90,117 +90,155 @@ export function readinessFormHtml(state, dateStr = todayStr){
     noteHtml(state);
 }
 export const adviceHtml = r => cautionList(checkInAdvice(r));
-function wireReadinessForm(ctx, state){
+// `answered` runs after each answer, and `noted` after a number or the note is changed.
+function wireReadinessForm(ctx, state, answered, noted){
   const box = $('[data-rf="questions"]', ctx), note = $('[data-rf="note"]', ctx);
   const preview = ()=>{
     const p = $('[data-rf="preview"]', ctx), waiting = nextQuestion(state);
     if(!p) return;
-    if(waiting === 'feel' || waiting === 'freshness'){ p.innerHTML = '<span class="quiet">Answer both to see what you get. With no check-in it is the full session.</span>'; return; }
+    if(isRating(waiting)){ p.innerHTML = '<span class="quiet">Your last answer saves it. With no check-in you get the full session.</span>'; return; }
     const band = getReadinessScale(Object.assign({}, state, {logged:true}));
     const says = '<b>You get ' + readinessEffectText(band) + '.</b>';
-    p.innerHTML = (changesDay({ readinessScale: band }) || band.upper ? remark(says) : says) + adviceHtml(state);
+    p.innerHTML = (waiting ? '<b>' + QUESTIONS[waiting].need + '</b>' : changesDay({ readinessScale: band }) || band.upper ? remark(says) : says) + adviceHtml(state);
   };
-  wireSteppers(ctx, state);
+  wireSteppers(ctx, state, noted);
+  const draw = ()=>{
+    box.innerHTML = questionsHtml(state);
+    wireQuestions();
+    preview();
+  };
   const wireQuestions = ()=> $$('[data-q]', box).forEach(btn=>{
     btn.onclick = (e)=>{
       e.stopPropagation();
-      const { q, v } = btn.dataset;
+      ignoreNextTap(e);   // the sheet grows, closes or gives way to the limits, so something else is under the finger
+      const { q, v } = btn.dataset, asked = questionsFor(state);
       setAnswer(state, q, v);
       const play = watch(ctx);
-      box.innerHTML = questionsHtml(state);
-      wireQuestions();
+      draw();
       const again = $('[data-q="' + q + '"][data-v="' + v + '"]', box);
       if(again) again.focus({ preventScroll:true });
-      preview();
       play();
+      const waiting = nextQuestion(state);
+      if(waiting && asked.indexOf(waiting) < 0) glideTo($('[data-part="ask ' + waiting + '"]', box), 'nearest');
+      answered();
     };
   });
-  if(box) wireQuestions();
+  wireQuestions();
   note.oninput = (e)=>{ state.note = e.target.value.slice(0, 1000); };
+  note.onchange = noted;
   // Keep the text box above the on-screen keyboard.
   note.addEventListener('focus', ()=>{ setTimeout(()=>{ try { glideTo(note, 'center'); } catch(e){} }, 150); });
   preview();
-}
-// Saves the answers, or says which tap is missing and returns false. `redraw` runs once they are
-// saved. One sore spot or pain today then opens the injury limits, unless some are set.
-export async function saveCheckIn(dateStr, state, redraw){
-  const missing = nextQuestion(state);
-  if(missing){ toast(QUESTIONS[missing].need, 'warn'); return false; }
-  await logCheckIn(dateStr, state);
-  await redraw();
-  if(dateStr === todayStr && opensLimits(state) && !limitsActive()){
-    openLimitsEditor('Today\'s check-in is saved. If this may last past today, mark what hurts here and the plan works around it until you clear it. If it\'s only for today, tap Cancel.');
-  }
-  return true;
+  return draw;
 }
 
 export const CLEAR_CHECK_IN = 'Clear this day\'s check-in, with its numbers, notes and session effort?';
+const LIMITS_WHY = 'Today\'s check-in is saved. If this may last past today, mark what hurts here and the plan works around it until you clear it. If it\'s only for today, tap Cancel.';
+
+// ---------- saving ----------
+const ANSWERS = Object.keys(QUESTIONS), EXTRAS = WATCH_FIELDS.concat('note');
+const differ = (a, b, keys) => keys.some(k=>a[k] !== b[k]);
+// Saves what was changed in the sheet since `opened`. Answers wait until the last one is there, and one that wasn't
+// touched is never saved again: another device may have changed it. `extrasOnly` leaves them alone altogether. Returns
+// whether there was anything to save.
+export async function saveSheet(dateStr, state, opened, extrasOnly){
+  const now = readinessCache[dateStr], logged = !!(now && now.logged), answers = !extrasOnly && !nextQuestion(state) && (!logged || differ(state, opened, ANSWERS));
+  if(!answers && !(logged && differ(state, opened, EXTRAS))) return false;
+  await logCheckIn(dateStr, withExtras(answers ? withAnswers(now, state) : now, state, opened));
+  return true;
+}
+// Takes back the answers saved last. `before` is the check-in as it was.
+export async function undoCheckIn(dateStr, before){
+  if(before.logged) await logCheckIn(dateStr, withAnswers(readinessCache[dateStr], before));
+  else await takeBackReadiness(dateStr);
+  if(sheetNow && sheetNow.dateStr === dateStr) sheetNow.undone();
+  if(dropLimits) dropLimits();
+  await rerenderActive();
+  $('#hp-said').textContent = 'Check-in undone.';
+}
+const UNDO_FOR = 8000;   // ms. After that, a tap on the row changes it.
+let dropToast = null, dropLimits = null;    // only the last answers can be undone, and the limits they opened
 
 // ---------- the sheet ----------
 export function openCheckIn(dateStr){ setOpenReadinessDate(dateStr); renderReadinessModal(); }
-// The app looks at the date once a minute. In between, *Save* on today's check-in would answer for the day that is over.
-let newDay = null, dropSheetNow = null;
+// The app looks at the date once a minute. In between, an answer to today's check-in would be for the day that is over.
+let newDay = null, sheetNow = null;
 export function onNewDay(turn){ newDay = turn; }
 const isOver = dateStr => dateStr === todayStr && toISODate(new Date()) !== todayStr;
-// Closes it without saving, when the day it is for is over.
-export function dropCheckIn(){ if(dropSheetNow) dropSheetNow(); }
+// Closes it when the day it is for is over. An unfinished one isn't saved.
+export function dropCheckIn(){ if(sheetNow) sheetNow.drop(); }
+// A first check-in closes with its last answer. One that is changed stays open, and each change is saved at once.
 export function renderReadinessModal(){
   const modal = $('#hp-readiness-modal'), dateStr = openReadinessDate;
   if(!dateStr) return;
-  const opener = document.activeElement, stored = readinessCache[dateStr] || {}, state = readinessState(stored), body = $('#hp-readiness-body'), clear = $('#hp-readiness-clear');
-  const opened = Object.assign({}, state), title = $('#hp-readiness-title');
+  const opener = document.activeElement, stored = readinessCache[dateStr] || {}, first = !stored.logged, state = readinessState(stored), body = $('#hp-readiness-body'), clear = $('#hp-readiness-clear'), cancel = $('#hp-readiness-cancel');
+  const asked = Object.assign({}, state);
+  let saved = Object.assign({}, state), isOpen = true, saving = Promise.resolve();
   $('#hp-readiness-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
   body.innerHTML = readinessFormHtml(state, dateStr);
   body.scrollTop = 0;
-  wireReadinessForm(body, state);
 
-  const isChanged = () => JSON.stringify(state) !== JSON.stringify(opened);
-  const hide = ()=>{ modal.classList.remove('open'); setOpenReadinessDate(null); dropSheetNow = null; focusBack(opener); };
-  const close = ()=>{ hide(); sheetClosed(); };
+  // One after the other, each with what is on the screen by then.
+  const save = extrasOnly => saving = saving.then(async ()=>{
+    const now = Object.assign({}, state), opened = saved;
+    saved = extrasOnly || nextQuestion(now) ? Object.assign({}, saved, take(now, EXTRAS)) : now;
+    return saveSheet(dateStr, now, opened, extrasOnly);
+  });
+  const isUnfinished = () => differ(state, saved, ANSWERS) || (first && differ(state, saved, EXTRAS));
+  const hide = ()=>{
+    if(!isOpen) return;
+    isOpen = false;
+    modal.classList.remove('open'); setOpenReadinessDate(null); sheetNow = null;
+    if(!first && differ(state, saved, EXTRAS)) save(true);
+    focusBack(opener);
+  };
+  const close = ()=>{ if(!isOpen) return; hide(); sheetClosed(); };
+  // Pain or one sore spot today opens the injury limits, unless some are set.
+  const askLimits = ()=>{ if(dateStr === todayStr && opensLimits(saved) && differ(saved, asked, ANSWERS) && !limitsActive()) dropLimits = openLimitsEditor(LIMITS_WHY); };
   // Every way out asks first: someone who has just said that they are ill or hurt mustn't lose it.
-  const mayGo = () => !isChanged() || confirm('Your check-in isn\'t saved. Discard it?');
-  const leave = ()=>{ if(mayGo()) close(); };
-  const onBack = ()=>{ if(mayGo()) hide(); else sheetOpened(onBack); };   // the phone's Back
-  dropSheetNow = ()=>{ if(isChanged()) toast('That day is over, so its check-in wasn\'t saved.', 'warn'); close(); };
-  const done = async said =>{
-    close();
-    await rerenderActive();
-    if(said) sayCheckIn(dateStr, getReadinessScale(readinessCache[dateStr]));
-  };
-  $('#hp-readiness-save').onclick = async (e)=>{
-    e.stopPropagation();
-    ignoreNextTap(e);   // the injury limits may open under the finger, and Today has a button there
+  const mayGo = () => !isUnfinished() || confirm('Your check-in isn\'t finished, so your answers won\'t be saved. Leave anyway?');
+  const leave = ()=>{ if(mayGo()){ close(); if(!first) askLimits(); } };
+  const onBack = ()=>{ if(!mayGo()){ sheetOpened(onBack); return; } hide(); if(!first) askLimits(); };   // the phone's Back
+  const answered = async ()=>{
+    if(!isOpen || nextQuestion(state) || !differ(state, saved, ANSWERS)) return;
     if(isOver(dateStr)){ newDay(); return; }
-    if(!await saveSheet(dateStr, state, opened, !!stored.logged, done)) return;
-    toast('Check-in saved.', 'success');
+    const before = Object.assign({}, readinessCache[dateStr]);
+    await save();
+    if(first) close();
+    await rerenderActive();
+    sayCheckIn(dateStr, getReadinessScale(readinessCache[dateStr]));
+    if(dropToast) dropToast();
+    dropToast = toast('Checked in: ' + shortCheckIn(readinessCache[dateStr]) + '. Tap here to undo.', 'success', UNDO_FOR, ()=>undoCheckIn(dateStr, before));
+    if(first) askLimits();
   };
-  clear.style.display = stored.logged ? '' : 'none';
+  const redraw = wireReadinessForm(body, state, answered, ()=>{ if(!first) save(true); });
+  sheetNow = { dateStr,
+    drop: ()=>{ if(isUnfinished()) toast('That day is over, so its check-in wasn\'t saved.', 'warn'); close(); },
+    // One that was the first is gone altogether, so its sheet starts over the next time.
+    undone: ()=>{ if(!readinessCache[dateStr].logged){ close(); return; } Object.assign(state, take(readinessState(readinessCache[dateStr]), ANSWERS)); saved = Object.assign({}, saved, take(state, ANSWERS)); redraw(); } };
+  clear.style.display = first ? 'none' : '';
   clear.onclick = async (e)=>{
     e.stopPropagation();
     if(isOver(dateStr)){ newDay(); return; }
     if(!confirm(CLEAR_CHECK_IN)) return;
+    await saving;
+    saved = Object.assign({}, state);
+    close();
     await clearReadiness(dateStr);
-    await done();
+    await rerenderActive();
   };
-  // On today, that is a no to checking in, so the dot on the tab goes.
-  $('#hp-readiness-cancel').onclick = (e)=>{
+  cancel.textContent = first ? 'Cancel' : 'Done';
+  cancel.onclick = (e)=>{
     e.stopPropagation();
     ignoreNextTap(e);
+    if(!first){ leave(); return; }
     if(!mayGo()) return;
-    if(!stored.logged && dateStr === todayStr) skipCheckIn();
+    if(dateStr === todayStr) skipCheckIn();   // a no to checking in, so the dot on the tab goes
     close();
   };
   modal.onclick = (e)=>{ if(e.target === modal) leave(); };
   modal.onkeydown = (e)=>{ if(e.key === 'Escape') leave(); };
   modal.classList.add('open');
-  title.focus({ preventScroll:true });
+  $('#hp-readiness-title').focus({ preventScroll:true });
   sheetOpened(onBack);
-}
-// A saved check-in whose answers weren't touched gets only its new numbers and note, and asks nothing again.
-export async function saveSheet(dateStr, state, opened, wasLogged, done){
-  const now = readinessCache[dateStr], changed = !wasLogged || !(now && now.logged) || Object.keys(QUESTIONS).some(k=>state[k] !== opened[k]);
-  if(changed) return saveCheckIn(dateStr, withExtras(withAnswers(now, state), state, opened), ()=>done(true));
-  await logCheckIn(dateStr, withExtras(now, state, opened));
-  await done();
-  return true;
 }

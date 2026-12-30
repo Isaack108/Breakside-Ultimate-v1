@@ -24,7 +24,7 @@ import { banner, caution, icon, levelMark, pillarIcon, remark } from './icons.js
 import { fold, glideTo, watch } from './motion.js';
 import { activePanel, showTab } from './panels.js';
 import { checkRest } from './player.js';
-import { openCheckIn } from './readiness.js';
+import { adviceHtml, openCheckIn } from './readiness.js';
 import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
 import { isSwapped, openSubstitute } from './substitute.js';
 import { returnHtml } from './time-away.js';
@@ -249,7 +249,7 @@ export async function renderDays(){
 
     const pct = tally.total ? Math.round(100*tally.done/tally.total) : 0;
     const note = dayNoteText(d);
-    const readinessLogged = !!(readinessCache[d.dateStr] && readinessCache[d.dateStr].logged);
+    const readinessLogged = !!(readinessCache[d.dateStr] && readinessCache[d.dateStr].logged), advice = readinessLogged ? adviceHtml(readinessCache[d.dateStr]) : '';
     const hasSubstitution = isSwapped(d.dateStr);
 
     dayEl.innerHTML =
@@ -259,12 +259,15 @@ export async function renderDays(){
         '<div class="hp-day-caret turns">' + icon('chevron-right') + '</div>' +
         '<div class="hp-day-chips">' + dayChipsHtml(d, true) + '</div>' +
         '<div class="hp-status-btns">' +
-          '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + icon(readinessLogged ? 'check' : 'activity') + '</button>' +
+          '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" id="check-in-' + d.dateStr + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + icon(readinessLogged ? 'check' : 'activity') + '</button>' +
           '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change ' + dateLabel + '">' + icon('arrows-exchange') + '</button>' +
           dayStateButton(d.dateStr, dateLabel) +
         '</div>' +
       '</div>' +
+      // When not to train. Today's shows on a closed day too: the check-in's sheet closes with the last answer.
+      (isToday && advice ? '<div class="hp-day-advice">' + advice + '</div>' : '') +
       '<div class="hp-day-body" data-fold="' + d.dateStr + '">' +
+        (isToday ? '' : advice) +
         (note ? '<div class="hp-day-note">' + esc(note) + '</div>' : '') +
         (changesDay(d) || hasUpperSpot(d) ? remark((d.readinessScale.source === 'back' ? 'This is ' : 'The check-in made this ') +
           readinessEffectText(d.readinessScale) + '. ' + esc(d.readinessScale.note)) : '') +

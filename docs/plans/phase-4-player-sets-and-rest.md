@@ -93,7 +93,7 @@ On 2026-12-30: the check-in pill, the day line and the injury card look like thr
 - **Job:** one card answers "what's going on with me today?" It stays quieter than the main button.
 - **Match:** a grouped settings list, in our own parts: `.panel`, and the `.row.tap` that *You* uses (name, value, chevron), with an icon in a fixed column on the left.
 - **Rows, and only those that apply:** the check-in ("How do you feel?", then "Check-in · Low, sore spot"), the day ("Today · Lighter day"), whatever else changed it (less conditioning after low weeks, nothing hard for speed, easier throwing), and "Injury · 2 limits" on Today's own day. Each opens its sheet: the check-in, the reasons, the limits editor.
-- **For comparison:** one summary line that opens one sheet with all three sections. It is built in a copy, for the pictures, and is kept as a patch in `docs/design/sign-off/player-sets/` until the owner picks.
+- **For comparison:** one summary line that opens one sheet with all three sections. It was built in a copy, for the pictures. The owner picked the card.
 - **Stays outside the card, in full:** the practice instruction, medical advice, "see a clinician", what has to wait while easing back, and throwing that waits for a day without pain. When an ill or hurt player should rest, that comes above the card.
 - **The check-in moves into its sheet.** Answering in place goes, with *Back*, *Skip* and "not saved yet": the sheet has *Save*, says what the day becomes before it saves, and holds the watch numbers and note. Every way out with new answers asks first, also the phone's Back, or an "I'm ill" could be lost. *Cancel* on a day without a check-in takes the dot off the tab, as *Skip* did. *Something hurts* opens the sheet. This costs two more taps a day, which the owner has to hear.
 - **At midnight** an open check-in sheet for the day that is over closes, so a morning's answers can't be saved to yesterday. *Save* does the same in the minute before the app notices. One opened in Plan for an earlier day stays.
@@ -107,6 +107,16 @@ On 2026-12-30: the check-in pill, the day line and the injury card look like thr
 - **What the change review found:** a double tap on *Save* closed the injury limits that open after pain or a sore spot, a row called less work before a tournament "Speed", advice after time away with an illness came below the card, and the keyboard lost its place if Today was redrawn under a sheet. All are fixed.
 - **What the design critic changed:** the first row has a value before a check-in ("Check in"), "Easy day" under "Practice day" became "Only easy work", the practice's intensity hides when the player should rest or only throw, and the notes around the card line up with its columns. It would pick the card. Left as they are: values are one size smaller under 360 px, because they wrapped at full size; "Conditioning · Less this week" keeps its own row, because it isn't today's check-in that decides it; and labels stay heavier than values, as in *You*.
 - **Pictures:** before, the card and the line side by side, before a check-in, on a full card, and what each opens.
+
+## The owner's fourth look
+
+On 2026-12-30 ([points 22 to 24](../specs/screen-map.md#owner-feedback-to-address)): the card, a check-in in three taps, and a rest sound that leaves music playing.
+
+- **Check-in:** the last answer saves and closes the sheet, and a message offers *Undo*. A second look at a saved one stays open and saves each change. An unfinished one still asks before it closes, and still isn't saved after midnight.
+- **Sound:** mixed with music unless the player chooses otherwise. An iPhone on silent then mutes it. What Safari allows is in [decisions](../decisions.md#one-kind-of-row-one-main-button-and-a-rest-that-ends-out-loud). A saved choice of *always*, which only the preview had, counts as no choice.
+- **Must not change:** plans, scores, what syncs, and that nobody who says that they are ill or hurt loses it to a stray tap.
+- **What the change review found,** all fixed: *Plan* didn't say when not to train after an "I'm ill", the guide still said that the beep plays on silent, the limits weren't offered when an earlier answer had already asked for them, a half-typed note could save the answers again after *Undo* or after midnight, and *Undo* could close limits that were being marked.
+- **Tests:** `tests/today.test.js` (saving and undoing), `tests/player-sets.test.js` (the sound), `tools/check-motion.mjs` and `tools/check-screens.mjs` (the sheet without *Save*).
 
 ## Tests
 

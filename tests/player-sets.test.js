@@ -439,16 +439,25 @@ const soundOf = async (choice, plays) => {
   await new Promise(done => setImmediate(done));
   return Array.from(app.run('did', 'playSound'));
 };
-test('the end of a rest plays a file, which an iPhone on silent plays too, and the tap that starts the rest unlocks it', async () => {
-  assert.deepEqual(await soundOf(), ['unlock', 'file']);
-  assert.deepEqual(await soundOf('nonsense'), ['unlock', 'file']);
-});
-test('a file the browser turns down is followed by the other kind of beep', async () => {
-  assert.deepEqual(await soundOf('always', false), ['unlock', 'file', 'beep', 'beep', 'beep']);
-});
-test('the other two choices leave music alone, or are quiet', async () => {
+test('unless the player chooses otherwise, the end of a rest beeps over music, and never plays the file that would stop it', async () => {
+  assert.deepEqual(await soundOf(), ['beep', 'beep', 'beep']);
   assert.deepEqual(await soundOf('mixed'), ['beep', 'beep', 'beep']);
+  assert.deepEqual(await soundOf('always'), ['beep', 'beep', 'beep'], 'a choice this app no longer has');
+});
+test('the choice for silent plays a file, which the tap that starts the rest unlocks', async () => {
+  assert.deepEqual(await soundOf('silent'), ['unlock', 'file']);
+  assert.deepEqual(await soundOf('silent', false), ['unlock', 'file', 'beep', 'beep', 'beep'], 'turned down by the browser');
   assert.deepEqual(await soundOf('off'), []);
+});
+test('Safari is told to mix the beep with music, and never to take over when a rest starts', async () => {
+  for(const [choice, type] of [[null, 'ambient'], ['silent', 'auto']]){
+    const app = await open();
+    fakeSound(app);
+    app.run('navigator.audioSession = { type: "" }; 0', 'playSound');
+    if(choice) app.call('metaSet', 'restSound', choice);
+    app.call('startRest', 1, 'Goblet Squat');
+    assert.equal(app.run('navigator.audioSession.type', 'playSound'), type);
+  }
 });
 
 // ---------- the weight ----------

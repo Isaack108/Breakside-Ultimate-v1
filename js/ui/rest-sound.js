@@ -1,15 +1,16 @@
 // The sound at the end of a rest, and the page in You where it is chosen.
 //
-// An iPhone on silent mutes what a page makes with Web Audio, and plays a sound file, as it plays a video. A sound file
-// also stops another app's music for as long as it lasts, which Web Audio doesn't. So the choice is the player's:
-// 'always' is a file, 'mixed' is Web Audio, and 'off' is neither. No page can tell whether a phone is on silent.
+// An iPhone can't do both: a sound that plays on silent stops another app's music, and Safari doesn't tell that app to
+// start again (tried by the owner, and in WebKit's source: see docs/decisions.md). So the choice is the player's, and
+// music wins unless they say otherwise. 'mixed' is Web Audio, which plays over music and is mute on silent. 'silent' is
+// a sound file, which is the other way around. 'off' is neither. No page can tell whether a phone is on silent.
 import { metaGet, metaSet } from '../storage/local.js';
 import { $, $$ } from './dom.js';
 
 // Kept on this phone only, as the buzz is.
-const CHOICES = [['always', 'Always, even on silent'], ['mixed', 'Only when the phone isn\'t on silent'], ['off', 'No sound']];
-export const restSound = () => { const said = metaGet('restSound', 'always'); return CHOICES.some(([key])=>key === said) ? said : 'always'; };
-export const restSoundWords = () => ({ always: 'Always', mixed: 'Not on silent', off: 'Off' })[restSound()];
+const CHOICES = [['mixed', 'Over your music, but not on silent'], ['silent', 'Even on silent, but it stops your music'], ['off', 'No sound']];
+export const restSound = () => { const said = metaGet('restSound', 'mixed'); return CHOICES.some(([key])=>key === said) ? said : 'mixed'; };
+export const restSoundWords = () => ({ mixed: 'Over music', silent: 'Even on silent', off: 'Off' })[restSound()];
 
 // Three beeps, the last one higher and longer: [start, length] in seconds, then the pitch.
 const BEEPS = [[0.02, 0.2, 880], [0.32, 0.2, 880], [0.62, 0.5, 1175]], LASTS = 1.2, LOUD = 0.8;
@@ -54,19 +55,22 @@ function beep(){
     const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), at = t0 + from;
     osc.type = 'sine'; osc.frequency.value = pitch;
     gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.exponentialRampToValueAtTime(LOUD / 2, at + 0.02);
+    gain.gain.exponentialRampToValueAtTime(LOUD, at + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(at); osc.stop(at + length + 0.02);
   });
 }
 // ---------- both ----------
+// Tells Safari which kind it is. Not 'playback' for the file: that could stop the music when the rest starts.
+function sayWhichKind(wants){ try { if(navigator.audioSession) navigator.audioSession.type = wants === 'silent' ? 'auto' : 'ambient'; } catch(e){} }
 // For every tap that starts a rest or goes on with one.
 export function primeSound(){
   const wants = restSound();
   if(wants === 'off') return;
+  sayWhichKind(wants);
   try { openContext(); } catch(e){}
-  if(wants !== 'always') return;
+  if(wants !== 'silent') return;
   // It is only the spare here, and asleep it can't keep another app's music from starting again after the file.
   try { unlockClip(); if(audioCtx) audioCtx.suspend(); } catch(e){}
 }
@@ -74,6 +78,7 @@ const tryBeep = ()=>{ try { openContext(); beep(); } catch(e){} };
 export function playSound(){
   const wants = restSound();
   if(wants === 'off') return;
+  sayWhichKind(wants);
   if(wants === 'mixed' || !clip){ tryBeep(); return; }
   try {
     wanted = true; clip.muted = false; clip.currentTime = 0;
@@ -86,10 +91,10 @@ export function playSound(){
 export const restSoundHtml = () => '<div id="rest-sound"><p>What you hear when a rest between sets ends, while the app is open.</p>' +
   '<div class="choices stack">' + CHOICES.map(([key, words])=>'<button type="button" class="choice" data-sound="' + key + '" aria-pressed="' + (restSound() === key) + '">' + words + '</button>').join('') + '</div>' +
   '<p><button type="button" class="button" id="rest-sound-try"' + (restSound() === 'off' ? ' disabled' : '') + '>Hear it</button></p>' +
-  '<p class="quiet">With <i>Always</i>, music from another app stops for about a second. If it doesn\'t start again by itself, choose the second one. No sound plays while the phone is locked. For this phone only.</p></div>';
+  '<p class="quiet">An iPhone can\'t do both at once. If it plays on silent, your music stops until you start it again. No sound plays while the phone is locked. For this phone only.</p></div>';
 export function wireRestSound(ctx, redraw){
   const box = $('#rest-sound', ctx);
   $$('[data-sound]', box).forEach(b=>{ b.onclick = ()=>{ metaSet('restSound', b.dataset.sound); primeSound(); redraw(); }; });
   // A tap can play it at once, so this doesn't show whether it is unlocked for later.
-  $('#rest-sound-try', box).onclick = ()=>{ if(restSound() !== 'mixed' && !clip) clip = new Audio(URL.createObjectURL(beepFile())); playSound(); };
+  $('#rest-sound-try', box).onclick = ()=>{ if(restSound() === 'silent' && !clip) clip = new Audio(URL.createObjectURL(beepFile())); playSound(); };
 }

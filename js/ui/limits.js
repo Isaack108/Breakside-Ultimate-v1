@@ -89,6 +89,9 @@ export function openLimitsEditor(why){
   renderLimitsEditor();
   $('#hp-limits-modal').classList.add('open');
   sheetOpened(hideLimits);
+  // For undoing the check-in that opened it. What the player has marked by then stays.
+  const mine = limitsDraft, blank = JSON.stringify(mine);
+  return ()=>{ if(limitsDraft === mine && JSON.stringify(mine) === blank && $('#hp-limits-modal').classList.contains('open')) closeLimits(); };
 }
 // The phone's Back hides it, like Cancel does.
 const hideLimits = () => {

@@ -322,37 +322,82 @@ check('finishing the day from the week flies too', {}, async page => {
   await page.waitForSelector('#hp-days .day-end.flying');
   is(await page.textContent('#hp-said'), '7 exercises done.', 'what a screen reader hears');
 });
-// The check-in: its row on Today, its sheet, and the answers in it.
+// The check-in: its row on Today, its sheet, and the answers in it. No faster than a person: a second tap in the same
+// spot within 350 ms does nothing.
 const CHECK_IN = '#status-check-in', ANSWER = (question, value) => '#hp-readiness-body [data-q="' + question + '"][data-v="' + value + '"]';
-const say = async (page, ...answers) => { await page.click(CHECK_IN); await settle(page); for(const [question, value] of answers) await page.click(ANSWER(question, value)); };
-const checkIn = async (page, ...answers) => { await say(page, ...answers); await page.click('#hp-readiness-save'); await settle(page); };
+const say = async (page, ...answers) => { await page.click(CHECK_IN); await settle(page); for(const [question, value] of answers){ await page.click(ANSWER(question, value)); await sleep(360); } };
+// The last answer saves and closes it. One that is changed stays open until *Done*.
+const OPEN = '#hp-readiness-modal.open', CLOSED = page => page.waitForSelector('#hp-readiness-modal:not(.open)', { state: 'attached' });
+const checkIn = async (page, ...answers) => { await say(page, ...answers); await CLOSED(page); await settle(page); };
+const UNDO = '.hp-toast:has-text("Checked in")';
 const value = page => page.textContent(CHECK_IN + ' .quiet');
 const saved = page => page.evaluate(() => localStorage.getItem('husky_readiness:2026-03-11')).then(v => v && JSON.parse(v));
 const focused = page => page.evaluate(() => document.activeElement.id || document.activeElement.textContent);
 check('a check-in changes the day in view, and its row says what was answered', {}, async page => {
   const before = await page.locator(BOX).count(), title = await page.textContent('.day-title');
-  await say(page, ['feel', 2], ['freshness', 5]); is(await saved(page), null, 'what is saved before Save');
-  is(/You get a Lighter day/.test(await page.textContent('#hp-readiness-body')), true, 'that the sheet says what the day becomes');
-  await page.click('#hp-readiness-save'); await settle(page);
+  await say(page, ['feel', 2]); is(await saved(page), null, 'what is saved after one answer');
+  is(/Your last answer saves it/.test(await page.textContent('#hp-readiness-body')), true, 'that the sheet says so');
+  await page.click(ANSWER('freshness', 5)); await CLOSED(page); await settle(page);
   is(await page.evaluate(() => scrollY), 0, 'how far the page has moved'); is(await focused(page), 'status-check-in', 'what the keyboard is on at the end');
   const now = await saved(page);
   is([now.feel, now.freshness, now.logged].join(), '2,5,true', 'the check-in'); is(await value(page), 'Low, not sore', 'the row');
   is(await page.textContent('#hp-said').then(t => /^Checked in\. You get a Lighter day/.test(t)), true, 'that a screen reader hears what changed');
   if(await page.locator(BOX).count() === before && await page.textContent('.day-title') === title && !(await page.locator('.just-resized').count())) fail('nothing in the workout changed');
 });
-check('a double tap on Save or on a row changes nothing under the finger, and the keyboard finds its row after a redraw', {}, async page => {
+check('Undo takes back the last answers: a first check-in, one that opened the limits, and one that was changed', {}, async page => {
+  const list = () => page.locator('#day-parts').innerText(), before = await list();
+  await checkIn(page, ['feel', 2], ['freshness', 5]); await page.click(UNDO); await settle(page);
+  is(await page.textContent(CHECK_IN), 'How do you feel?Check in', 'the row'); is(await list(), before, 'the workout'); is(await page.locator('.tab.needs-checkin').count(), 1, 'the number of dots');
+  await checkIn(page, ['feel', 1], ['freshness', 5], ['cause', 'pain']); is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of limits open');
+  await page.click(UNDO); await settle(page); await sleep(SETTLED); is(await page.locator('.hp-modal.open').count(), 0, 'the number of sheets open'); is(await list(), before, 'the workout'); is(await deep(page), 0, 'the number of pages open');
+  await checkIn(page, ['feel', 4], ['freshness', 5]);
+  await say(page, ['feel', 1]); is((await saved(page)).feel, 4, 'what is saved while a follow-up waits'); await page.click(ANSWER('cause', 'ill')); await page.waitForSelector(UNDO + ':has-text("Awful")'); await settle(page);
+  is(await page.locator(OPEN).count(), 1, 'the number of sheets open while it is changed'); is(await value(page), 'Awful, ill', 'the row behind it'); is(await page.locator(UNDO).count(), 1, 'the number of messages');
+  await page.click(UNDO); await settle(page);
+  is(await page.getAttribute(ANSWER('feel', 4), 'aria-pressed'), 'true', 'that the sheet has the old answer'); is(await page.locator(ANSWER('cause', 'ill')).count(), 0, 'the number of follow-ups'); is(await value(page), 'Good, not sore', 'the row');
+  await page.click('#hp-readiness-cancel'); await settle(page); is(await page.locator('.hp-modal.open').count(), 0, 'the number of sheets open after Done');
+});
+check('in Plan too, someone ill is told when not to train, and an answer that was one spot already still brings the limits', {}, async page => {
+  await page.click(PLAN); await settle(page); await page.click('.hp-day.today [data-role="readiness"]'); await settle(page);
+  for(const [q, v] of [['feel', 1], ['freshness', 5], ['cause', 'ill']]) await page.click(ANSWER(q, v));
+  await CLOSED(page); await settle(page); is(await page.locator('.hp-day.today .hp-day-advice').innerText().then(t => /^Fever: no training/.test(t)), true, 'that the advice shows');
+  await page.click(TODAY); await settle(page);
+  await say(page, ['feel', 4], ['freshness', 3], ['soreWhere', 'upper']); await sleep(300); await page.click('#hp-readiness-cancel'); await settle(page); await page.click('#hp-limits-cancel'); await settle(page);
+  await say(page, ['feel', 1], ['cause', 'pain'], ['soreWhere', 'leg']); await sleep(300); await page.click('#hp-readiness-cancel'); await settle(page);
+  is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of limits open');
+});
+check('Undo leaves the limits open once something is marked, and a half-typed note never brings the answers back', {}, async page => {
+  await checkIn(page, ['feel', 1], ['freshness', 5], ['cause', 'pain']); await page.locator('#hp-limits-body button').filter({ hasText: 'Skip' }).first().click();
+  await page.click(UNDO); await settle(page); is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of limits open'); is((await saved(page)).logged, false, 'that it is logged');
+  await page.click('#hp-limits-cancel'); await settle(page);
+  await checkIn(page, ['feel', 2], ['freshness', 5]); await page.click(CHECK_IN); await settle(page);
+  await page.evaluate(() => { const note = document.querySelector('#hp-readiness-body textarea'); note.value = 'Bus'; note.oninput({ target: note }); });
+  await page.focus(UNDO); await page.keyboard.press('Enter'); await settle(page); await sleep(300);
+  is(await page.locator('.hp-modal.open').count(), 0, 'the number of sheets open'); is((await saved(page)).logged, false, 'that it is logged'); is(await page.textContent(CHECK_IN), 'How do you feel?Check in', 'the row');
+});
+check('changed to pain, the limits open once the check-in closes, and Back closes them', day({ 'readiness:2026-03-11': { logged: true, feel: 4, freshness: 5 } }), async page => {
+  for(const back of [false, true]){
+    await say(page, ['feel', back ? 5 : 1], ...(back ? [['freshness', 3], ['soreWhere', 'leg']] : [['cause', 'pain']])); await settle(page); await sleep(300);
+    is(await page.locator('#hp-limits-modal.open').count(), 0, 'the number of limits open before');
+    await (back ? page.goBack() : page.click('#hp-readiness-cancel')); await settle(page); await sleep(300);
+    is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of limits open after');
+    await page.goBack(); await settle(page); is(await page.locator('.hp-modal.open').count(), 0, 'the number of sheets open');
+    is(await at(page), 'day', 'the page');
+  }
+});
+check('a double tap on the last answer or on a row changes nothing under the finger, and the keyboard finds its row after a redraw', {}, async page => {
   const twice = async (selector, gap) => { const box = await page.locator(selector).boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2; await page.mouse.click(x, y); await sleep(gap); await page.mouse.click(x, y); await settle(page); await sleep(SETTLED); };
   await twice(CHECK_IN, 120); is(await page.locator('#hp-readiness-modal.open').count(), 1, 'the number of check-ins open after a double tap on the row');
   await page.reload(); await page.waitForSelector('.day-title'); await sleep(300); await page.click(CHECK_IN); await settle(page);
   await page.evaluate(() => { document.querySelector('.day').innerHTML += ''; });   // what a redraw does: every element is new
   await page.keyboard.press('Escape'); await settle(page); is(await focused(page), 'status-check-in', 'what has the keyboard');
   await page.reload(); await page.waitForSelector('.day-title'); await sleep(300);
-  await say(page, ['feel', 1], ['freshness', 2], ['soreWhere', 'leg'], ['cause', 'pain']); await sleep(400); await twice('#hp-readiness-save', 180);
-  is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of limits open after a double tap on Save'); is((await saved(page)).cause, 'pain', 'what is saved');
+  await say(page, ['feel', 1], ['freshness', 2], ['soreWhere', 'leg']); await sleep(400); await twice(ANSWER('cause', 'pain'), 180);
+  is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of limits open after a double tap on the last answer'); is((await saved(page)).cause, 'pain', 'what is saved');
 });
 check('every way out of a half-done check-in asks first, and saves nothing', {}, async page => {
   const ways = [() => page.click('#hp-readiness-cancel'), () => page.keyboard.press('Escape'), () => page.mouse.click(195, 12), () => page.goBack()];
-  await say(page, ['feel', 1], ['freshness', 5], ['cause', 'ill']);
+  await say(page, ['feel', 1], ['freshness', 5]);   // whether it is pain or illness is still to be said
   for(const [i, way] of ways.entries()){
     let asked = 0; page.once('dialog', d => { asked++; d.dismiss(); });
     await way(); await settle(page);
@@ -369,17 +414,17 @@ check('every way out of a half-done check-in asks first, and saves nothing', {},
   is(await page.textContent(CHECK_IN), 'How do you feel?Check in', 'the row'); is(await page.locator('.tab.needs-checkin').count(), 0, 'the number of dots after a reload');
 });
 check('the row opens the sheet with the old answers, and Clear asks the question again', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'leg', sleep: 7 } }), async page => {
-  await checkIn(page, ['feel', 4], ['freshness', 3], ['soreWhere', 'all']);
+  await say(page, ['feel', 4], ['freshness', 3], ['soreWhere', 'all']); await sleep(300); await page.click('#hp-readiness-cancel'); await settle(page);
   is(await focused(page), 'status-check-in', 'what the keyboard is on after saving'); is(await page.textContent('#hp-said').then(t => /^Checked in\./.test(t)), true, 'that a screen reader hears it');
   const now = await saved(page); is([now.feel, now.freshness, now.soreWhere, now.sleep].join(), '4,3,all,7', 'the check-in');
   await page.click(CHECK_IN); await settle(page); page.once('dialog', d => d.accept()); await page.click('#hp-readiness-clear'); await settle(page);
   is(await page.textContent(CHECK_IN), 'How do you feel?Check in', 'the row'); is((await saved(page)).logged, false, 'that it is logged');
 });
-check('Save just after midnight answers for no day, and opens the new one', {}, async page => {
-  await say(page, ['feel', 2], ['freshness', 5]);
+check('a last answer just after midnight counts for no day, and opens the new one', {}, async page => {
+  await say(page, ['feel', 2]);
   // The clock moves without the app's once-a-minute look at it.
   await page.evaluate(() => { const Real = Date, at = new Real('2026-03-12T00:00:10-04:00').getTime(); window.Date = class extends Real { constructor(...a){ if(a.length) super(...a); else super(at); } static now(){ return at; } }; });
-  await page.click('#hp-readiness-save'); await page.waitForSelector('#hp-readiness-modal:not(.open)', { state: 'attached' }); await settle(page);
+  await page.click(ANSWER('freshness', 5)); await CLOSED(page); await settle(page);
   is(await page.textContent(CHECK_IN), 'How do you feel?Check in', 'the row'); is(await saved(page), null, 'what is saved for the old day'); is(await page.evaluate(() => localStorage.getItem('husky_readiness:2026-03-12')), null, 'what is saved for the new one');
 });
 check('a screen reader hears when not to train', {}, async page => {
@@ -389,8 +434,8 @@ check('a screen reader hears when not to train', {}, async page => {
 check('the keyboard can do all of a check-in', {}, async page => {
   await page.focus(CHECK_IN); await page.keyboard.press('Enter'); await settle(page);
   is(await focused(page), 'hp-readiness-title', 'what the keyboard is on in the sheet');
-  for(const at of [ANSWER('feel', 4), ANSWER('freshness', 5), '#hp-readiness-save']){ await page.focus(at); await page.keyboard.press('Enter'); }
-  await settle(page); is(await focused(page), 'status-check-in', 'what the keyboard is on after'); is(await value(page), 'Good, not sore', 'the row');
+  for(const at of [ANSWER('feel', 4), ANSWER('freshness', 5)]){ await page.focus(at); await page.keyboard.press('Enter'); }
+  await CLOSED(page); await settle(page); is(await focused(page), 'status-check-in', 'what the keyboard is on after'); is(await value(page), 'Good, not sore', 'the row');
 });
 check('the reasons open from their button, and every way out gives the keyboard back', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
   const shut = async how => {
@@ -418,17 +463,19 @@ check('the season question goes to its page, or away', {}, async page => {
 });
 check('a check-in saved in Plan shows on Today', {}, async page => {
   await page.click(PLAN); await settle(page);
-  await page.click('.hp-day.today [data-role="readiness"]'); await page.click('#hp-readiness-body [data-q="feel"][data-v="5"]'); await page.click('#hp-readiness-body [data-q="freshness"][data-v="5"]'); await page.click('#hp-readiness-save'); await settle(page);
+  await page.click('.hp-day.today [data-role="readiness"]'); await page.click('#hp-readiness-body [data-q="feel"][data-v="5"]'); await page.click('#hp-readiness-body [data-q="freshness"][data-v="5"]'); await CLOSED(page); await settle(page);
+  is(await page.evaluate(() => document.activeElement.dataset.role), 'readiness', 'what has the keyboard');
   await page.click(TODAY); await settle(page);
   is(await value(page), 'Great, not sore', 'the row');
 });
-check('watch numbers change nothing else, and what is typed isn\'t lost by a stray tap', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
+check('watch numbers and notes save by themselves, whatever closes the sheet, and change nothing else', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
   const plan = () => page.locator('#day-parts').innerText(), before = await plan();
   await page.click(CHECK_IN); await settle(page); await page.click('#hp-readiness-body summary'); await page.fill('#hp-readiness-body textarea', 'Late bus');
-  page.once('dialog', d => d.dismiss()); await page.mouse.click(195, 20);
-  is(await page.locator('#hp-readiness-modal.open').count(), 1, 'the number of sheets open');
-  await page.locator('#hp-readiness-body [data-stepper="sleep"] [data-delta]').last().click(); await page.click('#hp-readiness-save'); await settle(page);
-  const now = await saved(page); is([now.feel, now.freshness, now.note].join(), '2,5,Late bus', 'the check-in'); is(now.sleep > 0, true, 'that sleep is saved');
+  await page.mouse.click(195, 12); await CLOSED(page); await settle(page); await sleep(200); is((await saved(page)).note, 'Late bus', 'the note after a tap outside');
+  await page.click(CHECK_IN); await settle(page); await page.click('#hp-readiness-body summary');
+  for(let i = 0; i < 3; i++) await page.locator('#hp-readiness-body [data-stepper="sleep"] [data-delta]').last().click();
+  await page.click('#hp-readiness-cancel'); await settle(page); await sleep(300);
+  const now = await saved(page); is([now.feel, now.freshness, now.note].join(), '2,5,Late bus', 'the check-in'); is(now.sleep, 8, 'the sleep');
   is(await plan(), before, 'the workout'); is(await page.locator('.hp-modal.open').count(), 0, 'the number of sheets open after');
 });
 check('picking a watch names its numbers, and leaves the keyboard where it was', day({ 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 5 } }), async page => {
@@ -443,8 +490,8 @@ check('picking a watch names its numbers, and leaves the keyboard where it was',
 check('a weight being typed survives a check-in, and a tick counts while the rows open', {}, async page => {
   await page.locator(LINE).nth(1).click(); await settle(page); await page.locator('.stop [data-stepper="w"] [data-delta="1"]').first().click();
   const typed = () => page.locator('.stop [data-stepper="w"] .hp-step-val, .stop [data-stepper="w"] input').first().evaluate(el => el.value || el.textContent), before = await typed();
-  await say(page, ['feel', 4], ['freshness', 5]); is(await typed(), before, 'the weight');
-  await page.click('#hp-readiness-save'); await page.waitForSelector('#hp-readiness-modal:not(.open)', { state: 'attached' }); await page.locator(BOX).first().evaluate(el => el.click()); await settle(page);
+  await say(page, ['feel', 4]); is(await typed(), before, 'the weight');
+  await page.click(ANSWER('freshness', 5)); await CLOSED(page); await page.locator(BOX).first().evaluate(el => el.click()); await settle(page);
   is(await ticks(page), 1, 'the number of ticks');
 });
 check('Something hurts opens the check-in', day({ 'readiness:2026-03-11': { logged: true, feel: 4, freshness: 5 } }), async page => {
@@ -595,7 +642,7 @@ check('a new version only fills the notice line, and keeps a weight being typed'
 // ---------- the same page, moving or not ----------
 // What a player does in a few minutes. Recorded, so each step waits to be seen.
 const tour = [
-  ['open the check-in', page => page.click(CHECK_IN)], ['say how you feel', page => page.click(ANSWER('feel', 2)), 'nothing has to move'], ['say how sore you are', page => page.click(ANSWER('freshness', 4))], ['save it', page => page.click('#hp-readiness-save')],
+  ['open the check-in', page => page.click(CHECK_IN)], ['say how you feel', page => page.click(ANSWER('feel', 2)), 'nothing has to move'], ['say how sore you are', page => page.click(ANSWER('freshness', 4))], ['undo it', page => page.click(UNDO)], ['check in again', async page => { await page.click(CHECK_IN); await sleep(500); await page.click(ANSWER('feel', 2)); await page.click(ANSWER('freshness', 4)); }],
   ['open it again', page => page.click(CHECK_IN)], ['close it', page => page.click('#hp-readiness-cancel')],
   ['why it is a Lighter day', page => page.click('[data-why="eased"]')], ['close the reasons', page => page.click('#why-sheet [data-way-out]')],
   ['start', page => page.click('#day-main')], ['done', page => page.click('#player-done')], ['undo', page => page.click('#player-undo')], ['done again', page => page.click('#player-done')],

@@ -29,6 +29,7 @@ export function focusBack(opener){
 
 // ---------- toasts & choice dialog ----------
 const recentToasts = {}, TOAST_ICONS = { success: 'check', warn: 'info-circle', error: 'alert-circle' };
+// Returns what takes it away, for a newer one that replaces it.
 export function toast(msg, kind, ms, onTap){
   const text = String(msg);
   const now = Date.now();
@@ -39,10 +40,12 @@ export function toast(msg, kind, ms, onTap){
   const t = document.createElement('div');
   t.className = 'hp-toast ' + (kind || 'info');
   t.innerHTML = icon(TOAST_ICONS[kind] || 'info-circle') + '<span>' + esc(text) + '</span>';
-  const remove = ()=>{ if(t.parentNode) leave(t); };
+  const remove = ()=>{ delete recentToasts[text]; if(t.parentNode) leave(t); };
   t.onclick = ()=>{ remove(); if(onTap) onTap(); };
+  if(onTap){ t.tabIndex = 0; t.setAttribute('role', 'button'); t.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); t.onclick(); } }; }
   box.appendChild(t);
   setTimeout(remove, ms || (kind === 'error' ? 7000 : 3500));
+  return remove;
 }
 export function choose(title, bodyHtml, options){
   return new Promise(resolve=>{

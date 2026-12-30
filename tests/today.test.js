@@ -544,22 +544,48 @@ test('watch numbers change no answer, and what a low check-in cut short stays wr
   assert.equal((await on(app, DAY)).rows.map(r => r.ex.id).join(' '), ids);
 });
 
-test('the sheet opened from the line saves only what was changed in it', async () => {
+test('the check-in sheet saves only what was changed in it, and answers only once the last one is there', async () => {
   const app = await open(), before = { logged: true, feel: 2, freshness: 5, soreWhere: null, cause: null };
   await app.checkIn(MON, before);
-  const opened = app.call('readinessState', app.stored('readiness:' + MON)), save = async (change, wasLogged = true) => { let redrawn = 0; const ok = await app.call('saveSheet', MON, { ...opened, ...change }, opened, wasLogged, async () => { redrawn++; }); return [ok, redrawn]; };
+  const opened = app.call('readinessState', app.stored('readiness:' + MON)), save = change => app.call('saveSheet', MON, { ...opened, ...change }, opened);
   const now = () => { const r = app.stored('readiness:' + MON); return [r.logged, r.feel, r.freshness, r.sleep, r.note, r.restingHr].join(); };
   // Another device added a heart rate while it was open.
   await app.call('logCheckIn', MON, { ...app.stored('readiness:' + MON), restingHr: 51 });
-  assert.deepEqual(await save({ note: 'Late bus' }), [true, 1]);
+  assert.equal(await save({}), false, 'nothing was changed');
+  assert.equal(await save({ note: 'Late bus' }), true);
   assert.equal(now(), 'true,2,5,,Late bus,51');
-  assert.deepEqual(await save({ feel: 4, sleep: 7 }), [true, 1]);
+  assert.equal(await save({ feel: 4, sleep: 7 }), true);
   assert.equal(now(), 'true,4,5,7,Late bus,51');
-  // Cleared on another device: the answers on screen are saved with the note.
+  assert.equal(await save({ feel: 1 }), false, 'pain or illness is still to be answered');
+  assert.equal(await save({ freshness: 2, sleep: 8 }), true, 'a number is saved while an answer is missing');
+  assert.equal(now(), 'true,4,5,8,Late bus,51');
+  // Closing the sheet saves what was typed, and never an answer.
+  await app.call('saveSheet', MON, { ...opened, feel: 5, note: 'Rain' }, opened, true);
+  assert.equal(now(), 'true,4,5,8,Rain,51');
+  // Cleared on another device: a note alone isn't a check-in, and all the answers are.
   await app.call('clearReadiness', MON);
-  assert.deepEqual(await save({ note: 'Bus' }), [true, 1]);
+  assert.equal(await save({ freshness: null, note: 'Bus' }), false, 'an answer is missing');
+  assert.equal(await app.call('saveSheet', MON, { ...opened, note: 'Bus' }, opened, true), false, 'closing it never brings the answers back');
+  assert.equal(await save({ note: 'Bus' }), true);
   assert.equal(now(), 'true,2,5,,Bus,');
-  assert.deepEqual(await save({ freshness: null }, false), [false, 0], 'an answer is missing');
+});
+
+test('undoing a check-in brings back the day and the answers from before it, and loses no numbers', async () => {
+  const app = await open(), day = async () => (await on(app, MON)).rows.map(r => r.ex.id + r.prescription).join(' '), full = await day(), answers = { feel: 1, freshness: 2, soreWhere: 'leg', cause: 'ill' };
+  const take = async state => { const before = { ...app.get('readinessCache')[MON] }; await app.call('logCheckIn', MON, state); return before; };
+  const first = await take({ ...answers, sleep: 6 });
+  assert.notEqual(await day(), full);
+  await app.call('undoCheckIn', MON, first);
+  const back = app.stored('readiness:' + MON);
+  assert.deepEqual([back.logged, back.feel, back.freshness, back.soreWhere, back.cause, back.sleep], [false, null, null, null, null, 6]);
+  assert.equal(await day(), full);
+  // A changed one goes back to the one before.
+  await app.call('logCheckIn', MON, { feel: 4, freshness: 5, note: 'Fine' });
+  const changed = await take({ ...answers, note: 'Fine' });
+  await app.call('undoCheckIn', MON, changed);
+  const again = app.stored('readiness:' + MON);
+  assert.deepEqual([again.logged, again.feel, again.freshness, again.cause, again.note], [true, 4, 5, null, 'Fine']);
+  assert.equal(await day(), full);
 });
 
 test('the reasons for a smaller day and a gentler practice are one tap away', async () => {

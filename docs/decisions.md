@@ -8,17 +8,21 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### What is going on with you is one card
 
-The owner asked for this on 2026-12-30, about Today in Phase 4's thirteenth pull request ([points 20 and 21](specs/screen-map.md#owner-feedback-to-address)), and will choose between the card and one summary line. The card is built. The line is a patch beside its pictures in `docs/design/sign-off/player-sets/`, until they choose. The details below are our judgment. **Waiting for the owner's yes.**
+The owner asked for this on 2026-12-30, about Today in Phase 4's thirteenth pull request ([points 20 and 21](specs/screen-map.md#owner-feedback-to-address)), and picked the card over one summary line the same day. The details below are our judgment.
 
 - **Rows, in this order:** the check-in, the day, less conditioning, speed, throwing, and the injury limits. Each shows only when it applies, so most days have one to three.
 - **A value is a few words.** The check-in's has how the player feels and one more thing: pain or illness first, then one sore spot, then how sore. The sheet has all of it.
 - **Before a check-in the first row is "How do you feel?" with "Check in",** so that it reads as something to do, and every row has a value.
 - **The day's row says "Today",** or "This day" on another day. Its value is what the player gets, "Only easy work", not "Easy day": under the title "Practice day" that sounded like another day. For someone who should rest it is "Rest first". A finished day whose check-in was changed later says "Kept as planned".
 - **Outside the card, in full:** practice instructions, medical advice, "see a clinician", and what has to wait. When a player should rest, that comes above the card. A row never has the triangle. The practice's intensity ("Practice: Medium") hides when an instruction says to rest or only throw.
-- **The check-in opens in its sheet,** so it takes four taps instead of two. It shows what the day becomes before *Save*, and the watch numbers and note are in the same place.
-- **Every way out of a check-in with new answers asks first,** also the phone's Back. Someone who has just said that they are ill mustn't lose it to a stray tap and get the full workout.
+- **A check-in takes three taps, and there is no *Save*.** The owner asked for this. The row opens the sheet, and the answer that completes it saves and closes it. A follow-up question comes first when there is one, so "Awful" alone saves nothing.
+- ***Undo* is a message at the top for 8 seconds,** like the others in the app. It brings back the day and the answers from before, and keeps numbers and notes. If the injury limits had opened it closes them, unless something is marked there already. Later, a tap on the row changes the answers or clears them.
+- **Opened again, the sheet stays open and saves each change at once.** Closing after one tap would make changing two answers slow. Watch numbers and the note save by themselves too. *Cancel* is *Done* there.
+- **Plan says when not to train too,** under today's name. The sheet closes with the last answer, so its advice is gone before it can be read.
+- **Changed to pain or one sore spot, it opens the injury limits when it closes,** not while the player may still be changing answers.
+- **Every way out of an unfinished check-in asks first,** also the phone's Back. Someone who has just said that they are ill mustn't lose it to a stray tap and get the full workout.
 - ***Cancel* on a day without a check-in takes the dot off the tab,** as *Skip* did. Other ways out leave it.
-- **At midnight an open check-in for the day that is over closes,** and *Save* in the minute before the app notices does the same. A message says that it wasn't saved.
+- **At midnight an open check-in for the day that is over closes,** and a last answer in the minute before the app notices does the same. A message says that it wasn't saved.
 - **The injury row opens the limits to edit.** The list of limits that unfolded on Today is gone: the editor and *You* show them.
 
 ### Instructions stay in sight, and explanations are a tap away
@@ -60,7 +64,9 @@ Asked for by the owner on 2026-12-30, after trying Phase 4's thirteenth pull req
 - ***Mark all done* is under *Change today*, and marking one exercise done with all its sets is in the whole workout.** Both are for work done without the app, and beside the main button they looked like it.
 - **An Easy day keeps two equal buttons,** *Start easy work* and *Rest today*. Both count, and one main button would push a tired player.
 - **The end of a rest is told four ways while the app is open:** a sound, one flash of the whole screen (none with reduce-motion), a long vibration on Android, and a full teal disc that says *Go* until the next set is done. It flashes once, because a blinking screen can set off a seizure. While the small bar says *Go*, the main button under it isn't teal. After enough sets of a range both say *Rested*, because another set is only for fresh legs.
-- **The sound is a file, so an iPhone on silent plays it.** Safari mutes Web Audio on silent, which is what the app used before, but not a sound file. The cost is that a file stops another app's music for about a second, so *You* has a choice: always, only when not on silent (Web Audio), or none. It is kept on the phone only. If the browser turns the file down, the old beep plays.
+- **The rest sound plays over music, and an iPhone on silent mutes it.** The owner tried the first version, a sound file: it played on silent, but it stopped their music, which didn't come back. They chose music. An iPhone can't do both from a web page. Safari's code ([checked on 2026-12-30](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/audio/ios/AudioSessionIOS.mm)) plays on silent only in a mode that doesn't mix with other apps, and it doesn't tell them when it is over, so they don't start again. Web Audio mixes, and silent mutes it. Safari has no way to turn music down for a beep.
+- **On silent, the flash and the disc that says *Go* are what is left.** *You* → *Sound when a rest ends* can choose the file instead, and says that it stops music, or no sound. It is kept on the phone only. If the browser turns the file down, the beep plays.
+- **Not tried: a voice that says "Go".** Safari turns music down for speech and back up after it, but developers report that silent mutes speech too.
 - **iPhones can't vibrate by themselves from a web page,** only on a tap. Alerts on a locked phone are [Phase 5's](roadmap.md#timer-alerts-on-a-locked-phone).
 
 ### The player does the workout one page at a time, and Today's button only opens it
@@ -115,7 +121,7 @@ Decided 2026-12-28, in Phase 4's tenth pull request ([plan](plans/phase-4-watch-
 
 ### The check-in is one question at a time, and the last answer saves it
 
-Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28. **Replaced on 2026-12-30** by [one card](#what-is-going-on-with-you-is-one-card), if the owner approves it: the questions are in a sheet with *Save*, so what is below about answering in place, *Back* and *Skip* no longer holds.
+Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28. **Replaced on 2026-12-30** by [one card](#what-is-going-on-with-you-is-one-card): the questions are in a sheet that saves by itself, so what is below about answering in place, *Back* and *Skip* no longer holds.
 
 - **There is no *Save*.** The last answer that applies saves, so a check-in is two taps. Until then nothing is saved, and the box says so: "Awful so far. Not saved yet."
 - ***Skip* is only on the first question.** After that it is *Back*. Someone who has just said "Awful" isn't offered the full session as the quick way out.

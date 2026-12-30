@@ -180,8 +180,8 @@ is saved, who can see it and how to delete it. In the app it is linked from
 2. First, tell it about your schedule: open **Plan**, then **This Week's
    Games & Practices**, and say which days have a practice or a game, and how
    hard. Pickup is a Chill or Light practice. Everything else is built around those.
-3. On **Today**, tap **How do you feel?**, answer it and **How sore are you?**, and tap **Save**. The
-   workout changes to fit. Without a check-in, the day stays as planned.
+3. On **Today**, tap **How do you feel?**, answer it and then **How sore are you?** That saves it,
+   and the workout changes to fit. Without a check-in, the day stays as planned.
 4. Tap **Start warm-up** and train. It shows one exercise at a time: tap **Done** and the next
    one comes. You can also tap any part on Today to open it, or its circle to mark it done.
 5. On lifts and sprints, tap **Set done** after each set. After a lift's last one, say what you
@@ -243,8 +243,8 @@ with a tick for each.
   the screen becomes the timer. When it ends, the phone beeps, the screen lights up and the disc says
   **Go** until you have done the next set. Android phones also vibrate. **+30 s** and **Skip rest** change
   it. If you did the sets without the phone, tap the path at the top, then the button under the list.
-- **You hear the beep even on silent.** Music from another app stops for about a second. To change that,
-  open *You*, then **Sound when a rest ends**. Nothing sounds while the phone is locked.
+- **The beep plays over your music,** but not while an iPhone is on silent. An iPhone can't do both: to hear it
+  on silent, open *You*, then **Sound when a rest ends**, and it will stop your music. Nothing sounds while the phone is locked.
 - **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish exercise**. Do more only while you are fresh.
 - **After a lift's last set** it asks what you lifted, filled in from last time. **Save** it or **Skip**.
   If the sets had different weights, save the heaviest.
@@ -552,7 +552,7 @@ opens the same sheet as on Today, and the **pencil** (on lifts only) logs your w
 ## Readiness check-in
 
 Two answers each morning: **how you feel** and **how sore you are**. No watch needed. Tap **How do you
-feel?** at the top of **Today**, answer, read what you get, and tap **Save**. The row then says what you
+feel?** at the top of **Today** and answer. The last answer saves it and closes the sheet. The row then says what you
 answered, such as *Low, barely sore*, and the workout changes to fit.
 
 | Your answers | Today is |
@@ -561,8 +561,8 @@ answered, such as *Low, barely sore*, and the workout changes to fit.
 | Low, or sore | A **Lighter** day |
 | Awful, or very sore, or both low and sore | An **Easy** day |
 
-- **Tapped the wrong one?** Tap another. Once it is saved, tap the row to answer again, add watch
-  numbers or a note, or **Clear check-in**.
+- **Tapped the wrong one?** Tap the message at the top to undo it. Later, tap the row to answer again, add
+  watch numbers or a note, or **Clear check-in**. Those changes save by themselves.
 - **Don't want to?** Leave it: the day stays as planned. **Cancel** also takes the dot off the tab for the day.
 
 Some answers bring one more question:

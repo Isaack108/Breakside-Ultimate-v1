@@ -38,7 +38,7 @@ This must work offline, without an account, and without a check-in. If the rest 
 4. **Beginner-safe Foundation tier.** Foundation must be safe for someone new to training.
    - Depth jumps move to the Advanced tier, and Foundation uses lighter lift variations.
    - Phase 1's research and audit will decide the exact exercises.
-5. **Watch-aware check-in.** Two taps: how you feel and how sore you are.
+5. **Watch-aware check-in.** Three taps: open it from its row on Today, then how you feel and how sore you are. It saves by itself once both answers, and any follow-up question, are in. There is an *Undo* and no *Save* button, and the day changes in view.
    - The player picks their watch in first-run setup and can change it in settings: Garmin, WHOOP, Oura, other or none.
    - The optional watch fields use that brand's names. With no watch, there are no watch fields.
    - Soreness of 3 or lower asks one more thing: all over, or one spot? An answer of 1 asks about pain or illness.

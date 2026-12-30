@@ -69,7 +69,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 6 | **Grouped parts** | Done ([plan](plans/phase-4-grouped-parts.md)). The rule that turns a day's exercises into parts, with tests over many schedules. IDs, order and ticks don't change. Nothing visible yet | |
 | 7 | **Today: training day** | Done ([plan](plans/phase-4-today-training-day.md)). The new Today in direction A, with the grouped parts. **The top shows only the day and one obvious next action** ([feedback 2](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
 | 8 | **Today: every other day** | Done ([plan](plans/phase-4-today-other-days.md)). Practice, game, tournament, rest, off, Easy, Lighter and all done, and the single notice slot | **Yes** |
-| 9 | **Check-in row** | Done ([plan](plans/phase-4-check-in-row.md)). The two answers in place on Today, and the workout changing in view. PR 13 moves them into a sheet | **Yes** |
+| 9 | **Check-in row** | Done ([plan](plans/phase-4-check-in-row.md)). The two answers in place on Today, and the workout changing in view. PR 13 moves them into a sheet that saves by itself | **Yes** |
 | 10 | **Watch names** | Done ([plan](plans/phase-4-watch-names.md)). The watch setting, and its names on the optional fields | |
 | 11 | **Exercise sheet** | Done ([plan](plans/phase-4-exercise-sheet.md)). How-to, swaps as a list, and *This hurts* | **Yes** |
 | 12 | **Session player** | Done ([plan](plans/phase-4-session-player.md)). One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
@@ -150,7 +150,7 @@ Built in PR 10, except for the question in setup. The player picks Garmin, WHOOP
 | WHOOP | Recovery |
 | Oura | Readiness |
 | Other | A general name, such as "Watch score" |
-| None | No watch fields, only the two-tap check-in |
+| None | No watch fields, only the answers |
 
 The other optional fields (sleep, overnight HRV, resting heart rate and stress) use the brand's names too, and WHOOP and Oura have no stress field ([decision](decisions.md#watch-numbers-have-the-names-in-the-players-own-app)). Watch numbers still [never change the plan](decisions.md#a-watch-score-is-charted-but-never-changes-the-plan).
 

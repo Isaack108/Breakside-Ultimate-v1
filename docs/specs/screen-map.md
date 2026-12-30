@@ -47,6 +47,14 @@ Given on 2026-12-30, after the second look at PR 13:
 | 20 | **What is going on with you is one thing,** not a pill, a line and a card. Preferred: one card with uniform rows, like a grouped settings list. For comparison: one summary line that opens one sheet with all of it. Replaces the layout in point 5 | 13 |
 | 21 | **The one they pick goes everywhere status rows appear,** including Plan. Replaces the layout in point 9: the small icon that marks affected days stays | 13, 16 and 17 |
 
+Given on 2026-12-30, after the third look at PR 13:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 22 | **They picked the card,** for every screen with status rows | 13, 16 and 17 |
+| 23 | **A check-in takes three taps:** the row opens the sheet, and it saves by itself once both answers and any follow-up are in. *Undo*, and no *Save* | 13 |
+| 24 | **The rest sound must leave the player's music playing.** That matters more than hearing it on silent, if an iPhone can't do both. It can't | 13 |
+
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
 ## Rules for every screen
@@ -57,7 +65,7 @@ Given on 2026-12-30, after the second look at PR 13:
 4. **A few text sizes and one spacing scale,** set once in the design system.
 5. **Pillar colors are small accents,** such as a dot or a line, never whole panels.
 6. **Motion makes the app feel alive,** and it is short and never blocks a tap. See [Motion and haptics](#motion-and-haptics).
-7. **How the player or a day is doing goes in one card of rows,** the status card. Every row is the same height, at least 44 points, with an icon in the same place on the left, a label, a short value and an arrow on the right. A tap opens its sheet. A row shows only when it applies. Safety instructions stay outside the card, in sight. **The owner is still choosing between this and one summary line.**
+7. **How the player or a day is doing goes in one card of rows,** the status card. Every row is the same height, at least 44 points, with an icon in the same place on the left, a label, a short value and an arrow on the right. A tap opens its sheet. A row shows only when it applies. Safety instructions stay outside the card, in sight. The owner picked this over one summary line.
 8. **Everything works offline and signed out.**
 
 ## Map
@@ -125,9 +133,9 @@ Top to bottom on a training day:
 2. **The day:** its name ("Speed day"), minutes, where, and one line on why today.
 3. **The main button.** See below.
 4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
-5. **The status card** ([rule 7](#rules-for-every-screen)): "How do you feel?", then the check-in, the day if it changed ("Today · Lighter day"), and "Injury · 2 limits". The first opens the check-in sheet. After *Save* the workout changes in view: work that goes slides out. Without a check-in it is the full session.
+5. **The status card** ([rule 7](#rules-for-every-screen)): "How do you feel?", then the check-in, the day if it changed ("Today · Lighter day"), and "Injury · 2 limits". The first opens the check-in sheet. It saves and closes with the last answer, a message offers *Undo*, and the workout changes in view: work that goes slides out. Without a check-in it is the full session.
    - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come below the first two, in the same sheet.
-   - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note and *Clear check-in*. With no watch there is only the note.
+   - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note and *Clear check-in*. Opened again, it stays open and saves each change. With no watch there is only the note.
 6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
 7. **Change today:** one line that opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
 8. **Tomorrow:** one line, and your weeks on plan.
