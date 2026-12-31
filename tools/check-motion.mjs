@@ -496,6 +496,10 @@ check('a double tap on Mark all done gives no answer nobody gave, and the keyboa
   const said = await page.evaluate(() => JSON.parse(localStorage.getItem('husky_readiness:2026-03-11') || '{}'));
   is(said.sessionRpe == null, true, 'that no effort was saved');
 });
+check('once all is done, the keyboard goes to what is there instead of the row it came from', {}, async page => {
+  await page.click('#status-change'); await settle(page); await page.click('#day-all'); await settle(page); await sleep(SETTLED);
+  is(await focused(page), 'day-hurts', 'what the keyboard is on once the row it came from is gone');
+});
 check('the season question goes to its page, or away', {}, async page => {
   await page.click('.prompt [data-season-open]'); await settle(page); is(await at(page), 'season', 'the page');
   await page.click('#back'); await settle(page); await page.click('.prompt [data-season-later]'); await settle(page); is(await page.locator('.prompt').count(), 0, 'the number of questions');
@@ -693,9 +697,10 @@ const tour = [
   ['open another', page => page.locator(LINE).nth(3).click()], ['close it', page => page.locator(LINE).nth(3).click()],
   ['open the next one', page => page.locator(LINE).nth(3).click()], ['how to do it', page => page.locator(HOW).click()], ['swap it', page => page.locator('[data-swap]').first().click()],
   ['back to planned', page => page.locator('[data-swap-back]').click()], ['close its sheet', page => page.click('[data-way-out]:visible')], ['close the part', page => page.locator(LINE).nth(3).click()],
-  ['open change today', page => page.click('#status-change')], ['mark all done', page => page.click('#day-all')],
-  ['open change today again', page => page.click('#status-change')],
+  ['open change today', page => page.click('#status-change')],
   ['what kind of day', page => page.locator('#change-sheet [data-role="day-state"]').click()], ['close it', page => page.keyboard.press('Escape')], ['change the check-in', page => page.click(CHECK_IN)], ['leave it', page => page.click('#hp-readiness-cancel')],
+  ['open change today again', page => page.click('#status-change')], ['mark all done', page => page.click('#day-all')],
+  ['say that something hurts', page => page.click('#day-hurts')], ['leave the limits', page => page.click('#hp-limits-cancel')],
   ['week', page => page.click(PLAN)], ['close today', page => page.locator('.hp-day.today .hp-day-head').click({ position: { x: 20, y: 20 } })],
   ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.locator('#hp-cal-next').click()],
   ['progress', page => page.click('.tab[data-tab="progress"]')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],

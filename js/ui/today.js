@@ -130,6 +130,7 @@ export async function renderDay(){
   const effort = { sessionRpe: stored.sessionRpe == null ? null : stored.sessionRpe };
   const askEffort = !isFuture && (effort.sessionRpe != null || !!d.session || kindOfDay(d) === 'pickup' || (hasTraining && (!isToday || tally.done > 0)));
 
+  const fromCard = /^status-/.test((document.activeElement || {}).id || '');
   const play = watch(el, drawnDate && drawnDate !== dateStr ? (dateStr > drawnDate ? 1 : -1) : 0);
   drawnDate = dateStr;
   const post = isToday ? postSeasonCardHtml() : '', asksWeek = isToday && asksEasyWeek();
@@ -215,6 +216,8 @@ export async function renderDay(){
   updateTabBadge();
   celebrate(el, d, rows);
   play();
+  // The last tick takes the row it came from away, so the keyboard goes to what is there instead.
+  if(fromCard && document.activeElement === document.body && $('#day-hurts', el)) $('#day-hurts', el).focus({ preventScroll: true });
   await checkRest();
   return d;
 }
