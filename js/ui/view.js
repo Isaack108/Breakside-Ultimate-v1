@@ -5,10 +5,6 @@ import { todayStr } from '../storage/state.js';
 
 export let weekAnchor = mondayOf(todayStr); // Monday of the currently displayed week — navigable
 export function setWeekAnchor(v){ weekAnchor = v; }
-export let openDay = todayStr;
-export function setOpenDay(v){ openDay = v; }
-export let openLoadSlotKey = null;
-export function setOpenLoadSlotKey(v){ openLoadSlotKey = v; }
 // On Today: the open part, as its date and key, and whether "Change today" is open.
 export let openPart = null;
 export function setOpenPart(v){ openPart = v; }
@@ -18,10 +14,11 @@ export function setOpenNotice(v){ openNotice = v; }
 // In the player: { date, key }, the day and the page. Null until a page is chosen, and then it is the first one left.
 export let playerAt = null;
 export function setPlayerAt(v){ playerAt = v; }
-export function closePanels(){ openLoadSlotKey = openPart = null; }
+export function closePanels(){ openPart = null; }
 export let openReadinessDate = null;
 export function setOpenReadinessDate(v){ openReadinessDate = v; }
 export let calMonthAnchor = todayStr.slice(0,7) + '-01';
 export function setCalMonthAnchor(v){ calMonthAnchor = v; }
+// The day that is drawn: today, or the one whose page is open.
 export let dayViewDate = todayStr;
 export function setDayViewDate(v){ dayViewDate = v; }

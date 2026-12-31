@@ -65,7 +65,7 @@ export function renderProgress(){
   el.innerHTML = '<h2 class="sr-only">Progress</h2>' +
     '<div class="hp-ref-card">' +
       '<h3>Lifts</h3>' +
-      '<p>Open a lift on Today, or tap its pencil in Plan. Log the weight, the reps and how hard it was. Week 3 should be heavier than week 1 at the same effort: if it isn\'t, your weights aren\'t going up. On the first lifts, they should climb as every set reaches 10 reps.</p>' +
+      '<p>Open a lift, on Today or on its day in Plan. Log the weight, the reps and how hard it was. Week 3 should be heavier than week 1 at the same effort: if it isn\'t, your weights aren\'t going up. On the first lifts, they should climb as every set reaches 10 reps.</p>' +
       (Object.keys(bestByEx).length
         ? '<table class="hp-mini-table"><tr><th>Lift</th><th>Estimated best</th><th>From, how hard</th><th>When</th></tr>' +
           Object.keys(bestByEx).sort((a,b)=>bestByEx[b].e1rm-bestByEx[a].e1rm).slice(0,10).map(id=>

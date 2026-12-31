@@ -28,9 +28,7 @@ test('with reduce-motion on, every duration is 0 and buttons do not give', () =>
 
 test('only motion.js moves anything, so no screen can animate around the switch', () => {
   for(const file of scripts.filter(f => f !== 'ui/motion.js')){
-    // Week's first look goes to today at once, one frame after it is drawn.
-    const js = code(file).replace('requestAnimationFrame(()=>scrollToToday(false))', '');
-    const found = js.match(/\.animate\(|behavior:|requestAnimationFrame|getAnimations|prefers-reduced-motion|startViewTransition|\.style\.(?:transition|animation|transform)|@keyframes|<animate/g);
+    const found = code(file).match(/\.animate\(|behavior:|requestAnimationFrame|getAnimations|prefers-reduced-motion|startViewTransition|\.style\.(?:transition|animation|transform)|@keyframes|<animate/g);
     assert.deepEqual(found, null, file);
   }
   assert.doesNotMatch(code('ui/motion.js'), /matchMedia/, 'it reads the same tokens as the CSS');
@@ -137,16 +135,15 @@ test('nothing before the last tick, on a practice, game or pickup before it says
   assert.equal((await dayOf(TODAY, { now: '2026-03-10' })).end(), '', 'tomorrow');
 });
 
-test('the next exercise is the first one not ticked, and never Recovery', async () => {
-  const day = await dayOf(TODAY), next = (rows, d = day.d) => day.app.call('nextUp', d, rows);
-  const none = day.rows.map(r => ({ ...r, checked: false }));
-  assert.equal(next(none), none[0].slotKey);
-  assert.equal(next(none.map((r, i) => ({ ...r, checked: i !== 2 }))), none[2].slotKey);
-  assert.equal(next(day.rows), null);
-  assert.equal(next(none.map(r => ({ ...r, color: 'green' }))), null);
-  assert.equal(next(none, { ...day.d, dateStr: '2026-03-12' }), null, 'only on today');
-  for(const kind of [{ cls: 'blocked', session: 'practice' }, { cls: 'semi' }]) assert.equal(next(none, { ...day.d, ...kind }), null, 'some of it waits until after the game');
-  assert.equal((day.app.call('exerciseRowsHtml', day.d, none).match(/ data-next/g) || []).length, 1);
+test('the next part is the first one not ticked, and never Recovery', async () => {
+  const day = await dayOf(TODAY), none = day.rows.map(r => ({ ...r, checked: false }));
+  // The parts on the path that the ring is on.
+  const next = (rows, d = day.d) => Array.from(day.app.call('partsListHtml', d, rows, day.app.call('partsOf', d, rows)).matchAll(/ data-next="\S+ ([^"]+)"/g), m => m[1]), parts = day.app.call('partsOf', day.d, none);
+  assert.deepEqual(next(none), [parts[0].key]);
+  assert.deepEqual(next(none.map((r, i) => ({ ...r, checked: parts[0].rows.some(x => x.slotKey === r.slotKey) || i === none.length - 1 }))), [parts[1].key]);
+  assert.deepEqual(next(day.rows), []);
+  assert.deepEqual(next(none.map(r => ({ ...r, color: 'green' }))), []);
+  assert.deepEqual(next(none, { ...day.d, dateStr: '2026-03-12' }), [], 'only on today');
 });
 
 // ---------- haptics ----------

@@ -10,7 +10,7 @@ import { icon, pillarIcon } from './icons.js';
 
 const ASKS_NOTHING = ['off', 'rest'];
 // `unwell` is for a player who should rest today. Then it has only the day's name, and nothing that asks for work.
-const IF_BETTER = 'Only if you are better. Check in first.';
+export const IF_BETTER = 'Only if you are better. Check in first.';
 export const previewHtml = (d, rows, parts, when, unwell = false) => unwell && ASKS_NOTHING.indexOf(kindOfDay(d)) < 0 ?
   '<section class="panel preview" data-part="preview" aria-label="' + esc(when) + '"><p class="preview-when">' + esc(when) + '</p><h3 class="title-s">' + esc(dayTitle(d, rows)) + '</h3><p>' + IF_BETTER + '</p></section>' :
   onDay(d.dateStr, ()=>{

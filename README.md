@@ -177,8 +177,8 @@ is saved, who can see it and how to delete it. In the app it is linked from
 
 1. Open it. It lands on **Today**. (A teal dot on the tab means today's check-in
    is still waiting for you.)
-2. First, tell it about your schedule: open **Plan**, then **This Week's
-   Games & Practices**, and say which days have a practice or a game, and how
+2. First, tell it about your schedule: open **Plan**, then **Edit games
+   and practices**, and say which days have a practice or a game, and how
    hard. Pickup is a Chill or Light practice. Everything else is built around those.
 3. On **Today**, tap **How do you feel?**, answer it and then **How sore are you?** That saves it,
    and the workout changes to fit. Without a check-in, the day stays as planned.
@@ -221,7 +221,7 @@ the order to do them, one line each. Work that goes together is one part, such a
   you should rest.
 - **One question at a time** waits in a line under the card, such as when your season is.
   Tap it when you have a moment.
-- **Once the workout is done,** the check-in and **Change today** are gone from here. On a practice, game or pickup day that is after the work that follows it, or once you say how hard it was. To put something right, use Plan. If something hurts later, tap **Set limits** beside "Does anything hurt now?", and tomorrow's workout changes.
+- **Once the workout is done,** the check-in and **Change today** are gone from here. On a practice, game or pickup day that is after the work that follows it, or once you say how hard it was. To put something right, open the day in Plan, where both still are. If something hurts later, tap **Set limits** beside "Does anything hurt now?", and tomorrow's workout changes.
 - **Change today,** the last row of the card, asks what's different today: no gym or no field, something hurts, time away, the kind of day, or other work instead. Beside it is what you have set, such as "Dumbbells only". It also has **Mark all done**, for a day you did without the app. See [Day controls](#day-controls).
 - **Tomorrow** shows what kind of day comes next, which pillars are in it and how long it takes.
 
@@ -237,8 +237,8 @@ practice, game or pickup day your answer also says that you played, so the day i
 is done. If you ticked none of the warm-up, the button still offers it.
 
 A phone that can vibrate gives a small buzz
-when you tick: turn it off in *You*, under **Vibration on taps**. Another day opens here from **Plan**, with **Open this day**; past days show
-what you ticked. **Back to today**, or a tap on the Today tab, brings you back.
+when you tick: turn it off in *You*, under **Vibration on taps**. Today is always today: other days are
+in [Plan](#your-week).
 
 ### Doing the workout
 
@@ -276,8 +276,18 @@ with a tick for each.
 
 **Plan** — with a switch at the top, which your phone remembers:
 
-- **Week:** your seven days, what is planned for each, and the controls
-  below. Each day has an **Open this day** link.
+- <a id="your-week"></a>**Week:** how your week is in a few words, such as "Lighter week", and your seven days.
+  Tap the **i** for the reasons, your season included. The row of icons counts the exercises you have done for
+  each pillar that has work this week. The arrows at the top go to other weeks.
+  - **Each day** has its main pillar, or its practice, game or rest, and its length. "+20 min" comes on top of a
+    practice. Once you start it counts what you have done, and a check means it is done. A **bandage** means the day
+    was planned within your [limits](#injuries-and-limits), and a **lock** that you kept its workout.
+  - **Tap a day** to open it: the same page as Today, with its parts, check-in and **Change this day**. The arrows
+    go to the day before and after. Past days show what you ticked, and you can still tick one late.
+  - **Edit games and practices** sets each day, or the whole week at once: **Copy last week**, **Practice Tuesday, game
+    Sunday**, **Tournament this weekend**, **Pickup Saturday** or **Clear them all**. Each of these can be undone for 8
+    seconds, and days that are over stay as they are.
+  - **The dots** at the top have **Clear this week's ticks**.
 - **Month:** set how hard any day's practice or game is, weeks or months out, and add
   tournaments and tryouts. A check marks a finished day, and a cross a missed one.
 
@@ -312,8 +322,8 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 
 ## How hard a practice or game is
 
-Each day is **Training** (planned for you), **Practice**, **Game** or **Day off**. Tap the
-day's button in Plan to change it, in the week or the month, or open **Change today** on Today. A practice
+Each day is **Training** (planned for you), **Practice**, **Game** or **Day off**. Change it
+in Plan, under **Edit games and practices** or in the month, or open **Change today** on Today. A practice
 or game also has a level, which drives everything else. A game is Medium, High or Max.
 Pickup is a Chill or Light practice.
 
@@ -336,7 +346,7 @@ to **Game** if you like.
 Games can go on **any** day; the week re-plans around wherever you put them.
 
 **A regular schedule is entered once.** Set one week (say Tue and Sat
-practice), then in **This Week's Games & Practices** copy it to the next 4
+practice), then in **Edit games and practices** copy it to the next 4
 or 8 weeks. **Add** keeps one-off games you already entered on other days;
 **Replace** clears them, for when your regular schedule changed. Days you
 marked off stay off, tournaments are untouched, and any single day can still
@@ -531,14 +541,10 @@ a lot at practice, swap it for break-mark throws: the app can't see that.
 
 ## Day controls
 
-Each day header has these buttons:
+**How do you feel?** and **Change today** are on Today, and on each day's page in **Plan**, where they are called
+**Check-in** and **Change this day**.
 
-| Button | Does |
-|---|---|
-| **Pulse line, or a check mark** | Check-in: how you feel and how sore you are. The check mark means logged. |
-| **Training ▾** (or Practice, Game, Day off) | Opens **Change this day**, the same sheet as **Change today** on Today. The button also says what else you have set, such as "Training, no field". |
-
-The sheet has a row for each thing that can be different, and only the rows that apply to the day. Tap a row to see its answers. Your answer saves by itself, and *Tap here to undo* shows for 8 seconds. If you tick something or change the day again first, the day stays as it is.
+**Change today** has a row for each thing that can be different, and only the rows that apply to the day. Tap a row to see its answers. Your answer saves by itself, and *Tap here to undo* shows for 8 seconds. If you tick something or change the day again first, the day stays as it is.
 
 **Kind of day:** Training, Practice, Game or Day off. A practice or game also asks how hard it is. Chosen by mistake? Change it back: a day you had started, kept or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. The same goes for a swap.
 
@@ -561,8 +567,7 @@ and never make the week a "recovery week".
 anything on it, its workout is kept as it was, so adding a tournament or next
 week's games re-plans only the days still ahead.
 
-On each exercise in the week: the **checkbox** marks it done, **tapping the name** or the **two arrows**
-opens the same sheet as on Today, and the **pencil** (on lifts only) logs your weight, reps and how hard it was: 10 is nothing left, 8 is two reps left.
+An open lift logs your weight, reps and how hard it was: 10 is nothing left, 8 is two reps left.
 
 ## Readiness check-in
 
@@ -802,7 +807,7 @@ The cycle **restarts at week 1**, with the lifts you were on, after any of:
 If you trained somewhere else, log it by hand in Progress. It counts as
 lifting only on a day the plan had a lift.
 
-Log your sets, inside the lift on Today or with the **pencil** in the week, so you can check the cycle is working: once your lifts follow it, week 3
+Log your sets, inside the lift, on Today or on its day in Plan, so you can check the cycle is working: once your lifts follow it, week 3
 should be heavier than week 1 at the same effort. If it isn't, your weights aren't going up, and
 Progress shows you that.
 

@@ -143,12 +143,21 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
     },
     // `kind` is 'game' for a game; without it the day is a practice.
     setGame: async (date, level, kind) => { await reach('loadDateStatus')(date); await reach('saveDateStatus')(date, { level, ...(kind ? { kind } : {}), off: false }); },
+    // Opens a day's page over Plan, without drawing it. null closes it.
+    openDay: date => { reach('(on => { pages = on ? [{ name: "date", y: 0, day: todayStr, on }] : []; setDayViewDate(on || todayStr); })', 'openPage')(date); },
     // What a row's sheet lists as swaps, as ids. `offered` is every one in a week.
     swaps: (d, rows, r) => copy(reach('swapChoices')(d, r, rows)).map(x => x.ex.id),
     offered: week => week.days.flatMap(d => week.rowsByDate[d.dateStr].flatMap(r => app.swaps(d, week.rowsByDate[d.dateStr], r))),
-    // The sheets of these rows, on a day that may have more. `page` is a day's rows in the week, and their sheets.
+    // The sheets of these rows, on a day that may have more. `page` is a day's list with every group's drills, and those sheets.
     sheets: (d, rows, only = rows) => only.map(r => reach('exerciseSheetHtml')(d, rows, r, { rest: true })).join(''),
-    page: (d, rows) => reach('exerciseRowsHtml')(d, rows) + app.sheets(d, rows),
+    page: (d, rows) => reach('partsListHtml')(d, rows, reach('partsOf')(d, rows)) + app.sheets(d, rows),
+    // How much of each exercise the day asks for, a line each: "4x10m (trimmed from 6x10m)". Every screen shows it from here.
+    doses: (d, rows) => rows.map(r => { const { shownVol, trimmedFrom } = reach('onDay')(d.dateStr, () => reach('rowFacts')(d, r)); return shownVol + (trimmedFrom ? ' (trimmed from ' + trimmedFrom + ')' : ''); }).join('\n'),
+    // What a day's page says about the day itself, as text.
+    about: (d, rows = d.rows || []) => {
+      const parts = reach('partsOf')(d, rows), level = reach('dayLevel')(d, d.stored || reach('DEFAULT_READINESS')), line = reach('dayLine')(d, rows, parts);
+      return [reach('dayTitle')(d, rows), line.strong, line.rest, level && [level.words].concat(level.paras).join(' '), reach('dayKeptNote')(d), reach('dayFactsHtml')(d)].filter(Boolean).join(' | ').replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/ +/g, ' ');
+    },
     // The day control: a practice or a game (`kind`) at a level, or 0 for a training day.
     tapLevel: (date, level, kind) => reach('changeDay')(date, { level, kind, off: false }),
     // Swapping a day's work, as the dialog does. null clears the swap.

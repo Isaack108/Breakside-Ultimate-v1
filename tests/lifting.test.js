@@ -36,7 +36,7 @@ async function day(app, date = WED){
 }
 const doses = x => Object.fromEntries(x.lifts.map(r => [r.ex.id, r.ex.vol]));
 // A lift's card, and what it can be swapped for.
-const card = (app, x, id) => app.call('exerciseRowsHtml', x.d, x.rows.filter(r => r.ex.id === id));
+const card = (app, x, id) => app.page(x.d, x.rows.filter(r => r.ex.id === id));
 const menu = (app, x, id) => Object.fromEntries(app.call('swapChoices', x.d, x.rows.find(r => r.ex.id === id), x.rows).map(c => [c.ex.id, c.dose]));
 const WEDNESDAY_START = { o23: '2x8', o25: '2x8', o27: '2x6-12', o9: '2x8/side' };
 const WEDNESDAY_LATER = { o23: '3x6-10', o25: '3x6-10', o27: '3x8-15', o9: '3x6-10/side' };
@@ -136,15 +136,14 @@ test('living through it: two lifts a week step up in the third week, never partw
 test('the card, the swaps and the exercise bank show the same dose', async () => {
   for(const [n, main, target] of [[0, '2x8', 'stop with 3-4 reps left'], [4, '3x6-10', 'stop with 2-3 reps left']]){
     const app = await lifted(n), x = await day(app), html = card(app, x, 'o23');
-    assert.ok(html.includes('hp-ex-dose">' + main + '</span> · '), html);
+    assert.equal(app.doses(x.d, x.rows.filter(r => r.ex.id === 'o23')), main);
     assert.ok(html.includes(target));
     assert.match(html, NO_FAILURE);
     assert.deepEqual(menu(app, x, 'o23'), { o24: main + '/side' });
     assert.equal(app.call('bankVol', app.call('findExercise', 'o25')), main);
     assert.equal(app.call('bankVol', app.call('findExercise', 'o2')), '3x8', 'a barbell lift shows the dose it starts with');
     assert.equal(app.call('bankVol', app.call('findExercise', 'b3')), '10x100m, 30s rest');
-    const chip = app.call('dayChipsHtml', { ...x.d, rows: x.rows }, false);
-    assert.ok(chip.includes('4 exercises · ' + target), chip);
+    assert.equal(x.rows.filter(r => r.color === 'orange').length, 4);
   }
 });
 
@@ -166,8 +165,8 @@ test('a low check-in trims the lighter dose and never raises it', async () => {
   const shown = async (sessions, answers) => {
     const app = await lifted(sessions);
     await app.checkIn(WED, answers);
-    const html = card(app, await day(app), 'o23');
-    return [html.match(/hp-ex-dose">([^\s<]+)/)[1], html.match(/This day:<\/b> stop with at least (\d) reps left/)[1]];
+    const x = await day(app);
+    return [app.doses(x.d, x.rows.filter(r => r.ex.id === 'o23')).split(' ')[0], card(app, x, 'o23').match(/(?:Today|This day):<\/b> stop with at least (\d) reps left/)[1]];
   };
   assert.deepEqual(await shown(0, 'lighter'), ['2x8', '4']);
   assert.deepEqual(await shown(4, 'lighter'), ['2x6-10', '3']);
@@ -177,7 +176,8 @@ test('a low check-in trims the lighter dose and never raises it', async () => {
   await app.checkIn(WED, 'easy');
   const easy = await day(app);
   assert.deepEqual(easy.lifts.map(r => r.ex.id), ['o23']);
-  assert.match(card(app, easy, 'o23'), /hp-ex-dose">1x6-10[\s\S]*This day:<\/b> stop with at least 4 reps left/);
+  assert.match(app.doses(easy.d, easy.lifts), /^1x6-10/);
+  assert.match(card(app, easy, 'o23'), /(?:Today|This day):<\/b> stop with at least 4 reps left/);
 });
 
 // ---------- finished and started days ----------
@@ -240,8 +240,8 @@ test('the time estimate shrinks with the sets', async () => {
   assert.equal(await minutes(0, { tier: 'advanced' }), 55, 'Advanced is unchanged');
 });
 
-test('the banner of a lighter week does not promise a drop in effort that Foundation does not have', async () => {
-  const text = async tier => (await lifted(0, { tier })).call('deloadBannerHtml');
+test('a lighter week does not promise a drop in effort that Foundation does not have', async () => {
+  const text = async tier => { const app = await lifted(0, { tier }), level = app.call('weekLevel', { ...await app.openWeek(MON), deload: true }); return level.says + ' ' + level.paras.join(' '); };
   assert.match(await text('advanced'), /lifts stop with 3-4 reps left/);
   assert.doesNotMatch(await text('foundation'), /3-4 reps left|week 3/);
   assert.match(await text('foundation'), /half the sets.*usual weights and effort/);

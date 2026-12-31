@@ -51,7 +51,7 @@ test('they come right after the accelerations, with the dose and rest on the car
   const how = app.get('HOW_TO')[FLYING].join(' ');
   assert.match(how, /relaxed/);
   assert.match(how, /20 m/);
-  assert.match(app.call('exerciseRowsHtml', w.days.find(d => d.dateStr === date), w.rowsByDate[date]).split('data-exid="' + FLYING)[1], /Stop at any grab or tightness/);
+  assert.match(app.sheets(w.days.find(d => d.dateStr === date), w.rowsByDate[date], red.slice(1, 2)), /Stop at any grab or tightness/);
 });
 
 test('nothing else in the week moves, and the day keeps the same units', async () => {

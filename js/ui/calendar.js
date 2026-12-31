@@ -7,7 +7,7 @@ import { $, $$ } from './dom.js';
 import { dayStateHtml, wireDayStates } from './day-state.js';
 import { dayMark, icon, levelMark } from './icons.js';
 import { watch } from './motion.js';
-import { showDay } from './today.js';
+import { openPage } from './panels.js';
 import { calMonthAnchor, setCalMonthAnchor } from './view.js';
 
 let calSelectedDate = null, drawnMonth = null;
@@ -75,7 +75,7 @@ export async function renderCalendar(){
         (comp && comp.status !== 'none' ? '<div class="hp-cal-day-editor-note">Logged: ' + comp.d + ' of ' + comp.p + ' exercises — ' + comp.status + '.</div>' : '') +
         '<button class="hp-link-btn" id="hp-cal-open-day">Open this day</button>' +
       '</div>';
-    $('#hp-cal-open-day', editorEl).onclick = ()=> showDay(calSelectedDate);
+    $('#hp-cal-open-day', editorEl).onclick = ()=> openPage('date', calSelectedDate);
     wireDayStates(editorEl, renderCalendar);
   }
   play();

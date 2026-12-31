@@ -8,7 +8,7 @@ import { sheetClosed, sheetOpened } from './panels.js';
 let shut = null;   // closes the open one
 const wired = new WeakSet();
 // What is behind a sheet can't be reached with the keyboard or a screen reader.
-const behind = () => $$('.hp-wrap, .hp-rest-bar, .hp-today-jump');
+const behind = () => $$('.hp-wrap, .hp-rest-bar');
 const onKey = e=>{ if(e.key === 'Escape' && !$('.hp-modal.open')) dropSheet(); };
 
 // `el` is a .sheet with a .sheet-head and a .sheet-body, and a title that can have focus. `opener` finds

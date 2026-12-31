@@ -24,7 +24,7 @@ const ICONS = [
   // (the triangle is for safety instructions only, the circle for something that went wrong)
   'alert-triangle', 'alert-circle', 'info-circle', 'bandage', 'check', 'activity', 'lock', 'map-pin', 'history',
   // Buttons
-  'arrows-exchange', 'pencil', 'x', 'chevron-left', 'chevron-right', 'chevron-down',
+  'arrows-exchange', 'x', 'chevron-left', 'chevron-right', 'chevron-down', 'dots',
   // Days on the calendar
   'trophy', 'trending-down', 'battery-charging', 'zzz'
 ];

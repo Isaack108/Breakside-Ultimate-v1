@@ -59,8 +59,8 @@ for(const tier of STAGES) test('nothing is lost or hidden: ' + tier, async () =>
       assert.equal((list.match(/data-role="drill-tick"/g) || []).length, parts.filter(p => p.total > 1).reduce((n, p) => n + p.total, 0), about);
       assert.equal((list.match(/data-role="exercise-open"/g) || []).length, rows.length, about + ': one way to each sheet');
       assert.equal((list.match(/data-load-panel=/g) || []).length, rows.filter(r => r.color === 'orange').length, about + ': weights');
-      // Every note the week shows is here too. The ones that keep a player safe need no tap.
-      for(const [, note] of app.call('exerciseRowsHtml', d, rows).matchAll(/<div class="(?:hp-ex-tip|caution)">(.*?)<\/div>(?=<div|<\/div>)/g)){
+      // Every note an exercise's sheet has is in the list too. The ones that keep a player safe need no tap.
+      for(const [, note] of app.sheets(d, rows).matchAll(/<div class="(?:hp-ex-tip|caution)">(.*?)<\/div>(?=<div|<\/div>)/g)){
         // What the path shows by its order isn't said again.
         const text = words(app.call('offPath', plainText(note.replace(/<[^>]*>/g, '')))), order = rows.some(r => r.orderNote && words(r.orderNote) === text) && app.call('isOrderOnly', text);
         assert.ok((order ? words(app.sheets(d, rows)) : sight).includes(text), about + ': "' + text + '"');
@@ -404,9 +404,9 @@ test('after a sore arm the easy throws say why, whatever else keeps throwing eas
 
 // ---------- the whole screen ----------
 async function screen(app){
-  app.run('root.querySelector = (real => sel => sel === "#panel-day" ? (globalThis.dayPanel ||= real(sel)) : real(sel))(root.querySelector), 0', 'root');
+  app.run('root.querySelector = (real => sel => /^#panel-da(?:y|te)$/.test(sel) ? ((globalThis.dayPanels ||= {})[sel] ||= real(sel)) : real(sel))(root.querySelector), 0', 'root');
   await app.call('renderDay');
-  return app.run('globalThis.dayPanel.innerHTML', 'renderDay');
+  return app.run('globalThis.dayPanels["#panel-" + dayPanel()].innerHTML', 'renderDay');
 }
 test('every control the old Today had is still there', async () => {
   const app = await open(), html = await screen(app);
@@ -416,9 +416,10 @@ test('every control the old Today had is still there', async () => {
   assert.ok(!html.includes('id="day-effort"'), 'effort waits until something is ticked');
   await app.tick(MON, r => r.catKey === 'warm_up');
   assert.ok((await screen(app)).includes('id="day-effort"'));
-  app.set('dayViewDate', WED);
+  app.openDay(WED);
   const other = await screen(app);
-  assert.ok(other.includes('id="day-today"') && other.includes('Wednesday') && !other.includes('id="day-main"'));
+  assert.ok(other.includes('id="day-before"') && other.includes('id="day-after"') && other.includes('Wednesday') && !other.includes('id="day-main"'));
+  assert.equal(app.run('globalThis.dayPanels["#panel-day"].innerHTML', 'renderDay'), '', 'its ids are only on the screen that is open');
   assert.ok(other.includes('data-role="load-save"') && !other.includes('data-q='), 'a check-in opens on its day');
 });
 
@@ -432,13 +433,6 @@ test('that a check-in made the day smaller, and that limits are set, show withou
   assert.match(sight, new RegExp('Injury' + app.call('limitCount') + ' limits'));
   const back = await open({ timeAway: { [MON]: { why: 'injured', days: 5, asked: true } } });
   assert.match(inSight(await screen(back)), /Easing back/);
-});
-
-test('a tap on the Today tab goes back to today', async () => {
-  const app = await open();
-  app.set('dayViewDate', WED);
-  app.call('backToToday');
-  assert.equal(app.get('dayViewDate'), MON);
 });
 
 test('an open part is closed the next morning', async () => {
@@ -495,14 +489,14 @@ test('the card has a row only for what applies, each opening its own sheet, and 
     { key: 'injury', label: 'Injury', value: '1 limit', opens: 'data-open-limits' }, CHANGE]);
   await app.setLimits({ ...LIMITS, areas: { squat: 'easy', speed: 'skip' } });
   assert.equal((await rowsOf(app)).at(-2).value, '2 limits');
-  // Limits are for today on, and a check-in opens on its day.
+  // Limits are for today on, later days too, and a check-in opens on its day.
   await reach(app, WED);
-  app.set('dayViewDate', MON);
+  app.openDay(MON);
   assert.deepEqual(brief(await rowsOf(app)), ['Check-in: Low, sore spot', 'Change this day: Swap, rest']);
-  app.set('dayViewDate', TUE);
+  app.openDay(TUE);
   assert.deepEqual(brief(await rowsOf(app)), ['Check-in: None', 'Change this day: Swap, rest']);
-  app.set('dayViewDate', add(WED, 1));
-  assert.deepEqual(brief(await rowsOf(app)), ['Change this day: Swap, rest']);
+  app.openDay(add(WED, 1));
+  assert.deepEqual(brief(await rowsOf(app)), ['Injury: 2 limits', 'Change this day: Swap, rest']);
 });
 
 test('the level stands after the length, and follows the check-in and the limits', async () => {
@@ -522,7 +516,7 @@ test('the level stands after the length, and follows the check-in and the limits
   // A day with nothing to do has no level.
   await app.setLimits({ areas: {}, skipEx: [], note: '', since: null });
   await reach(app, TUE);
-  app.set('dayViewDate', TUE);
+  app.openDay(TUE);
   assert.equal(levelIn(await screen(app)), '');
 });
 
@@ -696,7 +690,7 @@ test('a lift taken out by a tournament added later is not called speed', async (
   await reach(app, lifts);
   await app.tick(lifts, r => r.catKey === 'warm_up');
   await app.addEvent({ name: 'Regionals', start: add(lifts, 2), end: add(lifts, 3), prepDays: 1, recoveryDays: 2 });
-  app.set('dayViewDate', lifts);
+  app.openDay(lifts);
   const rows = brief(await rowsOf(app));
   assert.ok(rows.includes('Tournament soon: Less work'), rows.join('; '));
   assert.ok(!rows.some(r => /^Speed/.test(r)), rows.join('; '));
@@ -715,7 +709,7 @@ test('a past day whose check-in is changed says that it keeps its plan', async (
   await reach(app, WED);
   await app.openWeek(MON);
   await app.checkIn(MON, 'easy');
-  app.set('dayViewDate', MON);
+  app.openDay(MON);
   assert.deepEqual(brief(await rowsOf(app)), ['Check-in: Awful, not sore', 'Change this day: Swap, rest']);
   assert.equal(levelIn(await screen(app)), 'Kept as planned');
   assert.match(words(app.call('whySheetHtml', 'level')), /This day is over, so it keeps the plan it had\./);
@@ -849,11 +843,7 @@ test('logging the session effort says that a practice, a game or a pickup is ove
   }
 });
 
-// What the day's name, line and path now show, or its controls. Anything else the week says about a day has to be on Today.
-const REPLACED = [/ — treat this as max intensity/, /^Training stays recovery-only around it/, /^Start with the warm-up below/, /^Resting up for .* — no lifts or hard work, so you arrive fresh/, /^Easy throwing stays in/, /^Recovering from /,
-  /^There is a (?:practice|game) on this day/, /^Rest day — no training/, /^Recovery is part of the plan/, /^If a game comes up, set it/, /day — it counts as your session/, /^Do the (?:warm-up|injury prevention work) below/, /^The ankle work can follow/,
-  /^The Recovery work (?:below )?is optional/, /^Day off — no training/];
-test('everything the week says about a day is on Today, but for what the path shows', async () => {
+test('a day says in words what its name and its path do not show', async () => {
   const kept = new Set();
   for(const c of [{}, { tier: 'advanced', seasonPhase: 'preseason', foundationStart: '2025-06-02', practices: true }, { pickup: true }, { lacks: true }, { event: true }, { main: true, tier: 'advanced' }, { deload: true }]){
     const { practices, pickup, lacks, event, main, deload, ...settings } = c, app = await open(settings);
@@ -862,13 +852,8 @@ test('everything the week says about a day is on Today, but for what the path sh
     if(event || main) await app.addEvent({ name: 'Regionals', start: add(MON, main ? 9 : 4), end: add(MON, main ? 10 : 5), prepDays: 3, recoveryDays: 1, ...(main ? { main: true, taperDays: 10 } : {}) });
     const w = await app.openWeek(MON);
     for(const day of w.days){
-      const d = deload ? { ...day, deload: true } : day, shown = app.call('dayKeptNote', d);
-      for(const text of (app.call('dayNoteText', d) || '').split(/(?<=[.:]) (?=[A-Z])/)){
-        const said = text.replace(/^Casual pickup day — the/, 'The').replace(/^(A short lift is added after) it/, '$1');
-        if(!text || REPLACED.some(re => re.test(text))) continue;
-        assert.ok(shown.includes(said.replace(/ because.*/, '').slice(0, 40)), d.dateStr + ': "' + text + '" is not in "' + shown + '"');
-        kept.add(text);
-      }
+      const d = deload ? { ...day, deload: true } : day;
+      for(const text of app.call('dayKeptNote', d).split(/(?<=[.:]) (?=[A-Z])/)) kept.add(text);
     }
   }
   for(const note of [/^A short lift is added/, /pickup is not the whole workout/, /^No field/, /^No gym/, /days? to Regionals: about half/, /^Lighter week/, /^Nothing extra/]) assert.ok(Array.from(kept).some(t => note.test(t)), 'the cases never met ' + note);

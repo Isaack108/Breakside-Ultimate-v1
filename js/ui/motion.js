@@ -243,12 +243,6 @@ export function glideTo(el, block = 'start'){
   growing.forEach(stop=>stop());   // or it would aim for where things are now, and stop short
   try { el.scrollIntoView({ block, behavior: moving() ? 'smooth' : 'auto' }); } catch(e){ el.scrollIntoView(); }
 }
-// Flies once most of `el` is on the screen: the page may still be gliding there.
-export function flyOnceSeen(el){
-  if(!moving() || !window.IntersectionObserver) return;
-  const seen = new window.IntersectionObserver(found=>{ if(found.some(x=>x.isIntersecting)){ seen.disconnect(); fly(el); } }, { threshold: 0.6 });
-  seen.observe(el);
-}
 // Lights up the whole screen once, for the end of a rest: it has to be seen by someone who isn't looking. Once only,
 // because a screen that blinks can set off a seizure. Taps go through it.
 export function flash(){
@@ -364,14 +358,6 @@ function throwConfetti(disc){
     }), { duration: time, fill: 'both' });
   });
   setTimeout(()=>box.remove(), time);
-}
-// The same flight, in the block alone, for Plan. A tap anywhere jumps to its end, and still does what it was meant to.
-function fly(el){
-  if(!el.getAnimations) return;
-  el.classList.add('flying');
-  const land = ()=>{ el.getAnimations({ subtree: true }).forEach(a=>a.finish()); document.removeEventListener('pointerdown', land, true); };
-  document.addEventListener('pointerdown', land, true);
-  setTimeout(land, lasts('flight') + lasts('slow'));
 }
 // ---------- a finger ----------
 const FAR = 96, FLICK = 0.5, LATELY = 100;   // a swipe closes a sheet once it is this many px down, or this many px per ms fast in its last 100 ms

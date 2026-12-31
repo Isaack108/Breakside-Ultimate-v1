@@ -33,7 +33,7 @@ const rowsOf = w => w.days.flatMap(d => w.rowsByDate[d.dateStr].map(r => ({ ...r
 const shown = (app, w, date) => {
   const d = w.days.find(x => x.dateStr === date), rows = w.rowsByDate[date];
   app.call('annotateRows', d, rows);
-  return Object.fromEntries(rows.map(r => [r.ex.id, app.call('exerciseRowsHtml', d, [r]).match(/hp-ex-dose">(.*?)(?: \(trimmed|<)/)[1]]));
+  return Object.fromEntries(rows.map(r => [r.ex.id, app.doses(d, [r]).replace(/ \(trimmed.*/, '')]));
 };
 
 // ---------- who gets one, and when ----------

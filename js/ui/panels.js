@@ -1,41 +1,60 @@
-// Where the player is: one of three tabs, or a page open on top of it (You and what is behind
-// it). Pages stack, and Back goes to the one below, at the height it was left at.
+// Where the player is: one of three tabs, or a page open on top of it (a day, the week's games, You and
+// what is behind it). Pages stack, and Back goes to the one below, at the height it was left at.
 import { todayStr } from '../storage/state.js';
-import { weekDates } from '../util.js';
+import { isDate, mondayOf } from '../util.js';
 import { metaGet, metaSet } from '../storage/local.js';
 import { renderCalendar } from './calendar.js';
+import { renderEditWeek } from './edit-week.js';
 import { wantsCheckIn } from './status-card.js';
-import { $, $$ } from './dom.js';
+import { $, $$, lostFocus } from './dom.js';
 import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';
 import { checkRest, renderPlayer } from './player.js';
 import { renderProgress } from './progress.js';
 import { renderDay } from './today.js';
-import { weekAnchor } from './view.js';
-import { renderDays, scrollToToday, updateTodayJump } from './week.js';
+import { closePanels, setDayViewDate, setWeekAnchor } from './view.js';
+import { renderDays } from './week.js';
 import { isYouPage, renderYouPage } from './you.js';
 import { keepAwake } from './awake.js';
 
-// pages: [{ name, y, opener, day }], with how far down the screen below was, what was tapped there, and the day
+// pages: [{ name, y, opener, day, on }], with how far down the screen below was, what was tapped there, the day it was
+// opened, and for some the date it shows
 let tab = 'day', pages = [];
 // Week or Month in Plan, as this phone last had it.
 let planView = metaGet('planView', 'week') === 'month' ? 'month' : 'week';
-let didInitialTodayScroll = false;
 
 // ---------- what is on screen ----------
 // 'day', 'week', 'month' or 'progress', or the page on top.
 export function activePanel(){ return pages.length ? pages[pages.length - 1].name : tab === 'plan' ? planView : tab; }
-const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide', player: 'player' };
+const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide', player: 'player', date: 'date', 'edit-week': 'edit-week' };
 const screenOf = name => $('#panel-' + (STANDING[name] || 'you'));
+// The day whose page is open, also under the player's, or null. Without one, the Today tab shows today.
+export const dayOnPage = () => (pages.find(p=>p.name === 'date') || { on: null }).on;
+// The screen that draws a day, for a sheet that is open over it.
+export const dayPanel = () => dayOnPage() ? 'date' : 'day';
+const DATED = ['date', 'edit-week'];
+// A page that was opened for today goes on being today's, after midnight or a reload the next day: what is ticked and
+// answered on it is for the day it is. Any other day stays.
+const asOfNow = p => p.name === 'date' && p.on === p.day && p.day !== todayStr ? Object.assign({}, p, { on: todayStr, day: todayStr }) : p;
+export function followToday(){
+  if(!pages.some(p=>asOfNow(p) !== p)) return;
+  pages = pages.map(asOfNow);
+  closePanels();
+  paintPlace();
+  replacePlace();
+}
 const isPage = name => name === 'library' || name === 'guide' || isYouPage(name);
 // The player is for one day, so it isn't opened again on the next.
-const canReopen = p => p.name === 'player' ? p.day === todayStr : isPage(p.name);
+const canReopen = p => p.name === 'player' ? p.day === todayStr : DATED.indexOf(p.name) >= 0 ? isDate(p.on) : isPage(p.name);
 
 export function updateTabBadge(){
   const today = $('.tab[data-tab="day"]');
   if(today) today.classList.toggle('needs-checkin', wantsCheckIn());
 }
 function paintPlace(){
-  const now = screenOf(activePanel());
+  const now = screenOf(activePanel()), dated = pages.filter(p=>p.on).pop();
+  setDayViewDate(dayOnPage() || todayStr);
+  // The week below is the one of the day that is open.
+  if(dated) setWeekAnchor(mondayOf(dated.on));
   $$('.tab').forEach(t=>{
     const on = t.dataset.tab === tab;
     if(on && !t.classList.contains('active')) moveInto($('#tab-mark'), t);
@@ -52,9 +71,10 @@ function paintPlace(){
 }
 async function drawPlace(){
   const name = activePanel();
-  if(name === 'day') await renderDay();
+  if(name === 'day' || name === 'date') await renderDay();
   else if(name === 'week') await renderDays();
   else if(name === 'month') await renderCalendar();
+  else if(name === 'edit-week') await renderEditWeek();
   else if(name === 'progress') renderProgress();
   else if(name === 'player') await renderPlayer();
   else if(isYouPage(name)) renderYouPage(name);
@@ -75,12 +95,7 @@ export async function showTab(name, view = planView){
   // A new section starts at its top.
   if(changed) toHeight(0);
   await (changed ? withoutMotion(drawPlace) : drawPlace());
-  if(activePanel() === 'week' && !didInitialTodayScroll && weekDates(weekAnchor).indexOf(todayStr) >= 0){
-    didInitialTodayScroll = true;
-    requestAnimationFrame(()=>scrollToToday(false));
-  }
   if(changed && (activePanel() === 'week' || name === 'progress')) arrive($('#panel-' + name));
-  updateTodayJump();
   updateTabBadge();
 }
 // Today and the week bring an open sheet for one of their days up to date.
@@ -91,12 +106,15 @@ export async function rerenderActive(){
 
 // ---------- pages ----------
 const focusOn = el => { if(el) el.focus({ preventScroll: true }); };
-export function openPage(name){
+// Pages that load their day or week first have no title to focus before that.
+const LOADS = ['player', 'date', 'edit-week'];
+export function openPage(name, on = null){
   if(activePanel() === name) return;
   const at = document.activeElement, title = name === 'player' ? $('.screen.active .day-title') : null, from = title && title.getBoundingClientRect();
   let drawn;
   const change = ()=>{
-    pages = pages.concat({ name, y: window.scrollY || 0, opener: at && at.id, day: todayStr });
+    pages = pages.concat({ name, y: window.scrollY || 0, opener: at && at.id, day: todayStr, on });
+    if(name === 'date') closePanels();
     const el = screenOf(name);
     el.classList.toggle('fades', !!title);   // or it slides
     paintPlace();
@@ -106,29 +124,43 @@ export function openPage(name){
   };
   if(title) change(); else turnScreen(screenOf(activePanel()), change, 1);
   remember();
-  updateTodayJump();
   const arrived = ()=>{ const head = $('h2', screenOf(name)); focusOn(head); return head; };
   // The player loads its day first, and the name of the day turns into its title.
   if(name === 'player') drawn.then(()=>{ if(activePanel() === name) growInto(arrived(), from); });
+  else if(LOADS.indexOf(name) >= 0) drawn.then(()=>{ if(activePanel() === name) arrived(); });
   else arrived();
 }
+// From an open day to the one before or after it. Back then goes to that day in its week.
+export async function turnTo(dateStr){
+  const page = pages[pages.length - 1], { opener } = page;
+  if(page.name !== 'date') return;
+  pages = pages.slice(0, -1).concat(Object.assign({}, page, { on: dateStr, day: todayStr }, mondayOf(dateStr) === mondayOf(page.on) ? {} : { y: 0 }, opener === 'week-' + page.on ? { opener: 'week-' + dateStr } : {}));
+  closePanels();
+  paintPlace();
+  replacePlace();
+  await drawPlace();
+}
+
 function closeTo(left, slides = true){
   const from = screenOf(activePanel()), { y, opener } = pages[left];
+  let drawn;
   const change = ()=>{
     pages = pages.slice(0, left);
     const el = screenOf(activePanel());
     el.classList.remove('fades');
     paintPlace();
-    const drawn = withoutMotion(drawPlace);
+    drawn = withoutMotion(drawPlace);
     toHeight(y);
     // After a reload the screen below is still empty, and gets its height once drawn.
     if((window.scrollY || 0) < y) drawn.then(()=>{ if(pages.length === left && el === screenOf(activePanel())) toHeight(y); });
     return el;
   };
   if(slides) turnScreen(from, change, -1); else change();
-  updateTodayJump();
   updateTabBadge();
-  if(opener) focusOn($('#' + opener));
+  if(!opener) return;
+  focusOn($('#' + opener));
+  // Another week's row is there only once that is drawn.
+  drawn.then(()=>{ if(pages.length === left && lostFocus()) focusOn($('#' + opener)); });
 }
 export function goBack(){
   if(!pages.length) return;
@@ -144,6 +176,11 @@ const whenStill = move => { moves = moves.then(move).catch(e=>console.warn('Hist
 function remember(isSheet = false){
   const state = { tab, pages, sheet: isSheet ? sheetOuts.length : 0 };   // how many are open
   whenStill(()=> window.history.pushState(state, ''));
+}
+// The open page shows something else now, so its entry says so too.
+function replacePlace(){
+  const state = { tab, pages, sheet: sheetOuts.length };
+  whenStill(()=> window.history.replaceState(state, ''));
 }
 // Our own steps. They end in the same event as the phone's Back, which then has nothing to do.
 function travel(steps){
@@ -180,11 +217,10 @@ window.addEventListener('popstate', e=>{
 });
 function reopen(state){
   tab = state.tab;
-  pages = state.pages;
+  pages = state.pages.map(asOfNow);
   paintPlace();
   withoutMotion(drawPlace);
   toHeight(0);
-  updateTodayJump();
 }
 // The privacy page has no script, so its link back starts the app afresh. This tab remembers what was open.
 export function leaveForPrivacy(){

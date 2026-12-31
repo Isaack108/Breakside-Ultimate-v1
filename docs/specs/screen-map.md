@@ -85,7 +85,7 @@ Given on 2026-12-31, about PR 14's preview:
 |---|---|---|
 | 39 | **Confetti after the disc's flight** | 14 |
 
-**No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
+**No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. PR 16 built the day pages, which the old calendar in Plan opens too until PR 17.
 
 ## Rules for every screen
 
@@ -279,7 +279,7 @@ It opens for any day from Plan, showing only what applies to that day.
 
 Replaces Week and Calendar. A switch at the top changes between **Week** and **Month**, and the screen remembers which.
 
-- **Week:** seven days, each with its name, minutes and state. Tap one for its **day page**: the same parts as Today, *Change this day* and *Next / previous day*. The main button is *Edit games and practices*.
+- **Week:** seven days, each with its name, minutes and state. Tap one for its **day page**: the same parts as Today, *Change this day* and *Next / previous day*. The main button is *Edit games and practices*. Above the days: how the week is, the exercises done for each pillar, today's safety advice, and the status card. [Built in PR 16](../decisions.md#plans-week-is-a-list-of-days-and-each-day-has-its-page).
 - **Month:** a calendar with games, practices and events marked. *Add event* is the main button. Tap a day for its day page.
 - **Why this week looks like this:** one plain sentence, such as "Lighter week: half the sets." The full explanation opens on tap.
 - *Copy last week*, presets and *Clear games* are in the edit screen. *Clear this week's ticks* moves behind a menu with a confirmation.

@@ -690,7 +690,7 @@ The player has a full gym, dumbbells only or no gym. Exercises they can't do lea
 
 ## Substitutions
 
-What a player can say about one day, under *Change today* or a day's button in Plan (tier C unless marked):
+What a player can say about one day, under *Change today*, or *Change this day* on a day's page in Plan (tier C unless marked):
 
 - **No gym:** the day keeps its lifts, in the versions a player [without a gym](#equipment) gets (§9 [A, borrowed]). No work moves to another day. They are dosed as first lifts, so never RPE 8–9.
 - **Lift another day:** the week is planned again without a lift on this day.

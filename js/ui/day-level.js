@@ -32,7 +32,7 @@ export function dayLevel(d, stored, low = 0){
   // A finished day whose check-in was changed afterwards.
   if(stored.logged && source === 'settled') return { words: 'Kept as planned', paras: [note] };
   if(NO_WORK.indexOf(kindNow) >= 0) return null;
-  if(limited) return { words: 'Within your limits', paras: ['The plan works around your injury limits. ' + limitWords(), 'Change them in the Injury row on Today, or in You.'] };
+  if(limited) return { words: 'Within your limits', paras: ['The plan works around your injury limits. ' + limitWords(), 'Change them in the Injury row, or in You.'] };
   // Not one of this day's answers. The row in the card has the reason.
   if(low || tookHardNote(d) || tookThrowsNote(d)) return { words: 'Slightly lighter', paras: ['The plan takes some work out today. A row in the card says what, and why.'] };
   if(kindNow === 'taper') return null;   // its title and the line under it say so

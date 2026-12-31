@@ -71,8 +71,8 @@ function postSectionHtml(){
     (post.canAdd ? '<button type="button" class="hp-btn" data-post="1">Add an easy week</button>' : '') +
     (post.canTakeBack ? '<button type="button" class="hp-btn" data-post="-1">Take one back</button>' : '') + '</div>';
 }
-// The Week tab's note about these weeks.
-export const postSeasonNote = () => '<b>After your season</b> — one light lift and easy aerobic work, with no sprints, jumps or throwing drills. You can skip the lift and the aerobic work, but keep the short prevention work. Nothing here counts as missed. Training builds back up afterwards.';
+// Plan's reasons for these weeks, as plain text.
+export const postSeasonNote = () => 'After your season: one light lift and easy aerobic work, with no sprints, jumps or throwing drills. You can skip the lift and the aerobic work, but keep the short prevention work. Nothing here counts as missed. Training builds back up afterwards.';
 
 // Why this week has the phase it has, after "This week: Off-Season."
 function whyText({ phase, why, season, event }){
@@ -93,8 +93,8 @@ function whyText({ phase, why, season, event }){
   }
 }
 export const seasonSource = why => why === 'hand' ? ' (set by hand)' : why === 'held' ? ' (until Monday)' : why === 'events' ? ' (from your events)' : why === 'practices' ? ' (from your games)' : ' (from your season dates)';
-// The Week tab's note about in-season weeks, for a player with the season's barbell lifts or without.
-export const inSeasonNote = (now, barbells) => '<b>' + (now.why === 'after' ? 'Easing out of the season' : now.why === 'event' ? 'Smaller week around ' + esc(now.event.name) : 'In-season maintenance') + '</b> — lifting is cut to about two-thirds, at the same effort. ' +
+// The same for in-season weeks, for a player with the season's barbell lifts or without.
+export const inSeasonNote = (now, barbells) => (now.why === 'after' ? 'Easing out of the season' : now.why === 'event' ? 'Smaller week around ' + now.event.name : 'In-season maintenance') + ': lifting is cut to about two-thirds, at the same effort. ' +
   (now.why === 'after' ? 'Your body is still recovering from the season, so building starts again after two weeks.' : 'Games carry the load; the lifts exist to hold what you built.') +
   (barbells ? ' The barbell lifts are the same every week, so they stay familiar. A week with a tournament has one lift.' : '');
 

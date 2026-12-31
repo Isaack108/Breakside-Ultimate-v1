@@ -86,6 +86,16 @@ async function cardOf(app, id){
   }
   assert.fail(id + ' was never planned');
 }
+async function doseOf(app, id){
+  for(let m = MON, i = 0; i < 8; i++, m = app.call('addDays', m, 7)){
+    const w = await app.openWeek(m);
+    for(const d of w.days){
+      const row = w.rowsByDate[d.dateStr].find(r => r.ex.id === id);
+      if(row) return app.doses(d, [row]);
+    }
+  }
+  assert.fail(id + ' was never planned');
+}
 // Everything planned over four weeks, and everything offered as a swap.
 async function plannedAndOffered(app){
   const planned = [], offered = [];
@@ -117,7 +127,7 @@ test('Foundation: Easier on top-speed sprinting keeps accelerations, with about 
   await app.setLimits({ areas: { speed: 'easy' } });
   const w = await app.openWeek(MON), rows = w.rowsByDate[MON];
   assert.ok(rows.some(r => r.ex.id === 'r15'));
-  assert.match(app.call('exerciseRowsHtml', w.days[0], rows), /4x10m, 90-120s rest \(trimmed from 6x10m/);
+  assert.match(app.doses(w.days[0], rows), /4x10m, 90-120s rest \(trimmed from 6x10m/);
 });
 
 test('Foundation: skipping top-speed sprinting partway through a speed day takes its sprints out too', async () => {
@@ -150,7 +160,7 @@ test('Advanced: Easier on top-speed sprinting drops flying sprints and trims acc
   app.set('settings.tier', 'advanced');
   await app.setLimits({ areas: { speed: 'easy' } });
   const w = await app.openWeek(MON), rows = w.rowsByDate[MON];
-  assert.match(app.call('exerciseRowsHtml', w.days[0], rows), /4x10m, 90-120s rest \(trimmed from 6x10m/);
+  assert.match(app.doses(w.days[0], rows), /4x10m, 90-120s rest \(trimmed from 6x10m/);
   const { planned, offered } = await plannedAndOffered(app);
   assert.deepEqual(FLYING.filter(id => planned.has(id) || offered.has(id)), []);
   SPRINTS.forEach(id => assert.ok(planned.has(id), id));
@@ -185,9 +195,9 @@ test('skipping top-speed sprinting takes out skill drills with a sprint in them;
   }
   const app = await openMonday();
   await app.setLimits({ areas: { speed: 'easy' } });
-  assert.match(await cardOf(app, 's6'), /5-7 reps[^·]*\(trimmed from 8-10 reps/);
-  assert.match(await cardOf(app, 's8'), /3x through[^·]*\(trimmed from 4x/);
-  assert.match(await cardOf(app, 's14'), /4x60s[^·]*\(trimmed from 6x60s/);
+  assert.match(await doseOf(app, 's6'), /5-7 reps[^·]*\(trimmed from 8-10 reps/);
+  assert.match(await doseOf(app, 's8'), /3x through[^·]*\(trimmed from 4x/);
+  assert.match(await doseOf(app, 's14'), /4x60s[^·]*\(trimmed from 6x60s/);
 });
 
 // ---------- groin and inner thigh ----------
@@ -227,8 +237,8 @@ test('Easier on the groin drops planks and hard cuts, and trims sprints and layo
   await app.setLimits({ areas: { groin: 'easy' } });
   const { planned, offered } = await plannedAndOffered(app);
   assert.deepEqual(GROIN_HARD.filter(id => planned.has(id) || offered.has(id)), []);
-  assert.match(await cardOf(app, 'r15'), /4x10m[^·]*\(trimmed from 6x10m/);
-  assert.match(await cardOf(app, 's10'), /7-8 reps\/side \(trimmed from 10-12 reps\/side\)/);
+  assert.match(await doseOf(app, 'r15'), /4x10m[^·]*\(trimmed from 6x10m/);
+  assert.match(await doseOf(app, 's10'), /7-8 reps\/side \(trimmed from 10-12 reps\/side\)/);
   assert.match(await cardOf(app, 's10'), /Lighter for your limit: groin &amp; inner thigh/);
 });
 
@@ -253,10 +263,9 @@ test('a speed day left with only moderate stops or cuts is not called max effort
     await app.setLimits(limit);
     const w = await app.openWeek(MON), rows = w.rowsByDate[MON], d = { ...w.days[0], rows };
     assert.deepEqual(rows.filter(r => r.color === 'red').map(r => r.ex.id), [left]);
-    assert.match(app.call('dayChipsHtml', d, true), /Speed · 1 exercise/);
-    assert.doesNotMatch(app.call('dayChipsHtml', d, true), /max effort/);
-    assert.match(app.call('exerciseRowsHtml', d, rows), /Do first \(while fresh\)/);
-    assert.doesNotMatch(app.call('exerciseRowsHtml', d, rows), /fastest work/);
+    assert.doesNotMatch(app.about(d), /max effort/);
+    assert.match(app.page(d, rows), /Do first \(while fresh\)/);
+    assert.doesNotMatch(app.page(d, rows), /fastest work/);
   }
 });
 
@@ -284,7 +293,7 @@ test('skipping squats takes out all-out bike work, and conditioning is still pla
   const app = await openMonday();
   app.set('settings.seasonPhase', 'inseason');
   await app.setLimits({ areas: { squat: 'easy' } });
-  assert.match(await cardOf(app, 'b5'), /5x15s[^·]*\(trimmed from 8x15s/);
+  assert.match(await doseOf(app, 'b5'), /5x15s[^·]*\(trimmed from 8x15s/);
 });
 
 test('jumping and landing covers layouts and calf raises', async () => {
@@ -383,8 +392,7 @@ test('Easier keeps light work with about two-thirds of the sets', async () => {
   const w = await app.openWeek(MON);
   // Split squats load it hard, so goblet squats replace them. The trap bar uses it lightly and stays.
   assert.deepEqual([WED, FRI].map(d => idsOn(w, d)), ['g16 o23 o25 o27 o9 g1 g2', 'g16 o23 o1 o28 o29 g1 g2 g29 g30 g31']);
-  const html = app.call('exerciseRowsHtml', w.days[2], w.rowsByDate[WED]);
-  assert.match(html, /2x6-10 \(trimmed from 3x6-10\)/);
+  assert.match(app.doses(w.days[2], w.rowsByDate[WED]), /2x6-10 \(trimmed from 3x6-10\)/);
 });
 
 test('hurt mid-workout: what is left changes, finished days do not', async () => {

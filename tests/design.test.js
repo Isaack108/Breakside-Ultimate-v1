@@ -205,17 +205,16 @@ test('safety instructions are full-strength text with the triangle, and nothing 
   }
   // The row notes (sprint, throw and order notes, the effort cap), the line about the day, and the medical advice.
   assert.match(pageStyle, /\.hp-ex-tip \{[^}]*color:var\(--ink\)/);
-  assert.match(pageStyle, /\.hp-day-note \{[^}]*color:var\(--ink\)/);
+  assert.match(system, /\.day-note \{[^}]*color:var\(--ink\)/);
   // Nothing makes one paler, smaller or hidden in some place.
-  for(const [selector, body] of rules(pageStyle + system).filter(([s]) => /\.(?:caution|remark|banner|hp-ex-tip|hp-day-note|hp-advice)\b/.test(s) && !/\.icon$/.test(s))){
+  for(const [selector, body] of rules(pageStyle + system).filter(([s]) => /\.(?:caution|remark|banner|hp-ex-tip|day-note|hp-advice)\b/.test(s) && !/\.icon$/.test(s))){
     assert.doesNotMatch(body.replace(/color:var\(--ink\)|font-size:var\(--text-[sml]\)|display:flex/g, ''), /(?:^|[\s;])color:|font-size:|display:|visibility:|height:0|filter:/, selector);
   }
   // What to do, or not to do, so as not to get hurt or worse.
   for(const [file, words] of [['js/ui/limits.js', "caution('Pain that lasts more than"], ['js/ui/time-away.js', 'returnWaits(back).map(n=>caution('], ['js/ui/today.js', "caution('<b>' + lowWeeksAdvice("], ['js/ui/today.js', 'throwsWait(d) ? caution('],
-    ['js/ui/today.js', '{ safety: n.safety,'], ['js/ui/week.js', '(n.safety ? caution : remark)('], ['js/ui/week.js', "banner('caution', lowWeeksAdvice("], ['js/ui/week.js', '(throwsWait(d) ? caution : remark)('], ['js/ui/workout-rows.js', 'caution(facts.warmUp)']]) assert.ok(read(file).includes(words), file + ': ' + words);
+    ['js/ui/today.js', '{ safety: n.safety,'], ['js/ui/week.js', 'practiceNotes(d, restComesFirst(d)).filter(n=>n.safety).map(n=>caution('], ['js/ui/week.js', "caution('<b>' + lowWeeksAdvice("], ['js/ui/week.js', 'returnWaits(d.back).map(n=>caution('], ['js/ui/week.js', 'throwsWait(d) ? caution('], ['js/ui/parts-list.js', '{ html: caution, text: esc(facts.warmUp) }']]) assert.ok(read(file).includes(words), file + ': ' + words);
   // What the app changed, and why.
-  for(const [file, words] of [['js/ui/limits.js', "remark('<b>No "], ['js/ui/time-away.js', 'returnProgress(back).map(n=>remark('], ['js/ui/week.js', 'remark(tookHardNote(d))'], ['js/ui/week.js', "banner('info', lowWeeksNote("], ['js/ui/readiness.js', 'remark(says)'],
-    ['js/ui/workout-rows.js', "tip('Lighter for your limit: "], ['js/ui/parts-list.js', "{ html: tip, text: 'Lighter for your limit"]]) assert.ok(read(file).includes(words), file + ': ' + words);
-  for(const note of ['stop', 'stopThrow']) assert.ok(read('js/ui/workout-rows.js').includes('tip(esc(facts.' + note + '))'), note);   // tests/today.test.js checks Today's
+  for(const [file, words] of [['js/ui/limits.js', "remark('<b>No "], ['js/ui/time-away.js', 'returnProgress(back).map(n=>remark('], ['js/ui/readiness.js', 'remark(says)'],
+    ['js/ui/parts-list.js', "{ html: tip, text: 'Lighter for your limit"]]) assert.ok(read(file).includes(words), file + ': ' + words);
   for(const [file, list] of [['js/ui/readiness.js', 'checkInAdvice('], ['js/ui/time-away.js', 'adviceFor(']]) assert.ok(read(file).includes('cautionList(' + list), file);
 });

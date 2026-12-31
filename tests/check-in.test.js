@@ -21,7 +21,7 @@ const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.not
 const ids = (w, date) => idsOn(w, date).split(' ').filter(Boolean);
 const colors = (w, date) => w.rowsByDate[date].map(r => r.color);
 const day = (w, date) => w.days.find(d => d.dateStr === date);
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
 // The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
 const everything = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
 const monday = (app, date) => app.call('mondayOf', date);
@@ -72,7 +72,7 @@ test('a Lighter speed day keeps the accelerations and landing drills, and drops 
   const w = await app.openWeek(MON);
   assert.equal(idsOn(full, MON), 'g15 g17 g18 g20 g22 r15 r7 r10 s2 g13 g14');
   assert.equal(idsOn(w, MON), 'g15 g17 g18 g20 g22 r15 s19 g13 g14');
-  assert.match(html(app, w, MON), /4x10m[^·]*trimmed from 6x10m/, 'fewer accelerations');
+  assert.match(app.doses(day(w, MON), w.rowsByDate[MON]), /4x10m.*trimmed from 6x10m/, 'fewer accelerations');
   assert.equal(day(w, MON).counts.red, 1);
 });
 
@@ -120,7 +120,7 @@ test('a Lighter day trims conditioning and skill to about two-thirds, minutes in
   await app.checkIn(THU, LIGHTER);
   const w = await app.openWeek(MON);
   assert.deepEqual(ids(w, THU).filter(id => /^[sb]/.test(id)), ['s4', 's12', 's14', 'b4']);
-  const page = html(app, w, THU);
+  const page = app.doses(day(w, THU), w.rowsByDate[THU]);
   assert.deepEqual(day(w, THU).counts, { red: 0, orange: 0, blue: 3, skill: 2, green: 0 });
   assert.match(page, /20-27 min Z2 \(trimmed from 30-40 min Z2\)/);
   assert.match(page, /4x60s, 60s rest \(trimmed from 6x60s\)/);
@@ -204,9 +204,8 @@ test('a Lighter speed day is not called max effort', async () => {
   const app = await open();
   await app.checkIn(MON, LIGHTER);
   const d = day(await app.openWeek(MON), MON);
-  const chips = app.call('dayChipsHtml', d);
-  assert.match(chips, /Speed · /);
-  assert.doesNotMatch(chips, /max effort/);
+  assert.match(app.about(d), /^Speed/);
+  assert.doesNotMatch(app.about(d), /max effort/);
 });
 
 // ---------- practices and games ----------
@@ -335,7 +334,7 @@ test('after two trimmed speed days in a row, the next untrimmed training day has
   assert.deepEqual(buildUpDays(w), ['2026-03-11'], 'Tuesday is the rest day');
   assert.equal(ids(w, '2026-03-11')[0], 'g15', 'on the field, after a field warm-up');
   assert.equal(ids(w, '2026-03-11')[1], BUILD_UPS);
-  assert.doesNotMatch(app.call('dayChipsHtml', day(w, '2026-03-11')), /max effort/);
+  assert.doesNotMatch(app.about(day(w, '2026-03-11')), /max effort/);
   assert.doesNotMatch(everything(app, w, '2026-03-11'), /Accelerations only for now|data-swap="r1[56]"/);
   // That day is low too, so they wait for the next one.
   await goTo(app, '2026-03-11');

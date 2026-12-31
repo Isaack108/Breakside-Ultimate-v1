@@ -20,7 +20,7 @@ const button = async app => { const { d, parts } = await today(app); return app.
 const answer = (app, n) => app.call('saveEffort', DAY, n);
 const saved = app => JSON.parse(app.storage.get('husky_readiness:' + DAY));
 const words = html => html.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-const plainEnd = async app => { const { d, rows } = await today(app); return words(app.call('dayEndHtml', d, rows, true)); };
+const plainEnd = async app => { const { d, rows } = await today(app); return words(app.call('dayEndHtml', d, rows)); };
 async function screen(app){
   app.run('root.querySelector = (real => sel => sel === "#panel-day" ? (globalThis.dayPanel ||= real(sel)) : real(sel))(root.querySelector), 0', 'root');
   await app.call('renderDay');

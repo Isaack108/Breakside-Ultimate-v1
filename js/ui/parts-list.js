@@ -20,6 +20,7 @@ import { caution, icon, pillarIcon } from './icons.js';
 import { setsSoFar } from './player-sets.js';
 import { restJustClosed, restStartHtml } from './rest-timer.js';
 import { tappedThrough } from './motion.js';
+import { dayPanel } from './panels.js';
 import { openPart, setOpenPart } from './view.js';
 import { effortTip, loggedHtml, logPanelInner, rowFacts, saveTypedSet, tip, wirePanels } from './workout-rows.js';
 
@@ -181,7 +182,7 @@ export function wirePartsList(box, d, rows, parts, redraw){
   // A part of its own has its rest timer in it. A drill's is in the sheet.
   $$('[data-role="exercise-open"]', box).forEach(el=>{ el.onclick = ()=>openExercise(d, rows, rows.find(r=>r.slotKey === el.dataset.slot), redraw, { rest: !!el.closest('.drill') }); });
   wirePanels(box, d, rows, redraw);
-  refreshExercise('day', [{ d, rows }], redraw);
+  refreshExercise(dayPanel(), [{ d, rows }], redraw);
 }
 
 // ---------- the main button ----------

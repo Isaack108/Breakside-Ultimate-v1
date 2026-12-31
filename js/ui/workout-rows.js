@@ -1,31 +1,27 @@
 // One day's exercises: the rows with their ticks and logged sets, and
 // the chips and notes about the day. Shared by the Today and week views.
-import { COLOR_ORDER, COLORS, estMinutes, TRAINABLE } from '../data.js';
+import { TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
-import { checklistCache, freezeDay, logSet, overloadLog, setLogged, todayStr } from '../storage/state.js';
-import { playsOn, restingUp, sessionOn } from '../engine/calendar.js';
+import { freezeDay, logSet, overloadLog, setLogged, todayStr } from '../storage/state.js';
+import { restingUp } from '../engine/calendar.js';
 import { onDay } from '../engine/equipment.js';
 import { isHardWork } from '../engine/hard-days.js';
 import { LANDING_CAT } from '../engine/landing.js';
 import { LIFT_KINDS, liftLogDefaults, liftTarget, PAIRS, startWeight } from '../engine/lifting.js';
 import { EASE_SCALE, easedAreas, howToSteps, sprintNote, trimMinutes, warmUpNote } from '../engine/limits.js';
-import { isStopOrCut, tierLabel } from '../engine/planner.js';
-import { BALANCE_PART, HAMSTRING_CAT, SESSION_WARM_UP } from '../engine/practice.js';
-import { BUILD_UPS, changesDay, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
+import { isStopOrCut } from '../engine/planner.js';
+import { BUILD_UPS, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
 import { deloadNote, setShare, showsDeload, taperNote } from '../engine/taper.js';
 import { throwNote } from '../engine/throwing.js';
 import { adjustVolForReadiness, epley1RM, volFor } from '../engine/volume.js';
-import { tickRows } from '../engine/week.js';
-import { dayEndHtml, kindOfDay, nextUp, restComesFirst, tapped } from './day-end.js';
+import { kindOfDay, restComesFirst } from './day-end.js';
 import { $, $$, toast } from './dom.js';
 import { effortNote, effortText, HOW_HARD } from './effort.js';
-import { openExercise } from './exercise-sheet.js';
 import { buzz, feelTap } from './haptics.js';
-import { caution, dayMark, icon, pillarIcon, pillarName } from './icons.js';
+import { dayMark, icon } from './icons.js';
 import { startRest } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
-import { openLoadSlotKey, setOpenLoadSlotKey } from './view.js';
 
 // The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
 // which hide the bank's "what it's for" column, still see it when expanded.
@@ -55,33 +51,6 @@ function dayEffort(d){
 // One sprint exercise at full effort. Not for a day made smaller, or one of stops and cuts.
 const lowSpeed = (d, n) => n === 1 && !isTrimmed(d) && !d.back && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS)));
 const chip = (text, mark = '', kind = '') => '<div class="hp-chip' + (kind ? ' ' + kind : '') + '">' + mark + '<span>' + text + '</span></div>';
-export const dayChipsHtml = (d, withTime) => onDay(d.dateStr, ()=>chipsHtml(d, withTime));
-function chipsHtml(d, withTime){
-  const comp = scoreOn(d.dateStr);
-  let html = '';
-  if(d.status.isOff){
-    html += chip('Day off', dayMark(d.status));
-  } else if(d.status.chipLabel){
-    html += chip(esc(d.status.chipLabel), dayMark(d.status));
-  }
-  if(d.isRest && !d.status.isOff) html += chip('Rest day', icon('zzz', 's'));
-  COLOR_ORDER.forEach(color=>{
-    const n = pillarCount(d, color);
-    if(n <= 0) return;
-    const c = COLORS[color];
-    const sizeText = (d.rows ? exerciseCount(n) : tierLabel(n)) + (color==='red' && lowSpeed(d, n) ? ' (low volume, still max effort)' : '');
-    const effort = color === 'orange' ? dayEffort(d) : '';
-    html += chip(pillarName(color, c.label + ' · ' + sizeText + (effort ? ' · ' + effort : '')));
-  });
-  // Game and practice days leave it out: the game is the session.
-  if(withTime && d.rows && d.rows.length && d.cls !== 'blocked' && !d.status.isOff && !d.isRest){
-    html += chip('~' + estMinutes(d.rows) + ' min');
-  }
-  if(changesDay(d)){
-    html += chip([isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · '), icon('trending-down', 's'));
-  }
-  return html + easingChips(d) + resultChips(d, comp);
-}
 function easingChips(d){
   let html = '';
   if(d.taper && !d.status.isOff) html += chip(esc(restingUp(d.taper.event, d.taper.daysOut)), icon('trending-down', 's'));
@@ -109,10 +78,6 @@ export const dayFactsHtml = d => onDay(d.dateStr, ()=>{
     (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) + resultChips(d);
 });
 
-export function dayNoteText(d){
-  if(d.status.isOff) return 'Day off — no training or games scheduled.';
-  return [windowNote(d), lacksNote(d), d.isRest ? '' : taperNote(d) || deloadNote(d)].filter(Boolean).join(' ') || null;
-}
 // What the day is without, if the player said so (see substitute.js).
 const LIFT_AFTER = 'A short lift is added after it because no better day was free this week.';
 const PICKUP = 'The pickup is not the whole workout, so the work below still counts.', PLAY_LATER = 'Do the sprints, landings, jumps and hard cuts before you play, while you are fresh.';
@@ -127,33 +92,6 @@ export function dayKeptNote(d){
 const lacksNote = d => [d.noField ? 'No field: no sprints, hard cuts, games or disc work here.' : '',
   d.noLifts ? 'No lift here: it is on another day if a safe one was free.' : '',
   d.gear ? 'No gym: ' + (d.gear === 'none' ? 'nothing here needs equipment.' : 'nothing here needs more than dumbbells.') : ''].filter(Boolean).join(' ');
-function windowNote(d){
-  const rows = d.rows || [], warmUp = rows.some(r=>r.catKey === SESSION_WARM_UP && r.ex.id !== BALANCE_PART);
-  const nordics = rows.some(r=>r.catKey === HAMSTRING_CAT);
-  if(d.status.note) return d.status.note + (d.status.source === 'event' ? (warmUp ? ' Start with the warm-up below.' : '')
-    : !playsOn(d.dateStr) ? '' : ' There is a ' + sessionOn(d.dateStr) + ' on this day' + (warmUp ? ': do the short warm-up below first' + (nordics ? ', and the Nordics and Copenhagens after.' : '.') : '.'));
-  if(d.isRest) return 'Rest day — no training. Recovery is part of the plan. If a game comes up, set it and the week re-plans around it.';
-  if(d.cls==='blocked') return (d.session === 'game' ? 'Game' : d.session === 'practice' ? 'Practice' : 'Game or practice') + ' day — it counts as your session. ' +
-    (warmUp ? 'Do the warm-up below first' + (nordics ? ', and the Nordics and Copenhagens after it ends' : '') +
-        (rows.some(r=>r.catKey === 'ankle_calf') ? '. The ankle work can follow; the Recovery work is optional.' : '. The Recovery work is optional.')
-      : pillarCount(d, 'prevention') ? 'Do the injury prevention work below; the Recovery work is optional.' : 'The Recovery work below is optional.') +
-    (d.counts.orange > 0 ? ' ' + LIFT_AFTER : '');
-  if(d.cls==='semi') return 'Casual pickup day — ' + PICKUP.replace('The', 'the') + (isWorkFirst(d) ? ' ' + PLAY_LATER : '');
-  return null;
-}
-
-export function daySummaryText(d){
-  if(d.status.isOff) return 'Day off';
-  if(d.isRest) return 'Rest day';
-  const parts = [];
-  if(d.status.chipLabel) parts.push(d.status.chipLabel);
-  COLOR_ORDER.forEach(c=>{
-    const n = pillarCount(d, c);
-    if(n > 0) parts.push(COLORS[c].label + ' ' + (d.rows ? exerciseCount(n) : tierLabel(n).toLowerCase()));
-  });
-  return parts.join(' · ') || 'Rest';
-}
-
 // Which way to do it and how hard: full-strength, because it keeps players safe.
 export const tip = html => '<div class="hp-ex-tip">' + html + '</div>';
 const isStepLift = r => LIFT_KINDS.indexOf(r.catKey) >= 0;
@@ -196,66 +134,6 @@ export function logPanelInner(d, r, facts){
     '<div class="acts"><button type="button" class="button" data-role="load-save">Save weight</button>' +
       (facts.logRec ? '<button type="button" class="button" data-role="load-clear">Delete</button>' : '') + '</div>';
 }
-export const exerciseRowsHtml = (d, rows) => onDay(d.dateStr, ()=>rowsHtml(d, rows));
-function rowsHtml(d, rows){
-  const next = nextUp(d, rows);
-  return rows.map(r=>{
-    const facts = rowFacts(d, r), { shownVol, trimmedFrom, logRec, loggable } = facts;
-    const key = d.dateStr + ' ' + r.slotKey, isNext = r.slotKey === next;
-    return '<div data-part="' + key + '" data-is="' + r.ex.id + '" data-ticked="' + !!r.checked + '">' +
-      '<div class="hp-ex-row" data-slotkey="' + r.slotKey + '" data-date="' + d.dateStr + '" data-color="' + r.color + '" data-catkey="' + r.catKey + '" data-exid="' + r.ex.id + '">' +
-        '<div class="hp-checkbox' + (r.checked?' checked':'') + (isNext ? ' next' : '') + '"' + (isNext ? ' data-next="' + key + '"' : '') + ' data-role="check" role="checkbox" tabindex="0" aria-label="' + esc(r.ex.name) + ' done" aria-checked="' + (r.checked?'true':'false') + '">' + icon('check', 's') + '</div>' +
-        '<div class="hp-ex-info" data-role="info">' +
-          '<div class="hp-ex-cat">' + pillarIcon(r.color, 's') + esc(r.catLabel) +
-            (r.advanced ? '<span class="hp-adv-badge">Advanced</span>' : '') + '</div>' +
-          '<div class="hp-ex-name' + (r.checked?' done':'') + '">' +
-            (r.orderIndex ? '<span class="hp-ex-num">' + r.orderIndex + '</span>' : '') +
-            (r.checked ? '<span class="struck">' + esc(r.ex.name) + '</span>' : esc(r.ex.name)) + '</div>' +
-          '<div class="hp-ex-meta"><span class="hp-ex-dose">' + esc(shownVol) + (trimmedFrom ? ' (trimmed from ' + esc(trimmedFrom) + ')' : '') + '</span> · ' + esc(r.ex.ben) + '</div>' +
-          (r.orderNote ? tip(r.orderNote) : '') +
-          (facts.easedFor ? tip('Lighter for your limit: ' + esc(facts.easedFor)) : '') +
-          (facts.warmUp ? caution(facts.warmUp) : '') +
-          (facts.stop ? tip(esc(facts.stop)) : '') +
-          (facts.stopThrow ? tip(esc(facts.stopThrow)) : '') +
-          effortTip(d, r, facts) + loggedHtml(facts) +
-        '</div>' +
-        '<div class="hp-ex-btns">' +
-          '<button class="hp-swap-btn" data-role="swap" data-exercise="' + key + '" aria-haspopup="dialog" title="How to do it, rest timer, or swap it" aria-label="How to do ' + esc(r.ex.name) + ', rest timer, or swap it">' + icon('arrows-exchange') + '</button>' +
-          (loggable ? '<button class="hp-log-btn' + (logRec?' has-log':'') + '" data-role="log" title="Log the weight, reps and how hard it was" aria-label="Log the weight used for ' + esc(r.ex.name) + '">' + icon('pencil') + '</button>' : '') +
-        '</div>' +
-      '</div>' +
-      (loggable ? '<div class="hp-load-panel" data-fold="log ' + key + '" data-load-panel="' + r.slotKey + '" data-exid="' + r.ex.id + '" style="display:' + (openLoadSlotKey===r.slotKey ? 'block':'none') + '">' + logPanelInner(d, r, facts) + '</div>' : '') +
-    '</div>';
-  }).join('') + dayEndHtml(d, rows) || '<div class="hp-sub" style="margin-top:0">No standalone tasks today.</div>';
-}
-
-export function wireExerciseRows(container, d, rows, rerender){
-  const dateStr = d.dateStr;
-  $$('.hp-ex-row', container).forEach(row=>{
-    const slotKey = row.dataset.slotkey;
-    const chk = row.querySelector('[data-role="check"]');
-    chk.onkeydown = (ev)=>{ if(ev.key === ' ' || ev.key === 'Enter'){ ev.preventDefault(); chk.click(); } };
-    chk.onclick = async (ev)=>{
-      ev.stopPropagation();
-      const on = !(checklistCache[dateStr] || new Set()).has(slotKey);
-      buzz('tick');
-      if(on) tapped(d, rows);
-      await tickRows(d, rows, rows.filter(r=>r.slotKey === slotKey), on);
-      rerender();
-    };
-    feelTap(chk);
-    const more = (ev)=>{ ev.stopPropagation(); openExercise(d, rows, rows.find(r=>r.slotKey === slotKey), rerender, { rest: true }); };
-    row.querySelector('[data-role="info"]').onclick = more;
-    row.querySelector('[data-role="swap"]').onclick = more;
-    const logBtn = row.querySelector('[data-role="log"]');
-    if(logBtn) logBtn.onclick = (ev)=>{
-      ev.stopPropagation();
-      setOpenLoadSlotKey((openLoadSlotKey === slotKey) ? null : slotKey);
-      rerender();
-    };
-  });
-  wirePanels(container, d, rows, rerender);
-}
 // A weight that was changed and not saved yet, and how to save it. Ticking its exercise does that. Until
 // then it is a draft: a look at another page or a redraw keeps it, and another exercise in its place doesn't get it.
 let typed = null;   // { slotKey, save }
@@ -285,7 +163,6 @@ export function wirePanels(container, d, rows, rerender){
   });
   $$('[data-load-panel]', container).forEach(panel=>{
     const slotKey = panel.dataset.loadPanel;
-    if(slotKey !== openLoadSlotKey && panel.dataset.shown === undefined) return;
     const exId = panel.dataset.exid, existing = setLogged(dateStr, slotKey, exId);
     const prev = lastLoadFor(exId, dateStr);
     const logDef = liftLogDefaults(d), kept = draftFor(dateStr, slotKey, exId), from = kept || existing || prev || { w: null, reps: logDef.reps, rpe: logDef.rpe };
@@ -311,7 +188,6 @@ export function wirePanels(container, d, rows, rerender){
       ev.stopPropagation();
       if(!await save()){ toast('Enter the weight you used first (tap + or −).', 'warn'); return; }
       buzz('set');
-      setOpenLoadSlotKey(null);
       toast('Set logged.', 'success');
       rerender();
     };
@@ -320,7 +196,6 @@ export function wirePanels(container, d, rows, rerender){
       ev.stopPropagation();
       draft = null;
       await logSet(dateStr, slotKey, exId, null);
-      setOpenLoadSlotKey(null);
       rerender();
     };
   });

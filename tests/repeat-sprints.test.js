@@ -49,7 +49,7 @@ const rowOf = (w, date) => rows(w, date).find(r => r.ex.id === REPEATS);
 const card = (app, w, date) => {
   const d = w.days.find(x => x.dateStr === date);
   app.call('annotateRows', d, w.rowsByDate[date]);
-  return app.call('exerciseRowsHtml', d, [rowOf(w, date)]).match(/hp-ex-dose">(.*?)(?: \(trimmed|<)/)[1];
+  return app.doses(d, [rowOf(w, date)]).replace(/ \(trimmed.*/, '');
 };
 
 // ---------- who and when ----------
