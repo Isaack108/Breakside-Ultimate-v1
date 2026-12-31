@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Only for the preview of PR 13: which way of making sound leaves an iPhone's music playing. Goes before it merges. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sound test</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/system.css">
+<style>
+  body { margin:0; background:var(--ground, #0b0f10); color:var(--ink); font-family:var(--font-text, sans-serif); }
+  main { max-width:30rem; margin:0 auto; padding:var(--space-4); display:grid; gap:var(--space-4); }
+  p, h1 { margin:0; } [hidden] { display:none; }
+</style>
+</head>
+<body id="husky-root">
+<main>
+  <h1 id="title"></h1>
+  <p id="what"></p>
+  <div class="acts"><button type="button" class="button main do" id="play">Play in 3 seconds</button></div>
+  <p id="said" role="status"></p>
+  <div id="ask" hidden>
+    <p id="question"></p>
+    <div class="acts"><button type="button" class="button" data-answer="yes">Yes</button><button type="button" class="button" data-answer="no">No</button></div>
+  </div>
+  <div id="end" hidden><p id="results"></p><div class="acts"><button type="button" class="button" id="again">Start over</button></div></div>
+</main>
+<script>
+const WAYS = ['Beep A', 'Beep B', 'Beep C', 'Beep D', 'Beep E', 'Voice'], KINDS = [['tones', ''], ['tones', 'ambient'], ['file', 'ambient'], ['file', 'transient'], ['tones', 'transient'], ['voice', '']];
+const $ = id => document.getElementById(id), wait = ms => new Promise(done => setTimeout(done, ms));
+const n = Number(new URLSearchParams(location.search).get('way') || 0), KEY = 'sound-test';
+const answers = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || []; } catch(e){ return []; } };
+const BEEPS = [[0.02, 0.2, 1760], [0.32, 0.2, 1760], [0.62, 0.5, 2349]], RATE = 32000, LASTS = 1.14;
+// The beeps as numbers from -1 to 1.
+const wave = rate => { const out = new Float32Array(Math.round(rate * LASTS)); BEEPS.forEach(([from, length, pitch]) => { for(let i = 0; i < length * rate; i++){ const t = i / rate; out[Math.round(from * rate) + i] = Math.min(1, t / 0.01, (length - t) / 0.03) * Math.tanh(4 * Math.sin(2 * Math.PI * pitch * t)); } }); return out; };
+function file(){
+  const w = wave(RATE), bytes = new Uint8Array(44 + w.length), view = new DataView(bytes.buffer), text = (at, s) => { for(let i = 0; i < s.length; i++) bytes[at + i] = s.charCodeAt(i); };
+  text(0, 'RIFF'); view.setUint32(4, 36 + w.length, true); text(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, RATE, true); view.setUint32(28, RATE, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); text(36, 'data'); view.setUint32(40, w.length, true);
+  w.forEach((v, i) => { bytes[44 + i] = 128 + Math.round(127 * v); });
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+}
+// Each returns what plays the sound later, without a tap, as at the end of a rest.
+const READY = {
+  tones(){
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), w = wave(ctx.sampleRate), sound = ctx.createBuffer(1, w.length, ctx.sampleRate);
+    sound.getChannelData(0).set(w); ctx.resume();
+    return async () => { if(ctx.state !== 'running') await Promise.race([ctx.resume(), wait(500)]); const from = ctx.createBufferSource(); from.buffer = sound; from.connect(ctx.destination); from.start(); await wait(1500); return ctx.state === 'running'; };
+  },
+  file(){
+    const clip = new Audio(file()); clip.muted = true;
+    const first = clip.play().then(() => { clip.pause(); clip.currentTime = 0; });
+    return async () => { await first; clip.muted = false; await clip.play(); await wait(1500); return true; };
+  },
+  voice(){
+    const say = (words, volume) => new Promise(done => { const u = new SpeechSynthesisUtterance(words); u.lang = 'en-US'; u.volume = volume; u.onend = () => done(true); u.onerror = () => done(false); speechSynthesis.speak(u); });
+    say(' ', 0);
+    return () => { speechSynthesis.cancel(); return Promise.race([say('Go! Next set.', 1), wait(6000).then(() => false)]); };
+  }
+};
+const type = KINDS[n] && KINDS[n][1];
+let set = 'none';
+if(type) try { if(navigator.audioSession){ navigator.audioSession.type = type; set = navigator.audioSession.type; } } catch(e){ set = 'refused'; }
+if(n >= WAYS.length){
+  $('title').textContent = 'Done'; $('what').textContent = 'Send Claude a screenshot of this.'; $('play').hidden = true; $('end').hidden = false;
+  answers().forEach((a, i) => { if(!a) return; const line = document.createElement('div'); line.textContent = WAYS[i] + ': heard ' + a.heard + ', music kept playing ' + a.music + (a.ok ? '' : ' (blocked)') + (a.set === 'none' ? '' : ', ' + a.set); $('results').append(line); });
+  $('again').onclick = () => { sessionStorage.removeItem(KEY); location.search = ''; };
+} else {
+  $('title').textContent = WAYS[n] + ', ' + (n + 1) + ' of ' + WAYS.length;
+  $('what').textContent = 'Turn silent mode off and start your music. Then tap the button and listen.';
+  $('play').onclick = async () => {
+    $('play').disabled = true; $('ask').hidden = true; $('said').textContent = 'It plays in 3 seconds.';
+    let ok = false;
+    try { const go = READY[KINDS[n][0]](); await wait(3000); ok = await go(); } catch(e){}
+    $('said').textContent = 'That was it.'; $('play').textContent = 'Play again'; $('play').disabled = false; $('ask').hidden = false;
+    const a = { ok, set };
+    const ask = (words, key, then) => { $('question').textContent = words; document.querySelectorAll('[data-answer]').forEach(b => { b.onclick = () => { a[key] = b.dataset.answer; then(); }; }); };
+    ask('Did you hear it?', 'heard', () => ask('Did your music keep playing?', 'music', () => { const all = answers(); all[n] = a; sessionStorage.setItem(KEY, JSON.stringify(all)); location.search = '?way=' + (n + 1); }));
+  };
+}
+</script>
+</body>
+</html>
