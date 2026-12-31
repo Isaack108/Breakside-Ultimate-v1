@@ -221,6 +221,7 @@ the order to do them, one line each. Work that goes together is one part, such a
   you should rest.
 - **One question at a time** waits in a line under the card, such as when your season is.
   Tap it when you have a moment.
+- **Once the workout is done,** the check-in and **Change today** are gone from here. On a practice, game or pickup day that is after the work that follows it, or once you log its session effort. To put something right, use Plan. If something hurts later, tap **Set limits** beside "Does anything hurt now?", and tomorrow's workout changes.
 - **Change today,** the last row of the card, has **Mark all done**, for a day you did without the app, swaps, what kind of day it
   is, injury limits and time away.
 - **Tomorrow** shows what kind of day comes next, which pillars are in it and how long it takes.
@@ -245,8 +246,9 @@ with a tick for each.
   **Go** until you have done the next set. Android phones also vibrate. **+30 s** and **Skip rest** change
   it. If you did the sets without the phone, tap the path at the top, then the button under the list.
 - **The beep also plays while your phone is on silent,** but it stops your music, and an iPhone doesn't start it again by itself.
-  To keep your music, open *You*, then **Rest alert**, and pick **Mix with my music**: then it is quiet on silent. An iPhone can't do both.
-  **Test rest sound** there plays it, and offers a second way if you hear nothing. Starting a rest makes no sound, and nothing sounds while the phone is locked.
+  To train with music, open *You*, then **Rest alert**. **Mix with my music** beeps over it, but is quiet on silent. **No beep** covers the
+  whole screen with **Go** instead. **Test rest sound** there shows what your choice does, and offers a second way if you hear nothing.
+  Starting a rest makes no sound, and no alert comes while the phone is locked.
 - **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish exercise**. Do more only while you are fresh.
 - **After a lift's last set** it asks what you lifted, filled in from last time. **Save** it or **Skip**.
   If the sets had different weights, save the heaviest.

@@ -96,6 +96,19 @@ export function dayEnd(d, rows){
   const parts = partsOf(d, rows), asked = parts.filter(p=>!p.optional), all = asked.length ? asked : [opensDay(d, parts)].filter(Boolean);
   return !all.length || !all.every(isPartDone) ? '' : endsPlain(d) ? 'plain' : 'done';
 }
+// Whether today's workout is over: nothing it asks for is left, and on a practice or game day the work after it is done.
+// Then the check-in and *Change today* have done their job. Someone who stopped, or who should rest first, still needs them.
+export function isDayOver(d, rows){
+  if(d.dateStr !== todayStr || hasStopped(d) || restComesFirst(d)) return false;
+  if(dayEnd(d, rows)) return true;
+  const parts = partsOf(d, rows);
+  if(isTrainingToday(d)) return rows.some(r=>r.checked) && !workLeft(d, parts).length;
+  // The app can't see whether a practice, game or pickup was played. The session effort says so, and so does work that comes
+  // after it, unless the work before it was never done: then it may have been ticked before the practice was added.
+  const left = parts.filter(p=>!p.optional && p.rows[0].color !== 'skill' && isAsked(d, p)), before = parts.filter(isBeforeSession);
+  if((d.session || kindOfDay(d) === 'pickup') && (readinessCache[d.dateStr] || {}).sessionRpe != null) return left.every(isBeforeSession);
+  return sessionOver(d, parts) && !left.length && before.some(p=>p.done);
+}
 // The first exercise that isn't ticked, in Plan's list. A practice or game day has none: only Today shows when it is.
 export function nextUp(d, rows){
   const part = isTrainingToday(d) && asksForWork(d) && nextOf(d, workLeft(d, partsOf(d, rows)));

@@ -148,6 +148,17 @@ On 2026-12-31 ([points 30 to 32](../specs/screen-map.md#owner-feedback-to-addres
 - **What the change review found,** fixed: Tomorrow left out a tournament's name, "You need a gym" was wrong on days that dumbbells cover, a phone that refused the sound once was moved to the second way unasked, and a file the phone held back could play in the next set. Also found: on a stopped day the grey line was drawn over the one above it.
 - **Tests:** `tests/player-sets.test.js` (what a rest asks of the phone), `tests/today.test.js` (Tomorrow and the lines), and a recording of the page through *Set done* and through the test.
 
+## The owner's seventh look
+
+On 2026-12-31 ([points 33 to 36](../specs/screen-map.md#owner-feedback-to-address)): the beep plays in every case, the music stops a second before it and doesn't come back, and a finished day still asks how you feel.
+
+- **Job:** a rest that ends without costing the player their music, and a finished day that asks for nothing but what could still hurt.
+- **Match:** *Rest alert* and the finished day as they are. The whole-screen *Go* uses the full teal and giant type of `docs/design/today/b-jersey.html`.
+- **States to screenshot:** *Rest alert* with each choice, *Go* over the whole screen, and a finished day: plain, with limits, sore, Easy, and after a practice.
+- **Must not change:** starting a rest makes no sound, the version that was heard stays as way 2, plans, scores, what is synced, and safety wording.
+- **Done when:** a recording has the sound on at most 0.2 seconds before the first beep, and nothing at the start of a rest. A limit set after the workout changes tomorrow and nothing that was done today.
+- **Not here:** the celebration across the whole screen is PR 14's, *Finish*. Its brief is in the [screen map](../specs/screen-map.md#finish).
+
 ## Tests
 
 - **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.

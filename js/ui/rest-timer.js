@@ -5,8 +5,8 @@ import { metaGet, metaSet } from '../storage/local.js';
 import { volFor } from '../engine/volume.js';
 import { keepAwake } from './awake.js';
 import { $ } from './dom.js';
-import { flash, moving } from './motion.js';
-import { playSound, primeSound } from './rest-sound.js';
+import { coverScreen, flash, moving } from './motion.js';
+import { hushSound, playSound, primeSound, restSound, ROLLS, rollSound } from './rest-sound.js';
 
 // ---------- rest timer ----------
 // Rest between sets, read from the prescription where it says ("90s rest",
@@ -52,24 +52,27 @@ export function restStartHtml(ex, color){
 // stays in view and the end beep can play; at zero it beeps and vibrates.
 // It goes by the clock, and is kept on the device, so a phone that slept or a reload doesn't lose it.
 const LONG_BUZZ = [400, 150, 400, 150, 600];   // ms. Felt through a pocket, and nothing like the small buzz of a tick
+const LOOKS = 250;   // ms between two looks at the clock
 const DISC = 50.27;   // around the circle that fills the disc
 let restTimer = null;   // { endAt, total, label, of, enough, done, doneAt }. `enough` is after enough sets of a range, when nothing calls for another. `of` is the exercise in the player it was started for, by its restKey (player-sets.js)
 let restTick = null;
 export function startRest(secs, label, of = null, enough = false){
+  hushSound();
   primeSound();
   runRest({ endAt: Date.now() + secs * 1000, total: secs, label: label || '', of, enough, done:false, doneAt:0 });
 }
 function runRest(timer){
   restTimer = timer;
   metaSet('rest', timer);
-  if(!restTick) restTick = setInterval(paintRest, 250);
+  if(!restTick) restTick = setInterval(paintRest, LOOKS);
   keepAwake('rest', true);
   paintRest();
 }
 export function addRest(){
   if(!restTimer || restTimer.done) return;
+  hushSound();
   primeSound();
-  runRest(Object.assign(restTimer, { endAt: restTimer.endAt + 30000, total: restTimer.total + 30 }));
+  runRest(Object.assign(restTimer, { rolled: false, endAt: restTimer.endAt + 30000, total: restTimer.total + 30 }));
 }
 // Whether the player is resting between the sets of this exercise.
 export const restIsOf = () => restTimer && restTimer.of;
@@ -79,6 +82,7 @@ export const endRestOf = of => { if(restTimer && restTimer.of === of) stopRest()
 export let restJustClosed = false;
 export function stopRest(){
   if(!restTimer) return;
+  hushSound();
   restTimer = null;
   metaSet('rest', null);
   restJustClosed = true;
@@ -100,6 +104,8 @@ export const restDiscHtml = () => '<div class="rest-big" role="timer" aria-label
 // and whether it has `shown` the end itself, by going on to the next set.
 let player = { wanted: async () => true, quiet: () => false, shown: () => false };
 export function whenRestEnds(says){ player = says; }
+const overWord = timer => timer.enough ? 'Rested' : 'Go';
+const overLabel = timer => timer.enough ? timer.label : timer.label ? timer.label + ', next set' : 'Next set';
 async function endRest(timer){
   timer.ending = true;
   const wanted = !timer.of || await player.wanted(timer.of).catch(()=>true);
@@ -112,8 +118,8 @@ async function endRest(timer){
   if(Date.now() - timer.endAt < 3000 && !(timer.of && player.quiet())){
     playSound();
     try { if(navigator.vibrate) navigator.vibrate(LONG_BUZZ); } catch(e){}
-    flash();
-  }
+    if(restSound() === 'off') coverScreen(overWord(timer), overLabel(timer)); else flash();
+  } else hushSound();
   keepAwake('rest', false);
   metaSet('rest', null);
   if(timer.of && player.shown()) stopRest(); else paintRest();
@@ -122,14 +128,17 @@ export function paintRest(){
   const bar = $('#hp-rest-bar');
   if(!bar) return;
   if(!restTimer){ bar.classList.remove('show', 'done'); return; }
-  const left = leftOf(restTimer);
+  const left = leftOf(restTimer), ms = restTimer.endAt - Date.now();
+  // The beep is made ready ahead, and the end isn't left to the next look.
+  if(ms <= ROLLS && ms > 0 && !restTimer.done && !restTimer.rolled){ restTimer.rolled = true; rollSound(restTimer.endAt); }
+  if(ms > 0 && ms < LOOKS) setTimeout(paintRest, ms);
   if(left === 0 && !restTimer.done){ if(!restTimer.ending) endRest(restTimer); return; }
   // A finished timer clears itself if nobody closes it.
   if(restTimer.done && Date.now() - restTimer.doneAt > 30000){ stopRest(); return; }
   bar.classList.add('show');
   bar.classList.toggle('done', restTimer.done);
-  $('#hp-rest-time').textContent = restTimer.done ? (restTimer.enough ? 'Rested' : 'Go') : fmtClock(left);
-  $('#hp-rest-label').textContent = !restTimer.done || restTimer.enough ? restTimer.label : restTimer.label ? restTimer.label + ', next set' : 'Next set';
+  $('#hp-rest-time').textContent = restTimer.done ? overWord(restTimer) : fmtClock(left);
+  $('#hp-rest-label').textContent = restTimer.done ? overLabel(restTimer) : restTimer.label;
   $('#hp-rest-fill').style.strokeDashoffset = restTimer.done ? 0 : DISC * (shareOf(restTimer) - 1);
   $('#hp-rest-stop').textContent = restTimer.done ? 'Close' : 'Stop';
   const big = $('#rest-big-time');

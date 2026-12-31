@@ -258,6 +258,21 @@ export function flash(){
   light.onanimationend = ()=>light.remove();
   document.body.appendChild(light);
 }
+// Covers the whole screen with one giant word, for a rest that ends without a sound. It goes by itself, or with a tap,
+// which does nothing else: what is under it can't be seen. It doesn't move, so reduce-motion changes nothing.
+const COVERS = 5000;   // ms
+let uncover = null;
+export function coverScreen(word, detail){
+  if(uncover) uncover();
+  const cover = document.createElement('div'), big = document.createElement('b'), small = document.createElement('span');
+  cover.className = 'cover'; cover.setAttribute('role', 'alert');
+  big.textContent = word; small.textContent = detail;
+  cover.append(big, small);
+  const timer = setTimeout(()=>uncover(), COVERS);
+  uncover = ()=>{ clearTimeout(timer); cover.remove(); uncover = null; };
+  cover.onclick = ()=>uncover();
+  document.getElementById('husky-root').appendChild(cover);
+}
 // The one long motion. A tap anywhere jumps to its end, and still does what it was meant to.
 function fly(el){
   if(!el.getAnimations) return;

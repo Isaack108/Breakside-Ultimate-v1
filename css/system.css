@@ -402,6 +402,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .inside > .row:first-child { margin-top:calc(-1 * var(--space-3)); }
 .inside > .row .quiet { display:block; font-size:var(--text-s); text-align:left; }
 .day-effort label { display:block; margin-bottom:var(--space-2); font-size:var(--text-s); }
+.hurts-later { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); margin-top:var(--space-4); }
 .day-more { margin-top:var(--space-6); border-top:1px solid var(--line); }
 .day-more .row { min-height:56px; }
 .day-more:empty { display:none; }
@@ -495,6 +496,10 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* One teal thing at a time: for as long as the bar says Go, it is that */
 #husky-root:has(.hp-rest-bar.show.done) .dock .button.main { background:var(--raised); color:var(--ink); }
 #husky-root:has(#panel-player.active .rest-big:not(.over)) .hp-rest-bar { display:none; transition:translate var(--slow) var(--ease); }
+/* Over without a sound: the whole screen says so */
+.cover { position:fixed; inset:0; z-index:2000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-5); padding:var(--space-6); background:var(--accent); color:var(--on-accent); text-align:center; }
+.cover b { font-family:var(--font-display); font-weight:900; font-size:var(--display-xl); line-height:0.8; }
+.cover span { font-weight:600; font-size:var(--text-l); }
 /* What was lifted */
 .player-log .hp-load-grid > .grow { flex:1 0 100%; }
 .player-log > * + * { margin-top:var(--space-4); }

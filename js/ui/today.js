@@ -9,7 +9,7 @@ import { throwsWait, tookThrowsNote } from '../engine/throwing.js';
 import { annotateRows, changeDay, loadWeekData, tickRows } from '../engine/week.js';
 import { openChange, refreshChange } from './change-day.js';
 import { $, ignoreNextTap, toast } from './dom.js';
-import { carryOn, celebrate, dayEnd, dayEndHtml, hasStopped, isSkippedToday, kindOfDay, restComesFirst, tapped } from './day-end.js';
+import { carryOn, celebrate, dayEnd, dayEndHtml, hasStopped, isDayOver, isSkippedToday, kindOfDay, restComesFirst, tapped } from './day-end.js';
 import { daySizeHtml, dayLevel } from './day-level.js';
 import { previewHtml } from './day-preview.js';
 import { dayLine, dayTitle } from './day-words.js';
@@ -23,7 +23,7 @@ import { mainButtonHtml, partsListHtml, wireMainButton, wirePartsList } from './
 import { adviceHtml } from './readiness.js';
 import { barbellsCardHtml, wireBarbells } from './lifting.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
-import { statusCardHtml, statusRows, wireStatusCard } from './status-card.js';
+import { hurtsLaterHtml, noteDayOver, statusCardHtml, statusRows, wireStatusCard } from './status-card.js';
 import { openTests, testDayHtml } from './tests.js';
 import { asksEasyWeek, postSeasonCardHtml, seasonCardHtml, wirePostSeason, wireSeasonCard } from './season.js';
 import { returnHtml, timeAwayCardHtml, wireTimeAway } from './time-away.js';
@@ -122,6 +122,8 @@ export async function renderDay(){
   const ahead = quietDay ? await nextSessionDay(dateStr) : null, tomorrow = td && !ahead ? preview(td, tData.rowsByDate[tmr] || [], unwell) : '';
 
   const line = end ? { strong: '', rest: '' } : dayLine(d, rows, parts, resting), note = end ? '' : dayKeptNote(d), facts = dayFactsHtml(d), title = dayTitle(d, rows), low = dateStr >= todayStr ? data.week.lowWeeks : 0, level = dayLevel(d, stored, low);
+  const over = isDayOver(d, rows);
+  noteDayOver(d, over);
   const urgent = urgentHtml(d, stored), notes = safetyNotes(d, stored, low);
   const acts = activities.filter(a=>a.date === dateStr);
   const hasTraining = rows.some(r=>TRAINABLE.indexOf(r.color) >= 0);
@@ -135,7 +137,7 @@ export async function renderDay(){
   const notices = () => [asksWeek ? postSeasonCardHtml() : '', testDayHtml(d), newVersionHtml(), seasonCardHtml(), barbellsCardHtml(d)];
   const effortHtml = askEffort ? '<div class="part" data-part="effort"><div class="day-effort" id="day-effort"><label>Session effort: how hard the whole session felt' +
       (d.session || kind === 'pickup' ? ', game or practice included' : '') + '</label>' +
-      stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div></div>' : '';
+      stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div></div>' : '', laterHtml = part(['hurts-later', over ? hurtsLaterHtml() : '']);
   const awayCard = isToday ? timeAwayCardHtml() : '', awayFirst = !!awayCard && !urgent && restComesFirst(d), undo = kind === 'off' && dateStr >= todayStr, ways = parts.length || ahead || d.session;
   // In the *Change today* sheet: beside the main button it would look like another of it.
   const canMarkAll = rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0;
@@ -161,19 +163,19 @@ export async function renderDay(){
       part(['stopped', hasStopped(d) ? '<div class="day-safety">' + (saidPain(stored) ? '' : cautionList(adviceFor('pain'))) + '</div><div class="day-acts"><button type="button" class="button" data-open-limits>Set limits</button><button type="button" class="button" id="day-carry-on">Carry on</button></div>' : '']) +
       part(['urgent', urgent && '<div class="day-safety urgent">' + urgent + '</div>']) +
       (awayFirst ? part(['away', awayCard]) : '') +
-      statusCardHtml(statusRows(d, stored, low)) +
+      statusCardHtml(statusRows(d, stored, low, over)) +
       (undo ? '<div class="day-acts"><button type="button" class="button" id="day-undo">Undo</button></div>' : '') +
       (note ? '<p class="day-note">' + esc(note) + '</p>' : '') +
       (facts ? '<div class="day-facts">' + facts + '</div>' : '') +
       part(['safety', notes ? '<div class="day-safety">' + notes + '</div>' : '']) +
       (isToday ? cards([['away', awayFirst ? '' : awayCard], ['post-season', asksWeek ? '' : post]]) + (end ? '' : noticeSlotHtml(notices)) : '') +
-      (end ? effortHtml + '<div class="day-after">' + tomorrow + '</div>' + noticeSlotHtml(notices) : '') +
+      (end ? effortHtml + laterHtml + '<div class="day-after">' + tomorrow + '</div>' + noticeSlotHtml(notices) : '') +
     '</div>' +
 
     (ahead ? preview(ahead.d, ahead.rows, unwell) : '') +
     '<div id="day-parts">' + (resting ? '' : partsListHtml(d, rows, parts)) + '</div>' +
     (resting && !restComesFirst(d) ? '<div class="part" data-part="show-work"><button type="button" class="button" id="day-work">Show the easy work</button></div>' : '') +
-    (end ? '' : effortHtml) +
+    (end ? '' : effortHtml + laterHtml) +
 
     '<div class="day-more">' +
       acts.map(a=>'<div class="row"><b class="main">' + esc(a.type) + (a.name ? '<span class="quiet">' + esc(a.name) + '</span>' : '') + '</b><span class="quiet">' +
@@ -182,7 +184,8 @@ export async function renderDay(){
 
   const back = $('#day-today', el);
   if(back) back.onclick = ()=>{ leaveTo(todayStr); renderDay(); };
-  $('[data-change]', el).onclick = e=>{ ignoreNextTap(e); openChange(d, canMarkAll, changes); };
+  const change = $('[data-change]', el);
+  if(change) change.onclick = e=>{ ignoreNextTap(e); openChange(d, canMarkAll, changes); };
   refreshChange(d, canMarkAll, changes);
   if(isToday){
     wireTimeAway(el, renderDay);

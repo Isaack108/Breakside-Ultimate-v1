@@ -767,6 +767,88 @@ test('a finished day starts with its end, and what was done follows without its 
   assert.doesNotMatch(inSight(html), /Stop at any grab/);
 });
 
+// ---------- once the workout is over ----------
+const later = async app => /id="day-hurts" data-open-limits="later"/.test(await screen(app));
+test('once the workout is done the check-in and Change today are gone, and a way to say what hurts stays', async () => {
+  const app = await open();
+  assert.equal(await later(app), false, 'not before');
+  assert.equal(app.call('wantsCheckIn'), true);
+  await app.tick(MON, r => r.color !== 'green');
+  const html = await screen(app);
+  assert.deepEqual(brief(card(html)), []);
+  assert.doesNotMatch(html, /data-check-in|data-change/);
+  assert.ok(html.indexOf('id="day-hurts"') > html.indexOf('id="day-effort"') && html.indexOf('id="day-hurts"') < html.indexOf('class="day-after"'));
+  assert.equal(app.call('wantsCheckIn'), false, 'nor is there a dot on the tab for it');
+  // Something unticked again brings them back, and so does the next morning.
+  const { d, rows } = await on(app, MON);
+  await app.call('tickRows', d, rows, [rows.find(r => r.color !== 'green')], false);
+  assert.deepEqual(brief(await rowsOf(app)), ['How do you feel?: Check in', 'Change today: Swap, rest']);
+  assert.equal(app.call('wantsCheckIn'), true);
+  assert.equal(await later(app), false);
+});
+test('a strain that shows up after the workout protects tomorrow, and takes nothing from today', async () => {
+  const app = await open(), LIMITS = { areas: { squat: 'skip', speed: 'skip', jumping: 'skip' }, skipEx: [], note: '' };
+  // Lifts today, and hops tomorrow.
+  const today = WED, tomorrow = add(WED, 1), names = async date => (await on(app, date)).rows.map(r => r.ex.name);
+  await reach(app, today);
+  await app.tick(today, r => r.color !== 'green');
+  const before = { done: (await on(app, today)).rows.filter(r => r.checked).map(r => r.ex.name), next: await names(tomorrow) };
+  assert.equal(await later(app), true);
+  await app.setLimits(LIMITS);
+  const after = await on(app, today);
+  assert.deepEqual(after.rows.filter(r => r.checked).map(r => r.ex.name), before.done, 'what was done stays');
+  assert.equal(app.call('isDayOver', after.d, after.rows), true, 'and nothing new is asked for today');
+  assert.notDeepEqual(await names(tomorrow), before.next, 'tomorrow works around it');
+  assert.deepEqual(brief(await rowsOf(app)), ['Injury: 3 limits'], 'which shows');
+  assert.equal(await later(app), true, 'and more can still be said');
+});
+test('a workout with something skipped is over too, but not one that was stopped or never begun', async () => {
+  const app = await open(), { d, rows } = await on(app, MON), work = rows.filter(r => r.color !== 'green'), skipped = work.at(-1), over = async () => { const x = await on(app, MON); return app.call('isDayOver', x.d, x.rows); };
+  app.call('skipToday', work);
+  assert.equal(await over(), false, 'all of it skipped, so the day may still change');
+  app.call('skipToday', work, false);
+  app.call('skipToday', [skipped]);
+  await app.tick(MON, r => r.color !== 'green' && r.slotKey !== skipped.slotKey);
+  assert.equal(await over(), true);
+  app.call('stopForToday');
+  assert.equal(await over(), false);
+  assert.match(await screen(app), /id="day-carry-on"/);
+  assert.equal(app.call('isDayOver', { ...d, dateStr: TUE }, rows.map(r => ({ ...r, checked: true }))), false, 'only today');
+});
+test('on a practice day they stay until the work after the practice is done', async () => {
+  const app = await open();
+  await app.setGame(MON, 3, 'practice');
+  const { d, parts } = await on(app, MON), after = parts.filter(p => p.key === 'after' || (!p.optional && !app.call('isBeforeSession', p) && p.rows[0].color !== 'skill')), slots = after.flatMap(p => p.rows.map(r => r.slotKey));
+  assert.ok(d.session && slots.length);
+  await app.tick(MON, r => app.call('isBeforeSession', parts.find(p => p.rows.some(x => x.slotKey === r.slotKey))));
+  assert.deepEqual(brief(await rowsOf(app)), ['How do you feel?: Check in', 'Change today: Swap, rest'], 'the practice may still be called off');
+  await app.tick(MON, r => slots.includes(r.slotKey));
+  assert.deepEqual(brief(await rowsOf(app)), []);
+  assert.equal(await later(app), true);
+});
+
+test('work ticked before a practice was added doesn\'t mean that the practice is over', async () => {
+  const app = await open();
+  await reach(app, WED);
+  await app.tick(WED, r => r.color !== 'green');
+  assert.deepEqual(brief(await rowsOf(app)), []);
+  await app.setGame(WED, 3, 'practice');
+  assert.ok((await rowsOf(app)).some(r => r.key === 'change'), 'it may still be called off');
+});
+test('logging the session effort says that a practice, a game or a pickup is over', async () => {
+  for(const [level, kind] of [[1, 'practice'], [3, 'practice'], [5, 'game']]){
+    const app = await open(), over = async () => { const x = await on(app, MON); return app.call('isDayOver', x.d, x.rows); };
+    await app.setGame(MON, level, kind);
+    await app.tick(MON, r => r.color !== 'green');
+    await app.checkIn(MON, { sessionRpe: 7 });
+    assert.equal(await over(), true, level + kind);
+    const { d, rows, parts } = await on(app, MON), after = parts.find(p => !p.optional && !app.call('isBeforeSession', p) && p.rows[0].color !== 'skill');
+    if(!d.session || !after) continue;
+    await app.call('tickRows', d, rows, after.rows.map(r => rows.find(x => x.slotKey === r.slotKey)), false);
+    assert.equal(await over(), false, level + kind + ': not with its work still to do');
+  }
+});
+
 // What the day's name, line and path now show, or its controls. Anything else the week says about a day has to be on Today.
 const REPLACED = [/ — treat this as max intensity/, /^Training stays recovery-only around it/, /^Start with the warm-up below/, /^Resting up for .* — no lifts or hard work, so you arrive fresh/, /^Easy throwing stays in/, /^Recovering from /,
   /^There is a (?:practice|game) on this day/, /^Rest day — no training/, /^Recovery is part of the plan/, /^If a game comes up, set it/, /day — it counts as your session/, /^Do the (?:warm-up|injury prevention work) below/, /^The ankle work can follow/,

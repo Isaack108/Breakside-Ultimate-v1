@@ -154,6 +154,13 @@ check('a rest that ends under a finger counts nothing, and brings the next set',
   is(await setsDone(page), '1 of 2 sets done', 'the sets'); is(await page.locator('.hp-rest-bar.show').count(), 0, 'the number of bars'); is(await page.textContent('#player-done'), 'Set done', 'the button');
   is(await page.textContent('#hp-said'), 'Rest is over. Next set.', 'what a screen reader says');
 });
+check('with no beep the whole screen says Go, and a tap only takes it away', { seed: { ...PLAYER, _restSound: 'off' } }, async page => {
+  await play(page); await done(page); await tapIn(page, '#player-done'); const spot = await middle(page, '#player-skip-rest'); await restLeft(page, 1);
+  await page.waitForSelector('.cover'); is(await page.textContent('.cover'), 'GoGoblet Squat, next set', 'the words'); is(await page.locator('.flash').count(), 0, 'the number of lights');
+  await page.touchscreen.tap(...spot); await settle(page); await sleep(SETTLED);
+  is(await page.locator('.cover').count(), 0, 'what is left of it'); is(await setsDone(page), '1 of 2 sets done', 'the sets'); is(await page.textContent('.rest-big'), 'Go', 'the disc');
+  await tapIn(page, '#player-done'); await sleep(SETTLED);
+});
 check('a rest goes on with the player closed, on another page and after a reload', {}, async page => {
   await play(page); await done(page); await once(page); const lift = await onPage(page);
   await tapIn(page, '#player-add-rest'); is(await page.textContent('#rest-big-time') > '1:30', true, 'that +30 s adds time');

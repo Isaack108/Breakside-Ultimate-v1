@@ -22,7 +22,10 @@ import { keepReasons } from './why.js';
 // *Cancel* on a day without one is remembered on this device, for that day.
 const askSkipped = () => metaGet('checkInSkipped', null) === todayStr;
 // For the dot on the Today tab.
-export const wantsCheckIn = () => !(readinessCache[todayStr] || {}).logged && !askSkipped();
+export const wantsCheckIn = () => !(readinessCache[todayStr] || {}).logged && !askSkipped() && overOn !== todayStr;
+// The day whose workout is over, as Today last drew it. Its check-in isn't asked for any more.
+let overOn = null;
+export function noteDayOver(d, over){ if(d.dateStr === todayStr) overOn = over ? todayStr : null; }
 export function skipCheckIn(){ metaSet('checkInSkipped', todayStr); updateTabBadge(); }
 
 // ---------- a row ----------
@@ -55,7 +58,10 @@ function injuryRow(d){
   return { key: 'injury', mark: 'bandage', label: 'Injury', value: n + ' limit' + (n === 1 ? '' : 's'), opens: 'data-open-limits' };
 }
 const changeDayRow = d => ({ key: 'change', mark: 'calendar', label: changeWords(d.dateStr), value: isSwapped(d.dateStr) ? 'Swapped' : 'Swap, rest', opens: 'data-change' });
-export const statusRows = (d, stored, low) => [checkInRow(d, stored || DEFAULT_READINESS), ...changeRows(d, low), injuryRow(d), changeDayRow(d)].filter(Boolean);
+// `over` is once the day's workout is done: how the player feels and what to change no longer matter for it.
+export const statusRows = (d, stored, low, over) => [over ? null : checkInRow(d, stored || DEFAULT_READINESS), ...changeRows(d, low), injuryRow(d), over ? null : changeDayRow(d)].filter(Boolean);
+// What is left of it then. A strain often shows up hours later, and a limit protects tomorrow.
+export const hurtsLaterHtml = () => '<div class="hurts-later"><span class="quiet">Does anything hurt now?</span><button type="button" class="button" id="day-hurts" data-open-limits="later">Set limits</button></div>';
 
 // The reasons are wired by wireWhys, and the limits open themselves (js/ui/limits.js).
 export function wireStatusCard(el, dateStr){

@@ -8,6 +8,7 @@ import {
   catsFor, easedAreas, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, isBuild, LIMIT_AREAS, LIMIT_LEVELS, limitBlocks, limitHint, limits,
   limitsActive, limitsMore, normalizeLimits
 } from '../engine/limits.js';
+import { adviceFor } from '../engine/readiness.js';
 import { hasThrown } from '../engine/throwing.js';
 import { acceleratedToday } from '../engine/time-away.js';
 import { FLYING, isFlying } from '../engine/speed.js';
@@ -15,7 +16,7 @@ import { lacksEquipment } from '../engine/equipment.js';
 import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
 import { $, $$, focusBack, root, toast } from './dom.js';
-import { caution, icon, remark } from './icons.js';
+import { caution, cautionList, icon, remark } from './icons.js';
 import { activePanel, rerenderActive, sheetClosed, sheetOpened } from './panels.js';
 
 // ---------- injuries & limits: saving and the editor ----------
@@ -84,8 +85,9 @@ let limitsIntro = '';
 // The check-in may be open under it, and can't be reached until this is closed.
 const under = () => $('#hp-readiness-modal');
 // `why` is said at the top when something other than a button opens the editor.
-export function openLimitsEditor(why){
-  limitsIntro = why || '';
+// `later` is after the workout, when Today has no other way to the advice about pain.
+export function openLimitsEditor(why, later = false){
+  limitsIntro = why ? remark(esc(why)) : later ? cautionList(adviceFor('pain')) : '';
   limitsOpener = document.activeElement;
   limitsDraft = JSON.parse(JSON.stringify(limits()));
   renderLimitsEditor();
@@ -120,7 +122,7 @@ function renderLimitsEditor(){
       '</div></div>';
   }).join('');
   const skipped = L.skipEx.map(findExercise).filter(Boolean);
-  body.innerHTML = (limitsIntro ? '<div style="margin:0 0 14px">' + remark(esc(limitsIntro)) + '</div>' : '') +
+  body.innerHTML = (limitsIntro ? '<div style="margin:0 0 14px">' + limitsIntro + '</div>' : '') +
     '<p class="hp-lim-intro">Mark what hurts. <b>Easier</b> drops the exercises that load it hardest and trims sets and minutes on the rest. <b>Skip</b> takes out everything that uses it. The plan changes from today; finished days keep what they had.</p>' +
     '<div class="hp-field"><label for="hp-lim-note">What\'s hurt? (optional)</label>' +
       '<input type="text" id="hp-lim-note" maxlength="80" placeholder="e.g. left heel, right hamstring" value="' + esc(L.note) + '"></div>' +
@@ -161,5 +163,5 @@ $('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) cl
 // Any "Set limits" / "Edit" button anywhere in the app opens the editor.
 root.addEventListener('click', (e)=>{
   const t = e.target && e.target.closest ? e.target.closest('[data-open-limits]') : null;
-  if(t){ e.preventDefault(); e.stopPropagation(); openLimitsEditor(); }
+  if(t){ e.preventDefault(); e.stopPropagation(); openLimitsEditor('', t.dataset.openLimits === 'later'); }
 });

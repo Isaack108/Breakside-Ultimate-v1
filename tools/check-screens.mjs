@@ -162,6 +162,8 @@ const SCREENS = [
   { name: 'today-all-done', go: markAll },
   { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: markAll },
   { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: markAll },
+  { name: 'today-all-done-limits', seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, skipEx: [] } } }, go: markAll },
+  { name: 'limits-later', sheet: true, go: steps(markAll, settled, tap('#day-hurts')) },
   { name: 'today-stopped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-stop]')) },
   { name: 'today-skipped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-skip]'), settled, tap('#player-close')) },
   { name: 'player-warm-up', go: start },
@@ -222,6 +224,8 @@ const SCREENS = [
   { name: 'you-sync-signed-out', go: synced({ available: true, user: null }, you('sync')) },
   { name: 'you-library', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
   { name: 'you-sound', go: you('sound') },
+  { name: 'you-sound-no-beep', go: steps(you('sound'), tap('[data-sound="off"]')) },
+  { name: 'rest-over-no-beep', go: steps(you('sound'), tap('[data-sound="off"]'), page => page.evaluate(async () => (await import('./js/ui/rest-timer.js')).startRest(1, 'Goblet Squat')), async page => page.clock.setFixedTime(await page.evaluate(() => Date.now() + 1200)), page => page.waitForSelector('.cover')) },
   { name: 'you-sound-tested', go: steps(you('sound'), tap('[data-sound="over"]'), tap('#rest-sound-test'), page => page.waitForSelector('#rest-sound-other:not([hidden])')) },
   { name: 'you-guide', go: you('guide') },
   { name: 'exercise-lift', sheet: true, go: steps(open('orange'), how) },
@@ -272,7 +276,7 @@ const SITE = 'http://127.0.0.1:' + server.address().port + '/';
 function smallTapAreas(least){
   const reach = least / 2 - 1, small = [];
   const targets = document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [onclick]');
-  const open = [...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open]')].pop();
+  const open = [...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover')].pop();
   document.querySelectorAll('.hp-toast').forEach(el => el.remove());   // each covers what is under it for a few seconds
   for(const el of targets){
     if(open ? !open.contains(el) : false) continue;
@@ -333,7 +337,7 @@ async function check(screen, width){
   await page.screenshot({ path: path.join(OUT, screen.name + '-' + width + (light ? '-light' : '') + '.png') });
   // Here too, so that the main button and the tabs cover nothing. What a sheet covers can't be tapped.
   await page.addScriptTag({ path: AXE });
-  const { violations } = await page.evaluate(() => axe.run([...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open]')].pop() || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
+  const { violations } = await page.evaluate(() => axe.run([...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover')].pop() || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
   for(const v of violations) problems.push(v.id + ': ' + v.help + ' (' + v.nodes.length + ')\n      ' +
     v.nodes.slice(0, 4).map(n => n.target.join(' ') + (v.id === 'color-contrast' ? ' ' + (n.any[0] || {}).message : '')).join('\n      '));
   await page.setViewportSize({ width, height: HEIGHT });

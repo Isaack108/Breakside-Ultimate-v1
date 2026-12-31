@@ -68,6 +68,15 @@ Given on 2026-12-31, after the fifth look at PR 13:
 | 31 | **Tomorrow names no exercises.** It keeps the kind of day, the pillar icons and the length | 13 |
 | 32 | **The grey line on Today has to be clear at a glance,** or go | 13, then every screen |
 
+Given on 2026-12-31, after hearing the beep on an iPhone, on silent and not, in Safari and as the installed app:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 33 | **The beep should let the player's music come back,** or else there is a setting without a beep and with a clear alert on the screen. An iPhone can't be told to start the music again, so the setting is there | 13 |
+| 34 | **The music stops at most about 0.2 seconds before the beep,** not a second | 13 |
+| 35 | **Once the workout is done, the check-in and *Change today* go,** and a small way to say that something hurts stays. Problems often show up later, and should still shape tomorrow | 13 |
+| 36 | **Finishing the workout gets a celebration across the whole Today screen,** on top of each exercise's own. It fits the app's look: the disc lands, full teal, giant numbers. Short, never blocks a tap, and still with reduce-motion | [14](#finish) |
+
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
 ## Rules for every screen
@@ -225,7 +234,7 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 ## Finish
 
 - "Speed day done", what you did in big numbers, and *How hard was that?* on a 1–10 scale, skippable. This is today's session effort.
-- **A small celebration:** the disc finishes its flight, bold color, under a second.
+- **The celebration fills the whole Today screen** ([point 36](#owner-feedback-to-address)), in the look of [direction B](../design/today/b-jersey.html): full teal, the disc flying its path and landing, and the number done as large as it goes. It then settles into the teal block that is there now. Under a second, every tap goes through it, and with reduce-motion on it is a still picture. It is on top of each exercise's own tick, and no generic confetti.
 - **When this session completes the week,** the [streak celebration](#streak-and-training-score) follows.
 - **After a session cut short by pain or illness** there is no celebration, only a calm summary and *Set a limit*.
 
