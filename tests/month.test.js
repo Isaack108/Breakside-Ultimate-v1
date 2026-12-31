@@ -265,8 +265,60 @@ test('what has been played or rested stays: only what is ahead can change', asyn
   assert.deepEqual(await at(day(30)), { begun: true, over: true, healing: true, least: 1 });
   assert.deepEqual(await at('2026-04-01'), { begun: true, over: true, healing: false, least: 0 });
   const app = await open({ now: day(29), events: [{ ...EVENT, end: day(30) }] }), page = eventPage(app, 'ev_1');
-  page.answer({ end: day(27) });
+  page.answer({ end: day(27) }); await page.save();
   assert.equal(page.now().end, day(29), 'it ends today at the earliest');
+  assert.equal(app.stored('events')[0].end, day(30), 'and the page shows that before it is saved');
+});
+
+test('a draft left open while its event begins or ends can\'t change what was played or rested', async () => {
+  const TWO = { ...EVENT, end: day(30) };
+  for(const [now, change, want] of [
+    [day(29), { start: '2026-04-04' }, {}], [day(29), { main: true }, {}], [day(29), { end: day(28) }, { end: day(29) }], [day(31), { end: day(28) }, {}], [day(31), { recovery: 0 }, { recoveryDays: 1 }], ['2026-04-06', { recovery: 9 }, {}]
+  ]) for(const seen of [true, false]){   // whether the page was drawn again before the tap
+    const app = await open({ now: day(27), events: [TWO] }), said = toasts(app), page = eventPage(app, 'ev_1'), about = now + ' ' + JSON.stringify(change);
+    page.answer({ ...change, name: 'Renamed' });
+    app.call('setToday', new Date(now + 'T09:00'));
+    if(seen) app.call('renderEvent');
+    else { await page.save(); assert.deepEqual(app.stored('events'), [TWO], about + ': not saved before the page says so'); }
+    assert.match(said().join(' '), /has begun since/, about);
+    await page.save();
+    assert.deepEqual(app.stored('events'), [{ ...TWO, ...want, name: 'Renamed' }], about);
+  }
+});
+
+test('a main event under way can go on for a day, however close the next one is', async () => {
+  const app = await open({ now: day(29), events: [{ ...EVENT, main: true }, { ...EVENT, id: 'b', name: 'Second', start: '2026-05-03', end: '2026-05-04', main: true }] }), page = eventPage(app, 'ev_1');
+  page.answer({ end: day(30) }); await page.save();
+  assert.equal(app.stored('events')[0].end, day(30));
+});
+
+test('each event keeps its own draft', async () => {
+  const app = await open(), said = toasts(app), page = eventPage(app);
+  page.answer({ name: 'Nationals', start: '2026-05-20' });
+  app.run('goBack()', 'goBack');
+  eventPage(app, 'ev_1'); page.answer({ name: 'Renamed' });
+  app.call('turnToEvent', 'new');
+  assert.deepEqual([page.now().name, page.now().start], ['Nationals', '2026-05-20']);
+  assert.match(said().join(' '), /Nationals isn't saved.*Renamed isn't saved/);
+  await page.save();
+  assert.deepEqual(app.stored('events').map(e => e.name), ['Regionals', 'Nationals']);
+  eventPage(app, 'ev_1');
+  assert.equal(page.now().name, 'Renamed');
+});
+
+test('a day that is over can be picked, and the page says that it stays', async () => {
+  const app = await open(), page = eventPage(app, 'ev_1'), around = () => words(app.call('aroundHtml', 'ev_1', app.call('openAnswers', EVENT)));
+  assert.doesNotMatch(around(), /Once saved/);
+  page.answer({ start: day(1) }); assert.match(around(), /These dates are over\. Once saved, they can't be changed/);
+  page.answer({ start: WED }); assert.match(around(), /It has begun on these dates\. Once saved, its first day can't be changed/);
+});
+
+test('saving goes to an event\'s month only when it moved', async () => {
+  for(const [change, want] of [[{ name: 'Renamed' }, MARCH], [{ start: '2026-05-09' }, '2026-05-01']]){
+    const app = await open({ events: [{ ...EVENT, start: '2026-04-28', end: '2026-04-29' }] }), page = eventPage(app, 'ev_1');
+    app.set('calMonthAnchor', MARCH); page.answer(change); await page.save();
+    assert.equal(app.get('calMonthAnchor'), want);
+  }
 });
 
 test('no change the page allows to an event that has begun turns a day behind the player into a missed one', async () => {
@@ -322,9 +374,17 @@ test('Undo puts a deleted event back as it was, and the week is planned as befor
 });
 
 // ---------- what the plan does ----------
+test('a normal event from an earlier version says how long it rests', async () => {
+  for(const [prepDays, want] of [[4, /Normal event You rest up for 4 days before it/], [1, /Normal event You rest up for up to 3 days before it/]]){
+    const app = await open({ events: [{ ...EVENT, prepDays }] });
+    eventPage(app, 'ev_1');
+    assert.match(words(app.call('aroundHtml', 'ev_1', app.call('openAnswers', EVENT))), want);
+  }
+});
+
 test('the event page says what the plan does around it, and only what always holds', async () => {
   const app = await open(), stops = (a, begun) => app.call('planAround', { ...app.get('NEW_EVENT'), start: day(28), end: day(29), ...a }, begun).map(s => s.slice(1));
-  assert.deepEqual(stops({}), [['Rest up', day(25), day(27), 'No lifts or hard work, so you arrive fresh.', ''], ['Tournament', day(28), day(29), 'Only a warm-up and easy mobility in the plan.'], ['Recover', day(30), day(31), 'Only easy mobility in the plan.']]);
+  assert.deepEqual(stops({}), [['Rest up', day(25), day(27), 'No lifts or hard work, so you arrive fresh.', ''], ['Tournament', day(28), day(29), 'Only a warm-up and easy mobility in the plan.'], ['Recover', day(30), day(31), 'Easy mobility in the plan, and a warm-up if you practice.']]);
   const [rest] = stops({ rest: 9, main: true });
   assert.deepEqual([rest[1], rest[2]], [day(19), day(27)]);
   assert.match(rest[3], /About half the sets\. From Wed, Mar 25, no lifts or hard work/);

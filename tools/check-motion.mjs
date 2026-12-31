@@ -439,6 +439,21 @@ check('what is typed on an event survives leaving it, and another device', day({
   is(await at(page), 'event', 'the screen'); is(await page.inputValue('#event-name'), 'Regionals 2026', 'the name after going back to it');
   await page.click('#event-save'); await settle(page); is(await savedEvents(page).then(all => [all[0].name, all[0].recoveryDays].join()), 'Regionals 2026,4', 'what is saved');
 });
+check('dates typed on a keyboard are right, and an event that moves keeps its length', day({ events: [REGIONALS] }), async page => {
+  const dates = async () => [await page.inputValue('#event-start'), await page.inputValue('#event-end')].join(), type = async (key, text) => { await page.locator('#event-' + key).focus(); await page.keyboard.type(text); await page.locator('#event-name').focus(); await settle(page); };
+  await openMonth(page); await page.click('[data-event]'); await settle(page);
+  await type('start', '04042026'); is(await dates(), '2026-04-04,2026-04-05', 'the dates after a new first day');
+  await type('end', '04062026'); is(await dates(), '2026-04-04,2026-04-06', 'the dates after a new last day');
+  await page.click('#back'); await settle(page); await page.click('#event-add'); await settle(page); await type('start', '05302026'); is(await dates(), '2026-05-30,2026-05-30', 'the dates of a new event');
+  await page.click('.hp-toast:has-text("Regionals isn\'t saved")'); await settle(page); await sleep(150); is(await dates(), '2026-04-04,2026-04-06', 'the dates after going back to the first one'); is(await focused(page), 'event-title', 'what the keyboard is on');
+  await page.click('#event-save'); await settle(page); is(await savedEvents(page).then(all => all.map(e => e.start + e.end).join()), '2026-04-042026-04-06', 'what is saved');
+});
+check('an event under way can be typed longer, and not shorter than today', day({ events: [{ ...REGIONALS, start: '2026-03-10', end: '2026-03-12' }] }), async page => {
+  const type = async text => { await page.locator('#event-end').focus(); await page.keyboard.type(text); await page.locator('#event-name').focus(); await settle(page); };
+  await openMonth(page); await page.click('[data-event]'); await settle(page);
+  await type('03102026'); is(await page.inputValue('#event-end'), T, 'the last day after one that is over');
+  await type('03132026'); is(await page.inputValue('#event-end'), '2026-03-13', 'the last day'); await page.click('#event-save'); await settle(page); is(await savedEvents(page).then(all => all[0].end), '2026-03-13', 'what is saved');
+});
 check('a deleted event comes back with Undo', day({ events: [REGIONALS] }), async page => {
   await openMonth(page); await page.click('[data-event]'); await settle(page); await page.click('#event-delete'); await settle(page); await sleep(100);
   is(await at(page), 'month', 'the screen'); is(await page.locator('.events').count(), 0, 'the number of lists');

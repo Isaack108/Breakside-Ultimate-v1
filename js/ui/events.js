@@ -8,7 +8,7 @@ import { $, $$, choose, dropUndo, offerUndo, toast } from './dom.js';
 import { icon, remark } from './icons.js';
 import { monthOf } from './month.js';
 import { watch } from './motion.js';
-import { eventOnPage, goBack, openPage, rerenderActive } from './panels.js';
+import { eventOnPage, goBack, openPage, rerenderActive, turnToEvent } from './panels.js';
 import { setCalMonthAnchor } from './view.js';
 import { spanOf } from './week-words.js';
 
@@ -21,15 +21,23 @@ export const canOpenEvent = id => id === 'new' || !!eventById(id);
 // ---------- what is typed ----------
 // { id, was, now }: the event's answers as they were saved, and as they are on the page. Only what differs is ever written.
 let eventDraft = null, saving = false;
+const kept = new Map();   // the unsaved drafts of other events, by id
 const NEW_EVENT = { name: '', type: 'Tournament', start: '', end: '', main: false, rest: FULL_TAPER_DAYS, recovery: 2, point: null };
 const answersOf = ev => ev ? { name: ev.name, type: ev.type || 'Other', start: ev.start, end: ev.end, main: isMainEvent(ev), rest: taperLength(ev), recovery: ev.recoveryDays || 0, point: ev.pointLength || null } : NEW_EVENT;
 const touched = () => Object.keys(eventDraft.now).filter(k=>eventDraft.now[k] !== eventDraft.was[k]);
-// The event can change on another device while its page is open: what the player hasn't touched follows it.
+// The event can change on another device while its page is open, or begin: what the player hasn't touched follows it, and
+// what can't be changed any more goes. Whether something did.
 function followEvent(id){
-  const saved = answersOf(eventById(id));
-  if(!eventDraft || eventDraft.id !== id){ eventDraft = { id, was: saved, now: { ...saved } }; return; }
-  const mine = Object.fromEntries(touched().map(k=>[k, eventDraft.now[k]]));
-  eventDraft = { id, was: saved, now: { ...saved, ...mine } };
+  const ev = eventById(id), saved = answersOf(ev);
+  if(!eventDraft || eventDraft.id !== id){
+    if(eventDraft && touched().length){ kept.set(eventDraft.id, eventDraft); sayUnsaved(eventDraft); }
+    eventDraft = kept.get(id) || { id, was: saved, now: { ...saved } };
+    kept.delete(id);
+  }
+  const typed = Object.fromEntries(touched().map(k=>[k, eventDraft.now[k]])), mine = stillOpen(ev, typed), lost = Object.keys(typed).some(k=>mine[k] !== typed[k]);
+  eventDraft = { ...eventDraft, was: saved, now: { ...saved, ...mine } };
+  if(lost) toast('The event has begun since, so some of your changes can\'t be made.', 'warn');
+  return lost;
 }
 
 // ---------- what can still change ----------
@@ -38,6 +46,16 @@ function followEvent(id){
 export function openAnswers(ev){
   const begun = !!ev && ev.start <= todayStr, over = !!ev && ev.end < todayStr, healing = over && addDays(ev.end, ev.recoveryDays || 0) >= todayStr;
   return { begun, over, healing, least: healing ? daysBetween(ev.end, todayStr) : 0 };
+}
+// Those of the changed answers that can still be saved. A draft can be left open while the event begins or ends.
+function stillOpen(ev, changes){
+  const { begun, over, healing, least } = openAnswers(ev), next = { ...changes }, drop = keys => keys.forEach(k=>{ delete next[k]; });
+  if(!begun) return next;
+  // A last day that moved along with the first one goes with it.
+  if(over || 'start' in next) drop(['end']); else if(next.end < todayStr) next.end = todayStr;
+  drop(['start', 'main', 'rest']);
+  if(over && !healing) drop(['recovery']); else if(next.recovery < least) next.recovery = least;
+  return next;
 }
 // The first day of resting up for it. One before today means that some of those days are behind the player.
 const restsFrom = a => addDays(a.start, -a.rest);
@@ -49,7 +67,7 @@ export function planAround(a, begun = false){
   return [
     a.rest && !begun && a.start > todayStr ? ['trending-down', 'Rest up', first, addDays(a.start, -1), long && first < last ? 'About half the sets. From ' + formatShort(last) + ', no lifts or hard work, so you arrive fresh.' : 'No lifts or hard work, so you arrive fresh.', long ? TAPER_PRACTICE : ''] : null,
     ['trophy', a.type === 'Other' ? 'Event' : a.type, a.start, a.end, 'Only a warm-up and easy mobility in the plan.'],
-    a.recovery ? ['battery-charging', 'Recover', addDays(a.end, 1), addDays(a.end, a.recovery), 'Only easy mobility in the plan.'] : null
+    a.recovery ? ['battery-charging', 'Recover', addDays(a.end, 1), addDays(a.end, a.recovery), 'Easy mobility in the plan, and a warm-up if you practice.'] : null
   ].filter(Boolean);
 }
 const hasDates = a => isDate(a.start) && isDate(a.end) && a.end >= a.start && daysBetween(a.start, a.end) <= LONGEST;
@@ -62,7 +80,8 @@ function whatIsWrong(a, id){
   if(!isDate(a.end) || a.end < a.start) return ['The last day must be on or after the first day.', 'event-end'];
   if(daysBetween(a.start, a.end) > LONGEST) return ['That is longer than three weeks. Check the dates.', 'event-end'];
   // One from two devices can break the rule already. Its name can still be put right.
-  const asks = id === 'new' || ['start', 'end', 'main'].some(k=>a[k] !== eventDraft.was[k]), problem = a.main && asks ? mainEventProblem({ id, start: a.start, end: a.end }) : '';
+  // Once it has begun there is nothing left to choose.
+  const asks = id === 'new' || (!openAnswers(eventById(id)).begun && ['start', 'end', 'main'].some(k=>a[k] !== eventDraft.was[k])), problem = a.main && asks ? mainEventProblem({ id, start: a.start, end: a.end }) : '';
   return problem ? [problem, 'event-main'] : null;
 }
 // The event with the answers in it. What the page doesn't ask, and what wasn't touched, stays as it is.
@@ -86,7 +105,10 @@ export function eventFrom(saved, a, changed){
 }
 async function saveEvent(){
   if(saving || !eventDraft) return;
-  const { id, now } = eventDraft, changed = touched(), wrong = whatIsWrong(now, id);
+  const { id } = eventDraft;
+  // Deleted on another device, or begun since: the page says so first.
+  if(!canOpenEvent(id) || followEvent(id)){ renderEvent(); return; }
+  const { now } = eventDraft, changed = touched(), wrong = whatIsWrong(now, id);
   if(id !== 'new' && !changed.length){ goBack(); return; }
   if(wrong){ toast(wrong[0], 'warn'); $('#' + wrong[1]).focus(); return; }
   saving = true;
@@ -98,7 +120,7 @@ async function saveEvent(){
     await saveEvents();
     // How long a point really was is what the in-season intervals are built from, rather than a usual one.
     if(changed.indexOf('point') >= 0 && ev.pointLength){ settings.avgPointLength = ev.pointLength; await saveSettings(); }
-    setCalMonthAnchor(monthOf(ev.start));
+    if(id === 'new' || changed.indexOf('start') >= 0) setCalMonthAnchor(monthOf(ev.start));
     toast((id === 'new' ? 'Added ' : 'Saved ') + ev.name + '.', 'success');
     goBack();
   } finally { saving = false; }
@@ -126,10 +148,13 @@ async function deleteEvent(id){
 export function eventPageClosed(){
   if(!eventDraft || saving) return;
   const { id } = eventDraft;
-  if(!touched().length || !canOpenEvent(id)){ eventDraft = null; return; }
-  if(eventDraft.told) return;
-  eventDraft.told = true;
-  toast((eventDraft.now.name.trim() || 'The new event') + ' isn\'t saved. Tap here to go on with it.', 'warn', 8000, ()=>{ if(canOpenEvent(id)) openPage('event', null, id); });
+  if(!touched().length || !canOpenEvent(id)) eventDraft = null; else sayUnsaved(eventDraft);
+}
+function sayUnsaved(draft){
+  const { id, now, told } = draft;
+  if(told || !canOpenEvent(id)) return;
+  draft.told = true;
+  toast((now.name.trim() || 'The new event') + ' isn\'t saved. Tap here to go on with it.', 'warn', 8000, ()=>{ if(!canOpenEvent(id)) return; if(eventOnPage()) turnToEvent(id); else openPage('event', null, id); });
 }
 
 // ---------- the page ----------
@@ -143,7 +168,7 @@ const daysMenu = (least, most, now) => {
 const field = (id, label, input) => '<label class="field" for="' + id + '"><span>' + label + '</span>' + input + '</label>';
 const fact = (label, words) => '<div class="field"><span>' + label + '</span><b>' + words + '</b></div>';
 function formHtml(id, { begun, over }){
-  const { now } = eventDraft, date = key => '<input class="input" type="date" id="event-' + key + '" value="' + esc(now[key]) + '">';
+  const { now } = eventDraft, date = key => '<input class="input" type="date" max="2099-12-31" id="event-' + key + '" value="' + esc(now[key]) + '">';
   return '<h2 class="title-m" id="event-title" tabindex="-1">' + (id === 'new' ? 'New event' : 'Event') + '</h2>' + (over ? '<p class="quiet fixed">It is over, so its dates are fixed.</p>' : begun ? '<p class="quiet fixed">It has begun, so its first day is fixed.</p>' : '') + '<div class="fields">' +
     field('event-name', 'Name', '<input class="input" type="text" id="event-name" maxlength="80" autocomplete="off" enterkeyhint="done" value="' + esc(now.name) + '">') +
     field('event-type', 'What it is', '<select class="input" id="event-type">' + TYPES.concat(TYPES.indexOf(now.type) < 0 ? now.type : []).map(t=>option(t, t, now.type)).join('') + '</select>') +
@@ -159,9 +184,10 @@ function aroundHtml(id, { begun, over, healing, least }){
   const problem = now.main && dated && !begun ? mainEventProblem({ id, start: now.start, end: now.end }) : '', saved = eventById(id);
   const choice = (main, name, says) => '<button type="button" class="choice" id="event-' + (main ? 'main' : 'normal') + '" data-main="' + main + '" aria-pressed="' + (now.main === main) + '"><span><b>' + name + '</b><span class="quiet">' + says + '</span></span></button>';
   const rests = !begun && now.rest < 2 ? '<p class="quiet">There are no lifts in the two days before an event, whatever you pick.</p>' : '';
-  return (clash ? '<div data-part="clash">' + remark('This overlaps ' + esc(clash.name) + '.') + '</div>' : '') +
+  const past = dated && !begun && now.start <= todayStr ? (now.end < todayStr ? 'These dates are over. Once saved, they can\'t be changed.' : 'It has begun on these dates. Once saved, its first day can\'t be changed.') : '';
+  return (past ? '<div data-part="past">' + remark(past) + '</div>' : '') + (clash ? '<div data-part="clash">' + remark('This overlaps ' + esc(clash.name) + '.') + '</div>' : '') +
     (begun ? '' : '<section data-part="matters"><h3 class="heading" id="event-matters">How much does it matter?</h3><div class="choices stack" role="group" aria-labelledby="event-matters">' +
-      choice(false, 'Normal event', 'You rest up for up to ' + FULL_TAPER_DAYS + ' days before it.') + choice(true, 'Main event', 'You rest up for ' + daysWord(now.main ? now.rest : usualTaper()) + ' before it.') + '</div>' +
+      choice(false, 'Normal event', 'You rest up for ' + (!now.main && now.rest > FULL_TAPER_DAYS ? '' : 'up to ') + daysWord(now.main ? FULL_TAPER_DAYS : Math.max(now.rest, FULL_TAPER_DAYS)) + ' before it.') + choice(true, 'Main event', 'You rest up for ' + daysWord(now.main ? now.rest : usualTaper()) + ' before it.') + '</div>' +
       '<p class="quiet">Pick two main events a season at most, five weeks apart. In a series, only the last one.</p></section>') +
     (problem ? '<div data-part="problem">' + remark(esc(problem)) + '</div>' : '') +
     (dated && !(over && !healing) ? '<section data-part="around"><h3 class="heading">What the plan does</h3><ol class="stops week around">' + planAround(now, begun).map(([mark, name, from, to, says, does])=>
@@ -201,8 +227,13 @@ export function renderEvent(){
     const on = (key, event, read) => { const x = $('#event-' + key, el); if(x) x[event] = ()=>answer(read(x)); };
     on('name', 'oninput', x=>({ name: x.value }));
     on('type', 'onchange', x=>({ type: x.value }));
-    on('start', 'onchange', x=>({ start: x.value }));
-    on('end', 'onchange', x=>({ end: x.value }));
+    ['start', 'end'].forEach(k=>{
+      const x = $('#event-' + k, el);
+      if(!x) return;
+      // On a keyboard each digit is a change: the year 2026 begins as 0002.
+      x.onchange = ()=>{ if(x.value >= '2000') answer({ [k]: x.value }); };
+      x.onblur = ()=>dateDone(k);
+    });
     on('point', 'onchange', x=>{
       const typed = parseInt(x.value, 10), point = typed ? between(typed, POINT.least, POINT.most) : null;
       if(typed && typed !== point){ x.value = point; toast('Changed to ' + point + ' seconds. It can be ' + POINT.least + ' to ' + POINT.most + '.', 'warn'); }
@@ -210,7 +241,7 @@ export function renderEvent(){
     });
     const gone = $('#event-delete', el);
     if(gone) gone.onclick = ()=>deleteEvent(id);
-    $('#event-save', el).onclick = saveEvent;
+    $('#event-save', el).onclick = ()=>{ ['start', 'end'].forEach(dateDone); return saveEvent(); };
   }
   paintAround(open);
 }
@@ -223,9 +254,17 @@ export function answerNext(a, change, was){
 }
 function answer(change){
   if(!eventDraft) return;
-  // An event under way ends today at the earliest: the days that were played stay played.
-  if('end' in change && eventDraft.id !== 'new' && eventDraft.was.start <= todayStr && change.end < todayStr){ change = { end: todayStr }; $('#event-end').value = todayStr; toast('It can end today at the earliest, because it has begun.', 'warn'); }
   eventDraft.now = answerNext(eventDraft.now, change, eventDraft.was);
   if('name' in change) $('#event-save').textContent = eventDraft.id === 'new' ? 'Add event' : touched().length ? 'Save changes' : 'Done';
   else paintAround(openAnswers(eventById(eventDraft.id)));
+}
+// The player has left a date's field, or saves.
+function dateDone(key){
+  const x = $('#event-' + key, $('#panel-event')), id = eventOnPage();
+  if(!x || !eventDraft || eventDraft.id !== id) return;
+  let date = x.value < '0100' && x.value ? '20' + x.value.slice(2) : x.value < '2000' ? '' : x.value;   // 26 is 2026
+  // An event under way ends today at the earliest: the days that were played stay played.
+  if(key === 'end' && date && date < todayStr && openAnswers(eventById(id)).begun){ date = todayStr; toast('It can end today at the earliest, because it has begun.', 'warn'); }
+  if(x.value !== date) x.value = date;
+  if(date !== eventDraft.now[key]) answer({ [key]: date });
 }

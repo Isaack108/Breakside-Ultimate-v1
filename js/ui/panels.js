@@ -151,6 +151,18 @@ export async function turnTo(dateStr){
   await drawPlace();
 }
 
+// From an open event to another one, whose draft was left.
+export async function turnToEvent(id){
+  const page = pages[pages.length - 1];
+  if(!page || page.name !== 'event' || page.id === id) return;
+  pages = pages.slice(0, -1).concat(Object.assign({}, page, { id }));
+  paintPlace();
+  replacePlace();
+  await withoutMotion(drawPlace);
+  toHeight(0);
+  focusOn($('h2', screenOf('event')));
+}
+
 function closeTo(left, slides = true){
   const from = screenOf(activePanel()), { y, opener } = pages[left];
   let drawn;

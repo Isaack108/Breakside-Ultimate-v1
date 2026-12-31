@@ -112,10 +112,11 @@ export async function renderMonth(){
       (first < now ? lists.reverse() : lists).join('') + (events.length ? '' : '<p class="quiet">No tryouts or tournaments yet. Add one, and you rest up before it and recover after it.</p>') + '</div>' +
     '<div class="dock"><button type="button" class="button main" id="event-add">Add event</button></div>';
 
-  const go = to => ()=>{ setCalMonthAnchor(to); return renderMonth(); };
-  $('#month-before', el).onclick = go(monthsFrom(first, -1));
-  $('#month-after', el).onclick = go(monthsFrom(first, 1));
-  if(first !== now) $('#month-now', el).onclick = go(now);
+  // From the one that was asked for last, which a quick second tap finds not drawn yet.
+  const go = to => ()=>{ setCalMonthAnchor(to()); return renderMonth(); };
+  $('#month-before', el).onclick = go(()=>monthsFrom(calMonthAnchor, -1));
+  $('#month-after', el).onclick = go(()=>monthsFrom(calMonthAnchor, 1));
+  if(first !== now) $('#month-now', el).onclick = go(()=>now);
   $$('[data-day]', el).forEach(b=>{ b.onclick = ()=> openPage('date', b.dataset.day); });
   $$('[data-event]', el).forEach(b=>{ b.onclick = ()=> openPage('event', null, b.dataset.event); });
   $('#event-add', el).onclick = ()=> openPage('event', null, 'new');

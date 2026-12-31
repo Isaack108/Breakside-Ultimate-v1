@@ -19,7 +19,8 @@ Decided 2026-12-31, in Phase 4's seventeenth pull request ([plan](plans/phase-4-
 - **A saved event can be changed.** Before, only its importance could. Only the fields the player touched are written, over the event as it is then, so a change from another device isn't undone.
 - **What is behind the player is fixed.** Finished days are judged by the events as they are now, so moving or shortening one that was played would have turned its days into missed ones. Once it has begun its first day is fixed, and it ends today at the earliest. Once it is over its dates are fixed, and recovery can only get longer than it has been.
 - **Deleting an event ahead offers *Undo* instead of asking.** One that the player has rested or played for asks first and has no *Undo*, because scoring those days again can't be taken back. Changing one after resting for it has begun says the same on the page.
-- **Leaving without saving keeps what was typed, and says so.** Plan's edit page saves every tap, but a half-filled event would change the plan.
+- **A draft can be left open while its event begins.** What can't be changed any more is dropped then, and the page says so before anything is saved.
+- **Leaving without saving keeps what was typed, for each event, and says so.** Plan's edit page saves every tap, but a half-filled event would change the plan.
 - **What the plan does around an event is on its page, and only what always holds.** The short sprints depend on the week, so they aren't promised. "Ask your captain to shorten practice" is there, because it is an instruction.
 - **The point length is asked only once an event has begun,** because nobody knows it before. Typing it still sets *Point length* in *You*. Changing something else about an old event doesn't.
 - **A new event starts as a tournament of one day.** A name and a first day are enough. It started as a tryout.

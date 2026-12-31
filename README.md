@@ -400,7 +400,7 @@ until it starts.
 
 **What you can change later.** Tap an event under **Plan → Month**. Whether a finished day was missed depends on your events,
 so what is behind you stays: once an event has begun its first day is fixed, and once it is over so are its dates. You can still
-change its name and type, take longer to recover, and add the average point length. Leaving the page without saving keeps
+change its name and type, add the average point length and, until its recovery ends, take longer to recover. Leaving the page without saving keeps
 what you typed until the app reloads, and a message takes you back to it. Deleting an event ahead can be undone for 8 seconds.
 One you have already rested or played for asks first, because those days then count as ordinary days.
 

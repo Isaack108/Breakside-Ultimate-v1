@@ -81,10 +81,11 @@ export async function renderDays(){
       '<ol class="stops week">' + days.map(d=>weekDayHtml(d, rowsByDate[d.dateStr] || [], d.dateStr === ifBetter)).join('') + '</ol></div>' +
     '<div class="dock"><button type="button" class="button main" id="week-edit">Edit games and practices</button></div>';
 
-  const go = to => ()=>{ setWeekAnchor(to); return renderDays(); };
-  $('#week-before', el).onclick = go(addDays(monday, -7));
-  $('#week-after', el).onclick = go(addDays(monday, 7));
-  if(!now) $('#week-now', el).onclick = go(mondayOf(todayStr));
+  // From the one that was asked for last, which a quick second tap finds not drawn yet.
+  const go = to => ()=>{ setWeekAnchor(to()); return renderDays(); };
+  $('#week-before', el).onclick = go(()=>addDays(weekAnchor, -7));
+  $('#week-after', el).onclick = go(()=>addDays(weekAnchor, 7));
+  if(!now) $('#week-now', el).onclick = go(()=>mondayOf(todayStr));
   $('#week-more', el).onclick = e=>{ ignoreNextTap(e); openMenu(dates); };
   $('#week-edit', el).onclick = ()=> openPage('edit-week', monday);
   $$('[data-day]', el).forEach(b=>{ b.onclick = ()=> openPage('date', b.dataset.day); });
