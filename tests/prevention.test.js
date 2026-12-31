@@ -16,8 +16,7 @@ const BALANCE = 'g13';
 const open = (settings2, now = MON) => openApp({ now: now + 'T09:00', seed: settings2 ? { settings2 } : {} });
 const day = (w, date) => w.days.find(d => d.dateStr === date);
 const colorsOn = (w, date) => Object.fromEntries(w.rowsByDate[date].map(r => [r.ex.id, r.color]));
-const summary = (app, w, date) => app.call('daySummaryText', { ...day(w, date), rows: w.rowsByDate[date] });
-const note = (app, w, date) => app.call('dayNoteText', { ...day(w, date), rows: w.rowsByDate[date] });
+const list = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
 
 // ---------- what is in each ----------
 test('Prevention holds the work that prevents injuries, and Recovery the rest of what was Green', async () => {
@@ -87,19 +86,15 @@ test('Recovery comes last on a day that has both', async () => {
 });
 
 // ---------- what the player reads ----------
-test('days say Injury prevention and Recovery, never Green', async () => {
+test('exercises say Injury prevention and Recovery, never Green', async () => {
   const app = await open();
   await app.setGame(TUE, 3);
   const w = await app.openWeek(MON);
-  assert.match(summary(app, w, WED), /Injury prevention \d exercises?/);
-  assert.match(summary(app, w, TUE), /Recovery \d exercises?/);
-  for(const d of w.days){
-    const chips = app.call('dayChipsHtml', { ...d, rows: w.rowsByDate[d.dateStr] }), text = summary(app, w, d.dateStr);
-    assert.doesNotMatch(chips + text, /Green|undefined/, d.day);
-  }
-  // Before a day's exercises are built there is only a count, and Prevention has none.
-  const bare = { ...day(w, WED), rows: undefined };
-  assert.doesNotMatch(app.call('dayChipsHtml', bare) + app.call('daySummaryText', bare), /[Pp]revention|undefined/);
+  assert.match(list(app, w, WED), /Injury prevention/);
+  assert.match(list(app, w, TUE), /Recovery/);
+  for(const d of w.days) assert.doesNotMatch((list(app, w, d.dateStr) + app.about(d, w.rowsByDate[d.dateStr])).replace(/<[^>]*>/g, ' '), /\bGreen\b|undefined/, d.day);
+  // The tally in Plan names them too, and leaves out what isn't planned.
+  assert.deepEqual(app.call('weekTally', w.rowsByDate[TUE]).map(x => x.color), [PREVENTION, RECOVERY]);
 });
 
 test('a practice day says when to do its Prevention work, and calls only Recovery optional', async () => {
@@ -107,12 +102,13 @@ test('a practice day says when to do its Prevention work, and calls only Recover
   await app.setGame(TUE, 3);
   const w = await app.openWeek(MON);
   assert.deepEqual([...new Set(Object.values(colorsOn(w, TUE)))], [PREVENTION, RECOVERY]);
-  assert.equal(note(app, w, TUE), 'Practice day — it counts as your session. Do the warm-up below first, and the Nordics and Copenhagens after it ends. The Recovery work is optional.');
+  const optional = html => html.split('<li ').slice(1).filter(x => />Optional/.test(x)).map(x => x.match(/data-is="([^"]*)"/)[1].split(' ')).flat(), shown = rows => app.call('partsListHtml', day(w, TUE), rows, app.call('partsOf', day(w, TUE), rows));
+  const recovery = w.rowsByDate[TUE].filter(r => r.color === RECOVERY), stops = shown(w.rowsByDate[TUE]);
+  assert.ok(stops.indexOf('data-key="before"') < stops.indexOf(' session"') && stops.indexOf(' session"') < stops.indexOf('data-key="after"') && stops.indexOf('data-key="before"') > 0, 'the path is in the order to do it in');
+  assert.deepEqual(optional(stops), recovery.map(r => r.ex.id));
   // A day saved before practices had a warm-up, without and then with ankle work.
-  const recovery = w.rowsByDate[TUE].filter(r => r.color === RECOVERY);
-  assert.equal(app.call('dayNoteText', { ...day(w, TUE), rows: recovery }), 'Practice day — it counts as your session. The Recovery work below is optional.');
-  const withAnkle = { ...day(w, TUE), rows: [...recovery, { ...recovery[0], color: PREVENTION, catKey: 'ankle_calf' }] };
-  assert.equal(app.call('dayNoteText', withAnkle), 'Practice day — it counts as your session. Do the injury prevention work below; the Recovery work is optional.');
+  assert.deepEqual(optional(shown(recovery)), recovery.map(r => r.ex.id));
+  assert.deepEqual(optional(shown([...recovery, { ...recovery[0], slotKey: 'Tuesday:prevention:ankle_calf:0', color: PREVENTION, catKey: 'ankle_calf' }])), recovery.map(r => r.ex.id));
 });
 
 // ---------- check-ins ----------

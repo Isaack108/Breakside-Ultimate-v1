@@ -1,14 +1,14 @@
 // Which part of today comes next, and what it shows once nothing is left.
 import { dayState, levelSet } from '../engine/calendar.js';
-import { limits } from '../engine/limits.js';
+import { limits, limitsActive } from '../engine/limits.js';
 import { partsOf } from '../engine/parts.js';
 import { HAMSTRING_CAT } from '../engine/practice.js';
-import { hasSoreSpot, hasUpperSpot, isEasyScale, opensLimits, saidIll, saidPain } from '../engine/readiness.js';
+import { hasSoreSpot, hasUpperSpot, isEasyScale, saidIll, saidPain } from '../engine/readiness.js';
 import { metaGet, metaSet } from '../storage/local.js';
 import { readinessCache, settings, todayStr } from '../storage/state.js';
 import { $ } from './dom.js';
 import { buzz } from './haptics.js';
-import { fillScreen, flyOnceSeen, glideTo } from './motion.js';
+import { fillScreen, glideTo } from './motion.js';
 
 const isEasyDay = d => isEasyScale(d.readinessScale.scale);
 // A sore spot can leave mobility alone on a day, and there it is the day's work.
@@ -48,7 +48,8 @@ export const endsPlain = d => {
   const said = readinessCache[d.dateStr], back = d.back;
   return saidPain(said) || saidIll(said) || hasSoreSpot(d) || hasUpperSpot(d) ||
     (!!back && !!(back.hurt || back.ill || back.level || back.weeks)) || (d.dateStr === todayStr && !!hurtToday()) ||
-    limits().since === d.dateStr || settings.limitsRaisedOn === d.dateStr;
+    // Taken away again with none left, it was a mis-tap.
+    (limitsActive() && (limits().since === d.dateStr || settings.limitsRaisedOn === d.dateStr));
 };
 
 // ---------- sets done ----------
@@ -106,9 +107,7 @@ export function dayEnd(d, rows){
   if(!isDayOver(d, rows)) return '';
   // The rest was skipped because it hurt.
   if(isTrainingToday(d)) return parts.some(p=>!p.optional && p.rows.some(r=>r.checked)) ? 'plain' : '';
-  // An answer alone may be a mis-tap, or from before the practice was added. It never takes the warm-up away.
-  const warmUp = parts.filter(isBeforeSession), asked = aroundIt(parts);
-  if(warmUp.length && !warmUp.some(p=>p.done)) return '';
+  const asked = aroundIt(parts);
   return asked.length && asked.every(isPartDone) && !endsPlain(d) && !isEasyDay(d) ? 'done' : 'plain';
 }
 // Whether today's workout is over: nothing it asks for is left, and on a practice or game day the work after it is done.
@@ -121,13 +120,20 @@ export function isDayOver(d, rows){
   // The app can't see whether a practice, game or pickup was played. The session effort says so, and so does work that comes
   // after it, unless the work before it was never done: then it may have been ticked before the practice was added.
   const left = aroundIt(parts).filter(p=>isAsked(d, p)), before = parts.filter(isBeforeSession);
-  if((d.session || kindOfDay(d) === 'pickup') && (readinessCache[d.dateStr] || {}).sessionRpe != null) return left.every(isBeforeSession);
+  if((d.session || kindOfDay(d) === 'pickup') && (readinessCache[d.dateStr] || {}).sessionRpe != null){
+    // An answer alone may be a mis-tap, or from before the practice was added. It never takes the warm-up away.
+    return left.every(isBeforeSession) && (!left.length || !before.length || before.some(p=>p.done));
+  }
   return sessionOver(d, parts) && !left.length && before.some(p=>p.done);
 }
-// The first exercise that isn't ticked, in Plan's list. A practice or game day has none: only Today shows when it is.
-export function nextUp(d, rows){
-  const part = isTrainingToday(d) && asksForWork(d) && nextOf(d, workLeft(d, partsOf(d, rows)));
-  return part ? (part.rows.find(r=>hasBegun(d, r)) || part.rows.find(r=>!r.checked && !isSkippedToday(d, r))).slotKey : null;
+
+// The warm-up of a practice, game or pickup that was played, when it is all that keeps the day from being done: nobody goes
+// back to tick it by itself, so Today asks. [] when there is nothing to ask.
+export function untickedWarmUp(d, rows){
+  const parts = partsOf(d, rows), warmUp = parts.filter(isBeforeSession), left = aroundIt(parts).filter(p=>isAsked(d, p));
+  // Only the answer says so here: lifts ticked in the morning may be from before tonight's practice was added.
+  const played = (readinessCache[d.dateStr] || {}).sessionRpe != null;
+  return played && !isTrainingToday(d) && asksForWork(d) && !warmUp.some(p=>p.done) && left.length && left.every(isBeforeSession) ? left.flatMap(p=>p.rows.filter(r=>!isSkippedToday(d, r))) : [];
 }
 
 // ---------- a finished day ----------
@@ -139,12 +145,12 @@ export function doneLine(d, rows){
   const n = tickedIn(rows), played = playedName(d);
   return 'You ' + [n ? 'did ' + n + ' exercise' + (n === 1 ? '' : 's') : '', played === 'practice' ? 'practiced' : kindOfDay(d) === 'event' && !isGames(d) ? 'were at ' + played : played ? 'played' : ''].filter(Boolean).join(' and ') + '.';
 }
-// On Today the title says "done", so the block doesn't. `today` is for there.
-export function dayEndHtml(d, rows, today = false){
+// The title says "done", so the block doesn't.
+export function dayEndHtml(d, rows){
   const end = dayEnd(d, rows), played = playedName(d);
   if(!end) return '';
   if(end === 'plain') return '<div class="day-end-plain" data-part="day-end">' + doneLine(d, rows) + '</div>';
-  return dayEndBlock(tickedIn(rows), played ? 'and ' + played : today ? '' : 'done');
+  return dayEndBlock(tickedIn(rows), played ? 'and ' + played : '');
 }
 // The disc's trail is drawn in a 320 by 132 space and stretched to the block.
 export function dayEndBlock(done, more = 'done'){
@@ -164,17 +170,16 @@ const TABS = 80;   // px at the bottom of the screen that the tabs cover
 // so optional recovery ticked later doesn't bring it again.
 let finishedBy = null;
 export function tapped(d, rows){ finishedBy = dayEnd(d, rows) ? null : d.dateStr; $('#hp-said').textContent = ''; }
-// `title` is the day's title on Today, whose whole screen it fills. In Plan the disc flies in the block. Says whether it was that tap.
-export function celebrate(box, d, rows, title = null){
+// Fills the screen from the block, over the day's `title`. Says whether it was that tap.
+export function celebrate(box, d, rows, title){
   if(finishedBy !== d.dateStr) return false;
   finishedBy = null;
   const end = dayEnd(d, rows), block = $('[data-part="day-end"]', box);
-  if(!block) return false;
-  $('#hp-said').textContent = (title ? title.textContent + '. ' : '') + doneLine(d, rows);   // for a screen reader
+  if(!block || !title) return false;
+  $('#hp-said').textContent = title.textContent + '. ' + doneLine(d, rows);   // for a screen reader
   if(end === 'done') buzz('done');
-  if(end === 'done' && title){ fillScreen(dayEndHtml(d, rows, true), block, title); return true; }
+  if(end === 'done'){ fillScreen(dayEndHtml(d, rows), block, title); return true; }
   const at = block.getBoundingClientRect();
   if(at.top < 0 || at.bottom > window.innerHeight - TABS) glideTo(block, 'center');
-  if(end === 'done') flyOnceSeen(block);
   return true;
 }

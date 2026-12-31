@@ -54,12 +54,22 @@ test('a check-in left open past midnight closes, and saves to neither day', asyn
   assert.equal(app.get('openReadinessDate'), MON);
 });
 
-test('a date you had navigated to stays put at midnight', async () => {
-  const app = await openApp({ now: MON + 'T23:50' });
-  app.set('dayViewDate', '2026-03-06');
-  app.setClock(TUE + 'T00:05');
-  await app.noticeNewDay();
-  assert.equal(app.get('dayViewDate'), '2026-03-06');
+test('a date you had navigated to stays put at midnight, and a page opened for today goes on being today\'s', async () => {
+  for(const [date, then] of [['2026-03-06', '2026-03-06'], ['2026-02-28', '2026-02-28'], [MON, TUE]]){
+    const app = await openApp({ now: MON + 'T23:50' });
+    app.openDay(date);
+    app.setClock(TUE + 'T00:05');
+    await app.noticeNewDay();
+    assert.deepEqual([app.get('dayViewDate'), app.call('dayOnPage')], [then, then], date);
+  }
+});
+
+test('the Today tab shows today again once a day\'s page is closed', async () => {
+  const app = await openApp({ now: MON + 'T12:00' });
+  app.openDay('2026-03-06');
+  assert.deepEqual([app.call('dayPanel'), app.get('dayViewDate')], ['date', '2026-03-06']);
+  await app.call('showTab', 'day');
+  assert.deepEqual([app.call('dayPanel'), app.get('dayViewDate')], ['day', MON]);
 });
 
 test('a workout finished after midnight can still be ticked on its own day', async () => {

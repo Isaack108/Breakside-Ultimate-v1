@@ -6,6 +6,29 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Plan's week is a list of days, and each day has its page
+
+Decided 2026-12-31, in Phase 4's sixteenth pull request ([plan](plans/phase-4-week-and-day-pages.md)), from the [screen map](specs/screen-map.md#plan) and the owner's [points 9 to 13](specs/screen-map.md#owner-feedback-to-address). Our judgment. The owner approved it on 2026-12-31.
+
+- **The week doesn't list exercises.** A day has its date, its name, one short state and its minutes, and a tap opens the same page as Today. So there is one list of exercises in the app, and a rule that only the old one showed is now in the list or the sheets of the day.
+- **Today opens as a page from the week, not as the tab.** All seven days do the same, and Back returns to the week. The Today tab is always today.
+- **Next and Previous day replace the page,** so Back needs one tap however many days were looked at. It goes to the week of the day that is open.
+- **A day's page opened for today goes on being today's** after midnight and after a reload. One opened for any other day stays that day.
+- **How the week is has two or three words and one sentence,** such as "Lighter week. About half the sets, at your usual weights." The first reason that applies leads, and the info button has all of them, the season too.
+- **Easing back after time away leads,** before a taper or a season, because it says how much is safe now. The rest is with the reasons.
+- **What to do about it isn't behind the button:** "Ask your captain to shorten practice", "Add nothing", "Tick it late". The owner's point 4 is about explanations. Each shows only in a week with a day it is about.
+- **Safety stays in sight in the week:** advice for someone ill or hurt, a practice's cautions after a low check-in, what has to wait after time away, and "see a clinician" after low weeks. For someone who should rest it is right under the title, today is called "Rest first" with no minutes, and the next day with work says "Only if you are better".
+- **A practice after an Easy check-in has no intensity in the week.** "High intensity" beside "throw and walk through only" would be two instructions.
+- **The bandage is on every day from today on that has training work, while limits are set.** The plan is made around the limits, so what they took out can't be counted for one day.
+- **The tally shows only pillars with work that week.** It is the one sign of progress. The ring and "0 of 59 exercises" are gone.
+- **The week's card has only what is about the whole week:** less conditioning after low weeks, and the injury limits. The check-in and *Change today* are about one day, so they are on its page.
+- **Today's page in Plan keeps its check-in and *Change today* once the workout is done.** They go from the Today tab then, so this is where to put something right.
+- **What fills or clears a week offers *Undo* instead of asking first.** It takes back the whole week or nothing: once any of its days has changed, it says so and leaves the week as it is. Repeating a week for 4 or 8 weeks still asks first, has no *Undo* and starts tomorrow.
+- **None of them changes a day that is over or a workout that has begun.** A ticked warm-up or a logged effort counts as begun, because the game may have been played. When a day was left alone for that, the message says so. Before, a preset could change a finished day, and with it that day's score.
+- ***Copy last week* is new.** It asks *Add* or *Replace* only when this week has other games already. Days off and tournaments aren't copied.
+- **Clearing a week's ticks is behind the dots,** and says first that swaps go too, that a past day's result can change and that it can't be undone.
+- **No swipe between days.** From the edge it is the phone's Back.
+
 ### Everything that changes a day is one sheet
 
 Decided 2026-12-31, in Phase 4's fifteenth pull request ([plan](plans/phase-4-change-day-sheet.md)), from the [screen map](specs/screen-map.md#change-day-sheet). Our judgment. The owner approved it on 2026-12-31.
@@ -16,12 +39,12 @@ Decided 2026-12-31, in Phase 4's fifteenth pull request ([plan](plans/phase-4-ch
 - ***Undo* puts back what the answer changed, and nothing else.** *Dumbbells only*, *No equipment* and letting a kept workout go bring back the stored workout, because planning it again could make its lifts heavier. Once something is ticked, or the day is changed again, *Undo* changes nothing and says so: what came later counts.
 - **Tapping the kind of day that is already set does nothing.** Tapping any other set choice takes it back.
 - ***Something hurts* has two answers.** *Just today* is the check-in, as before. *Until it is better* is the limits. With only the limits, one sore day would need something that has to be cleared later. The row is on every day, also one that is off or over, because without limits Today has no other way to them.
-- **After "I was ill" or "I was injured" the card with the advice comes into view,** also from Plan. An answer in Plan opens Today for it.
+- **After "I was ill" or "I was injured" the card with the advice comes into view,** also on today's page in Plan.
 - **Closed before *How long were you away?* is answered, Today goes on asking.** Someone who has just said that they are ill or hurt mustn't lose it.
 - **On a finished day *Change what kept you away* opens only that question,** because *Change today* is gone by then.
 - **Time away isn't in the sheet while Today asks the same,** nor while the history loads, when the app would ask for a length it may already know.
-- **In Plan, one button opens the sheet** and says what is set, such as "Training, dumbbells only". It takes the place of ⇄, whose outline was the only sign of a swap.
-- **The old controls stay in Plan's *This week's games & practices* and in the month,** until PRs 16 and 17. They set many days, not one.
+- **(Replaced: it is on the day's page.)** **In Plan, one button opens the sheet** and says what is set, such as "Training, dumbbells only". It takes the place of ⇄, whose outline was the only sign of a swap.
+- **The old controls stay in Plan's *This week's games & practices* and in the month,** until PRs 16 and 17. They set many days, not one. **(Replaced for the week by [its edit page](#plans-week-is-a-list-of-days-and-each-day-has-its-page))**
 
 ### A finished day is the top of Today, and a practice ends with how hard it was
 
@@ -36,7 +59,9 @@ Decided 2026-12-31, in Phase 4's fourteenth pull request ([plan](plans/phase-4-f
 - **How hard it was is ten buttons, whole numbers only.** It is saved as the same number as before (`sessionRpe`), so older versions read it, and half steps saved before still show. No rule reads it.
 - **It opens by itself only once the day is done,** and then the other question of the day, such as when the season is, waits until it is answered or skipped. *Skip* is remembered on that phone for the day. On a practice day with only a warm-up it stays a closed row, because the app can't tell when the practice is over.
 - **A practice, game, tournament or pickup day can now be finished:** nothing asked for is left, and either the work after it is ticked or the question is answered. The app doesn't also ask "Did you play?".
-- **An answer never takes a warm-up away.** With none of the warm-up ticked the day stays open and the button still offers it, because the answer may be a mis-tap, or from before the practice was added. "After practice, not before" also stays until that work has begun.
+- **An answer never takes a warm-up away.** With none of the warm-up ticked the day stays open, the button still offers it, and the check-in and *Change today* stay, because the answer may be a mis-tap, or from before the practice was added. Such a day asks "Did you warm up?", and *Mark it done* finishes it with the celebration. It asks only once the player has said how hard it was, because work ticked in the morning can be from before tonight's practice was added. Where the tap also ticks landings the question names them, because they count for harder jumps. Before 2026-12-31 it just never finished, which the owner noticed ([point 40](specs/screen-map.md#owner-feedback-to-address)).
+- **Limits set today and all cleared again don't make the day plain:** that was a mis-tap or a look around. The owner hit it on 2026-12-31 ([point 42](specs/screen-map.md#owner-feedback-to-address)). A limit that stays does, and so does *I was injured*, because then the day still holds sprints back until accelerations are pain-free.
+- **The circle of today's practice or game can be tapped** ([point 41](specs/screen-map.md#owner-feedback-to-address)). A tap asks how hard it was, and one more takes the answer back, with *Undo*. So does a tap on the number that is set. Once work after it is ticked, that is what says it was played, and a tap says so. "After practice, not before" also stays until that work has begun.
 - **No celebration for playing on an Easy day,** when the advice was to throw and walk through only. Someone told to rest first gets no finish on such a day at all.
 - **A day whose last work was skipped because it hurts ends plainly.** Before, it never ended. After *Stop for today* it doesn't end, whatever is ticked.
 
@@ -216,7 +241,7 @@ Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-toda
 - **When to stop is in bold, before any other note.** On a throwing exercise it was the last of six lines.
 - **Season dates and barbells are asked about at the end,** after the day itself. Replaced by [one notice at a time](#a-day-asks-only-for-what-is-safe-to-do-on-it).
 - **The check-in is one line under the day's name,** above the notes. The form is unchanged until PR 9.
-- **Day navigation is only in Plan.** *Open this day* there shows a day on Today, and a tap on the Today tab goes back to today. (Until the check-in moved into its sheet, both asked before they dropped answers that weren't saved.)
+- **Day navigation is only in Plan.** **(Replaced: a day opens [as its own page](#plans-week-is-a-list-of-days-and-each-day-has-its-page).)** *Open this day* there shows a day on Today, and a tap on the Today tab goes back to today. (Until the check-in moved into its sheet, both asked before they dropped answers that weren't saved.)
 - ***Mark all done* still ticks everything,** gated work included, as it did. It names what it does, and the notes are above it.
 - **The day's minutes say "About".** They are an estimate from fixed times per exercise.
 - **On the narrowest phones the disc is smaller,** so the longest titles keep their room.

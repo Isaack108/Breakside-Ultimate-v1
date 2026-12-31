@@ -31,7 +31,7 @@ const datesWith = (w, test) => w.days.filter(d => w.rowsByDate[d.dateStr].some(t
 const hardDays = w => datesWith(w, r => HARD.includes(r.ex.id));
 const armDays = w => datesWith(w, r => r.catKey === ARM);
 const throwingOn = (w, date) => w.rowsByDate[date].filter(isThrowing);
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.list(day(w, date), w.rowsByDate[date]);
 const UPPER = { feel: 4, freshness: 3, soreWhere: 'upper' };
 
 // ---------- the whole schedule ----------
@@ -239,7 +239,7 @@ test('hard throwing is only offered on its day, and a saved swap to it is ignore
   let w = await app.openWeek(MON);
   const [date] = hardDays(w), other = datesWith(w, isThrowing).find(d => d !== date), row = throwingOn(w, other)[0];
   const offered = date => throwingOn(w, date).flatMap(r => app.swaps(day(w, date), w.rowsByDate[date], r).concat(r.ex.id));
-  const rowsOnly = d => app.call('exerciseRowsHtml', day(w, d), throwingOn(w, d));
+  const rowsOnly = d => app.page(day(w, d), throwingOn(w, d));
   assert.ok(HARD.slice(0, 3).every(id => offered(date).includes(id)));
   assert.ok(HARD.every(id => !offered(other).includes(id)));
   assert.match(app.sheets(day(w, other), w.rowsByDate[other], throwingOn(w, other)), /Hard throwing isn't offered today/);

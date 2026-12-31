@@ -221,7 +221,7 @@ test('the card says In-season instead of the week of the wave', async () => {
   const card = async phase => {
     const app = await open('old', { seasonPhase: phase }), w = await app.openWeek(MON), d = liftDays(w)[0];
     app.call('annotateRows', d, w.rowsByDate[d.dateStr]);
-    return app.call('exerciseRowsHtml', d, lifts(w, d));
+    return app.page(d, lifts(w, d));
   };
   assert.match(await card('inseason'), /<b>In-season:<\/b> [Ss]top with 2-3 reps left/);
   assert.match(await card('offseason'), /<b>Week \d:<\/b>/);

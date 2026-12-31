@@ -15,7 +15,7 @@ const open = (settings2, now = MON) => openApp({ now: now + 'T09:00', seed: sett
 const goTo = async (app, date) => { app.setClock(date + 'T09:00'); await app.noticeNewDay(); };
 const ids = (w, date) => idsOn(w, date).split(' ').filter(Boolean);
 const day = (w, date) => w.days.find(d => d.dateStr === date);
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.list(day(w, date), w.rowsByDate[date]);
 // The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
 const everything = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
 const others = (w, date) => Object.fromEntries(Object.entries(w.rowsByDate).filter(([d]) => d !== date)
@@ -170,8 +170,8 @@ test('the day says what the sore spot took out', async () => {
   const app = await open();
   await app.checkIn(MON, SPOT);
   const d = day(await app.openWeek(MON), MON);
-  assert.match(app.call('dayChipsHtml', d), /Sore spot/);
-  assert.doesNotMatch(app.call('dayChipsHtml', d), /Readiness: Full/);
+  assert.match(app.about({ ...d, stored: app.get('readinessCache')[MON] }), /Around your sore spot/);
+  assert.doesNotMatch(app.about({ ...d, stored: app.get('readinessCache')[MON] }), /Full day/);
   assert.match(app.call('readinessEffectText', d.readinessScale), /no sprints, jumps or cutting/i);
   await app.checkIn(MON, LIGHTER_SPOT);
   const both = app.call('readinessEffectText', day(await app.openWeek(MON), MON).readinessScale);
@@ -299,8 +299,8 @@ test('every sprint card says to stop at any grab, and no other card does', async
   const all = ['red', 'orange', 'blue', 'skill', 'prevention', 'green'].flatMap(c => app0.get('EXERCISES')[c].flatMap(cat => cat.list));
   assert.deepEqual(all.filter(ex => app0.call('sprintNote', ex)).map(ex => ex.id).sort(), sprints);
   const app = await open(), w = await app.openWeek(MON);
-  const cards = html(app, w, MON).split('<div class="hp-ex-row"').slice(1);
-  const told = cards.filter(c => /Stop at any grab or tightness\. Don(?:'|&#39;)t test it\./.test(c)).map(c => c.match(/data-exid="(\w+)"/)[1]);
+  const rows = w.rowsByDate[MON], cards = rows.map(r => app.sheets(day(w, MON), rows, [r]));
+  const told = cards.filter(c => /Stop at any grab or tightness\.<\/b> Don(?:'|&#39;)t test it\./.test(c)).map(c => c.match(/data-is="(\w+)"/)[1]);
   assert.deepEqual(told, ['r15']);
 });
 

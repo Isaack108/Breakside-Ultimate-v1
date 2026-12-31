@@ -9,8 +9,7 @@ import { $, $$, ignoreNextTap, offerUndo } from './dom.js';
 import { caution, cautionList, remark } from './icons.js';
 import { openLimitsEditor } from './limits.js';
 import { glideTo } from './motion.js';
-import { activePanel, rerenderActive } from './panels.js';
-import { showDay } from './today.js';
+import { activePanel, dayPanel, rerenderActive, showTab } from './panels.js';
 import { dayViewDate } from './view.js';
 
 const REASONS = [
@@ -62,7 +61,7 @@ export async function undoTimeAway(before, after){
   await saveSettings();
 }
 async function showAwayCard(){
-  if(activePanel() !== 'day' || dayViewDate !== todayStr) await showDay(todayStr); else await rerenderActive();
+  if(activePanel() !== dayPanel() || dayViewDate !== todayStr) await showTab('day'); else await rerenderActive();
   const card = $('#hp-away-card');
   if(card) glideTo(card, 'nearest');
 }

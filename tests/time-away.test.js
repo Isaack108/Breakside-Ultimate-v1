@@ -13,7 +13,7 @@ const done = (more = {}) => ({ p: 4, d: 4, status: 'complete', op: 1, od: 1, sp:
 const day = (w, date) => w.days.find(d => d.dateStr === date);
 const rows = (w, date) => w.rowsByDate[date];
 const allRows = w => w.days.flatMap(d => rows(w, d.dateStr));
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), rows(w, date));
+const html = (app, w, date) => app.list(day(w, date), rows(w, date));
 // The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
 const everything = (app, w, date) => app.page(day(w, date), rows(w, date));
 const backs = w => w.days.map(d => d.back && (d.back.level || d.back.share));
@@ -109,11 +109,13 @@ test('accelerations go back to 10 m, then 15 m', async () => {
 test('sets are cut to the share, and Nordics and Copenhagens are kept', async () => {
   const app = await after(30), w = await app.openWeek(MON);
   const lift = w.days.find(d => rows(w, d.dateStr).some(r => r.color === 'orange'));
-  assert.match(html(app, w, lift.dateStr), /trimmed from 3x/);
+  assert.match(app.doses(lift, rows(w, lift.dateStr)), /trimmed from 3x/);
   assert.match(html(app, w, lift.dateStr), /lift less than last time, stop with at least 3 reps left/);
   assert.doesNotMatch(everything(app, w, lift.dateStr), /Add weight once/);
   const advanced = await after(30, { settings: { tier: 'advanced' } }), a = await advanced.openWeek(MON);
-  assert.match(advanced.call('dayChipsHtml', a.days.find(d => d.counts.orange > 0)), /stop with at least 4 reps left/);
+  const heavy = a.days.find(d => d.counts.orange > 0);
+  advanced.call('annotateRows', heavy, rows(a, heavy.dateStr));
+  assert.match(html(advanced, a, heavy.dateStr), /stop with at least 4 reps left/);
   const nordics = allRows(w).filter(r => ['g1', 'g2'].includes(r.ex.id));
   assert.ok(nordics.length && nordics.every(r => r.ex.vol.startsWith('1x')));
   const next = await app.openWeek(add(MON, 7));

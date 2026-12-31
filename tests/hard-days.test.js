@@ -18,7 +18,7 @@ const isHard = (app, r) => TRAINING.includes(r.color) && (app.call('isHardWork',
 const isAcceleration = r => r.catKey === 'acceleration';
 const day = (w, date) => w.days.find(d => d.dateStr === date);
 const speedDays = w => w.days.filter(d => w.rowsByDate[d.dateStr].some(r => r.color === 'red')).map(d => d.dateStr);
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.list(day(w, date), w.rowsByDate[date]);
 // The same with each exercise's sheet, for what no page may say. The sheets repeat every note, so they can't show that the week has one.
 const everything = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
 // A week whose Thursday has jump catches (s11), as long as no hard day is near it.
@@ -469,7 +469,7 @@ test('a pickup day with speed or hard drills says to do them before playing', as
     await app.setGame(add(monday, n), level);
     const w = await app.openWeek(monday), d = day(w, add(monday, n));
     const wants = w.rowsByDate[d.dateStr].some(r => r.color === 'red' || r.catKey === 'landing' || (TRAINING.includes(r.color) && app.call('isHardWork', r.ex)));
-    assert.equal(/before you play, while you are fresh/.test(app.call('dayNoteText', d)), wants, d.dateStr);
+    assert.equal(/before you play, while you are fresh/.test(app.call('dayKeptNote', d)), wants, d.dateStr);
     told += wants;
   }
   assert.ok(told > 0);

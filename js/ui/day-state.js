@@ -1,5 +1,5 @@
 // The control that says what kind of day it is: training, a practice, a game or a day off. The
-// Calendar and This Week's setup show it in place. For one day it is a row in the change-day sheet (change-day.js).
+// month and the page with a week's games show it in place. For one day it is a row in the change-day sheet (change-day.js).
 import { GAME_LEVELS } from '../data.js';
 import { esc, mondayOf } from '../util.js';
 import { dateStatusCache, isDayLocked, lockDay, todayStr, unlockDay } from '../storage/state.js';
@@ -7,7 +7,6 @@ import { dayState, getEffectiveStatus } from '../engine/calendar.js';
 import { changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$ } from './dom.js';
 import { icon, levelMark } from './icons.js';
-import { changesInWords } from './substitute.js';
 
 export const DAY_STATES = [['training', 'Training'], ['practice', 'Practice'], ['game', 'Game'], ['off', 'Day off']];
 export const LEAST_LEVEL = { practice: 1, game: 3 };
@@ -38,16 +37,16 @@ export async function setDayState(dateStr, to){
 }
 // `withKeep` adds the switch that keeps the day's workout as it is, and what the choice means.
 export function dayStateHtml(dateStr, withKeep){
-  const state = dayState(dateStr), pick = (attr, on, label) => '<button type="button" class="hp-level-btn' + (on ? ' on' : '') + '" ' + attr +
+  const state = dayState(dateStr), pick = (attr, on, label) => '<button type="button" class="choice" ' + attr +
     ' aria-pressed="' + on + '">' + label + '</button>';
   const level = levelNow(dateStr), playing = state === 'practice' || state === 'game';
   const locked = isDayLocked(dateStr);
   return '<div class="hp-day-state" data-state-date="' + dateStr + '">' +
-    (state === 'event' ? '' : '<div class="hp-level-btns" role="group" aria-label="What kind of day">' +
+    (state === 'event' ? '' : '<div class="choices four" role="group" aria-label="What kind of day">' +
       DAY_STATES.map(([key, name])=>pick('data-state="' + key + '"', key === state, name)).join('') + '</div>') +
-    (playing ? '<div class="hp-level-btns" role="group" aria-label="How hard">' +
+    (playing ? '<div class="choices how-hard' + (state === 'practice' ? ' five' : '') + '" role="group" aria-label="How hard">' +
       GAME_LEVELS.filter(gl=>gl.level >= LEAST_LEVEL[state]).map(gl=>pick('data-level="' + gl.level + '"', gl.level === level, levelMark(gl.level) + gl.abbr)).join('') + '</div>' +
-      (withKeep ? '<div class="hp-day-state-note">' + esc(GAME_LEVELS[level].label) + '</div>' : '') : '') +
+      '<div class="hp-day-state-note">' + esc(GAME_LEVELS[level].label) + '</div>' : '') +
     (withKeep && state === 'training' ? '<div class="hp-day-state-note">Planned for you around your games and practices.</div>' : '') +
     // The window still decides what a taper or recovery day holds.
     (withKeep && state === 'off' && getEffectiveStatus(dateStr).source !== 'manual' ? '<div class="hp-day-state-note">Hard work is already off near a tournament. This also takes out any short sprints. The easy work left is optional, and skipping it never counts as missed.</div>' : '') +
@@ -82,11 +81,4 @@ export async function keepDay(dateStr, on){
   if(!on) return unlockDay(dateStr);
   const { week, rowsByDate } = await loadWeekData(mondayOf(dateStr));
   await lockDay(dateStr, week.days.find(d=>d.dateStr === dateStr), rowsByDate[dateStr] || []);
-}
-
-// The button for a day in the week. It opens the change-day sheet.
-export function dayStateButton(dateStr, label){
-  const locked = isDayLocked(dateStr), changed = changesInWords(dateStr), text = dayStateLabel(dateStr) + (changed ? ', ' + changed.charAt(0).toLowerCase() + changed.slice(1) : '');
-  return '<button type="button" class="hp-state-btn" id="change-' + dateStr + '" data-role="day-state" aria-haspopup="dialog" aria-label="' + esc(label + ': ' + text + (locked ? ', workout kept' : '')) + '. Change">' +
-    esc(text) + (locked ? icon('lock', 's') : '') + icon('chevron-down', 's') + '</button>';
 }

@@ -302,7 +302,7 @@ test('a low check-in trims landing sets with the rest of the day', async () => {
   await app.checkIn(MON, 'lighter');
   const w = await app.openWeek(MON);
   assert.equal(landingOn(w, MON).length, 4, 'landing stays when the day is cut');
-  assert.match(app.call('exerciseRowsHtml', w.days[0], landingOn(w, MON)), /2x4[^·]*trimmed from 3x4/);
+  assert.match(app.doses(w.days[0], landingOn(w, MON)), /2x4.*trimmed from 3x4/);
 });
 
 test('landing days still open with a warm-up when a low check-in cuts the rest', async () => {

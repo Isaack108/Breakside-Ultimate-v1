@@ -23,8 +23,10 @@ const partsOn = (w, date) => ids(w, date).filter(id => PARTS.includes(id));
 const landingOn = (w, date) => w.rowsByDate[date].filter(r => r.catKey === 'landing').map(r => r.ex.id);
 const nordicRow = (w, date) => w.rowsByDate[date].find(r => r.ex.id === NORDIC);
 const nordicDays = w => w.days.filter(d => nordicRow(w, d.dateStr)).map(d => d.dateStr);
-const html = (app, w, date) => app.call('exerciseRowsHtml', day(w, date), w.rowsByDate[date]);
-const note = (app, w, date) => app.call('dayNoteText', { ...day(w, date), rows: w.rowsByDate[date] });
+const html = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
+// The day's path, as the parts before, at and after the session: "before session after".
+const path = (app, w, date) => Array.from(app.call('partsListHtml', day(w, date), w.rowsByDate[date], app.call('partsOf', day(w, date), w.rowsByDate[date])).matchAll(/<li class="stop[^>]*? data-part="\S+ ([^"]+)"/g), m => m[1]).filter(k => ['before', 'session', 'after'].includes(k)).join(' ');
+const title = (app, w, date) => app.call('dayTitle', day(w, date), w.rowsByDate[date]);
 const tournament = (app, start, end = start, more = {}) => app.addEvent({ id: 'ev' + start, start, end, prepDays: 3, recoveryDays: 2, ...more });
 // `n` finished weeks of training behind Monday 2 March.
 // `prehab` is which of the Nordics (0) and Copenhagens (1) were ticked each week.
@@ -150,7 +152,7 @@ test('a practice inside a taper or recovery window keeps a short warm-up', async
   await tournament(app, SAT, SUN);
   const bare = await app.openWeek(MON);
   assert.deepEqual(partsOn(bare, THU), [], 'no practice, no warm-up for one');
-  assert.doesNotMatch(note(app, bare, THU), /practice on this day/);
+  assert.equal(path(app, bare, THU), '');
   await app.setGame(THU, MEDIUM);
   await app.setGame('2026-03-10', MEDIUM);
   const taper = await app.openWeek(MON), recovery = await app.openWeek(NEXT_MON);
@@ -160,7 +162,7 @@ test('a practice inside a taper or recovery window keeps a short warm-up', async
     assert.ok(!ids(w, date).includes(FIELD_WARM_UP), date + ': one warm-up');
     assert.deepEqual(landingOn(w, date), []);
     assert.match(w.rowsByDate[date][0].orderNote, /before practice/i);
-    assert.match(note(app, w, date), /practice on this day: do the short warm-up/);
+    assert.match(path(app, w, date), /^before session/, 'the warm-up, then practice');
   }
 });
 
@@ -180,7 +182,7 @@ test('a league game gets the game warm-up, with no balance or landings, and its 
     assert.deepEqual(partsOn(w, THU), parts);
     assert.ok(rows[0].orderNote.startsWith('Before ' + word + '.'), rows[0].orderNote);
     assert.doesNotMatch(rows.map(r => r.orderNote).join(' '), /first game|later game/);
-    assert.match(note(app, w, THU), kind ? /^Game day/ : /^Practice day/);
+    assert.equal(title(app, w, THU), kind ? 'Game day' : 'Practice day');
     if(kind) assert.deepEqual(landingOn(w, THU), []);
   }
 });
@@ -252,7 +254,8 @@ test('a game inside a taper has its warm-up, and advice for a game', async () =>
   await app.setGame(THU, MEDIUM, 'game');
   const w = await app.openWeek(MON);
   assert.deepEqual(partsOn(w, THU), GAME);
-  assert.match(note(app, w, THU), /There is a game on this day/);
+  assert.equal(title(app, w, THU), 'Game day');
+  assert.match(path(app, w, THU), /^before session/);
   assert.match(app.call('practiceAdvice', day(w, THU)), /Play fewer points/);
 });
 
@@ -289,7 +292,7 @@ test('Nordics go after practice before they go on a lift day', async () => {
   assert.equal(days.length, 2);
   const on = ids(w, TUE);
   assert.ok(on.indexOf(NORDIC) > on.indexOf(BUILD_UPS));
-  assert.match(note(app, w, TUE), /warm-up below first.*Nordics and Copenhagens.*after/i);
+  assert.equal(path(app, w, TUE), 'before session after');
 });
 
 test('Nordics go after the practice that is not the evening before sprints, when there are two', async () => {

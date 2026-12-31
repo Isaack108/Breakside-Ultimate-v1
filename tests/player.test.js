@@ -233,7 +233,6 @@ test('a skipped exercise stays unticked and isn\'t asked for again, in the playe
   const { d, rows, parts } = await today(app);
   assert.equal(rows.find(r => r.slotKey === lift.key).checked, false);
   assert.equal(app.call('mainAction', d, parts), null);
-  assert.equal(app.call('nextUp', d, rows), null, 'nor in Plan');
   assert.match(words(app.call('partsListHtml', d, rows, parts)), new RegExp(lift.name + '[^A-Z]*skipped today'));
   assert.equal(app.call('dayEnd', d, rows), 'plain', 'nothing is left, so the day ends in one line');
   assert.equal(app.call('dayEnd', d, rows.map(r => ({ ...r, checked: true }))), 'plain', 'and is never celebrated');

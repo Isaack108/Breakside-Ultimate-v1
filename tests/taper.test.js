@@ -32,7 +32,7 @@ const rowsOf = (d, color) => d.rows.filter(r => r.color === color);
 const datesWith = (days, fits) => days.filter(d => d.rows.some(fits)).map(d => d.dateStr);
 const isSharp = r => r.slotKey.endsWith(':sharp'), isTopUp = r => r.slotKey.endsWith(':top-up'), isFlying = r => ['r24', 'r25', 'r26'].includes(r.ex.id);
 const isLift = r => r.color === 'orange';
-const shown = (app, d) => app.call('exerciseRowsHtml', d, d.rows);
+const shown = (app, d) => app.page(d, d.rows);
 
 // ---------- which days ----------
 test('a main event tapers for 7 days in Foundation and 10 later, or as long as the player chose', async () => {
@@ -85,7 +85,7 @@ test('half the sets at the same weight, and never half of a half', async () => {
   const app = await open({ tier: 'advanced' });
   await main(app);
   const lift = (await plan(app)).find(d => d.taper && d.rows.some(isLift)), html = await shown(app, lift);
-  assert.match(html, /2x6 [^<]*\(trimmed from 3x6\)/);
+  assert.match(app.doses(lift, lift.rows), /2x6 .*\(trimmed from 3x6\)/);
   assert.deepEqual(app.call('liftTarget', lift), { label: 'RPE 7-8', desc: '(same weight as last time, fewer sets)' });
   assert.doesNotMatch(html, /stop with at least/);
   const eased = r => app.call('setShare', { ...lift, back: { share: r } }, lift.rows.find(isLift));
@@ -96,7 +96,7 @@ test('half the sets at the same weight, and never half of a half', async () => {
 test('a main taper cuts the work by about half over its days', async () => {
   const sets = async (app, days) => {
     let total = 0;
-    for(const d of days) for(const m of (await shown(app, { ...d, rows: d.rows.filter(r => ['orange', 'red'].includes(r.color)) })).matchAll(/hp-ex-dose">(\d+)(?:-(\d+))?/g)) total += (Number(m[1]) + Number(m[2] || m[1])) / 2;
+    for(const d of days) for(const m of app.doses(d, d.rows.filter(r => ['orange', 'red'].includes(r.color))).matchAll(/^(\d+)(?:-(\d+))?/gm)) total += (Number(m[1]) + Number(m[2] || m[1])) / 2;
     return total;
   };
   for(const [tier, length] of [['foundation', 7], ['build', 10], ['advanced', 10]]){
@@ -304,7 +304,7 @@ test('practice days in any taper say to shorten practice and add nothing', async
   const days = await plan(app), says = n => app.call('practiceAdvice', on(days, out(n)));
   for(const n of [4, 1]) assert.match(says(n), /Ask your captain to shorten practice, and don't add sessions\./);
   assert.equal(says(6), '');
-  assert.match(app.call('dayNoteText', on(days, out(6))), /6 days to Regionals: about half the sets/);
+  assert.match(app.call('dayKeptNote', on(days, out(6))), /6 days to Regionals: about half the sets/);
 });
 
 // ---------- how many ----------

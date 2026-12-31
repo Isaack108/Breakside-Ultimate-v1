@@ -20,7 +20,7 @@ const button = async app => { const { d, parts } = await today(app); return app.
 const answer = (app, n) => app.call('saveEffort', DAY, n);
 const saved = app => JSON.parse(app.storage.get('husky_readiness:' + DAY));
 const words = html => html.replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-const plainEnd = async app => { const { d, rows } = await today(app); return words(app.call('dayEndHtml', d, rows, true)); };
+const plainEnd = async app => { const { d, rows } = await today(app); return words(app.call('dayEndHtml', d, rows)); };
 async function screen(app){
   app.run('root.querySelector = (real => sel => sel === "#panel-day" ? (globalThis.dayPanel ||= real(sel)) : real(sel))(root.querySelector), 0', 'root');
   await app.call('renderDay');
@@ -87,6 +87,86 @@ test('an answer never takes the warm-up away: it may be a mis-tap, or from befor
   const slots = await split(app);
   await app.tick(DAY, r => slots.before.includes(r.slotKey));
   if(slots.after.length) assert.deepEqual(await button(app), { label: 'Start after-practice work', wait: 'After practice, not before' });
+});
+
+test('a game answered with its warm-up unticked can still be changed, and asks for the one tap that finishes it', async () => {
+  const app = await open();
+  await app.setGame(DAY, 4, 'game');
+  const asks = async () => { const { d, rows } = await today(app); return app.call('untickedWarmUp', d, rows).map(r => r.slotKey); };
+  assert.deepEqual(await asks(), [], 'not before the game');
+  await answer(app, 7);
+  const html = await screen(app), { before } = await split(app);
+  assert.match(html, /id="status-change"/, 'a mis-tap: the day can go back to training');
+  assert.match(html, /Did you warm up\?.*id="day-warmed"/s);
+  assert.deepEqual(await asks(), before);
+  await app.tick(DAY, r => before.includes(r.slotKey));
+  assert.equal(await end(app), 'done');
+  assert.deepEqual(await asks(), []);
+  // With some of it ticked nobody is asked, and it is still the player's to finish.
+  await app.call('saveEffort', DAY, null);
+  assert.equal(await end(app), '');
+});
+
+test('the warm-up is not asked about after stopping, on an Easy day, or for someone ill', async () => {
+  for(const set of [app => app.call('stopForToday'), app => app.checkIn(DAY, 'easy'), app => app.checkIn(DAY, { feel: 1, freshness: 5, cause: 'ill' })]){
+    const app = await open();
+    await app.setGame(DAY, 4, 'game');
+    await set(app);
+    await answer(app, 7);
+    assert.doesNotMatch(await screen(app), /day-warmed/);
+  }
+});
+
+test('a practice added after the day\'s training is not asked about before it was played', async () => {
+  const app = await open();
+  await app.tick(DAY, r => r.color !== 'green');
+  await app.setGame(DAY, 3, 'practice');
+  const { d, rows } = await today(app);
+  assert.deepEqual(app.call('untickedWarmUp', d, rows), []);
+  assert.doesNotMatch(await screen(app), /day-warmed/);
+});
+
+test('landings are named when the tap ticks them too, because they count for harder jumps', async () => {
+  const app = await open();
+  await app.setGame(DAY, 3, 'practice');
+  const { after } = await split(app);
+  await app.tick(DAY, r => after.includes(r.slotKey));
+  await answer(app, 7);
+  const { d, rows } = await today(app);
+  assert.ok(app.call('untickedWarmUp', d, rows).some(r => r.catKey === app.get('LANDING_CAT')));
+  assert.match(await screen(app), /Did you do the warm-up and the landings\?/);
+});
+
+test('a game whose whole warm-up was skipped because it hurts ends plainly', async () => {
+  const app = await open();
+  await app.setGame(DAY, 4, 'game');
+  const { before, rows } = await split(app);
+  app.call('skipToday', rows.filter(r => before.includes(r.slotKey)));
+  await answer(app, 7);
+  assert.equal(await end(app), 'plain');
+  assert.match(await screen(app), /Does anything hurt now\?/);
+});
+
+test('an answer taken back is asked for again once the day is done', async () => {
+  const app = await open();
+  await app.setGame(DAY, 3, 'practice');
+  await answer(app, 7);
+  await answer(app, null);
+  await app.tick(DAY, r => r.color !== 'green');
+  assert.equal(await end(app), 'done');
+  assert.match(await screen(app), /id="effort-skip"/);
+});
+
+test('the circle of today\'s practice or game can be tapped, and no other day\'s', async () => {
+  const app = await open(), next = add(DAY, 1), list = async date => { const { d, rows } = await today(app, date); return app.list(d, rows); };
+  for(const date of [DAY, next]) await app.setGame(date, 4, 'game');
+  const circle = html => (html.match(/data-role="session-tick"[^>]*aria-checked="(\w+)"/) || [])[1];
+  assert.equal(circle(await list(DAY)), 'false');
+  await answer(app, 7);
+  assert.equal(circle(await list(DAY)), 'true');
+  await answer(app, null);
+  assert.equal(circle(await list(DAY)), 'false');
+  assert.equal(circle(await list(next)), undefined);
 });
 
 test('a throwing drill near a tournament isn\'t asked for, so leaving it out costs nothing', async () => {
@@ -173,7 +253,7 @@ test('an answer is one whole number, shows on its row, and can be changed or cle
   assert.match(row, /How hard was that\? 7 of 10/);
   await answer(app, 4);
   assert.equal(saved(app).sessionRpe, 4);
-  await answer(app, null);
+  await app.call('clearEffort', DAY);
   assert.equal(saved(app).sessionRpe, null);
   assert.match(words(await screen(app)), /How hard was that\? Add/, 'and it isn\'t asked again');
 });
