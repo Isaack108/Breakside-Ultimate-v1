@@ -565,11 +565,23 @@ export const setGear = (dateStr, gear) => inTurn(async ()=>{
   if(!status.gear && plan.whole && plan.lifts && !plan.rows.some(r=>r.color === 'orange' && checklistCache[dateStr].has(r.slotKey))) plan.lifts = planLifts(dateStr);
   await limitLiveDays([mondayOf(dateStr)]);
 });
+// Undoes that, and letting a kept workout go: the day gets back the workout it had stored, or none. `was` has what it had.
+export const putBack = (dateStr, { gear, plan, locked }) => inTurn(async ()=>{
+  const status = Object.assign({}, await loadDateStatus(dateStr));
+  delete status.gear;
+  await saveDay(dateStr, withGear(status, { gear }), daySubstitutions[dateStr] || null, plan, locked);
+  await limitLiveDays([mondayOf(dateStr)]);   // a limit may have come since
+});
 // Whether anything but the warm-up is ticked, a check-in's stand-in too, or has a logged set. Then what a day lacks only takes work off it: planning
 // it again would ask for the whole session on another day.
 export async function dayBegun(dateStr){
-  const plan = await loadDayPlan(dateStr);
+  await loadDayPlan(dateStr);
   if(!checklistCache[dateStr]) await loadDayChecklist(dateStr);
+  return isDayBegun(dateStr);
+}
+// The same for a day that is loaded, such as one on the screen.
+export function isDayBegun(dateStr){
+  const plan = planCache[dateStr];
   return Object.values(overloadLog[dateStr] || {}).some(Boolean) || (!!plan && plan.rows.some(r=>r.catKey !== 'warm_up' && r.catKey !== SESSION_WARM_UP && isHeld(dateStr, r.slotKey)));
 }
 // A workout that was started, locked or finished belongs to the mark and swap the day had then. The

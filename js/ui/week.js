@@ -16,9 +16,10 @@ import { seasonNow } from '../engine/season.js';
 import { throwsWait, tookThrowsNote } from '../engine/throwing.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, changeDay, loadWeekData } from '../engine/week.js';
-import { $, $$, choose, root, toast } from './dom.js';
+import { openChange, refreshChange } from './change-day.js';
+import { $, $$, choose, ignoreNextTap, root, toast } from './dom.js';
 import { celebrate, restComesFirst } from './day-end.js';
-import { dayStateButton, dayStateHtml, openDayState, wireDayStates } from './day-state.js';
+import { dayStateButton, dayStateHtml, wireDayStates } from './day-state.js';
 import { refreshExercise } from './exercise-sheet.js';
 import { banner, caution, icon, levelMark, pillarIcon, remark } from './icons.js';
 import { fold, glideTo, watch } from './motion.js';
@@ -26,7 +27,6 @@ import { activePanel, showTab } from './panels.js';
 import { checkRest } from './player.js';
 import { adviceHtml, openCheckIn } from './readiness.js';
 import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
-import { isSwapped, openSubstitute } from './substitute.js';
 import { returnHtml } from './time-away.js';
 import { showDay } from './today.js';
 import {
@@ -250,7 +250,6 @@ export async function renderDays(){
     const pct = tally.total ? Math.round(100*tally.done/tally.total) : 0;
     const note = dayNoteText(d);
     const readinessLogged = !!(readinessCache[d.dateStr] && readinessCache[d.dateStr].logged), advice = readinessLogged ? adviceHtml(readinessCache[d.dateStr]) : '';
-    const hasSubstitution = isSwapped(d.dateStr);
 
     dayEl.innerHTML =
       '<div class="hp-day-head">' +
@@ -260,7 +259,6 @@ export async function renderDays(){
         '<div class="hp-day-chips">' + dayChipsHtml(d, true) + '</div>' +
         '<div class="hp-status-btns">' +
           '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" id="check-in-' + d.dateStr + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + icon(readinessLogged ? 'check' : 'activity') + '</button>' +
-          '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change ' + dateLabel + '">' + icon('arrows-exchange') + '</button>' +
           dayStateButton(d.dateStr, dateLabel) +
         '</div>' +
       '</div>' +
@@ -279,11 +277,7 @@ export async function renderDays(){
         '<button class="hp-link-btn" data-role="open-day">Open this day</button>' +
       '</div>';
 
-    dayEl.querySelector('[data-role="substitute-day"]').onclick = (ev)=>{
-      ev.stopPropagation();
-      openSubstitute(d);
-    };
-    dayEl.querySelector('[data-role="day-state"]').onclick = (ev)=>{ ev.stopPropagation(); openDayState(d.dateStr, renderDays); };
+    dayEl.querySelector('[data-role="day-state"]').onclick = (ev)=>{ ev.stopPropagation(); ignoreNextTap(ev); openChange(d, 'change-' + d.dateStr); };
     dayEl.querySelector('[data-role="readiness"]').onclick = (ev)=>{
       ev.stopPropagation();
       // Same rule as the Today tab: a check-in describes a morning that has happened.
@@ -305,6 +299,7 @@ export async function renderDays(){
   });
 
   refreshExercise('week', days.map(d=>({ d, rows: rowsByDate[d.dateStr] })), renderDays);
+  refreshChange('week', days);
 
   const overallPct = totalTasks ? Math.round(100*totalDone/totalTasks) : 0;
   const circumference = 150.8;

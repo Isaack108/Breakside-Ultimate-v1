@@ -6,6 +6,23 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Everything that changes a day is one sheet
+
+Decided 2026-12-31, in Phase 4's fifteenth pull request ([plan](plans/phase-4-change-day-sheet.md)), from the [screen map](specs/screen-map.md#change-day-sheet). Our judgment. The owner approved it on 2026-12-31.
+
+- **Its rows open in place, one at a time.** A second sheet on top of the first would hide what else can be answered, and Back would need two taps.
+- **One answer saves, closes the sheet and offers *Undo* for 8 seconds,** as the check-in does. Someone without a gym and without a field opens it twice. Staying open after some answers would make one tap mean two things.
+- **Practice and Game are saved at once, at the usual level, and then ask how hard.** Whoever closes it there has still said that they play. One *Undo* takes back both answers.
+- ***Undo* puts back what the answer changed, and nothing else.** *Dumbbells only*, *No equipment* and letting a kept workout go bring back the stored workout, because planning it again could make its lifts heavier. Once something is ticked, or the day is changed again, *Undo* changes nothing and says so: what came later counts.
+- **Tapping the kind of day that is already set does nothing.** Tapping any other set choice takes it back.
+- ***Something hurts* has two answers.** *Just today* is the check-in, as before. *Until it is better* is the limits. With only the limits, one sore day would need something that has to be cleared later. The row is on every day, also one that is off or over, because without limits Today has no other way to them.
+- **After "I was ill" or "I was injured" the card with the advice comes into view,** also from Plan. An answer in Plan opens Today for it.
+- **Closed before *How long were you away?* is answered, Today goes on asking.** Someone who has just said that they are ill or hurt mustn't lose it.
+- **On a finished day *Change what kept you away* opens only that question,** because *Change today* is gone by then.
+- **Time away isn't in the sheet while Today asks the same,** nor while the history loads, when the app would ask for a length it may already know.
+- **In Plan, one button opens the sheet** and says what is set, such as "Training, dumbbells only". It takes the place of ⇄, whose outline was the only sign of a swap.
+- **The old controls stay in Plan's *This week's games & practices* and in the month,** until PRs 16 and 17. They set many days, not one.
+
 ### A finished day is the top of Today, and a practice ends with how hard it was
 
 Decided 2026-12-31, in Phase 4's fourteenth pull request ([plan](plans/phase-4-finish.md)), for the owner's [point 36](specs/screen-map.md#owner-feedback-to-address). Our judgment. The owner approved it on 2026-12-31.
@@ -30,7 +47,7 @@ The owner asked for this on 2026-12-30, about Today in Phase 4's thirteenth pull
 - **Rows, in this order:** the check-in, less conditioning, speed, throwing, the injury limits, and *Change today*. All but the last show only when they apply, so most days have two or three. The owner moved the day's own row out on 2026-12-30 ([points 26 and 27](specs/screen-map.md#owner-feedback-to-address)).
 - **The day's level stands beside its length,** "About 55 min · Lighter day", and opens the reasons. It is "Full day", "Lighter day", "Only easy work", "Around your sore spot", "Easy throwing only", "Within your limits", "Rest first", "Kept as planned", or "Slightly lighter" when only a rule took something out, such as low weeks. A day before a tournament has no "Full day". When a check-in and limits both count, the check-in names it and the sheet has both. A day with no work has none. The owner asked for the line with its dot, which is otherwise not our style. The dot goes when the two don't fit beside each other.
 - **The grey line under the title has one job on each kind of day,** in words that need no guessing (the owner asked on 2026-12-31). On a training day it says where, "Where: gym", and when the next practice or game is. Not "You need a gym": dumbbells are enough on some of those days. On an Easy day: "You can rest instead. It won't count as missed." A rest day says "Rest is part of your plan", where "This counts" didn't say what it counted for.
-- ***Change today* opens a sheet** with *Mark all done*, swaps, the kind of day, limits and time away. Each closes it and opens its own.
+- ***Change today* opens a sheet** with *Mark all done*, swaps, the kind of day, limits and time away. **(Replaced)** Each closed it and opened its own: now [they are all in it](#everything-that-changes-a-day-is-one-sheet).
 - **Tomorrow is a card with the day's name, length and pillar icons.** The day's own pillar has the big icon. It names no exercises (the owner, 2026-12-31). A practice or game has its intensity: "Medium intensity, plus about 20 min in the app". A rest day shows the next day with something to do, in the same card. For someone who should rest today it has only the day's name and "Only if you are better. Check in first."
 - **Once the workout is done, the check-in and *Change today* go** (the owner, 2026-12-31), and so does the dot on the tab. "Does anything hurt now?" with *Set limits* stays under the session effort, because a strain often shows up hours later and a limit protects tomorrow. The limits open there with the advice about pain on top, head knocks included, because nothing else on Today leads to it by then. What was done today stays as it was. Done means that nothing the day asks for is left, skipped work included. On a practice, game or pickup day it is once the work after it is done, or its session effort is logged: until then it may still be called off, and the app can't see it. Plan still has the check-in and the day's kind, to put something right. Someone who stopped, or who should rest first, keeps both rows, and so does a past day.
 - **The limits open over the check-in,** from *Injured or hurting? Set limits*, so half an answer isn't lost. It is only in today's check-in, because limits start today.
@@ -689,7 +706,7 @@ Phase 3, part 4 ([plan](plans/phase-3-day-states.md)), built. Training, Practice
 
 ### A day can go without a gym or a field
 
-Phase 3, part 6 ([plan](plans/phase-3-swaps.md)), built. The ⇄ button asks what is in the way: no gym, no field, something hurts, or something else.
+Phase 3, part 6 ([plan](plans/phase-3-swaps.md)), built. The ⇄ button asks what is in the way (since Phase 4, [the change-day sheet](#everything-that-changes-a-day-is-one-sheet)): no gym, no field, something hurts, or something else.
 
 - **No gym changes the lifts, not the week.** The day keeps its lifts, with dumbbells or a backpack. A player who would rather wait for barbells picks *Lift another day*.
 - **No field plans the week again,** without sprints, hard cuts, hard jumps, games or disc work on that day. So everything it moves follows the same rules as any other plan. It can turn into a lift day or a rest day.

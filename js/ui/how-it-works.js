@@ -59,7 +59,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Coming Back After Time Away</h3>
-      <p>After five days with nothing ticked, or a week if your training goal leaves days free, Today asks <b>What kept you away?</b> You can open it yourself: <i>Change today</i>, then <i>Been away, ill or hurt?</i> If you kept sprinting and lifting heavy every week, you carry on. Otherwise you ease back by how long you were away: one Lighter day after 5–13 days, a week at 50% of the sets and one at 70% after 2–3 weeks, and four weeks at 50, 70, 80 and 90% after longer. Not answering eases you back too.</p>
+      <p>After five days with nothing ticked, or a week if your training goal leaves days free, Today asks <b>What kept you away?</b> You can open it yourself: <i>Change today</i>, then <i>Been away, ill or hurt</i>. If you kept sprinting and lifting heavy every week, you carry on. Otherwise you ease back by how long you were away: one Lighter day after 5–13 days, a week at 50% of the sets and one at 70% after 2–3 weeks, and four weeks at 50, 70, 80 and 90% after longer. Not answering eases you back too.</p>
       <p><b>Hard work comes back last.</b> Hard cuts, jumps and hard intervals return in week 4 of four, or after a two-week return, and all-out sprints when it is over. Build's harder jumps wait until easing back is over. After 8 weeks or more away, they and Advanced's reactive jumps also wait for a clean landing check at least three weeks after coming back, with the box drills in Advanced.</p>
       <p><b>Ill</b> means one Easy day, then one Lighter day. <b>Injured,</b> a pain check-in, or clearing a limit on your legs means hard cuts, jumps and all-out sprints wait until your accelerations are pain-free and ticked. Throwing builds up again too: after an injury, pain anywhere but the hip, leg or foot, or clearing a limit on throwing, pushing or pulling, hard throwing waits for one easy throwing day you tick, and the full amounts for five.</p>
       <p>A week counts once you have trained on two days, so tick what you do. Practices you don't tick can't end two weeks away or an illness: tick your warm-up. Tapped the wrong answer? <i>Change what kept you away</i> corrects it.</p>
@@ -127,12 +127,12 @@ export function renderHowItWorks(){
       <p><b>Barbells stop without a full gym.</b> Back within a week, nothing changes. After a longer break they come back on a Monday with a light week, but not in a week with a tournament, or while you rest up for one. After four weeks or more they start again with four easy weeks, because your body has lost some of what it was used to. Advanced's own lifts then come after at least eight weeks with barbells.</p>
     </div>
     <div class="hp-ref-card">
-      <h3>No Gym? No Field? Something Hurts?</h3>
-      <p>Tap ${icon('arrows-exchange', 's')} in a day header and pick what is in the way. Tap your choice again to undo it.</p>
+      <h3>When a Day Is Different</h3>
+      <p>Tap <i>Change today</i> on Today, or a day's button in <i>Plan</i>, and open the row that fits. Your answer saves by itself. A message offers to undo it for 8 seconds, unless you tick something or change the day again. Later, tap a choice again to take it back.</p>
       <p><b>No gym:</b> the day keeps its lifts, with dumbbells or with your bodyweight and a loaded backpack. Or lift another day, if a safe one is free that week.</p>
       <p><b>No field:</b> the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, the field work you have left comes off and isn't moved.</p>
-      <p><b>Something hurts:</b> today it opens the check-in, and on a later day the injury limits.</p>
-      <p><b>Something else:</b> swap the day's main work for another kind. What comes off goes on another day if one is safe; if it can't fit, the week says so. A lift you swap in is one of the week's lifts, so it is offered only while the week has one left and none is next door. A day you have started, or that is over, keeps its work. Game and practice days have nothing to swap: the session is the training.</p>
+      <p><b>Something hurts:</b> <i>Just today</i> opens the check-in, and <i>Until it is better</i> your injury limits, which count from today.</p>
+      <p><b>Something else instead:</b> swap the day's main work for another kind. What comes off goes on another day if one is safe; if it can't fit, the week says so. A lift you swap in is one of the week's lifts, so it is offered only while the week has one left and none is next door. A day you have started, or that is over, keeps its work. Game and practice days have nothing to swap: the session is the training.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Kinds of Day</h3>

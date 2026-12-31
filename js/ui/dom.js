@@ -52,6 +52,15 @@ export function toast(msg, kind, ms, onTap){
   setTimeout(remove, ms || (kind === 'error' ? 7000 : 3500));
   return remove;
 }
+// A message that takes a change back. Only the last change can be undone, so a newer one replaces it.
+const UNDO_FOR = 8000;   // ms
+let dropOffer = null;
+// Also for a change that offers nothing: the message on the screen is about an older one.
+export function dropUndo(){ if(dropOffer) dropOffer(); dropOffer = null; }
+export function offerUndo(said, undo){
+  dropUndo();
+  dropOffer = toast(said + '. Tap here to undo.', 'success', UNDO_FOR, undo);
+}
 export function choose(title, bodyHtml, options){
   return new Promise(resolve=>{
     const m = $('#hp-choice-modal');

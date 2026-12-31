@@ -222,8 +222,7 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **One question at a time** waits in a line under the card, such as when your season is.
   Tap it when you have a moment.
 - **Once the workout is done,** the check-in and **Change today** are gone from here. On a practice, game or pickup day that is after the work that follows it, or once you say how hard it was. To put something right, use Plan. If something hurts later, tap **Set limits** beside "Does anything hurt now?", and tomorrow's workout changes.
-- **Change today,** the last row of the card, has **Mark all done**, for a day you did without the app, swaps, what kind of day it
-  is, injury limits and time away.
+- **Change today,** the last row of the card, asks what's different today: no gym or no field, something hurts, time away, the kind of day, or other work instead. Beside it is what you have set, such as "Dumbbells only". It also has **Mark all done**, for a day you did without the app. See [Day controls](#day-controls).
 - **Tomorrow** shows what kind of day comes next, which pillars are in it and how long it takes.
 
 The tap that finishes the day fills the screen for a moment: the disc lands, and the number of
@@ -537,17 +536,21 @@ Each day header has these buttons:
 | Button | Does |
 |---|---|
 | **Pulse line, or a check mark** | Check-in: how you feel and how sore you are. The check mark means logged. |
-| **Two arrows** | Can't do the day as planned? Say what's in the way: see below. |
-| **Training ▾** (or Practice, Game, Day off) | Change what kind of day it is, and how hard a practice or game is. Chosen by mistake? Change it back: a day you had started, kept or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. The same goes for a swap. |
+| **Training ▾** (or Practice, Game, Day off) | Opens **Change this day**, the same sheet as **Change today** on Today. The button also says what else you have set, such as "Training, no field". |
 
-The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows a lock. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
+The sheet has a row for each thing that can be different, and only the rows that apply to the day. Tap a row to see its answers. Your answer saves by itself, and *Tap here to undo* shows for 8 seconds. If you tick something or change the day again first, the day stays as it is.
 
-**No gym or no field?** Tap the two arrows in Plan, or **Change today** on Today, and pick what fits. Tap your choice again to undo it.
+**Kind of day:** Training, Practice, Game or Day off. A practice or game also asks how hard it is. Chosen by mistake? Change it back: a day you had started, kept or finished has the same workout. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after. The same goes for a swap.
+
+**Keep this workout** is for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows a lock. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
+
+In the other rows, tap a choice again to take it back:
 
 - **No gym:** *Dumbbells only* or *No equipment* keeps the day's lifts, in versions you can do. *Lift another day* moves them if a safe day is free that week.
 - **No field:** the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, what's left of the field work comes off and isn't moved.
-- **Something hurts:** opens today's check-in. For a later day it opens the injury limits.
-- **Something else:** swap the day's main work for another kind. What comes off goes on another day that week if one is safe. A lift you swap in counts as one of the week's lifts, so it is offered only while the week has one left and there is none the day before or after. You can't swap a day that is over or that you have started, or a game or practice day, where the session is the training.
+- **Something hurts:** *Just today* opens today's check-in, and *Until it is better* opens your injury limits. Other days have only the limits, which count from today.
+- **Been away, ill or hurt:** see [Coming back after time away](#coming-back-after-time-away). Only on today.
+- **Something else instead:** swap the day's main work for another kind. What comes off goes on another day that week if one is safe. A lift you swap in counts as one of the week's lifts, so it is offered only while the week has one left and there is none the day before or after. You can't swap a day that is over or that you have started, or a game or practice day, where the session is the training.
 
 **Mark days off explicitly.** A day you simply ignore is recorded as a *missed
 session*, which pulls next week's volume down. A day marked off is understood as
@@ -634,7 +637,7 @@ you never need to log anything to get your full session.
 ## Coming back after time away
 
 After five days with nothing ticked, or a week if your [training goal](#training-goal) leaves
-days free, Today asks **What kept you away?** You can also open it yourself: **Change today**, then **Been away, ill or hurt?**
+days free, Today asks **What kept you away?** You can also open it yourself: **Change today**, then **Been away, ill or hurt**.
 
 | Your answer | What happens |
 |---|---|
