@@ -163,6 +163,8 @@ On 2026-12-31 ([points 33 to 36](../specs/screen-map.md#owner-feedback-to-addres
 
 **Left as it is:** a check-in that takes out the last thing still to do also ends the day, so its row goes. *Undo* shows for 8 seconds, and *Plan* has the check-in after that. Someone who feels ill after the workout also checks in from *Plan*.
 
+**After that look,** every setting still paused the owner's music. *Mix with my music* is gone, because it doesn't do that on a real iPhone, and *Rest alert* has a beep or no beep. *No beep* asks the phone for no sound at all, which a test and a recording check.
+
 ## Tests
 
 - **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.

@@ -246,8 +246,8 @@ with a tick for each.
   **Go** until you have done the next set. Android phones also vibrate. **+30 s** and **Skip rest** change
   it. If you did the sets without the phone, tap the path at the top, then the button under the list.
 - **The beep also plays while your phone is on silent,** but it stops your music, and an iPhone doesn't start it again by itself.
-  To train with music, open *You*, then **Rest alert**. **Mix with my music** beeps over it, but is quiet on silent. **No beep** covers the
-  whole screen with **Go** instead. **Test rest sound** there shows what your choice does, and offers a second way if you hear nothing.
+  To train with music, open *You*, then **Rest alert**, and pick **No beep**: then the whole screen says **Go** instead.
+  **Test rest sound** there shows what your choice does, and offers a second way if you hear nothing.
   Starting a rest makes no sound, and no alert comes while the phone is locked.
 - **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish exercise**. Do more only while you are fresh.
 - **After a lift's last set** it asks what you lifted, filled in from last time. **Save** it or **Skip**.

@@ -226,7 +226,7 @@ const SCREENS = [
   { name: 'you-sound', go: you('sound') },
   { name: 'you-sound-no-beep', go: steps(you('sound'), tap('[data-sound="off"]')) },
   { name: 'rest-over-no-beep', go: steps(you('sound'), tap('[data-sound="off"]'), page => page.evaluate(async () => (await import('./js/ui/rest-timer.js')).startRest(1, 'Goblet Squat')), async page => page.clock.setFixedTime(await page.evaluate(() => Date.now() + 1200)), page => page.waitForSelector('.cover')) },
-  { name: 'you-sound-tested', go: steps(you('sound'), tap('[data-sound="over"]'), tap('#rest-sound-test'), page => page.waitForSelector('#rest-sound-other:not([hidden])')) },
+  { name: 'you-sound-tested', go: steps(you('sound'), tap('#rest-sound-test'), page => page.waitForSelector('#rest-sound-other:not([hidden])')) },
   { name: 'you-guide', go: you('guide') },
   { name: 'exercise-lift', sheet: true, go: steps(open('orange'), how) },
   { name: 'exercise-swaps', sheet: true, go: steps(open('orange'), how, toEnd) },
