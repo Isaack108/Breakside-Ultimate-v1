@@ -119,6 +119,16 @@ test('nor on the day an injury limit is set or raised, but an older one changes 
   assert.equal(raised.end(), 'plain');
 });
 
+test('a limit that was set today and taken away again was a mis-tap, so the day is celebrated', async () => {
+  const day = await dayOf(TODAY);
+  await day.app.setLimits({ areas: { speed: 'skip' }, skipEx: ['o4'], note: '' });
+  assert.equal(day.end(), 'plain');
+  await day.app.setLimits({ areas: { speed: 'skip' }, skipEx: [], note: '' });
+  assert.equal(day.end(), 'plain', 'with one of them left');
+  await day.app.setLimits({ areas: {}, skipEx: [], note: '' });
+  assert.equal(day.end(), 'done');
+});
+
 test('nothing before the last tick, on a practice, game or pickup before it says how hard that was, or on rest and other days', async () => {
   const day = await dayOf(TODAY);
   assert.equal(day.app.call('dayEnd', day.d, day.rows.map((r, i) => ({ ...r, checked: i > 0 }))), '');

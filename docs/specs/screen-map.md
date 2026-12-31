@@ -91,6 +91,7 @@ Given on 2026-12-31, about PR 16's preview:
 |---|---|---|
 | 40 | **The confetti and the disc don't come any more** after finishing a workout | 16 |
 | 41 | **A game that is marked as played has to be easy to take back** | 16 |
+| 42 | **After setting an injury and removing every one, the animation still has to play** | 16 |
 
 **No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. PR 16 built the day pages, which the old calendar in Plan opens too until PR 17.
 

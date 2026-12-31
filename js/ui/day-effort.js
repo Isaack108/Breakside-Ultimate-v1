@@ -19,10 +19,15 @@ let openOn = null;   // the day whose row was opened by a tap
 export const openEffort = dateStr => { openOn = dateStr; };
 
 export async function saveEffort(dateStr, value){
-  // Cleared, it isn't asked for again.
-  if(value == null && dateStr === todayStr) skipEffort();
   readinessCache[dateStr] = Object.assign({}, readinessCache[dateStr] || DEFAULT_READINESS, { sessionRpe: value });
   await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
+}
+
+// *Clear*: today's isn't asked for again. An answer taken back with its number or the practice's circle was more likely a
+// mis-tap, so it is asked for once the day is done.
+export async function clearEffort(dateStr){
+  if(dateStr === todayStr) skipEffort();
+  await saveEffort(dateStr, null);
 }
 
 // The question asks for itself once nothing is left to do, with a way past it. `ended` is whether the day is.
@@ -56,7 +61,7 @@ export function wireEffort(el, d, rows, redraw){
   };
   if(line) line.onclick = async e=>{ if(tappedThrough(e)) return; ignoreNextTap(e); openOn = openOn === d.dateStr ? null : d.dateStr; await redraw(); };
   if(skip) skip.onclick = e=>done(e, skipEffort);
-  if(clear) clear.onclick = e=>done(e, ()=>saveEffort(d.dateStr, null));
+  if(clear) clear.onclick = e=>done(e, ()=>clearEffort(d.dateStr));
   $$('[data-effort]', box).forEach(b=>{
     b.onclick = e=>done(e, async ()=>{
       buzz('tick');

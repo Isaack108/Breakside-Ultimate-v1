@@ -117,6 +117,46 @@ test('the warm-up is not asked about after stopping, on an Easy day, or for some
   }
 });
 
+test('a practice added after the day\'s training is not asked about before it was played', async () => {
+  const app = await open();
+  await app.tick(DAY, r => r.color !== 'green');
+  await app.setGame(DAY, 3, 'practice');
+  const { d, rows } = await today(app);
+  assert.deepEqual(app.call('untickedWarmUp', d, rows), []);
+  assert.doesNotMatch(await screen(app), /day-warmed/);
+});
+
+test('landings are named when the tap ticks them too, because they count for harder jumps', async () => {
+  const app = await open();
+  await app.setGame(DAY, 3, 'practice');
+  const { after } = await split(app);
+  await app.tick(DAY, r => after.includes(r.slotKey));
+  await answer(app, 7);
+  const { d, rows } = await today(app);
+  assert.ok(app.call('untickedWarmUp', d, rows).some(r => r.catKey === app.get('LANDING_CAT')));
+  assert.match(await screen(app), /Did you do the warm-up and the landings\?/);
+});
+
+test('a game whose whole warm-up was skipped because it hurts ends plainly', async () => {
+  const app = await open();
+  await app.setGame(DAY, 4, 'game');
+  const { before, rows } = await split(app);
+  app.call('skipToday', rows.filter(r => before.includes(r.slotKey)));
+  await answer(app, 7);
+  assert.equal(await end(app), 'plain');
+  assert.match(await screen(app), /Does anything hurt now\?/);
+});
+
+test('an answer taken back is asked for again once the day is done', async () => {
+  const app = await open();
+  await app.setGame(DAY, 3, 'practice');
+  await answer(app, 7);
+  await answer(app, null);
+  await app.tick(DAY, r => r.color !== 'green');
+  assert.equal(await end(app), 'done');
+  assert.match(await screen(app), /id="effort-skip"/);
+});
+
 test('the circle of today\'s practice or game can be tapped, and no other day\'s', async () => {
   const app = await open(), next = add(DAY, 1), list = async date => { const { d, rows } = await today(app, date); return app.list(d, rows); };
   for(const date of [DAY, next]) await app.setGame(date, 4, 'game');
@@ -213,7 +253,7 @@ test('an answer is one whole number, shows on its row, and can be changed or cle
   assert.match(row, /How hard was that\? 7 of 10/);
   await answer(app, 4);
   assert.equal(saved(app).sessionRpe, 4);
-  await answer(app, null);
+  await app.call('clearEffort', DAY);
   assert.equal(saved(app).sessionRpe, null);
   assert.match(words(await screen(app)), /How hard was that\? Add/, 'and it isn\'t asked again');
 });

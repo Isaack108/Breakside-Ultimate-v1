@@ -526,6 +526,12 @@ check('a game whose warm-up was never ticked is finished by one tap, with the fi
   await center(page, '#day-warmed'); await page.click('#day-warmed'); await page.waitForSelector(FINISH); await page.waitForSelector('.confetti'); await settle(page); is(await page.textContent('.day-title:visible'), 'Game day done', 'the title');
   await sleep(400); await center(page, CIRCLE); await page.click(CIRCLE); await settle(page); is(await page.textContent('.day-title:visible'), 'Game day', 'the title after a tap on the game'); is(await page.locator('#status-change').count(), 1, 'the number of ways to change the day after it');
 });
+check('limits that were set and cleared again today leave the finish', {}, async page => {
+  const limit = async pick => { await change(page, 'hurts'); await page.click('[data-pick="limits"]'); await page.waitForSelector('#hp-limits-modal.open'); await sleep(400); await page.click(pick); await page.click('#hp-limits-save'); await settle(page); await sleep(400); };
+  await limit('#hp-limits-modal [data-area="speed"][data-lv="skip"]'); is(await page.locator('[data-open-limits]:visible').count(), 1, 'the number of injury rows with a limit');
+  await limit('#hp-limits-clear'); is(await page.locator('[data-open-limits]:visible').count(), 0, 'the number of injury rows with none left');
+  await finishIt(page); await page.waitForSelector('.confetti'); await settle(page); is(await page.locator('.day-end').count(), 1, 'the number of teal blocks');
+});
 check('finishing today from its page in Plan is celebrated too, and the week shows it', {}, async page => {
   await allButOne(page);
   await openDay(page); await page.locator(BOX + '[aria-checked="false"]').first().click();

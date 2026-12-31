@@ -133,6 +133,7 @@ A fresh reviewer found eleven things and no lost data. All are fixed, each with 
 The owner liked the rest and named two things (points 40 and 41 in the [screen map](../specs/screen-map.md#owner-feedback-to-address)).
 
 - **No celebration.** It came on training days in every way to finish. It never came on a practice or game day that said how hard it was with its warm-up unticked: the game had its check, and the day stayed open. Now that day asks "Did you warm up?", and one tap finishes it. The warm-up is still never taken away by the answer.
+- **Nor after setting limits and clearing them all the same day** (point 42), which is what the owner had done. The app kept the date a limit was raised, so the day stayed plain. Now it counts only while a limit is left.
 - **A played game was hard to take back.** Only *Clear* inside the closed question did it, and *Change today* had gone. Now the circle and the number take it back, and *Change today* stays until the day is done.
 
 ## Docs

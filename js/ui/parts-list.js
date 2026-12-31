@@ -154,7 +154,7 @@ export function wireTick(el, act){
 // the answer back.
 async function tickSession(d, parts, redraw){
   const { dateStr } = d, was = effortOn(dateStr), name = d.session === 'game' ? 'game' : 'practice';
-  if(sessionOver(d, parts)){ toast('Work after the ' + name + ' is ticked or begun, so the ' + name + ' counts as played.', 'info'); return; }
+  if(was === null && sessionOver(d, parts)){ toast('Work after the ' + name + ' is ticked or begun, so the ' + name + ' counts as played.', 'info'); return; }
   buzz('tick');
   if(was === null){
     openEffort(dateStr);
@@ -165,7 +165,8 @@ async function tickSession(d, parts, redraw){
   openEffort(null);
   await saveEffort(dateStr, null);
   await redraw();
-  offerUndo((name === 'game' ? 'Game' : 'Practice') + ' unticked', async ()=>{
+  // Work after it that is ticked still says that it was played, so its circle stays.
+  offerUndo(sessionOver(d, parts) ? 'Answer taken back. The ' + name + ' still counts as played, because work after it is ticked' : (name === 'game' ? 'Game' : 'Practice') + ' unticked', async ()=>{
     if(effortOn(dateStr) !== null) return;   // answered again since
     await saveEffort(dateStr, was);
     await redraw();

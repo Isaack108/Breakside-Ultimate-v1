@@ -1,6 +1,6 @@
 // Which part of today comes next, and what it shows once nothing is left.
 import { dayState, levelSet } from '../engine/calendar.js';
-import { limits } from '../engine/limits.js';
+import { limits, limitsActive } from '../engine/limits.js';
 import { partsOf } from '../engine/parts.js';
 import { HAMSTRING_CAT } from '../engine/practice.js';
 import { hasSoreSpot, hasUpperSpot, isEasyScale, saidIll, saidPain } from '../engine/readiness.js';
@@ -48,7 +48,8 @@ export const endsPlain = d => {
   const said = readinessCache[d.dateStr], back = d.back;
   return saidPain(said) || saidIll(said) || hasSoreSpot(d) || hasUpperSpot(d) ||
     (!!back && !!(back.hurt || back.ill || back.level || back.weeks)) || (d.dateStr === todayStr && !!hurtToday()) ||
-    limits().since === d.dateStr || settings.limitsRaisedOn === d.dateStr;
+    // Taken away again with none left, it was a mis-tap.
+    (limitsActive() && (limits().since === d.dateStr || settings.limitsRaisedOn === d.dateStr));
 };
 
 // ---------- sets done ----------
@@ -121,7 +122,7 @@ export function isDayOver(d, rows){
   const left = aroundIt(parts).filter(p=>isAsked(d, p)), before = parts.filter(isBeforeSession);
   if((d.session || kindOfDay(d) === 'pickup') && (readinessCache[d.dateStr] || {}).sessionRpe != null){
     // An answer alone may be a mis-tap, or from before the practice was added. It never takes the warm-up away.
-    return left.every(isBeforeSession) && (!before.length || before.some(p=>p.done));
+    return left.every(isBeforeSession) && (!left.length || !before.length || before.some(p=>p.done));
   }
   return sessionOver(d, parts) && !left.length && before.some(p=>p.done);
 }
@@ -130,7 +131,8 @@ export function isDayOver(d, rows){
 // back to tick it by itself, so Today asks. [] when there is nothing to ask.
 export function untickedWarmUp(d, rows){
   const parts = partsOf(d, rows), warmUp = parts.filter(isBeforeSession), left = aroundIt(parts).filter(p=>isAsked(d, p));
-  const played = sessionOver(d, parts) || (readinessCache[d.dateStr] || {}).sessionRpe != null;
+  // Only the answer says so here: lifts ticked in the morning may be from before tonight's practice was added.
+  const played = (readinessCache[d.dateStr] || {}).sessionRpe != null;
   return played && !isTrainingToday(d) && asksForWork(d) && !warmUp.some(p=>p.done) && left.length && left.every(isBeforeSession) ? left.flatMap(p=>p.rows.filter(r=>!isSkippedToday(d, r))) : [];
 }
 

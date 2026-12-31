@@ -229,7 +229,7 @@ The tap that finishes the day fills the screen for a moment: the disc lands, and
 exercises you did is as large as it goes. Then it becomes the block at the top of Today, under a title such as
 "Strength day done", and confetti comes out of the disc. A tap ends it sooner. After pain, illness or a sore spot, while
 easing back after time away, when you skipped something because it hurt, or on the day you set or raise an
-injury limit, there is only a plain line, such as "You did 5 exercises."
+injury limit (unless you clear them all again), there is only a plain line, such as "You did 5 exercises."
 
 **How hard was that?** opens under it: tap a number from 1, easy, to 10, all out, for the whole day together, or **Skip**.
 Tap the row later to change or clear it. You can also answer before the day is finished, or on a past day. On a

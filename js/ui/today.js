@@ -4,6 +4,7 @@ import { addDays, esc, mondayOf, parseISODate } from '../util.js';
 import { metaGet, metaSet } from '../storage/local.js';
 import { activities, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
 import { practiceNotes, sessionName } from '../engine/check-in.js';
+import { LANDING_CAT } from '../engine/landing.js';
 import { adviceFor, lowWeeksAdvice, saidPain } from '../engine/readiness.js';
 import { throwsWait, tookThrowsNote } from '../engine/throwing.js';
 import { annotateRows, changeDay, loadWeekData, tickRows } from '../engine/week.js';
@@ -132,7 +133,7 @@ export async function renderDay(){
   const noticeHtml = isToday ? noticeSlotHtml(notices) : '';
   const effortPart = part(['effort', askEffort && effortHtml(d, end)]), laterHtml = part(['hurts-later', over ? hurtsLaterHtml() : '']);
   // The tap that finishes a day whose warm-up was done and never ticked.
-  const warmUp = isToday ? untickedWarmUp(d, rows) : [], warmPart = part(['warm-up-done', warmUp.length ? '<div class="ask-line"><span>Did you warm up?</span><button type="button" class="button" id="day-warmed">Mark it done</button></div>' : '']);
+  const warmUp = isToday ? untickedWarmUp(d, rows) : [], warmPart = part(['warm-up-done', warmUp.length ? '<div class="ask-line"><span>' + (warmUp.some(r=>r.catKey === LANDING_CAT) ? 'Did you do the warm-up and the landings?' : 'Did you warm up?') + '</span><button type="button" class="button" id="day-warmed">Mark it done</button></div>' : '']);
   const awayCard = isToday ? timeAwayCardHtml() : '', awayFirst = !!awayCard && !urgent && restComesFirst(d), undo = kind === 'off' && dateStr >= todayStr, ways = parts.length || ahead || d.session;
   // In the *Change today* sheet: beside the main button it would look like another of it.
   const canMarkAll = rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0;
