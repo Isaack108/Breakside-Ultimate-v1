@@ -110,6 +110,24 @@ Ran once, on six pictures. "Matches the target: nearly." What came of it:
 | Ragged buttons, with *Clear them all* among them | Equal widths, with *Clear them all* apart as a link |
 | *Edit games and practices* is the first thing seen | **Not changed.** The screen map makes it the main button, and each screen has one, in teal |
 
+## Change review
+
+A fresh reviewer found eleven things and no lost data. All are fixed, each with a test unless it says otherwise.
+
+| Finding | Result |
+|---|---|
+| Someone back from time away reads "Full week. Nothing is left out." | "Easing back in", with the share of the sets, that hard work waits, and to tick what they do. A week with a low check-in doesn't say it either |
+| *Clear them all* could turn a game that was played into a workout, when only its warm-up or effort was logged. Repeating a week could change today | Both count as begun, and repeating starts tomorrow |
+| "Only if you are better" and "Stopped" were cut off in a tournament of several days, and missing in the next week for someone ill on a Sunday | They come before the event's name, and next week looks at today |
+| "This week is like that already" when a day was only skipped | "Days that are over or begun stay as they are" |
+| Closing a reasons sheet in Plan lost the keyboard's place | The week's rows have ids of their own. Checked in the browser |
+| Ill and hurt at once showed only one list of advice | Both, each line once |
+| The guide still said *Open this day* | "Tap a day in *Plan*" (no test) |
+| At midnight on a Sunday an open edit page moved to the next week | An open page keeps its week |
+| Tests for notes in the list also accepted them in a sheet | `app.list` in `tests/load-app.js` is only the list. All of them pass with it |
+| A tournament added here wasn't in the month's list until a reload | It is redrawn (no test) |
+| `turnTo` failed with no page open | It does nothing |
+
 ## Docs
 
 README, the in-app guide, `docs/decisions.md`, the screen map, the roadmap and `CLAUDE.md`.

@@ -31,7 +31,7 @@ const datesWith = (w, test) => w.days.filter(d => w.rowsByDate[d.dateStr].some(t
 const hardDays = w => datesWith(w, r => HARD.includes(r.ex.id));
 const armDays = w => datesWith(w, r => r.catKey === ARM);
 const throwingOn = (w, date) => w.rowsByDate[date].filter(isThrowing);
-const html = (app, w, date) => app.page(day(w, date), w.rowsByDate[date]);
+const html = (app, w, date) => app.list(day(w, date), w.rowsByDate[date]);
 const UPPER = { feel: 4, freshness: 3, soreWhere: 'upper' };
 
 // ---------- the whole schedule ----------

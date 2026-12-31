@@ -696,6 +696,16 @@ check('the season question goes to its page, or away', {}, async page => {
   await page.click('.prompt [data-season-open]'); await settle(page); is(await at(page), 'season', 'the page');
   await page.click('#back'); await settle(page); await page.click('.prompt [data-season-later]'); await settle(page); is(await page.locator('.prompt').count(), 0, 'the number of questions');
 });
+check('closing the reasons in Plan gives the keyboard back, on the week and on a day', { 'readiness:2026-03-11': { logged: true, feel: 2, freshness: 2, soreWhere: 'leg' } }, async page => {
+  const closes = async (opener, id) => {
+    await page.focus(opener); await page.keyboard.press('Enter'); await settle(page);
+    is(await page.locator('#why-sheet.open').count(), 1, 'the number of sheets open'); await page.keyboard.press('Escape'); await settle(page);
+    is(await page.evaluate(() => { const at = document.activeElement; return at.dataset.why + (at.closest('.screen.active') ? '' : ', on a hidden screen'); }), id, 'what the keyboard is on after');
+  };
+  await page.click('#tab-plan'); await settle(page); await closes('#plan-week [data-why]', 'week-level');
+  await page.click('#week-2026-03-11'); await settle(page); await closes('#panel-date [data-why="level"]', 'level');
+});
+
 check('a check-in saved in Plan shows on Today', {}, async page => {
   await openDay(page);
   await page.click(CHECK_IN); await page.click('#hp-readiness-body [data-q="feel"][data-v="5"]'); await page.click('#hp-readiness-body [data-q="freshness"][data-v="5"]'); await CLOSED(page); await settle(page);
@@ -906,7 +916,7 @@ const pageNow = page => page.evaluate(() => {
   copy.querySelectorAll('[style]').forEach(el => el.setAttribute('style', el.getAttribute('style').replace(/[\s;]/g, '')));
   copy.querySelectorAll('[class]').forEach(el => { el.classList.remove('just-ticked', 'just-unticked', 'just-swapped', 'just-resized', 'just-opened', 'just-closed', 'arriving', 'sliding'); });
   ['class', 'style'].forEach(a => copy.querySelectorAll('[' + a + '=""]').forEach(el => el.removeAttribute(a)));
-  return copy.innerHTML;
+  return copy.innerHTML.replace(/\bev_\d+/g, 'ev');   // an event's id is the time it was added
 });
 async function take(name, still, out){
   const { context, page } = await open({ still, record: true }), seen = [];

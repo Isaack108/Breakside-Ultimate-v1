@@ -7,10 +7,11 @@ import { goalLimits, goalOn, GOALS } from '../engine/goals.js';
 import { effortDrops, onBarbells } from '../engine/lifting.js';
 import { limitsActive } from '../engine/limits.js';
 import { partsOf } from '../engine/parts.js';
-import { isEasyScale } from '../engine/readiness.js';
+import { changesDay, hasUpperSpot, isEasyScale } from '../engine/readiness.js';
 import { scoreOn } from '../engine/scoring.js';
 import { seasonNow } from '../engine/season.js';
 import { LAST_LIFT_DAY } from '../engine/taper.js';
+import { returnProgress } from '../engine/time-away.js';
 import { dayEnd, hasStopped, isSkippedToday, kindOfDay, restComesFirst, tickedIn } from './day-end.js';
 import { dayLevel } from './day-level.js';
 import { dayLine, dayTitle, leadPillars } from './day-words.js';
@@ -36,9 +37,13 @@ export function weekLevel(week){
   const { days, unplaced, targets, heavyWeek, openDayCount, offDayRatio, offDayCount, missedDays, missedInfo, phase, progWeek, deload, taperFor, lowWeeks, minLifts } = week;
   const monday = days[0].dateStr, post = phase === 'postseason', easing = offDayRatio > 0.4 && !post && !deload, left = unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill > 0;
   const season = seasonNow(monday), goal = GOALS.find(g=>g.key === goalOn(monday)), plays = days.some(d=>d.session), practiceAhead = days.some(d=>d.session === 'practice' && d.dateStr >= todayStr), limited = limitsActive() && days[6].dateStr >= todayStr;
+  // Easing back after time away: the day from today on that says how far along it is, or the last one of a week that is over.
+  const eased = days.map(d=>({ ...d.back, on: d.dateStr })).filter(b=>(b.weeks || b.level) && !b.post), back = eased.find(b=>b.on >= todayStr) || eased[eased.length - 1];
   const why = (applies, words, says, para, does = '') => applies ? { words, says, para, does } : null;
   const reasons = [
     why(post, 'After your season', 'One light lift and easy aerobic work.', postSeasonNote()),
+    why(back, 'Easing back in', (back || {}).weeks ? 'About ' + Math.round(back.share * 100) + '% of the sets, and lighter weights' + (back.hard ? '.' : '. Hard work waits.') : 'The first days back are smaller.', returnProgress(back).join(' '),
+      (back || {}).weeks ? 'Tick what you do, so the plan moves on.' : ''),
     why(taperFor, 'Resting up', 'About half the sets before ' + (taperFor || {}).name + '.', 'Resting up for ' + (taperFor || {}).name + ': about half the sets at the same weight and speed, and practices are the conditioning. ' +
       'Lifts stop ' + LAST_LIFT_DAY + ' days before.', practiceAhead ? 'Ask your captain to shorten practice, and don\'t add sessions.' : 'Don\'t add sessions.'),
     why(deload, 'Lighter week', effortDrops(monday) ? 'About half the sets, and lifts stop with 3-4 reps left.' : 'About half the sets, at your usual weights.',
@@ -57,7 +62,7 @@ export function weekLevel(week){
     why(heavyWeek && !post && openDayCount >= 4, 'Full week', 'Some extra work is left out, so that hard days stay apart.',
       'Some work was left out. Fitting it in would have meant hard days too close together (lifting the day before sprints, or lifts on two days in a row), a session that is too long or a third conditioning day. Your minimum lifts and speed session are kept.')
   ].filter(Boolean);
-  const first = reasons[0] || { words: 'Full week', says: plays ? 'Planned around your games and practices.' : 'Nothing is left out.' };
+  const first = reasons[0] || { words: 'Full week', says: days.some(d=>changesDay(d) || hasUpperSpot(d)) ? 'Full, except where a check-in took work out.' : plays ? 'Planned around your games and practices.' : 'Nothing is left out.' };
   const rest = days.filter(d=>d.isRest && !d.status.isOff).map(d=>d.day), split = days.some(d=>d.speedPart);
   const lifts = minLifts > 0 ? 'at least ' + plural(minLifts, 'lift') : '', speed = targets.redTarget > 0 ? 'one speed session' : '';
   const kept = post || taperFor || !(lifts || speed) ? '' : ('Kept every week: ' + [lifts, speed].filter(Boolean).join(' and ') + '.') + (lifts && speed ? '' : lifts ? ' Your limits leave no speed work.' : ' Your limits leave no lifting.') + (speed && split ? ' This week the speed session is split over two short days.' : '');
@@ -96,7 +101,9 @@ export function dayInWords(d, rows, ifBetter = false){
   const hard = level && !past && !done && !ifBetter && !unwell && !isEasyScale(d.readinessScale.scale) ? GAME_LEVELS[level].abbr + ' intensity' : '';
   // For someone ill or hurt that is the day. Its own name is for work they shouldn't do.
   const name = dayTitle(d, rows), rests = today && !done && restComesFirst(d) && !hasStopped(d) && NO_TRAINING.indexOf(kind) < 0;
-  const says = rests ? (kind === 'session' || kind === 'pickup' ? name : '') : [kind === 'event' ? event.name : '', days, hard, state, changesInWords(dateStr)].filter(Boolean).slice(0, 2).map((t, i)=>i && t !== (event || {}).name ? small(t) : t).join(', ');
+  // Over a tournament of several days there is room for one thing beside its name, and this is it.
+  const first = ifBetter || (!done && today && kind === 'event' && (restComesFirst(d) || hasStopped(d)));
+  const says = first ? [ifBetter ? state : hasStopped(d) ? 'Stopped' : 'Rest first', kind === 'event' ? event.name : ''].filter(Boolean).join(', ') : rests ? (kind === 'session' || kind === 'pickup' ? name : '') : [kind === 'event' ? event.name : '', days, hard, state, changesInWords(dateStr)].filter(Boolean).slice(0, 2).map((t, i)=>i && t !== (event || {}).name ? small(t) : t).join(', ');
   const minutes = (dayLine(d, rows, parts).strong.match(/^About (\d+) min$/) || [])[1];
   const asked = rows.filter(r=>!isSkippedToday(d, r)).length;
   const number = unwell ? ['', ''] : ticked ? [String(ticked), ticked < asked ? 'of ' + asked + ' done' : 'done'] : past || ifBetter || NO_TRAINING.indexOf(kind) >= 0 || !minutes ? ['', ''] : [(d.session ? '+' : '') + minutes, 'min'];

@@ -16,7 +16,6 @@ import { caution, cautionList, icon, pillarIcon } from './icons.js';
 import { watch } from './motion.js';
 import { openPage } from './panels.js';
 import { checkRest } from './player.js';
-import { adviceHtml } from './readiness.js';
 import { dropSheet, openSheet } from './sheet.js';
 import { statusCardHtml, weekRows } from './status-card.js';
 import { setWeekAnchor, weekAnchor } from './view.js';
@@ -39,21 +38,30 @@ const tallyHtml = tally => '<div class="tally"><span class="quiet">Exercises don
 
 // What someone must do, or not do, today: the same as Today says, and in sight here too.
 function adviceToday(d, stored){
-  const said = checkInAdvice(stored).length ? adviceHtml(stored) : '', why = ((settings.timeAway || {})[todayStr] || {}).why;
-  return (said || (hasStopped(d) ? cautionList(adviceFor('pain')) : cautionList(adviceFor(why === 'injured' ? 'pain' : why)))) +
+  // Someone can be ill and hurt. The two lists share lines, which show once.
+  const { why } = (settings.timeAway || {})[todayStr] || {}, advice = [checkInAdvice(stored), hasStopped(d) ? adviceFor('pain') : [], adviceFor(why === 'injured' ? 'pain' : why)].flat();
+  return cautionList(Array.from(new Set(advice))) +
     practiceNotes(d, restComesFirst(d)).filter(n=>n.safety).map(n=>caution('<b>' + esc([n.does, n.more].filter(Boolean).join(' ')) + '</b>')).join('') +
     returnWaits(d.back).map(n=>caution(esc(n))).join('') + (tookThrowsNote(d) && throwsWait(d) ? caution(tookThrowsNote(d)) : '');
+}
+
+// The first day with work after one that someone ill or hurt should rest on. From a Sunday that is in the week after it.
+async function lookFirst({ days }, rowsByDate){
+  if(days[6].dateStr <= todayStr || days[0].dateStr > addDays(todayStr, 7)) return null;
+  const own = await loadWeekData(mondayOf(todayStr)), now = own.week.days.find(d=>d.dateStr === todayStr);
+  if(!restComesFirst(now) && !hasStopped(now)) return null;
+  return days[0].dateStr > todayStr && nextWorkDay(own.week.days, own.rowsByDate) ? null : nextWorkDay(days, rowsByDate);
 }
 
 let drawnWeek = null;   // the week on screen, so that another one slides in from its side
 export async function renderDays(){
   const el = $('#plan-week'), monday = weekAnchor;
   const { dates, week, rowsByDate } = await loadWeekData(monday);
-  if(monday !== weekAnchor) return;   // another one was asked for meanwhile
   const { days } = week, now = days.find(d=>d.dateStr === todayStr);
   days.forEach(d=>annotateRows(d, rowsByDate[d.dateStr] || []));
   const level = weekLevel(week), low = dates[6] >= todayStr ? week.lowWeeks : 0, stored = readinessCache[todayStr] || {};
-  const unwell = !!now && (restComesFirst(now) || hasStopped(now)), ifBetter = unwell ? nextWorkDay(days, rowsByDate) : null;
+  const unwell = !!now && (restComesFirst(now) || hasStopped(now)), ifBetter = await lookFirst(week, rowsByDate);
+  if(monday !== weekAnchor) return;   // another one was asked for meanwhile
   const advice = (now ? adviceToday(now, stored) : '') + (lowWeeksAdvice(low) ? caution('<b>' + lowWeeksAdvice(low) + '</b>') : '');
 
   const advised = advice ? '<div class="day-safety' + (unwell ? ' urgent' : '') + '">' + advice + '</div>' : '';
@@ -66,7 +74,7 @@ export async function renderDays(){
     '<div class="day" data-turn="week"><div class="week-head"><h3 class="title-l" data-part="title">' + weekName(monday) + '</h3>' +
       // For someone ill or hurt it comes first, and nothing about catching up.
       (unwell ? advised : '') +
-      '<div>' + daySizeHtml({ strong: '', rest: level.says }, { words: level.words, paras: level.paras }) + (level.does && !unwell ? '<p class="does">' + esc(level.does) + '</p>' : '') + '</div>' +
+      '<div>' + daySizeHtml({ strong: '', rest: level.says }, { words: level.words, paras: level.paras }, 'week-level') + (level.does && !unwell ? '<p class="does">' + esc(level.does) + '</p>' : '') + '</div>' +
       (unwell ? '' : advised) +
       tallyHtml(weekTally(Object.values(rowsByDate).flat())) +
       statusCardHtml(weekRows(dates, low)) + '</div>' +

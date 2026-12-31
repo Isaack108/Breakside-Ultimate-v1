@@ -262,7 +262,7 @@ const SCREENS = [
   { name: 'plan-week-low-weeks', ...on('2026-03-12'), seed: { ...LOW_WEEKS, settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tab('plan') },
   { name: 'plan-week-practice-sore', ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } }, go: tab('plan') },
   { name: 'plan-week-stopped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-stop]'), settled, tab('plan')) },
-  { name: 'plan-week-reasons', sheet: true, go: tab('plan', tap('#plan-week [data-why="level"]')) },
+  { name: 'plan-week-reasons', sheet: true, go: tab('plan', tap('#plan-week [data-why="week-level"]')) },
   { name: 'plan-week-menu', sheet: true, go: tab('plan', tap('#week-more')) },
   { name: 'plan-week-clear', sheet: true, go: tab('plan', tap('#week-more'), settled, tap('#week-ask')) },
   { name: 'plan-day-today', go: dayOf('2026-03-11') },

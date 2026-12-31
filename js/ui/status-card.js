@@ -46,23 +46,23 @@ function changeRow(key, label, value, title, paras){
 }
 const sentences = text => text.split(/(?<=[.?]) (?=[A-Z])/);
 // `low` is how many low weeks this one follows.
-const lowWeeksRow = low => low ? changeRow('low-weeks', 'Conditioning', 'Less this week', 'Less conditioning this week', sentences(lowWeeksNote(low))) : null;
+const lowWeeksRow = (low, key = 'low-weeks') => low ? changeRow(key, 'Conditioning', 'Less this week', 'Less conditioning this week', sentences(lowWeeksNote(low))) : null;
 function changeRows(d, low){
   return [lowWeeksRow(low),
     tookHardNote(d) ? changeRow('hard', d.tookLate ? 'Tournament soon' : 'Speed', d.tookLate ? 'Less work' : 'Nothing hard', d.tookLate ? 'Less work before the tournament' : 'No hard sprints, cuts or jumps', [tookHardNote(d)]) : null,
     tookThrowsNote(d) && !throwsWait(d) ? changeRow('throws', 'Throwing', d.throwsOff === 'post' ? 'None' : 'Easier', d.throwsOff === 'post' ? 'No throwing' : 'Easier throws', [tookThrowsNote(d)]) : null];
 }
 // The limits are for today on, so no earlier day has the row.
-function injuryRow({ dateStr }){
+function injuryRow({ dateStr }, key = 'injury'){
   if(dateStr < todayStr || !limitsActive()) return null;
   const n = limitCount();
-  return { key: 'injury', mark: 'bandage', label: 'Injury', value: n + ' limit' + (n === 1 ? '' : 's'), opens: 'data-open-limits' };
+  return { key, mark: 'bandage', label: 'Injury', value: n + ' limit' + (n === 1 ? '' : 's'), opens: 'data-open-limits' };
 }
 const changeDayRow = d => ({ key: 'change', mark: 'calendar', label: changeWords(d.dateStr), value: changesInWords(d.dateStr) || 'Swap, rest', opens: 'data-change' });
 // `over` is once the day's workout is done: how the player feels and what to change no longer matter for it.
 export const statusRows = (d, stored, low, over) => [over ? null : checkInRow(d, stored || DEFAULT_READINESS), ...changeRows(d, low), injuryRow(d), over ? null : changeDayRow(d)].filter(Boolean);
-// For a whole week: only what isn't about one day.
-export const weekRows = (dates, low) => [lowWeeksRow(low), injuryRow({ dateStr: dates[6] })].filter(Boolean);
+// For a whole week: only what isn't about one day. A day's rows can be behind it, so these have their own ids.
+export const weekRows = (dates, low) => [lowWeeksRow(low, 'week-low'), injuryRow({ dateStr: dates[6] }, 'week-injury')].filter(Boolean);
 // What is left of it then. A strain often shows up hours later, and a limit protects tomorrow.
 export const hurtsLaterHtml = () => '<div class="hurts-later"><span class="quiet">Does anything hurt now?</span><button type="button" class="button" id="day-hurts" data-open-limits="later">Set limits</button></div>';
 

@@ -15,6 +15,7 @@ Decided 2026-12-31, in Phase 4's sixteenth pull request ([plan](plans/phase-4-we
 - **Next and Previous day replace the page,** so Back needs one tap however many days were looked at. It goes to the week of the day that is open.
 - **A day's page opened for today goes on being today's** after midnight and after a reload. One opened for any other day stays that day.
 - **How the week is has two or three words and one sentence,** such as "Lighter week. About half the sets, at your usual weights." The first reason that applies leads, and the info button has all of them, the season too.
+- **Easing back after time away leads,** before a taper or a season, because it says how much is safe now. The rest is with the reasons.
 - **What to do about it isn't behind the button:** "Ask your captain to shorten practice", "Add nothing", "Tick it late". The owner's point 4 is about explanations. Each shows only in a week with a day it is about.
 - **Safety stays in sight in the week:** advice for someone ill or hurt, a practice's cautions after a low check-in, what has to wait after time away, and "see a clinician" after low weeks. For someone who should rest it is right under the title, today is called "Rest first" with no minutes, and the next day with work says "Only if you are better".
 - **A practice after an Easy check-in has no intensity in the week.** "High intensity" beside "throw and walk through only" would be two instructions.
@@ -22,8 +23,8 @@ Decided 2026-12-31, in Phase 4's sixteenth pull request ([plan](plans/phase-4-we
 - **The tally shows only pillars with work that week.** It is the one sign of progress. The ring and "0 of 59 exercises" are gone.
 - **The week's card has only what is about the whole week:** less conditioning after low weeks, and the injury limits. The check-in and *Change today* are about one day, so they are on its page.
 - **Today's page in Plan keeps its check-in and *Change today* once the workout is done.** They go from the Today tab then, so this is where to put something right.
-- **What fills or clears a week offers *Undo* instead of asking first.** It takes back the whole week or nothing: once any of its days has changed, it says so and leaves the week as it is. Repeating a week for 4 or 8 weeks still asks first and has no *Undo*.
-- **None of them changes a day that is over or a workout that has begun.** Before, a preset could change a finished day, and with it that day's score.
+- **What fills or clears a week offers *Undo* instead of asking first.** It takes back the whole week or nothing: once any of its days has changed, it says so and leaves the week as it is. Repeating a week for 4 or 8 weeks still asks first, has no *Undo* and starts tomorrow.
+- **None of them changes a day that is over or a workout that has begun.** A ticked warm-up or a logged effort counts as begun, because the game may have been played. When a day was left alone for that, the message says so. Before, a preset could change a finished day, and with it that day's score.
 - ***Copy last week* is new.** It asks *Add* or *Replace* only when this week has other games already. Days off and tournaments aren't copied.
 - **Clearing a week's ticks is behind the dots,** and says first that swaps go too, that a past day's result can change and that it can't be undone.
 - **No swipe between days.** From the edge it is the phone's Back.

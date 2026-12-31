@@ -2,12 +2,13 @@
 // saves. What fills or clears the week can be undone.
 import { GAME_LEVELS } from '../data.js';
 import { addDays, dayOfWeekName, esc, formatShort, parseISODate, weekDates } from '../util.js';
-import { dateStatusCache, events, loadDateStatus, saveEvents, setEvents, todayStr } from '../storage/state.js';
+import { checklistCache, dateStatusCache, events, loadDateStatus, readinessCache, saveEvents, setEvents, todayStr } from '../storage/state.js';
 import { getEffectiveStatus } from '../engine/calendar.js';
 import { changeDay, isDayBegun, loadWeekData, putBack } from '../engine/week.js';
 import { dayAsItIs, isDayAs, undoDay } from './change-day.js';
 import { dayStateHtml, wireDayStates } from './day-state.js';
 import { $, $$, choose, dropUndo, offerUndo, toast } from './dom.js';
+import { renderEvents } from './events.js';
 import { watch } from './motion.js';
 import { goBack, rerenderActive } from './panels.js';
 import { weekAnchor } from './view.js';
@@ -29,7 +30,7 @@ export async function renderEditWeek(){
   el.innerHTML = '<div class="edit-week"><h2 class="title-m" tabindex="-1">Games and practices</h2><p>' + weekSpan(dates) + '. Training is planned around them.</p>' +
     dates.map(editDayHtml).join('') +
     // A week that is over isn't filled in, only put right day by day.
-    (dates[6] < todayStr ? '' : '<section><h3 class="heading">Fill in the week</h3><p>Days that are over stay as they are.</p><div class="acts fills">' +
+    (dates[6] < todayStr ? '' : '<section><h3 class="heading">Fill in the week</h3><p>Days that are over or begun stay as they are.</p><div class="acts fills">' +
       '<button type="button" class="button" id="fill-last">Copy last week</button>' + FILLS.map(f=>'<button type="button" class="button" id="fill-' + f.key + '" data-fill="' + f.key + '">' + f.label + '</button>').join('') +
       '</div><button type="button" class="link" id="fill-clear" data-fill="clear">Clear them all</button></section>') +
     '<section><h3 class="heading">Same every week?</h3><p>Copy this week\'s games and practices to the weeks after it.</p><div class="acts">' +
@@ -46,14 +47,22 @@ export async function renderEditWeek(){
 
 // ---------- a whole week at once ----------
 // A day you marked off stays off unless a game or practice goes on it.
-// Only days still to come change, and today until it is begun: what is over keeps what it was, and its score.
-const isStillOpen = dateStr => dateStr > todayStr || (dateStr === todayStr && !isDayBegun(dateStr));
+// Only days still to come change, and today until something is ticked or logged on it, a warm-up or how hard it was too: what
+// has begun or is over keeps what it was, and its score.
+const isToCome = dateStr => dateStr > todayStr;
+const isUsed = dateStr => isDayBegun(dateStr) || (checklistCache[dateStr] || new Set()).size > 0 || (readinessCache[dateStr] || {}).sessionRpe != null;
+const isStillOpen = dateStr => isToCome(dateStr) || (dateStr === todayStr && !isUsed(dateStr));
+const isSetAs = (dateStr, { level, kind }) => { const now = dateStatusCache[dateStr] || {}; return (now.level || 0) === level && (now.kind === 'game') === (kind === 'game'); };
+// Both ways to fill a week return { left }: whether a day would have changed but has begun or is over.
 async function setDays(dates, map, others){
-  for(const dateStr of dates.filter(isStillOpen)){
+  let left = false;
+  for(const dateStr of dates){
     const set = map[dayOfWeekName(dateStr)];
+    if(!isStillOpen(dateStr)){ left = left || ((!!set || others) && !isSetAs(dateStr, set || { level: 0 })); continue; }
     if(set) await changeDay(dateStr, Object.assign({ off: false }, set));
     else if(others) await changeDay(dateStr, { level: 0 });
   }
+  return { left };
 }
 const dayNamed = (dates, name) => dates.find(d=>dayOfWeekName(d) === name);
 async function addTournament(dates){
@@ -62,7 +71,8 @@ async function addTournament(dates){
   if(events.some(ev=>ev.start === start && ev.end === end)){ toast('This weekend already has a tournament. Edit or delete it under Month.', 'warn'); return false; }
   events.push({ id: 'ev_' + Date.now(), name: 'Weekend Tournament', type: 'Tournament', start, end, prepDays: 3, recoveryDays: 1, pointLength: null });
   await saveEvents();
-  await setDays(dates, { Tuesday: { level: 3 } }, false);
+  renderEvents();
+  return setDays(dates, { Tuesday: { level: 3 } }, false);
 }
 // `apply` says false when it did nothing.
 const FILLS = [
@@ -75,11 +85,13 @@ const CLEAR = { key: 'clear', said: 'Games and practices cleared', apply: dates=
 export async function fillWeek(dates, said, apply){
   await loadWeekData(dates[0]);
   const was = dates.map(dayAsItIs), had = events.map(ev=>ev.id);
-  if(await apply(dates) === false) return;
+  const result = await apply(dates);
+  if(result === false) return;
+  const kept = result.left ? ' Days that are over or begun stay as they are.' : '';
   await rerenderActive();
   const left = dates.map(dayAsItIs), added = events.filter(ev=>had.indexOf(ev.id) < 0).map(ev=>ev.id);
-  if(!added.length && dates.every((d, i)=>isDayAs(d, was[i]))){ toast('This week is like that already.', 'success'); return; }
-  offerUndo(said, async ()=>{
+  if(!added.length && dates.every((d, i)=>isDayAs(d, was[i]))){ toast(kept ? 'Nothing changed.' + kept : 'This week is like that already.', kept ? 'warn' : 'success'); return; }
+  offerUndo(said + (kept && '.' + kept), async ()=>{
     const undone = await undoWeek(dates, was, left, added);
     await rerenderActive();
     if(undone) $('#hp-said').textContent = 'Undone.'; else toast('This week has changed since, so it stays as it is.', 'warn');
@@ -93,6 +105,7 @@ export async function undoWeek(dates, was, left, added){
   if(added.length){
     setEvents(events.filter(ev=>added.indexOf(ev.id) < 0));
     await saveEvents();
+    renderEvents();
   }
   for(let i = 0; i < 7; i++) if(!isDayAs(dates[i], was[i])) await undoDay(dates[i], was[i], left[i]);
   await loadWeekData(dates[0]);
@@ -109,18 +122,19 @@ const gamesInWords = (dates, sets) => dates.map((dateStr, i)=> sets[i].level ? d
 const NOTHING = 'has no games or practices set to copy.';
 const CANCEL = { label: 'Cancel', value: null, cls: 'cancel' };
 // Copies each day's setting to the same weekday from `first` on. A day marked off stays off, and tournaments are left alone: their windows override the day either way. With `clears`, the other days
-// lose their games. Nothing stays tied to a weekday: any single day can still change. Returns how many days it changed.
-async function copyTo(first, sets, clears){
-  let written = 0;
+// lose their games. Nothing stays tied to a weekday: any single day can still change. Returns how many days it changed, and `left`.
+async function copyTo(first, sets, clears, isOpen = isStillOpen){
+  let written = 0, left = false;
   for(let i = 0; i < 7; i++){
     const target = addDays(first, i);
-    if(!isStillOpen(target) || (!sets[i].level && !clears)) continue;
-    const cur = await loadDateStatus(target);
-    if((cur.level || 0) === sets[i].level && cur.kind === sets[i].kind) continue;
+    if(!sets[i].level && !clears) continue;
+    await loadDateStatus(target);
+    if(isSetAs(target, sets[i])) continue;
+    if(!isOpen(target)){ left = true; continue; }
     await changeDay(target, sets[i]);
     written++;
   }
-  return written;
+  return { written, left };
 }
 const ADD_OR_REPLACE = '<p><b>Add</b> keeps games you already entered on other days. <b>Replace</b> also clears them.</p>';
 async function copyLastWeek(dates){
@@ -141,7 +155,7 @@ async function repeatWeek(dates, weeks){
   if(!mode) return;
   dropUndo();
   let written = 0;
-  for(let w = 1; w <= weeks; w++) written += await copyTo(addDays(dates[0], 7 * w), sets, mode === 'replace');
+  for(let w = 1; w <= weeks; w++) written += (await copyTo(addDays(dates[0], 7 * w), sets, mode === 'replace', isToCome)).written;   // it has no Undo, so today is left alone
   toast(written ? 'Copied to the next ' + weeks + ' weeks.' : 'Those weeks already match this one.', 'success');
   await rerenderActive();
 }

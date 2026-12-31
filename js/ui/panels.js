@@ -29,6 +29,8 @@ const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress'
 const screenOf = name => $('#panel-' + (STANDING[name] || 'you'));
 // The day whose page is open, also under the player's, or null. Without one, the Today tab shows today.
 export const dayOnPage = () => (pages.find(p=>p.name === 'date') || { on: null }).on;
+// The day or the Monday that an open page is about, or null.
+export const datedPage = () => (pages.find(p=>p.on) || { on: null }).on;
 // The screen that draws a day, for a sheet that is open over it.
 export const dayPanel = () => dayOnPage() ? 'date' : 'day';
 const DATED = ['date', 'edit-week'];
@@ -132,8 +134,9 @@ export function openPage(name, on = null){
 }
 // From an open day to the one before or after it. Back then goes to that day in its week.
 export async function turnTo(dateStr){
-  const page = pages[pages.length - 1], { opener } = page;
-  if(page.name !== 'date') return;
+  const page = pages[pages.length - 1];
+  if(!page || page.name !== 'date') return;
+  const { opener } = page;
   pages = pages.slice(0, -1).concat(Object.assign({}, page, { on: dateStr, day: todayStr }, mondayOf(dateStr) === mondayOf(page.on) ? {} : { y: 0 }, opener === 'week-' + page.on ? { opener: 'week-' + dateStr } : {}));
   closePanels();
   paintPlace();

@@ -70,11 +70,27 @@ test('a lighter week says to add nothing, and a week with several reasons gives 
   assert.match(got.paras.join(' '), /half the sets.*injury limits/);
 });
 
+test('someone back from time away reads how much of the plan the week is, not that nothing is left out', async () => {
+  for(const why of ['life', 'ill', 'injured']){
+    const app = await open({ now: MON });
+    app.set('settings.timeAway', { [MON]: { why, days: 28, asked: true } });
+    const got = await level(app);
+    assert.equal(got.words, 'Easing back in', why);
+    assert.match(got.says, /^About \d+% of the sets, and lighter weights\. Hard work waits\.$/, why);
+    assert.match(got.paras.join(' '), /Easing back, week 1 of \d/, why);
+    assert.match(got.does, /Tick what you do/, why);
+  }
+  const app = await open({ seed: trained });
+  assert.match((await level(app)).says, /Nothing is left out/);
+  await app.checkIn(WED, 'easy');
+  assert.doesNotMatch((await level(app)).says, /Nothing is left out/, 'a check-in left work out');
+});
+
 test('low weeks in a row have a row in the card, and the advice to see a clinician is in sight', async () => {
   const low = Object.fromEntries(Array.from({ length: 31 }, (_, i) => ['readiness:' + new Date(Date.UTC(2026, 1, 8 + i)).toISOString().slice(0, 10), { logged: true, feel: 2, freshness: 4 }]));
   const html = await draw(await open({ seed: { ...trained, ...low } }));
   assert.match(words(html), /see a clinician/);
-  assert.match(html, /id="status-low-weeks"/);
+  assert.match(html, /id="status-week-low"/);
 });
 
 test('the tally has only the pillars with work in the week, and what is ticked', async () => {
@@ -146,6 +162,48 @@ test('someone ill, hurt or who stopped is asked for nothing today, and sees why 
   }
 });
 
+test('ill and hurt gives both lists of advice, each line once', async () => {
+  const app = await open({ seed: trained });
+  await app.checkIn(WED, { feel: 1, freshness: 5, cause: 'ill' });
+  app.set('settings.timeAway', { [WED]: { why: 'injured', days: 14, asked: true } });
+  const lines = (await draw(app)).split('<ol')[0].match(/<li>.*?<\/li>/g).map(words), want = app.get('ILL_ADVICE').concat(app.get('PAIN_ADVICE'));
+  assert.deepEqual(lines, want);
+  assert.equal(new Set(lines).size, lines.length);
+});
+
+test('a tournament of two days says "Only if you are better", and today\'s says to rest', async () => {
+  const events = [{ id: 'e', name: 'Regionals', type: 'Tournament', start: SAT, end: SUN, prepDays: 0, recoveryDays: 0, pointLength: null }], ill = { feel: 1, freshness: 5, cause: 'ill' };
+  let app = await open({ now: FRI, seed: { ...trained, events } });
+  await app.checkIn(FRI, ill);
+  assert.match(words((await draw(app)).split('id="week-' + SAT)[1].split('</li>')[0]), /Only if you are better, Regionals/);
+  app = await open({ now: SAT, seed: { ...trained, events } });
+  assert.equal((await rowOf(app, SAT)).says, 'Regionals, day 1 of 2');
+  await app.checkIn(SAT, ill);
+  assert.equal((await rowOf(app, SAT)).says, 'Rest first, Regionals');
+});
+
+test('ill on a Sunday, next week says "Only if you are better" on its first day with work, and no other week does', async () => {
+  const app = await open({ now: SUN, seed: trained }), better = async monday => (await draw(app, monday)).split('<li ').slice(1).filter(x => x.includes('Only if you are better')).map(x => x.match(/id="week-([\d-]+)/)[1]);
+  assert.deepEqual(await better(NEXT), []);
+  await app.checkIn(SUN, { feel: 1, freshness: 5, cause: 'ill' });
+  const w = await loaded(app, NEXT), first = app.call('nextWorkDay', w.days, w.rowsByDate);
+  assert.deepEqual(await better(NEXT), [first]);
+  assert.deepEqual([await better(MON), await better('2026-03-23')], [[], []]);
+});
+
+test('the week and the day page over it share no id and no key for a sheet', async () => {
+  const low = Object.fromEntries(Array.from({ length: 31 }, (_, i) => ['readiness:' + new Date(Date.UTC(2026, 1, 8 + i)).toISOString().slice(0, 10), { logged: true, feel: 2, freshness: 4 }]));
+  const app = await open({ seed: { ...trained, ...low }, limits: LIMITS }), week = await draw(app), found = (html, name) => (html.match(new RegExp(' ' + name + '="[^"]+"', 'g')) || []);
+  app.run('root.querySelector = (real => sel => sel === "#panel-date" ? (globalThis.onPage ||= real(sel)) : real(sel))(root.querySelector), 0', 'root');
+  app.openDay(WED);
+  await app.call('renderDay');
+  const day = app.run('globalThis.onPage.innerHTML', 'renderDay');
+  for(const name of ['id', 'data-why']){
+    assert.ok(found(week, name).length && found(day, name).length, name);
+    assert.deepEqual(found(week, name).filter(x => found(day, name).includes(x)), [], name);
+  }
+});
+
 test('a practice today keeps its caution in sight, and has no minutes on an Easy day', async () => {
   const app = await open({ now: TUE, seed: { ...trained, ['daystatus2:' + TUE]: { level: 4, off: false } } });
   assert.doesNotMatch(words(await draw(app)), /throw and walk/);
@@ -196,6 +254,23 @@ test('what fills or clears a week leaves the days that are over, and a workout t
   assert.equal(await setAs(app), 'game5 - practice2 - - practice2 -');
 });
 
+test('a game day with its warm-up ticked, or its effort logged, is not cleared, and the message says so', async () => {
+  const seed = { ...trained, ['daystatus2:' + WED]: { level: 5, kind: 'game', off: false } };
+  for(const [name, use] of [['warm-up', app => app.tick(WED, r => r.catKey === 'session_warm_up')], ['effort', app => app.checkIn(WED, { sessionRpe: 7 })]]){
+    const app = await open({ seed });
+    await loaded(app);
+    await use(app);
+    assert.deepEqual(await fill(app, 'clear'), { left: true }, name);
+    assert.equal(await setAs(app), '- - game5 - - - -', name);
+  }
+  const app = await open({ seed });
+  await loaded(app);
+  assert.deepEqual(await fill(app, 'clear'), { left: false }, 'not begun');
+  assert.equal(await setAs(app), '- - - - - - -');
+  assert.deepEqual(await fill(app, 'clear'), { left: false }, 'nothing to clear');
+  assert.deepEqual(await fill(app, 'standard'), { left: true }, 'Tuesday is over');
+});
+
 test('undoing a filled week brings back every day, its workouts and the events', async () => {
   for(const key of ['standard', 'tournament', 'pickup', 'clear']){
     const app = await open({ now: MON, seed: { ...trained, ['daystatus2:' + THU]: { level: 4, off: false }, ['daystatus2:' + FRI]: { level: 0, off: true } } });
@@ -241,6 +316,17 @@ test('copying a week keeps days off, and Replace clears only the other days', as
   }
 });
 
+test('repeating a week leaves today alone', async () => {
+  const app = await open({ seed: { ['daystatus2:2026-03-04']: { level: 3, off: false }, ['daystatus2:2026-03-06']: { level: 3, off: false } } });
+  await loaded(app);
+  const levels = await app.call('levelsOf', app.call('weekDates', LAST));
+  app.set('weekAnchor', LAST);
+  app.run('choose = async () => "add", 0', 'choose');
+  await app.call('repeatWeek', app.call('weekDates', LAST), 1);
+  assert.equal(levels.filter(l => l.level).length, 2);
+  assert.equal(await setAs(app), '- - - - practice3 - -');
+});
+
 test('the edit page has every day, and a week that is over can only be put right day by day', async () => {
   const app = await open({ seed: trained }), edit = async monday => { await draw(app, monday); await app.call('renderEditWeek'); return app.run('globalThis.boxes["#panel-edit-week"].innerHTML', 'renderEditWeek'); };
   const now = await edit(MON), past = await edit(LAST);
@@ -279,4 +365,23 @@ test('a finished workout can still be put right on its page in Plan, not on Toda
     await app.call('renderDay');
     assert.deepEqual(app.run('globalThis.dayPanels["#panel-" + dayPanel()].innerHTML', 'renderDay').match(/id="status-[\w-]+"/g) || [], want, String(date));
   }
+});
+
+test('at midnight an open page keeps its week, and Plan without one moves on', async () => {
+  for(const [name, on, want] of [['edit-week', MON, MON], ['date', FRI, MON], [null, null, NEXT]]){
+    const app = await open({ now: SUN, seed: trained });
+    app.set('weekAnchor', MON);
+    if(name) app.run('pages = [{ name: "' + name + '", y: 0, day: todayStr, on: "' + on + '" }], 0', 'openPage');
+    app.setClock(NEXT + 'T08:00');
+    assert.equal(await app.noticeNewDay(), true);
+    assert.equal(app.get('todayStr'), NEXT);
+    assert.equal(app.get('weekAnchor'), want, String(name));
+  }
+});
+
+test('turning a day does nothing once its page is closed', async () => {
+  const app = await open({ seed: trained });
+  app.openDay(null);
+  await app.call('turnTo', FRI);
+  assert.equal(app.call('dayOnPage'), null);
 });

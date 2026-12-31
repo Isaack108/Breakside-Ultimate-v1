@@ -150,6 +150,8 @@ async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed
     offered: week => week.days.flatMap(d => week.rowsByDate[d.dateStr].flatMap(r => app.swaps(d, week.rowsByDate[d.dateStr], r))),
     // The sheets of these rows, on a day that may have more. `page` is a day's list with every group's drills, and those sheets.
     sheets: (d, rows, only = rows) => only.map(r => reach('exerciseSheetHtml')(d, rows, r, { rest: true })).join(''),
+    // `list` is only what is in sight, for a note that must not need a tap.
+    list: (d, rows) => reach('partsListHtml')(d, rows, reach('partsOf')(d, rows)),
     page: (d, rows) => reach('partsListHtml')(d, rows, reach('partsOf')(d, rows)) + app.sheets(d, rows),
     // How much of each exercise the day asks for, a line each: "4x10m (trimmed from 6x10m)". Every screen shows it from here.
     doses: (d, rows) => rows.map(r => { const { shownVol, trimmedFrom } = reach('onDay')(d.dateStr, () => reach('rowFacts')(d, r)); return shownVol + (trimmedFrom ? ' (trimmed from ' + trimmedFrom + ')' : ''); }).join('\n'),

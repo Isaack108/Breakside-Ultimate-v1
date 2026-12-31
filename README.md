@@ -286,7 +286,7 @@ with a tick for each.
     go to the day before and after. Past days show what you ticked, and you can still tick one late.
   - **Edit games and practices** sets each day, or the whole week at once: **Copy last week**, **Practice Tuesday, game
     Sunday**, **Tournament this weekend**, **Pickup Saturday** or **Clear them all**. Each of these can be undone for 8
-    seconds, and days that are over stay as they are.
+    seconds, and days that are over or begun stay as they are.
   - **The dots** at the top have **Clear this week's ticks**.
 - **Month:** set how hard any day's practice or game is, weeks or months out, and add
   tournaments and tryouts. A check marks a finished day, and a cross a missed one.

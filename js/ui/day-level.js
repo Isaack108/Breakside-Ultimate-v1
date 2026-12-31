@@ -39,8 +39,9 @@ export function dayLevel(d, stored, low = 0){
   return { words: 'Full day', paras: ['Nothing is taken out by a check-in or an injury limit.', d.dateStr >= todayStr ? 'A low check-in or a limit makes the day smaller.' : ''] };
 }
 // `line` is dayLine's. The dot between the two goes away when they don't fit on one line (.day-size).
-export function daySizeHtml(line, level){
-  if(level) keepReasons('level', level.words, level.paras);
-  const size = [line.strong ? '<b data-count="minutes">' + esc(line.strong) + '</b>' : '', level ? '<button type="button" class="level-link" id="day-level" data-part="level" data-is="' + esc(level.words) + '" data-why="level" aria-haspopup="dialog">' + esc(level.words) + icon('info-circle', 's') + '</button>' : ''].join('');
+// `key` is another one for a screen that can stand beside a day's: Plan's week.
+export function daySizeHtml(line, level, key = 'level'){
+  if(level) keepReasons(key, level.words, level.paras);
+  const size = [line.strong ? '<b data-count="minutes">' + esc(line.strong) + '</b>' : '', level ? '<button type="button" class="level-link" id="' + (key === 'level' ? 'day-level' : key) + '" data-part="level" data-is="' + esc(level.words) + '" data-why="' + key + '" aria-haspopup="dialog">' + esc(level.words) + icon('info-circle', 's') + '</button>' : ''].join('');
   return size || line.rest ? '<div class="day-line">' + (size ? '<div class="day-size' + (level ? ' tall' : '') + '"><div>' + size + '</div></div>' : '') + (line.rest ? '<p>' + esc(line.rest) + '</p>' : '') + '</div>' : '';
 }
