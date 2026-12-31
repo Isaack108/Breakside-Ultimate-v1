@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Plan's week is a list of days, and each day has its page
 
-Decided 2026-12-31, in Phase 4's sixteenth pull request ([plan](plans/phase-4-week-and-day-pages.md)), from the [screen map](specs/screen-map.md#plan) and the owner's [points 9 to 13](specs/screen-map.md#owner-feedback-to-address). Our judgment, until the owner approves it.
+Decided 2026-12-31, in Phase 4's sixteenth pull request ([plan](plans/phase-4-week-and-day-pages.md)), from the [screen map](specs/screen-map.md#plan) and the owner's [points 9 to 13](specs/screen-map.md#owner-feedback-to-address). Our judgment. The owner approved it on 2026-12-31.
 
 - **The week doesn't list exercises.** A day has its date, its name, one short state and its minutes, and a tap opens the same page as Today. So there is one list of exercises in the app, and a rule that only the old one showed is now in the list or the sheets of the day.
 - **Today opens as a page from the week, not as the tab.** All seven days do the same, and Back returns to the week. The Today tab is always today.
