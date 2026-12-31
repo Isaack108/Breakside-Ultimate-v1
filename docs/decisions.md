@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Everything that changes a day is one sheet
 
-Decided 2026-12-31, in Phase 4's fifteenth pull request ([plan](plans/phase-4-change-day-sheet.md)), from the [screen map](specs/screen-map.md#change-day-sheet). Our judgment.
+Decided 2026-12-31, in Phase 4's fifteenth pull request ([plan](plans/phase-4-change-day-sheet.md)), from the [screen map](specs/screen-map.md#change-day-sheet). Our judgment. The owner approved it on 2026-12-31.
 
 - **Its rows open in place, one at a time.** A second sheet on top of the first would hide what else can be answered, and Back would need two taps.
 - **One answer saves, closes the sheet and offers *Undo* for 8 seconds,** as the check-in does. Someone without a gym and without a field opens it twice. Staying open after some answers would make one tap mean two things.
