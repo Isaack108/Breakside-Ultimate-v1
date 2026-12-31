@@ -222,6 +222,7 @@ const SCREENS = [
   { name: 'you-sync-signed-out', go: synced({ available: true, user: null }, you('sync')) },
   { name: 'you-library', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
   { name: 'you-sound', go: you('sound') },
+  { name: 'you-sound-tested', go: steps(you('sound'), tap('[data-sound="over"]'), tap('#rest-sound-test'), page => page.waitForSelector('#rest-sound-other:not([hidden])')) },
   { name: 'you-guide', go: you('guide') },
   { name: 'exercise-lift', sheet: true, go: steps(open('orange'), how) },
   { name: 'exercise-swaps', sheet: true, go: steps(open('orange'), how, toEnd) },

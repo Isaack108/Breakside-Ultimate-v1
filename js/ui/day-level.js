@@ -26,7 +26,7 @@ export function dayLevel(d, stored, low = 0){
     // Not "Easy day": an Easy day's title says so already, and under "Practice day" it would sound like another day.
     const words = first ? 'Rest first' : isTrimmed(d) ? (easy ? 'Only easy work' : 'Lighter day') : hasSoreSpot(d) ? 'Around your sore spot' : 'Easy throwing only';
     return { words, paras: [isTrimmed(d) ? '' : 'You get ' + kind + '.', ...effects.map(s=>s.replace(/\.?$/, '.')), source === 'back' ? 'You are easing back, so the first days are smaller.' : note,
-      limited ? 'Your injury limits count as well. ' + limitWords() : '', easy && !first && kindNow === 'easy' ? 'Resting instead counts too.' : '',
+      limited ? 'Your injury limits count as well. ' + limitWords() : '', easy && !first && kindNow === 'easy' ? 'You can rest instead. It won\'t count as missed.' : '',
       source === 'answers' && d.dateStr >= todayStr && !first ? 'Your answers decide this. Change them, and the day changes with them.' : ''] };
   }
   // A finished day whose check-in was changed afterwards.
@@ -42,5 +42,5 @@ export function dayLevel(d, stored, low = 0){
 export function daySizeHtml(line, level){
   if(level) keepReasons('level', level.words, level.paras);
   const size = [line.strong ? '<b data-count="minutes">' + esc(line.strong) + '</b>' : '', level ? '<button type="button" class="level-link" id="day-level" data-part="level" data-is="' + esc(level.words) + '" data-why="level" aria-haspopup="dialog">' + esc(level.words) + icon('info-circle', 's') + '</button>' : ''].join('');
-  return size || line.rest ? '<div class="day-line">' + (size ? '<div class="day-size"><div>' + size + '</div></div>' : '') + (line.rest ? '<p>' + esc(line.rest) + '</p>' : '') + '</div>' : '';
+  return size || line.rest ? '<div class="day-line">' + (size ? '<div class="day-size' + (level ? ' tall' : '') + '"><div>' + size + '</div></div>' : '') + (line.rest ? '<p>' + esc(line.rest) + '</p>' : '') + '</div>' : '';
 }

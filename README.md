@@ -210,7 +210,7 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **On a practice or game day** the warm-up comes before the session and the Nordics and any
   lift after it. The button starts the warm-up, then waits: *Start after-practice work* is for
   when you are back. At a tournament the list also has the shorter warm-up for later games.
-- **On an Easy day** you can do the easy work or tap **Rest today**: both count. If you said you
+- **On an Easy day** you can do the easy work or tap **Rest today**, which won't count as missed. If you said you
   are ill or in pain, there is no button, and the notes say when to start again.
 - **On a rest day or a day off** there is nothing to do, and Today shows what comes next.
   **Undo** takes back a day off.
@@ -223,7 +223,7 @@ the order to do them, one line each. Work that goes together is one part, such a
   Tap it when you have a moment.
 - **Change today,** the last row of the card, has **Mark all done**, for a day you did without the app, swaps, what kind of day it
   is, injury limits and time away.
-- **Tomorrow** shows what kind of day comes next, which pillars are in it, how long it takes and the main things to do.
+- **Tomorrow** shows what kind of day comes next, which pillars are in it and how long it takes.
 
 When all of today's training is
 ticked, a teal block at the top shows how many you did. After pain, illness or a sore spot, while
@@ -244,8 +244,9 @@ with a tick for each.
   the screen becomes the timer. When it ends, the phone beeps, the screen lights up and the disc says
   **Go** until you have done the next set. Android phones also vibrate. **+30 s** and **Skip rest** change
   it. If you did the sets without the phone, tap the path at the top, then the button under the list.
-- **The beep plays over your music,** but may stay quiet while an iPhone is on silent. An iPhone can't do both: to hear it
-  on silent, open *You*, then **Rest alert**, and pick **Always play**, which stops your music. **Try it** there plays it. Starting a rest makes no sound. Nothing sounds while the phone is locked.
+- **The beep also plays while your phone is on silent,** but it stops your music, and an iPhone doesn't start it again by itself.
+  To keep your music, open *You*, then **Rest alert**, and pick **Mix with my music**: then it is quiet on silent. An iPhone can't do both.
+  **Test rest sound** there plays it, and offers a second way if you hear nothing. Starting a rest makes no sound, and nothing sounds while the phone is locked.
 - **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish exercise**. Do more only while you are fresh.
 - **After a lift's last set** it asks what you lifted, filled in from last time. **Save** it or **Skip**.
   If the sets had different weights, save the heaviest.

@@ -135,6 +135,19 @@ On 2026-12-30 ([points 25 to 29](../specs/screen-map.md#owner-feedback-to-addres
 - **What the change review found,** all fixed: the preview offered sprints to someone in pain today, a double tap on *Mark all done* saved an effort nobody gave, "Full day" showed near a tournament and after low weeks, coming back from another app could leave a rest silent, a beep the phone held back could play in the next rest, two beeps close together cut each other off, a reload left the phone's Back a step behind, and the limits could open twice.
 - **Tests:** `tests/player-sets.test.js` (nothing sounds at the start), `tests/today.test.js` (the level, the card, the preview), and `tools/check-motion.mjs` (all 12 areas from the check-in).
 
+## The owner's sixth look
+
+On 2026-12-31 ([points 30 to 32](../specs/screen-map.md#owner-feedback-to-address)): no rest sound at all, exercises in Tomorrow, and grey text that wasn't clear.
+
+- **Job:** a rest that is heard on the owner's iPhone, on silent too, and a way to check it there in seconds.
+- **Match:** the first version's sound (6a074fa), and Today as it is.
+- **States to screenshot:** *Rest alert* before and after a test, Tomorrow for a training day, a practice and a rest day, and the grey line on each kind of day.
+- **Must not change:** starting a rest makes no sound, plans, scores, what is synced, and safety wording. "See below when it is safe to train again" only points to the advice.
+- **Done when:** the file is what plays by default, the tap that starts a rest unlocks it, a recording of the page has three beeps at the end of a rest and nothing at its start, and no exercise is named in Tomorrow.
+- **Sound:** what we know and don't is in [decisions](../decisions.md#one-kind-of-row-one-main-button-and-a-rest-that-ends-out-loud).
+- **What the change review found,** fixed: Tomorrow left out a tournament's name, "You need a gym" was wrong on days that dumbbells cover, a phone that refused the sound once was moved to the second way unasked, and a file the phone held back could play in the next set. Also found: on a stopped day the grey line was drawn over the one above it.
+- **Tests:** `tests/player-sets.test.js` (what a rest asks of the phone), `tests/today.test.js` (Tomorrow and the lines), and a recording of the page through *Set done* and through the test.
+
 ## Tests
 
 - **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.

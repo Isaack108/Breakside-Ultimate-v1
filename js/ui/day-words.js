@@ -30,12 +30,12 @@ export function dayTitle(d, rows){
   if(NAMES[kind]) return NAMES[kind];
   return rows.some(r=>TRAINABLE.indexOf(r.color) >= 0) ? pillarDay(rows) : 'Injury prevention';
 }
-// "Practice is tomorrow." for a session in the next three days, or ''.
+// "Next practice: tomorrow." for a session in the next three days, or ''.
 const SOON = 3;
 function nextSession(dateStr){
   for(let i = 1; i <= SOON; i++){
     const date = addDays(dateStr, i), session = sessionOn(date);
-    if(session) return (session === 'game' ? 'Your game is ' : 'Practice is ') + (i === 1 && dateStr === todayStr ? 'tomorrow' : parseISODate(date).toLocaleDateString(undefined, { weekday:'long' })) + '.';
+    if(session) return 'Next ' + session + ': ' + (i === 1 && dateStr === todayStr ? 'tomorrow' : parseISODate(date).toLocaleDateString(undefined, { weekday:'long' })) + '.';
   }
   return '';
 }
@@ -47,24 +47,24 @@ const inDays = n => n + (n === 1 ? ' day' : ' days');
 export function dayLine(d, rows, parts, resting){
   const kind = kindOfDay(d), { event, daysOut } = d.status;
   if(hasStopped(d)) return lineOf('You stopped for today', 'What you did is saved.');
-  if(restComesFirst(d)) return lineOf(resting ? 'Resting today' : '', 'Read the notes below.');
-  if(resting) return lineOf('Resting today', 'This counts.');
+  if(restComesFirst(d)) return lineOf(resting ? 'Resting today' : '', 'See below when it is safe to train again.');
+  if(resting) return lineOf('Resting today', 'It won\'t count as missed.');
   if(kind === 'event') return lineOf(event.name, event.end > event.start ? 'Day ' + (daysBetween(event.start, d.dateStr) + 1) + ' of ' + (daysBetween(event.start, event.end) + 1) + '.' : '');
-  if(kind === 'off') return lineOf('Nothing is planned', rows.length ? 'The work here is optional.' : '');
-  if(kind === 'recovery') return lineOf('This counts', event ? 'You are recovering from ' + event.name + '.' : '');
-  if(kind === 'rest') return lineOf('This counts');
+  if(kind === 'off') return lineOf('Nothing is planned', rows.length ? 'The work below is optional.' : '');
+  if(kind === 'recovery') return lineOf('Rest is part of your plan', event ? 'You are recovering from ' + event.name + '.' : '');
+  if(kind === 'rest') return lineOf('Rest is part of your plan');
   if(kind === 'session') return isEasyScale(d.readinessScale.scale) ? lineOf('') : aroundSession(d, parts);
   if(!rows.length) return lineOf('');
-  if(kind === 'easy') return lineOf(about(parts.filter(p=>!p.optional || p.key === 'mobility')), 'Or rest. Both count.');
+  if(kind === 'easy') return lineOf(about(parts.filter(p=>!p.optional || p.key === 'mobility')), 'You can rest instead. It won\'t count as missed.');
   if(kind === 'taper') return lineOf(about(parts.filter(p=>!p.optional)), inDays(daysOut) + ' to ' + event.name + '. No lifts or hard work, so you arrive fresh.');
   const field = rows.some(r=>needsField(r.ex)), gym = rows.some(r=>(r.color === 'orange' || r.color === 'blue') && equipmentNeeded(r.ex)) && onDay(d.dateStr, hasGym);
-  return lineOf('About ' + estMinutes(rows) + ' min', [field && gym ? 'On the field and in the gym.' : field ? 'On the field.' : gym ? 'In the gym.' : '', nextSession(d.dateStr)].filter(Boolean).join(' '));
+  return lineOf('About ' + estMinutes(rows) + ' min', [field && gym ? 'Where: field and gym.' : field ? 'Where: field.' : gym ? 'Where: gym.' : '', nextSession(d.dateStr)].filter(Boolean).join(' '));
 }
 // The minutes are the app's work, so the line under them says that the session itself isn't in them.
 function aroundSession(d, parts){
   const name = d.session === 'game' ? 'the game' : 'practice', own = parts.filter(p=>!p.optional), before = own.filter(isBeforeSession), after = own.filter(p=>!isBeforeSession(p));
   return before.length && after.length ? lineOf(about(own), minutesOf(before) + ' min before ' + name + ' and ' + minutesOf(after) + ' after.')
-    : own.length ? lineOf(about(own), (before.length ? 'Before ' : 'After ') + name + '.') : lineOf('This counts as your session');
+    : own.length ? lineOf(about(own), 'Do this ' + (before.length ? 'before ' : 'after ') + name + '.') : lineOf((d.session === 'game' ? 'The game' : 'Practice') + ' is your training for the day');
 }
 
 // ---------- a dose ----------

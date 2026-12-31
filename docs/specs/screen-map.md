@@ -54,11 +54,19 @@ Given on 2026-12-30, after the third look at PR 13:
 | 22 | **They picked the card,** for every screen with status rows | 13, 16 and 17 |
 | 23 | **A check-in takes three taps:** the row opens the sheet, and it saves by itself once both answers and any follow-up are in. *Undo*, and no *Save* | 13 |
 | 24 | **The rest sound must leave the player's music playing.** That matters more than hearing it on silent, if an iPhone can't do both. It can't | 13 |
-| 25 | **Starting a rest makes no sound, and the end mixes with music.** It lowers the music briefly if possible, which an iPhone can't. A setting, *Rest alert*, offers "Mix with my music", the default, or "Always play, even on silent (stops music)" | 13 |
+| 25 | **Starting a rest makes no sound, and the end mixes with music.** It lowers the music briefly if possible, which an iPhone can't. A setting, *Rest alert*, offers "Mix with my music", the default, or "Always play, even on silent (stops music)". **Point 30 changes the default** | 13 |
 | 26 | **The day's level stands beside its length,** as in "About 55 min · Lighter day", and a tap opens the reasons. It follows the check-in and the limits. The card has no "Today" row | 13 |
 | 27 | **"Change today" is the card's last row** | 13 |
 | 28 | **The check-in sheet has "Injured or hurting? Set limits",** which opens the full editor. The Injury row stays when limits are set | 13 |
-| 29 | **Tomorrow shows what kind of day it is at a glance:** its pillar icons, its length and the main one or two things, in the style of Today | 13 |
+| 29 | **Tomorrow shows what kind of day it is at a glance:** its pillar icons, its length and the main one or two things, in the style of Today. **Point 31 takes the things out** | 13 |
+
+Given on 2026-12-31, after the fifth look at PR 13:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 30 | **The rest sound first has to play, also on silent,** the way it did when they heard it. Mixing with music is a setting on top of that, not instead of it. *Test rest sound* plays the alert the way it is set | 13 |
+| 31 | **Tomorrow names no exercises.** It keeps the kind of day, the pillar icons and the length | 13 |
+| 32 | **The grey line on Today has to be clear at a glance,** or go | 13, then every screen |
 
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
@@ -143,7 +151,7 @@ Top to bottom on a training day:
    - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note, *Injured or hurting? Set limits* and *Clear check-in*. Opened again, it stays open and saves each change. With no watch there is only the note.
 6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
 7. **Change today,** the last row of the status card, opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
-8. **Tomorrow:** a small, quiet card with the kind of day, its pillar icons, its length and the main one or two things. Then your weeks on plan.
+8. **Tomorrow:** a small, quiet card with the kind of day, its pillar icons and its length. Then your weeks on plan.
 
 **Not on Today:** Prev and Next, Back to today, a date box, the browser note, and a list of pillars. Other days are in Plan. Swiping to the next day is allowed as an extra, never as the only way.
 
@@ -158,11 +166,11 @@ Top to bottom on a training day:
 | **Practice** | *Before practice* (the warm-up), *Practice*, *After practice* (Nordics and Copenhagens), and *Optional recovery*, folded | *Start warm-up*, later *Start after-practice work* |
 | **Game** | *Before the game*, *Game*, any work *After the game*, and *Optional recovery* | *Start warm-up*, later *Start after-game work* |
 | **Tournament** | The event, day 1 of 2, the first-game warm-up and the shorter one for later games | *Start warm-up* |
-| **Rest day** | "Rest day. This counts." and what is next | None. *Optional recovery* is a quiet link |
+| **Rest day** | "Rest is part of your plan" and what is next | None. *Optional recovery* is a quiet link |
 | **Day off** | "Day off", with *Undo* | None |
 | **Easy or Lighter day** | The smaller session, and one line, "Lighter day", whose info button says what was taken out and why | *Start*. On an Easy day, *Rest today* is offered equally. None for a player who is ill or hurt |
 | **Just before a tournament** | "Resting up", how many days are left, and a short session | *Start warm-up* |
-| **Just after one** | "Recovery day. This counts." and what is next | None |
+| **Just after one** | "Rest is part of your plan", what you are recovering from, and what is next | None |
 | **All done** | What you did, and tomorrow | None |
 
 A day that is two of these at once takes the first that fits ([plan](../plans/phase-4-today-other-days.md#each-kind-of-day)).

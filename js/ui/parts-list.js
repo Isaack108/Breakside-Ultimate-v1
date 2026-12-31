@@ -113,7 +113,7 @@ function sessionHtml(d, rows, over, next){
     const later = walks ? '' : laterGamesText(rows, !!d.back && !!d.back.hurt);
     return later && stopHtml(key, mark, 'Later games', later, { next });
   }
-  return stopHtml(key, mark, d.session === 'game' ? 'Game' : 'Practice', walks || !level ? '' : GAME_LEVELS[level].abbr + '. Counts as your session.', { next, done });
+  return stopHtml(key, mark, d.session === 'game' ? 'Game' : 'Practice', walks || !level ? '' : GAME_LEVELS[level].abbr + '. Your main training of the day.', { next, done });
 }
 // On an Easy day nothing has been started on, the easy work and resting are offered side by side, looking the same.
 const offersRest = (d, parts) => kindOfDay(d) === 'easy' && !openKey(d, parts) && !parts.some(p=>p.done);
