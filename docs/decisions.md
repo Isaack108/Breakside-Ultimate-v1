@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### A finished day is the top of Today, and a practice ends with how hard it was
 
-Decided 2026-12-31, in Phase 4's fourteenth pull request ([plan](plans/phase-4-finish.md)), for the owner's [point 36](specs/screen-map.md#owner-feedback-to-address). Our judgment. Waiting for the owner's approval.
+Decided 2026-12-31, in Phase 4's fourteenth pull request ([plan](plans/phase-4-finish.md)), for the owner's [point 36](specs/screen-map.md#owner-feedback-to-address). Our judgment. The owner approved it on 2026-12-31.
 
 - **There is no Finish page.** The day can be finished in the player, by a tick or by *Mark all done*, and the owner wants the celebration on Today. So the title says "Strength day done", and the summary and the question are under it.
 - **The celebration covers the screen for 950 ms** and shrinks into the teal block, which stays. It is a copy on top, and the page is already finished under it, so nothing waits.
