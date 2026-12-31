@@ -46,28 +46,28 @@ button, input, select, textarea { font-family:inherit; }
 
 /* ---------- buttons ---------- */
 /* One .main on a screen: the next thing to do */
-.button, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-week-nav-btn, .hp-rest-btn {
+.button, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-rest-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--tap); min-width:var(--tap);
   padding:var(--space-2) var(--space-4); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
   font-weight:600; font-size:var(--text-m); line-height:1.25; cursor:pointer; }
 .button.main { min-height:60px; width:100%; font-size:var(--text-l); }
 /* The main button when there is nothing to do but wait, and one of two answers that are equally good */
-.button.main, .button.do, .hp-btn.primary, .hp-event-add-btn, .hp-modal-foot button.save { background:var(--accent); color:var(--on-accent); }
+.button.main, .button.do, .hp-btn.primary, .hp-modal-foot button.save { background:var(--accent); color:var(--on-accent); }
 .button.main.calm { background:var(--raised); color:var(--ink); }
 /* Everything else to tap on Today and in the workout: one size, one look, side by side */
 .acts { display:flex; flex-wrap:wrap; gap:var(--space-2); }
 #rest-sound .acts { align-items:center; margin:var(--space-4) 0; }
 .button.plain, .hp-btn.danger, .hp-modal-foot button.cancel { background:transparent; box-shadow:inset 0 0 0 1px var(--edge); }
-.button:active, .hp-btn:active, .hp-preset-btn:active, .hp-modal-foot button:active, .hp-event-add-btn:active, .hp-week-nav-btn:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
+.button:active, .hp-btn:active, .hp-preset-btn:active, .hp-modal-foot button:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 /* Disabled is an outline with quiet text, never see-through */
 .button:disabled, .hp-btn:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--dim); cursor:default; }
 
 /* Everything you can press gives a little and springs back. While it is smaller its tap area is
    bigger, so a tap on the very edge still counts */
-.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-week-nav-btn, .hp-rest-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-step-btn, .round > *, .hp-cal-cell {
+.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-rest-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-step-btn, .round > *, .month-day {
   position:relative; -webkit-tap-highlight-color:transparent; transition:transform var(--slow) var(--spring), background var(--fast), color var(--fast); }
-:is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-week-nav-btn, .hp-rest-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-step-btn, .round > *, .hp-cal-cell):active:not(:disabled, .empty) { transform:scale(var(--press)); }
-:is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-week-nav-btn, .hp-rest-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-step-btn, .round > *, .hp-cal-cell):active::after { content:''; position:absolute; inset:-5%; }
+:is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-rest-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-step-btn, .round > *, .month-day):active:not(:disabled) { transform:scale(var(--press)); }
+:is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-rest-btn, .hp-seg-btn, .hp-readiness-btn-option, .hp-step-btn, .round > *, .month-day):active::after { content:''; position:absolute; inset:-5%; }
 
 /* A link that is a button, in the color that means "you can tap this" */
 .link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
@@ -112,11 +112,11 @@ a { color:var(--accent); }
 
 /* ---------- fields ---------- */
 .field { display:block; }
-.field > span, .hp-field label, .hp-event-form-row label { display:block; margin-bottom:var(--space-1); font-size:var(--text-s); color:var(--dim); }
-.input, .hp-field input:not(.hp-step-input), .hp-field select, .hp-event-form-row input, .hp-event-form-row select, .hp-search {
+.field > span:first-child, .hp-field label { display:block; margin-bottom:var(--space-1); font-size:var(--text-s); color:var(--dim); }
+.input, .hp-field input:not(.hp-step-input), .hp-field select, .hp-search {
   width:100%; min-height:var(--tap); padding:var(--space-2) var(--space-3); border:1px solid var(--edge); border-radius:var(--radius-s); background:var(--bg); color:var(--ink); font-size:var(--text-m); }
 textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
-.field > .quiet { margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; }
+.field > .quiet { display:block; margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; }
 /* One field under another, in a sheet */
 .fields { display:grid; gap:var(--space-5); }
 .fields + .field { margin-top:var(--space-4); }
@@ -142,7 +142,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 @media (forced-colors: active) { .struck { text-decoration:line-through; } }
 
 /* ---------- groups ---------- */
-.panel, .hp-ref-card, .hp-cal-day-editor, .hp-event-form, .hp-event-card { background:var(--surface); border-radius:var(--radius-m); }
+.panel, .hp-ref-card, .hp-event-card { background:var(--surface); border-radius:var(--radius-m); }
 .panel { padding:var(--space-4); }
 .row { display:flex; align-items:center; gap:var(--space-3); min-height:var(--tap); padding:var(--space-3) 0; border-bottom:1px solid var(--line); }
 .row:last-child { border-bottom:0; }
@@ -151,7 +151,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .row .quiet { font-size:var(--text-s); }
 
 /* A small fact about a day or an exercise. No box around it, so it doesn't look like a button */
-.tag, .hp-chip, .hp-badge, .hp-adv-badge, .hp-lim-badge, .hp-event-type-tag { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
+.tag, .hp-chip, .hp-badge, .hp-adv-badge, .hp-lim-badge { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
 .tag.good .icon, .hp-chip.good .icon, .hp-badge.pass .icon { color:var(--accent); }
 .tag.bad .icon, .hp-chip.bad .icon, .hp-badge.fail .icon, .hp-lim-badge.skip .icon { color:var(--alert); }
 
@@ -465,9 +465,9 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .dock.even .button { flex:1; padding:0 var(--space-2); background:var(--raised); color:var(--ink); font-size:var(--text-m); }
 @media (max-width:560px) { .dock { bottom:calc(61px + env(safe-area-inset-bottom)); margin-bottom:calc(-1 * var(--space-8)); padding-bottom:var(--space-3); } }
 /* The rest timer goes above the button, which is the way back to the exercise it is for */
-#husky-root:has(:is(#panel-day, #panel-date, #panel-plan, #panel-edit-week).active .dock .button) .hp-rest-bar { bottom:calc(60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); }
-#husky-root:has(.hp-rest-bar.show) :is(#panel-day, #panel-date, #panel-plan, #panel-edit-week) .dock { margin-top:calc(2 * var(--space-8)); }
-@media (max-width:560px) { #husky-root:has(:is(#panel-day, #panel-date, #panel-plan, #panel-edit-week).active .dock .button) .hp-rest-bar { bottom:calc(61px + 60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); } }
+#husky-root:has(:is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event).active .dock .button) .hp-rest-bar { bottom:calc(60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); }
+#husky-root:has(.hp-rest-bar.show) :is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event) .dock { margin-top:calc(2 * var(--space-8)); }
+@media (max-width:560px) { #husky-root:has(:is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event).active .dock .button) .hp-rest-bar { bottom:calc(61px + 60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); } }
 
 /* ---------- Plan ---------- */
 /* Two arrows and what is open. They stand together at the edge, so that they stay under the thumb when the words change */
@@ -495,6 +495,60 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .week .line-name b .icon { margin-left:var(--space-2); color:var(--dim); vertical-align:-2px; }
 .week .line-open:not(:has(> .number)) { padding-top:var(--space-3); }
 .now { color:var(--accent); font-weight:600; }
+/* ---------- Plan: the month ---------- */
+.month { display:grid; gap:var(--space-4); }
+.month-grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); row-gap:var(--space-1); }
+.month-grid > .quiet { padding-bottom:var(--space-1); font-size:var(--text-s); text-align:center; }
+/* Each day still 44 px wide on the narrowest phone */
+@media (max-width:359px) { .month-grid { margin:0 calc(-1 * var(--space-4)); } .month-day .month-marks { gap:0; } }
+/* A day is its number, and under it what it is. The number stands in the same circle as a stop on the path */
+.month-day { isolation:isolate; display:flex; flex-direction:column; align-items:center; gap:var(--space-1); min-height:60px; padding:var(--space-1) 0; border:0; background:none; color:var(--ink); font-size:var(--text-m); cursor:pointer; }
+.month-number, .month-ring { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--bg); }
+.month-marks { display:flex; gap:var(--space-1); height:16px; color:var(--dim); }
+.month-day.past { color:var(--dim); }
+.month-day.today .month-number { box-shadow:inset 0 0 0 2px var(--accent); font-weight:700; }
+.done > .month-number, .month-ring.done { background:var(--accent); color:var(--on-accent); font-weight:600; }
+.month-day.today.done .month-number { box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+.partly:not(.today) > .month-number, .month-ring.partly { border:2px dashed var(--edge); }
+/* The way to an event, through it and out again. Every day on it has an icon, and those are its stops */
+.month-day.on-path::before, .month-mark.on-path { background:radial-gradient(circle, var(--path) 1.4px, transparent 1.6px) 50% 50% / 7px 3px repeat-x; }
+.month-day.on-path::before { content:''; position:absolute; left:0; right:0; top:calc(var(--space-1) + 32px + var(--space-1) + 6.5px); z-index:-1; height:3px; }
+.month-day.path-start::before { left:50%; }
+.month-day.path-end::before { right:50%; }
+.on-path .icon { background:var(--bg); box-shadow:0 0 0 2px var(--bg); }
+.in-event.on-path .icon { background:var(--raised); box-shadow:0 0 0 2px var(--raised); }
+/* An event's own days are one band */
+.in-event, .in-event > .month-number { background:var(--raised); }
+.in-event.done > .month-number { background:var(--accent); }
+.event-start { border-top-left-radius:var(--radius-m); border-bottom-left-radius:var(--radius-m); }
+.event-end { border-top-right-radius:var(--radius-m); border-bottom-right-radius:var(--radius-m); }
+.month-key { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); margin-top:var(--space-3); color:var(--dim); font-size:var(--text-s); }
+.month-key > span { display:inline-flex; align-items:center; gap:var(--space-2); }
+.month-mark { display:inline-flex; }
+.month-mark.on-path { padding:0 var(--space-3); }
+.month-mark.in-event { width:28px; height:16px; border-radius:var(--radius-s); }
+.month-ring { width:16px; height:16px; }
+/* The events along their own path, in the week's rows */
+.events { --dose:3.5rem; margin-top:var(--space-4); }
+.events .line-notes { margin-top:0; }
+
+/* An event's page */
+#panel-event > * { max-width:560px; margin-left:auto; margin-right:auto; }
+#event-title { outline:0; }
+#panel-event .fixed { margin-top:calc(-1 * var(--space-2)); margin-bottom:var(--space-4); }
+.pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-3); }
+.pair .input { min-width:0; }
+.pair > .field:only-child { grid-column:1 / -1; }
+.field > b { display:flex; align-items:center; min-height:var(--tap); font-weight:600; }
+@media (max-width:359px) { .pair:has([type="date"]) { grid-template-columns:minmax(0, 1fr); } }
+#event-around:empty { display:none; }
+#event-around { display:grid; gap:var(--space-5); }
+#event-around .heading { margin-bottom:var(--space-2); }
+#event-around p { margin:var(--space-2) 0 0; font-size:var(--text-s); line-height:1.5; }
+.around .line-name { padding:var(--space-3) 0; line-height:1.3; }
+.around .says { display:block; font-size:var(--text-s); line-height:1.5; }
+:is(.around, .events) .stop:last-child::before { bottom:calc(100% - var(--space-7)); }
+
 /* The games and practices of a week */
 .edit-week { max-width:560px; margin:0 auto; }
 .edit-week h2 { outline:0; }

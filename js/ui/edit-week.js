@@ -8,9 +8,8 @@ import { changeDay, isDayBegun, loadWeekData, putBack } from '../engine/week.js'
 import { dayAsItIs, isDayAs, undoDay } from './change-day.js';
 import { dayStateHtml, wireDayStates } from './day-state.js';
 import { $, $$, choose, dropUndo, offerUndo, toast } from './dom.js';
-import { renderEvents } from './events.js';
 import { watch } from './motion.js';
-import { goBack, rerenderActive } from './panels.js';
+import { goBack, openPage, rerenderActive } from './panels.js';
 import { weekAnchor } from './view.js';
 import { weekSpan } from './week-words.js';
 
@@ -19,7 +18,7 @@ const editDayHtml = dateStr => {
   const status = getEffectiveStatus(dateStr), id = 'edit-' + dateStr;
   return '<section class="edit-day" data-part="' + id + '"><h3 class="heading">' + dayOfWeekName(dateStr) + ' ' + parseISODate(dateStr).getDate() + (dateStr === todayStr ? ' <span class="now">Today</span>' : '') + '</h3>' +
     dayStateHtml(dateStr) +
-    (status.source === 'manual' ? '' : '<p class="quiet">' + esc(status.chipLabel) + (status.source === 'event' ? '. To change it, open Plan, then Month.' : '') + '</p>') + '</section>';
+    (status.source === 'manual' ? '' : '<p class="quiet">' + esc(status.chipLabel) + '</p>' + (status.source === 'event' ? '<button type="button" class="link" id="open-' + dateStr + '" data-event="' + esc(status.event.id) + '">Open the event</button>' : '')) + '</section>';
 };
 
 export async function renderEditWeek(){
@@ -37,6 +36,7 @@ export async function renderEditWeek(){
       '<button type="button" class="button" id="repeat-4" data-repeat="4">Next 4 weeks</button><button type="button" class="button" id="repeat-8" data-repeat="8">Next 8 weeks</button></div></section></div>' +
     '<div class="dock"><button type="button" class="button main" id="edit-done">Done</button></div>';
   wireDayStates(el, renderEditWeek);
+  $$('[data-event]', el).forEach(b=>{ b.onclick = ()=> openPage('event', null, b.dataset.event); });
   $('#edit-done', el).onclick = goBack;
   const last = $('#fill-last', el);
   if(last) last.onclick = ()=> copyLastWeek(dates);
@@ -71,7 +71,6 @@ async function addTournament(dates){
   if(events.some(ev=>ev.start === start && ev.end === end)){ toast('This weekend already has a tournament. Edit or delete it under Month.', 'warn'); return false; }
   events.push({ id: 'ev_' + Date.now(), name: 'Weekend Tournament', type: 'Tournament', start, end, prepDays: 3, recoveryDays: 1, pointLength: null });
   await saveEvents();
-  renderEvents();
   return setDays(dates, { Tuesday: { level: 3 } }, false);
 }
 // `apply` says false when it did nothing.
@@ -105,7 +104,6 @@ export async function undoWeek(dates, was, left, added){
   if(added.length){
     setEvents(events.filter(ev=>added.indexOf(ev.id) < 0));
     await saveEvents();
-    renderEvents();
   }
   for(let i = 0; i < 7; i++) if(!isDayAs(dates[i], was[i])) await undoDay(dates[i], was[i], left[i]);
   await loadWeekData(dates[0]);

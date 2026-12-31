@@ -14,7 +14,7 @@ import { feelTap } from './haptics.js';
 import { icon, levelMark, pillarIcon } from './icons.js';
 import { limitCount, openLimitsEditor } from './limits.js';
 import { glideTo, watch } from './motion.js';
-import { activePanel, rerenderActive } from './panels.js';
+import { activePanel, openPage, rerenderActive } from './panels.js';
 import { SETTLES } from './parts-list.js';
 import { openCheckIn } from './readiness.js';
 import { dropSheet, openSheet } from './sheet.js';
@@ -59,7 +59,7 @@ function kindRow({ dateStr }, asks){
   const state = dayState(dateStr), row = { key: 'kind', mark: 'calendar', label: 'Kind of day' };
   if(state === 'event'){
     const { event } = getEffectiveStatus(dateStr);
-    return Object.assign(row, { value: event.type, html: note(event.name + ' is in your calendar. To change it, open Plan, then Month.') });
+    return Object.assign(row, { value: event.type, html: note(event.name + ' is on this day.') + '<button type="button" class="button" id="change-event" data-event="' + esc(event.id) + '">Open the event</button>' });
   }
   const playing = state === 'practice' || state === 'game', level = levelNow(dateStr);
   // The window still decides what a taper or recovery day holds.
@@ -212,14 +212,15 @@ function toggleRow(key){
   if(now.open) showAll($('#change-' + key + '-answers', changeBox()));
 }
 async function changeTaps(e){
-  const at = sel => e.target.closest && e.target.closest(sel), row = at('[data-row]'), pick = at('[data-pick]'), state = at('[data-state]'), level = at('[data-level]'), why = at('[data-away-why]'), days = at('[data-away-days]'), back = at('[data-away-back]');
-  if(!now || busy || !(row || pick || state || level || why || days || back || at('#change-keep, #day-all'))) return;
+  const at = sel => e.target.closest && e.target.closest(sel), row = at('[data-row]'), pick = at('[data-pick]'), state = at('[data-state]'), level = at('[data-level]'), why = at('[data-away-why]'), event = at('[data-event]'), days = at('[data-away-days]'), back = at('[data-away-back]');
+  if(!now || busy || !(row || pick || state || level || why || event || days || back || at('#change-keep, #day-all'))) return;
   if(!row && Date.now() < now.settlesAt) return;   // it moved under the finger
   ignoreNextTap(e);
   busy = true;
   try {
     const { d, markAll } = now;
     if(row) toggleRow(row.dataset.row);
+    else if(event){ dropSheet(); openPage('event', null, event.dataset.event); }
     else if(state) await setKind(state.dataset.state);
     else if(level) await give(()=>dayStateLabel(d.dateStr), ()=>setDayState(d.dateStr, { level: Number(level.dataset.level), kind: dayState(d.dateStr), off: false }));
     else if(why) await setAway(why.dataset.awayWhy, null);

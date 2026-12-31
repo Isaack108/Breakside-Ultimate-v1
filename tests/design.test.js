@@ -128,7 +128,7 @@ test('every variable in use exists', () => {
 });
 
 // Spaces from before the design system go as each screen is rebuilt. Lower these when they do; never raise them.
-const SPACES = { page: 167, scripts: 11 };
+const SPACES = { page: 95, scripts: 11 };
 test('raw spaces only go down', () => {
   const count = text => (text.match(/(?:padding|margin|gap)[\w-]*:[^;}"]*\dpx/g) || []).length;
   assert.ok(count(pageStyle) <= SPACES.page, 'breakside.html has ' + count(pageStyle));
@@ -143,8 +143,8 @@ test('text uses only the colors that the contrast checks cover', () => {
     const used = Array.from(css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g), m => m[1].trim());
     assert.deepEqual(used.filter(c => !/^(?:var\(--(?:ink|dim|accent|on-accent|alert|edge|bg|pillar)\)|transparent|inherit|currentColor)$/.test(c)), [], file);
   }
-  // --bg and --edge aren't for text: one is today's date on a white pill, the others draw lines.
-  assert.deepEqual(rules(pageStyle + system).filter(([, body]) => /(?:^|[\s;])color:var\(--(?:bg|edge|line)\)/.test(body)).map(([sel]) => sel), ['.hp-cal-cell.today .n']);
+  // --bg, --edge and --line aren't for text: they are behind it, or draw lines.
+  assert.deepEqual(rules(pageStyle + system).filter(([, body]) => /(?:^|[\s;])color:var\(--(?:bg|edge|line)\)/.test(body)).map(([sel]) => sel), []);
   for(const file of scripts) assert.doesNotMatch(unjs(read(file)), /style="[^"]*(?:color|background|opacity|filter)/, file);
 });
 

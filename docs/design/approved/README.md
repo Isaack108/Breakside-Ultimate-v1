@@ -4,6 +4,7 @@ What the owner has said yes to, for the next screen to match.
 
 | Pictures | What was approved |
 |---|---|
+| `plan-month*`, `plan-event-*` | **Plan's month and event pages** (PR 17): the calendar with its path, band and key, what is coming up, limits, a past month and one without events, and an event's page while new, saved, too close to another, over and being deleted |
 | `plan-week*`, `plan-day-*`, `plan-edit*`, `plan-ill-today`, `today-game-answered` | **Plan's week and day pages** (PR 16): the week as a list of days, its states and reasons, a day opened over it, *Edit games and practices*, advice first for someone ill, and a game whose circle can be tapped, with "Did you warm up?" |
 | `sheet-change-*`, `today-change-undo`, `today-change-away-asks` | **The change-day sheet** (PR 15): rows that open in place, the answers and what is set, *How hard?*, a later and a past day, *Undo* on Today, and Today still asking how long |
 | `finish*`, `today-all-done*`, `today-effort-*`, `today-*-done`, `today-practice-answered`, `today-stopped` | **Finish** (PR 14): the celebration and its confetti, the finished day of every kind, the plain endings, and *How hard was that?* |

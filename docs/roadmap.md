@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 13 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 17 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -77,7 +77,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 14 | **Finish** | Done ([plan](plans/phase-4-finish.md)). The summary, session effort and the day's celebration with confetti, [across the whole Today screen](specs/screen-map.md#finish) | **Yes** |
 | 15 | **Change-day sheet** | Done ([plan](plans/phase-4-change-day-sheet.md)). One sheet for no gym, no field, something hurts, time away and the kind of day. The old controls for them go | **Yes** |
 | 16 | **Plan: week and day pages** | Done ([plan](plans/phase-4-week-and-day-pages.md)). Replaces This Week. Day navigation lives here. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
-| 17 | **Plan: month and events** | Replaces the Calendar. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
+| 17 | **Plan: month and events** | Done ([plan](plans/phase-4-month-and-events.md)). Replaces the Calendar. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
 | 18 | **Streak and score rules** | The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
 | 19 | **Streak and score on screen** | The count on Today, the week filling in, and the streak celebration | **Yes** |
 | 20 | **Progress** | Trends for lifts, tests, consistency, stage and check-ins | **Yes** |

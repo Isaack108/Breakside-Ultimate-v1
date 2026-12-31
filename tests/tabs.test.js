@@ -24,7 +24,7 @@ test('every part of the old tabs has exactly one new home', async () => {
     ['id="hp-goal"', 'goal'], ['id="hp-equipment"', 'equipment'], ['id="hp-season-section"', 'season'], ['id="hp-rest-day"', 'rest'], ['data-open-limits', 'limits'],
     ['Barbells come after', 'lifting'], ['data-stepper="avgPointLength"', 'points'], ['data-watch="garmin"', 'watch'], ['data-stepper="bodyweight"', 'body'], ['data-stepper="height"', 'body'], ['id="hp-sync-card"', 'sync'],
     ['<h3>Lifts</h3>', 'progress'], ['id="hp-tests-card"', 'progress'], ['<h3>Your Stage', 'progress'], ['<h3>Check-ins</h3>', 'progress'], ['<h3>Missed Sessions</h3>', 'progress'], ['<h3>Activity Log</h3>', 'progress'],
-    ['id="plan-week"', 'plan'], ['id="hp-cal-grid"', 'plan'], ['id="hp-event-form"', 'plan'], ['id="hp-search"', 'library'], ['id="guide-content"', 'guide']
+    ['id="plan-week"', 'plan'], ['id="plan-month"', 'plan'], ['id="hp-search"', 'library'], ['id="guide-content"', 'guide']
   ]) assert.deepEqual(Object.keys(homes).filter(h => homes[h].includes(part)), [home], part);
   assert.match(app.run('listHtml()', 'listHtml'), /href="privacy\.html"/);
 });
