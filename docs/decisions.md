@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Plan's month is a calendar to read, and each event has its page
 
-Decided 2026-12-31, in Phase 4's seventeenth pull request ([plan](plans/phase-4-month-and-events.md)), from the [screen map](specs/screen-map.md#plan) and the owner's [points 9 to 13](specs/screen-map.md#owner-feedback-to-address). Our judgment. Waiting for the owner's approval.
+Decided 2026-12-31, in Phase 4's seventeenth pull request ([plan](plans/phase-4-month-and-events.md)), from the [screen map](specs/screen-map.md#plan) and the owner's [points 9 to 13](specs/screen-map.md#owner-feedback-to-address). Our judgment. The owner approved it on 2026-12-31.
 
 - **A day of the month opens its page.** The editor under the calendar is gone, so there is one place to change a day. Setting a single practice from the month takes more taps than before. A whole week is quicker in *Edit games and practices*.
 - **A practice near an event shows as a practice.** The old month hid it behind the rest-up, but it is the thing to turn up for. The dotted path under it says that it is on the way to an event.
