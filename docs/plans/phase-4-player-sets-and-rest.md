@@ -159,6 +159,10 @@ On 2026-12-31 ([points 33 to 36](../specs/screen-map.md#owner-feedback-to-addres
 - **Done when:** a recording has the sound on at most 0.2 seconds before the first beep, and nothing at the start of a rest. A limit set after the workout changes tomorrow and nothing that was done today.
 - **Not here:** the celebration across the whole screen is PR 14's, *Finish*. Its brief is in the [screen map](../specs/screen-map.md#finish).
 
+**The change review found, and it is fixed:** a sound test during a rest, or a rest started while the last beep still played, left the next rest without a beep. After the workout nothing on Today led to the advice about pain and head knocks. Nordics done before a practice was added made the day look over before the practice, and a pickup day never looked over.
+
+**Left as it is:** a check-in that takes out the last thing still to do also ends the day, so its row goes. *Undo* shows for 8 seconds, and *Plan* has the check-in after that. Someone who feels ill after the workout also checks in from *Plan*.
+
 ## Tests
 
 - **New: `tests/player-sets.test.js`.** Over many schedules, all stages and check-ins: every lift, sprint, jump, Nordic and Copenhagen has as many sets as its dose says, and nothing else has any. *Set done* ticks nothing until the last. Undo takes back one set, the last set with its tick, and the weight. The counts survive a reload, a swap and back, and end at midnight. Fewer sets after a check-in never ask for more. A range can stop from its low end. Pain-free work still asks before it ticks. The rest: its length, its end while the phone slept, a reload, *+30 s*, *Skip rest*, another page, and skipping or stopping. The log saves one entry, *Skip* saves none, and a typed draft is still there.
