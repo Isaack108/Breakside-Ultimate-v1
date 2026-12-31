@@ -55,7 +55,7 @@ test('a day off, a session, a tournament and a day that is over keep what still 
   await app.addEvent({ start: SUN, end: SUN });
   const event = await row(app, SUN, 'kind');
   assert.equal(event.value, 'Tournament');
-  assert.match(words(event.html), /Regionals is in your calendar.*open Plan, then Month/);
+  assert.match(words(event.html), /Regionals is on this day\. Open the event/);
   assert.doesNotMatch(event.html, /data-state|data-level/);
   assert.ok((await keys(app, SUN)).includes('hurts'));
   app.setClock(TUE + 'T09:00');

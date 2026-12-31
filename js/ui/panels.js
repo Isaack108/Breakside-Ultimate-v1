@@ -3,21 +3,22 @@
 import { todayStr } from '../storage/state.js';
 import { isDate, mondayOf } from '../util.js';
 import { metaGet, metaSet } from '../storage/local.js';
-import { renderCalendar } from './calendar.js';
 import { renderEditWeek } from './edit-week.js';
+import { canOpenEvent, eventPageClosed, renderEvent } from './events.js';
 import { wantsCheckIn } from './status-card.js';
 import { $, $$, lostFocus } from './dom.js';
+import { monthOf, renderMonth } from './month.js';
 import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';
 import { checkRest, renderPlayer } from './player.js';
 import { renderProgress } from './progress.js';
 import { renderDay } from './today.js';
-import { closePanels, setDayViewDate, setWeekAnchor } from './view.js';
+import { closePanels, setCalMonthAnchor, setDayViewDate, setWeekAnchor } from './view.js';
 import { renderDays } from './week.js';
 import { isYouPage, renderYouPage } from './you.js';
 import { keepAwake } from './awake.js';
 
-// pages: [{ name, y, opener, day, on }], with how far down the screen below was, what was tapped there, the day it was
-// opened, and for some the date it shows
+// pages: [{ name, y, opener, day, on, id }], with how far down the screen below was, what was tapped there, the day it was
+// opened, for some the date it shows, and for an event's its id, or 'new'
 let tab = 'day', pages = [];
 // Week or Month in Plan, as this phone last had it.
 let planView = metaGet('planView', 'week') === 'month' ? 'month' : 'week';
@@ -25,12 +26,14 @@ let planView = metaGet('planView', 'week') === 'month' ? 'month' : 'week';
 // ---------- what is on screen ----------
 // 'day', 'week', 'month' or 'progress', or the page on top.
 export function activePanel(){ return pages.length ? pages[pages.length - 1].name : tab === 'plan' ? planView : tab; }
-const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide', player: 'player', date: 'date', 'edit-week': 'edit-week' };
+const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide', player: 'player', date: 'date', 'edit-week': 'edit-week', event: 'event' };
 const screenOf = name => $('#panel-' + (STANDING[name] || 'you'));
 // The day whose page is open, also under the player's, or null. Without one, the Today tab shows today.
 export const dayOnPage = () => (pages.find(p=>p.name === 'date') || { on: null }).on;
 // The day or the Monday that an open page is about, or null.
 export const datedPage = () => (pages.find(p=>p.on) || { on: null }).on;
+// The event whose page is open, or null.
+export const eventOnPage = () => (pages.find(p=>p.name === 'event') || { id: null }).id;
 // The screen that draws a day, for a sheet that is open over it.
 export const dayPanel = () => dayOnPage() ? 'date' : 'day';
 const DATED = ['date', 'edit-week'];
@@ -46,7 +49,7 @@ export function followToday(){
 }
 const isPage = name => name === 'library' || name === 'guide' || isYouPage(name);
 // The player is for one day, so it isn't opened again on the next.
-const canReopen = p => p.name === 'player' ? p.day === todayStr : DATED.indexOf(p.name) >= 0 ? isDate(p.on) : isPage(p.name);
+const canReopen = p => p.name === 'player' ? p.day === todayStr : p.name === 'event' ? canOpenEvent(p.id) : DATED.indexOf(p.name) >= 0 ? isDate(p.on) : isPage(p.name);
 
 export function updateTabBadge(){
   const today = $('.tab[data-tab="day"]');
@@ -55,8 +58,9 @@ export function updateTabBadge(){
 function paintPlace(){
   const now = screenOf(activePanel()), dated = pages.filter(p=>p.on).pop();
   setDayViewDate(dayOnPage() || todayStr);
-  // The week below is the one of the day that is open.
+  // The week below is the one of the day that is open, and so is the month.
   if(dated) setWeekAnchor(mondayOf(dated.on));
+  if(dated && planView === 'month') setCalMonthAnchor(monthOf(dated.on));
   $$('.tab').forEach(t=>{
     const on = t.dataset.tab === tab;
     if(on && !t.classList.contains('active')) moveInto($('#tab-mark'), t);
@@ -70,13 +74,15 @@ function paintPlace(){
   $('#plan-month').hidden = planView !== 'month';
   $('.top').classList.toggle('on-page', pages.length > 0);
   if(activePanel() !== 'player') keepAwake('player', false);
+  if(!eventOnPage()) eventPageClosed();
 }
 async function drawPlace(){
   const name = activePanel();
   if(name === 'day' || name === 'date') await renderDay();
   else if(name === 'week') await renderDays();
-  else if(name === 'month') await renderCalendar();
+  else if(name === 'month') await renderMonth();
   else if(name === 'edit-week') await renderEditWeek();
+  else if(name === 'event') renderEvent();
   else if(name === 'progress') renderProgress();
   else if(name === 'player') await renderPlayer();
   else if(isYouPage(name)) renderYouPage(name);
@@ -110,12 +116,12 @@ export async function rerenderActive(){
 const focusOn = el => { if(el) el.focus({ preventScroll: true }); };
 // Pages that load their day or week first have no title to focus before that.
 const LOADS = ['player', 'date', 'edit-week'];
-export function openPage(name, on = null){
+export function openPage(name, on = null, id = null){
   if(activePanel() === name) return;
   const at = document.activeElement, title = name === 'player' ? $('.screen.active .day-title') : null, from = title && title.getBoundingClientRect();
   let drawn;
   const change = ()=>{
-    pages = pages.concat({ name, y: window.scrollY || 0, opener: at && at.id, day: todayStr, on });
+    pages = pages.concat({ name, y: window.scrollY || 0, opener: at && at.id, day: todayStr, on, id });
     if(name === 'date') closePanels();
     const el = screenOf(name);
     el.classList.toggle('fades', !!title);   // or it slides
@@ -132,12 +138,13 @@ export function openPage(name, on = null){
   else if(LOADS.indexOf(name) >= 0) drawn.then(()=>{ if(activePanel() === name) arrived(); });
   else arrived();
 }
-// From an open day to the one before or after it. Back then goes to that day in its week.
+// From an open day to the one before or after it. Back then goes to that day in its week or month.
 export async function turnTo(dateStr){
   const page = pages[pages.length - 1];
   if(!page || page.name !== 'date') return;
-  const { opener } = page;
-  pages = pages.slice(0, -1).concat(Object.assign({}, page, { on: dateStr, day: todayStr }, mondayOf(dateStr) === mondayOf(page.on) ? {} : { y: 0 }, opener === 'week-' + page.on ? { opener: 'week-' + dateStr } : {}));
+  // A row in the week, or a day of the month. The screen below starts at its top if that shows another one now.
+  const { opener } = page, view = opener === 'month-' + page.on ? 'month-' : opener === 'week-' + page.on ? 'week-' : '', whole = view === 'month-' ? monthOf : mondayOf;
+  pages = pages.slice(0, -1).concat(Object.assign({}, page, { on: dateStr, day: todayStr }, whole(dateStr) === whole(page.on) ? {} : { y: 0 }, view ? { opener: view + dateStr } : {}));
   closePanels();
   paintPlace();
   replacePlace();
@@ -161,9 +168,10 @@ function closeTo(left, slides = true){
   if(slides) turnScreen(from, change, -1); else change();
   updateTabBadge();
   if(!opener) return;
-  focusOn($('#' + opener));
+  const back = ()=>focusOn(document.getElementById(opener));
+  back();
   // Another week's row is there only once that is drawn.
-  drawn.then(()=>{ if(pages.length === left && lostFocus()) focusOn($('#' + opener)); });
+  drawn.then(()=>{ if(pages.length === left && lostFocus()) back(); });
 }
 export function goBack(){
   if(!pages.length) return;

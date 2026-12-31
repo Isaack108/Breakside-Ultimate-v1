@@ -93,7 +93,7 @@ Given on 2026-12-31, about PR 16's preview:
 | 41 | **A game that is marked as played has to be easy to take back** | 16 |
 | 42 | **After setting an injury and removing every one, the animation still has to play** | 16 |
 
-**No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. PR 16 built the day pages, which the old calendar in Plan opens too until PR 17.
+**No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. PR 16 built the day pages, and PR 17 the month and the event page.
 
 ## Rules for every screen
 
@@ -288,7 +288,7 @@ It opens for any day from Plan, showing only what applies to that day.
 Replaces Week and Calendar. A switch at the top changes between **Week** and **Month**, and the screen remembers which.
 
 - **Week:** seven days, each with its name, minutes and state. Tap one for its **day page**: the same parts as Today, *Change this day* and *Next / previous day*. The main button is *Edit games and practices*. Above the days: how the week is, the exercises done for each pillar, today's safety advice, and the status card. [Built in PR 16](../decisions.md#plans-week-is-a-list-of-days-and-each-day-has-its-page).
-- **Month:** a calendar with games, practices and events marked. *Add event* is the main button. Tap a day for its day page.
+- **Month:** a calendar with games, practices and events marked, how finished days went, and the events that are coming up. *Add event* is the main button. Tap a day for its day page, and an event for its own: name, dates, how much it matters, and what the plan does around it. [Built in PR 17](../decisions.md#plans-month-is-a-calendar-to-read-and-each-event-has-its-page).
 - **Why this week looks like this:** one plain sentence, such as "Lighter week: half the sets." The full explanation opens on tap.
 - *Copy last week*, presets and *Clear games* are in the edit screen. *Clear this week's ticks* moves behind a menu with a confirmation.
 

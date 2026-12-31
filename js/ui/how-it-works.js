@@ -136,7 +136,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Kinds of Day</h3>
-      <p>Each day is <b>Training</b>, <b>Practice</b>, <b>Game</b> or <b>Day off</b>. Set it in <i>Plan</i>, under <i>Edit games and practices</i> or in the month, or with <i>Change today</i>. A practice and a game at the same level change the rest of the week's training in the same way; a game also has a shorter warm-up, and its landing drills, ankle work and Nordics go on other days. Games you entered before this choice existed are still practices.</p>
+      <p>Each day is <b>Training</b>, <b>Practice</b>, <b>Game</b> or <b>Day off</b>. Set it in <i>Plan</i>, under <i>Edit games and practices</i>, or open the day and tap <i>Change this day</i>. A practice and a game at the same level change the rest of the week's training in the same way; a game also has a shorter warm-up, and its landing drills, ankle work and Nordics go on other days. Games you entered before this choice existed are still practices.</p>
       <p>Finished days keep their workout automatically: once a day is in the past, or you have ticked anything on it, its exact exercises are stored, so a new tournament, next week's games or a new stage re-plan only the days still ahead. <i>Keep this workout</i> (${icon('lock', 's')}) is for a <i>future</i> day you want kept as it is. The rest of the week is planned around it. Changing what kind of day it is, or swapping it, stops keeping it. Change it back, and a started, kept or finished workout is the same as before. It is planned again instead if you have done that work on another day since, or lifted or sprinted the day before or after.</p>
     </div>
     <div class="hp-ref-card">
@@ -145,7 +145,7 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>How Hard a Practice or Game Is</h3>
-      <p>Set every practice and game in <i>Plan</i>: the week for the next few days, or the month for any date ahead. Pickup is a Chill or Light practice, and a game is Medium or harder.</p>
+      <p>Set every practice and game in <i>Plan</i>: under <i>Edit games and practices</i> for a whole week, or in the month for any date ahead, where a tap opens the day. Pickup is a Chill or Light practice, and a game is Medium or harder.</p>
       <table class="hp-ref-table">
         ${GAME_LEVELS.slice(1).map(gl=>'<tr><td>'+levelMark(gl.level)+' '+gl.abbr+'</td><td class="d">'+gl.label+(gl.level>0?(gl.blocksHeavy?' — counts as the day\'s session, with '+gl.green+' optional recovery block(s); a short lift goes after it only when no better day is free':' — a casual day: training still goes here and counts')+(gl.buffersRed?', no sprints, jumps, layouts or hard cuts the day before (accelerations only the day after)':'')+(gl.buffersOrange?', lifting avoids the days either side':(gl.buffersOrangeEve?', lifting avoids the day before':''))+(gl.blocksHeavy?', no extra conditioning the days either side':'')+'.':'')+'</td></tr>').join('')}
       </table>
@@ -157,9 +157,9 @@ export function renderHowItWorks(){
     <div class="hp-ref-card">
       <h3>Tryouts &amp; Tournaments</h3>
       <p>Add one in <i>Plan</i>, under <i>Month</i>. The app then plans three parts: ${icon('trending-down', 's')} <b>resting up</b> before (heavy work backs off; throwing stays in, layout and contested work does not), the ${icon('trophy', 's')} <b>event</b> itself (all out, with only recovery work), and ${icon('battery-charging', 's')} <b>recovery</b> after. These replace the practices and games you set on the days they touch, and they pause the lifting cycle.</p>
-      <p>A <b>main event</b> gets a longer rest: 7 days in Foundation and 10 later, unless you pick another length. Until 3 days out you train with about half the sets at the same weight and speed, with the last lift at least 5 days out and practice as the only conditioning. Nothing new starts. Two a season at most, five weeks apart, because resting up is time not spent building.</p>
+      <p>A <b>main event</b> gets a longer rest: 7 days in Foundation and 10 later, unless you pick another length. Until 3 days out you train with about half the sets at the same weight and speed, with the last lift at least 5 days out and practice as the only conditioning. Nothing new starts. The event's page shows it with its dates, and you can change it there until the event starts. Two a season at most, five weeks apart, because resting up is time not spent building.</p>
       <p>Before <b>any</b> event, lifting stops 48 hours out, and three short sprints 3 days out (or 2) keep your legs sharp if you have been sprinting lately and no practice is in the way.</p>
-      <p>Logging an event's average point length sets the length of Advanced's in-season intervals, so they match your real points.</p>
+      <p>Once an event has begun, its page asks for its average point length. That sets the length of Advanced's in-season intervals, so they match your real points.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Wearables: What Is and Is Not Possible</h3>

@@ -1,12 +1,12 @@
 // The control that says what kind of day it is: training, a practice, a game or a day off. The
-// month and the page with a week's games show it in place. For one day it is a row in the change-day sheet (change-day.js).
+// page with a week's games shows it in place. For one day it is a row in the change-day sheet (change-day.js).
 import { GAME_LEVELS } from '../data.js';
 import { esc, mondayOf } from '../util.js';
 import { dateStatusCache, isDayLocked, lockDay, todayStr, unlockDay } from '../storage/state.js';
-import { dayState, getEffectiveStatus } from '../engine/calendar.js';
+import { dayState } from '../engine/calendar.js';
 import { changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$ } from './dom.js';
-import { icon, levelMark } from './icons.js';
+import { levelMark } from './icons.js';
 
 export const DAY_STATES = [['training', 'Training'], ['practice', 'Practice'], ['game', 'Game'], ['off', 'Day off']];
 export const LEAST_LEVEL = { practice: 1, game: 3 };
@@ -35,23 +35,16 @@ export async function setDayState(dateStr, to){
   if(levelNow(dateStr)) triedLevels[dateStr] = Object.assign({}, triedLevels[dateStr], { [(dateStatusCache[dateStr].kind || 'practice')]: levelNow(dateStr) });
   await changeDay(dateStr, to);
 }
-// `withKeep` adds the switch that keeps the day's workout as it is, and what the choice means.
-export function dayStateHtml(dateStr, withKeep){
+export function dayStateHtml(dateStr){
   const state = dayState(dateStr), pick = (attr, on, label) => '<button type="button" class="choice" ' + attr +
     ' aria-pressed="' + on + '">' + label + '</button>';
   const level = levelNow(dateStr), playing = state === 'practice' || state === 'game';
-  const locked = isDayLocked(dateStr);
   return '<div class="hp-day-state" data-state-date="' + dateStr + '">' +
     (state === 'event' ? '' : '<div class="choices four" role="group" aria-label="What kind of day">' +
       DAY_STATES.map(([key, name])=>pick('data-state="' + key + '"', key === state, name)).join('') + '</div>') +
     (playing ? '<div class="choices how-hard' + (state === 'practice' ? ' five' : '') + '" role="group" aria-label="How hard">' +
       GAME_LEVELS.filter(gl=>gl.level >= LEAST_LEVEL[state]).map(gl=>pick('data-level="' + gl.level + '"', gl.level === level, levelMark(gl.level) + gl.abbr)).join('') + '</div>' +
-      '<div class="hp-day-state-note">' + esc(GAME_LEVELS[level].label) + '</div>' : '') +
-    (withKeep && state === 'training' ? '<div class="hp-day-state-note">Planned for you around your games and practices.</div>' : '') +
-    // The window still decides what a taper or recovery day holds.
-    (withKeep && state === 'off' && getEffectiveStatus(dateStr).source !== 'manual' ? '<div class="hp-day-state-note">Hard work is already off near a tournament. This also takes out any short sprints. The easy work left is optional, and skipping it never counts as missed.</div>' : '') +
-    (withKeep && canKeep(dateStr) ? '<label class="hp-day-keep"><input type="checkbox" data-role="keep-day"' + (locked ? ' checked' : '') + '>' + icon('check', 's') + '<span><b>Keep this workout</b><br>' +
-      'It stays exactly as it is, even if the rest of the week changes.</span></label>' : '') + '</div>';
+      '<div class="hp-day-state-note">' + esc(GAME_LEVELS[level].label) + '</div>' : '') + '</div>';
 }
 // Every control inside `box`. `done` redraws the screen after a change.
 export function wireDayStates(box, done){
@@ -73,8 +66,6 @@ export function wireDayStates(box, done){
     $$('[data-level]', el).forEach(btn=>{
       btn.onclick = ()=> change({ level: Number(btn.dataset.level), kind: drawn, off: false }, '[data-level="' + btn.dataset.level + '"]');
     });
-    const keep = $('[data-role="keep-day"]', el);
-    if(keep) keep.onchange = async ()=>{ await keepDay(dateStr, keep.checked); await after('[data-role="keep-day"]'); };
   });
 }
 export async function keepDay(dateStr, on){

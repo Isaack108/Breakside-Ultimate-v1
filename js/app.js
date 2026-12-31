@@ -18,7 +18,7 @@ import { SNAPSHOT_WINDOW } from './engine/scoring.js';
 import { snapshotRecentWeeks } from './engine/week.js';
 import { renderBank, renderFilterRow } from './ui/bank.js';
 import { $, $$, choose, toast } from './ui/dom.js';
-import { renderEvents } from './ui/events.js';
+import { monthOf } from './ui/month.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
 import { activePanel, datedPage, dayOnPage, dayPanel, followToday, goBack, leaveForPrivacy, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
@@ -87,7 +87,6 @@ async function reloadAllState(){
   await scorePastDays();
   renderFilterRow();
   renderBank();
-  renderEvents();
   await rerenderActive();
 }
 
@@ -157,15 +156,14 @@ async function rollOverToNewDay(){
   if(openReadinessDate === prev) dropCheckIn();
   if(dayViewDate === prev && !dayOnPage()){ setDayViewDate(todayStr); closePanels(); }
   followToday();
-  // An open page of a day or a week keeps the week it is about: a tap there would change another one.
+  // An open page of a day or a week keeps the week and the month it is about: a tap there would change another one.
   if(weekAnchor === mondayOf(prev)) setWeekAnchor(mondayOf(datedPage() || todayStr));
-  if(calMonthAnchor === prev.slice(0,7) + '-01') setCalMonthAnchor(todayStr.slice(0,7) + '-01');
+  if(calMonthAnchor === monthOf(prev)) setCalMonthAnchor(monthOf(datedPage() || todayStr));
   clearProgressionMemo();
   for(let i=0; i<=Math.max(SNAPSHOT_WINDOW, CHECK_IN_HISTORY_DAYS); i++) await loadReadiness(addDays(todayStr, -i));
   // Overnight another device may have logged more, so ask the server again first.
   recheckHistory();
   await scorePastDays();
-  renderEvents();
   await rerenderActive();
 }
 function checkDateRollover(){
@@ -261,7 +259,6 @@ Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloa
     renderFilterRow();
     renderBank();
     renderHowItWorks();
-    renderEvents();
     updateTabBadge();
     startPlace();
     if(deleted) toast(deleted, 'success', 12000);

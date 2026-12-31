@@ -398,6 +398,57 @@ check('a week is filled in with one tap, and Undo takes it all back', {}, async 
   is(await at(page), 'week', 'the screen'); is(await page.evaluate(() => document.activeElement.id), 'week-edit', 'what the keyboard is on'); is(await page.locator(DAY('2026-03-14') + ' b').first().textContent(), 'Tournament', 'Saturday');
   await page.click(UNDO); await settle(page); await sleep(200); is(await page.locator(DAY('2026-03-14') + ' b').first().textContent(), 'Conditioning day', 'Saturday after Undo');
 });
+// ---------- the month and its events ----------
+const MONTH_DAY = date => '#month-' + date, savedEvents = page => page.evaluate(async () => (await import('./js/storage/state.js')).events);
+const openMonth = async page => { await page.click(PLAN); await settle(page); await page.click('[data-plan="month"]'); await settle(page); };
+const fillIn = (page, key, value) => page.fill('#event-' + key, value);
+const REGIONALS = { id: 'ev_1', name: 'Regionals', type: 'Tournament', start: '2026-03-28', end: '2026-03-29', prepDays: 3, recoveryDays: 2, pointLength: null };
+const monthName = page => page.locator('#plan-month .title-l').textContent();
+check('a month day opens, and Back goes to the month of the last one, at that day', {}, async page => {
+  await openMonth(page); await page.click(MONTH_DAY('2026-03-31')); await settle(page);
+  await page.click('#day-after'); await settle(page); await page.goBack(); await settle(page); await sleep(100);
+  is(await at(page), 'month', 'the screen'); is(await monthName(page), 'April', 'the month'); is(await focused(page), 'month-2026-04-01', 'what the keyboard is on');
+  await page.click('#month-now'); await settle(page); is(await monthName(page), 'March', 'the month after This month');
+});
+check('quick taps on the month arrows land where they should', {}, async page => {
+  await openMonth(page); for(let i = 0; i < 3; i++){ await press(page, '#month-after'); await sleep(60); }
+  await settle(page); await sleep(150); is(await monthName(page), 'June', 'the month'); is(await focused(page), 'month-after', 'what the keyboard is on');
+});
+check('an event is added, and its page goes with Back, Forward and a reload', {}, async page => {
+  await openMonth(page); await page.click('#event-add'); await settle(page);
+  is(await focused(page), 'event-title', 'what the keyboard is on');
+  await page.click('#event-save'); await sleep(50); is(await focused(page), 'event-name', 'what the keyboard is on without a name'); is((await savedEvents(page)).length, 0, 'the number of events');
+  await fillIn(page, 'name', 'Regionals'); await fillIn(page, 'start', '2026-03-28'); await settle(page);
+  is(await page.inputValue('#event-end'), '2026-03-28', 'the last day'); is(await page.locator('.around .stop').count(), 3, 'the number of stops');
+  await page.click('#event-main'); await settle(page); is(await focused(page), 'event-main', 'what the keyboard is on'); is(await page.inputValue('#event-rest'), '7', 'the days of rest');
+  await page.selectOption('#event-rest', '5'); await settle(page); is(await page.locator('.around .quiet').first().textContent(), 'Mar 23 – 27', 'the days of rest on the path');
+  await page.click('#event-save'); await settle(page); await sleep(100);
+  is(await at(page), 'month', 'the screen'); is(await deep(page), 0, 'the number of pages open'); is(await page.locator('.events .stop').count(), 1, 'the number of events listed');
+  await page.click('[data-event]'); await settle(page); is(await page.locator('#event-save').textContent(), 'Done', 'the main button');
+  await page.goBack(); await settle(page); is(await at(page), 'month', 'the screen after Back'); is(await focused(page).then(id => id.startsWith('open-event-ev_')), true, 'that the keyboard is on the event');
+  await page.goForward(); await settle(page); await sleep(150); is(await at(page), 'event', 'the screen after Forward');
+  await page.reload(); await page.waitForSelector('#event-name'); await settle(page); is(await page.inputValue('#event-name'), 'Regionals', 'the name after a reload');
+  await page.goBack(); await settle(page); is(await at(page), 'month', 'the screen after Back');
+});
+check('what is typed on an event survives leaving it, and another device', day({ events: [REGIONALS] }), async page => {
+  await openMonth(page); await page.click('[data-event]'); await settle(page);
+  await page.click('#event-name'); await page.keyboard.press('End'); await page.keyboard.type(' 2026');
+  await page.evaluate(async () => { const { events, setEvents, saveEvents } = await import('./js/storage/state.js'); setEvents(events.map(e => ({ ...e, recoveryDays: 4 }))); await saveEvents(); await (await import('./js/ui/panels.js')).rerenderActive(); });
+  await settle(page); is(await focused(page), 'event-name', 'what the keyboard is on'); is(await page.inputValue('#event-name'), 'Regionals 2026', 'the name'); is(await page.inputValue('#event-recovery'), '4', 'the recovery from the other device');
+  await page.goBack(); await settle(page); await page.click('.hp-toast:has-text("isn\'t saved")'); await settle(page);
+  is(await at(page), 'event', 'the screen'); is(await page.inputValue('#event-name'), 'Regionals 2026', 'the name after going back to it');
+  await page.click('#event-save'); await settle(page); is(await savedEvents(page).then(all => [all[0].name, all[0].recoveryDays].join()), 'Regionals 2026,4', 'what is saved');
+});
+check('a deleted event comes back with Undo', day({ events: [REGIONALS] }), async page => {
+  await openMonth(page); await page.click('[data-event]'); await settle(page); await page.click('#event-delete'); await settle(page); await sleep(100);
+  is(await at(page), 'month', 'the screen'); is(await page.locator('.events').count(), 0, 'the number of lists');
+  await page.click(UNDO); await settle(page); await sleep(100); is(await page.locator('.events .stop').count(), 1, 'the number of events listed'); is(JSON.stringify(await savedEvents(page)), JSON.stringify([REGIONALS]), 'what is saved');
+});
+check('an event opens from its own day, and Back goes to that day', day({ events: [REGIONALS] }), async page => {
+  await openMonth(page); await page.click(MONTH_DAY('2026-03-28')); await settle(page); await page.click('#status-change'); await settle(page); await page.click('#change-kind'); await settle(page); await sleep(SETTLED);
+  await page.click('#change-event'); await settle(page); await sleep(150); is(await at(page), 'event', 'the screen'); is(await page.inputValue('#event-name'), 'Regionals', 'the name');
+  await page.goBack(); await settle(page); is(await at(page), 'date', 'the screen after Back'); await page.goBack(); await settle(page); is(await at(page), 'month', 'the screen after Back again'); is(await monthName(page), 'March', 'the month');
+});
 check('ticks are cleared only after a question, and every way out of it leaves them', {}, async page => {
   await page.locator(BOX).first().click(); await settle(page); await page.click(PLAN); await settle(page);
   const number = () => page.locator(DAY(T) + ' .number').textContent(), was = await number(), ask = async () => { await page.click('#week-more'); await settle(page); await page.click('#week-ask'); await settle(page); };
@@ -926,7 +977,9 @@ const tour = [
   ['say that something hurts', page => page.click('#day-hurts')], ['leave the limits', page => page.click('#hp-limits-cancel')],
   ['week', page => page.click(PLAN)], ['next week', page => page.click('#week-after')], ['this week again', page => page.click('#week-before')], ['a day', page => page.click(DAY('2026-03-13'))], ['the day after it', page => page.click('#day-after')], ['back to the week', page => page.click('#back')],
   ['edit the games', page => page.click('#week-edit')], ['a practice on Friday', page => page.locator('[data-state-date="2026-03-13"] button').nth(1).click()], ['a tournament', page => page.click('#fill-tournament')], ['undo the tournament', page => page.click(UNDO)], ['done editing', page => page.click('#edit-done')],
-  ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.locator('#hp-cal-next').click()],
+  ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.click('#month-after')], ['this month again', page => page.click('#month-now')], ['a day of it', page => page.click('#month-2026-03-13')], ['back to the month', page => page.click('#back')],
+  ['add an event', page => page.click('#event-add')], ['its name', page => page.fill('#event-name', 'Regionals'), 'nothing has to move'], ['its first day', page => page.fill('#event-start', '2026-03-28')], ['a main event', page => page.click('#event-main')],
+  ['a normal one again', page => page.click('#event-normal')], ['no recovery', page => page.selectOption('#event-recovery', '0')], ['add it', page => page.click('#event-save')], ['open it', page => page.click('#plan-month [data-event]')], ['delete it', page => page.locator('#event-delete').click()], ['undo that', page => page.click(UNDO)],
   ['progress', page => page.click('.tab[data-tab="progress"]')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],
   ['exercises', page => page.click('#you-library')], ['a how-to there', page => page.locator('.hp-bank-ex').first().click()], ['back twice', async page => { await page.click('#back'); await sleep(60); await page.click('#back'); }]
 ];

@@ -38,6 +38,11 @@ const PLAYER = {
   'daystatus2:2026-03-15': { level: 4, kind: 'game', off: false }
 };
 const EVENT = [{ id: 'ev', name: 'Northeast Regional Championships', type: 'Tournament', start: '2026-03-28', end: '2026-03-29', prepDays: 4, recoveryDays: 2, pointLength: null }];
+// A month with something of everything: practices, games, days off and finished days before a tournament, and a main event after it.
+const BOTH = EVENT.concat({ id: 'main', name: 'Collegiate Nationals Qualifier', type: 'Tournament', start: '2026-04-25', end: '2026-04-26', prepDays: 3, recoveryDays: 2, pointLength: null, main: true });
+const SEEN = { now: '2026-03-18T09:00', seed: { _lastBackupAt: new Date('2026-03-17T12:00').getTime(), events: BOTH, ...Object.fromEntries([['03', 3], ['05', 3], ['10', 3], ['12', 3], ['17', 3], ['19', 3], ['24', 3], ['26', 2]].map(([d, level]) => ['daystatus2:2026-03-' + d, { level, kind: 'practice', off: false }])),
+  ...Object.fromEntries(['08', '15', '22'].map(d => ['daystatus2:2026-03-' + d, { level: 4, kind: 'game', off: false }])), 'daystatus2:2026-03-20': { level: 0, off: true },
+  compliance: Object.fromEntries([['02', 'complete', 3, 3], ['03', 'played', 0, 0], ['04', 'complete', 4, 4], ['05', 'played', 0, 0], ['06', 'partial', 1, 3], ['08', 'played', 0, 0], ['09', 'complete', 3, 3], ['10', 'played', 0, 0], ['11', 'missed', 0, 3], ['12', 'played', 0, 0], ['13', 'complete', 4, 4], ['15', 'played', 0, 0], ['16', 'complete', 3, 3], ['17', 'partial', 1, 2]].map(([d, status, done, p]) => ['2026-03-' + d, { status, d: done, p }])) } };
 // Practices so close together that a lift has to follow one of them.
 const PRACTICES = { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-06-02', seasonPhase: 'preseason' },
   ...Object.fromEntries(['09', '10', '12', '14'].map(n => ['daystatus2:2026-03-' + n, { level: 3, kind: 'practice', off: false }])), 'daystatus2:2026-03-15': { level: 0, off: false } };
@@ -274,7 +279,18 @@ const SCREENS = [
   { name: 'plan-edit-end', go: edit(page => page.evaluate(() => scrollTo(0, 99999))) },
   { name: 'plan-edit-undo', go: edit(tap('#fill-pickup'), page => page.waitForSelector('.hp-toast'), settled) },
   { name: 'plan-edit-tournament', ...on('2026-03-26'), seed: { events: EVENT }, go: edit() },
-  { name: 'month', seed: { events: EVENT }, go: month(tap('.hp-cal-cell[data-date="2026-03-15"]')) },
+  { name: 'month', ...SEEN, go: month() },
+  { name: 'month-next', ...SEEN, go: month(tap('#month-after'), settled) },
+  { name: 'month-last', ...on('2026-04-08'), seed: { ...SEEN.seed, _lastBackupAt: new Date('2026-04-07T12:00').getTime() }, go: month(tap('#month-before'), settled) },
+  { name: 'month-with-limits', ...SEEN, seed: { ...SEEN.seed, settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: month() },
+  { name: 'month-empty', go: month() },
+  { name: 'month-long', ...on('2026-09-02'), seed: { events: BOTH.map(ev => ({ ...ev, start: ev.start.replace('-03-', '-09-').replace('-04-', '-09-'), end: ev.end.replace('-03-', '-09-').replace('-04-', '-09-') })) }, go: month() },
+  { name: 'event-new', go: month(tap('#event-add'), settled) },
+  { name: 'event-new-main', go: month(tap('#event-add'), settled, page => page.fill('#event-name', 'Northeast Regional Championships'), page => page.fill('#event-start', '2026-04-18'), page => page.fill('#event-end', '2026-04-19'), tap('#event-main'), settled) },
+  { name: 'event-saved', ...SEEN, go: month(tap('[data-event="ev"]'), settled) },
+  { name: 'event-too-close', ...SEEN, go: month(tap('[data-event="ev"]'), settled, tap('#event-main'), settled) },
+  { name: 'event-over', ...on('2026-04-08'), seed: { ...SEEN.seed, _lastBackupAt: new Date('2026-04-07T12:00').getTime() }, go: month(tap('#month-before'), settled, tap('[data-event="ev"]'), settled) },
+  { name: 'event-delete', ...on('2026-03-27'), seed: { ...SEEN.seed, _lastBackupAt: new Date('2026-03-26T12:00').getTime() }, go: month(tap('[data-event="ev"]'), settled, tap('#event-delete'), settled) },
   { name: 'progress-new-player', seed: null, go: tab('progress') },
   { name: 'progress', go: tab('progress'), seed: { ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }),
     'readiness:2026-03-09': { logged: true, feel: 3, freshness: 3, soreWhere: 'all', watchScore: 48, sleep: 6 },

@@ -290,8 +290,12 @@ with a tick for each.
     Sunday**, **Tournament this weekend**, **Pickup Saturday** or **Clear them all**. Each of these can be undone for 8
     seconds, and days that are over or begun stay as they are.
   - **The dots** at the top have **Clear this week's ticks**.
-- **Month:** set how hard any day's practice or game is, weeks or months out, and add
-  tournaments and tryouts. A check marks a finished day, and a cross a missed one.
+- **Month:** a calendar with what each day is: practice, game, day off, event, resting up or recovery. A full circle is
+  a finished day, a dashed one is partly done, and a cross is missed. A dotted path leads up to each event and away from it.
+  - **Tap a day** to open its page, weeks or months out too. **Change this day** there makes it a practice, a game or a day off.
+  - **Coming up** lists your events, with how many days are left and when you begin to rest up. Tap one to change or delete it.
+    Past events are in the month they were in.
+  - **Add event** adds a tournament, tryout or camp. A name and a first day are enough, and the page shows what the plan does around it.
 
 **Progress** — your lifting log and estimated bests, the landing check and tests, your stage
 and what the next one needs, four weeks of check-ins as charts, missed sessions, and your
@@ -325,7 +329,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 ## How hard a practice or game is
 
 Each day is **Training** (planned for you), **Practice**, **Game** or **Day off**. Change it
-in Plan, under **Edit games and practices** or in the month, or open **Change today** on Today. A practice
+in Plan, under **Edit games and practices**, or open the day and tap **Change this day** (**Change today** on Today). A practice
 or game also has a level, which drives everything else. A game is Medium, High or Max.
 Pickup is a Chill or Light practice.
 
@@ -391,8 +395,14 @@ settings on the days they touch.
 
 When you add an event, say whether it is a **main event**. That is for the one or two you most
 want to peak for: two a season at most, five weeks apart. In a series such as sectionals,
-regionals and nationals, pick only the last. You can switch an event either way from its card
+regionals and nationals, pick only the last. You can switch an event either way on its page
 until it starts.
+
+**What you can change later.** Tap an event under **Plan → Month**. Whether a finished day was missed depends on your events,
+so what is behind you stays: once an event has begun its first day is fixed, and once it is over so are its dates. You can still
+change its name and type, take longer to recover, and add the average point length. Leaving the page without saving keeps
+what you typed until the app reloads, and a message takes you back to it. Deleting an event ahead can be undone for 8 seconds.
+One you have already rested or played for asks first, because those days then count as ordinary days.
 
 | | Main event | Normal event |
 |---|---|---|

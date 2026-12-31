@@ -441,7 +441,7 @@ test('a practice and a game each keep their own workout, and a game scores as a 
 
 test('the day control offers what a day can be, and remembers each level', async () => {
   const app = await openMonday(), on = html => [...html.matchAll(/data-(?:state|level)="(\w+)" aria-pressed="true"/g)].map(m => m[1]);
-  const draw = () => app.call('dayStateHtml', WED, true);
+  const draw = () => app.call('dayStateHtml', WED), canKeep = () => app.call('canKeep', WED);
   assert.deepEqual(on(draw()), ['training']);
   assert.deepEqual({ ...app.call('changeFor', WED, 'practice') }, { level: 3, kind: 'practice', off: false });
   assert.deepEqual({ ...app.call('changeFor', WED, 'game') }, { level: 4, kind: 'game', off: false });
@@ -453,7 +453,7 @@ test('the day control offers what a day can be, and remembers each level', async
   assert.doesNotMatch(draw(), /data-level="[12]"/);
   await app.markOff(WED);
   assert.deepEqual(on(draw()), ['off']);
-  assert.doesNotMatch(draw(), /keep-day/);
+  assert.equal(canKeep(), false);
   assert.equal(app.call('changeFor', WED, 'game').level, 4);
   // An event decides its own days, but a workout kept before it was added can be let go.
   await app.tapLevel(WED, 0);
@@ -461,9 +461,9 @@ test('the day control offers what a day can be, and remembers each level', async
   await app.addEvent({ start: WED, end: WED });
   assert.equal(app.call('dayState', WED), 'event');
   assert.doesNotMatch(draw(), /data-state="/);
-  assert.match(draw(), /keep-day" checked/);
+  assert.equal(canKeep(), true);
   await app.call('keepDay', WED, false);
-  assert.doesNotMatch(draw(), /keep-day/);
+  assert.equal(canKeep(), false);
 });
 
 test('a day not started is planned again after a wrong tap, and nothing is put by for it', async () => {

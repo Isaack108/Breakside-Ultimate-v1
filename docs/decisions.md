@@ -6,6 +6,25 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Plan's month is a calendar to read, and each event has its page
+
+Decided 2026-12-31, in Phase 4's seventeenth pull request ([plan](plans/phase-4-month-and-events.md)), from the [screen map](specs/screen-map.md#plan) and the owner's [points 9 to 13](specs/screen-map.md#owner-feedback-to-address). Our judgment. Waiting for the owner's approval.
+
+- **A day of the month opens its page.** The editor under the calendar is gone, so there is one place to change a day. Setting a single practice from the month takes more taps than before. A whole week is quicker in *Edit games and practices*.
+- **A practice near an event shows as a practice.** The old month hid it behind the rest-up, but it is the thing to turn up for. The dotted path under it says that it is on the way to an event.
+- **The month doesn't show how hard a practice is.** The bars couldn't tell a practice from a game. The day's page says it, and so does a screen reader.
+- **A finished day is a full teal circle, as in the week,** a partly finished one is dashed, and a missed one has a small gray cross. It isn't an error, and the app never pushes.
+- **The key names only what is in the month,** and events are one band across their days.
+- **The bandage is on the same days as in the week,** which takes the plan. So with limits set the month plans its weeks from this one on. Without limits it plans nothing, and it never opens a past week, because that can score it.
+- **A saved event can be changed.** Before, only its importance could. Only the fields the player touched are written, over the event as it is then, so a change from another device isn't undone.
+- **What is behind the player is fixed.** Finished days are judged by the events as they are now, so moving or shortening one that was played would have turned its days into missed ones. Once it has begun its first day is fixed, and it ends today at the earliest. Once it is over its dates are fixed, and recovery can only get longer than it has been.
+- **Deleting an event ahead offers *Undo* instead of asking.** One that the player has rested or played for asks first and has no *Undo*, because scoring those days again can't be taken back. Changing one after resting for it has begun says the same on the page.
+- **Leaving without saving keeps what was typed, and says so.** Plan's edit page saves every tap, but a half-filled event would change the plan.
+- **What the plan does around an event is on its page, and only what always holds.** The short sprints depend on the week, so they aren't promised. "Ask your captain to shorten practice" is there, because it is an instruction.
+- **The point length is asked only once an event has begun,** because nobody knows it before. Typing it still sets *Point length* in *You*. Changing something else about an old event doesn't.
+- **A new event starts as a tournament of one day.** A name and a first day are enough. It started as a tryout.
+- **Two main events too close together say so on both rows.** Two devices can each add one with no signal. The rule is checked again only when the dates or the importance change, so a name can always be put right.
+
 ### Plan's week is a list of days, and each day has its page
 
 Decided 2026-12-31, in Phase 4's sixteenth pull request ([plan](plans/phase-4-week-and-day-pages.md)), from the [screen map](specs/screen-map.md#plan) and the owner's [points 9 to 13](specs/screen-map.md#owner-feedback-to-address). Our judgment. The owner approved it on 2026-12-31.

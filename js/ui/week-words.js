@@ -24,10 +24,9 @@ export function weekName(monday){
   const n = daysBetween(mondayOf(todayStr), monday) / 7;
   return n === 0 ? 'This week' : n === 1 ? 'Next week' : n === -1 ? 'Last week' : n > 0 ? 'In ' + n + ' weeks' : -n + ' weeks ago';
 }
-export function weekSpan(dates){
-  const [a, b] = [dates[0], dates[6]], year = b.slice(0, 4) === todayStr.slice(0, 4) ? {} : { year: 'numeric' };
-  return said(a, { month: 'short', day: 'numeric' }) + ' – ' + said(b, { month: a.slice(0, 7) === b.slice(0, 7) ? undefined : 'short', day: 'numeric' }) + (year.year ? ', ' + b.slice(0, 4) : '');
-}
+// "Mar 28 – 29", or one date if that is all there is. The year only when it is another.
+export const spanOf = (a, b) => said(a, { month: 'short', day: 'numeric' }) + (a === b ? '' : ' – ' + said(b, { month: a.slice(0, 7) === b.slice(0, 7) ? undefined : 'short', day: 'numeric' })) + (b.slice(0, 4) === todayStr.slice(0, 4) ? '' : ', ' + b.slice(0, 4));
+export const weekSpan = dates => spanOf(dates[0], dates[6]);
 const plural = (n, one) => n + ' ' + one + (n === 1 ? '' : 's');
 const listOf = names => names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
 
@@ -86,6 +85,8 @@ export function weekTally(rows){
 // ---------- a day ----------
 const RESULTS = { complete: 'Done', partial: 'Partly done', missed: 'Missed', played: 'Played', external: 'Activity logged' };
 const NO_TRAINING = ['off', 'rest', 'recovery', 'event'];
+// Whether a day's work is planned around the injury limits. The week and the month mark the same days.
+export const worksAroundLimits = d => d.dateStr >= todayStr && limitsActive() && NO_TRAINING.indexOf(kindOfDay(d)) < 0;
 const SMALLER = ['Rest first', 'Only easy work', 'Lighter day', 'Around your sore spot', 'Easy throwing only'];   // from day-level.js
 const small = text => text.charAt(0).toLowerCase() + text.slice(1);
 // What a day's row says: { when, today, title, says, big, unit, done, passed, mark, limited, kept }. `mark` is an icon's name or a
@@ -110,7 +111,7 @@ export function dayInWords(d, rows, ifBetter = false){
   return { when: said(dateStr, { weekday: 'long' }) + ' ' + parseISODate(dateStr).getDate(), today, title: rests ? 'Rest first' : name, says, big: number[0], unit: number[1], done,
     passed: done || (past && (status === 'off' || status === 'external' || ((!status || status === 'none') && NO_TRAINING.indexOf(kind) >= 0))),
     mark: rests ? 'zzz' : { event: 'trophy', session: d.session === 'game' ? 'trophy' : 'calendar', off: 'zzz', rest: 'zzz', recovery: 'battery-charging', taper: 'trending-down', pickup: 'calendar' }[kind] || leadPillars(rows)[0],
-    limited: !past && limitsActive() && NO_TRAINING.indexOf(kind) < 0, kept: isDayLocked(dateStr) };
+    limited: worksAroundLimits(d), kept: isDayLocked(dateStr) };
 }
 // The day someone ill or hurt should look at first: the next one with training, a practice or a game, or null.
 export function nextWorkDay(days, rowsByDate){
