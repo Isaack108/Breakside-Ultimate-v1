@@ -114,7 +114,7 @@ flowchart TD
   T -- avatar --> Y[You]
 ```
 
-- **Bottom bar:** Today, Plan, Progress. It is hidden in setup, the player, Finish and the celebration.
+- **Bottom bar:** Today, Plan, Progress. It is hidden in setup, the player and the celebration.
 - **Your avatar,** at the top right of all three tabs, opens *You*.
 - **Sheets** slide up over the screen and close with a swipe down, a tap outside, Escape or the phone's Back.
 - **Pages** slide in from the right and have a Back button.
@@ -234,6 +234,8 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 **Practice days:** after the warm-up the player ends with "Have a good practice", and Today offers the after-practice work.
 
 ## Finish
+
+Built in PR 14 as the top of Today, not as a page of its own ([why](../decisions.md#a-finished-day-is-the-top-of-today-and-a-practice-ends-with-how-hard-it-was)). On a practice, game or pickup day, answering *How hard was that?* also says that it was played.
 
 - "Speed day done", what you did in big numbers, and *How hard was that?* on a 1–10 scale, skippable. This is today's session effort.
 - **The celebration fills the whole Today screen** ([point 36](#owner-feedback-to-address)), in the look of [direction B](../design/today/b-jersey.html): full teal, the disc flying its path and landing, and the number done as large as it goes. It then settles into the teal block that is there now. Under a second, every tap goes through it, and with reduce-motion on it is a still picture. It is on top of each exercise's own tick, and no generic confetti.

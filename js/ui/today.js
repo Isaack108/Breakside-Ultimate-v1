@@ -1,18 +1,19 @@
 // The Today view: the day and the one next thing to do, the check-in, and the day's parts along the flight path.
 import { TRAINABLE } from '../data.js';
 import { addDays, esc, mondayOf, parseISODate } from '../util.js';
-import { metaGet, metaSet, storageAPI } from '../storage/local.js';
+import { metaGet, metaSet } from '../storage/local.js';
 import { activities, DEFAULT_READINESS, readinessCache, todayStr } from '../storage/state.js';
 import { practiceNotes, sessionName } from '../engine/check-in.js';
 import { adviceFor, lowWeeksAdvice, saidPain } from '../engine/readiness.js';
 import { throwsWait, tookThrowsNote } from '../engine/throwing.js';
 import { annotateRows, changeDay, loadWeekData, tickRows } from '../engine/week.js';
 import { openChange, refreshChange } from './change-day.js';
-import { $, ignoreNextTap, toast } from './dom.js';
+import { $, ignoreNextTap, lostFocus, toast } from './dom.js';
 import { carryOn, celebrate, dayEnd, dayEndHtml, hasStopped, isDayOver, isSkippedToday, kindOfDay, restComesFirst, tapped } from './day-end.js';
+import { asksItself, effortHtml, wireEffort } from './day-effort.js';
 import { daySizeHtml, dayLevel } from './day-level.js';
 import { previewHtml } from './day-preview.js';
-import { dayLine, dayTitle } from './day-words.js';
+import { dayLine, dayTitle, finishedTitle } from './day-words.js';
 import { buzz } from './haptics.js';
 import { caution, cautionList } from './icons.js';
 import { watch } from './motion.js';
@@ -22,7 +23,6 @@ import { checkRest, startPlayer } from './player.js';
 import { mainButtonHtml, partsListHtml, wireMainButton, wirePartsList } from './parts-list.js';
 import { adviceHtml } from './readiness.js';
 import { barbellsCardHtml, wireBarbells } from './lifting.js';
-import { stepperHtml, wireSteppers } from './steppers.js';
 import { hurtsLaterHtml, noteDayOver, statusCardHtml, statusRows, wireStatusCard } from './status-card.js';
 import { openTests, testDayHtml } from './tests.js';
 import { asksEasyWeek, postSeasonCardHtml, seasonCardHtml, wirePostSeason, wireSeasonCard } from './season.js';
@@ -45,14 +45,6 @@ export function backToToday(){ if(dayViewDate !== todayStr) leaveTo(todayStr); }
 export function showDay(dateStr){
   if(dateStr !== dayViewDate) leaveTo(dateStr);
   showTab('day');
-}
-
-// Session effort is logged after training, apart from the morning check-in,
-// so logging it never marks the check-in as done.
-async function saveSessionEffort(dateStr, rpe){
-  const cur = readinessCache[dateStr] || Object.assign({}, DEFAULT_READINESS);
-  readinessCache[dateStr] = Object.assign({}, cur, { sessionRpe: rpe });
-  await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
 }
 
 // A card that comes and goes.
@@ -121,14 +113,13 @@ export async function renderDay(){
   const unwell = isToday && (restComesFirst(d) || hasStopped(d));
   const ahead = quietDay ? await nextSessionDay(dateStr) : null, tomorrow = td && !ahead ? preview(td, tData.rowsByDate[tmr] || [], unwell) : '';
 
-  const line = end ? { strong: '', rest: '' } : dayLine(d, rows, parts, resting), note = end ? '' : dayKeptNote(d), facts = dayFactsHtml(d), title = dayTitle(d, rows), low = dateStr >= todayStr ? data.week.lowWeeks : 0, level = dayLevel(d, stored, low);
+  const line = end ? { strong: '', rest: '' } : dayLine(d, rows, parts, resting), note = end ? '' : dayKeptNote(d), facts = dayFactsHtml(d), title = end ? finishedTitle(d, rows) : dayTitle(d, rows), low = dateStr >= todayStr ? data.week.lowWeeks : 0, level = dayLevel(d, stored, low);
   const over = isDayOver(d, rows);
   noteDayOver(d, over);
   const urgent = urgentHtml(d, stored), notes = safetyNotes(d, stored, low);
   const acts = activities.filter(a=>a.date === dateStr);
   const hasTraining = rows.some(r=>TRAINABLE.indexOf(r.color) >= 0);
-  const effort = { sessionRpe: stored.sessionRpe == null ? null : stored.sessionRpe };
-  const askEffort = !isFuture && (effort.sessionRpe != null || !!d.session || kindOfDay(d) === 'pickup' || (hasTraining && (!isToday || tally.done > 0)));
+  const askEffort = !isFuture && (stored.sessionRpe != null || !!d.session || kindOfDay(d) === 'pickup' || (hasTraining && (!isToday || tally.done > 0)));
 
   const fromCard = /^status-/.test((document.activeElement || {}).id || '');
   const play = watch(el, drawnDate && drawnDate !== dateStr ? (dateStr > drawnDate ? 1 : -1) : 0);
@@ -136,9 +127,9 @@ export async function renderDay(){
   const post = isToday ? postSeasonCardHtml() : '', asksWeek = isToday && asksEasyWeek();
   // Every one is asked for, even behind another: seasonCardWaiting goes by it.
   const notices = () => [asksWeek ? postSeasonCardHtml() : '', testDayHtml(d), newVersionHtml(), seasonCardHtml(), barbellsCardHtml(d)];
-  const effortHtml = askEffort ? '<div class="part" data-part="effort"><div class="day-effort" id="day-effort"><label>Session effort: how hard the whole session felt' +
-      (d.session || kind === 'pickup' ? ', game or practice included' : '') + '</label>' +
-      stepperHtml('sessionRpe', effort.sessionRpe, {step:0.5, min:1, max:10, digits:1, def:7, sub:'1 easy, 10 all out', nullable:true}) + '</div></div>' : '', laterHtml = part(['hurts-later', over ? hurtsLaterHtml() : '']);
+  // One question at a time: it waits until how hard it was is answered or skipped.
+  const noticeHtml = isToday ? noticeSlotHtml(notices) : '';
+  const effortPart = part(['effort', askEffort && effortHtml(d, end)]), laterHtml = part(['hurts-later', over ? hurtsLaterHtml() : '']);
   const awayCard = isToday ? timeAwayCardHtml() : '', awayFirst = !!awayCard && !urgent && restComesFirst(d), undo = kind === 'off' && dateStr >= todayStr, ways = parts.length || ahead || d.session;
   // In the *Change today* sheet: beside the main button it would look like another of it.
   const canMarkAll = rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0;
@@ -155,8 +146,8 @@ export async function renderDay(){
     '<div class="flight' + (end ? ' landed' : '') + '">' + (end ? '' : FLIGHT_DISC + (ways ? CURVE : '')) +
       '<header class="day-head">' +
         (isToday ? '' : '<div class="day-when"><b>' + longDate(dateStr) + '</b><button type="button" class="link" id="day-today">Back to today</button></div>') +
-        '<h2 class="day-title title-l' + (title.split(' ').some(w=>w.length > 9) ? ' long' : '') + '" data-part="title" data-is="' + esc(title) + '">' + esc(title) + '</h2>' +
-        (end ? dayEndHtml(d, rows) : '') +
+        '<h2 class="day-title title-l' + (title.split(' ').some(w=>w.length > 9) ? ' long' : '') + '" data-part="title" data-is="' + esc(title) + '" tabindex="-1">' + esc(title) + '</h2>' +
+        (end ? dayEndHtml(d, rows, true) : '') +
         // A finished day says it only when there is something to explain.
         daySizeHtml(line, hasStopped(d) || (end && level && level.words === 'Full day') ? null : level) +
       '</header>' +
@@ -169,19 +160,19 @@ export async function renderDay(){
       (note ? '<p class="day-note">' + esc(note) + '</p>' : '') +
       (facts ? '<div class="day-facts">' + facts + '</div>' : '') +
       part(['safety', notes ? '<div class="day-safety">' + notes + '</div>' : '']) +
-      (isToday ? cards([['away', awayFirst ? '' : awayCard], ['post-season', asksWeek ? '' : post]]) + (end ? '' : noticeSlotHtml(notices)) : '') +
-      (end ? effortHtml + laterHtml + '<div class="day-after">' + tomorrow + '</div>' + noticeSlotHtml(notices) : '') +
+      (isToday ? cards([['away', awayFirst ? '' : awayCard], ['post-season', asksWeek ? '' : post]]) + (end ? '' : noticeHtml) : '') +
+      (end ? effortPart + laterHtml + '<div class="day-after">' + tomorrow + '</div>' + (asksItself(d, end) ? '' : noticeHtml) : '') +
     '</div>' +
 
     (ahead ? preview(ahead.d, ahead.rows, unwell) : '') +
     '<div id="day-parts">' + (resting ? '' : partsListHtml(d, rows, parts)) + '</div>' +
     (resting && !restComesFirst(d) ? '<div class="part" data-part="show-work"><button type="button" class="button" id="day-work">Show the easy work</button></div>' : '') +
-    (end ? '' : effortHtml + laterHtml) +
+    (end ? '' : effortPart + laterHtml) +
 
     '<div class="day-more">' +
       acts.map(a=>'<div class="row"><b class="main">' + esc(a.type) + (a.name ? '<span class="quiet">' + esc(a.name) + '</span>' : '') + '</b><span class="quiet">' +
         [a.min ? a.min + ' min' : '', a.hr ? a.hr + ' bpm' : ''].filter(Boolean).map(esc).join(', ') + '</span></div>').join('') +
-    '</div>' + (end ? '' : tomorrow) + '</div>' + (resting ? '' : mainButtonHtml(d, parts));
+    '</div>' + (end ? '' : tomorrow) + '</div>' + (resting || end ? '' : mainButtonHtml(d, parts));
 
   const back = $('#day-today', el);
   if(back) back.onclick = ()=>{ leaveTo(todayStr); renderDay(); };
@@ -208,16 +199,16 @@ export async function renderDay(){
   if(work) work.onclick = ()=>{ setResting(false); renderDay(); };
   wireStatusCard(el, dateStr);
   wireWhys(el);
-  const effortEl = $('#day-effort', el);
-  if(effortEl) wireSteppers(effortEl, effort, async ()=>{ await saveSessionEffort(dateStr, effort.sessionRpe); });
+  wireEffort(el, d, rows, renderDay);
 
   wirePartsList($('#day-parts', el), d, rows, parts, renderDay);
-  wireMainButton(el, d, resting ? [] : parts, startPlayer, ()=>{ closePanels(); setResting(true); return renderDay(); });
+  wireMainButton(el, d, resting || end ? [] : parts, startPlayer, ()=>{ closePanels(); setResting(true); return renderDay(); });
   updateTabBadge();
-  celebrate(el, d, rows);
+  const finished = celebrate(el, d, rows, end ? $('.day-title', el) : null);
   play();
   // The last tick takes the row it came from away, so the keyboard goes to what is there instead.
-  if(fromCard && document.activeElement === document.body && $('#day-hurts', el)) $('#day-hurts', el).focus({ preventScroll: true });
+  if(finished && lostFocus()) $('.day-title', el).focus({ preventScroll: true });
+  else if(fromCard && lostFocus() && $('#day-hurts', el)) $('#day-hurts', el).focus({ preventScroll: true });
   await checkRest();
   return d;
 }

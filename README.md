@@ -185,7 +185,7 @@ is saved, who can see it and how to delete it. In the app it is linked from
 4. Tap **Start warm-up** and train. It shows one exercise at a time: tap **Done** and the next
    one comes. You can also tap any part on Today to open it, or its circle to mark it done.
 5. On lifts and sprints, tap **Set done** after each set. After a lift's last one, say what you
-   lifted (type the number or use − / +). After training, set **Session effort**.
+   lifted (type the number or use − / +). After training, say **how hard that was**, from 1 to 10.
 
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
 app adapt instead of just displaying a fixed plan.
@@ -221,15 +221,23 @@ the order to do them, one line each. Work that goes together is one part, such a
   you should rest.
 - **One question at a time** waits in a line under the card, such as when your season is.
   Tap it when you have a moment.
-- **Once the workout is done,** the check-in and **Change today** are gone from here. On a practice, game or pickup day that is after the work that follows it, or once you log its session effort. To put something right, use Plan. If something hurts later, tap **Set limits** beside "Does anything hurt now?", and tomorrow's workout changes.
+- **Once the workout is done,** the check-in and **Change today** are gone from here. On a practice, game or pickup day that is after the work that follows it, or once you say how hard it was. To put something right, use Plan. If something hurts later, tap **Set limits** beside "Does anything hurt now?", and tomorrow's workout changes.
 - **Change today,** the last row of the card, has **Mark all done**, for a day you did without the app, swaps, what kind of day it
   is, injury limits and time away.
 - **Tomorrow** shows what kind of day comes next, which pillars are in it and how long it takes.
 
-When all of today's training is
-ticked, a teal block at the top shows how many you did. After pain, illness or a sore spot, while
-easing back after time away, or on the day you set or raise an injury limit, it is a plain
-"Day done." Practice and game days show neither. A phone that can vibrate gives a small buzz
+The tap that finishes the day fills the screen for a moment: the disc lands, and the number of
+exercises you did is as large as it goes. Then it becomes the block at the top of Today, under a title such as
+"Strength day done". A tap ends it sooner. After pain, illness or a sore spot, while
+easing back after time away, when you skipped something because it hurt, or on the day you set or raise an
+injury limit, there is only a plain line, such as "You did 5 exercises."
+
+**How hard was that?** opens under it: tap a number from 1, easy, to 10, all out, for the whole day together, or **Skip**.
+Tap the row later to change or clear it. You can also answer before the day is finished, or on a past day. On a
+practice, game or pickup day your answer also says that you played, so the day is finished once the rest of its work
+is done. If you ticked none of the warm-up, the button still offers it.
+
+A phone that can vibrate gives a small buzz
 when you tick: turn it off in *You*, under **Vibration on taps**. Another day opens here from **Plan**, with **Open this day**; past days show
 what you ticked. **Back to today**, or a tap on the Today tab, brings you back.
 

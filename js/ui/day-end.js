@@ -8,7 +8,7 @@ import { metaGet, metaSet } from '../storage/local.js';
 import { readinessCache, settings, todayStr } from '../storage/state.js';
 import { $ } from './dom.js';
 import { buzz } from './haptics.js';
-import { flyOnceSeen, glideTo } from './motion.js';
+import { fillScreen, flyOnceSeen, glideTo } from './motion.js';
 
 const isEasyDay = d => isEasyScale(d.readinessScale.scale);
 // A sore spot can leave mobility alone on a day, and there it is the day's work.
@@ -90,22 +90,37 @@ export function asksForWork(d){
   const kind = kindOfDay(d);
   return d.dateStr === todayStr && ['off', 'rest', 'recovery'].indexOf(kind) < 0 && !restComesFirst(d) && !hasStopped(d) && !(isEasyDay(d) && (kind !== 'easy' || levelSet(d.dateStr) > 0));
 }
-// 'done' is the teal block, 'plain' one line: never a celebration after pain or illness.
+// All the work of a training day is ticked.
+function isAllTicked(d, parts){
+  const asked = parts.filter(p=>!p.optional), all = asked.length ? asked : [opensDay(d, parts)].filter(Boolean);
+  return isTrainingToday(d) && all.length > 0 && all.every(isPartDone);
+}
+// The work around a practice, game or pickup. A throwing drill is never asked for there.
+const aroundIt = parts => parts.filter(p=>!p.optional && p.rows[0].color !== 'skill');
+// 'done' is the celebration and the teal block, 'plain' one line: never a celebration after pain or illness, nor for
+// playing on a day when the advice was to throw and walk through only. '' while the day isn't finished, or was stopped.
 export function dayEnd(d, rows){
-  if(!isTrainingToday(d)) return '';
-  const parts = partsOf(d, rows), asked = parts.filter(p=>!p.optional), all = asked.length ? asked : [opensDay(d, parts)].filter(Boolean);
-  return !all.length || !all.every(isPartDone) ? '' : endsPlain(d) ? 'plain' : 'done';
+  if(hasStopped(d)) return '';
+  const parts = partsOf(d, rows);
+  if(isAllTicked(d, parts)) return endsPlain(d) ? 'plain' : 'done';
+  if(!isDayOver(d, rows)) return '';
+  // The rest was skipped because it hurt.
+  if(isTrainingToday(d)) return parts.some(p=>!p.optional && p.rows.some(r=>r.checked)) ? 'plain' : '';
+  // An answer alone may be a mis-tap, or from before the practice was added. It never takes the warm-up away.
+  const warmUp = parts.filter(isBeforeSession), asked = aroundIt(parts);
+  if(warmUp.length && !warmUp.some(p=>p.done)) return '';
+  return asked.length && asked.every(isPartDone) && !endsPlain(d) && !isEasyDay(d) ? 'done' : 'plain';
 }
 // Whether today's workout is over: nothing it asks for is left, and on a practice or game day the work after it is done.
 // Then the check-in and *Change today* have done their job. Someone who stopped, or who should rest first, still needs them.
 export function isDayOver(d, rows){
   if(d.dateStr !== todayStr || hasStopped(d) || restComesFirst(d)) return false;
-  if(dayEnd(d, rows)) return true;
   const parts = partsOf(d, rows);
+  if(isAllTicked(d, parts)) return true;
   if(isTrainingToday(d)) return rows.some(r=>r.checked) && !workLeft(d, parts).length;
   // The app can't see whether a practice, game or pickup was played. The session effort says so, and so does work that comes
   // after it, unless the work before it was never done: then it may have been ticked before the practice was added.
-  const left = parts.filter(p=>!p.optional && p.rows[0].color !== 'skill' && isAsked(d, p)), before = parts.filter(isBeforeSession);
+  const left = aroundIt(parts).filter(p=>isAsked(d, p)), before = parts.filter(isBeforeSession);
   if((d.session || kindOfDay(d) === 'pickup') && (readinessCache[d.dateStr] || {}).sessionRpe != null) return left.every(isBeforeSession);
   return sessionOver(d, parts) && !left.length && before.some(p=>p.done);
 }
@@ -116,36 +131,50 @@ export function nextUp(d, rows){
 }
 
 // ---------- a finished day ----------
-const tickedIn = rows => rows.filter(r=>r.checked).length;
-
-// The disc's trail is drawn in a 320 by 132 space and stretched to the block.
-export function dayEndHtml(d, rows){
-  const end = dayEnd(d, rows);
-  if(!end) return '';
-  if(end === 'plain') return '<div class="day-end-plain" data-part="day-end">Day done.</div>';
-  return dayEndBlock(tickedIn(rows));
+export const tickedIn = rows => rows.filter(r=>r.checked).length;
+// What was played, for the teal block, and what the player did there, for a line of words.
+const isGames = d => !d.status.event || !d.status.event.type || d.status.event.type === 'Tournament';
+const playedName = d => kindOfDay(d) === 'event' ? (isGames(d) ? 'the games' : 'the ' + (d.status.event.type === 'Other' ? 'event' : d.status.event.type.toLowerCase())) : kindOfDay(d) === 'pickup' ? 'pickup' : d.session === 'game' ? 'the game' : d.session ? 'practice' : '';
+export function doneLine(d, rows){
+  const n = tickedIn(rows), played = playedName(d);
+  return 'You ' + [n ? 'did ' + n + ' exercise' + (n === 1 ? '' : 's') : '', played === 'practice' ? 'practiced' : kindOfDay(d) === 'event' && !isGames(d) ? 'were at ' + played : played ? 'played' : ''].filter(Boolean).join(' and ') + '.';
 }
-export function dayEndBlock(done){
+// On Today the title says "done", so the block doesn't. `today` is for there.
+export function dayEndHtml(d, rows, today = false){
+  const end = dayEnd(d, rows), played = playedName(d);
+  if(!end) return '';
+  if(end === 'plain') return '<div class="day-end-plain" data-part="day-end">' + doneLine(d, rows) + '</div>';
+  return dayEndBlock(tickedIn(rows), played ? 'and ' + played : today ? '' : 'done');
+}
+// The disc's trail is drawn in a 320 by 132 space and stretched to the block.
+export function dayEndBlock(done, more = 'done'){
   return '<div class="day-end" data-part="day-end">' +
     '<svg class="day-end-trail" viewBox="0 0 320 132" preserveAspectRatio="none" aria-hidden="true"><path d="M0 126C100 126 200 120 284 16L296 38C206 132 100 128 0 128Z"/></svg>' +
+    '<svg class="day-end-arcs" viewBox="0 0 320 132" preserveAspectRatio="none" aria-hidden="true"><path d="M0 117C120 115 232 96 279 18L303 18C262 118 130 133 0 133Z"/><path d="M0 98C90 97 190 84 268 26C205 100 100 108 0 107Z"/></svg>' +
     '<span class="day-end-disc" aria-hidden="true"><span><i></i></span></span>' +
-    '<span class="day-end-number">' + done + '</span><span class="day-end-words">exercise' + (done === 1 ? '' : 's') + '<br>done</span></div>';
+    '<span class="day-end-number' + (done > 9 ? ' two' : '') + '">' + done + '</span><span class="day-end-words">exercise' + (done === 1 ? '' : 's') + (more ? '<br>' + more : '') + '</span></div>';
 }
 
+// *Skip* under *How hard was that?*, remembered on this device for the day.
+export const skipEffort = () => metaSet('effortSkipped', todayStr);
+export const skippedEffort = () => metaGet('effortSkipped', null) === todayStr;
+
 const TABS = 80;   // px at the bottom of the screen that the tabs cover
-// The disc flies only for the tap that finished the day, on this phone. `rows` are as they were before the tap,
-// so optional recovery ticked later doesn't fly it again.
+// The celebration is only for the tap that finished the day, on this phone. `rows` are as they were before the tap,
+// so optional recovery ticked later doesn't bring it again.
 let finishedBy = null;
 export function tapped(d, rows){ finishedBy = dayEnd(d, rows) ? null : d.dateStr; $('#hp-said').textContent = ''; }
-export function celebrate(box, d, rows){
-  if(finishedBy !== d.dateStr) return;
+// `title` is the day's title on Today, whose whole screen it fills. In Plan the disc flies in the block. Says whether it was that tap.
+export function celebrate(box, d, rows, title = null){
+  if(finishedBy !== d.dateStr) return false;
   finishedBy = null;
   const end = dayEnd(d, rows), block = $('[data-part="day-end"]', box);
-  if(!block) return;
-  $('#hp-said').textContent = end === 'done' ? tickedIn(rows) + (tickedIn(rows) === 1 ? ' exercise' : ' exercises') + ' done.' : block.textContent;   // for a screen reader
+  if(!block) return false;
+  $('#hp-said').textContent = (title ? title.textContent + '. ' : '') + doneLine(d, rows);   // for a screen reader
+  if(end === 'done') buzz('done');
+  if(end === 'done' && title){ fillScreen(dayEndHtml(d, rows, true), block, title); return true; }
   const at = block.getBoundingClientRect();
   if(at.top < 0 || at.bottom > window.innerHeight - TABS) glideTo(block, 'center');
-  if(end !== 'done') return;
-  buzz('done');
-  flyOnceSeen(block);
+  if(end === 'done') flyOnceSeen(block);
+  return true;
 }

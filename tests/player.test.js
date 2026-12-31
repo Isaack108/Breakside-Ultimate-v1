@@ -235,7 +235,7 @@ test('a skipped exercise stays unticked and isn\'t asked for again, in the playe
   assert.equal(app.call('mainAction', d, parts), null);
   assert.equal(app.call('nextUp', d, rows), null, 'nor in Plan');
   assert.match(words(app.call('partsListHtml', d, rows, parts)), new RegExp(lift.name + '[^A-Z]*skipped today'));
-  assert.equal(app.call('dayEnd', d, rows), '', 'the day isn\'t finished');
+  assert.equal(app.call('dayEnd', d, rows), 'plain', 'nothing is left, so the day ends in one line');
   assert.equal(app.call('dayEnd', d, rows.map(r => ({ ...r, checked: true }))), 'plain', 'and is never celebrated');
   // Nothing about it leaves the device, and tomorrow starts afresh.
   assert.deepEqual(Array.from(app.storage.keys()).filter(k => /hurt/i.test(k)), ['husky__hurtToday']);
@@ -299,7 +299,7 @@ test('stopping takes the work off Today until the player carries on, and the day
   assert.equal(isOpen(app), false);
   let { d, rows, parts } = await today(app);
   assert.equal(app.call('mainAction', d, parts), null);
-  assert.deepEqual(app.call('dayLine', d, rows, parts), { strong: 'You stopped for today', rest: 'What you did is saved.' });
+  assert.deepEqual(app.call('dayLine', d, rows, parts), { strong: 'You stopped for today', rest: 'You did 1 exercise, and it is saved.' });
   assert.equal((await ticked(app)).length, 1);
   await start(app);
   assert.equal(isOpen(app), false, 'nor does the player open by the phone\'s Forward');

@@ -273,7 +273,78 @@ export function coverScreen(word, detail){
   cover.onclick = ()=>uncover();
   document.getElementById('husky-root').appendChild(cover);
 }
-// The one long motion. A tap anywhere jumps to its end, and still does what it was meant to.
+// ---------- a finished day ----------
+// Fills the whole screen for the tap that finished the day. `html` is the teal block the page has at `block`, made
+// giant, with the title of the page over it. It grows from the finger while the disc flies, and then shrinks into the
+// block. A tap anywhere goes through it and ends it. With reduce-motion it is a picture that stands for a moment.
+const STANDS = 900, SAME_TAP = 350, NEAR = 24;   // ms, ms, px: the second tap of a double tap ends nothing
+let finger = null, unfill = null;
+document.addEventListener('pointerdown', e=>{ finger = { x: e.clientX, y: e.clientY, when: Date.now(), covered: !!unfill }; }, true);
+// Whether this click is a finger's that came through the giant block, and so couldn't see what it hit.
+export const tappedThrough = click => click.detail > 0 && !!finger && finger.covered;
+// Where it is on the page, whatever is sliding or how far down the page is.
+function placeOf(el){
+  let left = 0, top = 0;
+  for(let x = el; x; x = x.offsetParent){ left += x.offsetLeft; top += x.offsetTop; }
+  return { left, top };
+}
+export function fillScreen(html, block, title){
+  if(unfill) unfill();
+  if(!shown(block)) return;
+  const cover = document.createElement('div'), from = finger && Date.now() - finger.when < 2000 ? finger : { x: window.innerWidth / 2, y: window.innerHeight }, at = placeOf(title), moves = moving() && !!cover.animate;
+  cover.className = 'finish';
+  cover.setAttribute('aria-hidden', 'true');
+  // In numbers: a page that is still sliding out past the edge makes the browser count the screen as larger for a moment.
+  Object.assign(cover.style, { width: px(window.innerWidth), height: px(window.innerHeight) });
+  cover.style.setProperty('--x', px(from.x));
+  cover.style.setProperty('--y', px(from.y));
+  cover.style.setProperty('--room', px(window.innerHeight - at.top - title.offsetHeight));   // under the title
+  cover.innerHTML = html;
+  // The page's own title comes out from under this one, so it can't be seen to move.
+  const name = title.cloneNode(true);
+  ['id', 'data-part', 'data-is', 'tabindex'].forEach(a=>name.removeAttribute(a));
+  Object.assign(name.style, { left: px(at.left), top: px(at.top), width: px(title.offsetWidth) });
+  cover.append(name);
+  const end = ()=>{
+    clearTimeout(timer);
+    ['pointerdown', 'keydown'].forEach(type=>document.removeEventListener(type, stop, true));
+    cover.remove();
+    unfill = null;
+  };
+  const stop = e=>{ if(e.type !== 'pointerdown' || Date.now() - from.when > SAME_TAP || Math.hypot(e.clientX - from.x, e.clientY - from.y) > NEAR) end(); };
+  const land = ()=>{
+    // A redraw may have replaced it.
+    const to = block.isConnected ? block : document.querySelector('.screen.active .day-end');
+    if(!moves || !to || !shown(to)){ end(); return; }
+    shrinkInto(cover, to);
+    timer = setTimeout(end, lasts('glide'));
+  };
+  let timer = setTimeout(land, moves ? lasts('finish') : STANDS);
+  unfill = end;
+  ['pointerdown', 'keydown'].forEach(type=>document.addEventListener(type, stop, true));
+  document.getElementById('husky-root').appendChild(cover);
+  // Once it covers all, the page goes to its top under it, also for someone who ends it with a tap.
+  setTimeout(()=>{ if(shown(block)) window.scrollTo(0, 0); }, moves ? lasts('slow') : 0);
+}
+// Each piece of the giant block goes to where the same one is in the real block.
+function shrinkInto(cover, block){
+  const go = (el, frames)=>el.animate(frames, { duration: lasts('glide'), easing: token('ease'), fill: 'forwards' });
+  const box = block.getBoundingClientRect(), corner = window.getComputedStyle(block).borderRadius;
+  go(cover, [{ clipPath: 'inset(0 round 0)' }, { clipPath: 'inset(' + [box.top, window.innerWidth - box.right, window.innerHeight - box.bottom, box.left].map(px).join(' ') + ' round ' + corner + ')' }]);
+  // The broad curves run out into the disc, and leave the block's thin trail.
+  $('.day-end-trail', cover).style.visibility = 'visible';
+  const arcs = $('.day-end-arcs', cover);
+  arcs.style.animation = 'none';
+  go(arcs, [{ clipPath: 'inset(0)' }, { clipPath: 'inset(0 0 0 100%)' }]);
+  [['arcs', 'trail'], ['trail'], ['number'], ['words']].forEach(([name, same = name])=>{
+    const a = $('.day-end-' + name, cover), was = a.getBoundingClientRect(), to = $('.day-end-' + same, block).getBoundingClientRect();
+    go(a, [{ transformOrigin: '0 0', transform: 'none' }, { transformOrigin: '0 0', transform: 'translate(' + px(to.left - was.left) + ',' + px(to.top - was.top) + ') scale(' + to.width / was.width + ',' + to.height / was.height + ')' }]);
+  });
+  // The disc is tilted, so it goes by its middle.
+  const disc = $('.day-end-disc i', cover), was = disc.getBoundingClientRect(), to = $('.day-end-disc i', block).getBoundingClientRect(), mid = r=>[r.left + r.width / 2, r.top + r.height / 2];
+  go(disc, [{ translate: '0 0', scale: '1' }, { translate: px(mid(to)[0] - mid(was)[0]) + ' ' + px(mid(to)[1] - mid(was)[1]), scale: String(to.width / was.width) }]);
+}
+// The same flight, in the block alone, for Plan. A tap anywhere jumps to its end, and still does what it was meant to.
 function fly(el){
   if(!el.getAnimations) return;
   el.classList.add('flying');

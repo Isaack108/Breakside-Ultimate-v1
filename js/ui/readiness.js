@@ -133,7 +133,7 @@ function wireReadinessForm(ctx, state, answered, noted){
   return draw;
 }
 
-export const CLEAR_CHECK_IN = 'Clear this day\'s check-in, with its numbers, notes and session effort?';
+export const CLEAR_CHECK_IN = 'Clear this day\'s check-in, with its numbers, notes and how hard it was?';
 const LIMITS_WHY = 'Today\'s check-in is saved. If this may last past today, mark what hurts here and the plan works around it until you clear it. If it\'s only for today, tap Cancel.';
 
 // ---------- saving ----------

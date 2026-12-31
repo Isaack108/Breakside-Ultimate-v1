@@ -6,6 +6,22 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### A finished day is the top of Today, and a practice ends with how hard it was
+
+Decided 2026-12-31, in Phase 4's fourteenth pull request ([plan](plans/phase-4-finish.md)), for the owner's [point 36](specs/screen-map.md#owner-feedback-to-address). Our judgment. Waiting for the owner's approval.
+
+- **There is no Finish page.** The day can be finished in the player, by a tick or by *Mark all done*, and the owner wants the celebration on Today. So the title says "Strength day done", and the summary and the question are under it.
+- **The celebration covers the screen for 950 ms** and shrinks into the teal block, which stays. It is a copy on top, and the page is already finished under it, so nothing waits.
+- **A tap ends it and goes through, except to what would change an answer:** a tick, the effort question, or *Tap here to undo*. Nobody can see those under the teal, and unticking one would undo the finish. The tab bar and the rest of the page work. The second tap of a double tap doesn't end it.
+- **Two broad curves and one giant number,** as in direction B. On a short phone the number stands beside the disc instead of under it, so it stays giant.
+- **Only what the app knows is counted:** exercises ticked, and "and practice". A camp, a tryout or another event has its own name there, not "the games". No minutes or sets, because it doesn't measure them.
+- **How hard it was is ten buttons, whole numbers only.** It is saved as the same number as before (`sessionRpe`), so older versions read it, and half steps saved before still show. No rule reads it.
+- **It opens by itself only once the day is done,** and then the other question of the day, such as when the season is, waits until it is answered or skipped. *Skip* is remembered on that phone for the day. On a practice day with only a warm-up it stays a closed row, because the app can't tell when the practice is over.
+- **A practice, game, tournament or pickup day can now be finished:** nothing asked for is left, and either the work after it is ticked or the question is answered. The app doesn't also ask "Did you play?".
+- **An answer never takes a warm-up away.** With none of the warm-up ticked the day stays open and the button still offers it, because the answer may be a mis-tap, or from before the practice was added. "After practice, not before" also stays until that work has begun.
+- **No celebration for playing on an Easy day,** when the advice was to throw and walk through only. Someone told to rest first gets no finish on such a day at all.
+- **A day whose last work was skipped because it hurts ends plainly.** Before, it never ended. After *Stop for today* it doesn't end, whatever is ticked.
+
 ### What is going on with you is one card
 
 The owner asked for this on 2026-12-30, about Today in Phase 4's thirteenth pull request ([points 20 and 21](specs/screen-map.md#owner-feedback-to-address)), and picked the card over one summary line the same day. The details below are our judgment.
@@ -160,7 +176,7 @@ Decided 2026-12-28, in Phase 4's eighth pull request ([plan](plans/phase-4-today
 - **On any other Easy day, *Rest today* and *Start mobility* look the same,** and no ring points at either. Resting is remembered on that device for the day and changes nothing in the plan or the score.
 - **Mobility that opens a day is its warm-up,** so the button starts with it. It isn't needed to finish the day unless it is all there is. PR 6 left it out because nothing on an Easy day should push, and the choice of resting now does that job.
 - **A day is finished without optional recovery,** and the block counts only what was ticked. It moves to the top of the day.
-- **The days just before a tournament can be finished,** because all their work is in the app. Practice, game and pickup days still can't, until *Finish* (PR 14).
+- **The days just before a tournament can be finished,** because all their work is in the app. Practice, game and pickup days could not until [*Finish*](#a-finished-day-is-the-top-of-today-and-a-practice-ends-with-how-hard-it-was) (PR 14).
 - **Later games at a tournament get their warm-up from what the day has left.** Easy runs stay easy runs, and with no warm-up left there is no advice to jog.
 - **One notice at a time:** another easy week, a good day to test, a new version, season dates, barbells. Safety notes, time away and easy weeks are never in it.
 - **A new version waits in that line** instead of a message that went after 20 seconds. It shows only on Today, and closing the app still loads it.
@@ -226,9 +242,9 @@ Decided 2026-12-27, in Phase 4's fourth pull request ([plan](plans/phase-4-motio
 - **No View Transitions and no library.** The owner's preference was "View Transitions and CSS first". A view transition covers the page with a picture and blocks taps until it ends, and quick ticks are the app's most common taps. The browser's Web Animations and CSS move the real parts instead, so a tap always lands.
 - **Every duration is a token, and reduce-motion sets them all to 0.** `js/ui/motion.js` reads the same tokens as the CSS. A test fails if any other file animates.
 - **Finishing today's training shows a teal block with the number done,** and a disc flies across it once, for the tap that finished it. It stays all day.
-- **After pain, illness or a sore spot it is one plain line, "Day done."** (An answer counted before it was saved, until the check-in moved into its sheet, which covers the workout.) The same goes for easing back after time away, and for the day an injury limit is set or raised.
+- **After pain, illness or a sore spot it is one plain line, "Day done."** Since PR 14 it says what was done, such as "You did 5 exercises." (An answer counted before it was saved, until the check-in moved into its sheet, which covers the workout.) The same goes for easing back after time away, and for the day an injury limit is set or raised.
 - **A Lighter or Easy day for tiredness still gets the block,** and so does a player with an older limit. They followed the plan, and leaving it out would reward skipping the check-in.
-- **Practice and game days get neither until *Finish* exists** (PR 14). The app can't know whether the game has been played. *Mark all done* says "All ticked." there, not "Nice work — day complete".
+- **Practice and game days got neither until *Finish* existed** (PR 14). The app can't know whether the game has been played. *Mark all done* says "All ticked." there, not "Nice work — day complete".
 - **The next exercise's box has a teal edge,** on today's training only, and never on Recovery, which is optional.
 - **iPhones get their tick from an invisible on/off switch over the button.** It works in Safari's code but Apple doesn't promise it. If it stops a swipe from scrolling on a real iPhone, it comes off the tick boxes.
 - **The vibration setting stays on the phone it was set on.** Another phone may feel different or have none.
