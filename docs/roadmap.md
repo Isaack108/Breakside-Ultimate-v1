@@ -211,6 +211,16 @@ Simple trends for lifts, test results and consistency.
 5. Link the [privacy page](../privacy.html) from Google's sign-in screen, in the owner's Google Cloud console
 6. Tag v1.0
 
+### A rest beep over music
+
+**Unresolved.** The owner wants to hear the beep without losing their music, and left it for a later session on 2026-12-31. On their iPhone every beep from the app pauses the music, and the music doesn't start again. Until then *No beep* is the choice for training with music.
+
+- **Tried on that phone, and none worked:** a sound file, Web Audio, both with Safari's `ambient` and `transient` settings, and a spoken "Go". The beeps all paused the music, and the voice wasn't heard. Loudness makes no difference.
+- **Not explained:** Safari's code says that `ambient` and `transient` mix with music. The results also don't say which music app and iOS version it was, or whether silent mode was on. Ask for those first.
+- **Try again after an iOS update.** The test page is `sound-test.html` in commit `11222f5`: publish it in a preview, never in the live app.
+- **Not tried:** a push notification, which has its own sound and also works on a locked phone (next section), and a wrapper app from the App Store, which may lower the music and bring it back.
+- **What is known** is in [decisions](decisions.md) and in the comments of `js/ui/rest-sound.js`.
+
 ### Timer alerts on a locked phone
 
 A web page can't set an alarm on the phone, and it stops running soon after the phone locks. So a server has to send a push notification at the moment the rest ends. Checked on 2026-12-30:
