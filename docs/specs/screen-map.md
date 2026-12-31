@@ -79,6 +79,12 @@ Given on 2026-12-31, after hearing the beep on an iPhone, on silent and not, in 
 | 37 | **Every beep pauses the music, also *Mix with my music*.** So that setting is gone, and *No beep* is the one for training with music | 13 |
 | 38 | **The beep is louder.** They hoped it would then play over the music, but [no web page's sound does](../decisions.md) on an iPhone | 13 |
 
+Given on 2026-12-31, about PR 14's preview:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 39 | **Confetti after the disc's flight** | 14 |
+
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
 ## Rules for every screen
@@ -238,7 +244,7 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 Built in PR 14 as the top of Today, not as a page of its own ([why](../decisions.md#a-finished-day-is-the-top-of-today-and-a-practice-ends-with-how-hard-it-was)). On a practice, game or pickup day, answering *How hard was that?* also says that it was played.
 
 - "Speed day done", what you did in big numbers, and *How hard was that?* on a 1–10 scale, skippable. This is today's session effort.
-- **The celebration fills the whole Today screen** ([point 36](#owner-feedback-to-address)), in the look of [direction B](../design/today/b-jersey.html): full teal, the disc flying its path and landing, and the number done as large as it goes. It then settles into the teal block that is there now. Under a second, every tap goes through it, and with reduce-motion on it is a still picture. It is on top of each exercise's own tick, and no generic confetti.
+- **The celebration fills the whole Today screen** ([point 36](#owner-feedback-to-address)), in the look of [direction B](../design/today/b-jersey.html): full teal, the disc flying its path and landing, and the number done as large as it goes. It then settles into the teal block that is there now. Under a second, every tap goes through it, and with reduce-motion on it is a still picture. It is on top of each exercise's own tick. Then [confetti](#owner-feedback-to-address) comes out of the disc (point 39).
 - **When this session completes the week,** the [streak celebration](#streak-and-training-score) follows.
 - **After a session cut short by pain or illness** there is no celebration, only a calm summary and *Set a limit*.
 

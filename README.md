@@ -228,7 +228,7 @@ the order to do them, one line each. Work that goes together is one part, such a
 
 The tap that finishes the day fills the screen for a moment: the disc lands, and the number of
 exercises you did is as large as it goes. Then it becomes the block at the top of Today, under a title such as
-"Strength day done". A tap ends it sooner. After pain, illness or a sore spot, while
+"Strength day done", and confetti comes out of the disc. A tap ends it sooner. After pain, illness or a sore spot, while
 easing back after time away, when you skipped something because it hurt, or on the day you set or raise an
 injury limit, there is only a plain line, such as "You did 5 exercises."
 

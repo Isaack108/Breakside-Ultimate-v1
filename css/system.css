@@ -558,6 +558,12 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .finish .day-end-disc { bottom:0; width:80%; height:calc(var(--room) - 0.39 * var(--wide)); }
 .finish .day-end-disc i { right:calc(var(--wide) / -2); top:calc(var(--wide) / -4.8); width:var(--wide); height:calc(var(--wide) / 2.4); border-width:9px; box-shadow:inset 0 0 0 6px var(--accent-deep); }
 .finish .day-title { position:absolute; margin:0; color:var(--on-accent); }
+/* Strips and little discs, in the block's own colors. The pillars' would look like they mean something */
+.confetti { position:fixed; top:0; left:0; z-index:2001; overflow:hidden; pointer-events:none; }
+.confetti i { position:absolute; top:-8px; left:-4px; width:8px; height:16px; background:var(--accent); }
+.confetti i:nth-child(3n) { background:var(--ink); }
+.confetti i:nth-child(4n) { background:var(--accent-deep); }
+.confetti i:nth-child(5n) { top:-6px; left:-10px; width:20px; height:12px; border:2px solid var(--ink); border-radius:50%; background:var(--accent); }
 .day-end-plain { margin:var(--space-3) 0 0; color:var(--ink); font-weight:600; font-size:var(--text-l); }
 
 /* ---------- motion ---------- */

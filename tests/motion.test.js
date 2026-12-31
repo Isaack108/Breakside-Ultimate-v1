@@ -49,9 +49,10 @@ test('everything timed in the CSS takes its time from a token, and nothing repea
 test('only a finished day has anything longer than 300 ms, and it is under a second', () => {
   const times = Object.fromEntries(Array.from(tokens.matchAll(/--(\w+):\s*([1-9]\d*)ms;/g), m => [m[1], Number(m[2])]));
   // The whole screen's shrinks into the block after it.
-  assert.ok(times.flight < 1000 && times.finish + times.glide < 1000);
+  assert.ok(times.flight < 1000 && times.finish + times.glide < 1000 && times.confetti < 1000);
   delete times.flight;
   delete times.finish;
+  delete times.confetti;
   for(const [name, ms] of Object.entries(times)) assert.ok(ms >= 150 && ms <= 300, name);
 });
 

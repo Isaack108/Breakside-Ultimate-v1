@@ -88,6 +88,7 @@
   --glide: 300ms;         /* a page sliding, a number running up, a line being drawn */
   --flight: 850ms;        /* the disc in Plan's block, when a day is finished there */
   --finish: 650ms;        /* the disc across the whole of Today. With the 300 ms it takes to land, under a second */
+  --confetti: 950ms;      /* what comes out of the disc once it has landed. It covers nothing and takes no taps */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --press: 0.96;          /* how far a button gives under a finger */
@@ -101,7 +102,7 @@
 /* The one switch: with the phone's reduce-motion setting on, nothing takes any time and nothing
    gives. Every duration above has to be here too, which tests/motion.test.js checks */
 @media (prefers-reduced-motion: reduce) {
-  :root { --fast: 0ms; --slow: 0ms; --glide: 0ms; --flight: 0ms; --finish: 0ms; --press: 1; }
+  :root { --fast: 0ms; --slow: 0ms; --glide: 0ms; --flight: 0ms; --finish: 0ms; --confetti: 0ms; --press: 1; }
 }
 
 /* Not switched on until the light theme's own pull request. Here, so every part is made with both. */

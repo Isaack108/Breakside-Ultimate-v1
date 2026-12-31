@@ -317,7 +317,7 @@ export function fillScreen(html, block, title){
     const to = block.isConnected ? block : document.querySelector('.screen.active .day-end');
     if(!moves || !to || !shown(to)){ end(); return; }
     shrinkInto(cover, to);
-    timer = setTimeout(end, lasts('glide'));
+    timer = setTimeout(()=>{ end(); throwConfetti($('.day-end-disc i', to)); }, lasts('glide'));
   };
   let timer = setTimeout(land, moves ? lasts('finish') : STANDS);
   unfill = end;
@@ -343,6 +343,27 @@ function shrinkInto(cover, block){
   // The disc is tilted, so it goes by its middle.
   const disc = $('.day-end-disc i', cover), was = disc.getBoundingClientRect(), to = $('.day-end-disc i', block).getBoundingClientRect(), mid = r=>[r.left + r.width / 2, r.top + r.height / 2];
   go(disc, [{ translate: '0 0', scale: '1' }, { translate: px(mid(to)[0] - mid(was)[0]) + ' ' + px(mid(to)[1] - mid(was)[1]), scale: String(to.width / was.width) }]);
+}
+// Confetti out of the disc that has just landed: up and across the screen, and down again. It covers nothing for longer
+// than a blink and takes no taps, so the page can be used under it. Nobody sees it who ended the flight with a tap.
+const PIECES = 80, STEPS = 10, FALL = 1500;   // how many, how finely each one's path is drawn, and how fast it falls, in px/s²
+function throwConfetti(disc){
+  const time = lasts('confetti'), at = disc.getBoundingClientRect(), wide = window.innerWidth, box = document.createElement('div');
+  if(!time || !at.width) return;
+  box.className = 'confetti';
+  box.setAttribute('aria-hidden', 'true');
+  Object.assign(box.style, { width: px(wide), height: px(window.innerHeight) });
+  for(let i = 0; i < PIECES; i++) box.append(document.createElement('i'));
+  document.getElementById('husky-root').appendChild(box);
+  const between = (from, to)=>from + Math.random() * (to - from), x = at.left + at.width / 2, y = at.top + at.height / 2;
+  Array.from(box.children).forEach(piece=>{
+    const across = between(-1.25, 0.25) * wide, up = between(80, 720), turn = between(-540, 540), flutter = between(1, 3);
+    piece.animate(Array.from({ length: STEPS + 1 }, (_, i)=>{
+      const part = i / STEPS, s = part * time / 1000;
+      return { transform: 'translate(' + px(x + across * s) + ',' + px(y - up * s + FALL * s * s / 2) + ') rotate(' + turn * part + 'deg) scale(' + Math.min(1, (1 - part) * 4) + ',' + Math.min(1, (1 - part) * 4) * Math.cos(flutter * Math.PI * part) + ')' };
+    }), { duration: time, fill: 'both' });
+  });
+  setTimeout(()=>box.remove(), time);
 }
 // The same flight, in the block alone, for Plan. A tap anywhere jumps to its end, and still does what it was meant to.
 function fly(el){

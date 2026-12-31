@@ -66,7 +66,7 @@ const middle = (page, selector, n = 0) => page.locator(selector).nth(n).evaluate
 const press = async (page, selector, n) => page.touchscreen.tap(...await middle(page, selector, n));
 const center = (page, selector) => page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 // The rest timer's disc moves for as long as the rest does.
-const settle = page => page.waitForFunction(() => !document.getAnimations().some(a => !a.effect.target.closest('.rest-big svg, .hp-rest-bar svg')) && !document.querySelector('.leaving, .growing, .next-ring, .finish'));
+const settle = page => page.waitForFunction(() => !document.getAnimations().some(a => !a.effect.target.closest('.rest-big svg, .hp-rest-bar svg')) && !document.querySelector('.leaving, .growing, .next-ring, .finish, .confetti'));
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 const day = more => ({ seed: { ...PLAYER, ...more } });
 const TODAY = '.tab[data-tab="day"]', PLAN = '.tab[data-tab="plan"]';
@@ -317,6 +317,17 @@ check('a tap ends the finish and still counts, but never undoes work nobody can 
   await page.locator(BOX).last().click(); await settle(page); await sleep(400); await page.locator(BOX).last().click(); await page.waitForSelector(FINISH); await sleep(100);
   await page.touchscreen.tap(...await middle(page, BOX, n - 3)); await settle(page);
   is(await ticks(page), n, 'the number of ticks after a tap on one that is covered'); is(await page.locator('.flight .day-end').count(), 1, 'the number of teal blocks');
+});
+check('confetti comes out of the disc once it has landed, takes no taps and goes by itself', {}, async page => {
+  await finishIt(page); is(await page.locator('.confetti').count(), 0, 'the confetti before the disc has landed');
+  await page.waitForSelector('.confetti'); is(await page.locator(FINISH).count(), 0, 'what is left of the finish when it comes');
+  await page.touchscreen.tap(...await middle(page, '[data-effort="7"]')); await sleep(60);
+  is(await page.locator('.confetti').count(), 1, 'whether a tap leaves it falling'); await settle(page);
+  is(await effortSaved(page), 7, 'the answer tapped under it'); is(await page.locator('.confetti').count(), 0, 'what is left of it');
+});
+check('no confetti for someone who ended the finish with a tap', {}, async page => {
+  await page.evaluate(() => { window.thrown = 0; new MutationObserver(all => all.forEach(m => m.addedNodes.forEach(x => { if(x.className === 'confetti') window.thrown++; }))).observe(document.querySelector('#husky-root'), { childList: true }); });
+  await finishIt(page); await sleep(400); await page.touchscreen.tap(200, 300); await sleep(900); is(await page.evaluate(() => window.thrown), 0, 'the number of times it came');
 });
 const LAST_DRILL = async page => {
   await allButOne(page); await sleep(400); await page.locator(LINE).last().click(); await settle(page); await sleep(400);

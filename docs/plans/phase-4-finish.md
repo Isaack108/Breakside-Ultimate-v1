@@ -96,3 +96,7 @@ The week's celebration (PR 19), *Change today* (PR 15), and effort in Progress (
 - Two places still said "session effort".
 
 **Found while recording it:** when the player slid away, the browser counted the screen as almost twice as tall for a moment, and the giant number jumped out of sight. The celebration now has a fixed size.
+
+## Asked for after the preview
+
+- **Confetti after the disc's flight** (point 39). [How it works](../decisions.md#a-finished-day-is-the-top-of-today-and-a-practice-ends-with-how-hard-it-was).
