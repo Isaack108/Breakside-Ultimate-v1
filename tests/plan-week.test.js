@@ -271,6 +271,14 @@ test('a game day with its warm-up ticked, or its effort logged, is not cleared, 
   assert.deepEqual(await fill(app, 'standard'), { left: true }, 'Tuesday is over');
 });
 
+test('what filling a week says reads as whole sentences', async () => {
+  const seed = { ...trained, ['daystatus2:' + TUE]: { level: 3, off: false } }, app = await open({ seed }), said = [];
+  app.run('toast = (...a) => { (globalThis.said ||= []).push(a[0]); }, 0', 'toast');
+  const last = async key => { await app.call('FILLS.concat(CLEAR).map(f => dates => fillWeek(dates, f.said, f.apply))[' + ['standard', 'tournament', 'pickup', 'clear'].indexOf(key) + ']', DATES); said.push(app.run('globalThis.said.pop()', 'toast')); };
+  for(const key of ['standard', 'standard', 'clear', 'clear']) await last(key);
+  assert.deepEqual(said, ['Practice on Tuesday, game on Sunday. Tap here to undo.', 'This week is like that already.', 'Games and practices cleared. Days that are over or begun stay as they are. Tap here to undo.', 'Nothing changed. Days that are over or begun stay as they are.']);
+});
+
 test('undoing a filled week brings back every day, its workouts and the events', async () => {
   for(const key of ['standard', 'tournament', 'pickup', 'clear']){
     const app = await open({ now: MON, seed: { ...trained, ['daystatus2:' + THU]: { level: 4, off: false }, ['daystatus2:' + FRI]: { level: 0, off: true } } });

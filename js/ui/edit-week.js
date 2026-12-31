@@ -87,11 +87,11 @@ export async function fillWeek(dates, said, apply){
   const was = dates.map(dayAsItIs), had = events.map(ev=>ev.id);
   const result = await apply(dates);
   if(result === false) return;
-  const kept = result.left ? ' Days that are over or begun stay as they are.' : '';
+  const kept = result.left ? 'Days that are over or begun stay as they are' : '';
   await rerenderActive();
   const left = dates.map(dayAsItIs), added = events.filter(ev=>had.indexOf(ev.id) < 0).map(ev=>ev.id);
-  if(!added.length && dates.every((d, i)=>isDayAs(d, was[i]))){ toast(kept ? 'Nothing changed.' + kept : 'This week is like that already.', kept ? 'warn' : 'success'); return; }
-  offerUndo(said + (kept && '.' + kept), async ()=>{
+  if(!added.length && dates.every((d, i)=>isDayAs(d, was[i]))){ toast(kept ? 'Nothing changed. ' + kept + '.' : 'This week is like that already.', kept ? 'warn' : 'success'); return; }
+  offerUndo(said + (kept && '. ' + kept), async ()=>{
     const undone = await undoWeek(dates, was, left, added);
     await rerenderActive();
     if(undone) $('#hp-said').textContent = 'Undone.'; else toast('This week has changed since, so it stays as it is.', 'warn');

@@ -271,7 +271,7 @@ const SCREENS = [
   { name: 'plan-day-after-ill', seed: checkIn({ feel: 1, freshness: 5, cause: 'ill' }), go: dayOf('2026-03-12') },
   { name: 'plan-edit', go: edit() },
   { name: 'plan-edit-end', go: edit(page => page.evaluate(() => scrollTo(0, 99999))) },
-  { name: 'plan-edit-undo', go: edit(tap('#fill-standard'), page => page.waitForSelector('.hp-toast'), settled) },
+  { name: 'plan-edit-undo', go: edit(tap('#fill-pickup'), page => page.waitForSelector('.hp-toast'), settled) },
   { name: 'plan-edit-tournament', ...on('2026-03-26'), seed: { events: EVENT }, go: edit() },
   { name: 'month', seed: { events: EVENT }, go: month(tap('.hp-cal-cell[data-date="2026-03-15"]')) },
   { name: 'progress-new-player', seed: null, go: tab('progress') },
