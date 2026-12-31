@@ -69,6 +69,7 @@ const FILES = [
   'js/ui/calendar.js',
   'js/ui/change-day.js',
   'js/ui/check-in-chart.js',
+  'js/ui/day-effort.js',
   'js/ui/day-end.js',
   'js/ui/day-level.js',
   'js/ui/day-preview.js',

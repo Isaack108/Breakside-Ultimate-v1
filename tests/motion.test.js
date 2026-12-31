@@ -40,16 +40,19 @@ test('only motion.js moves anything, so no screen can animate around the switch'
 test('everything timed in the CSS takes its time from a token, and nothing repeats', () => {
   const timed = Array.from(css.matchAll(/(?:^|[\s;{])(transition|animation):\s*([^;}]+)/g), m => m[2].trim());
   assert.ok(timed.length > 15);
-  for(const value of timed) for(const each of value.split(/,(?![^(]*\))/)) assert.match(each, /var\(--(?:fast|slow|glide|flight)\)/, value);
+  for(const value of timed) for(const each of value.split(/,(?![^(]*\))/)) assert.match(each, /var\(--(?:fast|slow|glide|flight|finish)\)/, value);
   assert.doesNotMatch(css, /infinite|(?<!over)scroll-behavior|animation-iteration|(?:transition|animation)-(?:duration|delay)/);
   // A press is the one change of shape that has no duration of its own.
   assert.deepEqual(Array.from(css.matchAll(/:active[^{]*\{[^}]*transform:([^;}]+)/g), m => m[1]), ['scale(var(--press))']);
 });
 
-test('only the flight lasts longer than 300 ms, and it is under a second', () => {
+test('only a finished day has anything longer than 300 ms, and it is under a second', () => {
   const times = Object.fromEntries(Array.from(tokens.matchAll(/--(\w+):\s*([1-9]\d*)ms;/g), m => [m[1], Number(m[2])]));
-  assert.ok(times.flight < 1000);
+  // The whole screen's shrinks into the block after it.
+  assert.ok(times.flight < 1000 && times.finish + times.glide < 1000 && times.confetti < 1000);
   delete times.flight;
+  delete times.finish;
+  delete times.confetti;
   for(const [name, ms] of Object.entries(times)) assert.ok(ms >= 150 && ms <= 300, name);
 });
 
@@ -95,7 +98,7 @@ test('no celebration after pain, illness or a sore spot: one plain line', async 
     ['a sore leg', says({ feel: 4, freshness: 3, soreWhere: 'leg' })], ['a sore shoulder', says({ feel: 4, freshness: 3, soreWhere: 'upper' })]]){
     const day = await dayOf(TODAY, { seed });
     assert.equal(day.end(), 'plain', name);
-    assert.equal(day.html().replace(/<[^>]+>/g, ''), 'Day done.', name);
+    assert.equal(day.html().replace(/<[^>]+>/g, ''), 'You did ' + day.rows.length + ' exercise' + (day.rows.length === 1 ? '' : 's') + '.', name);
     assert.doesNotMatch(day.html(), /svg|class="day-end"/, name);
   }
 });
@@ -118,14 +121,16 @@ test('nor on the day an injury limit is set or raised, but an older one changes 
   assert.equal(raised.end(), 'plain');
 });
 
-test('nothing before the last tick, or on practice, game, rest and other days', async () => {
+test('nothing before the last tick, on a practice, game or pickup before it says how hard that was, or on rest and other days', async () => {
   const day = await dayOf(TODAY);
   assert.equal(day.app.call('dayEnd', day.d, day.rows.map((r, i) => ({ ...r, checked: i > 0 }))), '');
   assert.equal(day.app.call('dayEnd', day.d, []), '');
   assert.equal(day.app.call('dayEnd', day.d, day.rows.map(r => ({ ...r, color: 'green' }))), '', 'Recovery alone');
   for(const [level, kind] of [[1], [3], [4, 'game']]){
     const seed = { ['daystatus2:' + TODAY]: { level, kind: kind || 'practice', off: false } };
-    assert.equal((await dayOf(TODAY, { seed })).end(), '', kind || 'practice ' + level);
+    // The work after it stays unticked, or else that says it was played.
+    const { app, d, rows } = await dayOf(TODAY, { seed });
+    assert.equal(app.call('dayEnd', d, rows.map(r => ({ ...r, checked: /^(?:session_)?warm/i.test(r.catKey) && r.color !== 'orange' && r.catKey !== 'warm_up' }))), '', kind || 'practice ' + level);
   }
   assert.equal((await dayOf(TODAY, { seed: { ['daystatus2:' + TODAY]: { level: 0, off: true } } })).end(), '');
   assert.equal((await dayOf(TODAY, { now: '2026-03-12' })).end(), '', 'yesterday');

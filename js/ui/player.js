@@ -7,7 +7,7 @@ import { adviceFor, hasSoreSpot } from '../engine/readiness.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { asksForWork, countOf, endsPlain, isBeforeSession, isSkippedToday, nextOf, saveCount, sessionOver, skipToday, stopForToday } from './day-end.js';
 import { inWords, splitDose } from './day-words.js';
-import { $, $$, toast } from './dom.js';
+import { $, $$, ignoreNextTap, toast } from './dom.js';
 import { keepAwake } from './awake.js';
 import { amountHtml, exerciseKey, openExercise, refreshExercise, swapChoices } from './exercise-sheet.js';
 import { buzz, feelTap } from './haptics.js';
@@ -165,11 +165,11 @@ function wirePlayer(el, now, page){
   const { d, rows, pages } = now;
   $('#player-close', el).onclick = closePlayer;
   $('#player-list', el).onclick = ()=>openPlayerSheet('list', now, page);
-  const done = $('#player-done', el), hurts = $('#player-hurts', el), view = viewOf(d, page), on = (id, act) => { const x = $(id, el); if(x) x.onclick = ()=>{ if(isSettled()) act(); }; };
+  const done = $('#player-done', el), hurts = $('#player-hurts', el), view = viewOf(d, page), on = (id, act, again) => { const x = $(id, el); if(x) x.onclick = e=>{ if(isSettled()){ if(!again) ignoreNextTap(e); act(); } }; };
   // The sound at the end of the rest needs the tap itself, and not what comes after it.
-  if(done) done.onclick = view === 'log' ? ()=>{ if(isSettled()) finishLog(true); } : ()=>{ primeSound(); finishPage(now, page, isEnough(setsOf(d, page))); };
+  if(done) done.onclick = view === 'log' ? e=>{ if(isSettled()){ ignoreNextTap(e); finishLog(true); } } : e=>{ if(isSettled()) ignoreNextTap(e); primeSound(); finishPage(now, page, isEnough(setsOf(d, page))); };
   on('#player-no-log', ()=>finishLog(false));
-  on('#player-add-rest', addRest);
+  on('#player-add-rest', addRest, true);   // each quick tap adds more
   on('#player-skip-rest', async ()=>{ stopRest(); await renderPlayer(); });
   on('#player-all-sets', ()=>finishPage(now, page, true));
   on('#player-one-more', ()=>{ primeSound(); finishPage(now, page); });
@@ -389,15 +389,18 @@ async function playerSheetTaps(e){
     if(skips.length) skipToday(skips, false); else await tick(still.now.d, still.now.rows, p.rows, false);
     await renderPlayer();
   } else if(at('all') !== undefined){
+    ignoreNextTap(e);
     dropSheet();
     settlesAt = 0;
     await finishPage(now, page, true);
   } else if(at('stop') !== undefined){
+    ignoreNextTap(e);
     stopRest();
     if(now.d.dateStr === todayStr) stopForToday();
     closePlayer();
   } else if(at('skip') !== undefined || at('hurt') !== undefined){
     const slotKey = at('skip'), hurt = at('hurt');
+    ignoreNextTap(e);
     dropSheet();
     const still = await stillThere(now, page);
     if(!still) return;

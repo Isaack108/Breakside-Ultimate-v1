@@ -7,7 +7,7 @@ import { sessionOn } from '../engine/calendar.js';
 import { equipmentNeeded, hasGym, needsField, onDay } from '../engine/equipment.js';
 import { isEasyScale } from '../engine/readiness.js';
 import { THROWING_CAT } from '../engine/throwing.js';
-import { asksForWork, hasBegun, hasStopped, isBeforeSession, kindOfDay, nextOf, restComesFirst, sessionOver, workLeft } from './day-end.js';
+import { asksForWork, hasBegun, hasStopped, isBeforeSession, kindOfDay, nextOf, restComesFirst, sessionOver, tickedIn, workLeft } from './day-end.js';
 
 // ---------- the day ----------
 const rowsOf = (rows, color) => rows.filter(r=>r.color === color);
@@ -30,6 +30,12 @@ export function dayTitle(d, rows){
   if(NAMES[kind]) return NAMES[kind];
   return rows.some(r=>TRAINABLE.indexOf(r.color) >= 0) ? pillarDay(rows) : 'Injury prevention';
 }
+// The same once it is finished.
+export function finishedTitle(d, rows){
+  const { event } = d.status;
+  return kindOfDay(d) === 'event' && event.end > event.start ? 'Day ' + dayOfEvent(d) + ' done' : kindOfDay(d) === 'taper' ? 'Done for today' : dayTitle(d, rows) + ' done';
+}
+const dayOfEvent = d => daysBetween(d.status.event.start, d.dateStr) + 1;
 // "Next practice: tomorrow." for a session in the next three days, or ''.
 const SOON = 3;
 function nextSession(dateStr){
@@ -44,12 +50,13 @@ function nextSession(dateStr){
 const lineOf = (strong, rest = '') => ({ strong, rest });
 const minutesOf = parts => estMinutes(parts.flatMap(p=>p.rows)), about = parts => 'About ' + minutesOf(parts) + ' min';
 const inDays = n => n + (n === 1 ? ' day' : ' days');
+const savedWords = n => !n ? '' : n === 1 ? 'You did 1 exercise, and it is saved.' : 'You did ' + n + ' exercises, and they are saved.';
 export function dayLine(d, rows, parts, resting){
   const kind = kindOfDay(d), { event, daysOut } = d.status;
-  if(hasStopped(d)) return lineOf('You stopped for today', 'What you did is saved.');
+  if(hasStopped(d)) return lineOf('You stopped for today', savedWords(tickedIn(rows)));
   if(restComesFirst(d)) return lineOf(resting ? 'Resting today' : '', 'See below when it is safe to train again.');
   if(resting) return lineOf('Resting today', 'It won\'t count as missed.');
-  if(kind === 'event') return lineOf(event.name, event.end > event.start ? 'Day ' + (daysBetween(event.start, d.dateStr) + 1) + ' of ' + (daysBetween(event.start, event.end) + 1) + '.' : '');
+  if(kind === 'event') return lineOf(event.name, event.end > event.start ? 'Day ' + dayOfEvent(d) + ' of ' + (daysBetween(event.start, event.end) + 1) + '.' : '');
   if(kind === 'off') return lineOf('Nothing is planned', rows.length ? 'The work below is optional.' : '');
   if(kind === 'recovery') return lineOf('Rest is part of your plan', event ? 'You are recovering from ' + event.name + '.' : '');
   if(kind === 'rest') return lineOf('Rest is part of your plan');

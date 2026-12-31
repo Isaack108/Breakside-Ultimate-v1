@@ -74,7 +74,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 11 | **Exercise sheet** | Done ([plan](plans/phase-4-exercise-sheet.md)). How-to, swaps as a list, and *This hurts* | **Yes** |
 | 12 | **Session player** | Done ([plan](plans/phase-4-session-player.md)). One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
 | 13 | **Player: sets and rest** | Done ([plan](plans/phase-4-player-sets-and-rest.md)). Set by set for lifts and full-rest sprints, the draining rest timer, and logging weight | **Yes** |
-| 14 | **Finish** | The summary, session effort and the day's celebration, [across the whole Today screen](specs/screen-map.md#finish) | **Yes** |
+| 14 | **Finish** | Done ([plan](plans/phase-4-finish.md)). The summary, session effort and the day's celebration with confetti, [across the whole Today screen](specs/screen-map.md#finish) | **Yes** |
 | 15 | **Change-day sheet** | One sheet for no gym, no field, something hurts, time away and the kind of day. The old controls for them go | **Yes** |
 | 16 | **Plan: week and day pages** | Replaces This Week. Day navigation lives here. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
 | 17 | **Plan: month and events** | Replaces the Calendar. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |

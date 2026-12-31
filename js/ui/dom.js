@@ -1,7 +1,7 @@
 // Finding elements on the page, toasts and the choice dialog.
 import { esc } from '../util.js';
 import { icon } from './icons.js';
-import { leave } from './motion.js';
+import { leave, tappedThrough } from './motion.js';
 
 export const root = document.getElementById('husky-root');
 export const $ = (sel, ctx) => (ctx||root).querySelector(sel);
@@ -19,13 +19,17 @@ export function ignoreNextTap(e){
     second.preventDefault();
     second.stopImmediatePropagation();
   }, true);
-  firstTap = e;
+  // Copied now: a test's clock gives an event its time only once it is read.
+  firstTap = { detail: e.detail, timeStamp: e.timeStamp, clientX: e.clientX, clientY: e.clientY };
 }
 // Gives the keyboard back to what opened a sheet. A redraw may have replaced it, so it is found by its id.
 export function focusBack(opener){
   const at = opener && (opener.isConnected ? opener : opener.id && document.getElementById(opener.id));
   if(at) at.focus({ preventScroll:true });
 }
+
+// Whether the keyboard is on nothing, because a redraw or a closed page took away what it was on.
+export const lostFocus = () => { const at = document.activeElement; return !at || at === document.body || !at.getClientRects().length; };
 
 // ---------- toasts & choice dialog ----------
 const recentToasts = {}, TOAST_ICONS = { success: 'check', warn: 'info-circle', error: 'alert-circle' };
@@ -41,7 +45,8 @@ export function toast(msg, kind, ms, onTap){
   t.className = 'hp-toast ' + (kind || 'info');
   t.innerHTML = icon(TOAST_ICONS[kind] || 'info-circle') + '<span>' + esc(text) + '</span>';
   const remove = ()=>{ delete recentToasts[text]; if(t.parentNode) leave(t); };
-  t.onclick = ()=>{ remove(); if(onTap) onTap(); };
+  // Under the celebration nobody can see what they take back.
+  t.onclick = e=>{ if(e && tappedThrough(e)) return; remove(); if(onTap) onTap(); };
   if(onTap){ t.tabIndex = 0; t.setAttribute('role', 'button'); t.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); t.onclick(); } }; }
   box.appendChild(t);
   setTimeout(remove, ms || (kind === 'error' ? 7000 : 3500));

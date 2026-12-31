@@ -88,7 +88,18 @@ const done = (n = 1) => async page => { for(let i = 0; i < n; i++){ await tap('#
 const skipRest = steps(tap('#player-skip-rest'), settled), set = steps(done(), skipRest);
 const rested = steps(page => page.clock.setFixedTime(new Date('2026-03-11T17:11:03')), page => page.waitForFunction(() => /^0:/.test(document.querySelector('#rest-big-time').textContent)));
 // All of it at once, from *Change today*.
-const markAll = steps(tap('#status-change'), tap('#day-all'));
+// The celebration stands for a moment, and then the finished day is under it.
+const landed = page => page.waitForSelector('.finish', { state: 'detached' });
+const markAll = steps(tap('#status-change'), tap('#day-all'), page => page.waitForSelector('.day-end, .day-end-plain'), landed);
+// It again, to stay for the picture.
+const celebration = steps(tap('#status-change'), tap('#day-all'), async page => {
+  const copy = await page.waitForSelector('.finish').then(el => el.evaluate(x => x.outerHTML));
+  await landed(page);
+  await page.evaluate(html => document.getElementById('husky-root').insertAdjacentHTML('beforeend', html), copy);
+});
+const openEffort = tap('button#day-effort'), effort = n => steps(settled, tap('[data-effort="' + n + '"]')), rate = n => steps(openEffort, effort(n), landed);
+// The warm-up before a practice, and where there is some, the work after it.
+const warmUp = tap('[data-key="before"] [data-role="part-tick"]'), after = tap('[data-key="after"] [data-role="part-tick"]');
 // The sets of the exercise on screen, from the whole workout.
 const allSets = steps(tap('#player-list'), settled, tap('[data-all]'));
 const restOver = steps(async page => page.clock.setFixedTime(await page.evaluate(() => Date.now() + 600000)), page => page.waitForSelector('.rest-big.over'));
@@ -143,7 +154,7 @@ const SCREENS = [
   { name: 'today-another-day', go: tab('plan', tap('.hp-day[data-date="2026-03-13"] .hp-day-head'), tap('.hp-day[data-date="2026-03-13"] [data-role="open-day"]')) },
   { name: 'today-practice', ...on('2026-03-10') },
   { name: 'today-practice-warmed-up', ...on('2026-03-10'), go: tap('[data-role="part-tick"]') },
-  { name: 'today-practice-after', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-tick"]'), tap('[data-key="after"] [data-role="part-tick"]')) },
+  { name: 'today-practice-after', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-tick"]'), tap('[data-key="after"] [data-role="part-tick"]'), landed) },
   { name: 'today-practice-easy', ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } } },
   { name: 'today-practice-lift', ...on('2026-03-10'), seed: PRACTICES },
   { name: 'today-game', ...on('2026-03-15') },
@@ -159,13 +170,29 @@ const SCREENS = [
   { name: 'today-new-version', go: steps(page => page.evaluate(async () => (await import('./js/ui/notices.js')).newVersionReady(() => {})), readNotice) },
   { name: 'today-another-easy-week', ...on('2026-03-14'), seed: EASY_WEEKS, go: readNotice },
   { name: 'today-tournament', ...on('2026-03-28'), seed: { events: EVENT } },
+  { name: 'finish', sheet: true, go: celebration },
+  { name: 'finish-long', sheet: true, ...LONG, go: celebration },
   { name: 'today-all-done', go: markAll },
+  { name: 'today-all-done-long', ...LONG, go: markAll },
+  { name: 'today-all-done-answered', go: steps(markAll, effort(7)) },
+  { name: 'today-all-done-changing', go: steps(markAll, effort(7), settled, openEffort) },
+  { name: 'today-all-done-skipped', go: steps(markAll, settled, tap('#effort-skip')) },
+  { name: 'today-effort-early', go: steps(tap('[data-role="part-tick"]'), openEffort) },
+  { name: 'today-effort-past', ...on('2026-03-12'), go: steps(tap('.tab[data-tab="plan"]'), page => page.evaluate(async () => { const { showDay } = await import('./js/ui/today.js'); showDay('2026-03-11'); }), openEffort) },
+  { name: 'today-practice-answered', ...on('2026-03-10'), go: steps(warmUp, rate(6)) },
+  { name: 'today-practice-done', ...on('2026-03-10'), go: steps(warmUp, settled, after, landed, effort(6)) },
+  { name: 'today-practice-lift-done', ...on('2026-03-10'), seed: PRACTICES, go: markAll },
+  { name: 'today-practice-part-done', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-open"]'), tap('[data-key="before"] [data-role="drill-tick"]'), settled, tap('[data-key="before"] [data-role="part-open"]'), after, settled, openEffort, effort(6)) },
+  { name: 'today-game-done', ...on('2026-03-15'), go: steps(warmUp, rate(9)) },
+  { name: 'today-pickup-done', seed: { 'daystatus2:2026-03-11': { level: 1, kind: 'practice', off: false } }, go: steps(tap('#status-change'), tap('#day-all'), settled, rate(5)) },
+  { name: 'today-tournament-done', ...on('2026-03-28'), seed: { events: EVENT }, go: steps(warmUp, rate(10)) },
   { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: markAll },
   { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: markAll },
   { name: 'today-all-done-limits', seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, skipEx: [] } } }, go: markAll },
   { name: 'limits-later', sheet: true, go: steps(markAll, settled, tap('#day-hurts')) },
   { name: 'today-stopped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-stop]')) },
   { name: 'today-skipped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-skip]'), settled, tap('#player-close')) },
+  { name: 'today-skipped-done', go: steps(start, hurts, tap('[data-skip]'), settled, tap('#player-close'), settled, tap('#status-change'), tap('#day-all'), page => page.waitForSelector('.day-end-plain')) },
   { name: 'player-warm-up', go: start },
   { name: 'player-lift', go: steps(start, done()) },
   { name: 'player-long', ...LONG, go: steps(start, done()) },
@@ -276,7 +303,7 @@ const SITE = 'http://127.0.0.1:' + server.address().port + '/';
 function smallTapAreas(least){
   const reach = least / 2 - 1, small = [];
   const targets = document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [onclick]');
-  const open = [...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover')].pop();
+  const open = [...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover, .finish')].pop();
   document.querySelectorAll('.hp-toast').forEach(el => el.remove());   // each covers what is under it for a few seconds
   for(const el of targets){
     if(open ? !open.contains(el) : false) continue;
@@ -337,7 +364,7 @@ async function check(screen, width){
   await page.screenshot({ path: path.join(OUT, screen.name + '-' + width + (light ? '-light' : '') + '.png') });
   // Here too, so that the main button and the tabs cover nothing. What a sheet covers can't be tapped.
   await page.addScriptTag({ path: AXE });
-  const { violations } = await page.evaluate(() => axe.run([...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover')].pop() || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
+  const { violations } = await page.evaluate(() => axe.run([...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover, .finish')].pop() || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
   for(const v of violations) problems.push(v.id + ': ' + v.help + ' (' + v.nodes.length + ')\n      ' +
     v.nodes.slice(0, 4).map(n => n.target.join(' ') + (v.id === 'color-contrast' ? ' ' + (n.any[0] || {}).message : '')).join('\n      '));
   await page.setViewportSize({ width, height: HEIGHT });

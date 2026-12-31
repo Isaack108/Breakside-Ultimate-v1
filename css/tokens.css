@@ -35,6 +35,7 @@
   --accent: #2EE6C8;
   --on-accent: #06211D;
   --accent-deep: #17CDB0;   /* the flight path on a teal block. Never behind small text */
+  --accent-mid: #24DBBE;    /* its fainter second curve, when that fills the screen */
   --disc: #FFFFFF;
   --path: #2F5E5D;          /* the part of the flight path still to fly. Only a line, never words */
 
@@ -64,6 +65,8 @@
   --display-l: 4.25rem;   /* 68 px: the title of the day */
   --display-xl: 8rem;     /* 128 px: the one number of a finished day */
 
+  --display-giant: 165vw; /* the same number across the whole screen: two digits get half of it */
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -83,7 +86,9 @@
   --fast: 150ms;          /* an answer to a tap, a change of tab */
   --slow: 250ms;          /* a sheet, or something opening or closing */
   --glide: 300ms;         /* a page sliding, a number running up, a line being drawn */
-  --flight: 850ms;        /* the disc, when a day is finished. The only one longer than 300 ms */
+  --flight: 850ms;        /* the disc in Plan's block, when a day is finished there */
+  --finish: 650ms;        /* the disc across the whole of Today. With the 300 ms it takes to land, under a second */
+  --confetti: 950ms;      /* what comes out of the disc once it has landed. It covers nothing and takes no taps */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --press: 0.96;          /* how far a button gives under a finger */
@@ -97,7 +102,7 @@
 /* The one switch: with the phone's reduce-motion setting on, nothing takes any time and nothing
    gives. Every duration above has to be here too, which tests/motion.test.js checks */
 @media (prefers-reduced-motion: reduce) {
-  :root { --fast: 0ms; --slow: 0ms; --glide: 0ms; --flight: 0ms; --press: 1; }
+  :root { --fast: 0ms; --slow: 0ms; --glide: 0ms; --flight: 0ms; --finish: 0ms; --confetti: 0ms; --press: 1; }
 }
 
 /* Not switched on until the light theme's own pull request. Here, so every part is made with both. */
@@ -113,6 +118,7 @@
   --accent: #0B7566;
   --on-accent: #FFFFFF;
   --accent-deep: #0A6457;
+  --accent-mid: #0B6D5F;
   --disc: #FFFFFF;
   --path: #9CC4BD;
   --alert: #8F0F3C;

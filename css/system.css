@@ -401,7 +401,21 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .inside > div + .row { margin-top:var(--space-2); border-top:1px solid var(--line); }
 .inside > .row:first-child { margin-top:calc(-1 * var(--space-3)); }
 .inside > .row .quiet { display:block; font-size:var(--text-s); text-align:left; }
-.day-effort label { display:block; margin-bottom:var(--space-2); font-size:var(--text-s); }
+/* How hard the day was: a row that opens, or the question itself. Ten answers in two rows of five */
+.effort { background:var(--bg); }
+.effort > .row { border:solid var(--line); border-width:1px 0; }
+.effort > .row .icon { transition:transform var(--slow) var(--ease); }
+.effort > .row[aria-expanded="true"] { border-bottom:0; }
+.effort > .row[aria-expanded="true"] .icon { transform:rotate(180deg); }
+.effort-asks { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); }
+.effort .link { justify-content:flex-end; min-width:var(--tap); font-size:var(--text-m); }
+.effort-scale > .link { justify-content:flex-start; }
+.effort-scale { padding-bottom:var(--space-2); }
+.effort-scale > p { margin:0 0 var(--space-2); }
+.scale { display:grid; grid-template-columns:repeat(5, 1fr); gap:var(--space-2); }
+.scale > .choice { padding:0; font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
+.scale > .choice[aria-pressed="true"] { font-weight:900; }
+.scale-ends { display:flex; justify-content:space-between; margin-top:var(--space-2); font-size:var(--text-s); }
 .hurts-later { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); margin-top:var(--space-4); }
 .day-more { margin-top:var(--space-6); border-top:1px solid var(--line); }
 .day-more .row { min-height:56px; }
@@ -523,11 +537,33 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .day-end { position:relative; display:flex; align-items:flex-end; gap:var(--space-3); height:132px; margin-top:var(--space-4); padding:var(--space-4); overflow:hidden; border-radius:var(--radius-m); background:var(--accent); color:var(--on-accent); }
 .day-end-number { position:relative; font-family:var(--font-display); font-weight:900; font-size:var(--display-xl); line-height:0.78; }
 .day-end-words { position:relative; font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:0.95; }
-.day-end-trail { position:absolute; inset:0; width:100%; height:100%; fill:var(--accent-deep); }
+.day-end-trail, .day-end-arcs { position:absolute; inset:0; width:100%; height:100%; fill:var(--accent-deep); }
 /* The disc sits where its trail ends. The outer box carries it across and the inner one up */
 .day-end-disc { position:absolute; left:0; bottom:var(--space-1); width:90.6%; height:101px; pointer-events:none; }
 .day-end-disc > span { position:absolute; inset:0; }
 .day-end-disc i { position:absolute; right:-24px; top:-10px; width:48px; height:20px; border:3px solid var(--disc); border-radius:50%; background:var(--disc); box-shadow:inset 0 0 0 2px var(--accent-deep); transform:rotate(-38deg); }
+/* The same block over the whole screen, for the second after the tap that finished the day */
+.finish { --x:50%; --y:100%; --room:100vh; position:fixed; top:0; left:0; z-index:2001; overflow:hidden; background:var(--accent); color:var(--on-accent); pointer-events:none; }
+.finish .day-end { position:absolute; inset:0; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:var(--space-4); height:auto; margin:0; padding:var(--space-5) var(--space-5) calc(var(--space-7) + env(safe-area-inset-bottom)); border-radius:0; }
+/* As large as it goes: under the disc, which lands right below the title, or beside it where a short screen has little room */
+.finish .day-end { --wide:min(144px, 37vw); --free:calc(var(--room) - 142px - 0.61 * var(--wide)); }
+.finish .day-end-number { --giant:max(min(var(--display-giant), var(--free) / 0.8), min(100vw, (var(--room) - 110px) / 0.83)); font-size:var(--giant); }
+.finish .day-end-number.two { --giant:max(min(var(--display-giant) / 2, var(--free) / 0.8), min(50vw, (var(--room) - 110px) / 0.83)); }
+.finish .day-end-words { font-size:var(--display-m); }
+/* Two broad curves behind the number, which end behind the disc. The block's own thin trail takes over as it shrinks */
+.day-end-arcs { display:none; }
+.finish .day-end-trail, .finish .day-end-arcs { display:block; top:auto; width:88.3%; bottom:0; height:calc((var(--room) - 40px) / 0.88); }
+.finish .day-end-trail { visibility:hidden; }
+.day-end-arcs path + path { fill:var(--accent-mid); }
+.finish .day-end-disc { bottom:0; width:80%; height:calc(var(--room) - 0.39 * var(--wide)); }
+.finish .day-end-disc i { right:calc(var(--wide) / -2); top:calc(var(--wide) / -4.8); width:var(--wide); height:calc(var(--wide) / 2.4); border-width:9px; box-shadow:inset 0 0 0 6px var(--accent-deep); }
+.finish .day-title { position:absolute; margin:0; color:var(--on-accent); }
+/* Strips and little discs, in the block's own colors. The pillars' would look like they mean something */
+.confetti { position:fixed; top:0; left:0; z-index:2001; overflow:hidden; pointer-events:none; }
+.confetti i { position:absolute; top:-8px; left:-4px; width:8px; height:16px; background:var(--accent); }
+.confetti i:nth-child(3n) { background:var(--ink); }
+.confetti i:nth-child(4n) { background:var(--accent-deep); }
+.confetti i:nth-child(5n) { top:-6px; left:-10px; width:20px; height:12px; border:2px solid var(--ink); border-radius:50%; background:var(--accent); }
 .day-end-plain { margin:var(--space-3) 0 0; color:var(--ink); font-weight:600; font-size:var(--text-l); }
 
 /* ---------- motion ---------- */
@@ -548,6 +584,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 @keyframes spring-up { from { transform:scale(0.2); } to { transform:scale(1); } }
 @keyframes ring-out { from { box-shadow:0 0 0 0 var(--accent); } to { box-shadow:0 0 0 10px transparent; } }
 @keyframes light-up { 0% { opacity:0; } 12% { opacity:1; } 45% { opacity:1; } 100% { opacity:0; } }
+@keyframes fill { from { clip-path:circle(0 at var(--x) var(--y)); } to { clip-path:circle(150% at var(--x) var(--y)); } }
 @keyframes strike { from { background-size:0 2px; } to { background-size:100% 2px; } }
 @keyframes draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
 @keyframes turn-open { from { transform:rotate(0); } to { transform:rotate(90deg); } }
@@ -556,6 +593,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 @keyframes across { 0% { transform:translateX(-100.0%); } 10% { transform:translateX(-79.3%); } 20% { transform:translateX(-61.2%); } 30% { transform:translateX(-45.6%); } 40% { transform:translateX(-32.5%); } 50% { transform:translateX(-21.8%); } 60% { transform:translateX(-13.3%); } 70% { transform:translateX(-7.1%); } 80% { transform:translateX(-2.9%); } 90% { transform:translateX(-0.6%); } 100% { transform:translateX(-0.0%); } }
 @keyframes climb { 0% { transform:translateY(100.0%); } 10% { transform:translateY(99.1%); } 20% { transform:translateY(94.2%); } 30% { transform:translateY(83.9%); } 40% { transform:translateY(69.3%); } 50% { transform:translateY(52.1%); } 60% { transform:translateY(34.9%); } 70% { transform:translateY(19.8%); } 80% { transform:translateY(8.4%); } 90% { transform:translateY(1.9%); } 100% { transform:translateY(0.0%); } }
 @keyframes trail { 0% { clip-path:inset(0 100.0% 0 0); } 10% { clip-path:inset(0 81.3% 0 0); } 20% { clip-path:inset(0 64.9% 0 0); } 30% { clip-path:inset(0 50.7% 0 0); } 40% { clip-path:inset(0 38.8% 0 0); } 50% { clip-path:inset(0 29.1% 0 0); } 60% { clip-path:inset(0 21.5% 0 0); } 70% { clip-path:inset(0 15.8% 0 0); } 80% { clip-path:inset(0 12.0% 0 0); } 90% { clip-path:inset(0 10.0% 0 0); } 100% { clip-path:inset(0 0.0% 0 0); } }
+/* A little behind the disc, so its curves never get ahead of it */
+@keyframes wake { 0% { clip-path:inset(0 100.0% 0 0); } 10% { clip-path:inset(0 88.0% 0 0); } 20% { clip-path:inset(0 72.0% 0 0); } 30% { clip-path:inset(0 58.0% 0 0); } 40% { clip-path:inset(0 46.0% 0 0); } 50% { clip-path:inset(0 36.0% 0 0); } 60% { clip-path:inset(0 28.0% 0 0); } 70% { clip-path:inset(0 21.0% 0 0); } 80% { clip-path:inset(0 16.0% 0 0); } 90% { clip-path:inset(0 12.0% 0 0); } 100% { clip-path:inset(0 0.0% 0 0); } }
 .just-ticked .tick > .icon, .just-ticked .hp-checkbox > .icon { animation:spring-up var(--slow) var(--spring); }
 .just-ticked .tick, .just-ticked .hp-checkbox { animation:ring-out var(--glide) var(--ease); }
 .just-ticked .struck { animation:strike var(--slow) var(--ease); }
@@ -566,5 +605,10 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .flying .day-end-disc > span { animation:climb var(--flight) linear; }
 .flying .day-end-trail { animation:trail var(--flight) linear; }
 .flying .day-end-number { transform-origin:0 100%; animation:spring-up var(--glide) var(--spring); }
+.finish { animation:fill var(--slow) var(--ease); }
+.finish .day-end-disc { animation:across var(--finish) linear; }
+.finish .day-end-disc > span { animation:climb var(--finish) linear; }
+.finish .day-end-arcs { animation:wake var(--finish) linear; }
+.finish .day-end-number { transform-origin:0 100%; animation:spring-up var(--glide) var(--spring) var(--fast) backwards; }
 .flash { position:fixed; inset:0; z-index:2000; background:var(--accent); pointer-events:none; animation:light-up var(--flight) linear both; }
 .arriving polyline { stroke-dasharray:1; animation:draw var(--glide) var(--ease); }

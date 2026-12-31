@@ -66,7 +66,7 @@ const middle = (page, selector, n = 0) => page.locator(selector).nth(n).evaluate
 const press = async (page, selector, n) => page.touchscreen.tap(...await middle(page, selector, n));
 const center = (page, selector) => page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
 // The rest timer's disc moves for as long as the rest does.
-const settle = page => page.waitForFunction(() => !document.getAnimations().some(a => !a.effect.target.closest('.rest-big svg, .hp-rest-bar svg')) && !document.querySelector('.leaving, .growing, .next-ring'));
+const settle = page => page.waitForFunction(() => !document.getAnimations().some(a => !a.effect.target.closest('.rest-big svg, .hp-rest-bar svg')) && !document.querySelector('.leaving, .growing, .next-ring, .finish, .confetti'));
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 const day = more => ({ seed: { ...PLAYER, ...more } });
 const TODAY = '.tab[data-tab="day"]', PLAN = '.tab[data-tab="plan"]';
@@ -164,6 +164,8 @@ check('with no beep the whole screen says Go, and a tap only takes it away', { s
 check('a rest goes on with the player closed, on another page and after a reload', {}, async page => {
   await play(page); await done(page); await once(page); const lift = await onPage(page);
   await tapIn(page, '#player-add-rest'); is(await page.textContent('#rest-big-time') > '1:30', true, 'that +30 s adds time');
+  const secs = async () => { const [m, sec] = (await page.textContent('#rest-big-time')).split(':').map(Number); return m * 60 + sec; }, had = await secs(), more = await middle(page, '#player-add-rest');
+  for(let i = 0; i < 3; i++){ await page.touchscreen.tap(...more); await sleep(120); } is(Math.abs(await secs() - had - 90) <= 3, true, 'that three quick taps add 90 s');
   await openSheet(page, '#player-list'); await page.locator('#player-sheet [data-go]').first().click(); await settle(page); await sleep(SETTLED);
   is(await page.locator('.hp-rest-bar').isVisible(), true, 'whether the bar is there on another page');
   is(await page.locator('#player-hurts').evaluate(el => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }), true, 'that Something hurts? is in reach while it runs');
@@ -292,30 +294,96 @@ check('a tap counts while a sheet drops away', {}, async page => {
   await page.touchscreen.tap(...row); await settle(page);
   is(await page.locator('#hp-readiness-modal.open').count(), 1, 'the number of check-ins open');
 });
-check('the flight ends within a second', {}, async page => {
-  await allButOne(page);
-  const last = page.locator(BOX).last();
-  await last.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  const started = Date.now();
-  await last.click();
-  await page.waitForSelector('.day-end.flying');
-  await settle(page);
-  if(Date.now() - started > 1300) fail('it took ' + (Date.now() - started) + ' ms');
-  is(await page.textContent('#hp-said'), '7 exercises done.', 'what a screen reader hears');
-  const at = await page.locator('.day-end').evaluate(el => el.getBoundingClientRect());
-  if(at.top < 0 || at.bottom > 764) fail('the block is ' + Math.round(at.top) + ' px down');
+const FINISH = '.finish', finishIt = async page => { await allButOne(page); await page.locator(BOX).last().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(400); await page.locator(BOX).last().click(); await page.waitForSelector(FINISH); };
+check('the finish fills the screen, is over within a second, and lands on the block', {}, async page => {
+  await allButOne(page); await page.locator(BOX).last().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  // Timed in the page, where a slow test machine adds the least.
+  await page.evaluate(() => { window.took = 0; let from = 0; const look = () => { const up = !!document.querySelector('.finish'); if(up && !from) from = performance.now(); if(!up && from && !window.took) window.took = performance.now() - from; requestAnimationFrame(look); }; look(); });
+  await page.locator(BOX).last().click(); await page.waitForSelector(FINISH);
+  is(await page.locator(FINISH).evaluate(el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.width - innerWidth, r.height - innerHeight].join(); }), '0,0,0,0', 'what of the screen it leaves out');
+  is(await page.evaluate(() => { const at = el => { let top = 0; for(let x = el; x; x = x.offsetParent) top += x.offsetTop; return top; }; return at(document.querySelector('.finish .day-title')) - at(document.querySelector('#panel-day .day-title')); }), 0, 'how far its title is from the page\'s');
+  // Where its number is just before it goes.
+  const landing = page.evaluate(() => new Promise(done => { let last = null; const look = () => { const x = document.querySelector('.finish .day-end-number'); if(!x){ const to = document.querySelector('#panel-day .day-end-number').getBoundingClientRect(); done(Math.max(Math.abs(to.left - last.left), Math.abs(to.top - last.top))); return; } last = x.getBoundingClientRect(); requestAnimationFrame(look); }; look(); }));
+  const off = await landing; if(off > 12) fail('it lands ' + Math.round(off) + ' px away from the number');
+  await settle(page); const took = await page.evaluate(() => window.took); if(took > 1150) fail('it took ' + Math.round(took) + ' ms');
+  is(await page.textContent('#hp-said'), 'Strength day done. You did 7 exercises.', 'what a screen reader hears'); is(await page.evaluate(() => scrollY), 0, 'how far down the page is');
 });
-check('a tap ends the flight and still counts', {}, async page => {
-  await allButOne(page);
-  const n = await page.locator(BOX).count();
-  await page.locator(BOX).last().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await page.locator(BOX).last().click();
-  await page.waitForSelector('.day-end.flying');
-  await sleep(120);
-  await page.locator(BOX).last().evaluate(el => { document.dispatchEvent(new Event('pointerdown')); el.click(); });
-  await settle(page);
-  is(await ticks(page), n - 1, 'the number of ticks after unticking the last one');
-  is(await page.locator('.flight .day-end').count(), 0, 'the number of teal blocks');
+check('a tap ends the finish and still counts, but never undoes work nobody can see', {}, async page => {
+  await finishIt(page); const n = await page.locator(BOX).count(); await sleep(400);
+  is(await page.evaluate(() => scrollY), 0, 'how far down the page is, under the teal');
+  await page.touchscreen.tap(...await middle(page, '.tab[data-tab="progress"]')); await sleep(60);
+  is(await page.locator(FINISH).count(), 0, 'what is left of it'); await settle(page); is(await page.evaluate(async () => (await import('./js/ui/panels.js')).activePanel()), 'progress', 'the screen');
+  await page.click('.tab[data-tab="day"]'); await settle(page); await sleep(400);
+  await page.locator(BOX).last().click(); await settle(page); await sleep(400); await page.locator(BOX).last().click(); await page.waitForSelector(FINISH); await sleep(100);
+  await page.touchscreen.tap(...await middle(page, BOX, n - 3)); await settle(page);
+  is(await ticks(page), n, 'the number of ticks after a tap on one that is covered'); is(await page.locator('.flight .day-end').count(), 1, 'the number of teal blocks');
+});
+check('confetti comes out of the disc once it has landed, takes no taps and goes by itself', {}, async page => {
+  await finishIt(page); is(await page.locator('.confetti').count(), 0, 'the confetti before the disc has landed');
+  await page.waitForSelector('.confetti'); is(await page.locator(FINISH).count(), 0, 'what is left of the finish when it comes');
+  await page.touchscreen.tap(...await middle(page, '[data-effort="7"]')); await sleep(60);
+  is(await page.locator('.confetti').count(), 1, 'whether a tap leaves it falling'); await settle(page);
+  is(await effortSaved(page), 7, 'the answer tapped under it'); is(await page.locator('.confetti').count(), 0, 'what is left of it');
+});
+check('no confetti for someone who ended the finish with a tap', {}, async page => {
+  await page.evaluate(() => { window.thrown = 0; new MutationObserver(all => all.forEach(m => m.addedNodes.forEach(x => { if(x.className === 'confetti') window.thrown++; }))).observe(document.querySelector('#husky-root'), { childList: true }); });
+  await finishIt(page); await sleep(400); await page.touchscreen.tap(200, 300); await sleep(900); is(await page.evaluate(() => window.thrown), 0, 'the number of times it came');
+});
+const LAST_DRILL = async page => {
+  await allButOne(page); await sleep(400); await page.locator(LINE).last().click(); await settle(page); await sleep(400);
+  const drills = page.locator('#day-parts [data-role="drill-tick"]'), n = await drills.count(); if(n < 2) fail('the last part has no drills'); for(let i = 0; i < n - 1; i++){ await drills.nth(i).click(); await settle(page); await sleep(400); }
+  await drills.last().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' })); await sleep(100); const spot = await middle(page, '#day-parts [data-role="drill-tick"]', n - 1); await page.touchscreen.tap(...spot); await sleep(200); await page.touchscreen.tap(...spot); await settle(page);
+};
+check("a double tap on the day's last drill finishes it and nothing else", {}, async page => {
+  await LAST_DRILL(page); is(await page.locator('.flight .day-end').count(), 1, 'the number of teal blocks'); is(await ticks(page), await page.locator(BOX).count(), 'the number of ticks'); is(await effortSaved(page), null, 'the answer');
+});
+check("a double tap on the last drill of a day that ends plainly answers nothing", day({ 'readiness:2026-03-11': { feel: 3, freshness: 3, hurtSpots: ['arm'], hurtToday: true } }), async page => {
+  await LAST_DRILL(page); is(await page.locator(FINISH).count(), 0, 'the number of finishes'); is(await effortSaved(page), null, 'the answer');
+});
+check('a tap on the message to undo, while the finish covers it, takes nothing back', {}, async page => {
+  await allButOne(page); await sleep(SETTLED); await play(page); while(!/Finish workout/.test(await page.textContent('#player-done'))) await tapIn(page, await page.locator('#player-skip-rest').count() ? '#player-skip-rest' : '#player-done');
+  // The player slides out under it, which must not make it any taller.
+  await page.evaluate(() => { window.tallest = 0; const look = () => { const x = document.querySelector('.finish .day-end'); if(x) window.tallest = Math.max(window.tallest, x.getBoundingClientRect().height); requestAnimationFrame(look); }; look(); });
+  await page.touchscreen.tap(...await middle(page, '#player-done')); await page.waitForSelector(FINISH); await sleep(450); is(await page.evaluate(() => window.tallest - innerHeight), 0, 'how much taller than the screen it gets'); await page.touchscreen.tap(...await middle(page, '.hp-toast')); await settle(page);
+  is(await page.locator('.flight .day-end').count(), 1, 'the number of teal blocks'); await sleep(400); await page.locator('.hp-toast').last().click(); await settle(page); is(await page.locator('.flight .day-end').count(), 0, 'the number of teal blocks once it is tapped in sight');
+});
+check('a tap through the finish answers nothing, a double tap does not end it, and the keyboard does', {}, async page => {
+  await finishIt(page); await page.evaluate(() => scrollTo(0, 0));
+  await page.touchscreen.tap(...await middle(page, '[data-effort="7"]')); await settle(page);
+  is(await page.locator(FINISH).count(), 0, 'what is left of it'); is(await effortSaved(page), null, 'the answer'); is(await page.locator('.scale:visible').count(), 1, 'the number of questions open');
+  await sleep(400); await page.touchscreen.tap(...await middle(page, '[data-effort="7"]')); await settle(page); is(await effortSaved(page), 7, 'the answer once it can be seen');
+  await page.locator(BOX).last().click(); await settle(page); await sleep(400);
+  await page.locator(BOX).last().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' })); const spot = await middle(page, BOX, await page.locator(BOX).count() - 1);
+  await page.touchscreen.tap(...spot); await sleep(120); await page.touchscreen.tap(...spot); await sleep(60);
+  is(await page.locator(FINISH).count(), 1, 'what a double tap leaves of it'); is(await ticks(page), await page.locator(BOX).count(), 'the number of ticks after it');
+  await page.keyboard.press('Tab'); is(await page.locator(FINISH).count(), 0, 'what a key leaves of it');
+});
+check('the player ends in the finish, and a double tap on its last button changes nothing', {}, async page => {
+  await allButOne(page); await sleep(SETTLED); await play(page); while(!/Finish workout/.test(await page.textContent('#player-done'))) await tapIn(page, await page.locator('#player-skip-rest').count() ? '#player-skip-rest' : '#player-done');
+  const n = await page.locator(BOX).count(), spot = await middle(page, '#player-done'); await page.touchscreen.tap(...spot); await sleep(150); await page.touchscreen.tap(...spot);
+  await page.waitForSelector(FINISH); await settle(page); await sleep(SETTLED);
+  is(await ticks(page), n, 'the number of ticks'); is(await inPlayer(page), 0, 'whether the player is open'); is(await effortSaved(page), null, 'the answer');
+});
+check('finishing from the player with a key leaves the keyboard on the title', {}, async page => {
+  await allButOne(page); await sleep(SETTLED); await play(page); while(!/Finish workout/.test(await page.textContent('#player-done'))) await tapIn(page, await page.locator('#player-skip-rest').count() ? '#player-skip-rest' : '#player-done');
+  await page.locator('#player-done').press('Enter'); await page.waitForSelector(FINISH); await settle(page);
+  is(await page.evaluate(() => document.activeElement.className.includes('day-title')), true, 'that the keyboard is on the title');
+});
+check('how hard it was: answered, changed, cleared and skipped, with the keyboard on its row', {}, async page => {
+  await markAll(page); await page.waitForSelector(FINISH); await settle(page); await sleep(400);
+  await page.click('[data-effort="4"]'); await settle(page); is(await effortSaved(page), 4, 'the answer'); is(await focused(page), 'day-effort', 'what the keyboard is on'); is(await page.textContent('#day-effort .quiet'), '4 of 10', 'the row');
+  is(await page.locator(FINISH).count(), 0, 'the number of finishes for an answer');
+  await sleep(400); await page.click('#day-effort'); await settle(page); is(await page.getAttribute('#day-effort', 'aria-expanded'), 'true', 'that it opens'); await page.click('[data-effort="9"]'); await settle(page); is(await effortSaved(page), 9, 'the new answer');
+  await sleep(400); await page.click('#day-effort'); await settle(page); await page.click('#effort-clear'); await settle(page); is(await effortSaved(page), null, 'the answer after Clear'); is(await page.locator('.scale:visible').count(), 0, 'the number of questions open');
+  await page.reload(); await page.waitForSelector('.day-title'); is(await page.locator('.scale:visible').count(), 0, 'the number of questions open after a reload');
+});
+check('a practice is finished by how hard it was, with the finish', day({ 'daystatus2:2026-03-11': { level: 3, kind: 'practice', off: false } }), async page => {
+  const n = await page.locator(BOX).count(); is(await page.locator('.day-end').count(), 0, 'the number of teal blocks');
+  await page.locator('[data-key="before"] [data-role="part-tick"]').click(); await settle(page); const left = await page.locator('.stops:not(.extra) ' + '[data-role="part-tick"][aria-checked="false"]').count(); await sleep(400);
+  is(await page.locator('.scale:visible').count(), 0, 'the number of questions open before the practice');
+  await page.click('#day-effort'); await settle(page); await page.click('[data-effort="6"]'); await settle(page);
+  is(await page.locator('.day-end').count(), left ? 0 : 1, 'the number of teal blocks after the answer');
+  if(left){ await page.locator('[data-key="after"] [data-role="part-tick"]').click(); await page.waitForSelector(FINISH); await settle(page); is(await page.textContent('.day-title:visible'), 'Practice day done', 'the title'); }
 });
 check('finishing the day from the week flies too', {}, async page => {
   await allButOne(page);
@@ -325,7 +393,7 @@ check('finishing the day from the week flies too', {}, async page => {
   if(!n) fail('nothing is left to tick');
   for(let i = 0; i < n; i++){ await left.first().click(); if(i < n - 1) await settle(page); }
   await page.waitForSelector('#hp-days .day-end.flying');
-  is(await page.textContent('#hp-said'), '7 exercises done.', 'what a screen reader hears');
+  is(await page.textContent('#hp-said'), 'You did 7 exercises.', 'what a screen reader hears');
 });
 // The check-in: its row on Today, its sheet, and the answers in it. No faster than a person: a second tap in the same
 // spot within 350 ms does nothing.
@@ -337,6 +405,7 @@ const checkIn = async (page, ...answers) => { await say(page, ...answers); await
 const UNDO = '.hp-toast:has-text("Checked in")';
 const value = page => page.textContent(CHECK_IN + ' .quiet');
 const saved = page => page.evaluate(() => localStorage.getItem('husky_readiness:2026-03-11')).then(v => v && JSON.parse(v));
+const effortSaved = page => page.evaluate(() => (JSON.parse(localStorage.getItem('husky_readiness:2026-03-11') || '{}').sessionRpe) ?? null);
 const focused = page => page.evaluate(() => document.activeElement.id || document.activeElement.textContent);
 check('a check-in changes the day in view, and its row says what was answered', {}, async page => {
   const before = await page.locator(BOX).count(), title = await page.textContent('.day-title');
@@ -498,7 +567,7 @@ check('a double tap on Mark all done gives no answer nobody gave, and the keyboa
 });
 check('once all is done, the keyboard goes to what is there instead of the row it came from', {}, async page => {
   await page.click('#status-change'); await settle(page); await page.click('#day-all'); await settle(page); await sleep(SETTLED);
-  is(await focused(page), 'day-hurts', 'what the keyboard is on once the row it came from is gone');
+  is(await page.evaluate(() => document.activeElement.className.includes('day-title')), true, 'that the keyboard is on the title once the row it came from is gone');
 });
 check('the season question goes to its page, or away', {}, async page => {
   await page.click('.prompt [data-season-open]'); await settle(page); is(await at(page), 'season', 'the page');
@@ -663,7 +732,7 @@ check('a practice day goes from the warm-up to the practice to the work after it
   is(await inPlayer(page), 0, 'whether it is open'); is(await ticks(page), 1, 'the number of parts ticked'); is(await ringOn(page), 'Practice', 'the ring'); is(await dock(page), 'Start after-practice work', 'the button');
   await play(page); is(await page.locator('#panel-player .dock p').textContent(), 'After practice, not before', 'the line above the button');
   while(await inPlayer(page)) await done(page);
-  is(await dock(page), '', 'the button at the end'); is(await page.locator('.day-end, .day-end-plain').count(), 0, 'the number of finishes');
+  is(await dock(page), '', 'the button at the end'); is(await page.locator('.flight .day-end').count(), 1, 'the number of finishes');
 });
 check('Rest today closes the easy work, and Show the easy work brings it back', EASY, async page => {
   is(await dock(page), 'Start easy work|Rest today', 'the buttons');
@@ -700,6 +769,7 @@ const tour = [
   ['open change today', page => page.click('#status-change')],
   ['what kind of day', page => page.locator('#change-sheet [data-role="day-state"]').click()], ['close it', page => page.keyboard.press('Escape')], ['change the check-in', page => page.click(CHECK_IN)], ['leave it', page => page.click('#hp-readiness-cancel')],
   ['open change today again', page => page.click('#status-change')], ['mark all done', page => page.click('#day-all')],
+  ['say how hard it was', page => page.click('[data-effort="7"]')], ['open that again', page => page.click('#day-effort')], ['change it', page => page.click('[data-effort="8"]')],
   ['say that something hurts', page => page.click('#day-hurts')], ['leave the limits', page => page.click('#hp-limits-cancel')],
   ['week', page => page.click(PLAN)], ['close today', page => page.locator('.hp-day.today .hp-day-head').click({ position: { x: 20, y: 20 } })],
   ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.locator('#hp-cal-next').click()],

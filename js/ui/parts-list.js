@@ -2,7 +2,7 @@
 // main button, which opens the player. js/engine/parts.js decides what a part is.
 import { esc } from '../util.js';
 import { GAME_LEVELS } from '../data.js';
-import { checklistCache } from '../storage/state.js';
+import { checklistCache, readinessCache } from '../storage/state.js';
 import { levelSet } from '../engine/calendar.js';
 import { onDay } from '../engine/equipment.js';
 import { isTournament, laterGamesText } from '../engine/practice.js';
@@ -13,12 +13,13 @@ import { tickRows } from '../engine/week.js';
 import { scoreOn } from '../engine/scoring.js';
 import { asksForWork, isBeforeSession, isSkippedToday, kindOfDay, nextOf, opensDay, sessionOver, tapped, workLeft } from './day-end.js';
 import { isOrderOnly, liftsALimit, mainAction, offPath, splitDose } from './day-words.js';
-import { $, $$, toast } from './dom.js';
+import { $, $$, ignoreNextTap, toast } from './dom.js';
 import { exerciseKey, openExercise, refreshExercise } from './exercise-sheet.js';
 import { buzz, feelTap } from './haptics.js';
 import { caution, icon, pillarIcon } from './icons.js';
 import { setsSoFar } from './player-sets.js';
 import { restJustClosed, restStartHtml } from './rest-timer.js';
+import { tappedThrough } from './motion.js';
 import { openPart, setOpenPart } from './view.js';
 import { effortTip, loggedHtml, logPanelInner, rowFacts, saveTypedSet, tip, wirePanels } from './workout-rows.js';
 
@@ -105,8 +106,8 @@ export const stopHtml = (key, mark, name, detail, { next, done } = {}) => '<li c
   '<div class="line"><span class="node' + (next ? ' next' : '') + '"' + (next ? ' data-next="' + key + '"' : '') + '>' + (done ? icon('check') : mark) + '</span>' +
   '<div class="line-name"><b>' + esc(name) + '</b>' + (detail ? '<span class="quiet">' + esc(detail) + '</span>' : '') + '</div></div></li>';
 // The practice, the game or a tournament's later games, or '' where there is nothing to say about them.
-function sessionHtml(d, rows, over, next){
-  const key = d.dateStr + ' session', mark = icon(d.session === 'game' ? 'trophy' : 'calendar', 's'), done = over || (scoreOn(d.dateStr) || {}).status === 'played';
+function sessionHtml(d, rows, said, next){
+  const key = d.dateStr + ' session', mark = icon(d.session === 'game' ? 'trophy' : 'calendar', 's'), done = said || (scoreOn(d.dateStr) || {}).status === 'played';
   // With this advice nothing here may say how hard to play, or to run. Work ticked before the check-in stays in `rows`.
   const walks = isEasyScale(d.readinessScale.scale) || hasSoreSpot(d), level = levelSet(d.dateStr);
   if(kindOfDay(d) === 'event' || isTournament(d)){
@@ -123,10 +124,11 @@ export const partsListHtml = (d, rows, parts) => onDay(d.dateStr, ()=>{
   const opens = opensDay(d, parts), own = parts.filter(p=>!p.optional), at = own.filter(isBeforeSession).length;
   const path = opens ? [opens].concat(own) : own, cut = at + (opens ? 1 : 0), rest = parts.filter(p=>path.indexOf(p) < 0), over = sessionOver(d, parts);
   // Between the warm-up and the work after it, what comes next is the session itself.
-  const left = asksForWork(d) ? workLeft(d, parts) : null, openNow = openKey(d, parts), after = path.slice(cut);
-  const atSession = !!left && !!d.session && !over && !left.some(isBeforeSession) && !after.some(p=>p.key === openNow) && (!after.length || after.some(p=>p.done < p.total)), next = !left || atSession || offersRest(d, parts) ? null : (nextOf(d, left) || {}).key;
+  // How hard it was says that it was played. That changes only the picture: the work after it still says to wait.
+  const said = over || (readinessCache[d.dateStr] || {}).sessionRpe != null, left = asksForWork(d) ? workLeft(d, parts) : null, openNow = openKey(d, parts), after = path.slice(cut);
+  const atSession = !!left && !!d.session && !said && !left.some(isBeforeSession) && !after.some(p=>p.key === openNow) && (!after.length || after.some(p=>p.done < p.total)), next = !left || atSession || offersRest(d, parts) ? null : (nextOf(d, left) || {}).key;
   const items = path.map(p=>partHtml(d, p, { next: p.key === next }));
-  if(d.session) items.splice(cut, 0, sessionHtml(d, rows, over, atSession));
+  if(d.session) items.splice(cut, 0, sessionHtml(d, rows, said, atSession));
   return (items.some(Boolean) ? '<ol class="stops">' + items.join('') + '</ol>' : '') +
     (rest.length ? '<ol class="stops extra">' + rest.map(p=>partHtml(d, p, { after: true })).join('') + '</ol>' : '');
 });
@@ -149,9 +151,12 @@ export function wirePartsList(box, d, rows, parts, redraw){
   const isOn = r => (checklistCache[d.dateStr] || new Set()).has(r.slotKey);
   $$('.stop[data-key]', box).forEach(el=>{
     const p = parts.find(x=>x.key === el.dataset.key);
-    wireTick($('[data-role="part-tick"]', el), async ()=>{
+    wireTick($('[data-role="part-tick"]', el), async e=>{
+      if(tappedThrough(e)) return;
       // A drill that was skipped because it hurts is ticked only by itself.
       const left = p.rows.filter(r=>!isOn(r) && !(p.total > 1 && isSkippedToday(d, r))), on = left.length > 0, were = p.rows.filter(isOn);
+      // The last one of the day brings the whole finish under the finger.
+      if(on && workLeft(d, parts).every(x=>x === p)) ignoreNextTap(e);
       await tick(d, rows, on ? left : p.rows, on);
       // One tap here clears what may have been ticked one by one.
       if(!on && p.total > 1) toast(p.name + ' unticked. Tap here to undo.', 'info', 6000, async ()=>{ await tick(d, rows, were, true); await redraw(); });
@@ -164,7 +169,14 @@ export function wirePartsList(box, d, rows, parts, redraw){
   });
   $$('.drill', box).forEach(el=>{
     const slotKey = el.dataset.slot, own = rows.filter(r=>r.slotKey === slotKey);
-    wireTick($('[data-role="drill-tick"]', el), async ()=>{ await tick(d, rows, own, !isOn(own[0])); await redraw(); });
+    wireTick($('[data-role="drill-tick"]', el), async e=>{
+      const on = !isOn(own[0]);
+      if(tappedThrough(e)) return;
+      // The last one of the day, as above.
+      if(on && workLeft(d, parts).every(p=>p.rows.every(r=>isOn(r) || isSkippedToday(d, r) || r.slotKey === slotKey))) ignoreNextTap(e);
+      await tick(d, rows, own, on);
+      await redraw();
+    });
   });
   // A part of its own has its rest timer in it. A drill's is in the sheet.
   $$('[data-role="exercise-open"]', box).forEach(el=>{ el.onclick = ()=>openExercise(d, rows, rows.find(r=>r.slotKey === el.dataset.slot), redraw, { rest: !!el.closest('.drill') }); });
