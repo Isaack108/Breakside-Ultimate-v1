@@ -77,6 +77,7 @@ Given on 2026-12-31, after hearing the beep on an iPhone, on silent and not, in 
 | 35 | **Once the workout is done, the check-in and *Change today* go,** and a small way to say that something hurts stays. Problems often show up later, and should still shape tomorrow | 13 |
 | 36 | **Finishing the workout gets a celebration across the whole Today screen,** on top of each exercise's own. It fits the app's look: the disc lands, full teal, giant numbers. Short, never blocks a tap, and still with reduce-motion | [14](#finish) |
 | 37 | **Every beep pauses the music, also *Mix with my music*.** So that setting is gone, and *No beep* is the one for training with music | 13 |
+| 38 | **The beep is louder.** They hoped it would then play over the music, but [no web page's sound does](../decisions.md) on an iPhone | 13 |
 
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 

@@ -163,7 +163,7 @@ On 2026-12-31 ([points 33 to 36](../specs/screen-map.md#owner-feedback-to-addres
 
 **Left as it is:** a check-in that takes out the last thing still to do also ends the day, so its row goes. *Undo* shows for 8 seconds, and *Plan* has the check-in after that. Someone who feels ill after the workout also checks in from *Plan*.
 
-**After that look,** every setting still paused the owner's music. *Mix with my music* is gone, because it doesn't do that on a real iPhone, and *Rest alert* has a beep or no beep. *No beep* asks the phone for no sound at all, which a test and a recording check.
+**After that look,** every setting still paused the owner's music. *Mix with my music* is gone, because it doesn't do that on a real iPhone, and *Rest alert* has a beep or no beep. *No beep* asks the phone for no sound at all, which a test and a recording check, and the owner's music kept playing with it. The beep is louder and higher. A test page in the preview then tried six more ways to sound over music, and none did, so it is gone again.
 
 ## Tests
 
