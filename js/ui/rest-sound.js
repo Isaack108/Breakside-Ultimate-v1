@@ -22,11 +22,14 @@ const wayNumber = () => (metaGet('restSoundTry', {}) || {})[restSound()] === 1 ?
 const wayNow = () => WAYS[restSound()][wayNumber()];
 function setWay(n){ metaSet('restSoundTry', Object.assign({}, metaGet('restSoundTry', {}), { [restSound()]: n })); unlocked = false; }
 
-// Three beeps, the last one higher and longer: [start, length] in seconds, then the pitch.
-const BEEPS = [[0.02, 0.2, 880], [0.32, 0.2, 880], [0.62, 0.5, 1175]], LASTS = 1.14, LOUD = 0.8;
+// Three beeps, the last one higher and longer: [start, length] in seconds, then the pitch. High, because a phone's speaker
+// and the ear are both weak lower down.
+const BEEPS = [[0.02, 0.2, 1760], [0.32, 0.2, 1760], [0.62, 0.5, 2349]], LASTS = 1.14, FULL = 4;
+// As loud as a file can be: a sine pushed until its tops are nearly flat. The phone's own volume does the rest.
+const loudWave = turns => Math.tanh(FULL * Math.sin(2 * Math.PI * turns));
 
 // ---------- as a file ----------
-const RATE = 16000;   // samples a second, one byte each
+const RATE = 32000;   // samples a second, one byte each
 // The beeps, with this many seconds of silence before them.
 function beepFile(lead){
   const n = Math.round(RATE * (lead + LASTS)), bytes = new Uint8Array(44 + n), view = new DataView(bytes.buffer), text = (at, s) => { for(let i = 0; i < s.length; i++) bytes[at + i] = s.charCodeAt(i); };
@@ -36,7 +39,7 @@ function beepFile(lead){
   BEEPS.forEach(([from, length, pitch])=>{
     for(let i = 0; i < length * RATE; i++){
       const t = i / RATE, edge = Math.min(1, t / 0.01, (length - t) / 0.03);   // in and out softly, or it clicks
-      bytes[44 + Math.round((lead + from) * RATE) + i] = 128 + Math.round(127 * LOUD * edge * Math.sin(2 * Math.PI * pitch * t));
+      bytes[44 + Math.round((lead + from) * RATE) + i] = 128 + Math.round(127 * edge * loudWave(pitch * t));
     }
   });
   return new Blob([bytes], { type: 'audio/wav' });
