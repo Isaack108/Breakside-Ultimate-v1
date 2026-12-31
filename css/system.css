@@ -55,24 +55,22 @@ button, input, select, textarea { font-family:inherit; }
 .button.main, .button.do, .hp-btn.primary, .hp-event-add-btn, .hp-modal-foot button.save { background:var(--accent); color:var(--on-accent); }
 .button.main.calm { background:var(--raised); color:var(--ink); }
 /* Everything else to tap on Today and in the workout: one size, one look, side by side */
-.changes .hp-state-btn { padding:0 var(--space-4); font-size:var(--text-m); }
-.changes .row .main { min-width:0; }
 .acts { display:flex; flex-wrap:wrap; gap:var(--space-2); }
 #rest-sound .acts { align-items:center; margin:var(--space-4) 0; }
 .button.plain, .hp-btn.danger, .hp-modal-foot button.cancel, .hp-reset button { background:transparent; box-shadow:inset 0 0 0 1px var(--edge); }
 .button:active, .hp-btn:active, .hp-preset-btn:active, .hp-modal-foot button:active, .hp-event-add-btn:active, .hp-reset button:active, .hp-week-nav-btn:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 /* Disabled is an outline with quiet text, never see-through */
-.button:disabled, .hp-btn:disabled, .hp-status-btn:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--dim); cursor:default; }
+.button:disabled, .hp-btn:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--dim); cursor:default; }
 
 /* Everything you can press gives a little and springs back. While it is smaller its tap area is
    bigger, so a tap on the very edge still counts */
 .button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
-.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell {
+.hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell {
   position:relative; -webkit-tap-highlight-color:transparent; transition:transform var(--slow) var(--spring), background var(--fast), color var(--fast); }
 :is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
-.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell):active:not(:disabled, .empty) { transform:scale(var(--press)); }
+.hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell):active:not(:disabled, .empty) { transform:scale(var(--press)); }
 :is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-event-add-btn, .hp-reset button, .hp-week-nav-btn, .hp-rest-btn, .hp-level-btn, .hp-seg-btn, .hp-readiness-btn-option,
-.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell):active::after { content:''; position:absolute; inset:-5%; }
+.hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-state-btn, .hp-step-btn, .round > *, .hp-cal-cell):active::after { content:''; position:absolute; inset:-5%; }
 
 /* A link that is a button, in the color that means "you can tap this" */
 .link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
@@ -106,9 +104,13 @@ a { color:var(--accent); }
   padding:var(--space-2); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
   font-weight:500; font-size:var(--text-s); line-height:1.25; text-align:center; cursor:pointer; }
 .choice[aria-pressed="true"], .hp-level-btn.on, .hp-seg-btn.on, .hp-readiness-btn-option.selected, .hp-lim-btn.on { box-shadow:inset 0 0 0 2px var(--accent); font-weight:700; }
-/* Five across, each still 44 px wide on the narrowest phone. Two words go on two lines */
-.choices.five .choice { padding:var(--space-2) var(--space-1); }
-@media (max-width:359px) { .choices.five { gap:var(--space-1); } .choices.five .choice { padding:var(--space-2) 0; } }
+/* Four or five across, each still 44 px wide on the narrowest phone. Two words go on two lines */
+:is(.choices.four, .choices.five) .choice { padding:var(--space-2) var(--space-1); }
+@media (max-width:359px) { :is(.choices.four, .choices.five) { gap:var(--space-1); } :is(.choices.four, .choices.five) .choice { padding:var(--space-2) 0; } }
+/* One that says under it what it does */
+.choice b { display:block; font-weight:inherit; }
+.choice:has(.quiet) { gap:var(--space-3); border-radius:var(--radius-m); }
+.choice .quiet { display:block; font-weight:400; font-size:var(--text-s); }
 .choice:active, .hp-level-btn:active, .hp-seg-btn:active, .hp-readiness-btn-option:active, .hp-lim-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 
 /* ---------- fields ---------- */
@@ -127,7 +129,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* The box is 24 px and the tap area 44 */
 .tick, .hp-checkbox { position:relative; display:flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; border:2px solid var(--edge); border-radius:var(--radius-s); color:transparent; cursor:pointer; }
 .tick::before, .hp-checkbox::before { content:''; position:absolute; left:50%; top:50%; width:var(--tap); height:var(--tap); transform:translate(-50%, -50%); }
-.tick[aria-checked="true"], .hp-checkbox.checked { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.tick[aria-checked="true"], [aria-checked="true"] > .tick, .hp-checkbox.checked { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 
 /* The exercise to do next: the edge of its box turns teal, and a ring runs there from the last one */
 .tick.next, .hp-checkbox.next { border-color:var(--accent); }
@@ -270,6 +272,31 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .sheet-foot > .heading { width:100%; }
 .sheet-foot > .button { flex:1 1 auto; white-space:normal; }
 @media (max-width:560px) { .sheet-head::before { content:''; position:absolute; left:calc(50% - 18px); top:var(--space-2); width:36px; height:4px; border-radius:var(--radius-pill); background:var(--edge); } }
+
+/* ---------- the change-day sheet ---------- */
+/* Each row opens in place to its answers */
+.sheet-head p { margin:var(--space-1) 0 0; line-height:1.4; }
+.changes > .change { margin-top:0; border-bottom:1px solid var(--line); }
+.changes > .change:last-child { border-bottom:0; }
+.change > .row.tap { min-height:56px; border-bottom:0; }
+.change > .row > .quiet { max-width:50%; }
+.change .main .quiet { display:block; font-size:var(--text-s); line-height:1.4; text-align:left; }
+.change .tick::before { content:none; }   /* the whole row is tapped */
+.change .tick > .icon { color:inherit; }
+.change .turns { display:flex; }
+.change.open .turns { transform:rotate(90deg); }
+.change-answers { display:none; padding-bottom:var(--space-5); }
+.change.open > .change-answers { display:block; }
+.change-answers > * + * { margin-top:var(--space-3); }
+.change-answers > p { margin-top:0; font-size:var(--text-s); }
+.change-answers > * + p { margin-top:var(--space-3); }
+.change-answers > .saved { margin-top:var(--space-1); }
+/* All the answers in one look, with a second line or not. Today asks the same about time away */
+:is(.changes, #hp-away-card) .choices.stack .choice { border-radius:var(--radius-m); }
+.change-answers > .heading { font-size:var(--text-m); outline:0; }
+.changes-foot { align-items:center; }
+.changes-foot > span { flex:1; }
+.changes-foot > .button { flex:none; }
 
 /* ---------- an exercise's sheet ---------- */
 .sheet-dose { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 var(--space-3); margin-top:var(--space-2); }

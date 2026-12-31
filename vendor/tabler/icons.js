@@ -18,6 +18,8 @@ export const ICON_SHAPES = {
   'check': '<path d="M5 12l5 5l10 -10" />',
   'activity': '<path d="M3 12h4l3 8l4 -16l3 8h4" />',
   'lock': '<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6" /><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /><path d="M8 11v-4a4 4 0 1 1 8 0v4" />',
+  'map-pin': '<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0" />',
+  'history': '<path d="M12 7v5l3 3" /><path d="M13 20.94a9 9 0 1 0 -4.087 -.49" /><path d="M4 21h5v-5" />',
   'arrows-exchange': '<path d="M7 10h14l-4 -4" /><path d="M17 14h-14l4 4" />',
   'pencil': '<path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" />',
   'x': '<path d="M18 6l-12 12" /><path d="M6 6l12 12" />',

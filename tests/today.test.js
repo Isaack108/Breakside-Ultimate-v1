@@ -411,8 +411,8 @@ async function screen(app){
 test('every control the old Today had is still there', async () => {
   const app = await open(), html = await screen(app);
   for(const control of ['data-check-in', 'data-change', 'id="day-level"', 'id="day-main"', 'data-rest']) assert.ok(html.includes(control), control);
-  const sheet = app.call('changeSheetHtml', (await on(app, MON)).d, true);
-  for(const control of ['id="day-all"', 'data-role="day-state"', 'data-role="substitute-day"', 'data-open-limits', 'data-away-open', 'data-way-out']) assert.ok(sheet.includes(control), control);
+  const sheet = app.call('changeSheetHtml', (await on(app, MON)).d, { canMarkAll: true });
+  for(const control of ['id="day-all"', 'data-state="practice"', 'data-state="off"', 'data-pick="none"', 'data-pick="swap-', 'data-pick="sore-today"', 'data-pick="limits"', 'data-away-why="ill"', 'id="change-keep"', 'data-way-out']) assert.ok(sheet.includes(control), control);
   assert.ok(!html.includes('id="day-effort"'), 'effort waits until something is ticked');
   await app.tick(MON, r => r.catKey === 'warm_up');
   assert.ok((await screen(app)).includes('id="day-effort"'));

@@ -1,34 +1,40 @@
 // The control that says what kind of day it is: training, a practice, a game or a day off. The
-// Calendar and This Week's setup show it in place. Today and the week list open it in a dialog.
+// Calendar and This Week's setup show it in place. For one day it is a row in the change-day sheet (change-day.js).
 import { GAME_LEVELS } from '../data.js';
-import { esc, mondayOf, parseISODate } from '../util.js';
+import { esc, mondayOf } from '../util.js';
 import { dateStatusCache, isDayLocked, lockDay, todayStr, unlockDay } from '../storage/state.js';
 import { dayState, getEffectiveStatus } from '../engine/calendar.js';
 import { changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$ } from './dom.js';
 import { icon, levelMark } from './icons.js';
+import { changesInWords } from './substitute.js';
 
-const DAY_STATES = [['training', 'Training'], ['practice', 'Practice'], ['game', 'Game'], ['off', 'Day off']];
-const LEAST_LEVEL = { practice: 1, game: 3 }, FIRST_LEVEL = { practice: 3, game: 4 };
+export const DAY_STATES = [['training', 'Training'], ['practice', 'Practice'], ['game', 'Game'], ['off', 'Day off']];
+export const LEAST_LEVEL = { practice: 1, game: 3 };
+const FIRST_LEVEL = { practice: 3, game: 4 };
 // The last level each day had as a practice and as a game, so trying the other one doesn't lose it.
 const triedLevels = {};
-const levelNow = dateStr => (dateStatusCache[dateStr] || {}).level || 0;
+export const levelNow = dateStr => (dateStatusCache[dateStr] || {}).level || 0;
 function levelFor(dateStr, state){
   const { level, kind } = dateStatusCache[dateStr] || {}, tried = (triedLevels[dateStr] || {})[state];
   return level && (kind === 'game' ? 'game' : 'practice') === state ? level : tried || FIRST_LEVEL[state];
 }
-function changeFor(dateStr, state){
+export function changeFor(dateStr, state){
   if(state === 'off') return { off: true };
   if(state === 'training') return { level: 0, off: false };
   return { level: levelFor(dateStr, state), kind: state, off: false };
 }
-const canKeep = dateStr => isDayLocked(dateStr) || (dateStr >= todayStr && dayState(dateStr) !== 'off' && dayState(dateStr) !== 'event');
+export const canKeep = dateStr => isDayLocked(dateStr) || (dateStr >= todayStr && dayState(dateStr) !== 'off' && dayState(dateStr) !== 'event');
 
 export function dayStateLabel(dateStr){
   const state = dayState(dateStr);
   if(state === 'event') return 'Event day';
   const name = DAY_STATES.find(s=>s[0] === state)[1];
-  return state === 'practice' || state === 'game' ? name + ' · ' + GAME_LEVELS[levelNow(dateStr)].abbr : name;
+  return state === 'practice' || state === 'game' ? name + ', ' + GAME_LEVELS[levelNow(dateStr)].abbr : name;
+}
+export async function setDayState(dateStr, to){
+  if(levelNow(dateStr)) triedLevels[dateStr] = Object.assign({}, triedLevels[dateStr], { [(dateStatusCache[dateStr].kind || 'practice')]: levelNow(dateStr) });
+  await changeDay(dateStr, to);
 }
 // `withKeep` adds the switch that keeps the day's workout as it is, and what the choice means.
 export function dayStateHtml(dateStr, withKeep){
@@ -59,8 +65,7 @@ export function wireDayStates(box, done){
       if(same) same.focus();
     };
     const change = async (to, selector) => {
-      if(levelNow(dateStr)) triedLevels[dateStr] = Object.assign({}, triedLevels[dateStr], { [(dateStatusCache[dateStr].kind || 'practice')]: levelNow(dateStr) });
-      await changeDay(dateStr, to);
+      await setDayState(dateStr, to);
       await after(selector);
     };
     $$('[data-state]', el).forEach(btn=>{
@@ -73,40 +78,15 @@ export function wireDayStates(box, done){
     if(keep) keep.onchange = async ()=>{ await keepDay(dateStr, keep.checked); await after('[data-role="keep-day"]'); };
   });
 }
-async function keepDay(dateStr, on){
+export async function keepDay(dateStr, on){
   if(!on) return unlockDay(dateStr);
   const { week, rowsByDate } = await loadWeekData(mondayOf(dateStr));
   await lockDay(dateStr, week.days.find(d=>d.dateStr === dateStr), rowsByDate[dateStr] || []);
 }
 
-// The button for a day header, and the dialog it opens.
-let drawDialog = null;
-// Redraws the dialog, if it is open, after the day changed some other way.
-export const refreshDayState = () => { if(drawDialog) drawDialog(); };
+// The button for a day in the week. It opens the change-day sheet.
 export function dayStateButton(dateStr, label){
-  const locked = isDayLocked(dateStr), text = dayStateLabel(dateStr);
-  return '<button type="button" class="hp-state-btn" data-role="day-state" aria-label="' + esc(label + ': ' + text + (locked ? ', workout kept' : '')) + '. Change">' +
+  const locked = isDayLocked(dateStr), changed = changesInWords(dateStr), text = dayStateLabel(dateStr) + (changed ? ', ' + changed.charAt(0).toLowerCase() + changed.slice(1) : '');
+  return '<button type="button" class="hp-state-btn" id="change-' + dateStr + '" data-role="day-state" aria-haspopup="dialog" aria-label="' + esc(label + ': ' + text + (locked ? ', workout kept' : '')) + '. Change">' +
     esc(text) + (locked ? icon('lock', 's') : '') + icon('chevron-down', 's') + '</button>';
-}
-export function openDayState(dateStr, done){
-  const modal = $('#hp-day-state-modal'), body = $('#hp-day-state-body'), opener = document.activeElement;
-  $('#hp-day-state-title').textContent = parseISODate(dateStr).toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
-  const draw = ()=>{
-    body.innerHTML = (dayState(dateStr) === 'event' ? '<div class="hp-day-state-note">' + esc(getEffectiveStatus(dateStr).note) + ' Edit or delete the event in Plan, under Month, to change this.</div>' : '') +
-      dayStateHtml(dateStr, true);
-    wireDayStates(body, async ()=>{ await done(); refreshDayState(); });
-  };
-  const close = ()=>{
-    modal.classList.remove('open');
-    drawDialog = null;
-    const shown = $('.screen.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="day-state"]', shown) || $('[data-role="day-state"]', shown) || $('#status-change', shown);
-    if(button) button.focus();
-  };
-  $('#hp-day-state-done').onclick = close;
-  modal.onclick = e=>{ if(e.target === modal) close(); };
-  modal.onkeydown = e=>{ if(e.key === 'Escape') close(); };
-  drawDialog = draw;
-  draw();
-  modal.classList.add('open');
-  $('#hp-day-state-done').focus();
 }

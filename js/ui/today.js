@@ -44,7 +44,7 @@ export function backToToday(){ if(dayViewDate !== todayStr) leaveTo(todayStr); }
 // *Open this day*, in Plan.
 export function showDay(dateStr){
   if(dateStr !== dayViewDate) leaveTo(dateStr);
-  showTab('day');
+  return showTab('day');
 }
 
 // A card that comes and goes.
@@ -133,7 +133,7 @@ export async function renderDay(){
   const awayCard = isToday ? timeAwayCardHtml() : '', awayFirst = !!awayCard && !urgent && restComesFirst(d), undo = kind === 'off' && dateStr >= todayStr, ways = parts.length || ahead || d.session;
   // In the *Change today* sheet: beside the main button it would look like another of it.
   const canMarkAll = rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0;
-  const changes = { redraw: renderDay, markAll: async ()=>{
+  const changes = { canMarkAll, markAll: async ()=>{
     buzz('tick');
     const picked = rows.filter(r=>!isSkippedToday(d, r));
     await saveTypedSet(picked);
@@ -177,10 +177,10 @@ export async function renderDay(){
   const back = $('#day-today', el);
   if(back) back.onclick = ()=>{ leaveTo(todayStr); renderDay(); };
   const change = $('[data-change]', el);
-  if(change) change.onclick = e=>{ ignoreNextTap(e); openChange(d, canMarkAll, changes); };
-  refreshChange(d, canMarkAll, changes);
+  if(change) change.onclick = e=>{ ignoreNextTap(e); openChange(d, 'status-change', changes); };
+  refreshChange('day', [d], changes);
   if(isToday){
-    wireTimeAway(el, renderDay);
+    wireTimeAway(el, renderDay, ()=>openChange(d, 'away-change', Object.assign({ at: 'away' }, over ? { only: 'away' } : changes)));
     wireNotice($('#day-notice', el), notices, box=>{
       wireBarbells(box);
       wireSeasonCard(box);

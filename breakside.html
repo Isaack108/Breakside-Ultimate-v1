@@ -210,10 +210,9 @@
 .hp-day-pct { font-size:var(--text-s); color:var(--dim); flex-shrink:0; order:3; }
 .hp-status-btns { display:flex; gap:6px; flex-shrink:0; order:4; }
 /* A button that is only an icon */
-.hp-status-btn, .hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-event-delete { display:inline-flex; align-items:center; justify-content:center; width:var(--tap); height:var(--tap); flex-shrink:0; padding:0; border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink); cursor:pointer; }
-.hp-status-btn:active, .hp-readiness-btn:active, .hp-swap-btn:active, .hp-log-btn:active, .hp-event-delete:active { box-shadow:inset 0 0 0 2px var(--ink); }
+.hp-readiness-btn, .hp-swap-btn, .hp-log-btn, .hp-event-delete { display:inline-flex; align-items:center; justify-content:center; width:var(--tap); height:var(--tap); flex-shrink:0; padding:0; border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink); cursor:pointer; }
+.hp-readiness-btn:active, .hp-swap-btn:active, .hp-log-btn:active, .hp-event-delete:active { box-shadow:inset 0 0 0 2px var(--ink); }
 .hp-readiness-btn.logged, .hp-log-btn.has-log { color:var(--accent); }
-.hp-status-btn.substituted { box-shadow:inset 0 0 0 2px var(--accent); }
 .hp-event-delete { background:none; color:var(--dim); }
 .hp-day-caret { color:var(--dim); flex-shrink:0; order:5; display:flex; }
 .hp-day.open .hp-day-caret { transform:rotate(90deg); }
@@ -353,13 +352,6 @@
 #hp-choice-body { font-size:var(--text-s); line-height:1.6; color:var(--dim); }
 .hp-modal-foot { padding:14px 20px 18px; flex-shrink:0; border-top:1px solid var(--line); display:flex; gap:8px; flex-wrap:wrap; }
 .hp-modal-foot button { flex:1 1 110px; min-height:48px; }
-.hp-substitute-label { font-size:var(--text-s); color:var(--dim); margin-bottom:8px; display:block; font-weight:600; }
-.hp-substitute-options { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; margin-bottom:16px; }
-.hp-substitute-option { padding:14px; border-radius:var(--radius-m); border:0; background:var(--raised); cursor:pointer; text-align:left; min-height:64px; color:var(--ink); }
-.hp-substitute-option:active { box-shadow:inset 0 0 0 2px var(--ink); }
-.hp-substitute-option.selected { box-shadow:inset 0 0 0 2px var(--accent); font-weight:700; }
-.hp-substitute-option-label { display:block; font-weight:600; font-size:var(--text-m); margin-bottom:4px; }
-.hp-substitute-option-desc { display:block; font-size:var(--text-s); line-height:1.4; color:var(--dim); font-weight:400; }
 
 /* Jump-to-today */
 .hp-today-jump { position:fixed; right:16px; bottom:18px; z-index:900; min-height:48px; padding:0 20px; box-shadow:var(--shadow); display:none; }
@@ -438,7 +430,6 @@
   .hp-games-day { width:100%; }
   .hp-games-row { gap:6px; }
   .hp-color-tally { gap:10px; margin-left:0; flex:1 1 100%; justify-content:space-between; }
-  .hp-substitute-options { grid-template-columns:1fr; }
   .hp-grid2, .hp-event-form-grid { grid-template-columns:1fr; }
   .hp-how-ben { display:block; }
 }
@@ -589,23 +580,6 @@
       <div class="hp-modal-head"><div class="hp-modal-title" id="hp-choice-title"></div></div>
       <div class="hp-modal-body" id="hp-choice-body"></div>
       <div class="hp-modal-foot" id="hp-choice-foot"></div>
-    </div>
-  </div>
-
-  <div class="hp-modal" id="hp-day-state-modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hp-day-state-title">
-    <div class="hp-modal-content">
-      <div class="hp-modal-head"><div class="hp-modal-title" id="hp-day-state-title"></div></div>
-      <div class="hp-modal-body" id="hp-day-state-body"></div>
-      <div class="hp-modal-foot"><button type="button" class="save" id="hp-day-state-done" data-way-out>Done</button></div>
-    </div>
-  </div>
-
-  <div class="hp-modal" id="hp-substitute-modal" role="dialog" aria-modal="true" aria-labelledby="hp-substitute-title">
-    <div class="hp-modal-content">
-      <div class="hp-modal-head"><div class="hp-modal-title" id="hp-substitute-title">Can't do this day as planned?</div>
-        <div class="hp-readiness-note" id="hp-substitute-date"></div></div>
-      <div class="hp-modal-body" id="hp-substitute-body"></div>
-      <div class="hp-modal-foot"><button type="button" class="cancel" id="hp-substitute-cancel" data-way-out>Cancel</button></div>
     </div>
   </div>
 

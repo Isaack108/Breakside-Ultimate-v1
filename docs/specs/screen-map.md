@@ -85,7 +85,7 @@ Given on 2026-12-31, about PR 14's preview:
 |---|---|---|
 | 39 | **Confetti after the disc's flight** | 14 |
 
-**No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
+**No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
 ## Rules for every screen
 
@@ -261,13 +261,15 @@ Opens from Today, the player, a day page and the library.
 
 ## Change-day sheet
 
-One sheet replaces the swap button, the kind-of-day menu, and the links for limits and time away. It asks "What's different today?"
+Built in PR 15 ([why](../decisions.md#everything-that-changes-a-day-is-one-sheet)). One sheet replaces the swap button, the kind-of-day menu, and the links for limits and time away. It asks "What's different today?" Each row opens in place, and one answer saves, closes the sheet and can be undone.
 
 - **No gym** or **No field:** the workout changes to fit
-- **Something hurts:** limits
-- **I've been away, ill or hurt:** the time-away questions
-- **It's a different kind of day:** Training, Practice, Game or Day off, and how hard
-- **Keep this workout:** the existing switch
+- **Something hurts:** the check-in for just today, or limits until it is better
+- **Been away, ill or hurt:** the time-away questions
+- **Kind of day:** Training, Practice, Game or Day off, and how hard
+- **Something else instead:** another kind of work
+- **Keep this workout:** one tap
+- **Mark all done,** for a day done without the app. Today only
 
 It opens for any day from Plan, showing only what applies to that day.
 

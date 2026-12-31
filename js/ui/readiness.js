@@ -6,7 +6,7 @@ import { limitsActive } from '../engine/limits.js';
 import { answersInWords, changesDay, checkInAdvice, FEEL_WORDS, followUps, getReadinessScale, hasUpperSpot, nextQuestion, opensLimits, SORE_WORDS } from '../engine/readiness.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { logCheckIn } from '../engine/week.js';
-import { $, $$, focusBack, ignoreNextTap, toast } from './dom.js';
+import { $, $$, focusBack, ignoreNextTap, offerUndo, toast } from './dom.js';
 import { cautionList, icon, remark } from './icons.js';
 import { openLimitsEditor } from './limits.js';
 import { glideTo, watch } from './motion.js';
@@ -157,8 +157,7 @@ export async function undoCheckIn(dateStr, before){
   await rerenderActive();
   $('#hp-said').textContent = 'Check-in undone.';
 }
-const UNDO_FOR = 8000;   // ms. After that, a tap on the row changes it.
-let dropToast = null, dropLimits = null;    // only the last answers can be undone, and the limits they opened
+let dropLimits = null;    // the limits that the last answers opened, for undoing both
 
 // ---------- the sheet ----------
 export function openCheckIn(dateStr){ setOpenReadinessDate(dateStr); renderReadinessModal(); }
@@ -208,8 +207,7 @@ export function renderReadinessModal(){
     if(first) close();
     await rerenderActive();
     sayCheckIn(dateStr, getReadinessScale(readinessCache[dateStr]));
-    if(dropToast) dropToast();
-    dropToast = toast('Checked in: ' + shortCheckIn(readinessCache[dateStr]) + '. Tap here to undo.', 'success', UNDO_FOR, ()=>undoCheckIn(dateStr, before));
+    offerUndo('Checked in: ' + shortCheckIn(readinessCache[dateStr]), ()=>undoCheckIn(dateStr, before));
     if(first) askLimits();
   };
   const redraw = wireReadinessForm(body, state, answered, ()=>{ if(!first) save(true); });

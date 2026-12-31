@@ -58,6 +58,8 @@ const readNotice = tap('[data-role="notice"]');
 const steps = (...list) => async page => { for(const step of list) await step(page); };
 // The main button ignores a tap in the first half second after its words change.
 const settled = page => page.waitForTimeout(550);
+// Opens a row of the change-day sheet.
+const change = key => steps(tap('#status-change'), settled, tap('#change-' + key), settled);
 // Opens the day's first part of a pillar.
 const open = color => tap('.stop:has(> .line [data-pillar="' + color + '"]) [data-role="part-open"]');
 // The sheet of the first exercise in the open part.
@@ -118,7 +120,6 @@ const SCREENS = [
   { name: 'today-new-player', seed: null },
   { name: 'today-speed', ...on('2026-03-13') },
   { name: 'today-long-names', ...on('2026-03-12'), seed: { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-01-06' } } },
-  { name: 'sheet-change-today-swapped', sheet: true, seed: { daySubstitutions: { '2026-03-11': { originalColor: 'orange', originalUnits: 4, substituteColor: 'blue', substituteUnits: 4 } } }, go: tap('#status-change') },
   { name: 'today-longest-button', ...LONG, go: tap('[data-role="part-tick"]') },
   { name: 'today-part-open', go: open('orange') },
   { name: 'today-group-open', ...on('2026-03-13'), go: steps(tap('[data-key="landings"] [data-role="part-open"]'), settled) },
@@ -151,6 +152,23 @@ const SCREENS = [
   { name: 'today-check-in-sore-leg', ...on('2026-03-13'), seed: { 'readiness:2026-03-13': { logged: true, feel: 2, freshness: 2, soreWhere: 'leg', watchScore: 40 } } },
   { name: 'today-check-in-past', seed: { 'readiness:2026-03-09': { logged: true, feel: 1, freshness: 1, soreWhere: 'leg', cause: 'pain' } }, go: tab('plan', tap('.hp-day[data-date="2026-03-09"] .hp-day-head'), tap('.hp-day[data-date="2026-03-09"] [data-role="open-day"]')) },
   { name: 'sheet-change-today', sheet: true, go: tap('#status-change') },
+  { name: 'sheet-change-gear', sheet: true, go: change('gear') },
+  { name: 'sheet-change-gear-set', sheet: true, seed: { 'daystatus2:2026-03-11': { level: 0, off: false, gear: 'dumbbells' } }, go: change('gear') },
+  { name: 'sheet-change-hurts', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, skipEx: [] } } }, go: change('hurts') },
+  { name: 'sheet-change-away', sheet: true, go: change('away') },
+  { name: 'sheet-change-away-long', sheet: true, go: steps(change('away'), tap('[data-away-why="ill"]'), settled) },
+  { name: 'today-change-away-asks', go: steps(change('away'), tap('[data-away-why="ill"]'), settled, page => page.goBack(), page => page.waitForSelector('#hp-away-card [data-away-days]'), settled) },
+  { name: 'sheet-change-kind', sheet: true, go: change('kind') },
+  { name: 'sheet-change-practice', sheet: true, go: steps(change('kind'), tap('[data-state="practice"]'), settled) },
+  { name: 'sheet-change-instead', sheet: true, go: change('instead') },
+  { name: 'sheet-change-swapped', sheet: true, seed: { daySubstitutions: { '2026-03-11': { originalColor: 'orange', originalUnits: 4, substituteColor: 'blue', substituteUnits: 4 } } }, go: change('instead') },
+  { name: 'sheet-change-started', sheet: true, go: steps(tap('[data-key*="lift"] [data-role="part-tick"], .stop:nth-child(2) [data-role="part-tick"]'), settled, change('gear')) },
+  { name: 'sheet-change-speed', sheet: true, ...on('2026-03-13'), go: change('gear') },
+  { name: 'sheet-change-tournament', sheet: true, ...on('2026-03-28'), seed: { events: EVENT }, go: change('kind') },
+  { name: 'sheet-change-off', sheet: true, seed: { 'daystatus2:2026-03-11': { level: 0, off: true } }, go: tab('plan', tap('#change-2026-03-11'), settled, tap('#change-kind'), settled) },
+  { name: 'sheet-change-later', sheet: true, go: tab('plan', tap('#change-2026-03-13')) },
+  { name: 'sheet-change-past', sheet: true, go: tab('plan', tap('#change-2026-03-09')) },
+  { name: 'today-change-undo', go: steps(change('gear'), tap('[data-pick="dumbbells"]'), page => page.waitForSelector('.hp-toast'), settled) },
   { name: 'today-another-day', go: tab('plan', tap('.hp-day[data-date="2026-03-13"] .hp-day-head'), tap('.hp-day[data-date="2026-03-13"] [data-role="open-day"]')) },
   { name: 'today-practice', ...on('2026-03-10') },
   { name: 'today-practice-warmed-up', ...on('2026-03-10'), go: tap('[data-role="part-tick"]') },
@@ -266,8 +284,6 @@ const SCREENS = [
   { name: 'exercise-nothing-else', sheet: true, seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: steps(open('skill'), how, toEnd) },
   { name: 'exercise-ticked', sheet: true, go: steps(tap('.stop:has(> .line [data-pillar="orange"]) [data-role="part-tick"]'), tap('.stop.done:has([data-key], .line) [data-role="part-open"]'), how, toEnd) },
   { name: 'exercise-past', sheet: true, go: tab('plan', tap('.hp-day[data-date="2026-03-10"] .hp-day-head'), tap('.hp-day[data-date="2026-03-10"] [data-role="swap"]')) },
-  { name: 'sheet-day', sheet: true, go: steps(tap('#status-change'), tap('[data-role="day-state"]')) },
-  { name: 'sheet-change', sheet: true, go: steps(tap('#status-change'), tap('[data-role="substitute-day"]')) },
   { name: 'sheet-limits-from-check-in', sheet: true, go: steps(checkInRow, tap('#check-in-limits')) },
   { name: 'sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('[data-open-limits]') },
   { name: 'sheet-check-in', sheet: true, go: tab('plan', tap('.hp-day.today [data-role="readiness"]'), tap('#hp-readiness-body [data-q="feel"][data-v="2"]'), tap('#hp-readiness-body [data-q="freshness"][data-v="3"]')) },

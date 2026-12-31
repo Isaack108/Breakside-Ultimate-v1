@@ -128,7 +128,7 @@ test('every variable in use exists', () => {
 });
 
 // Spaces from before the design system go as each screen is rebuilt. Lower these when they do; never raise them.
-const SPACES = { page: 175, scripts: 12 };
+const SPACES = { page: 167, scripts: 11 };
 test('raw spaces only go down', () => {
   const count = text => (text.match(/(?:padding|margin|gap)[\w-]*:[^;}"]*\dpx/g) || []).length;
   assert.ok(count(pageStyle) <= SPACES.page, 'breakside.html has ' + count(pageStyle));

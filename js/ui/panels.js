@@ -5,7 +5,6 @@ import { weekDates } from '../util.js';
 import { metaGet, metaSet } from '../storage/local.js';
 import { renderCalendar } from './calendar.js';
 import { wantsCheckIn } from './status-card.js';
-import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
 import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';
 import { checkRest, renderPlayer } from './player.js';
@@ -84,10 +83,9 @@ export async function showTab(name, view = planView){
   updateTodayJump();
   updateTabBadge();
 }
-// Also redraws the open day dialog, whose day may have changed on another device.
+// Today and the week bring an open sheet for one of their days up to date.
 export async function rerenderActive(){
   await drawPlace();
-  refreshDayState();
   updateTabBadge();
 }
 
