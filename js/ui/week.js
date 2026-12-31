@@ -35,7 +35,7 @@ function weekDayHtml(d, rows, ifBetter){
       '<b>' + esc(w.title) + badges + '</b>' + (w.says ? '<span class="quiet">' + esc(w.says) + '</span>' : '') + '</span>' +
       (w.big ? '<span class="number">' + w.big + '<small>' + esc(w.unit) + '</small></span>' : '') + '</button></div></li>';
 }
-const tallyHtml = tally => '<div class="tally">' + tally.map(({ color, done, total })=>'<span>' + pillarIcon(color, 's') + '<b><span data-count="' + color + '">' + done + '</span>/' + total + '</b><span class="sr-only"> done</span></span>').join('') + '</div>';
+const tallyHtml = tally => '<div class="tally"><span class="quiet">Exercises done</span>' + tally.map(({ color, done, total })=>'<span>' + pillarIcon(color, 's') + '<b><span data-count="' + color + '">' + done + '</span>/' + total + '</b><span class="sr-only"> done</span></span>').join('') + '</div>';
 
 // What someone must do, or not do, today: the same as Today says, and in sight here too.
 function adviceToday(d, stored){
@@ -56,6 +56,7 @@ export async function renderDays(){
   const unwell = !!now && (restComesFirst(now) || hasStopped(now)), ifBetter = unwell ? nextWorkDay(days, rowsByDate) : null;
   const advice = (now ? adviceToday(now, stored) : '') + (lowWeeksAdvice(low) ? caution('<b>' + lowWeeksAdvice(low) + '</b>') : '');
 
+  const advised = advice ? '<div class="day-safety' + (unwell ? ' urgent' : '') + '">' + advice + '</div>' : '';
   const play = watch(el, drawnWeek && drawnWeek !== monday ? (monday > drawnWeek ? 1 : -1) : 0);
   drawnWeek = monday;
   el.innerHTML = '<div class="pager"><button type="button" class="round" id="week-before" aria-label="Previous week">' + icon('chevron-left') + '</button>' +
@@ -63,8 +64,10 @@ export async function renderDays(){
       (now ? '' : '<button type="button" class="link" id="week-now">This week</button>') +
       '<button type="button" class="round" id="week-more" aria-label="More" aria-haspopup="dialog">' + icon('dots') + '</button></div>' +
     '<div class="day" data-turn="week"><div class="week-head"><h3 class="title-l" data-part="title">' + weekName(monday) + '</h3>' +
-      '<div>' + daySizeHtml({ strong: '', rest: level.says }, { words: level.words, paras: level.paras }) + (level.does ? '<p class="does">' + esc(level.does) + '</p>' : '') + '</div>' +
-      (advice ? '<div class="day-safety' + (unwell ? ' urgent' : '') + '">' + advice + '</div>' : '') +
+      // For someone ill or hurt it comes first, and nothing about catching up.
+      (unwell ? advised : '') +
+      '<div>' + daySizeHtml({ strong: '', rest: level.says }, { words: level.words, paras: level.paras }) + (level.does && !unwell ? '<p class="does">' + esc(level.does) + '</p>' : '') + '</div>' +
+      (unwell ? '' : advised) +
       tallyHtml(weekTally(Object.values(rowsByDate).flat())) +
       statusCardHtml(weekRows(dates, low)) + '</div>' +
       '<ol class="stops week">' + days.map(d=>weekDayHtml(d, rowsByDate[d.dateStr] || [], d.dateStr === ifBetter)).join('') + '</ol></div>' +

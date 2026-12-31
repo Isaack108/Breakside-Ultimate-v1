@@ -95,6 +95,21 @@ A fresh subagent found 18 things. All that affect players are in the text above:
 
 **No plan or score changes** are expected, so the plan comparisons aren't run.
 
+## Design critic
+
+Ran once, on six pictures. "Matches the target: nearly." What came of it:
+
+| Finding | Result |
+|---|---|
+| **Must fix:** someone ill reads about missed sessions before the advice | The advice is right under the title, and "Tick it late" hides |
+| **Must fix:** today says "Easy day" while the advice says no training | Today is "Rest first" with the rest icon |
+| **Must fix:** instructions show in weeks they don't apply to | "Shorten practice" needs a practice ahead, and "Tick it late" a day missed that week. Otherwise it is with the reasons |
+| The tally reads like a code | It has the words "Exercises done". The pillar names stay for screen readers only, because with them it takes three lines |
+| Today is hard to find | Its name is larger |
+| A solid path past days nobody trained on | Only past days that were done, played, off or planned rest are solid |
+| Ragged buttons, with *Clear them all* among them | Equal widths, with *Clear them all* apart as a link |
+| *Edit games and practices* is the first thing seen | **Not changed.** The screen map makes it the main button, and each screen has one, in teal |
+
 ## Docs
 
 README, the in-app guide, `docs/decisions.md`, the screen map, the roadmap and `CLAUDE.md`.

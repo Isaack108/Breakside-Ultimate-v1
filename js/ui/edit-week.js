@@ -29,9 +29,9 @@ export async function renderEditWeek(){
   el.innerHTML = '<div class="edit-week"><h2 class="title-m" tabindex="-1">Games and practices</h2><p>' + weekSpan(dates) + '. Training is planned around them.</p>' +
     dates.map(editDayHtml).join('') +
     // A week that is over isn't filled in, only put right day by day.
-    (dates[6] < todayStr ? '' : '<section><h3 class="heading">Fill in the week</h3><p>Days that are over stay as they are.</p><div class="acts">' +
+    (dates[6] < todayStr ? '' : '<section><h3 class="heading">Fill in the week</h3><p>Days that are over stay as they are.</p><div class="acts fills">' +
       '<button type="button" class="button" id="fill-last">Copy last week</button>' + FILLS.map(f=>'<button type="button" class="button" id="fill-' + f.key + '" data-fill="' + f.key + '">' + f.label + '</button>').join('') +
-      '<button type="button" class="button" id="fill-clear" data-fill="clear">Clear them all</button></div></section>') +
+      '</div><button type="button" class="link" id="fill-clear" data-fill="clear">Clear them all</button></section>') +
     '<section><h3 class="heading">Same every week?</h3><p>Copy this week\'s games and practices to the weeks after it.</p><div class="acts">' +
       '<button type="button" class="button" id="repeat-4" data-repeat="4">Next 4 weeks</button><button type="button" class="button" id="repeat-8" data-repeat="8">Next 8 weeks</button></div></section></div>' +
     '<div class="dock"><button type="button" class="button main" id="edit-done">Done</button></div>';

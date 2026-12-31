@@ -40,11 +40,14 @@ test('one line says how each kind of week is, its reasons are a tap away, and wh
   const off = Object.fromEntries([TUE, THU, FRI, SAT, SUN].map(d => ['daystatus2:' + d, { level: 0, off: true }])), games = days => Object.fromEntries(days.map(d => ['daystatus2:' + d, { level: 5, off: false }]));
   const event = [{ id: 'e', name: 'Regionals', type: 'Tournament', start: '2026-03-14', end: SUN, prepDays: 4, recoveryDays: 2, pointLength: null, main: true }];
   const missed = { compliance: Object.fromEntries(['2026-03-03', '2026-03-04', '2026-03-05', '2026-03-06'].map(d => [d, { status: 'missed', d: 0, p: 4, od: 0, op: 0 }])) };
+  // What to do is about days in sight: a practice ahead, a day missed this week.
   for(const [options, want, reason, does] of [
     [{ seed: trained }, 'Full week', /Nothing is left out|Season: |week \d of 4/, null],
-    [{ seed: { ...trained, events: event } }, 'Resting up', /practices are the conditioning.*Lifts stop \d days before/, /Ask your captain to shorten practice, and don't add sessions\./],
+    [{ seed: { ...trained, events: event } }, 'Resting up', /practices are the conditioning.*Lifts stop \d days before/, /^Don't add sessions\./],
+    [{ seed: { ...trained, events: event, ['daystatus2:' + THU]: { level: 3, off: false } } }, 'Resting up', /half the sets/, /Ask your captain to shorten practice, and don't add sessions\./],
     [{ seed: { ...trained, ...off } }, 'Easing back in', /smaller to ease back in: 5 days off/, null],
     [{ seed: missed }, 'Smaller week', /\d missed sessions.*don't jump back into work/, /Tick it late/],
+    [{ now: MON, seed: missed }, 'Smaller week', /Open it in its week and tick it late/, null],
     [{ seed: { ...trained, ...games([MON, TUE, THU, FRI, SAT]) } }, 'Busy week', /Recovery matters more/, null],
     [{ seed: trained, seasonPhase: 'inseason' }, 'In-season week', /Season: /, null],
     [{ seed: trained, seasonPhase: 'postseason' }, 'After your season', /./, null],
@@ -135,6 +138,9 @@ test('someone ill, hurt or who stopped is asked for nothing today, and sees why 
     const html = await draw(app), rows = html.split('<li ').slice(1), at = rows.findIndex(x => x.includes('id="week-' + WED));
     assert.match(words(html.split('<ol')[0]), advice, name);
     assert.doesNotMatch(rows[at], /class="number"/, name + ': no minutes');
+    assert.match(words(rows[at]), /Rest first/, name);
+    assert.doesNotMatch(words(rows[at]), /Easy day/, name + ': not the name of work they should leave');
+    assert.ok(html.indexOf('day-safety') < html.indexOf('day-line') && !/Tick it late/.test(words(html)), name + ': the advice comes first, and nothing about catching up');
     assert.equal(rows.filter(x => x.includes('Only if you are better')).length, 1, name);
     assert.ok(rows.findIndex(x => x.includes('Only if you are better')) > at, name);
   }

@@ -15,8 +15,8 @@ Decided 2026-12-31, in Phase 4's sixteenth pull request ([plan](plans/phase-4-we
 - **Next and Previous day replace the page,** so Back needs one tap however many days were looked at. It goes to the week of the day that is open.
 - **A day's page opened for today goes on being today's** after midnight and after a reload. One opened for any other day stays that day.
 - **How the week is has two or three words and one sentence,** such as "Lighter week. About half the sets, at your usual weights." The first reason that applies leads, and the info button has all of them, the season too.
-- **What to do about it isn't behind the button:** "Ask your captain to shorten practice", "Add nothing", "Tick it late". The owner's point 4 is about explanations.
-- **Safety stays in sight in the week:** advice for someone ill or hurt, a practice's cautions after a low check-in, what has to wait after time away, and "see a clinician" after low weeks. Someone who should rest sees no minutes today, and the next day with work says "Only if you are better".
+- **What to do about it isn't behind the button:** "Ask your captain to shorten practice", "Add nothing", "Tick it late". The owner's point 4 is about explanations. Each shows only in a week with a day it is about.
+- **Safety stays in sight in the week:** advice for someone ill or hurt, a practice's cautions after a low check-in, what has to wait after time away, and "see a clinician" after low weeks. For someone who should rest it is right under the title, today is called "Rest first" with no minutes, and the next day with work says "Only if you are better".
 - **A practice after an Easy check-in has no intensity in the week.** "High intensity" beside "throw and walk through only" would be two instructions.
 - **The bandage is on every day from today on that has training work, while limits are set.** The plan is made around the limits, so what they took out can't be counted for one day.
 - **The tally shows only pillars with work that week.** It is the one sign of progress. The ring and "0 of 59 exercises" are gone.

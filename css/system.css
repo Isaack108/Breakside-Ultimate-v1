@@ -481,6 +481,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .week-head .does { margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; }
 /* How much of each pillar is done. The ones with nothing planned aren't here */
 .tally { display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-4); }
+.tally > .quiet { flex-basis:100%; }
 @media (max-width:359px) { .tally { justify-content:space-between; gap:var(--space-1); } }
 .tally > span { display:inline-flex; align-items:center; gap:var(--space-1); font-size:var(--text-s); }
 .tally b { font-weight:600; font-variant-numeric:tabular-nums; }
@@ -489,6 +490,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .week .node { display:flex; align-items:center; justify-content:center; border:2px solid var(--edge); color:var(--dim); }
 .week .today .node { border-color:var(--accent); color:var(--ink); }
 .week .node.full { border-color:var(--accent); background:var(--accent); color:var(--on-accent); }
+.week .today .line-name b { font-size:var(--text-l); }
 .week .line-name b .icon { margin-left:var(--space-2); color:var(--dim); vertical-align:-2px; }
 .week .line-open:not(:has(> .number)) { padding-top:var(--space-3); }
 .now { color:var(--accent); font-weight:600; }
@@ -501,6 +503,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .edit-week > section:last-child { border-bottom:0; }
 .edit-week .heading { margin:0 0 var(--space-2); }
 .edit-week section > p { margin:0 0 var(--space-3); color:var(--dim); font-size:var(--text-s); line-height:1.5; }
+.fills { flex-direction:column; }
+.fills + .link { margin-top:var(--space-2); }
 .edit-day > .hp-day-state + p { margin:var(--space-2) 0 0; text-wrap:pretty; }
 .edit-day > .hp-day-state:empty { display:none; }
 .how-hard .choice { flex-direction:column; border-radius:var(--radius-s); }
