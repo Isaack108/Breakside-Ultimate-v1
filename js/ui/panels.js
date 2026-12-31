@@ -4,11 +4,11 @@ import { todayStr } from '../storage/state.js';
 import { weekDates } from '../util.js';
 import { metaGet, metaSet } from '../storage/local.js';
 import { renderCalendar } from './calendar.js';
-import { wantsCheckIn } from './check-in-row.js';
+import { wantsCheckIn } from './status-card.js';
 import { refreshDayState } from './day-state.js';
 import { $, $$ } from './dom.js';
 import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';
-import { renderPlayer } from './player.js';
+import { checkRest, renderPlayer } from './player.js';
 import { renderProgress } from './progress.js';
 import { renderDay } from './today.js';
 import { weekAnchor } from './view.js';
@@ -59,6 +59,7 @@ async function drawPlace(){
   else if(name === 'progress') renderProgress();
   else if(name === 'player') await renderPlayer();
   else if(isYouPage(name)) renderYouPage(name);
+  if(name !== 'player') await checkRest();
 }
 function toHeight(y){ try { window.scrollTo(0, y); } catch(e){} }
 
@@ -142,21 +143,22 @@ export function goBack(){
 // app. An entry says what is open, so it can be opened again after a reload.
 let landed = null, moves = Promise.resolve();
 const whenStill = move => { moves = moves.then(move).catch(e=>console.warn('History:', e)); };
-function remember(sheet = false){
-  const state = { tab, pages, sheet };
+function remember(isSheet = false){
+  const state = { tab, pages, sheet: isSheet ? sheetOuts.length : 0 };   // how many are open
   whenStill(()=> window.history.pushState(state, ''));
 }
 // Our own steps. They end in the same event as the phone's Back, which then has nothing to do.
 function travel(steps){
   whenStill(()=> new Promise(done=>{ landed = done; window.history.go(steps); }));
 }
-// An open sheet from js/ui/sheet.js has one too. `sheetOut` closes it.
-let sheetOut = null;
-export function sheetOpened(out){ sheetOut = out; remember(true); }
+// An open sheet from js/ui/sheet.js has one too, and so has one opened from it. Each `out` closes its own.
+const sheetOuts = [];
+export function sheetOpened(out){ sheetOuts.push(out); remember(true); }
 // Closed by the player, so its entry goes. After the phone's Back it is gone already.
-export function sheetClosed(){
-  if(!sheetOut) return;
-  sheetOut = null;
+export function sheetClosed(out){
+  const at = sheetOuts.lastIndexOf(out);
+  if(at < 0) return;
+  sheetOuts.splice(at, 1);
   travel(-1);
 }
 // The older sheets with a way out that changes nothing. A question that needs an answer has none, and stays.
@@ -167,7 +169,7 @@ function closeSheet(){
 }
 window.addEventListener('popstate', e=>{
   if(landed){ const done = landed; landed = null; done(); return; }
-  if(sheetOut){ const out = sheetOut; sheetOut = null; out(); }
+  if(sheetOuts.length) sheetOuts.pop()();
   // Forward, to a sheet that is closed: there is nothing to open again.
   else if(e.state && e.state.sheet){ travel(-1); return; }
   const next = (e.state && e.state.pages) || [];
@@ -201,7 +203,7 @@ function backFromPrivacy(){
 export function startPlace(){
   try { window.history.scrollRestoration = 'manual'; } catch(e){}
   const was = backFromPrivacy() || window.history.state, open = (was && Array.isArray(was.pages) && was.pages) || [];
-  if(was && was.sheet) travel(-1);   // a sheet isn't opened again
+  if(was && was.sheet) travel(-was.sheet);   // sheets aren't opened again
   if(!open.length) return;
   if(open.every(canReopen) && $('.tab[data-tab="' + was.tab + '"]')) reopen(was);
   else travel(-open.length);

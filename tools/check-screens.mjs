@@ -44,11 +44,16 @@ const PRACTICES = { settings2: { ...PLAYER.settings2, tier: 'advanced', foundati
 const EASY_WEEKS = { settings2: { ...PLAYER.settings2, foundationStart: '2025-06-02', checklistDateKeyedSince: '2025-06-02', seasonsSince: '2026-01-01', seasons: [{ start: '2025-12-01', end: '2026-03-01' }] }, progressionStart: '2025-06-02' };
 const LIMITS = { areas: { speed: 'skip', jumping: 'easy' }, skipEx: ['o4'], note: 'left hamstring', since: '2026-03-08' };
 const checkIn = answers => ({ 'readiness:2026-03-11': { logged: true, ...answers } });
+// Four weeks of low check-ins, and a hard game yesterday.
+const LOW_WEEKS = Object.fromEntries(Array.from({ length: 31 }, (_, i) => ['readiness:' + new Date(Date.UTC(2026, 1, 10 + i)).toISOString().slice(0, 10), { logged: true, feel: 2, freshness: 4 }]));
 const wears = is => ({ settings2: { ...PLAYER.settings2, watch: { is, from: null, on: '2026-03-01', was: null } } });
 const on = day => ({ now: day + 'T17:10:00' });
 
 const tap = selector => page => page.locator(selector).first().click();
-const say = (question, answer) => tap('#day-feel [data-q="' + question + '"][data-v="' + answer + '"]');
+// Answers the check-in, in its sheet.
+const checkInRow = tap('[data-check-in]'), say = (question, answer) => tap('#hp-readiness-body [data-q="' + question + '"][data-v="' + answer + '"]');
+// The saved check-in's sheet, down to its watch numbers and note.
+const watchBox = async page => { await page.click('[data-check-in]'); const box = page.locator('#hp-readiness-body details:not([open]) summary'); if(await box.count()) await box.click(); await page.locator('#hp-readiness-body textarea').scrollIntoViewIfNeeded(); };
 const readNotice = tap('[data-role="notice"]');
 const steps = (...list) => async page => { for(const step of list) await step(page); };
 // The main button ignores a tap in the first half second after its words change.
@@ -79,9 +84,21 @@ const PERSON = { displayName: 'Alexandria', email: 'alexandria.montgomery-feathe
 // The session player. `done` taps its button and answers, `n` times. `jumpTo` goes to a page through the whole workout.
 const start = steps(tap('#day-main'), page => page.waitForSelector('#player-done'), settled);
 const done = (n = 1) => async page => { for(let i = 0; i < n; i++){ await tap('#player-done')(page); await settled(page); } };
+// One set and the rest after it, skipped.
+const skipRest = steps(tap('#player-skip-rest'), settled), set = steps(done(), skipRest);
+const rested = steps(page => page.clock.setFixedTime(new Date('2026-03-11T17:11:03')), page => page.waitForFunction(() => /^0:/.test(document.querySelector('#rest-big-time').textContent)));
+// All of it at once, from *Change today*.
+const markAll = steps(tap('#status-change'), tap('#day-all'));
+// The sets of the exercise on screen, from the whole workout.
+const allSets = steps(tap('#player-list'), settled, tap('[data-all]'));
+const restOver = steps(async page => page.clock.setFixedTime(await page.evaluate(() => Date.now() + 600000)), page => page.waitForSelector('.rest-big.over'));
 const hurts = steps(tap('#player-hurts'), settled);
 const jumpTo = key => steps(tap('#player-list'), settled, tap('#player-sheet [data-go*="' + key + '"]'), settled);
+const jumpBack = steps(tap('#player-list'), settled, tap('#player-sheet .stop:nth-child(2) [data-go]'), settled);
+// Four to six sprints, the only sets in a range.
+const toRange = steps(jumpTo('top_speed'), tap('#panel-player [data-role="exercise-swap"]'), settled, tap('#exercise-sheet [data-swap]:has-text("Max Velocity")'), settled, page => page.locator('#exercise-sheet [data-way-out]').first().click({ timeout: 1000 }).catch(() => {}), settled);
 const LONG = { ...on('2026-03-12'), seed: { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-01-06' } } };
+const FAST = { ...on('2026-03-13'), seed: LONG.seed };
 const BACK = { ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } } };
 
 // name, then `seed` (saved data on top of PLAYER), `now`, `buzz` (a phone that vibrates), `go` (what to tap), or `url` for another page.
@@ -90,7 +107,7 @@ const SCREENS = [
   { name: 'today-new-player', seed: null },
   { name: 'today-speed', ...on('2026-03-13') },
   { name: 'today-long-names', ...on('2026-03-12'), seed: { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-01-06' } } },
-  { name: 'today-swapped', seed: { daySubstitutions: { '2026-03-11': { originalColor: 'orange', originalUnits: 4, substituteColor: 'blue', substituteUnits: 4 } } }, go: tap('#day-change') },
+  { name: 'sheet-change-today-swapped', sheet: true, seed: { daySubstitutions: { '2026-03-11': { originalColor: 'orange', originalUnits: 4, substituteColor: 'blue', substituteUnits: 4 } } }, go: tap('#status-change') },
   { name: 'today-longest-button', ...LONG, go: tap('[data-role="part-tick"]') },
   { name: 'today-part-open', go: open('orange') },
   { name: 'today-group-open', ...on('2026-03-13'), go: steps(tap('[data-key="landings"] [data-role="part-open"]'), settled) },
@@ -100,17 +117,29 @@ const SCREENS = [
   { name: 'today-set-logged', go: steps(open('orange'), tap('[data-stepper="w"] [data-delta="1"]'), tap('[data-role="load-save"]')) },
   { name: 'today-lighter', seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }) },
   { name: 'today-easy-with-limits', seed: { ...checkIn({ feel: 1, freshness: 2, soreWhere: 'leg', cause: 'neither' }), settings2: { ...PLAYER.settings2, limits: LIMITS } } },
+  { name: 'today-status', seed: { ...checkIn({ feel: 2, freshness: 2, soreWhere: 'leg' }), settings2: { ...PLAYER.settings2, limits: { ...LIMITS, skipEx: [] } } } },
+  { name: 'today-status-asks', seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, skipEx: [] } } } },
+  { name: 'sheet-status-check-in', sheet: true, seed: { ...checkIn({ feel: 2, freshness: 2, soreWhere: 'leg' }) }, go: tap('[data-check-in]') },
+  { name: 'sheet-status-reasons', sheet: true, seed: { ...checkIn({ feel: 2, freshness: 2, soreWhere: 'leg' }) }, go: tap('[data-why="level"]') },
+  { name: 'sheet-status-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, skipEx: [] } } }, go: tap('.status [data-open-limits]') },
+  { name: 'today-why-lighter', sheet: true, seed: checkIn({ feel: 2, freshness: 4 }), go: tap('[data-why="level"]') },
+  { name: 'today-why-practice', sheet: true, ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 2, freshness: 2, soreWhere: 'all' } }, go: tap('[data-why="session-0"]') },
+  { name: 'today-practice-lighter', ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 2, freshness: 2, soreWhere: 'upper' }, settings2: { ...PLAYER.settings2, limits: LIMITS } } },
+  { name: 'today-practice-ill', ...on('2026-03-10'), seed: { 'readiness:2026-03-10': { logged: true, feel: 1, freshness: 4, cause: 'ill' } } },
   { name: 'today-limits', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, areas: { speed: 'easy', squat: 'easy' } } } } },
   { name: 'today-back-from-injury', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } }, go: steps(tap('[data-key*="acceleration"] [data-role="part-open"]'), settled) },
-  { name: 'today-check-in-sore', go: say('feel', 2) },
-  { name: 'today-check-in-where', go: steps(say('feel', 2), say('freshness', 3)) },
-  { name: 'today-check-in-pain', go: steps(say('feel', 1), say('freshness', 2), say('soreWhere', 'leg')) },
-  { name: 'today-check-in-skipped', go: tap('#day-ask-out') },
-  { name: 'today-check-in-saved', go: steps(say('feel', 4), say('freshness', 5)) },
-  { name: 'today-check-in-changing', seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: tap('#day-feel-line') },
+  { name: 'plan-ill-today', seed: checkIn({ feel: 1, freshness: 5, cause: 'ill' }), go: tab('plan') },
+  { name: 'sheet-check-in', sheet: true, go: checkInRow },
+  { name: 'sheet-check-in-pain', sheet: true, go: steps(checkInRow, say('feel', 1), say('freshness', 2), say('soreWhere', 'leg')) },
+  { name: 'today-check-in-saved', go: steps(checkInRow, say('feel', 2), say('freshness', 5), page => page.waitForSelector('.hp-toast')) },
+  { name: 'sheet-check-in-half', sheet: true, go: steps(checkInRow, say('feel', 2)) },
+  { name: 'sheet-check-in-change', sheet: true, seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: checkInRow },
+  { name: 'sheet-check-in-changed', sheet: true, seed: checkIn({ feel: 4, freshness: 4 }), go: steps(checkInRow, say('feel', 2), page => page.waitForSelector('.hp-toast')) },
+  { name: 'today-sore-spot-only', ...on('2026-03-13'), seed: { 'readiness:2026-03-13': { logged: true, feel: 4, freshness: 3, soreWhere: 'leg' }, settings2: { ...PLAYER.settings2, limits: LIMITS } } },
+  { name: 'today-changed-by-all', ...on('2026-03-12'), seed: { ...LOW_WEEKS, 'daystatus2:2026-03-11': { level: 5, kind: 'game', off: false }, settings2: { ...PLAYER.settings2, limits: LIMITS } } },
   { name: 'today-check-in-sore-leg', ...on('2026-03-13'), seed: { 'readiness:2026-03-13': { logged: true, feel: 2, freshness: 2, soreWhere: 'leg', watchScore: 40 } } },
   { name: 'today-check-in-past', seed: { 'readiness:2026-03-09': { logged: true, feel: 1, freshness: 1, soreWhere: 'leg', cause: 'pain' } }, go: tab('plan', tap('.hp-day[data-date="2026-03-09"] .hp-day-head'), tap('.hp-day[data-date="2026-03-09"] [data-role="open-day"]')) },
-  { name: 'today-change', go: tap('#day-change') },
+  { name: 'sheet-change-today', sheet: true, go: tap('#status-change') },
   { name: 'today-another-day', go: tab('plan', tap('.hp-day[data-date="2026-03-13"] .hp-day-head'), tap('.hp-day[data-date="2026-03-13"] [data-role="open-day"]')) },
   { name: 'today-practice', ...on('2026-03-10') },
   { name: 'today-practice-warmed-up', ...on('2026-03-10'), go: tap('[data-role="part-tick"]') },
@@ -127,13 +156,14 @@ const SCREENS = [
   { name: 'today-easy-resting', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#day-rest') },
   { name: 'today-easy-ill', seed: checkIn({ feel: 1, freshness: 5, cause: 'ill' }) },
   { name: 'today-off', seed: { 'daystatus2:2026-03-11': { level: 0, off: true } } },
-  { name: 'today-notice-open', go: readNotice },
   { name: 'today-new-version', go: steps(page => page.evaluate(async () => (await import('./js/ui/notices.js')).newVersionReady(() => {})), readNotice) },
   { name: 'today-another-easy-week', ...on('2026-03-14'), seed: EASY_WEEKS, go: readNotice },
   { name: 'today-tournament', ...on('2026-03-28'), seed: { events: EVENT } },
-  { name: 'today-all-done', go: tap('#day-all') },
-  { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: tap('#day-all') },
-  { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: tap('#day-all') },
+  { name: 'today-all-done', go: markAll },
+  { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: markAll },
+  { name: 'today-all-done-sore', seed: checkIn({ feel: 4, freshness: 3, soreWhere: 'leg' }), go: markAll },
+  { name: 'today-all-done-limits', seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, skipEx: [] } } }, go: markAll },
+  { name: 'limits-later', sheet: true, go: steps(markAll, settled, tap('#day-hurts')) },
   { name: 'today-stopped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-stop]')) },
   { name: 'today-skipped', go: steps(tap('[data-role="part-tick"]'), settled, start, hurts, tap('[data-skip]'), settled, tap('#player-close')) },
   { name: 'player-warm-up', go: start },
@@ -147,7 +177,22 @@ const SCREENS = [
   { name: 'player-limits', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, limits: { ...LIMITS, areas: { speed: 'easy', squat: 'easy' } } } }, go: steps(start, done(1)) },
   { name: 'player-back-from-injury', ...BACK, go: steps(start, jumpTo('acceleration')) },
   { name: 'player-looking-back', go: steps(start, done(), jumpTo('warm-up')) },
-  { name: 'player-rest', go: steps(start, done(), tap('#panel-player [data-rest]')) },
+  { name: 'player-rest', go: steps(start, done(2), rested) },
+  { name: 'player-go', go: steps(start, done(2), restOver) },
+  { name: 'player-go-range', ...FAST, go: steps(start, toRange, set, set, set, done(), restOver) },
+  { name: 'player-finish', ...on('2026-03-13'), go: steps(async page => { for(const n of [1, 2, 3, 4, 5]){ await tap('.stops > .stop:nth-child(' + n + ') [data-role="part-tick"]')(page); await settled(page); } }, start, done()) },
+  { name: 'player-second-set', go: steps(start, done(), set) },
+  { name: 'player-log', go: steps(start, done(), set, done()) },
+  { name: 'player-log-last-time', seed: { overload: { '2026-03-04': { x: { exId: 'o23', w: 35, reps: 8, rpe: 7 } } } }, go: steps(start, done(), set, done()) },
+  { name: 'player-lift-logged', go: steps(start, done(), set, done(), tap('#panel-player [data-stepper="w"] [data-delta="1"]'), done(), jumpBack) },
+  { name: 'player-rest-sprint', ...on('2026-03-13'), go: steps(start, done(2), done()) },
+  { name: 'player-rest-long', ...LONG, go: steps(start, done(2)) },
+  { name: 'player-range', ...FAST, go: steps(start, toRange, set, set, set, set) },
+  { name: 'player-rest-range', ...FAST, go: steps(start, toRange, set, set, set, done()) },
+  { name: 'player-rest-elsewhere', go: steps(start, done(2), jumpTo('warm-up')) },
+  { name: 'today-rest-running', go: steps(tap('[data-role="part-tick"]'), settled, start, done(), tap('#player-close')) },
+  { name: 'player-one-set', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-tick"]'), settled, start) },
+  { name: 'today-half-lift', go: steps(tap('[data-role="part-tick"]'), settled, start, set, tap('#player-close')) },
   { name: 'player-before-practice', ...on('2026-03-10'), go: start },
   { name: 'player-good-practice', ...on('2026-03-10'), go: steps(start, done()) },
   { name: 'player-good-tournament', ...on('2026-03-28'), seed: { events: EVENT }, go: steps(start, done()) },
@@ -156,7 +201,7 @@ const SCREENS = [
   { name: 'player-list-practice', sheet: true, ...on('2026-03-10'), go: steps(start, tap('#player-list')) },
   { name: 'player-hurts', sheet: true, go: steps(start, done(), hurts) },
   { name: 'player-hurts-group', sheet: true, ...on('2026-03-10'), go: steps(start, hurts) },
-  { name: 'player-pain-question', sheet: true, ...BACK, go: steps(start, jumpTo('acceleration'), tap('#player-done')) },
+  { name: 'player-pain-question', sheet: true, ...BACK, go: steps(start, jumpTo('acceleration'), allSets) },
   { name: 'rest-timer', go: steps(open('orange'), tap('[data-rest]')) },
   { name: 'rest-timer-go', go: steps(open('orange'), tap('[data-rest]'), page => page.clock.setFixedTime(new Date('2026-03-11T17:20:00')), page => page.waitForSelector('.hp-rest-bar.done')) },
   { name: 'week', go: tab('plan', tap('#hp-setup-head')) },
@@ -178,6 +223,10 @@ const SCREENS = [
   { name: 'you-sync-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, you('sync')) },
   { name: 'you-sync-signed-out', go: synced({ available: true, user: null }, you('sync')) },
   { name: 'you-library', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
+  { name: 'you-sound', go: you('sound') },
+  { name: 'you-sound-no-beep', go: steps(you('sound'), tap('[data-sound="off"]')) },
+  { name: 'rest-over-no-beep', go: steps(you('sound'), tap('[data-sound="off"]'), page => page.evaluate(async () => (await import('./js/ui/rest-timer.js')).startRest(1, 'Goblet Squat')), async page => page.clock.setFixedTime(await page.evaluate(() => Date.now() + 1200)), page => page.waitForSelector('.cover')) },
+  { name: 'you-sound-tested', go: steps(you('sound'), tap('#rest-sound-test'), page => page.waitForSelector('#rest-sound-other:not([hidden])')) },
   { name: 'you-guide', go: you('guide') },
   { name: 'exercise-lift', sheet: true, go: steps(open('orange'), how) },
   { name: 'exercise-swaps', sheet: true, go: steps(open('orange'), how, toEnd) },
@@ -190,20 +239,21 @@ const SCREENS = [
   { name: 'exercise-nothing-else', sheet: true, seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: steps(open('skill'), how, toEnd) },
   { name: 'exercise-ticked', sheet: true, go: steps(tap('.stop:has(> .line [data-pillar="orange"]) [data-role="part-tick"]'), tap('.stop.done:has([data-key], .line) [data-role="part-open"]'), how, toEnd) },
   { name: 'exercise-past', sheet: true, go: tab('plan', tap('.hp-day[data-date="2026-03-10"] .hp-day-head'), tap('.hp-day[data-date="2026-03-10"] [data-role="swap"]')) },
-  { name: 'sheet-day', sheet: true, go: steps(tap('#day-change'), tap('[data-role="day-state"]')) },
-  { name: 'sheet-change', sheet: true, go: steps(tap('#day-change'), tap('[data-role="substitute-day"]')) },
+  { name: 'sheet-day', sheet: true, go: steps(tap('#status-change'), tap('[data-role="day-state"]')) },
+  { name: 'sheet-change', sheet: true, go: steps(tap('#status-change'), tap('[data-role="substitute-day"]')) },
+  { name: 'sheet-limits-from-check-in', sheet: true, go: steps(checkInRow, tap('#check-in-limits')) },
   { name: 'sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('[data-open-limits]') },
   { name: 'sheet-check-in', sheet: true, go: tab('plan', tap('.hp-day.today [data-role="readiness"]'), tap('#hp-readiness-body [data-q="feel"][data-v="2"]'), tap('#hp-readiness-body [data-q="freshness"][data-v="3"]')) },
-  { name: 'sheet-watch-numbers', sheet: true, seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: tap('#day-extras') },
-  { name: 'sheet-watch-garmin', sheet: true, seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }) }, go: tap('#day-extras') },
-  { name: 'sheet-watch-whoop', sheet: true, seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4 }) }, go: tap('#day-extras') },
-  { name: 'sheet-watch-none', sheet: true, seed: { ...wears('none'), ...checkIn({ feel: 4, freshness: 4 }) }, go: tap('#day-extras') },
+  { name: 'sheet-watch-numbers', sheet: true, seed: checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, note: 'Slept well' }), go: watchBox },
+  { name: 'sheet-watch-garmin', sheet: true, seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }) }, go: watchBox },
+  { name: 'sheet-watch-whoop', sheet: true, seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4 }) }, go: watchBox },
+  { name: 'sheet-watch-none', sheet: true, seed: { ...wears('none'), ...checkIn({ feel: 4, freshness: 4 }) }, go: watchBox },
   { name: 'sheet-check-in-watch', sheet: true, seed: { ...wears('oura'), ...checkIn({ feel: 4, freshness: 4, watchScore: 82 }) }, go: tab('plan', tap('.hp-day.today [data-role="readiness"]')) },
   { name: 'today-watch', seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4 }) } },
   { name: 'progress-watch', seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, hrv: 62 }) }, go: tab('progress') },
   { name: 'you-watch-chosen', seed: wears('whoop'), go: you('watch') },
   { name: 'you-watch-none', seed: wears('none'), go: you('watch') },
-  { name: 'sheet-edit-note', sheet: true, seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }), go: tap('#day-extras') },
+  { name: 'sheet-edit-note', sheet: true, seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }), go: watchBox },
   { name: 'sheet-tests', sheet: true, go: tab('progress', tap('#hp-open-test')) },
   { name: 'sheet-choice', sheet: true, go: tab('plan', tap('#hp-setup-head'), tap('[data-repeat="4"]')) },
   { name: 'privacy', url: 'privacy.html' },
@@ -226,7 +276,7 @@ const SITE = 'http://127.0.0.1:' + server.address().port + '/';
 function smallTapAreas(least){
   const reach = least / 2 - 1, small = [];
   const targets = document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [onclick]');
-  const open = document.querySelector('.sheet.open, .hp-modal.open, dialog[open]');
+  const open = [...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover')].pop();
   document.querySelectorAll('.hp-toast').forEach(el => el.remove());   // each covers what is under it for a few seconds
   for(const el of targets){
     if(open ? !open.contains(el) : false) continue;
@@ -287,7 +337,7 @@ async function check(screen, width){
   await page.screenshot({ path: path.join(OUT, screen.name + '-' + width + (light ? '-light' : '') + '.png') });
   // Here too, so that the main button and the tabs cover nothing. What a sheet covers can't be tapped.
   await page.addScriptTag({ path: AXE });
-  const { violations } = await page.evaluate(() => axe.run(document.querySelector('.sheet.open, .hp-modal.open, dialog[open]') || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
+  const { violations } = await page.evaluate(() => axe.run([...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover')].pop() || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
   for(const v of violations) problems.push(v.id + ': ' + v.help + ' (' + v.nodes.length + ')\n      ' +
     v.nodes.slice(0, 4).map(n => n.target.join(' ') + (v.id === 'color-contrast' ? ' ' + (n.any[0] || {}).message : '')).join('\n      '));
   await page.setViewportSize({ width, height: HEIGHT });

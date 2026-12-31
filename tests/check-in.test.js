@@ -216,9 +216,9 @@ test('a low check-in says what to do at practice', async () => {
   await app.setGame(TUE, 2);
   const advice = async (date, level) => { await app.checkIn(date, level); return app.call('practiceAdvice', day(await app.openWeek(MON), date)); };
   assert.equal(await advice(MON, FULL), '');
-  assert.match(await advice(MON, LIGHTER), /warm up fully.*tell your captain.*sit out about a third.*no layouts/i);
-  assert.match(await advice(MON, EASY), /throw and walk through only, or stay home/i);
-  assert.match(await advice(TUE, EASY), /stay home/, 'pickup counts too');
+  assert.match(await advice(MON, LIGHTER), /^Practice today: warm up fully, sit out about a third, and no layouts\. Tell your captain\.$/);
+  assert.match(await advice(MON, EASY), /throw and walk through only\..*staying home is fine/i);
+  assert.match(await advice(TUE, EASY), /staying home is fine/i, 'pickup counts too');
   assert.equal(await advice(WED, EASY), '', 'nothing to say with no practice');
 });
 
@@ -394,11 +394,12 @@ test('the halving is settled on Monday and does not change midweek', async () =>
 
 test('needing easier days three weeks running suggests a clinician', async () => {
   const app = await open();
-  const said = weeks => app.call('lowWeeksNote', weeks);
+  const said = weeks => app.call('lowWeeksNote', weeks), advice = weeks => app.call('lowWeeksAdvice', weeks);
   assert.equal(said(0), '');
   assert.match(said(1), /conditioning is halved/i);
-  assert.doesNotMatch(said(2), /clinician/i);
-  assert.match(said(3), /clinician/i);
+  assert.doesNotMatch(said(2) + said(3), /clinician/i, 'what to do is on its own, so it never hides');
+  assert.deepEqual([advice(0), advice(2)], ['', '']);
+  assert.match(advice(3), /see a clinician/i);
 });
 
 // ---------- started, locked and finished days ----------

@@ -78,6 +78,7 @@
   --radius-pill: 999px;
 
   --tap: 44px;            /* the least a finger needs */
+  --dose: 6.125rem;       /* the column of numbers in a list of exercises: as wide as the longest, 3×30–40 */
   /* Motion. Everything that moves takes its time from here: see js/ui/motion.js */
   --fast: 150ms;          /* an answer to a tap, a change of tab */
   --slow: 250ms;          /* a sheet, or something opening or closing */
@@ -91,6 +92,8 @@
 @supports (transition-timing-function: linear(0, 1)) {
   :root { --spring: linear(0, 0.064, 0.221, 0.421, 0.628, 0.814, 0.963, 1.069, 1.133, 1.16, 1.16, 1.14, 1.11, 1.076, 1.044, 1.017, 0.996, 0.982, 0.975, 0.973, 0.975, 0.98, 0.985, 0.99, 1); }
 }
+/* "Throwing" has to stay clear of the disc on the narrowest phones */
+@media (max-width:359px) { :root { --display-l: 4rem; } }
 /* The one switch: with the phone's reduce-motion setting on, nothing takes any time and nothing
    gives. Every duration above has to be here too, which tests/motion.test.js checks */
 @media (prefers-reduced-motion: reduce) {

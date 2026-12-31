@@ -3,7 +3,7 @@
 import { howToSteps } from '../engine/limits.js';
 import { HAMSTRING_CAT, SESSION_WARM_UP } from '../engine/practice.js';
 import { isBeforeSession, isSkippedToday, opensDay, sessionOver, workLeft } from './day-end.js';
-import { inWords, liftsALimit } from './day-words.js';
+import { liftsALimit } from './day-words.js';
 
 // The page a practice or game day ends on, once its warm-up is behind the player.
 export const SESSION_NEXT = 'session';
@@ -37,13 +37,19 @@ export function pageAfter(d, parts, page){
 }
 // Said above the button, because a tired player reads only that.
 export const waitsFor = (d, parts, page) => d.session && !page.optional && !isBeforeSession(page.part) && !sessionOver(d, parts) ? 'After ' + (d.session === 'game' ? 'the game' : 'practice') + ', not before' : '';
-const inSets = page => page.rows.every(r=>r.color === 'orange' || r.catKey === HAMSTRING_CAT);
-export function doneLabel(d, parts, page){
-  const left = rowsLeft(d, page).length;
-  // Once some of a group is ticked or skipped, it says how much more a tap marks.
-  if(left) return inSets(page) ? 'All sets done' : left === page.rows.length ? 'Done' : left === 1 ? 'Mark the last one done' : 'Mark the other ' + left + ' done';
-  const next = pageAfter(d, parts, page);
-  return !next ? 'Back to Today' : next === SESSION_NEXT ? 'Next' : 'Next: ' + (next.group ? inWords(next.part) : next.name);
+// The words of the one main button. `sets` is how many sets the page has and how many are done, or null (see
+// player-sets.js), and `asks` whether a question comes before the exercise is finished, about pain or the weight.
+export function doneLabel(d, parts, page, sets, asks){
+  const next = pageAfter(d, parts, page), others = pagesLeft(d, parts).some(p=>p.key !== page.key);
+  if(!rowsLeft(d, page).length) return next ? 'Next' : 'Back to Today';
+  if(sets && sets.done < sets.least && sets.done + 1 < sets.most) return 'Set done';
+  // The tap that finishes the workout says so.
+  if(!asks && !page.optional){
+    if(next === SESSION_NEXT) return 'Finish warm-up';
+    if(!next && !others) return 'Finish workout';
+  }
+  if(sets && sets.done >= sets.least) return 'Finish exercise';
+  return sets ? 'Set done' : page.group ? 'All done' : 'Done';
 }
 // A warm-up is a list of things to do, so its steps are the page. Anything else gets the first sentence of its how-to.
 export function cuesOf(d, r, { live, soreSpot }){

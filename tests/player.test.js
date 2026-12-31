@@ -22,7 +22,18 @@ const today = app => inPlayer(app, 'return { ...n, left: pagesLeft(n.d, n.parts)
 const at = app => inPlayer(app, 'return p && (p.key || p);');
 const isOpen = app => app.call('activePanel') === 'player';
 const start = async app => { app.call('startPlayer'); await app.call('renderPlayer'); };
-const press = (app, answer) => inPlayer(app, 'settlesAt = 0; if(painRows(n.d, p === SESSION_NEXT ? { rows: [] } : p).length' + (answer === undefined ? '' : ' && ' + !answer) + ') return "asks"; ' + (answer ? 'await completePage(n, p);' : 'await finishPage(n, p);') + ' return "done";');
+// The main button until its page is done: set after set, with no rest and no weight. `answer` is what the player says to
+// "Did anything hurt?": without one, it stops there.
+const press = (app, answer) => inPlayer(app, `
+  if(p !== SESSION_NEXT && painRows(n.d, p).length){ if(!${!!answer}) return "asks"; await completePage(n, p); return "done"; }
+  for(let i = 0; i < 20; i++){
+    const now = await todayNow(), page = pageNow(now);
+    if(activePanel() !== "player" || (page.key || page) !== (p.key || p)) return "done";
+    settlesAt = 0;
+    const view = viewOf(now.d, page);
+    if(view === "rest") stopRest(); else if(view === "log") await finishLog(false); else await finishPage(now, page);
+  }
+  throw new Error("It never ends: " + p.key);`);
 const jump = (app, key) => inPlayer(app, 'goTo(n, n.pages.find(x => x.key === ' + JSON.stringify(key) + ')); await renderPlayer();');
 const skip = (app, pick = 0) => inPlayer(app, 'await skipRow(n, p, p.rows[' + pick + ']);');
 const ticked = async app => (await today(app)).rows.filter(r => r.checked).map(r => r.slotKey);
@@ -90,18 +101,40 @@ for(const tier of STAGES) test('every exercise has one page, with its notes, and
 });
 
 test('what Done says', async () => {
-  const app = await open(), label = () => inPlayer(app, 'return doneLabel(n.d, n.parts, p);');
+  const app = await open(), label = () => inPlayer(app, 'return doneLabel(n.d, n.parts, p, setsOf(n.d, p));');
   await reach(app, WED);
   await start(app);
   assert.equal(await label(), 'Done', 'the warm-up');
   await press(app);
-  assert.equal(await label(), 'All sets done', 'a lift');
+  assert.equal(await label(), 'Set done', 'a lift');
   const { pages } = await today(app);
   await jump(app, pages[0].key);
-  assert.equal(await label(), 'Next: ' + pages[1].name, 'one that is done');
+  assert.equal(await label(), 'Next', 'one that is done');
   await press(app);
   assert.equal(await at(app), pages[1].key);
   assert.equal((await ticked(app)).length, 1, 'looking back ticks nothing');
+});
+
+test('the tap that finishes the workout, or the warm-up before practice, says so', async () => {
+  const label = app => inPlayer(app, 'return doneLabel(n.d, n.parts, p, setsOf(n.d, p), asksFirst(n.d, p));');
+  const app = await open(), last = (await today(app)).pages.filter(p => !p.optional).at(-1);
+  await start(app);
+  await jump(app, last.key);
+  assert.match(await label(app), /^(?:Done|All done|Set done)$/, 'the rest of it is still open');
+  await app.tick(MON, r => r.color !== 'green' && !last.rows.some(x => x.slotKey === r.slotKey));
+  assert.equal(await label(app), 'Finish workout');
+  // A lift asks for its weight first, so its last set doesn't finish anything yet.
+  const lift = await open();
+  await reach(lift, WED);
+  const end = (await today(lift)).pages.find(p => p.rows[0].color === 'orange');
+  await lift.tick(WED, r => r.color !== 'green' && r.slotKey !== end.rows[0].slotKey);
+  await start(lift);
+  await jump(lift, end.key);
+  assert.equal(await label(lift), 'Set done');
+  const practice = await open();
+  await practice.setGame(MON, 3);
+  await start(practice);
+  assert.equal(await label(practice), 'Finish warm-up');
 });
 
 test('Done finishes a group whose drills are half ticked, and Undo takes back only what it ticked', async () => {
@@ -109,7 +142,7 @@ test('Done finishes a group whose drills are half ticked, and Undo takes back on
   await start(app);
   await app.tick(MON, r => r.slotKey === first);
   await jump(app, 'landings');
-  assert.equal(await inPlayer(app, 'return doneLabel(n.d, n.parts, p);'), 'Mark the other ' + others.length + ' done');
+  assert.equal(await inPlayer(app, 'return doneLabel(n.d, n.parts, p);'), 'All done');
   await press(app);
   assert.deepEqual((await ticked(app)).sort(), [first, ...others].sort());
   await app.call('undoDone');
@@ -266,12 +299,12 @@ test('stopping takes the work off Today until the player carries on, and the day
   assert.equal(isOpen(app), false);
   let { d, rows, parts } = await today(app);
   assert.equal(app.call('mainAction', d, parts), null);
-  assert.deepEqual(app.call('dayLine', d, rows, parts), { strong: 'You stopped for today.', rest: ' What you did is saved.' });
+  assert.deepEqual(app.call('dayLine', d, rows, parts), { strong: 'You stopped for today', rest: 'What you did is saved.' });
   assert.equal((await ticked(app)).length, 1);
   await start(app);
   assert.equal(isOpen(app), false, 'nor does the player open by the phone\'s Forward');
   app.call('carryOn');
-  assert.match(app.call('mainAction', d, parts).label, /^Resume: /);
+  assert.match(app.call('mainAction', d, parts).label, /^Resume workout$/);
   assert.equal(app.call('dayEnd', d, rows.map(r => ({ ...r, checked: true }))), 'plain');
   await reach(app, add(WED, 1));
   ({ d, parts } = await today(app));
@@ -302,7 +335,7 @@ test('the warm-up of a practice ends with the practice, and the work after it ha
   const { d, parts } = await today(app);
   assert.deepEqual(app.call('mainAction', d, parts), { label: 'Start after-practice work', wait: 'After practice, not before' });
   await start(app);
-  assert.match(words(await pageHtml(app)), /After practice, not before.*All sets done/);
+  assert.match(words(await pageHtml(app)), /After practice, not before.*Set done/);
   await press(app);
   assert.doesNotMatch(words(await inPlayer(app, 'return playerDockHtml(n, p, false);')), /not before/, 'once it has begun');
 });
@@ -410,7 +443,7 @@ test('the screen is kept on for the timer and the player separately', async () =
   assert.equal(await hold('player', false), 'on,off');
 });
 
-test('a weight that is being typed is a draft until Done, for its own exercise only', async () => {
+test('a weight typed on Today is a draft until its own exercise is done', async () => {
   const app = await open();
   await reach(app, WED);
   const { d, rows } = await today(app), [a, b] = rows.filter(r => r.color === 'orange'), panel = r => app.call('logPanelInner', d, r, app.call('rowFacts', d, r));
@@ -422,16 +455,21 @@ test('a weight that is being typed is a draft until Done, for its own exercise o
   assert.deepEqual(app.get('overloadLog'), {}, 'nothing is logged');
   app.set('draft', null);
   assert.equal(panel(a), empty);
-  // Ticking something else leaves it a draft. Its own tick logs it, and undoing that takes it back.
-  const save = `{ slotKey: ${JSON.stringify(a.slotKey)}, save: async () => { await logSet(${JSON.stringify(WED)}, ${JSON.stringify(a.slotKey)}, ${JSON.stringify(a.ex.id)}, { w: 135, reps: 6, rpe: 8 }); return () => logSet(${JSON.stringify(WED)}, ${JSON.stringify(a.slotKey)}, ${JSON.stringify(a.ex.id)}, null); } }`;
-  app.run('typed = ' + save + ', 0', 'saveTypedSet');
-  await start(app);
-  await press(app);
-  assert.deepEqual(app.get('overloadLog'), {}, 'the warm-up is not that lift');
-  await jump(app, (await today(app)).pages.find(p => p.rows[0].slotKey === a.slotKey).key);
-  app.run('typed = ' + save + ', 0', 'saveTypedSet');
-  await press(app);
+  // Ticking something else leaves it a draft. Its own tick on Today logs it, and undoing that takes it back.
+  const day = JSON.stringify(WED), slot = JSON.stringify(a.slotKey), id = JSON.stringify(a.ex.id);
+  const save = `{ slotKey: ${slot}, save: async () => { await logSet(${day}, ${slot}, ${id}, { w: 135, reps: 6, rpe: 8 }); return () => logSet(${day}, ${slot}, ${id}, null); } }`;
+  const tickOn = of => { app.run('typed = ' + save + ', 0', 'saveTypedSet'); return inPlayer(app, `globalThis.back = await tick(n.d, n.rows, n.rows.filter(r => r.slotKey === ${JSON.stringify(of.slotKey)}), true);`); };
+  await tickOn(b);
+  assert.deepEqual(app.get('overloadLog'), {}, 'the other one is not that lift');
+  await tickOn(a);
   assert.equal(app.get('overloadLog')[WED][a.slotKey].w, 135);
-  await app.call('undoDone');
+  await inPlayer(app, 'await back(); await tick(n.d, n.rows, n.rows, false);');
+  assert.deepEqual(app.get('overloadLog')[WED] || {}, {});
+  // In the player it is in the boxes once the sets are done, and only *Save* logs it.
+  app.set('draft', { id: [WED, a.slotKey, a.ex.id].join(' '), w: 135, reps: 6, rpe: 8 });
+  await start(app);
+  await jump(app, (await today(app)).pages.find(p => p.rows[0].slotKey === a.slotKey).key);
+  await inPlayer(app, 'await completePage(n, p);');
+  assert.match(await pageHtml(app), /What did you lift\?.*135/);
   assert.deepEqual(app.get('overloadLog')[WED] || {}, {});
 });

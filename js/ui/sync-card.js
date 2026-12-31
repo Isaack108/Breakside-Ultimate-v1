@@ -11,7 +11,7 @@ import { icon } from './icons.js';
 
 // ---------- the header: sync, and you ----------
 // One shape for each thing a player may need to know, so the color is never all there is.
-const SAVED = 'cloud-check', GOING = 'cloud-up', ONLY_HERE = 'cloud-off', HELP = 'alert-triangle';
+const SAVED = 'cloud-check', GOING = 'cloud-up', ONLY_HERE = 'cloud-off', HELP = 'alert-circle';
 const signedOut = () => !Sync.user && syncLinked();   // by itself: they have an account
 // With no signal, only once Firebase has said that nobody is signed in on this device.
 const signedOutOffline = () => signedOut() && !!Sync.auth && !Sync.starting;

@@ -10,6 +10,7 @@ import { daySubstitutions, planCache, todayStr } from '../storage/state.js';
 import { $, $$, toast } from './dom.js';
 import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
+import { openCheckIn } from './readiness.js';
 
 // Whether a day has anything set here, for its button.
 export function isSwapped(dateStr){
@@ -72,8 +73,7 @@ function pillarChoices(d, primary){
 const PAIN_INTRO = 'Mark what hurts, and the plan works around it from today until you clear it.';
 
 // ---------- render ----------
-// `openCheckIn` shows the check-in on the screen the dialog was opened from.
-export async function openSubstitute(d, openCheckIn){
+export async function openSubstitute(d){
   const modal = $('#hp-substitute-modal'), body = $('#hp-substitute-body'), opener = document.activeElement, { dateStr } = d;
   const off = d.status.isOff, over = dateStr < todayStr, begun = !over && await dayBegun(dateStr), current = daySubstitutions[dateStr];
   const primary = current ? current.originalColor : ['orange','red','blue','skill'].find(c=>d.counts[c] > 0), playing = d.cls === 'blocked' && !current;
@@ -87,7 +87,7 @@ export async function openSubstitute(d, openCheckIn){
   ].filter(g=>g.choices.length));
   const all = groups.flatMap(g=>g.choices), close = ()=>{
     modal.classList.remove('open');
-    const shown = $('.screen.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="substitute-day"]', shown) || $('[data-role="substitute-day"]', shown);
+    const shown = $('.screen.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="substitute-day"]', shown) || $('[data-role="substitute-day"]', shown) || $('#status-change', shown);
     if(button) button.focus();
   };
   $('#hp-substitute-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
@@ -108,7 +108,7 @@ export async function openSubstitute(d, openCheckIn){
       if(choice.key === 'hurts'){
         close();
         if(dateStr !== todayStr){ openLimitsEditor(PAIN_INTRO); return; }
-        await openCheckIn();
+        openCheckIn(dateStr);
         toast('Say how you feel, then how sore you are. From "A bit" on, it asks where.');
         return;
       }

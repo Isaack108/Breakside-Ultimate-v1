@@ -40,14 +40,18 @@ test('left open past midnight, the app moves to the new day, even mid-workout', 
   assert.deepEqual([app.get('dayViewDate'), app.get('weekAnchor')], ['2026-03-09', '2026-03-09']);
 });
 
-test('half a check-in from last night is dropped, not saved to either day', async () => {
+test('a check-in left open past midnight closes, and saves to neither day', async () => {
   const app = await openApp({ now: MON + 'T23:50' });
-  app.run('setAnswer(dayForm.state, "feel", "2"), dayForm.dirty = true, dayForm.at = "freshness", 0', 'dayForm');
+  app.call('openCheckIn', MON);
   app.setClock(TUE + 'T00:05');
   await app.noticeNewDay();
-  assert.equal(app.get('dayViewDate'), TUE);
-  assert.deepEqual(app.get('dayForm'), { date: TUE, state: app.call('readinessState', undefined), at: null, dirty: false });
+  assert.deepEqual([app.get('dayViewDate'), app.get('openReadinessDate')], [TUE, null]);
   assert.equal(app.stored('readiness:' + MON), undefined);
+  // One opened for an earlier day stays.
+  app.call('openCheckIn', MON);
+  app.setClock('2026-03-04T00:05');
+  await app.noticeNewDay();
+  assert.equal(app.get('openReadinessDate'), MON);
 });
 
 test('a date you had navigated to stays put at midnight', async () => {

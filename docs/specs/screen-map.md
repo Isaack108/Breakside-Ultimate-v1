@@ -14,17 +14,83 @@ Given on 2026-12-27, when the owner approved the design system's **colors, type 
 | 2 | **The top of Today is cluttered:** a sync pill, a browser note, the big day name, Prev and Next, Back to today and a date box, then a plan card with a swap button, a dropdown, the pillar list and a limits link. **The top should show only the day and one obvious next action.** Move day navigation to Plan or a swipe, shrink sync status to a small icon, and move swaps, the kind-of-day control and limits into the change-day sheet | [Today](#today), [Change-day sheet](#change-day-sheet) | 5, 7, 15 and 16 |
 | 3 | **Use the pillars' real names everywhere,** such as Speed instead of Red | [Names](#names) | 5 |
 
+Given on 2026-12-30, about Today in PR 13's preview. PR 13 answers 4 to 8. PRs 16, 17 and 23 have to show in their sign-off how they answer theirs.
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 4 | **Explanations go behind a tap; instructions stay visible.** "Lighter day" is one line with an info button, and so is "Practice today: throw and walk through only" | 13, then every screen |
+| 5 | **The injury card is one line,** "Working around an injury · 5 limits", with *Edit*, and a tap shows the list. Once on Today, not on every screen | 13 |
+| 6 | **"When is your season?" is a one-line prompt.** Setup asks it properly | 13, and 23 for setup |
+| 7 | **"Workout kept" wasn't clear,** so it is gone from Today. Watch numbers are in the check-in sheet, not in the top row | 13 |
+| 8 | **The warning triangle is only for real safety instructions,** so it keeps its meaning | 13, then every screen |
+| 9 | **Plan has the same compact injury line,** and a small icon marks the days it affects | 16 and 17 |
+| 10 | **Hide pillars with nothing planned,** such as 0/0 | 16 and 17 |
+| 11 | **The season paragraph in Plan is one line,** with the details on tap | 16 and 17 |
+| 12 | **Fewer chips on each day card** | 16 and 17 |
+| 13 | **"Go to today" must never cover content** | 16 and 17 |
+
+Given on 2026-12-30, after trying PR 13 on an iPhone:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 14 | **Every row of exercises has the same structure:** the title, one smaller line below it at the same left edge, and one rule for titles | 13, then every list |
+| 15 | **Sets are in a fixed column on the right,** right-aligned, with every number the same size and its unit always in the same place. Long names wrap in their own column | 13, then every list |
+| 16 | **One main button per screen, which changes with the state** (start, resume, finish). Everything else is less prominent, and the same size and style | 13, then every screen |
+| 17 | **The end of a rest must be unmistakable while the app is open:** sound where possible, a clear change on screen, and vibration where the phone has it | 13 |
+| 18 | **Alerts on a locked phone** come with the timer alerts, with their cost said first | [Phase 5](../roadmap.md#timer-alerts-on-a-locked-phone) |
+| 19 | **90 seconds of rest for Nordics, 60 for Copenhagens** | 13 |
+
+Given on 2026-12-30, after the second look at PR 13:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 20 | **What is going on with you is one thing,** not a pill, a line and a card. Preferred: one card with uniform rows, like a grouped settings list. For comparison: one summary line that opens one sheet with all of it. Replaces the layout in point 5 | 13 |
+| 21 | **The one they pick goes everywhere status rows appear,** including Plan. Replaces the layout in point 9: the small icon that marks affected days stays | 13, 16 and 17 |
+
+Given on 2026-12-30, after the third look at PR 13:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 22 | **They picked the card,** for every screen with status rows | 13, 16 and 17 |
+| 23 | **A check-in takes three taps:** the row opens the sheet, and it saves by itself once both answers and any follow-up are in. *Undo*, and no *Save* | 13 |
+| 24 | **The rest sound must leave the player's music playing.** That matters more than hearing it on silent, if an iPhone can't do both. It can't | 13 |
+| 25 | **Starting a rest makes no sound, and the end mixes with music.** It lowers the music briefly if possible, which an iPhone can't. A setting, *Rest alert*, offers "Mix with my music", the default, or "Always play, even on silent (stops music)". **Point 30 changes the default** | 13 |
+| 26 | **The day's level stands beside its length,** as in "About 55 min · Lighter day", and a tap opens the reasons. It follows the check-in and the limits. The card has no "Today" row | 13 |
+| 27 | **"Change today" is the card's last row** | 13 |
+| 28 | **The check-in sheet has "Injured or hurting? Set limits",** which opens the full editor. The Injury row stays when limits are set | 13 |
+| 29 | **Tomorrow shows what kind of day it is at a glance:** its pillar icons, its length and the main one or two things, in the style of Today. **Point 31 takes the things out** | 13 |
+
+Given on 2026-12-31, after the fifth look at PR 13:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 30 | **The rest sound first has to play, also on silent,** the way it did when they heard it. Mixing with music is a setting on top of that, not instead of it. *Test rest sound* plays the alert the way it is set | 13 |
+| 31 | **Tomorrow names no exercises.** It keeps the kind of day, the pillar icons and the length | 13 |
+| 32 | **The grey line on Today has to be clear at a glance,** or go | 13, then every screen |
+
+Given on 2026-12-31, after hearing the beep on an iPhone, on silent and not, in Safari and as the installed app:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 33 | **The beep should let the player's music come back,** or else there is a setting without a beep and with a clear alert on the screen. An iPhone can't be told to start the music again, so the setting is there | 13 |
+| 34 | **The music stops at most about 0.2 seconds before the beep,** not a second | 13 |
+| 35 | **Once the workout is done, the check-in and *Change today* go,** and a small way to say that something hurts stays. Problems often show up later, and should still shape tomorrow | 13 |
+| 36 | **Finishing the workout gets a celebration across the whole Today screen,** on top of each exercise's own. It fits the app's look: the disc lands, full teal, giant numbers. Short, never blocks a tap, and still with reduce-motion | [14](#finish) |
+| 37 | **Every beep pauses the music, also *Mix with my music*.** So that setting is gone, and *No beep* is the one for training with music | 13 |
+| 38 | **The beep is louder.** They hoped it would then play over the music, but [no web page's sound does](../decisions.md) on an iPhone | 13 |
+
 **No control leaves Today before its new home works.** Until PR 15 builds the change-day sheet, PR 7 puts the old controls behind the one *Change today* line. Until PR 16 builds the day pages, other days open from the old week and calendar inside Plan.
 
 ## Rules for every screen
 
 1. **One obvious next action.** Each screen has one main button. Everything else is quieter.
-2. **Details open on tap.** Benefits, order notes and "why" text live in the exercise sheet. **Safety text never hides:** a stop sign, a "lighter for your limit" note or a "first one after a break" note is always visible where you do the work.
+2. **Details open on tap.** Benefits, order notes and "why" text live in the exercise sheet. **What to do stays visible, and why is a tap away,** behind an info button. **Safety text never hides:** a stop sign, a "lighter for your limit" note or a "first one after a break" note is always visible where you do the work. The triangle is only for a safety instruction.
 3. **Plain words.** No units, codes or color names, on any screen or in the guide. See [Names](#names).
 4. **A few text sizes and one spacing scale,** set once in the design system.
 5. **Pillar colors are small accents,** such as a dot or a line, never whole panels.
 6. **Motion makes the app feel alive,** and it is short and never blocks a tap. See [Motion and haptics](#motion-and-haptics).
-7. **Everything works offline and signed out.**
+7. **How the player or a day is doing goes in one card of rows,** the status card. Every row is the same height, at least 44 points, with an icon in the same place on the left, a label, a short value and an arrow on the right. A tap opens its sheet. A row shows only when it applies. Safety instructions stay outside the card, in sight. The owner picked this over one summary line.
+8. **Everything works offline and signed out.**
 
 ## Map
 
@@ -88,21 +154,21 @@ One question per screen, large tap targets, and a progress line drawn as a fligh
 Top to bottom on a training day:
 
 1. **Header:** the mark and your avatar, with sync as a small icon beside it. Tapping the icon opens the sync page in *You*, which says in words where your data is saved. If sync fails, the icon changes shape as well as color.
-2. **The day:** its name ("Speed day"), minutes, where, and one line on why today.
+2. **The day:** its name ("Speed day"), then its length and level ("About 55 min · Lighter day"), with the reasons for the level on a tap, and where.
 3. **The main button.** See below.
 4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
-5. **Check-in row:** "How do you feel?" with five answers, then "How sore are you?" in the same place. No other screen opens. Then it folds to one line and the workout changes in view: work that goes slides out, and one line says why. *Skip*, on the first question, folds it away and gives the full session.
-   - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come in the same place, and the last answer saves.
-   - After saving, *Add watch numbers* (or *Add Garmin numbers*) opens a sheet with [that watch's names](../roadmap.md#watch-aware-check-in) and notes. With no watch it is *Add note*, and only notes.
+5. **The status card** ([rule 7](#rules-for-every-screen)): "How do you feel?", then the check-in, what else took work out, "Injury · 2 limits", and always last "Change today". The first opens the check-in sheet. It saves and closes with the last answer, a message offers *Undo*, and the workout changes in view: work that goes slides out. Without a check-in it is the full session.
+   - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come below the first two, in the same sheet.
+   - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note, *Injured or hurting? Set limits* and *Clear check-in*. Opened again, it stays open and saves each change. With no watch there is only the note.
 6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
-7. **Change today:** one line that opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
-8. **Tomorrow:** one line, and your weeks on plan.
+7. **Change today,** the last row of the status card, opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
+8. **Tomorrow:** a small, quiet card with the kind of day, its pillar icons and its length. Then your weeks on plan.
 
 **Not on Today:** Prev and Next, Back to today, a date box, the browser note, and a list of pillars. Other days are in Plan. Swiping to the next day is allowed as an extra, never as the only way.
 
-**The main button** stays in reach as you scroll: *Start warm-up*, then *Resume: falling starts*, then *Done for today*. It opens the [player](#session-player) and never ticks anything itself. It goes when nothing is left, and while the player has stopped because something hurts.
+**The main button** stays in reach as you scroll: *Start workout*, then *Resume workout*, then none once the day is done. It opens the [player](#session-player) and never ticks anything itself. It goes when nothing is left, and while the player has stopped because something hurts.
 
-**One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the check-in. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
+**One notice at a time.** Season dates due, a good day to test, ready for barbells, another easy week, and an update being ready share one slot under the status card. The most important shows, the rest wait. **Safety messages are not notices:** low check-ins that suggest seeing a clinician, and limits in force, always show.
 
 ### Other kinds of day
 
@@ -111,11 +177,11 @@ Top to bottom on a training day:
 | **Practice** | *Before practice* (the warm-up), *Practice*, *After practice* (Nordics and Copenhagens), and *Optional recovery*, folded | *Start warm-up*, later *Start after-practice work* |
 | **Game** | *Before the game*, *Game*, any work *After the game*, and *Optional recovery* | *Start warm-up*, later *Start after-game work* |
 | **Tournament** | The event, day 1 of 2, the first-game warm-up and the shorter one for later games | *Start warm-up* |
-| **Rest day** | "Rest day. This counts." and what is next | None. *Optional recovery* is a quiet link |
+| **Rest day** | "Rest is part of your plan" and what is next | None. *Optional recovery* is a quiet link |
 | **Day off** | "Day off", with *Undo* | None |
-| **Easy or Lighter day** | The smaller session, and one line on what was taken out and why | *Start*. On an Easy day, *Rest today* is offered equally. None for a player who is ill or hurt |
+| **Easy or Lighter day** | The smaller session, and one line, "Lighter day", whose info button says what was taken out and why | *Start*. On an Easy day, *Rest today* is offered equally. None for a player who is ill or hurt |
 | **Just before a tournament** | "Resting up", how many days are left, and a short session | *Start warm-up* |
-| **Just after one** | "Recovery day. This counts." and what is next | None |
+| **Just after one** | "Rest is part of your plan", what you are recovering from, and what is next | None |
 | **All done** | What you did, and tomorrow | None |
 
 A day that is two of these at once takes the first that fits ([plan](../plans/phase-4-today-other-days.md#each-kind-of-day)).
@@ -126,7 +192,7 @@ The planner still makes one row per exercise, with the same IDs, order and ticks
 
 | Part | Holds | On Today | In the player |
 |---|---|---|---|
-| **Warm-up**, or **Warm-up after practice** before a practice day's lift | Field or gym warm-up | One line, minutes | One page, one tap |
+| Its own name, with *After practice* under it before a practice day's lift | Field or gym warm-up | One line, minutes | One page, one tap |
 | **Landings** | The 3–5 landing drills | One line: "4 drills" | One page listing every drill and its dose, one tap for all |
 | **Before practice / before the game** | Jog, mobility, balance, landings, cuts and build-ups | One line, minutes | One page as a checklist, one tap for all. Parts the team already does can be ticked one by one |
 | **After practice**, or **Hamstrings and groin** on other days | Nordics and Copenhagens | One line, shown as part of the plan | One page each: they have sets |
@@ -155,8 +221,10 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 | Lifts, sprints and jumps with full rests, Nordics and Copenhagens | *Set done* | Fills one set and starts the rest timer. The last set finishes the exercise |
 | Warm-ups, landings, throws, cutting drills, ankles, arm care, conditioning | *Done* | Finishes the whole thing |
 
-- **Rest:** the screen becomes the timer, a disc that drains, with what's next under it. *Skip rest* and *+30 s*. It counts from the clock, so it is right after the phone sleeps.
-- **After a lift's last set:** weight, reps and effort, filled in from last time. *Save* or *Skip*. One entry per lift, as now.
+- **Rest:** the screen becomes the timer, a disc that drains, with what's next under it. *Skip rest* isn't teal, because there is nothing to do but rest. When it ends the disc is full and says *Go* until the next set is done. It counts from the clock, so it is right after the phone sleeps. On any other screen it is a bar, above Today's main button.
+- **After a lift's last set:** the lift is ticked, then weight, reps and effort, filled in from last time. *Save* or *Skip*. One entry per lift, as now.
+- **A range,** such as 4–6 sprints, can stop from its low end: then the main button is *Finish exercise*, and *Set 5 done* is a small one.
+- **For sets done without the phone,** the whole workout has a button that marks this exercise done.
 - **Undo:** after every *Done* until you move on, and any time from the full list. After the last one it is a message on Today.
 - **Work that has to be pain-free** asks "Did anything hurt?" after *Done*, before it is ticked ([decision](../decisions.md#the-player-does-the-workout-one-page-at-a-time-and-todays-button-only-opens-it)).
 - **Leaving is safe.** ✕ keeps everything, and Today offers *Resume*. Sets done so far stay on this device. An exercise is saved as done only when its last set is.
@@ -168,7 +236,7 @@ Full screen, one exercise at a time. Big type, readable at arm's length.
 ## Finish
 
 - "Speed day done", what you did in big numbers, and *How hard was that?* on a 1–10 scale, skippable. This is today's session effort.
-- **A small celebration:** the disc finishes its flight, bold color, under a second.
+- **The celebration fills the whole Today screen** ([point 36](#owner-feedback-to-address)), in the look of [direction B](../design/today/b-jersey.html): full teal, the disc flying its path and landing, and the number done as large as it goes. It then settles into the teal block that is there now. Under a second, every tap goes through it, and with reduce-motion on it is a still picture. It is on top of each exercise's own tick, and no generic confetti.
 - **When this session completes the week,** the [streak celebration](#streak-and-training-score) follows.
 - **After a session cut short by pain or illness** there is no celebration, only a calm summary and *Set a limit*.
 
@@ -196,6 +264,8 @@ One sheet replaces the swap button, the kind-of-day menu, and the links for limi
 It opens for any day from Plan, showing only what applies to that day.
 
 ## Plan
+
+**First read [the owner's points 9 to 13](#owner-feedback-to-address).**
 
 Replaces Week and Calendar. A switch at the top changes between **Week** and **Month**, and the screen remembers which.
 

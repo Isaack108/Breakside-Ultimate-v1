@@ -249,6 +249,30 @@ export function flyOnceSeen(el){
   const seen = new window.IntersectionObserver(found=>{ if(found.some(x=>x.isIntersecting)){ seen.disconnect(); fly(el); } }, { threshold: 0.6 });
   seen.observe(el);
 }
+// Lights up the whole screen once, for the end of a rest: it has to be seen by someone who isn't looking. Once only,
+// because a screen that blinks can set off a seizure. Taps go through it.
+export function flash(){
+  if(!moving()) return;
+  const light = document.createElement('div');
+  light.className = 'flash';
+  light.onanimationend = ()=>light.remove();
+  document.body.appendChild(light);
+}
+// Covers the whole screen with one giant word, for a rest that ends without a sound. It goes by itself, or with a tap,
+// which does nothing else: what is under it can't be seen. It doesn't move, so reduce-motion changes nothing.
+const COVERS = 5000;   // ms
+let uncover = null;
+export function coverScreen(word, detail){
+  if(uncover) uncover();
+  const cover = document.createElement('div'), big = document.createElement('b'), small = document.createElement('span');
+  cover.className = 'cover'; cover.setAttribute('role', 'alert');
+  big.textContent = word; small.textContent = detail;
+  cover.append(big, small);
+  const timer = setTimeout(()=>uncover(), COVERS);
+  uncover = ()=>{ clearTimeout(timer); cover.remove(); uncover = null; };
+  cover.onclick = ()=>uncover();
+  document.getElementById('husky-root').appendChild(cover);
+}
 // The one long motion. A tap anywhere jumps to its end, and still does what it was meant to.
 function fly(el){
   if(!el.getAnimations) return;

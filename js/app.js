@@ -25,15 +25,15 @@ import { $, $$, choose, toast } from './ui/dom.js';
 import { renderEvents } from './ui/events.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
-import { dayForm, forgetAnswers, onNewDay } from './ui/check-in-row.js';
 import { activePanel, goBack, leaveForPrivacy, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
+import { dropCheckIn, onNewDay } from './ui/readiness.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { newVersionReady } from './ui/notices.js';
 import { seasonCardWaiting } from './ui/season.js';
 import { paintSyncState } from './ui/sync-card.js';
 import { backToToday, renderDay } from './ui/today.js';
 import {
-  calMonthAnchor, closePanels, dayViewDate, openDay, setCalMonthAnchor, setDayViewDate, setOpenDay,
+  calMonthAnchor, closePanels, dayViewDate, openDay, openReadinessDate, setCalMonthAnchor, setDayViewDate, setOpenDay,
   setWeekAnchor, weekAnchor
 } from './ui/view.js';
 import { renderDays, updateTodayJump } from './ui/week.js';
@@ -151,12 +151,9 @@ $('#hp-reset-games-btn').onclick = async ()=>{
   renderDays();
 };
 
-// The privacy page replaces the app on screen, and an unsaved check-in would go with it.
 document.addEventListener('click', e=>{
   const link = e.target.closest && e.target.closest('a[href="privacy.html"]');
-  if(!link) return;
-  if(dayForm.dirty && !confirm('Discard your unsaved check-in changes?')) e.preventDefault();
-  else leaveForPrivacy();
+  if(link) leaveForPrivacy();
 });
 
 window.addEventListener('unhandledrejection', (e)=>{
@@ -171,7 +168,7 @@ function showFatal(e){
   const wrap = $('.hp-wrap');
   const box = document.createElement('div');
   box.className = 'banner caution';
-  box.innerHTML = icon('alert-triangle') + '<span><b>The dashboard hit an error while loading.</b> ' + esc((e && e.message) || e) +
+  box.innerHTML = icon('alert-circle') + '<span><b>The dashboard hit an error while loading.</b> ' + esc((e && e.message) || e) +
     '<br>Your saved data has not been deleted. Download a backup, then try reloading.' +
     '<div class="hp-btn-row" style="margin-top:10px"><button class="hp-btn" data-f="backup">Download backup</button>' +
     '<button class="hp-btn" data-f="reload">Reload</button></div></span>';
@@ -184,12 +181,13 @@ function showFatal(e){
 // used to show yesterday as Today and score the new day's check-in against the
 // old one. When the date has moved on, the app re-plans around the new day in
 // place. It does not reload: with no connection a reload can lose the page.
-// Views that were following today move with it, and a date you navigated to stays. A check-in
-// that was only half answered goes: its last answer would save it to the day that is over.
+// Views that were following today move with it, and a date you navigated to stays. An open
+// check-in for the day that is over closes, or a morning's answers would be saved to it.
 async function rollOverToNewDay(){
   const prev = todayStr;
   setToday(new Date());
-  if(dayViewDate === prev){ forgetAnswers(); setDayViewDate(todayStr); closePanels(); }
+  if(openReadinessDate === prev) dropCheckIn();
+  if(dayViewDate === prev){ setDayViewDate(todayStr); closePanels(); }
   if(weekAnchor === mondayOf(prev)) setWeekAnchor(mondayOf(todayStr));
   if(openDay === prev) setOpenDay(todayStr);
   if(calMonthAnchor === prev.slice(0,7) + '-01') setCalMonthAnchor(todayStr.slice(0,7) + '-01');

@@ -9,7 +9,7 @@ const { openApp } = require('./load-app.js');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const html = read('breakside.html');
 const open = (seed = {}) => openApp({ now: '2026-03-11T09:00', seed: { settings2: { tier: 'foundation', foundationStart: '2026-01-05' }, ...seed } });
-const PAGES = ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'buzz', 'sync'];
+const PAGES = ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'sound', 'buzz', 'sync'];
 
 test('there are three tabs, each with its screen', () => {
   const tabs = Array.from(html.matchAll(/class="tab[ "][^>]*data-tab="(\w+)"[^>]*aria-controls="([\w-]+)"/g), m => [m[1], m[2]]);
@@ -40,7 +40,7 @@ test('You lists every page with what it is set to', async () => {
   assert.match(app.run('listHtml()', 'listHtml'), /data-value="limits">2 set</);
 });
 
-test('sync has a shape and words for every state, and only trouble is a triangle', async () => {
+test('sync has a shape and words for every state, and only trouble has its own', async () => {
   const app = await open(), sign = (state, linked) => {
     app.run("metaSet('linkedUid', " + (linked ? "'a'" : 'null') + ')', 'metaSet');
     return app.run('SYNC_WORDS[' + JSON.stringify(state) + ']()', 'SYNC_WORDS').slice(0, 2);
@@ -48,7 +48,7 @@ test('sync has a shape and words for every state, and only trouble is a triangle
   assert.deepEqual(sign('synced', true), ['Synced', 'cloud-check']);
   for(const state of ['connecting', 'syncing', 'offline']) assert.equal(sign(state, true)[1], 'cloud-up', state);
   for(const state of ['unconfigured', 'signed-out', 'offline']) assert.deepEqual(sign(state, false), ['On this device only', 'cloud-off'], state);
-  for(const state of ['error', 'deleting', 'signed-out']) assert.equal(sign(state, true)[1], 'alert-triangle', state);
+  for(const state of ['error', 'deleting', 'signed-out']) assert.equal(sign(state, true)[1], 'alert-circle', state);
   // Every state the app can be in, but a sandboxed frame, which has nothing to say.
   const states = new Set(read('js/storage/sync.js').match(/export function syncState\(\)\{[^]*?\n\}/)[0].match(/'[a-z-]+'/g).map(s => s.slice(1, -1)).filter(s => !['off', 'server'].includes(s)));
   assert.deepEqual([...states].sort(), app.run('Object.keys(SYNC_WORDS)', 'SYNC_WORDS').sort());

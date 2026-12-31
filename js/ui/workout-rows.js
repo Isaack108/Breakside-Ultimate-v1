@@ -2,7 +2,7 @@
 // the chips and notes about the day. Shared by the Today and week views.
 import { COLOR_ORDER, COLORS, estMinutes, TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
-import { checklistCache, freezeDay, isDayLocked, logSet, overloadLog, setLogged, todayStr } from '../storage/state.js';
+import { checklistCache, freezeDay, logSet, overloadLog, setLogged, todayStr } from '../storage/state.js';
 import { playsOn, restingUp, sessionOn } from '../engine/calendar.js';
 import { onDay } from '../engine/equipment.js';
 import { isHardWork } from '../engine/hard-days.js';
@@ -78,7 +78,7 @@ function chipsHtml(d, withTime){
     html += chip('~' + estMinutes(d.rows) + ' min');
   }
   if(changesDay(d)){
-    html += chip([isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · '), icon('alert-triangle', 's'));
+    html += chip([isTrimmed(d) ? (d.readinessScale.source === 'back' ? 'Back: ' : 'Readiness: ') + d.readinessScale.label : '', hasSoreSpot(d) ? 'Sore spot' : ''].filter(Boolean).join(' · '), icon('trending-down', 's'));
   }
   return html + easingChips(d) + resultChips(d, comp);
 }
@@ -105,9 +105,8 @@ export const dayFactsHtml = d => onDay(d.dateStr, ()=>{
   const kind = kindOfDay(d), red = (d.rows || []).filter(r=>r.color === 'red');
   // Left out where the day's name and line, or the practice on its path, already say it.
   const said = ['off', 'event', 'recovery', 'taper', 'pickup'].indexOf(kind) >= 0 || (kind === 'session' && d.status.source === 'manual');
-  return (d.status.chipLabel && (!said || restComesFirst(d)) ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
-    (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) +
-    (isDayLocked(d.dateStr) ? chip('Workout kept', icon('lock', 's')) : '') + resultChips(d);
+  return (d.status.chipLabel && (!said || (kind !== 'session' && restComesFirst(d))) ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
+    (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) + resultChips(d);
 });
 
 export function dayNoteText(d){
@@ -183,16 +182,19 @@ export const effortTip = (d, r, { effortCut }) => r.rpeTarget ? tip(effortCut < 
 export const loggedHtml = ({ logRec, prevLog }) => logRec ? '<div class="hp-load-prev logged">Logged: ' + logRec.w + ' x ' + logRec.reps + ', how hard ' + logRec.rpe +
     (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · estimated best ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'
   : prevLog ? '<div class="hp-load-prev">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ', how hard ' + prevLog.rpe + '</div>' : '';
-export function logPanelInner(d, r, { logRec, prevLog }){
+// The three boxes, with what was typed, logged or lifted last time in them.
+export function logBoxesHtml(d, r, { logRec, prevLog }){
   const logDef = liftLogDefaults(d), now = draftFor(d.dateStr, r.slotKey, r.ex.id) || logRec || prevLog;
-  return '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</div>' +
-    '<div class="hp-load-grid">' +
+  return '<div class="hp-load-grid">' +
       stepperHtml('w', now ? now.w : null, {step:5, min:0, max:800, def: prevLog ? prevLog.w : startWeight(r.ex.id), sub:'weight'}) +
       stepperHtml('reps', now ? now.reps : logDef.reps, {step:1, min:1, max:30, def:logDef.reps, sub:'reps'}) +
       stepperHtml('rpe', now ? now.rpe : logDef.rpe, {step:0.5, min:5, max:10, digits:1, def:logDef.rpe, sub:'how hard'}) +
-    '</div>' +
-    '<div class="hp-btn-row"><button class="hp-btn primary" data-role="load-save">Save set</button>' +
-      (logRec ? '<button class="hp-btn danger" data-role="load-clear">Delete</button>' : '') + '</div>';
+    '</div>';
+}
+export function logPanelInner(d, r, facts){
+  return '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</div>' + logBoxesHtml(d, r, facts) +
+    '<div class="acts"><button type="button" class="button" data-role="load-save">Save weight</button>' +
+      (facts.logRec ? '<button type="button" class="button" data-role="load-clear">Delete</button>' : '') + '</div>';
 }
 export const exerciseRowsHtml = (d, rows) => onDay(d.dateStr, ()=>rowsHtml(d, rows));
 function rowsHtml(d, rows){
@@ -211,7 +213,7 @@ function rowsHtml(d, rows){
             (r.checked ? '<span class="struck">' + esc(r.ex.name) + '</span>' : esc(r.ex.name)) + '</div>' +
           '<div class="hp-ex-meta"><span class="hp-ex-dose">' + esc(shownVol) + (trimmedFrom ? ' (trimmed from ' + esc(trimmedFrom) + ')' : '') + '</span> · ' + esc(r.ex.ben) + '</div>' +
           (r.orderNote ? tip(r.orderNote) : '') +
-          (facts.easedFor ? caution('Lighter for your limit: ' + esc(facts.easedFor)) : '') +
+          (facts.easedFor ? tip('Lighter for your limit: ' + esc(facts.easedFor)) : '') +
           (facts.warmUp ? caution(facts.warmUp) : '') +
           (facts.stop ? tip(esc(facts.stop)) : '') +
           (facts.stopThrow ? tip(esc(facts.stopThrow)) : '') +
@@ -258,6 +260,11 @@ export function wireExerciseRows(container, d, rows, rerender){
 // then it is a draft: a look at another page or a redraw keeps it, and another exercise in its place doesn't get it.
 let typed = null;   // { slotKey, save }
 let draft = null;   // { id, w, reps, rpe }
+let boxes = null;   // how to save the boxes of the player's page, changed or not
+export const hasDraft = (d, r) => !!draftFor(d.dateStr, r.slotKey, r.ex.id);
+export const dropDraft = () => { typed = draft = null; };
+// Saves them. Resolves to what takes the set back, or false without a weight.
+export const saveBoxes = async () => boxes ? boxes() : false;
 const draftFor = (dateStr, slotKey, exId) => draft && draft.id === [dateStr, slotKey, exId].join(' ') ? draft : null;
 // `rows` are the ones being ticked: a weight typed for another lift stays a draft. Resolves to what takes the set back.
 export async function saveTypedSet(rows){
@@ -269,7 +276,7 @@ export async function saveTypedSet(rows){
 // The taps inside an open part and a log panel.
 export function wirePanels(container, d, rows, rerender){
   const dateStr = d.dateStr;
-  typed = null;
+  typed = boxes = null;
   // The first tick or logged set freezes the day, so a schedule change made
   // mid-workout cannot rewrite the session you are in the middle of.
   const markStarted = ()=> freezeDay(d, rows, 'started');
@@ -286,16 +293,17 @@ export function wirePanels(container, d, rows, rerender){
     panel.onclick = (ev)=> ev.stopPropagation();
     const saveBtn = panel.querySelector('[data-role="load-save"]');
     // Only once there is a weight, so that a tap that saves nothing isn't felt as one that did.
-    const ready = ()=>{ if(saveBtn && state.w != null && !$('.tap-switch', saveBtn)) feelTap(saveBtn); };
+    const saver = saveBtn || (panel.dataset.saver && $(panel.dataset.saver)), ready = ()=>{ if(saver && state.w != null && !$('.tap-switch', saver)) feelTap(saver); };
     const save = async ()=>{
       if(state.w == null) return false;
       if(state.reps == null) state.reps = logDef.reps;
       const was = draft;
-      draft = null;
+      typed = draft = null;
       await markStarted();
       await logSet(dateStr, slotKey, exId, { w: Number(state.w), reps: Number(state.reps), rpe: Number(state.rpe == null ? logDef.rpe : state.rpe) });
       return async ()=>{ await logSet(dateStr, slotKey, exId, existing || null); draft = was; };
     };
+    if(panel.dataset.saver) boxes = save;
     wireSteppers(panel, state, ()=>{ typed = { slotKey, save }; draft = Object.assign({ id: [dateStr, slotKey, exId].join(' ') }, state); ready(); });
     if(kept) typed = { slotKey, save };
     ready();

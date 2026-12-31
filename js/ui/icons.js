@@ -23,10 +23,16 @@ export const levelMark = level => '<span class="level" aria-hidden="true">' + '<
 const DAY_ICONS = { event: 'trophy', taper: 'trending-down', recovery: 'battery-charging' };
 export const dayMark = status => status.isOff ? icon('zzz', 's') : DAY_ICONS[status.source] ? icon(DAY_ICONS[status.source], 's') : status.level ? levelMark(status.level) : '';
 
-// A safety note or a warning. The words are full-strength, whatever is around them.
+// A safety instruction: what to do, or not to do, so as not to get hurt or worse. Nothing else has the triangle.
+// The words are full-strength, whatever is around them.
 export const caution = html => '<div class="caution">' + icon('alert-triangle', 's') + '<div>' + html + '</div></div>';
 // Several of them, such as what to do about an illness. '' with none.
 export const cautionList = list => list.length ? caution('<ul class="hp-advice">' + list.map(t=>'<li>' + esc(t) + '</li>').join('') + '</ul>') : '';
+// Any other note: what the app changed, or news. The same words without the triangle.
+export const remark = html => '<div class="remark">' + icon('info-circle', 's') + '<div>' + html + '</div></div>';
+// One line of either kind, with a button for the reasons. Use whyLine in why.js, which also fills the sheet.
+export const lineWithInfo = (words, key, label, safety = false, mark = 'trending-down') => '<div class="' + (safety ? 'caution' : 'remark') + ' why-line">' + icon(safety ? 'alert-triangle' : mark, 's') + '<div><b>' + words + '</b></div>' +
+  '<button type="button" class="round" data-why="' + key + '" aria-haspopup="dialog" aria-label="Why: ' + label + '">' + icon('info-circle') + '</button></div>';
 const BANNER_ICONS = { caution: 'alert-triangle', info: 'info-circle', good: 'battery-charging' };
 export const banner = (kind, html) => '<div class="banner ' + kind + '">' + icon(BANNER_ICONS[kind]) + '<span>' + html + '</span></div>';
 

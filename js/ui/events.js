@@ -5,7 +5,7 @@ import { mainEventProblem, taperChoices } from '../engine/taper.js';
 import { events, saveEvents, saveSettings, setEvents, settings, todayStr } from '../storage/state.js';
 import { renderCalendar } from './calendar.js';
 import { $, $$, choose, toast } from './dom.js';
-import { caution, icon } from './icons.js';
+import { icon, remark } from './icons.js';
 import { watch } from './motion.js';
 import { renderDays } from './week.js';
 
@@ -22,7 +22,7 @@ function eventCard(ev){
       '<div class="hp-event-dates">' + formatShort(ev.start) + (ev.start!==ev.end ? ' – '+formatShort(ev.end) : '') +
         (days ? ' · rest up from ' + formatShort(addDays(ev.start, -days)) : '') + (ev.recoveryDays ? ' · recovery to ' + formatShort(recEnd) : '') +
         (ev.pointLength ? ' · avg point ' + ev.pointLength + 's' : '') + '</div>' +
-      (problem ? caution(esc(problem)) : '') +
+      (problem ? remark(esc(problem)) : '') +
       (ev.start > todayStr ? '<button class="hp-link-btn" data-main-event="' + esc(ev.id) + '">' + (main ? 'Make it a normal event' : 'Make it a main event') + '</button>' : '') +
     '</div>' +
     '<button class="hp-event-delete" data-id="' + esc(ev.id) + '" title="Delete event" aria-label="Delete ' + esc(ev.name) + '">' + icon('x') + '</button>' +

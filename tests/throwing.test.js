@@ -335,7 +335,8 @@ test('practice advice mentions the arm whenever a sore spot is above the hip', a
     const app = await open({ weeks: 10, ...(back ? { timeAway: { [MON]: { why: 'injured', days: 6 } } } : {}) });
     await app.setGame(MON, HIGH);
     await app.checkIn(MON, answers);
-    assert.match(app.call('practiceAdvice', day(await app.openWeek(MON), MON)), /^Practice or game today: .*No hucks or pulls, and stop throwing if your shoulder or elbow hurts\.$/);
+    assert.match(app.call('practiceAdvice', day(await app.openWeek(MON), MON)), /^Practice today: .*no hucks or pulls\. Stop throwing if your shoulder or elbow hurts\./i);
+    assert.match(app.call('practiceNotes', day(await app.openWeek(MON), MON))[0].does, /no hucks or pulls\. Stop throwing if your shoulder or elbow hurts\.$/i, 'always in sight');
   }
 });
 

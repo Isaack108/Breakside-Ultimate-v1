@@ -6,31 +6,31 @@ import {
   saveEvents, todayStr
 } from '../storage/state.js';
 import { getEffectiveStatus } from '../engine/calendar.js';
-import { practiceAdvice } from '../engine/check-in.js';
+import { practiceNotes } from '../engine/check-in.js';
 import { goalLimits, goalOn, GOALS } from '../engine/goals.js';
 import { tookHardNote } from '../engine/hard-days.js';
 import { LAST_LIFT_DAY } from '../engine/taper.js';
 import { effortDrops, onBarbells } from '../engine/lifting.js';
-import { changesDay, hasUpperSpot, lowWeeksNote } from '../engine/readiness.js';
+import { changesDay, hasUpperSpot, lowWeeksAdvice, lowWeeksNote } from '../engine/readiness.js';
 import { seasonNow } from '../engine/season.js';
-import { tookThrowsNote } from '../engine/throwing.js';
-import { returnNotes } from '../engine/time-away.js';
+import { throwsWait, tookThrowsNote } from '../engine/throwing.js';
 import { readinessEffectText } from '../engine/volume.js';
 import { annotateRows, changeDay, loadWeekData } from '../engine/week.js';
 import { $, $$, choose, root, toast } from './dom.js';
-import { celebrate } from './day-end.js';
+import { celebrate, restComesFirst } from './day-end.js';
 import { dayStateButton, dayStateHtml, openDayState, wireDayStates } from './day-state.js';
 import { refreshExercise } from './exercise-sheet.js';
-import { banner, caution, icon, levelMark, pillarIcon } from './icons.js';
-import { limitsBannerHtml } from './limits.js';
+import { banner, caution, icon, levelMark, pillarIcon, remark } from './icons.js';
 import { fold, glideTo, watch } from './motion.js';
 import { activePanel, showTab } from './panels.js';
-import { renderReadinessModal } from './readiness.js';
+import { checkRest } from './player.js';
+import { adviceHtml, openCheckIn } from './readiness.js';
 import { inSeasonNote, postSeasonNote, seasonSource } from './season.js';
 import { isSwapped, openSubstitute } from './substitute.js';
+import { returnHtml } from './time-away.js';
 import { showDay } from './today.js';
 import {
-  openDay, setOpenDay, setOpenLoadSlotKey, setOpenReadinessDate,
+  openDay, setOpenDay, setOpenLoadSlotKey,
   setWeekAnchor, weekAnchor
 } from './view.js';
 import {
@@ -197,13 +197,13 @@ export async function renderDays(){
     'Lifts stop ' + LAST_LIFT_DAY + ' days before. Ask your captain to shorten practice, and don\'t add sessions.');
   if(post) phaseBanner += banner('info', postSeasonNote());
   if(missedInfo.missed >= 2 && !post && !deload){
-    phaseBanner += banner('caution', '<b>' + missedInfo.missed + ' missed sessions, counting this week and the two before it</b> — ' +
+    phaseBanner += banner('info', '<b>' + missedInfo.missed + ' missed sessions, counting this week and the two before it</b> — ' +
       (missedInfo.cut ? 'this week is smaller, so you don\'t jump back into work you haven\'t built up to. '
         : 'this week stays the same size, but missing more can make it smaller. ') +
       'If you did train, tick that day late. If you meant to rest, mark it off.');
   }
-  if(week.lowWeeks) phaseBanner += banner('caution', lowWeeksNote(week.lowWeeks));
-  $('#hp-phase-banner').innerHTML = limitsBannerHtml() + phaseBanner;
+  if(week.lowWeeks) phaseBanner += banner('info', lowWeeksNote(week.lowWeeks)) + (lowWeeksAdvice(week.lowWeeks) ? banner('caution', lowWeeksAdvice(week.lowWeeks)) : '');
+  $('#hp-phase-banner').innerHTML = phaseBanner;
 
   const unplacedTotal = unplaced.orange + unplaced.red + unplaced.blue + unplaced.skill;
   if(isRecoveryWeek){
@@ -217,7 +217,7 @@ export async function renderDays(){
       'fitting it in would have meant stacking hard days (lifting the day before sprints or back-to-back lifts), an oversized session or a third conditioning day. ' +
       'Your minimum lifts and speed session are kept; fresher sessions beat a little extra work.');
   } else if(heavyWeek && !post){
-    $('#hp-heavy-warning').innerHTML = banner('caution', '<b>Heavy game week</b> — only ' + openDayCount + ' day' +
+    $('#hp-heavy-warning').innerHTML = banner('info', '<b>Heavy game week</b> — only ' + openDayCount + ' day' +
       (openDayCount===1?'':'s') + ' left with no game/practice/event on it.' +
       (unplacedTotal>0 ? ' Some work did not fit and was left out; the lifts and speed work that fit are kept short and placed as far from your games as the week allows.' : '') +
       ' Do less this week — recovery matters more right now than finishing everything.');
@@ -249,7 +249,7 @@ export async function renderDays(){
 
     const pct = tally.total ? Math.round(100*tally.done/tally.total) : 0;
     const note = dayNoteText(d);
-    const readinessLogged = !!(readinessCache[d.dateStr] && readinessCache[d.dateStr].logged);
+    const readinessLogged = !!(readinessCache[d.dateStr] && readinessCache[d.dateStr].logged), advice = readinessLogged ? adviceHtml(readinessCache[d.dateStr]) : '';
     const hasSubstitution = isSwapped(d.dateStr);
 
     dayEl.innerHTML =
@@ -259,34 +259,36 @@ export async function renderDays(){
         '<div class="hp-day-caret turns">' + icon('chevron-right') + '</div>' +
         '<div class="hp-day-chips">' + dayChipsHtml(d, true) + '</div>' +
         '<div class="hp-status-btns">' +
-          '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + icon(readinessLogged ? 'check' : 'activity') + '</button>' +
+          '<button class="hp-readiness-btn' + (readinessLogged?' logged':'') + '" id="check-in-' + d.dateStr + '" data-role="readiness" title="Check-in: how you feel and how sore you are" aria-label="' + (readinessLogged ? 'Edit check-in' : 'Log check-in') + ' for ' + dateLabel + '">' + icon(readinessLogged ? 'check' : 'activity') + '</button>' +
           '<button class="hp-status-btn' + (hasSubstitution?' substituted':'') + '" data-role="substitute-day" title="No gym, no field, or something hurts? Change this day" aria-label="No gym, no field, or something hurts? Change ' + dateLabel + '">' + icon('arrows-exchange') + '</button>' +
           dayStateButton(d.dateStr, dateLabel) +
         '</div>' +
       '</div>' +
+      // When not to train. Today's shows on a closed day too: the check-in's sheet closes with the last answer.
+      (isToday && advice ? '<div class="hp-day-advice">' + advice + '</div>' : '') +
       '<div class="hp-day-body" data-fold="' + d.dateStr + '">' +
+        (isToday ? '' : advice) +
         (note ? '<div class="hp-day-note">' + esc(note) + '</div>' : '') +
-        (changesDay(d) || hasUpperSpot(d) ? caution((d.readinessScale.source === 'back' ? 'This is ' : 'The check-in made this ') +
+        (changesDay(d) || hasUpperSpot(d) ? remark((d.readinessScale.source === 'back' ? 'This is ' : 'The check-in made this ') +
           readinessEffectText(d.readinessScale) + '. ' + esc(d.readinessScale.note)) : '') +
-        returnNotes(d.back).map(n=>caution(esc(n))).join('') +
-        (practiceAdvice(d) ? caution('<b>' + practiceAdvice(d) + '</b>') : '') +
-        (tookHardNote(d) ? caution(tookHardNote(d)) : '') +
-        (tookThrowsNote(d) ? caution(tookThrowsNote(d)) : '') +
+        returnHtml(d.back) +
+        practiceNotes(d, d.dateStr === todayStr && restComesFirst(d)).map(n=>(n.safety ? caution : remark)('<b>' + [n.does, n.more].filter(Boolean).join(' ') + '</b>')).join('') +
+        (tookHardNote(d) ? remark(tookHardNote(d)) : '') +
+        (tookThrowsNote(d) ? (throwsWait(d) ? caution : remark)(tookThrowsNote(d)) : '') +
         exerciseRowsHtml(d, rows) +
         '<button class="hp-link-btn" data-role="open-day">Open this day</button>' +
       '</div>';
 
     dayEl.querySelector('[data-role="substitute-day"]').onclick = (ev)=>{
       ev.stopPropagation();
-      openSubstitute(d, ()=>{ setOpenReadinessDate(d.dateStr); renderReadinessModal(); });
+      openSubstitute(d);
     };
     dayEl.querySelector('[data-role="day-state"]').onclick = (ev)=>{ ev.stopPropagation(); openDayState(d.dateStr, renderDays); };
     dayEl.querySelector('[data-role="readiness"]').onclick = (ev)=>{
       ev.stopPropagation();
       // Same rule as the Today tab: a check-in describes a morning that has happened.
       if(d.dateStr > todayStr){ toast('Check-in opens on the day.', 'warn'); return; }
-      setOpenReadinessDate(d.dateStr);
-      renderReadinessModal();
+      openCheckIn(d.dateStr);
     };
     dayEl.querySelector('[data-role="open-day"]').onclick = (ev)=>{
       ev.stopPropagation();
@@ -321,6 +323,7 @@ export async function renderDays(){
   const today = days.find(d=>d.dateStr === todayStr);
   if(today) celebrate(el, today, rowsByDate[todayStr]);
   play();
+  await checkRest();
 }
 export function scrollToToday(smooth){
   const target = root.querySelector('.hp-day[data-date="' + todayStr + '"]');

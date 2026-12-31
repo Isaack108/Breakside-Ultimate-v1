@@ -107,9 +107,10 @@ export function lowWeeksBefore(mondayStr){
 }
 export function lowWeeksNote(weeks){
   if(!weeks) return '';
-  return 'At least half of the last 14 days were Lighter or Easy, so conditioning is halved this week.' + (weeks < LOW_WEEKS_MAX ? ''
-    : ' This is the third week running. If you still feel sore or run down, see a clinician.');
+  return 'At least half of the last 14 days were Lighter or Easy, so conditioning is halved this week.' + (weeks < LOW_WEEKS_MAX ? '' : ' This is the third week running.');
 }
+// What to do about it, once it has gone on for long enough.
+export const lowWeeksAdvice = weeks => (weeks || 0) < LOW_WEEKS_MAX ? '' : 'If you still feel sore or run down, see a clinician.';
 // Build-up runs stand in for speed after two speed days in a row were trimmed or lost to a
 // sore spot.
 export const BUILD_UPS = 'r23';

@@ -51,7 +51,14 @@ button, input, select, textarea { font-family:inherit; }
   padding:var(--space-2) var(--space-4); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
   font-weight:600; font-size:var(--text-m); line-height:1.25; cursor:pointer; }
 .button.main { min-height:60px; width:100%; font-size:var(--text-l); }
+/* The main button when there is nothing to do but wait, and one of two answers that are equally good */
 .button.main, .button.do, .hp-btn.primary, .hp-event-add-btn, .hp-modal-foot button.save { background:var(--accent); color:var(--on-accent); }
+.button.main.calm { background:var(--raised); color:var(--ink); }
+/* Everything else to tap on Today and in the workout: one size, one look, side by side */
+.changes .hp-state-btn { padding:0 var(--space-4); font-size:var(--text-m); }
+.changes .row .main { min-width:0; }
+.acts { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+#rest-sound .acts { align-items:center; margin:var(--space-4) 0; }
 .button.plain, .hp-btn.danger, .hp-modal-foot button.cancel, .hp-reset button { background:transparent; box-shadow:inset 0 0 0 1px var(--edge); }
 .button:active, .hp-btn:active, .hp-preset-btn:active, .hp-modal-foot button:active, .hp-event-add-btn:active, .hp-reset button:active, .hp-week-nav-btn:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 /* Disabled is an outline with quiet text, never see-through */
@@ -82,6 +89,10 @@ a { color:var(--accent); }
 .notice > .row .icon { transition:transform var(--slow) var(--ease); }
 .notice > .row[aria-expanded="true"] .icon { transform:rotate(180deg); }
 .notice-body { background:var(--bg); padding-bottom:var(--space-4); font-size:var(--text-s); line-height:1.5; }
+/* A question that fits on one line, with its answer beside it */
+.prompt { display:flex; align-items:center; gap:0 var(--space-3); min-height:var(--tap); font-size:var(--text-s); }
+.prompt > * { background:var(--bg); }
+.prompt > .round { margin-left:auto; margin-right:calc(-1 * var(--space-3)); }
 .notice-body p { margin:0 0 var(--space-3); color:var(--ink); }
 
 /* ---------- choices ---------- */
@@ -153,7 +164,14 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .row.tap .quiet { font-size:var(--text-m); text-align:right; }
 .row.tap .icon { color:var(--dim); }
 .row.tap:active { background:var(--surface); }
-:is(.inside, .sheet) .row.tap:active { background:var(--raised); }
+:is(.inside, .sheet, .status) .row.tap:active { background:var(--raised); }
+/* How the player and the day are: one card, whose rows all have the icon, the name, a short value and the arrow in the
+   same places. Built by status-card.js. A row grows only when a phone's larger text needs a second line */
+.status { padding:0; overflow:hidden; }
+.status > .row.tap { min-height:var(--tap); padding:var(--space-1) var(--space-3) var(--space-1) var(--space-4); }
+.status .main { flex:none; max-width:60%; }
+.status .quiet { flex:1; min-width:0; }
+@media (max-width:359px) { .row.tap .quiet { font-size:var(--text-s); } }
 
 /* ---------- the frame: header, tabs and pages ---------- */
 .top { position:relative; z-index:11; display:flex; align-items:center; gap:var(--space-2); min-height:var(--tap); margin-bottom:var(--space-4); }
@@ -201,8 +219,16 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* ---------- notes ---------- */
 /* A warning or a safety note: always --ink, with the triangle, and never under --text-s */
 .caution { display:flex; align-items:flex-start; gap:var(--space-2); color:var(--ink); font-size:var(--text-s); line-height:1.5; text-wrap:pretty; }
-.caution > div { min-width:0; }
-.caution .icon { margin-top:1px; }
+/* Any other note. The triangle is only for safety, so this has the info circle */
+.remark { display:flex; align-items:flex-start; gap:var(--space-2); color:var(--ink); font-size:var(--text-s); line-height:1.5; text-wrap:pretty; }
+:is(.caution, .remark) > div { min-width:0; }
+:is(.caution, .remark) > .icon { margin-top:2px; }
+.remark > .icon { color:var(--dim); }
+/* One line, with the reasons behind its info button */
+.why-line { align-items:center; min-height:var(--tap); }
+.why-line > .icon { margin-top:0; }
+.why-line b { font-weight:600; }
+.why-line > .round { flex:none; margin-left:calc(-1 * var(--space-2)); }
 /* The same, or news, in a box across the screen. The icon says which */
 .banner { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-3) var(--space-4); margin-bottom:var(--space-3); border-radius:var(--radius-m); background:var(--surface); color:var(--ink); font-size:var(--text-s); line-height:1.5; }
 .banner > span { flex:1; min-width:0; }
@@ -236,12 +262,13 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .sheet-body { flex:1 1 auto; min-height:0; padding:var(--space-2) var(--space-5) var(--space-6); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .sheet-body > * + * { margin-top:var(--space-6); }
 .sheet-body p { margin:var(--space-1) 0 0; line-height:1.5; }
+#why-sheet p + p { margin-top:var(--space-3); }
 .sheet-body p .pillar { display:inline; }   /* it starts a sentence */
 .sheet-body p .pillar .icon { margin-right:var(--space-1); }
 .sheet-foot { position:relative; flex:none; display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-2); padding:var(--space-3) var(--space-5) var(--space-3); border-top:1px solid var(--line); }
 .sheet-foot::before { content:''; position:absolute; left:0; right:0; bottom:calc(100% + 1px); height:var(--space-6); background:linear-gradient(to top, var(--surface), transparent); pointer-events:none; }   /* there is more above */
 .sheet-foot > .heading { width:100%; }
-.sheet-foot > .button { flex:1 1 auto; }
+.sheet-foot > .button { flex:1 1 auto; white-space:normal; }
 @media (max-width:560px) { .sheet-head::before { content:''; position:absolute; left:calc(50% - 18px); top:var(--space-2); width:36px; height:4px; border-radius:var(--radius-pill); background:var(--edge); } }
 
 /* ---------- an exercise's sheet ---------- */
@@ -274,29 +301,38 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .day-title.long { font-size:var(--display-m); }
 .day-when { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--space-4); max-width:calc(100% - var(--space-8) - var(--space-4)); }
 .day-when .link { position:relative; z-index:1; }
-.day-line { max-width:230px; margin:var(--space-3) 0 var(--space-3); color:var(--dim); line-height:1.4; }
-.day-line b { color:var(--ink); font-weight:600; }
+.day-line { width:fit-content; max-width:calc(100% - var(--space-8)); margin:var(--space-2) 0; color:var(--dim); line-height:1.4; }
+.day-line p { margin:0; }
+.day-size.tall + p { margin-top:calc(-1 * var(--space-2)); }   /* the level's tap area reaches below its words */
+@media (max-width:359px) { .day-line { max-width:none; } .day-size > div > *, .level-link { font-size:var(--text-s); } }
+/* "About 55 min · Lighter day". Each has its dot in front, and the box cuts off the one that starts a line */
+.day-size { overflow:hidden; }
+.day-size > div { display:flex; flex-wrap:wrap; align-items:center; margin-left:calc(-1 * var(--space-5)); }
+.day-size > div > * { position:relative; display:inline-flex; align-items:center; padding:0 0 0 var(--space-5); font-weight:600; }
+.day-size > div > *::before { content:''; position:absolute; left:var(--space-2); top:calc(50% - 2px); width:4px; height:4px; border-radius:50%; background:var(--dim); }
+.day-size b { color:var(--ink); }
+.level-link { min-height:var(--tap); gap:var(--space-1); border:0; background:none; color:var(--ink); font-size:var(--text-m); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.level-link .icon { color:var(--dim); }
+.level-link:active { color:var(--accent); }
 /* The path stops short of words and buttons */
 .day-acts > .button, .day-acts > .link, .day-line { box-shadow:0 0 0 var(--space-2) var(--bg); background-clip:padding-box; }
 .day-line, .day-acts > .link { background:var(--bg); }
 .day-acts { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2) var(--space-4); }
 .day-acts > .button.plain { background:var(--bg); box-shadow:inset 0 0 0 1px var(--edge), 0 0 0 var(--space-2) var(--bg); }
-/* The check-in: one question, and what can be answered */
-.ask-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); min-height:var(--tap); margin-top:calc(-1 * var(--space-3)); }
-.ask-head h3 { margin:0; font-weight:600; font-size:var(--text-m); outline-offset:var(--space-1); }
-.ask-head .link, .ask > .link { padding:0 var(--space-3); margin:0 calc(-1 * var(--space-3)); }
-.ask > .link { margin-bottom:calc(-1 * var(--space-3)); }
-/* Below the answers, so that they stay where the last ones were */
-.so-far { margin:var(--space-3) 0 0; font-size:var(--text-s); line-height:1.5; }
 .day-note { color:var(--ink); font-size:var(--text-s); line-height:1.5; }
 .day-facts { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); }
 .day-acts > .quiet { width:fit-content; margin:0; font-size:var(--text-s); }
 .day-note, .day-facts, .day-safety, .day-acts > .quiet { background:var(--bg); }
 /* No loose dots of the path between one note and the next */
 .day-note, .day-facts, .day-safety { box-shadow:0 0 0 var(--space-4) var(--bg); }
-.day-safety .urgent { margin-bottom:var(--space-2); font-weight:600; }
-.day-safety > .caution + .caution { margin-top:var(--space-2); }
-.day-safety > .banner:last-child { margin-bottom:0; }
+/* The triangle is under the status card's icons, and the words under its labels */
+.day-safety { padding-left:var(--space-4); }
+.day-safety .caution, .day-safety .remark { gap:var(--space-4); }
+.urgent { font-weight:600; }
+.day-safety > :is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
+.day-safety > .why-line + .why-line { margin-top:0; }
+/* In You: what the player is working around */
+.limits-list { margin:0; padding:0 var(--space-3) var(--space-3) var(--space-5); line-height:1.6; }
 
 /* On the narrowest phones a smaller disc leaves the title its room */
 @media (max-width:359px) {
@@ -310,8 +346,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .stop::before { content:''; position:absolute; left:15px; top:0; bottom:0; z-index:-1; width:3px; background:radial-gradient(circle, var(--path) 1.4px, transparent 1.6px) 0 0 / 3px 9px; }
 .stop.done::before { background:var(--accent); }
 .stop:first-child::before { top:var(--space-7); }
-.line { position:relative; display:flex; align-items:center; min-height:64px; }
-.node { position:absolute; left:calc(-1 * (var(--space-7) + var(--space-5))); top:calc(50% - 16px); width:32px; height:32px; border-radius:50%; background:var(--bg); }
+.line { position:relative; display:flex; align-items:flex-start; min-height:64px; }
+.node { position:absolute; left:calc(-1 * (var(--space-7) + var(--space-5))); top:var(--space-4); width:32px; height:32px; border-radius:50%; background:var(--bg); }
 /* A stop that isn't the app's to tick: the practice itself, or the next session. Its edge is dashed, because there
    is nothing to tap */
 .mark .node { display:flex; align-items:center; justify-content:center; border:2px dashed var(--edge); color:var(--dim); }
@@ -324,39 +360,64 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .stop.after .line-name b { font-weight:400; }
 .node .next-ring { border-radius:50%; }
 .node .tap-switch { inset:calc((32px - var(--tap)) / 2 - 2px); }
-.line-open { display:flex; flex:1; align-items:center; justify-content:space-between; gap:var(--space-3); min-width:0; min-height:64px; padding:var(--space-2) 0; border:0; background:none; color:var(--ink); font-size:var(--text-m); line-height:1.3; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+/* The name and one smaller line under it, and in its own column the number with its unit under that. The first lines of
+   both stand on one line, and so do the second ones. A long name wraps in its own column */
+.line-open { display:grid; grid-template-columns:minmax(0, 1fr); flex:1; align-items:baseline; align-content:start; gap:0 var(--space-3); min-width:0; min-height:64px; padding:var(--space-3) 0; border:0; background:none; color:var(--ink); font-size:var(--text-m); line-height:1.3; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .line-name { min-width:0; overflow-wrap:break-word; }
 .line-name b { display:block; font-weight:600; }
 .line-name .quiet { display:block; font-size:var(--text-s); }
-.line-open .number { flex:none; white-space:nowrap; }
+.line-open:has(> .number), .row:has(> .number) { grid-template-columns:minmax(0, 1fr) var(--dose); }
+.row:has(> .number) { display:grid; align-items:baseline; gap:0 var(--space-3); }
+:is(.line-open, .row) > .number { text-align:right; white-space:nowrap; }
+:is(.line-open, .row) > .number small { display:block; margin:0; font-size:var(--text-s); line-height:1.3; }
 .line-open:active b { color:var(--accent); }
-.done > .line .line-name b, .done > .line .number { color:var(--dim); }
-.line:has(+ .line-notes:not(:empty)), .line:has(+ .line-notes:not(:empty)) .line-open { min-height:52px; }
-.line-notes:not(:empty) { margin-top:calc(-1 * var(--space-1)); padding-bottom:var(--space-3); }
+/* Without a number there is nothing to stand on one line with */
+.mark .line-name, .line-open:not(:has(> .number)) { padding-top:var(--space-5); }
+.line > .link { align-self:center; }
+.done > .line .line-name b, :is(.done, .after) > .line .number { color:var(--dim); }
+.line:has(+ .line-notes:not(:empty)), .line:has(+ .line-notes:not(:empty)) .line-open { min-height:0; }
+.line-notes:not(:empty) { margin-top:calc(-1 * var(--space-2)); padding-bottom:var(--space-3); }
 .line-notes > * { margin:0 0 var(--space-1); }
-.line-notes .caution + .caution { margin-top:0; }
+.line-notes :is(.caution, .remark) + :is(.caution, .remark) { margin-top:0; }
 .inside { margin-bottom:var(--space-4); padding:var(--space-4); border-radius:var(--radius-m); background:var(--surface); }
+/* The boxes to type in, then what to do with them */
+.inside .acts, .sheet-body .acts { margin-top:var(--space-4); }
+.inside > .acts:first-child { margin-top:0; }
 .inside > p { margin:0 0 var(--space-4); font-size:var(--text-s); line-height:1.5; }
-.inside > div + div { margin-top:var(--space-5); }
+.inside > div + div { margin-top:var(--space-2); }
 .drill { border-top:1px solid var(--line); }
 .drill .line { gap:var(--space-3); }
-#day-parts ~ .day-all, #day-parts ~ .part { margin-top:var(--space-4); }
-/* The one teal button is the main one */
-.inside .hp-btn.primary, .sheet-body .hp-btn.primary { background:var(--raised); color:var(--ink); }
-:is(.inside, .sheet-body) .hp-rest-start > button { min-width:0; padding:0 var(--space-3); font-size:var(--text-s); }
+.drill .tick { margin-top:var(--space-4); }
+/* On Today its tick stands under the parts' icons, so that every name on the list starts at the same edge */
+.stop .drill { position:relative; border-top:0; }
+.stop .drill .tick { position:absolute; left:calc(-1 * (var(--space-7) + var(--space-4))); }
+.stop .drill .tick:not([aria-checked="true"]) { background:var(--bg); }
+.stop .drill .line-notes { padding-left:0; }
+/* Under the name, not under its tick */
+.drill .line-notes { padding-left:calc(var(--space-6) + var(--space-3)); }
+#day-parts ~ .part { margin-top:var(--space-4); }
 /* The way to its sheet is the last thing in an open part */
 .inside > .row { margin-bottom:calc(-1 * var(--space-3)); }
 .inside > div + .row { margin-top:var(--space-2); border-top:1px solid var(--line); }
 .inside > .row:first-child { margin-top:calc(-1 * var(--space-3)); }
 .inside > .row .quiet { display:block; font-size:var(--text-s); text-align:left; }
 .day-effort label { display:block; margin-bottom:var(--space-2); font-size:var(--text-s); }
+.hurts-later { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); margin-top:var(--space-4); }
 .day-more { margin-top:var(--space-6); border-top:1px solid var(--line); }
-.day-more > .part:not(:last-child) { border-bottom:1px solid var(--line); }
 .day-more .row { min-height:56px; }
-.day-more > .part > .tap > .main { white-space:nowrap; }
+.day-more:empty { display:none; }
 .day-more > .row > .quiet { font-size:var(--text-m); text-align:right; }
 .day-more .main .quiet { display:block; font-weight:400; }
-.changes { margin-bottom:var(--space-4); padding:0 var(--space-4); }
+/* In the check-in: not one of the answers above it */
+.check-in-limits { margin:var(--space-4) 0; padding-top:var(--space-4); border-top:1px solid var(--line); }
+.check-in-limits > .button { width:100%; }
+/* The day ahead. Smaller and quieter than today's work, and without its path */
+.preview { margin-top:var(--space-6); padding:var(--space-4); }
+.preview p, .preview h3 { margin:0; }
+.preview .quiet { font-size:var(--text-s); }
+.preview-when { font-weight:600; }
+.preview-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
+.preview-marks { display:flex; flex:none; align-items:center; gap:var(--space-2); color:var(--dim); }
 
 /* Holds the main button in reach above the tabs. What scrolls under it fades into the page */
 .dock { position:sticky; bottom:0; z-index:5; max-width:560px; margin:var(--space-4) auto 0; padding:var(--space-6) 0 calc(var(--space-3) + env(safe-area-inset-bottom)); background:linear-gradient(transparent, var(--bg) var(--space-6)); pointer-events:none; }
@@ -366,8 +427,10 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .dock.even { display:flex; gap:var(--space-2); }
 .dock.even .button { flex:1; padding:0 var(--space-2); background:var(--raised); color:var(--ink); font-size:var(--text-m); }
 @media (max-width:560px) { .dock { bottom:calc(61px + env(safe-area-inset-bottom)); margin-bottom:calc(-1 * var(--space-8)); padding-bottom:var(--space-3); } }
-/* The rest timer takes its place */
-#husky-root:has(.hp-rest-bar.show) .dock { visibility:hidden; }
+/* The rest timer goes above the button, which is the way back to the exercise it is for */
+#husky-root:has(#panel-day.active .dock .button) .hp-rest-bar { bottom:calc(60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); }
+#husky-root:has(.hp-rest-bar.show) #panel-day .dock { margin-top:calc(2 * var(--space-8)); }
+@media (max-width:560px) { #husky-root:has(#panel-day.active .dock .button) .hp-rest-bar { bottom:calc(61px + 60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); } }
 
 /* ---------- the session player ---------- */
 /* One exercise over the whole screen, readable at arm's length. The header and the tabs make room */
@@ -408,21 +471,44 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* Quieter than what keeps the player safe */
 .player-cue { color:var(--dim); font-size:var(--text-m); line-height:1.5; }
 .player-size { margin:0; color:var(--dim); font-size:var(--text-l); }
-/* The boxes come before what they are for, so that *Save set* is in sight above the button */
-.player [data-load-panel] { display:flex; flex-direction:column; }
-.player [data-load-panel] > .hp-swap-hint { order:1; padding-top:var(--space-3); }
-.player-more { display:flex; gap:var(--space-6); }
-.player-more .link { min-width:var(--tap); font-size:var(--text-m); text-align:left; }
-.player .inside { margin-bottom:0; }
-.player .inside > :last-child > .hp-rest-start { margin-bottom:0; }
 .player .dock { bottom:0; width:100%; margin:0; padding-bottom:calc(var(--space-1) + env(safe-area-inset-bottom)); }
+/* A mark for each set, which fills once it is done. The ones a range can do without have a dashed edge */
+.player-sets { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-2) var(--space-3); }
+.player-sets > b { font-weight:600; font-size:var(--text-l); }
+.player-sets > span { font-size:var(--text-l); }
+.set-marks { display:flex; flex:1 0 100%; gap:var(--space-2); }
+.set-mark { position:relative; flex:1; height:var(--space-3); overflow:hidden; border-radius:var(--radius-pill); box-shadow:inset 0 0 0 1px var(--edge); }
+.set-mark.extra { border:1px dashed var(--edge); box-shadow:none; }
+.set-mark.next { box-shadow:inset 0 0 0 2px var(--accent); }
+.set-mark.extra.next { border:2px dashed var(--accent); box-shadow:none; }
+.set-mark i { position:absolute; left:0; top:0; bottom:0; border-radius:var(--radius-pill); background:var(--accent); }
+/* The rest: the disc from above, emptying, with the time in it */
+.player-rest { padding:var(--space-2) 0; }
+.rest-big { position:relative; width:240px; height:240px; margin:0 auto; }
+.rest-big svg { width:100%; height:100%; transform:rotate(-90deg); fill:none; }
+.rest-big .rim { stroke:var(--edge); stroke-width:2; }
+.rest-big .left { stroke:var(--accent); stroke-width:34; stroke-dasharray:1; transition:stroke-dashoffset var(--slow) linear; }
+.rest-big .groove { stroke:var(--bg); stroke-width:2; }
+/* Over: the whole disc is teal until the next set is done, so that a glance across the gym is enough */
+.rest-big.over { border-radius:50%; background:var(--accent); color:var(--on-accent); box-shadow:inset 0 0 0 18px var(--accent), inset 0 0 0 20px var(--accent-deep), inset 0 0 0 30px var(--accent), inset 0 0 0 32px var(--accent-deep); }
+.rest-big > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:var(--display-l); line-height:1; }
+/* The disc is the timer here, so the bar waits until it is out of sight */
+/* One teal thing at a time: for as long as the bar says Go, it is that */
+#husky-root:has(.hp-rest-bar.show.done) .dock .button.main { background:var(--raised); color:var(--ink); }
+#husky-root:has(#panel-player.active .rest-big:not(.over)) .hp-rest-bar { display:none; transition:translate var(--slow) var(--ease); }
+/* Over without a sound: the whole screen says so */
+.cover { position:fixed; inset:0; z-index:2000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-5); padding:var(--space-6); background:var(--accent); color:var(--on-accent); text-align:center; }
+.cover b { font-family:var(--font-display); font-weight:900; font-size:var(--display-xl); line-height:0.8; }
+.cover span { font-weight:600; font-size:var(--text-l); }
+/* What was lifted */
+.player-log .hp-load-grid > .grow { flex:1 0 100%; }
+.player-log > * + * { margin-top:var(--space-4); }
+.player-log > p { margin-bottom:0; color:var(--dim); line-height:1.5; }
 .player-ways { display:flex; margin-top:var(--space-1); align-items:center; justify-content:center; gap:var(--space-6); }
 .player-ways .link { min-width:0; font-size:var(--text-m); line-height:1.25; pointer-events:auto; }
-.player-ways .link.plain { flex:none; }
 /* The rest timer goes above the button here, so that *Something hurts?* is never covered */
-#husky-root:has(#panel-player.active):has(.hp-rest-bar.show) .dock { visibility:visible; }
 #husky-root:has(#panel-player.active) .hp-rest-bar { bottom:calc(60px + var(--tap) + var(--space-5) + env(safe-area-inset-bottom)); }
-#husky-root:has(#panel-player.active):has(.hp-rest-bar.show) .player-page { padding-bottom:calc(2 * var(--space-8)); }
+#husky-root:has(#panel-player.active):has(.hp-rest-bar.show) .player-page:not(:has(.rest-big:not(.over))) { padding-bottom:calc(2 * var(--space-8)); }
 /* The whole workout, in a sheet */
 .sheet .node { display:flex; align-items:center; justify-content:center; border:2px solid var(--edge); background:var(--surface); }
 .sheet .node.here { border-color:var(--accent); }
@@ -461,6 +547,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 @keyframes slide-in { from { opacity:0; transform:translateX(32px); } to { opacity:1; transform:none; } }
 @keyframes spring-up { from { transform:scale(0.2); } to { transform:scale(1); } }
 @keyframes ring-out { from { box-shadow:0 0 0 0 var(--accent); } to { box-shadow:0 0 0 10px transparent; } }
+@keyframes light-up { 0% { opacity:0; } 12% { opacity:1; } 45% { opacity:1; } 100% { opacity:0; } }
 @keyframes strike { from { background-size:0 2px; } to { background-size:100% 2px; } }
 @keyframes draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
 @keyframes turn-open { from { transform:rotate(0); } to { transform:rotate(90deg); } }
@@ -472,11 +559,12 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .just-ticked .tick > .icon, .just-ticked .hp-checkbox > .icon { animation:spring-up var(--slow) var(--spring); }
 .just-ticked .tick, .just-ticked .hp-checkbox { animation:ring-out var(--glide) var(--ease); }
 .just-ticked .struck { animation:strike var(--slow) var(--ease); }
-.just-swapped .hp-ex-info, .sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .just-swapped > .day-acts > *, .just-swapped > .ask > *, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
+.just-swapped .hp-ex-info, .sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .status > .just-swapped > .quiet, .level-link.just-swapped, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
 .just-opened > * > .turns, .just-opened > .turns { animation:turn-open var(--slow) var(--ease); }
 .just-closed > * > .turns, .just-closed > .turns { animation:turn-shut var(--slow) var(--ease); }
 .flying .day-end-disc { animation:across var(--flight) linear; }
 .flying .day-end-disc > span { animation:climb var(--flight) linear; }
 .flying .day-end-trail { animation:trail var(--flight) linear; }
 .flying .day-end-number { transform-origin:0 100%; animation:spring-up var(--glide) var(--spring); }
+.flash { position:fixed; inset:0; z-index:2000; background:var(--accent); pointer-events:none; animation:light-up var(--flight) linear both; }
 .arriving polyline { stroke-dasharray:1; animation:draw var(--glide) var(--ease); }

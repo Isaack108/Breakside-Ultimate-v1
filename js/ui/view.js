@@ -15,12 +15,10 @@ export function setOpenPart(v){ openPart = v; }
 // The question open in Today's notice line.
 export let openNotice = null;
 export function setOpenNotice(v){ openNotice = v; }
-export let changeOpen = false;
-export function setChangeOpen(v){ changeOpen = v; }
 // In the player: { date, key }, the day and the page. Null until a page is chosen, and then it is the first one left.
 export let playerAt = null;
 export function setPlayerAt(v){ playerAt = v; }
-export function closePanels(){ openLoadSlotKey = openPart = null; changeOpen = false; }
+export function closePanels(){ openLoadSlotKey = openPart = null; }
 export let openReadinessDate = null;
 export function setOpenReadinessDate(v){ openReadinessDate = v; }
 export let calMonthAnchor = todayStr.slice(0,7) + '-01';

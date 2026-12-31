@@ -99,7 +99,7 @@ export function openDayState(dateStr, done){
   const close = ()=>{
     modal.classList.remove('open');
     drawDialog = null;
-    const shown = $('.screen.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="day-state"]', shown) || $('[data-role="day-state"]', shown);
+    const shown = $('.screen.active'), button = opener && opener.isConnected ? opener : $('[data-date="' + dateStr + '"] [data-role="day-state"]', shown) || $('[data-role="day-state"]', shown) || $('#status-change', shown);
     if(button) button.focus();
   };
   $('#hp-day-state-done').onclick = close;

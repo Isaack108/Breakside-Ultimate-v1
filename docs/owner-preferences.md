@@ -55,7 +55,7 @@ An ambitious overhaul, not a reskin. Details are in the [roadmap](roadmap.md#pha
 - **Today:** direction A, with direction B's big moments
 - **Tabs:** Today, Plan and Progress, with everything else behind the avatar
 - **Workouts:** one exercise at a time. Set by set for lifts and full-rest sprints, one tap for the rest
-- **Check-in:** a row on Today above the workout, answered in place, always skippable, with labels that match the player's watch
+- **Check-in:** a row in the card on Today, above the workout. A tap opens its sheet, and it saves by itself once both answers and any follow-up are in, with *Undo* and no *Save* button. The day may change in view. Always skippable, with labels that match the player's watch
 - **Streak:** weeks on plan. Rest days, Easy days, days off and injury skips keep it
 - **Training score:** how much of your plan you did over the last 4 weeks
 - **Onboarding:** 18+ check, season dates, watch choice, equipment and training goal

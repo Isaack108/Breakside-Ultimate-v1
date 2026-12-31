@@ -211,7 +211,7 @@ async function staleDevice(t, options){
   await main.open(NEXT_MON);
   await main.signIn(player);
   await main.label('Synced');
-  await main.page.click('#day-all');
+  await main.page.click('#status-change'); await main.page.click('#day-all');
   await main.logLift(NEXT_MON, 225);
   await main.label('Synced');
   await main.open('2026-03-10');
@@ -432,7 +432,7 @@ test('left open overnight, the app asks the server again before it saves yesterd
   await phone.context.route('http://127.0.0.1:8085/**', route => route.abort());
   await phone.offline(true);
   await laptop.open(MON); await laptop.signIn(player); await laptop.label('Synced');
-  await laptop.page.click('#day-all');
+  await laptop.page.click('#status-change'); await laptop.page.click('#day-all');
   await laptop.label('Synced');
   // It wakes the next day: Firestore has not noticed the lost connection yet.
   await phone.evaluate(async () => {

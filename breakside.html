@@ -56,9 +56,11 @@
 <link rel="modulepreload" href="js/ui/awake.js">
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/calendar.js">
+<link rel="modulepreload" href="js/ui/change-day.js">
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
-<link rel="modulepreload" href="js/ui/check-in-row.js">
 <link rel="modulepreload" href="js/ui/day-end.js">
+<link rel="modulepreload" href="js/ui/day-level.js">
+<link rel="modulepreload" href="js/ui/day-preview.js">
 <link rel="modulepreload" href="js/ui/day-state.js">
 <link rel="modulepreload" href="js/ui/day-words.js">
 <link rel="modulepreload" href="js/ui/dom.js">
@@ -76,12 +78,16 @@
 <link rel="modulepreload" href="js/ui/panels.js">
 <link rel="modulepreload" href="js/ui/parts-list.js">
 <link rel="modulepreload" href="js/ui/player-pages.js">
+<link rel="modulepreload" href="js/ui/player-sets.js">
+<link rel="modulepreload" href="js/ui/why.js">
 <link rel="modulepreload" href="js/ui/player.js">
 <link rel="modulepreload" href="js/ui/progress.js">
 <link rel="modulepreload" href="js/ui/readiness.js">
+<link rel="modulepreload" href="js/ui/rest-sound.js">
 <link rel="modulepreload" href="js/ui/rest-timer.js">
 <link rel="modulepreload" href="js/ui/season.js">
 <link rel="modulepreload" href="js/ui/sheet.js">
+<link rel="modulepreload" href="js/ui/status-card.js">
 <link rel="modulepreload" href="js/ui/steppers.js">
 <link rel="modulepreload" href="js/ui/substitute.js">
 <link rel="modulepreload" href="js/ui/sync-card.js">
@@ -212,8 +218,9 @@
 .hp-day.open .hp-day-caret { transform:rotate(90deg); }
 .hp-day-body { display:none; padding:0 16px 16px; }
 .hp-day.open .hp-day-body { display:block; }
+.hp-day-advice { padding:0 var(--space-4) var(--space-3); }
 .hp-day-note { font-size:var(--text-s); color:var(--ink); padding:0 0 10px; line-height:1.5; }
-.hp-day-body > .caution, .hp-ref-card > .caution { padding:0 0 10px; }
+.hp-day-body > :is(.caution, .remark), .hp-ref-card > :is(.caution, .remark) { padding:0 0 10px; }
 
 .hp-ex-row { display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--line); }
 .hp-ex-info { flex:1; min-width:0; cursor:pointer; }
@@ -322,7 +329,7 @@
 .hp-readiness-btn-option { flex-direction:column; }
 .hp-readiness-buttons.stack { flex-direction:column; }
 .hp-readiness-buttons.stack .hp-readiness-btn-option { flex:none; align-items:flex-start; font-size:var(--text-m); text-align:left; padding:12px 16px; }
-.caution + .caution { margin-top:var(--space-2); }
+:is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
 .hp-advice { margin:0; padding-left:var(--space-4); }
 .hp-advice li { margin-bottom:var(--space-1); }
 .hp-trends { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-top:12px; }
@@ -377,7 +384,6 @@
 .hp-details[open] > summary .icon { transform:rotate(90deg); }
 
 /* Rest timer */
-.hp-rest-start { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
 .hp-rest-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom)); z-index:940;
   width:min(calc(100vw - 24px), 440px); display:none; align-items:center; gap:10px; background:var(--raised);
   border-radius:var(--radius-m); padding:10px 10px 10px 14px; box-shadow:var(--shadow); overflow:hidden; }
@@ -389,18 +395,17 @@
 .rest-disc .rim { stroke:var(--edge); stroke-width:2; }
 .rest-disc .left { stroke:var(--accent); stroke-width:16; stroke-dasharray:50.27; transition:stroke-dashoffset var(--slow) linear; }
 .rest-disc .groove { stroke:var(--raised); stroke-width:1.5; }
-.hp-rest-bar.done .rest-disc .rim { stroke:var(--accent); }
+.hp-rest-bar.done .rest-disc { background:var(--on-accent); border-radius:50%; }
 .hp-rest-bar.done .rest-disc { animation:spring-up var(--glide) var(--spring); }
 .hp-rest-time { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
 .hp-rest-text { flex:1; min-width:0; }
 .hp-rest-label { font-size:var(--text-s); color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .hp-rest-btn { min-width:54px; background:var(--surface); font-size:var(--text-s); }
-.hp-rest-bar.done .hp-rest-time { color:var(--accent); }
-.hp-rest-bar.done .hp-rest-label { color:var(--ink); }
+.hp-rest-bar.done, .hp-rest-bar.done .hp-rest-label { background:var(--accent); color:var(--on-accent); }
+.hp-rest-bar.done .hp-rest-btn { background:var(--on-accent); color:var(--accent); }
 .hp-rest-bar.show ~ .hp-today-jump { bottom:calc(86px + env(safe-area-inset-bottom)); }
 
 /* Injuries & limits */
-.hp-limits-banner { align-items:center; }
 .hp-lim-intro { font-size:var(--text-s); line-height:1.55; color:var(--dim); margin:0 0 14px; }
 .hp-lim-group { font-size:var(--text-s); color:var(--dim); margin:16px 0 4px; }
 .hp-lim-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
@@ -564,7 +569,7 @@
     <svg class="rest-disc" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="20"/><circle class="left" id="hp-rest-fill" cx="22" cy="22" r="8"/><circle class="groove" cx="22" cy="22" r="11"/></svg>
     <div class="hp-rest-text"><div class="hp-rest-time" id="hp-rest-time">0:00</div>
     <div class="hp-rest-label" id="hp-rest-label"></div></div>
-    <button type="button" class="hp-rest-btn" id="hp-rest-add">+30s</button>
+    <button type="button" class="hp-rest-btn" id="hp-rest-add">+30 s</button>
     <button type="button" class="hp-rest-btn" id="hp-rest-stop">Stop</button>
   </div>
   <button class="hp-today-jump" id="hp-today-jump">Go to today<span data-icon="chevron-down"></span></button>
@@ -574,6 +579,9 @@
   <div class="sheet" id="exercise-sheet" role="dialog" aria-modal="true" aria-labelledby="exercise-name"><div></div></div>
 
   <div class="sheet" id="player-sheet" role="dialog" aria-modal="true" aria-labelledby="player-sheet-name"><div></div></div>
+
+  <div class="sheet" id="change-sheet" role="dialog" aria-modal="true" aria-labelledby="change-title"><div></div></div>
+  <div class="sheet" id="why-sheet" role="dialog" aria-modal="true" aria-labelledby="why-title"><div></div></div>
 
   <div class="hp-modal" id="hp-choice-modal" role="dialog" aria-modal="true" aria-labelledby="hp-choice-title">
     <div class="hp-modal-content">
@@ -600,6 +608,21 @@
     </div>
   </div>
 
+  <div class="hp-modal" id="hp-readiness-modal" role="dialog" aria-modal="true" aria-labelledby="hp-readiness-title">
+    <div class="hp-modal-content">
+      <div class="hp-modal-head">
+        <div class="hp-modal-title" id="hp-readiness-title" tabindex="-1">Check-in</div>
+        <div class="hp-readiness-note" id="hp-readiness-date"></div>
+      </div>
+      <div class="hp-modal-body" id="hp-readiness-body"></div>
+      <div class="hp-modal-foot">
+        <button id="hp-readiness-clear" class="cancel">Clear check-in</button>
+        <button id="hp-readiness-cancel" class="cancel" data-way-out>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- After the check-in, because it opens over it -->
   <div class="hp-modal" id="hp-limits-modal" role="dialog" aria-modal="true" aria-labelledby="hp-limits-title">
     <div class="hp-modal-content">
       <div class="hp-modal-head">
@@ -610,21 +633,6 @@
         <button id="hp-limits-save" class="save">Save</button>
         <button id="hp-limits-clear" class="cancel">Clear all</button>
         <button id="hp-limits-cancel" class="cancel" data-way-out>Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="hp-modal" id="hp-readiness-modal" role="dialog" aria-modal="true" aria-labelledby="hp-readiness-title">
-    <div class="hp-modal-content">
-      <div class="hp-modal-head">
-        <div class="hp-modal-title" id="hp-readiness-title" tabindex="-1">Check-in</div>
-        <div class="hp-readiness-note" id="hp-readiness-date"></div>
-      </div>
-      <div class="hp-modal-body" id="hp-readiness-body"></div>
-      <div class="hp-modal-foot">
-        <button id="hp-readiness-save" class="save">Save</button>
-        <button id="hp-readiness-clear" class="cancel">Clear check-in</button>
-        <button id="hp-readiness-cancel" class="cancel" data-way-out>Cancel</button>
       </div>
     </div>
   </div>

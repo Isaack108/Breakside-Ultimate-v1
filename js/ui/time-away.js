@@ -4,9 +4,9 @@ import { saveSettings, settings, todayStr } from '../storage/state.js';
 import { liftingStep } from '../engine/lifting.js';
 import { limitsActive } from '../engine/limits.js';
 import { adviceFor } from '../engine/readiness.js';
-import { returnNotes, tickedToday, timeAwayToday } from '../engine/time-away.js';
+import { returnProgress, returnWaits, returnNotes, tickedToday, timeAwayToday } from '../engine/time-away.js';
 import { $, $$ } from './dom.js';
-import { caution, cautionList } from './icons.js';
+import { caution, cautionList, remark } from './icons.js';
 import { openLimitsEditor } from './limits.js';
 import { rerenderActive } from './panels.js';
 
@@ -45,6 +45,8 @@ async function answerTimeAway(why, days){
 }
 const buttons = (list, key) => '<div class="hp-readiness-buttons stack" role="group">' + list.map(o=>'<button type="button" class="hp-readiness-btn-option" data-' + key + '="' +
   (o.value === undefined ? o.days : o.value) + '">' + esc(o.label) + '</button>').join('') + '</div>';
+// How far along easing back is, and what has to wait.
+export const returnHtml = back => returnProgress(back).map(n=>remark(esc(n))).join('') + returnWaits(back).map(n=>caution(esc(n))).join('');
 const adviceList = why => cautionList(adviceFor(why === 'injured' ? 'pain' : why));
 
 export function timeAwayCardHtml(){
@@ -57,16 +59,16 @@ export function timeAwayCardHtml(){
   if(ask || asking) return '<div class="hp-ref-card" id="hp-away-card"><h3>What kept you away?</h3>' +
     '<div class="hp-sub" style="margin-top:0">' + (away && !(today && today.asked) ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back. Tick what you do and this won\'t ask.' +
       (away >= 14 && ['light', 'steady', 'heavy', 'advanced'].indexOf(liftingStep(todayStr)) >= 0 ? ' Whatever you answer, the lifting wave starts again at week 1.' : '') +
-      '</div>' + (notes.length ? caution('Until you answer: ' + esc(notes.join(' '))) : '') +
+      '</div>' + (notes.length ? (returnWaits(back).length ? caution : remark)('Until you answer: ' + esc(notes.join(' '))) : '') +
     buttons(REASONS, 'away-why') + (ask ? '' : cancel) + '</div>';
   if(!notes.length && !(today && adviceList(today.why))) return '';
   // Only waiting for a landing check isn't easing back.
   const checkOnly = !today && !!back && back.hard && back.top && !back.level;
-  return '<div class="hp-ref-card" id="hp-away-card"><h3>' + (checkOnly ? 'Landing check' : 'Easing back') + '</h3>' + notes.map(n=>caution(esc(n))).join('') +
+  return '<div class="hp-ref-card" id="hp-away-card"><h3>' + (checkOnly ? 'Landing check' : 'Easing back') + '</h3>' + returnHtml(back) +
     (today ? adviceList(today.why) : '') + (checkOnly ? '' : '<button type="button" class="hp-link-btn" data-away-open>Change what kept you away</button>') + '</div>';
 }
 // The link that opens the question at any time, unless the card is already there.
-export const timeAwayLinkHtml = () => timeAwayCardHtml().indexOf('data-away-') >= 0 || timeAwayToday().loading ? '' : '<button type="button" class="hp-link-btn" style="display:block" data-away-open>Been away, ill or hurt?</button>';
+export const timeAwayLinkHtml = () => timeAwayCardHtml().indexOf('data-away-') >= 0 || timeAwayToday().loading ? '' : '<button type="button" class="button" data-away-open>Ease back in</button>';
 export function wireTimeAway(el, redraw){
   $$('[data-away-open]', el).forEach(b=>{ b.onclick = ()=>{ openQuestion('why'); return redraw(); }; });
   $$('[data-away-why]', el).forEach(b=>{ b.onclick = async ()=>{

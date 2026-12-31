@@ -5,7 +5,7 @@
 // stored at full size and this is applied on top, so removed work counts as used and
 // never comes back, and correcting the check-in brings the day back as it was.
 import { findCategory, findExercise, TRAINABLE } from '../data.js';
-import { checklistCache, didOn, overridesCache, planIsOpen } from '../storage/state.js';
+import { checklistCache, didOn, overridesCache, planIsOpen, todayStr } from '../storage/state.js';
 import { isJump } from './build.js';
 import { levelSet } from './calendar.js';
 import { CLEAR_SLOT, HARD_AREAS, isHardWork, isNearHardDay, tooHardNearby, tooManyJumps } from './hard-days.js';
@@ -19,7 +19,7 @@ import { isSprintRepeat } from './repeat-sprints.js';
 import { ONE_LEG_SLOT } from './scoring.js';
 import { findSwap, FLYING, isFlying } from './speed.js';
 import { ARM_CARE, isHardThrow, throwFits, THROWING_CAT } from './throwing.js';
-import { returnPracticeAdvice, TEST_SLOT } from './time-away.js';
+import { returnPracticeNote, TEST_SLOT } from './time-away.js';
 
 const tooHard = ex => loadsHard(ex, HARD_AREAS);
 // Any sprint, jump or cut, however easy. The field warm-up stays and is eased instead.
@@ -225,22 +225,31 @@ export function swapFitsCheckIn(d, r, ex){
   if(isEasyScale(scale)) return !isTraining(r) && !tooHard(ex) && ex.id !== CALF_RAISE;   // it would leave the day (see staysOnEasy)
   return !isLighterScale(scale) || !tooHard(ex);
 }
-// What to do at a practice or game after a low check-in or with a sore spot.
-export function practiceAdvice(d){
-  const advice = lowDayAdvice(d), tapers = !d.status.isOff && planIsOpen(d.plan) && d.session && d.status.source !== 'event' && (d.taper || d.status.source === 'taper');
-  return [advice, tapers ? d.session === 'game' ? TAPER_GAME : TAPER_PRACTICE : ''].filter(Boolean).join(' ');
+// What to do at a practice or game after a low check-in, with a sore spot, while easing back or before a tournament:
+// { does, more, why, safety } for each. `does` always shows. `more` helps with it and `why` is the reason, and on Today
+// both are behind a tap. For someone ill or in pain (`unwell`), staying home is part of what always shows.
+export function practiceNotes(d, unwell){
+  const low = lowDayNote(d, unwell), tapers = !d.status.isOff && planIsOpen(d.plan) && d.session && d.status.source !== 'event' && (d.taper || d.status.source === 'taper');
+  return [low, tapers ? { does: d.session === 'game' ? TAPER_GAME : TAPER_PRACTICE, more: '', why: 'You are resting up for a tournament, so that you arrive fresh.' } : null].filter(Boolean);
 }
-function lowDayAdvice(d){
-  if((!changesDay(d) && !hasUpperSpot(d) && !d.back) || d.status.isOff) return '';
-  if(d.status.source !== 'event' && !levelSet(d.dateStr)) return '';
-  const advice = legsAdvice(d);
-  return hasUpperSpot(d) ? (advice || 'Practice or game today:') + ' No hucks or pulls, and stop throwing if your shoulder or elbow hurts.' : advice;
+// The same as one text, without the reasons.
+export const practiceAdvice = d => practiceNotes(d).map(n=>[n.does, n.more].filter(Boolean).join(' ')).join(' ');
+export const sessionName = d => (d.session === 'game' ? 'Game' : d.session ? 'Practice' : 'Pickup') + (d.dateStr === todayStr ? ' today' : '');
+const HUCKS = 'o hucks or pulls. Stop throwing if your shoulder or elbow hurts.';
+function lowDayNote(d, unwell){
+  if((!changesDay(d) && !hasUpperSpot(d) && !d.back) || d.status.isOff) return null;
+  if(d.status.source !== 'event' && !levelSet(d.dateStr)) return null;
+  const note = legsNote(d, unwell), name = sessionName(d) + ': ';
+  if(!hasUpperSpot(d)) return note && Object.assign({ safety: true }, note, { does: name + note.does + '.' });
+  const why = 'Full-effort throws load a sore arm the most.';
+  return note ? { safety: true, does: name + note.does + '. N' + HUCKS, more: note.more, why: note.why + ' ' + why } : { safety: true, does: name + 'n' + HUCKS, more: '', why };
 }
-function legsAdvice(d){
-  if(isEasyScale(d.readinessScale.scale)) return 'Practice or game today: throw and walk through only, or stay home.';
-  if(!hasSoreSpot(d) && returnPracticeAdvice(d.back)) return returnPracticeAdvice(d.back);
-  if(!changesDay(d)) return '';
+function legsNote(d, unwell){
+  if(isEasyScale(d.readinessScale.scale)) return { does: 'throw and walk through only' + (unwell ? ', or stay home' : ''), more: unwell ? '' : 'Staying home is fine too.',
+    why: 'An Easy day leaves out sprints, jumps and cuts, and a practice or game is full of them.' };
+  if(!hasSoreSpot(d) && returnPracticeNote(d.back)) return returnPracticeNote(d.back);
+  if(!changesDay(d)) return null;
   return hasSoreSpot(d)
-    ? 'Practice or game today: tell your captain, and throw and walk through only. No sprinting, jumping or cutting on a sore spot.'
-    : 'Practice or game today: warm up fully, tell your captain, sit out about a third, and no layouts.';
+    ? { does: 'throw and walk through only, with no sprinting, jumping or cutting', more: 'Tell your captain.', why: 'Those load the spot that hurts, so your plan leaves them out too.' }
+    : { does: 'warm up fully, sit out about a third, and no layouts', more: 'Tell your captain.', why: 'That keeps it close to the size of a Lighter day. A layout is a hard landing.' };
 }

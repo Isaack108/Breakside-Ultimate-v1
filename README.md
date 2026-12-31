@@ -180,12 +180,12 @@ is saved, who can see it and how to delete it. In the app it is linked from
 2. First, tell it about your schedule: open **Plan**, then **This Week's
    Games & Practices**, and say which days have a practice or a game, and how
    hard. Pickup is a Chill or Light practice. Everything else is built around those.
-3. On **Today**, answer **How do you feel?** and **How sore are you?** The last tap saves, and
-   the workout below changes to fit. **Skip** leaves the day as planned.
+3. On **Today**, tap **How do you feel?**, answer it and then **How sore are you?** That saves it,
+   and the workout changes to fit. Without a check-in, the day stays as planned.
 4. Tap **Start warm-up** and train. It shows one exercise at a time: tap **Done** and the next
    one comes. You can also tap any part on Today to open it, or its circle to mark it done.
-5. On lifts, log what you actually lifted before you tap **All sets done** (type the number or
-   use − / +). After training, set **Session effort**.
+5. On lifts and sprints, tap **Set done** after each set. After a lift's last one, say what you
+   lifted (type the number or use − / +). After training, set **Session effort**.
 
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
 app adapt instead of just displaying a fixed plan.
@@ -199,6 +199,8 @@ circle at the top right.
 the order to do them, one line each. Work that goes together is one part, such as
 **Landings** with its four drills.
 
+- **Every row** has the name, one smaller line under it, and how much to do on the right. A row with
+  one exercise has its name, and a row with several has the name of the group.
 - **Tap a part** for its rest timer and weights. A group opens to its drills, each with its own tick.
 - **Tap *How to do it*,** or a drill's name, for the exercise's own sheet: its steps, what it is
   for, what you can swap it for and what to do if it hurts. Swipe it down to close it.
@@ -208,14 +210,21 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **On a practice or game day** the warm-up comes before the session and the Nordics and any
   lift after it. The button starts the warm-up, then waits: *Start after-practice work* is for
   when you are back. At a tournament the list also has the shorter warm-up for later games.
-- **On an Easy day** you can do the easy work or tap **Rest today**: both count. If you said you
+- **On an Easy day** you can do the easy work or tap **Rest today**, which won't count as missed. If you said you
   are ill or in pain, there is no button, and the notes say when to start again.
 - **On a rest day or a day off** there is nothing to do, and Today shows what comes next.
   **Undo** takes back a day off.
 - **Optional recovery** is at the end of the list. You never need it to finish the day.
-- **One question at a time** waits in a line under the check-in, such as when your season is.
+- **Under the day's name** is how long it takes and how much of the plan it is, such as "About 28 min · Lighter day".
+  It follows your check-in and injury limits. Tap it for the reasons.
+- **The card below** has your check-in, your injury limits when you have some, and **Change today**. Tap a row to open it. What you must do to stay safe is written out below the card, or above it if
+  you should rest.
+- **One question at a time** waits in a line under the card, such as when your season is.
   Tap it when you have a moment.
-- **Change today** has swaps, what kind of day it is, injury limits and time away.
+- **Once the workout is done,** the check-in and **Change today** are gone from here. On a practice, game or pickup day that is after the work that follows it, or once you log its session effort. To put something right, use Plan. If something hurts later, tap **Set limits** beside "Does anything hurt now?", and tomorrow's workout changes.
+- **Change today,** the last row of the card, has **Mark all done**, for a day you did without the app, swaps, what kind of day it
+  is, injury limits and time away.
+- **Tomorrow** shows what kind of day comes next, which pillars are in it and how long it takes.
 
 When all of today's training is
 ticked, a teal block at the top shows how many you did. After pain, illness or a sore spot, while
@@ -226,20 +235,35 @@ what you ticked. **Back to today**, or a tap on the Today tab, brings you back.
 
 ### Doing the workout
 
-**Start warm-up** on Today opens the first exercise over the whole screen: its name, how much to
+**Start workout** on Today opens the first exercise over the whole screen: its name, how much to
 do, when to stop and one line on how. Warm-ups, landings and other small drills come as one page
 with a tick for each.
 
-- **Done** (or **All sets done**) marks it and brings the next one. **Undo** is under it until you move on.
+- **The big button** always does the next thing: **Set done**, **Done**, **Finish exercise** and, at the end,
+  **Finish workout**, or **Save and finish** after a lift. **Undo** is under it until you move on.
+- **Lifts, sprints, jumps, Nordics and Copenhagens go set by set.** **Set done** starts the rest, and
+  the screen becomes the timer. When it ends, the phone beeps, the screen lights up and the disc says
+  **Go** until you have done the next set. Android phones also vibrate. **+30 s** and **Skip rest** change
+  it. If you did the sets without the phone, tap the path at the top, then the button under the list.
+- **The beep also plays while your phone is on silent,** but it stops your music, and an iPhone doesn't start it again by itself.
+  To train with music, open *You*, then **Rest alert**, and pick **No beep**: then the whole screen says **Go** instead.
+  **Test rest sound** there shows what your choice does, and offers a second way if you hear nothing.
+  Starting a rest makes no sound, and no alert comes while the phone is locked.
+- **A range, such as 4–6 sprints,** can stop at its low end: tap **Finish exercise**. Do more only while you are fresh.
+- **After a lift's last set** it asks what you lifted, filled in from last time. **Save** it or **Skip**.
+  If the sets had different weights, save the heaviest.
+- **The rest goes on** if you close the player, look at another exercise or the phone sleeps. A bar
+  shows it. After the app reloads it ends without a sound until you tap something.
 - **The path at the top** shows how far you are. Tap it for the whole workout, to jump ahead, go
   back or undo a part. What you jumped past comes back at the end.
-- **How to** and **Swap** open the exercise's sheet. The rest timer and the weight log are on the page.
+- **How to** and **Swap** open the exercise's sheet. **Log weight** or **Change weight** is beside them once a lift has begun.
 - **Something hurts?** can skip the exercise for today, set an injury limit, or stop for today.
   What you did is saved, and **Carry on** on Today takes a stop back. Another device doesn't know
   about a skip or a stop, so set a limit if it should.
 - **After an injury, a long break or a sore arm** some work has to be pain-free before harder work
   comes back. **Done** then asks whether anything hurt before it marks it.
-- **✕** or your phone's Back closes it and keeps everything. Today then says **Resume**.
+- **✕** or your phone's Back closes it and keeps everything, the sets you have done included. Today then
+  says **Resume workout**. Another device knows about finished exercises, but not about single sets.
 - **Before a practice or game** it ends with the warm-up. Come back for the work after it.
 - **The screen stays on** while it is open, where the phone allows it.
 
@@ -261,7 +285,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
   [season](#season-phase), rest day, [injuries and limits](#injuries-and-limits), lifting
   steps and point length.
 - **About you:** your [watch](#readiness-check-in), and bodyweight and height.
-- **App:** vibration on taps.
+- **App:** the rest alert, and vibration on taps.
 - **Account and data:** [sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.
 - **Learn:** the **exercise library**, where every exercise has what it is for and a short how-to
@@ -277,7 +301,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 | Cloud with a check | Saved in your account |
 | Cloud with an arrow | On its way, or waiting for a signal |
 | Cloud crossed out | On this device only |
-| Red triangle | Something needs you |
+| Red circle with an exclamation mark | Something needs you |
 
 ## How hard a practice or game is
 
@@ -510,7 +534,7 @@ Each day header has these buttons:
 
 The same place has **Keep this workout**, for a day ahead that should stay exactly as it is even if the rest of the week changes. A kept day shows a lock. You don't need it for past days: they, and today once you tick anything, are kept automatically. Changing the day or swapping it stops keeping it, and changing it back keeps it again.
 
-**No gym, no field, or something hurts?** Tap the two arrows in Plan, or **Change today** on Today, and pick what fits. Tap your choice again to undo it.
+**No gym or no field?** Tap the two arrows in Plan, or **Change today** on Today, and pick what fits. Tap your choice again to undo it.
 
 - **No gym:** *Dumbbells only* or *No equipment* keeps the day's lifts, in versions you can do. *Lift another day* moves them if a safe day is free that week.
 - **No field:** the week is planned again without sprints, games or disc work on that day. Landing drills stay. If you have already started, what's left of the field work comes off and isn't moved.
@@ -531,9 +555,9 @@ opens the same sheet as on Today, and the **pencil** (on lifts only) logs your w
 
 ## Readiness check-in
 
-Two taps each morning, at the top of **Today**: **how you feel** and **how sore you
-are**. No watch needed. The questions come one at a time, and the last answer saves. Then they
-fold to one line, such as *Low, barely sore*, and the workout below changes to fit.
+Two answers each morning: **how you feel** and **how sore you are**. No watch needed. Tap **How do you
+feel?** at the top of **Today** and answer. The last answer saves it and closes the sheet. The row then says what you
+answered, such as *Low, barely sore*, and the workout changes to fit.
 
 | Your answers | Today is |
 |---|---|
@@ -541,10 +565,9 @@ fold to one line, such as *Low, barely sore*, and the workout below changes to f
 | Low, or sore | A **Lighter** day |
 | Awful, or very sore, or both low and sore | An **Easy** day |
 
-- **Tapped the wrong one?** **Back** goes to the question before. Once it is saved, tap the line to
-  answer again or to **Clear check-in**.
-- **Skip** closes it for the day and leaves the day as planned. Tap **How do you feel?** if you
-  change your mind.
+- **Tapped the wrong one?** Tap the message at the top to undo it. Later, tap the row to answer again, add
+  watch numbers or a note, or **Clear check-in**. Those changes save by themselves.
+- **Don't want to?** Leave it: the day stays as planned. **Cancel** also takes the dot off the tab for the day.
 
 Some answers bring one more question:
 
@@ -560,8 +583,7 @@ If you have one sore spot or pain today, your [injury limits](#injuries-and-limi
 after you save, unless you already have some set. Mark what hurts if it may last past
 today, or tap Cancel.
 
-**Add watch numbers,** beside the line, is optional, and takes a note too. Say what you wear in *You*, under
-**Watch**, and the boxes use the names in its app:
+**Watch numbers** are optional, and so is a note. Both are in the check-in sheet, below the questions. Say what you wear in *You*, under **Watch**, and the boxes use the names in its app:
 
 | Watch | Its 0–100 score | The other boxes |
 |---|---|---|
@@ -638,7 +660,7 @@ If you don't answer, you ease back by how long you were away.
 
 ## Injuries and limits
 
-Hurt something? Tap **Change today**, then **Injured or sore? Set limits** (or *You*, then
+Hurt something? Open your check-in on Today and tap **Injured or hurting? Set limits** (or *You*, then
 **Injuries and limits**). There is no injury list: you mark what hurts by what it
 stops you doing. Each area can be **Full**, **Easier** or **Skip**:
 
@@ -678,8 +700,8 @@ on Skip.
 Limits apply from today on, including a workout you have already started;
 finished days keep what they had. Whatever you have ticked stays ticked, even if you
 then say it hurts. Undo a limit and today's exercises come back, unless you have
-already done the ones that stood in for them. A banner on Today and the week shows what
-you are working around until you clear it. If pain lasts more than a week or
+already done the ones that stood in for them. The **Injury** row on Today says how many limits you have until
+you clear them. Tap it to see or change them. If pain lasts more than a week or
 two or keeps getting worse, see a physio or doctor.
 
 ## Lifting in Foundation and Build

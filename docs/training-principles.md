@@ -129,7 +129,7 @@ A hard day is a Medium-or-harder game or practice, or any day in a tournament's 
 - **The field warm-up slows down with that limit, in both tiers.** While *Top-speed sprinting* is skipped, its build-up runs to 80–90% become easy runs under 70%, so it still warms the player up without fast running.
 - **No 5-10-5s.** The report brings in 135–180° turns after the first 8–12 weeks.
 - **Six accelerations, growing with trained weeks:** 10 m in weeks 1–2, 15 m in week 3, 20 m from week 4. Falling starts stay at 10 m. The distance is the same at every stage, so moving up never changes a finished day.
-- **Rest** is 90–120 seconds after accelerations and about 4 minutes after top-speed sprints, in both tiers.
+- **Rest** is 90–120 seconds after accelerations and about 4 minutes after top-speed sprints, in both tiers. The player starts it after each set.
 
 **Relaxed flying 10s (Foundation)**
 
@@ -713,6 +713,7 @@ Swapping a day's main work for another kind plans the original work elsewhere in
 | Nordic and Copenhagen as defaults | Yes | A |
 | Warm-up before every practice and game | Yes | A for the warm-up, C for the exact parts and doses |
 | Nordic and Copenhagen sets, by weeks that had them | 1, 2, 2, then 3 | C |
+| Rest between Nordic and Copenhagen sets | Nordics 90 s, Copenhagens 60 s. The owner's numbers, 2026-12-30. The report gives none; both need more than the 30 s of other prevention work | C |
 | Speed on one day a week | Yes, or the same work over two short days in some Advanced weeks | B; C for the split |
 | Landing drills before sprints, never on back-to-back days | Yes | A for landing practice, B for the spacing |
 | Depth jumps and long bounds kept out of Foundation and Build | Yes | B |

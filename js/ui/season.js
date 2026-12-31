@@ -20,11 +20,9 @@ export const seasonCardWaiting = () => (seasonDue() && !cardShown) || (!askShown
 export function seasonCardHtml(){
   cardShown = seasonDue();
   if(!cardShown) return '';
-  const again = seasonsGiven().length > 0;
-  return noticeHtml('season', 'When is your ' + (again ? 'next ' : '') + 'season?',
-    '<p>The plan builds strength in the off-season, adds speed and conditioning in the 8 weeks before your season, and lifts less during it. ' +
-      (again ? 'Your last season is over. ' : '') + 'Rough dates are fine: to change them, remove the season and add it again.</p>' +
-    answersHtml([['data-season-open', 'Add season dates'], ['data-season-later', 'Not sure']]));
+  // One line until setup asks it (PR 23). The Season page it opens has the reasons.
+  return '<div class="prompt" data-notice="season"><span>When is your ' + (seasonsGiven().length ? 'next ' : '') + 'season?</span><button type="button" class="link" data-season-open>Add dates</button>' +
+    '<button type="button" class="round" data-season-later aria-label="Not sure yet">' + icon('x', 's') + '</button></div>';
 }
 export function wireSeasonCard(el){
   const add = $('[data-season-open]', el), later = $('[data-season-later]', el);

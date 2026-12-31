@@ -81,9 +81,9 @@ for(const tier of STAGES) test('every week splits into parts with nothing lost, 
 // ---------- days written out ----------
 test('a speed day, a lift day and a rest day', async () => {
   const app = await open();
-  assert.deepEqual(lines(await partsOn(app, MON)), ['Warm-up: g15', 'Landings: g17 g18 g20 g22', 'r15', 'r7', 'r10', 's2', 'Ankles: g13 g14']);
+  assert.deepEqual(lines(await partsOn(app, MON)), ['Field Warm-Up: g15', 'Landings: g17 g18 g20 g22', 'r15', 'r7', 'r10', 's2', 'Ankles: g13 g14']);
   assert.deepEqual(await partsOn(app, TUE), []);
-  assert.deepEqual(lines(await partsOn(app, WED)), ['Warm-up: g16', 'o23', 'o25', 'o27', 'o9', 'Hamstrings and groin: g1 g2']);
+  assert.deepEqual(lines(await partsOn(app, WED)), ['Gym Warm-Up: g16', 'o23', 'o25', 'o27', 'o9', 'Hamstrings and groin: g1 g2']);
 });
 
 test('a practice has its landings inside the warm-up, and its Nordics after', async () => {
@@ -103,7 +103,7 @@ test('a lift after practice keeps a warm-up of its own', async () => {
   assert.ok(day(await app.openWeek(MON), TUE).counts.orange, 'the week has no better day for its lift');
   const parts = await partsOn(app, TUE), names = parts.map(p => p.name);
   assert.equal(names[0], 'Before practice');
-  assert.equal(names[1], 'Warm-up after practice', 'so the lift doesn\'t look like it comes first');
+  assert.deepEqual([names[1], parts[1].when], ['Gym Warm-Up', 'After practice'], 'so the lift doesn\'t look like it comes first');
   assert.equal(parts[2].rows[0].color, 'orange');
   assert.ok(names.includes('After practice'));
 });
@@ -121,18 +121,18 @@ test('an Easy day opens with mobility, which isn\'t called recovery twice', asyn
   await app.setGame(TUE, 3);
   await reach(app, TUE);
   await app.checkIn(TUE, 'easy');
-  assert.deepEqual(lines(await partsOn(app, TUE)), ['Mobility: g5', 'Before practice: g25', 'Optional recovery: g7 g9']);
+  assert.deepEqual(lines(await partsOn(app, TUE)), ['Thoracic Spine Rotation: g5', 'Single-Leg Balance: g25', 'Optional recovery: g7 g9']);
   // Ticking mobility sends it back to its place on the day. It stays a part of its own there.
   await app.tick(TUE, r => r.ex.id === 'g5');
   const ticked = await partsOn(app, TUE);
-  assert.deepEqual(lines(ticked), ['Before practice: g25', 'Mobility: g5', 'Optional recovery: g7 g9']);
+  assert.deepEqual(lines(ticked), ['Single-Leg Balance: g25', 'Thoracic Spine Rotation: g5', 'Optional recovery: g7 g9']);
   assert.deepEqual(ticked.map(p => [p.key, p.done, p.total]), [['before', 0, 1], ['mobility', 1, 1], ['recovery', 0, 2]]);
   await reach(app, add(TUE, 6));
   assert.deepEqual((await partsOn(app, TUE)).map(p => p.key), ticked.map(p => p.key));
   const plain = await open();
   await plain.tick(MON, r => r.ex.id === 'g14');
   await plain.checkIn(MON, 'easy');
-  assert.deepEqual(lines(await partsOn(plain, MON)), ['Mobility: g3', 'Ankles: g13 g14', 's19']);
+  assert.deepEqual(lines(await partsOn(plain, MON)), ['90/90 Hip Switches: g3', 'Ankles: g13 g14', 's19']);
 });
 
 // ---------- ticks, swaps and limits ----------

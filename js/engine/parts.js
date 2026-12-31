@@ -16,8 +16,6 @@ function groupName(key, d){
   const session = d.session === 'game' ? 'the game' : 'practice';
   if(key === 'before') return isTournament(d) ? 'Before your first game' : 'Before ' + session;
   if(key === 'after') return 'After ' + session;
-  // A practice day's gym warm-up is for its lift, which waits until after.
-  if(key === 'warm-up' && isOneSession(d)) return 'Warm-up after ' + session;
   return GROUP_NAMES[key];
 }
 // An Easy day opens with mobility, as its warm-up, and so does a training day that a sore spot leaves
@@ -35,7 +33,8 @@ function groupOf(r, d){
 }
 // The day's parts in order, from the rows it shows once their ticks are counted. Only neighbors
 // join, so the parts always hold the rows in the day's own order. A group split by other work has
-// a key for each piece.
+// a key for each piece. One exercise goes by its own name, wherever it comes from, and only several
+// together go by their group's: that is the one rule for names, on every screen.
 export function partsOf(d, rows){
   const runs = [];
   rows.forEach(r=>{
@@ -46,7 +45,9 @@ export function partsOf(d, rows){
   const seen = {};
   return runs.map(({ group, rows: own })=>{
     const n = group ? seen[group] = (seen[group] || 0) + 1 : 0;
-    return { key: group ? group + (n > 1 ? '-' + n : '') : own[0].slotKey, name: group ? groupName(group, d) : own[0].ex.name, rows: own,
+    return { key: group ? group + (n > 1 ? '-' + n : '') : own[0].slotKey, name: own.length > 1 ? groupName(group, d) : own[0].ex.name, rows: own,
+      // A practice day's gym warm-up is for its lift, which waits until after.
+      when: group === 'warm-up' && isOneSession(d) ? groupName('after', d) : '',
       total: own.length, done: own.filter(r=>r.checked).length, minutes: estMinutes(own), optional: own[0].color === 'green' };
   });
 }

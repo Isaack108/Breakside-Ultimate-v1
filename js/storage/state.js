@@ -323,6 +323,12 @@ export async function saveReadiness(dateStr, val){
   readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS, val, {note, logged:true}, (readinessCache[dateStr] || {}).repeats ? {repeats:true} : {});
   await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
 }
+// Undoes a first check-in: its answers go, and numbers, notes and effort stay for the next one.
+export async function takeBackReadiness(dateStr){
+  const { watchScore, sleep, hrv, restingHr, avgStress, sessionRpe, note } = Object.assign({}, DEFAULT_READINESS, readinessCache[dateStr]);
+  readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS, { watchScore, sleep, hrv, restingHr, avgStress, sessionRpe, note });
+  await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
+}
 export async function clearReadiness(dateStr){
   readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS);
   await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));

@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 12 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 13 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -69,21 +69,21 @@ One screen or feature per pull request, in this order, following the [build rout
 | 6 | **Grouped parts** | Done ([plan](plans/phase-4-grouped-parts.md)). The rule that turns a day's exercises into parts, with tests over many schedules. IDs, order and ticks don't change. Nothing visible yet | |
 | 7 | **Today: training day** | Done ([plan](plans/phase-4-today-training-day.md)). The new Today in direction A, with the grouped parts. **The top shows only the day and one obvious next action** ([feedback 2](specs/screen-map.md#owner-feedback-to-address)) | **Yes** |
 | 8 | **Today: every other day** | Done ([plan](plans/phase-4-today-other-days.md)). Practice, game, tournament, rest, off, Easy, Lighter and all done, and the single notice slot | **Yes** |
-| 9 | **Check-in row** | Done ([plan](plans/phase-4-check-in-row.md)). The two answers in place on Today, and the workout changing in view | **Yes** |
+| 9 | **Check-in row** | Done ([plan](plans/phase-4-check-in-row.md)). The two answers in place on Today, and the workout changing in view. PR 13 moves them into a sheet that saves by itself | **Yes** |
 | 10 | **Watch names** | Done ([plan](plans/phase-4-watch-names.md)). The watch setting, and its names on the optional fields | |
 | 11 | **Exercise sheet** | Done ([plan](plans/phase-4-exercise-sheet.md)). How-to, swaps as a list, and *This hurts* | **Yes** |
 | 12 | **Session player** | Done ([plan](plans/phase-4-session-player.md)). One exercise at a time, group pages, resume, undo, *Something hurts?*, screen kept on | **Yes** |
-| 13 | **Player: sets and rest** | Set by set for lifts and full-rest sprints, the draining rest timer, and logging weight | **Yes** |
-| 14 | **Finish** | The summary, session effort and the day's celebration | **Yes** |
+| 13 | **Player: sets and rest** | Done ([plan](plans/phase-4-player-sets-and-rest.md)). Set by set for lifts and full-rest sprints, the draining rest timer, and logging weight | **Yes** |
+| 14 | **Finish** | The summary, session effort and the day's celebration, [across the whole Today screen](specs/screen-map.md#finish) | **Yes** |
 | 15 | **Change-day sheet** | One sheet for no gym, no field, something hurts, time away and the kind of day. The old controls for them go | **Yes** |
-| 16 | **Plan: week and day pages** | Replaces This Week. Day navigation lives here | **Yes** |
-| 17 | **Plan: month and events** | Replaces the Calendar | **Yes** |
+| 16 | **Plan: week and day pages** | Replaces This Week. Day navigation lives here. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
+| 17 | **Plan: month and events** | Replaces the Calendar. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
 | 18 | **Streak and score rules** | The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
 | 19 | **Streak and score on screen** | The count on Today, the week filling in, and the streak celebration | **Yes** |
 | 20 | **Progress** | Trends for lifts, tests, consistency, stage and check-ins | **Yes** |
 | 21 | **You** | Settings, account and data in the new design | **Yes** |
 | 22 | **Library and guide** | The exercise library and *How Breakside works*, rewritten for the new screens | |
-| 23 | **Setup** | The eight steps, and what a player already using the app is asked | **Yes** |
+| 23 | **Setup** | The eight steps, and what a player already using the app is asked. Asks for the season properly: until then Today has a one-line prompt | **Yes** |
 | 24 | **Loading and welcome** | The loading screen and the welcome line | **Yes** |
 | 25 | **Light theme** | Dark, light, or same as the phone | **Yes** |
 | 26 | **Cleanup and polish** | Old styles, fonts and screens removed. Screen readers, text at 200%, small phones, start-up time, and setup timed against 3 minutes | **Yes,** a full walk-through |
@@ -150,7 +150,7 @@ Built in PR 10, except for the question in setup. The player picks Garmin, WHOOP
 | WHOOP | Recovery |
 | Oura | Readiness |
 | Other | A general name, such as "Watch score" |
-| None | No watch fields, only the two-tap check-in |
+| None | No watch fields, only the answers |
 
 The other optional fields (sleep, overnight HRV, resting heart rate and stress) use the brand's names too, and WHOOP and Oura have no stress field ([decision](decisions.md#watch-numbers-have-the-names-in-the-players-own-app)). Watch numbers still [never change the plan](decisions.md#a-watch-score-is-charted-but-never-changes-the-plan).
 
@@ -210,3 +210,24 @@ Simple trends for lifts, test results and consistency.
 4. Use it for a real week
 5. Link the [privacy page](../privacy.html) from Google's sign-in screen, in the owner's Google Cloud console
 6. Tag v1.0
+
+### A rest beep over music
+
+**Unresolved.** The owner wants to hear the beep without losing their music, and left it for a later session on 2026-12-31. On their iPhone every beep from the app pauses the music, and the music doesn't start again. Until then *No beep* is the choice for training with music.
+
+- **Tried on that phone, and none worked:** a sound file, Web Audio, both with Safari's `ambient` and `transient` settings, and a spoken "Go". The beeps all paused the music, and the voice wasn't heard. Loudness makes no difference.
+- **Not explained:** Safari's code says that `ambient` and `transient` mix with music. The results also don't say which music app and iOS version it was, or whether silent mode was on. Ask for those first.
+- **Try again after an iOS update.** The test page is `sound-test.html` in commit `11222f5`: publish it in a preview, never in the live app.
+- **Not tried:** a push notification, which has its own sound and also works on a locked phone (next section), and a wrapper app from the App Store, which may lower the music and bring it back.
+- **What is known** is in [decisions](decisions.md) and in the comments of `js/ui/rest-sound.js`.
+
+### Timer alerts on a locked phone
+
+A web page can't set an alarm on the phone, and it stops running soon after the phone locks. So a server has to send a push notification at the moment the rest ends. Checked on 2026-12-30:
+
+- **On iPhone** it needs iOS 16.4 or later, the app on the Home Screen, and a yes to notifications. Whether it makes a sound is up to the phone's settings and Focus. On silent it probably only shows and vibrates.
+- **It needs signal** when the rest starts and when it ends, and can arrive a few seconds late. The timer in the app stays as the one that always works.
+- **To build:** the permission, a service worker that shows the notification, a server that waits and sends, cancelling when a rest is skipped or made longer, rules for who may ask for one, and the privacy page.
+- **Cost:** Firebase's own way (Cloud Functions with Cloud Tasks) needs the pay-as-you-go Blaze plan and a card on file. At this size it should cost $0: each month 2 million function calls and 1 million tasks are free, then $0.40 a million each. A budget alert only warns and doesn't stop spending. It would change the [decision to stay on the free Spark plan](decisions.md), so **the owner decides before anything is built.**
+- **Other ways:** a small server at another host with a free plan, or a wrapper app from the App Store, which could set an alarm without signal or a server but needs a paid Apple developer account. Neither has been checked in detail.
+- **First step:** try one push on the owner's iPhone, locked and on silent. If it can't be noticed, don't build the rest.

@@ -6,6 +6,81 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### What is going on with you is one card
+
+The owner asked for this on 2026-12-30, about Today in Phase 4's thirteenth pull request ([points 20 and 21](specs/screen-map.md#owner-feedback-to-address)), and picked the card over one summary line the same day. The details below are our judgment.
+
+- **Rows, in this order:** the check-in, less conditioning, speed, throwing, the injury limits, and *Change today*. All but the last show only when they apply, so most days have two or three. The owner moved the day's own row out on 2026-12-30 ([points 26 and 27](specs/screen-map.md#owner-feedback-to-address)).
+- **The day's level stands beside its length,** "About 55 min · Lighter day", and opens the reasons. It is "Full day", "Lighter day", "Only easy work", "Around your sore spot", "Easy throwing only", "Within your limits", "Rest first", "Kept as planned", or "Slightly lighter" when only a rule took something out, such as low weeks. A day before a tournament has no "Full day". When a check-in and limits both count, the check-in names it and the sheet has both. A day with no work has none. The owner asked for the line with its dot, which is otherwise not our style. The dot goes when the two don't fit beside each other.
+- **The grey line under the title has one job on each kind of day,** in words that need no guessing (the owner asked on 2026-12-31). On a training day it says where, "Where: gym", and when the next practice or game is. Not "You need a gym": dumbbells are enough on some of those days. On an Easy day: "You can rest instead. It won't count as missed." A rest day says "Rest is part of your plan", where "This counts" didn't say what it counted for.
+- ***Change today* opens a sheet** with *Mark all done*, swaps, the kind of day, limits and time away. Each closes it and opens its own.
+- **Tomorrow is a card with the day's name, length and pillar icons.** The day's own pillar has the big icon. It names no exercises (the owner, 2026-12-31). A practice or game has its intensity: "Medium intensity, plus about 20 min in the app". A rest day shows the next day with something to do, in the same card. For someone who should rest today it has only the day's name and "Only if you are better. Check in first."
+- **Once the workout is done, the check-in and *Change today* go** (the owner, 2026-12-31), and so does the dot on the tab. "Does anything hurt now?" with *Set limits* stays under the session effort, because a strain often shows up hours later and a limit protects tomorrow. The limits open there with the advice about pain on top, head knocks included, because nothing else on Today leads to it by then. What was done today stays as it was. Done means that nothing the day asks for is left, skipped work included. On a practice, game or pickup day it is once the work after it is done, or its session effort is logged: until then it may still be called off, and the app can't see it. Plan still has the check-in and the day's kind, to put something right. Someone who stopped, or who should rest first, keeps both rows, and so does a past day.
+- **The limits open over the check-in,** from *Injured or hurting? Set limits*, so half an answer isn't lost. It is only in today's check-in, because limits start today.
+- **A value is a few words.** The check-in's has how the player feels and one more thing: pain or illness first, then one sore spot, then how sore. The sheet has all of it.
+- **Before a check-in the first row is "How do you feel?" with "Check in",** so that it reads as something to do, and every row has a value.
+- **The level says what the player gets,** "Only easy work", not "Easy day": under the title "Practice day" that sounded like another day. For someone who should rest it is "Rest first". A finished day whose check-in was changed later says "Kept as planned".
+- **Outside the card, in full:** practice instructions, medical advice, "see a clinician", and what has to wait. When a player should rest, that comes above the card. A row never has the triangle. The practice's intensity ("Practice: Medium") hides when an instruction says to rest or only throw.
+- **A check-in takes three taps, and there is no *Save*.** The owner asked for this. The row opens the sheet, and the answer that completes it saves and closes it. A follow-up question comes first when there is one, so "Awful" alone saves nothing.
+- ***Undo* is a message at the top for 8 seconds,** like the others in the app. It brings back the day and the answers from before, and keeps numbers and notes. If the injury limits had opened it closes them, unless something is marked there already. Later, a tap on the row changes the answers or clears them.
+- **Opened again, the sheet stays open and saves each change at once.** Closing after one tap would make changing two answers slow. Watch numbers and the note save by themselves too. *Cancel* is *Done* there.
+- **Plan says when not to train too,** under today's name. The sheet closes with the last answer, so its advice is gone before it can be read.
+- **Changed to pain or one sore spot, it opens the injury limits when it closes,** not while the player may still be changing answers.
+- **Every way out of an unfinished check-in asks first,** also the phone's Back. Someone who has just said that they are ill mustn't lose it to a stray tap and get the full workout.
+- ***Cancel* on a day without a check-in takes the dot off the tab,** as *Skip* did. Other ways out leave it.
+- **At midnight an open check-in for the day that is over closes,** and a last answer in the minute before the app notices does the same. A message says that it wasn't saved.
+- **The injury row opens the limits to edit.** The list of limits that unfolded on Today is gone: the editor and *You* show them.
+
+### Instructions stay in sight, and explanations are a tap away
+
+The owner asked for this on 2026-12-30, about the preview of Phase 4's thirteenth pull request ([the points](specs/screen-map.md#owner-feedback-to-address)). It applies to every screen from now on. The details below are our judgment. The owner approved it on 2026-12-31.
+
+- **A line says what to do or what changed, and an info button beside it opens a sheet with the reasons.** `whyLine` in `js/ui/why.js` draws both.
+- **What prevents harm is never behind the button.** Medical advice stays in full. So do "warm up fully", "no layouts" and, for a sore leg, "no sprinting, jumping or cutting", which makes those practice lines longer than the owner's example. "Tell your captain" is behind it. With a sore arm, "No hucks or pulls. Stop throwing if your shoulder or elbow hurts" shows beside the practice line. After three low weeks, "see a clinician" shows. A player who is ill or in pain reads "or stay home" without a tap; after a plain Easy check-in it is in the sheet.
+- **The triangle is only for safety instructions.** "Lighter for your limit", missed sessions, a heavy game week and problems with an event's dates have an info circle or no icon. A failed sync and other errors have a circle with an exclamation mark.
+- **The injury line counts areas and skipped exercises** (now a row in [the card](#what-is-going-on-with-you-is-one-card)). It is on Today's own day only. Until PR 16, Plan shows no limits.
+- **Tapping a saved check-in opens the sheet,** with the answers, watch numbers, a note and *Clear*. **(Replaced)** The first check-in still happens in place: now [it opens the sheet too](#what-is-going-on-with-you-is-one-card). If only a number or the note changes, nothing else is saved again.
+- **"Workout kept" is gone from Today.** It showed on a day the player had chosen to keep with *Keep this workout*. The lock beside that control, in Plan and under *Change today*, says the same.
+
+### Lifts and sprints go set by set, and the screen becomes the rest timer
+
+Decided 2026-12-29, in Phase 4's thirteenth pull request ([plan](plans/phase-4-player-sets-and-rest.md)). Our judgment, within the [screen map](specs/screen-map.md#session-player). The owner approved it on 2026-12-31.
+
+- **The dose says which work has sets:** Strength, Speed, Nordics and Copenhagens, when it starts with a number of sets ("6x10m"). Cuts are given in reps and build-up runs have a walk-back rest, so they keep one *Done*, as all other work does.
+- **A set of a one-sided exercise is both sides.**
+- ***Skip rest* isn't teal,** though it is where the main button is. A big teal *Skip rest* would push players through the rest that sprints and lifts need.
+- **Nordics rest 90 seconds and Copenhagens 60, not 30.** The owner chose both on 2026-12-30: the report gives no number (tier C).
+- **A range can stop from its low end.** After the fourth of 4–6 sprints the main button is *Finish exercise*, *Set done* is a small one, and the page says "only if you are still fresh".
+- **The last set ticks the lift, and then the page asks for the weight.** Closing the app there loses only the weight. Push-ups and glute bridges aren't asked, unless one was logged before. With different weights, the page says to save the heaviest: there is still one entry per lift.
+- **"Did anything hurt?" comes after the last set,** and the set counts whatever the answer is.
+- **The first set settles the day, as a tick does,** so a change of schedule can't rewrite a workout that has begun.
+- **Sets and a running rest stay on that device for the day.** Finishing a lift in the player clears its count, so unticking it starts at set 1. A tick on Today keeps the count, which is kinder after a mis-tap. A swap starts at set 1 too, and swapping back finds the sets that were done.
+- **A rest ends when its exercise is no longer asked for:** skipped, stopped, ticked, swapped, or taken out by a limit or an Easy day. No beep may call a player back to work that hurt, so the app looks at the day again right before it beeps. While *Something hurts?* or the limits are open, it stays silent.
+- **Today keeps its main button while a rest runs,** with the timer above it. The timer used to take its place, which left no way back into the player.
+- ***Resume* goes on with the exercise that was begun last,** and its rest, before anything that was jumped past. A lift that was begun after a practice counts as the practice being over.
+- **After a reload the rest ends without a sound** until the player taps something. Browsers only allow sound after a tap.
+
+### One kind of row, one main button, and a rest that ends out loud
+
+Asked for by the owner on 2026-12-30, after trying Phase 4's thirteenth pull request on an iPhone ([points 14 to 19](specs/screen-map.md#owner-feedback-to-address), [plan](plans/phase-4-player-sets-and-rest.md#the-owners-second-look)). The details below are our judgment. The owner approved it on 2026-12-31.
+
+- **A row with one exercise is titled with the exercise, and a row with several with their group,** with the exercises on the line below. It is the same on Today, in the workout and in the whole workout, and `partsOf` in `js/engine/parts.js` decides it. So a lone warm-up is "Field Warm-Up", not "Warm-up".
+- **Every number has its unit under it,** right-aligned in a column as wide as the longest dose (`--dose`). A dose without a unit gets "reps", or "sets" for "4–6×".
+- **Each screen has one main button, and its words are its state:** *Start workout*, *Resume workout*, *Set done*, *Finish exercise*, *Finish workout*, or *Save and finish* when a lift's weight comes last. Every other action is one kind of small button, and *Undo* and *Something hurts?* are links.
+- ***Mark all done* is under *Change today*, and marking one exercise done with all its sets is in the whole workout.** Both are for work done without the app, and beside the main button they looked like it.
+- **An Easy day keeps two equal buttons,** *Start easy work* and *Rest today*. Both count, and one main button would push a tired player.
+- **The end of a rest is told four ways while the app is open:** a sound, one flash of the whole screen (none with reduce-motion), a long vibration on Android, and a full teal disc that says *Go* until the next set is done. It flashes once, because a blinking screen can set off a seizure. While the small bar says *Go*, the main button under it isn't teal. After enough sets of a range both say *Rested*, because another set is only for fresh legs.
+- **A rest ends with a sound file, which is what the owner's iPhone played, also on silent.** Two later versions used Web Audio, which mixes with music, and stayed mute on that phone in every case. We don't know why: Safari's code and other developers say it works. So the file is the default again (the owner's choice, 2026-12-31).
+- **Starting a rest makes no sound.** The tap plays the file muted and stops it, which lets it play by itself later. The first version also turned its sound on in that tap, which let a blip out and stopped the music.
+- **An iPhone can't be told to start the music again.** Safari hands the phone's sound back once our file has played, but without the signal that tells the other app to go on (`setActive:NO withOptions:0` in [its code](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/audio/cocoa/AudioSessionCocoa.mm), checked on 2026-12-31). That is the only place it does so, whatever a page sets, so the settings for short alerts (`transient`, `transient-solo`) don't help. They would also be quiet on silent. This fits what the owner heard. The page still gives up the file as soon as it ends.
+- **The file starts muted two seconds before the end,** and its sound comes on under 0.2 seconds before the first beep. Turning it on is what stops the music, and starting the file at that moment is the likely reason for the second without music. The beep comes about 0.3 seconds after the end, however long the phone took to start.
+- ***No beep* covers the whole screen with a giant *Go*** and what comes next, for five seconds or until a tap. That tap does nothing else, because what is under it can't be seen. It is a still picture, so it doesn't blink, and it shows with reduce-motion too. The disc goes on saying *Go* after it.
+- **There is no "Mix with my music", because no sound from a web page leaves an iPhone's music playing.** The owner tried six on a test page on 2026-12-31, each on a fresh page: Web Audio as it is, as `ambient` and as `transient`, a sound file as `ambient` and as `transient`, and a spoken "Go". All five beeps stopped the music, and the voice wasn't heard. Safari accepted both settings, and [its code](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/audio/ios/AudioSessionIOS.mm) says they mix, so we don't know why they don't. So the choice is a beep or no beep, kept on the phone only. *No beep* does leave the music playing, on the same phone. **The owner left this unresolved** when approving the pull request: [what a later session can try](roadmap.md#a-rest-beep-over-music).
+- **The beep is as loud as a file can be,** and an octave higher than before (1,760 and 2,349 Hz), where a phone's speaker and the ear are stronger (the owner asked on 2026-12-31). The phone's volume still sets the rest. Loudness has nothing to do with whether music stops: a muted file leaves it alone, and any audible one stops it.
+- **The beep has a second way,** because no page can hear whether a phone was mute, and no iPhone was at hand. It is the version that the owner heard first on 2026-12-31, which starts the file at the end. *Test rest sound* works like a real rest, a tap and then the sound by itself 3 seconds later, and after it offers the other way. The phone keeps the one that was tried last. The very first version is gone: it could stop the music when a rest started.
+- **Not tried: a voice that says "Go".** Safari turns music down for speech and back up after it, but developers report that silent mutes speech too.
+- **iPhones can't vibrate by themselves from a web page,** only on a tap. Alerts on a locked phone are [Phase 5's](roadmap.md#timer-alerts-on-a-locked-phone).
+
 ### The player does the workout one page at a time, and Today's button only opens it
 
 Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-session-player.md)). Our judgment, within the [screen map](specs/screen-map.md#session-player). The owner approved it on 2026-12-29, including the question about pain.
@@ -22,9 +97,9 @@ Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-sess
 - **A weight that was typed but not saved is a draft.** It is still there after closing the player, and is logged only by ticking that lift or *Save set*. Closing doesn't log it, because the lift may not have been done. *Undo* takes the set back too.
 - ***Undo* stays until the player moves on,** with no timer, and says what it undoes: *Undo Goblet Squat*. After the last *Done* it is a message on Today for six seconds, and the whole workout has an *Undo* for each done part.
 - **A tap in the half second after a page changes does nothing,** on *Done* and on the answers in its sheets, so a double tap can't mark a page nobody saw.
-- **On a group that is partly ticked the button says how much it marks:** *Mark the other 3 done*. A group's circle on Today leaves out a drill that was skipped.
-- **The weight boxes come before the rest timer,** so *Save set* is in sight above the button. The design critic found it covered.
-- **The rest timer sits above the button in the player,** so it never covers *Something hurts?*. PR 13 replaces it.
+- **On a group that is partly ticked the button says how much it marks:** *Mark the other 3 done*. Since then it says *All done* ([why](#one-kind-of-row-one-main-button-and-a-rest-that-ends-out-loud)). A group's circle on Today leaves out a drill that was skipped.
+- **The weight boxes come before the rest timer,** so *Save set* is in sight above the button. The design critic found it covered. *Replaced by [sets and rest](#lifts-and-sprints-go-set-by-set-and-the-screen-becomes-the-rest-timer): the weight has its own view.*
+- **The rest timer sits above the button in the player,** so it never covers *Something hurts?*. *Replaced for the exercise that is resting, whose page is the timer. The bar is still there on other pages.*
 - **The advice about pain and *Stop for today* stay in sight** below the skips, however many drills a group has.
 
 ### An exercise has one sheet, and its swaps are a list
@@ -58,7 +133,7 @@ Decided 2026-12-28, in Phase 4's tenth pull request ([plan](plans/phase-4-watch-
 
 ### The check-in is one question at a time, and the last answer saves it
 
-Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28.
+Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-in-row.md)). Our judgment, within the [screen map](specs/screen-map.md#today). The owner approved it on 2026-12-28. **Replaced on 2026-12-30** by [one card](#what-is-going-on-with-you-is-one-card): the questions are in a sheet that saves by itself, so what is below about answering in place, *Back* and *Skip* no longer holds.
 
 - **There is no *Save*.** The last answer that applies saves, so a check-in is two taps. Until then nothing is saved, and the box says so: "Awful so far. Not saved yet."
 - ***Skip* is only on the first question.** After that it is *Back*. Someone who has just said "Awful" isn't offered the full session as the quick way out.
@@ -107,7 +182,7 @@ Decided 2026-12-28, in Phase 4's seventh pull request ([plan](plans/phase-4-toda
 - **When to stop is in bold, before any other note.** On a throwing exercise it was the last of six lines.
 - **Season dates and barbells are asked about at the end,** after the day itself. Replaced by [one notice at a time](#a-day-asks-only-for-what-is-safe-to-do-on-it).
 - **The check-in is one line under the day's name,** above the notes. The form is unchanged until PR 9.
-- **Day navigation is only in Plan.** *Open this day* there shows a day on Today, and a tap on the Today tab goes back to today. Both ask before they drop answers that aren't saved.
+- **Day navigation is only in Plan.** *Open this day* there shows a day on Today, and a tap on the Today tab goes back to today. (Until the check-in moved into its sheet, both asked before they dropped answers that weren't saved.)
 - ***Mark all done* still ticks everything,** gated work included, as it did. It names what it does, and the notes are above it.
 - **The day's minutes say "About".** They are an estimate from fixed times per exercise.
 - **On the narrowest phones the disc is smaller,** so the longest titles keep their room.
@@ -132,7 +207,7 @@ Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-
 - ***You* is a list that shows each setting as it is now.** A row opens a page. The screen map has rows for a name, watch, theme and sounds, which come when there is something behind them.
 - **The phone's Back closes a page, not the app.** It closes a sheet over that page first. Over a tab, the exercise sheet and the limits close with it as well. The other sheets there still close only from their buttons, until their own pull requests.
 - **Each open page is one entry in the browser's history,** with no address of its own. After a reload the page opens again, so Back always does something.
-- **The sync icon has four shapes,** so its color is never the only sign. A crossed-out cloud, for data on one device only, is quiet: using no account is fine. The triangle is only for something the player has to do.
+- **The sync icon has four shapes,** so its color is never the only sign. A crossed-out cloud, for data on one device only, is quiet: using no account is fine. Something the player has to do had a triangle, and since 2026-12-30 has a [circle with an exclamation mark](#instructions-stay-in-sight-and-explanations-are-a-tap-away).
 - **Effort is reps left, not RPE.** It is the same scale: RPE counts reps left from 10. Carries and medicine-ball throws have no reps to stop short of, so theirs is "out of 10". The planner keeps its RPE labels.
 - **When something lowers the effort, only the lower one shows.** Showing both let a player pick the harder one. The day's list used to leave it out after a low check-in.
 - **"Deload" is "lighter week" and "taper" is "resting up".** Weeks that are light for another reason got other words, so one name means one thing. A *Lighter day* is still from a check-in, and the guide says how they differ.
@@ -141,7 +216,7 @@ Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-
 - **On a page, *Back* stays in reach and messages show below it.** A message used to cover it for up to 8 seconds.
 - **The day's date opens the date picker,** so the box that showed the date twice is gone.
 - **The privacy page leads back to the page the player left.** It has no script, so the open tab remembers the page until then. Nothing is saved for later.
-- **Signed out by itself shows the triangle with no signal too,** because nothing uploads until the player signs in again.
+- **Signed out by itself shows the warning icon with no signal too,** because nothing uploads until the player signs in again.
 - **A test and the screen check look for the old names,** from one list in `tests/old-names.mjs`.
 
 ### The real parts move, and one switch stops them all
@@ -151,7 +226,7 @@ Decided 2026-12-27, in Phase 4's fourth pull request ([plan](plans/phase-4-motio
 - **No View Transitions and no library.** The owner's preference was "View Transitions and CSS first". A view transition covers the page with a picture and blocks taps until it ends, and quick ticks are the app's most common taps. The browser's Web Animations and CSS move the real parts instead, so a tap always lands.
 - **Every duration is a token, and reduce-motion sets them all to 0.** `js/ui/motion.js` reads the same tokens as the CSS. A test fails if any other file animates.
 - **Finishing today's training shows a teal block with the number done,** and a disc flies across it once, for the tap that finished it. It stays all day.
-- **After pain, illness or a sore spot it is one plain line, "Day done."** An answer counts even before the check-in is saved. The same goes for easing back after time away, and for the day an injury limit is set or raised.
+- **After pain, illness or a sore spot it is one plain line, "Day done."** (An answer counted before it was saved, until the check-in moved into its sheet, which covers the workout.) The same goes for easing back after time away, and for the day an injury limit is set or raised.
 - **A Lighter or Easy day for tiredness still gets the block,** and so does a player with an older limit. They followed the plan, and leaving it out would reward skipping the check-in.
 - **Practice and game days get neither until *Finish* exists** (PR 14). The app can't know whether the game has been played. *Mark all done* says "All ticked." there, not "Nice work — day complete".
 - **The next exercise's box has a teal edge,** on today's training only, and never on Recovery, which is optional.
@@ -165,7 +240,7 @@ Decided 2026-12-27, in Phase 4's third pull request ([plan](plans/phase-4-design
 - **Every color, text size, corner and duration is in `css/tokens.css`,** for the dark and light themes. A test fails on one anywhere else.
 - **Text is Instrument Sans, and titles and numbers are Big Shoulders,** as in direction A. The smallest text is 13 px.
 - **Teal means "do this", "chosen" or "done".** Green and blue did part of that before, and both are pillar colors.
-- **Warnings and safety notes are full-strength white with a triangle,** not orange or blue. Orange means Strength. White is also the easiest to read in the sun.
+- **Safety notes are full-strength white with a triangle,** not orange or blue. (Since 2026-12-30 [nothing else has the triangle](#instructions-stay-in-sight-and-explanations-are-a-tap-away).) Orange means Strength. White is also the easiest to read in the sun.
 - **One function draws a pillar color, and it always adds the icon and the name.** A pillar color is never a background or a tint, because two pale tints look the same.
 - **The pillar shades were searched for by computer,** for contrast and for color-blind sight. Prevention and Orange went from 8 to 13 apart, and Skill and Blue from 4 to 14 (CIEDE2000). Red and Orange went from 16 to 11, now the closest pair.
 - **How hard a game is shows as bars, not as a color.** Green, blue, orange and red already mean pillars.

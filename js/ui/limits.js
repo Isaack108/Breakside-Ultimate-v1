@@ -1,4 +1,4 @@
-// Injuries and limits on screen: the banner, the editor, and saving a change (which
+// Injuries and limits on screen: the editor, the list in You, and saving a change (which
 // also updates plans already frozen for today and later).
 import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort } from '../util.js';
@@ -8,25 +8,25 @@ import {
   catsFor, easedAreas, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, isBuild, LIMIT_AREAS, LIMIT_LEVELS, limitBlocks, limitHint, limits,
   limitsActive, limitsMore, normalizeLimits
 } from '../engine/limits.js';
+import { adviceFor } from '../engine/readiness.js';
 import { hasThrown } from '../engine/throwing.js';
 import { acceleratedToday } from '../engine/time-away.js';
 import { FLYING, isFlying } from '../engine/speed.js';
 import { lacksEquipment } from '../engine/equipment.js';
 import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
-import { $, $$, root, toast } from './dom.js';
-import { caution, icon } from './icons.js';
+import { $, $$, focusBack, root, toast } from './dom.js';
+import { caution, cautionList, icon, remark } from './icons.js';
 import { activePanel, rerenderActive, sheetClosed, sheetOpened } from './panels.js';
 
 // ---------- injuries & limits: saving and the editor ----------
-export function limitsBannerHtml(){
-  if(!limitsActive()) return '';
-  const L = limits();
-  const parts = LIMIT_AREAS.filter(a=>L.areas[a.key]).map(a=> a.label + ': ' + (L.areas[a.key] === 'skip' ? 'skip' : 'easier'));
-  if(L.skipEx.length) parts.push(L.skipEx.length + ' exercise' + (L.skipEx.length === 1 ? '' : 's') + ' skipped');
-  return '<div class="banner caution hp-limits-banner">' + icon('alert-triangle') + '<span><b>Working around ' + (L.note ? esc(L.note) : 'an injury') + '</b>' +
-    (L.since ? ' since ' + formatShort(L.since) : '') + '<br>' + esc(parts.join(' · ')) + '</span>' +
-    '<button type="button" class="hp-btn" data-open-limits>Edit</button></div>';
+export const limitCount = () => { const L = limits(); return Object.keys(L.areas).length + L.skipEx.length; };
+// What is limited, one line each.
+export function limitsListHtml(){
+  const L = limits(), hurt = L.note ? L.note.charAt(0).toUpperCase() + L.note.slice(1) : '';
+  return '<ul class="limits-list">' + [[hurt, L.since ? (hurt ? 'since ' : 'Since ') + formatShort(L.since) : ''].filter(Boolean).join(', ')]
+    .concat(LIMIT_AREAS.filter(a=>L.areas[a.key]).map(a=>a.label + ': ' + (L.areas[a.key] === 'skip' ? 'skip' : 'easier')), L.skipEx.map(findExercise).filter(Boolean).map(ex=>ex.name + ': skip'))
+    .filter(Boolean).map(t=>'<li>' + esc(t) + '</li>').join('') + '</ul>';
 }
 export async function saveLimits(next){
   const wasActive = limitsActive(), before = limits();
@@ -75,28 +75,38 @@ function limitsEffectHtml(L){
   added.map(findExercise).forEach(ex=>{ if(limitBlocks(ex, L) && skipped.indexOf(ex.name) < 0) skipped.push(ex.name); });
   if(!skipped.length && !lighter.length) return 'Nothing is limited: you get the full plan.';
   const gone = TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>lacksEquipment(ex) || limitBlocks(ex, L))));
-  return (gone.length ? caution('<b>No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.') : '') +
+  return (gone.length ? remark('<b>No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.') : '') +
     (skipped.length ? '<div><b>Left out (' + skipped.length + '):</b> ' + esc(skipped.join(', ')) + '</div>' : '') +
     (lighter.length ? '<div style="margin-top:6px"><b>Lighter (' + lighter.length + '):</b> ' + esc(lighter.join(', ')) + ' — about a third fewer sets or minutes' +
       (lighterLift ? ', and lifts stop with at least 3 reps left' : '') + '.</div>' : '');
 }
-let limitsDraft = null;
+let limitsDraft = null, limitsOpener = null;
 let limitsIntro = '';
+// The check-in may be open under it, and can't be reached until this is closed.
+const under = () => $('#hp-readiness-modal');
 // `why` is said at the top when something other than a button opens the editor.
-export function openLimitsEditor(why){
-  limitsIntro = why || '';
+// `later` is after the workout, when Today has no other way to the advice about pain.
+export function openLimitsEditor(why, later = false){
+  limitsIntro = why ? remark(esc(why)) : later ? cautionList(adviceFor('pain')) : '';
+  limitsOpener = document.activeElement;
   limitsDraft = JSON.parse(JSON.stringify(limits()));
   renderLimitsEditor();
+  under().inert = true;
   $('#hp-limits-modal').classList.add('open');
   sheetOpened(hideLimits);
+  // For undoing the check-in that opened it. What the player has marked by then stays.
+  const mine = limitsDraft, blank = JSON.stringify(mine);
+  return ()=>{ if(limitsDraft === mine && JSON.stringify(mine) === blank && $('#hp-limits-modal').classList.contains('open')) closeLimits(); };
 }
 // The phone's Back hides it, like Cancel does.
 const hideLimits = () => {
   $('#hp-limits-modal').classList.remove('open');
+  under().inert = false;
+  focusBack(limitsOpener);
   // The day may have ended or changed under it, and the player waits to close until it is gone.
   if(activePanel() === 'player') rerenderActive();
 };
-const closeLimits = () => { hideLimits(); sheetClosed(); };
+const closeLimits = () => { hideLimits(); sheetClosed(hideLimits); };
 function renderLimitsEditor(){
   const L = limitsDraft;
   const body = $('#hp-limits-body');
@@ -112,7 +122,7 @@ function renderLimitsEditor(){
       '</div></div>';
   }).join('');
   const skipped = L.skipEx.map(findExercise).filter(Boolean);
-  body.innerHTML = (limitsIntro ? '<div style="margin:0 0 14px">' + caution(esc(limitsIntro)) + '</div>' : '') +
+  body.innerHTML = (limitsIntro ? '<div style="margin:0 0 14px">' + limitsIntro + '</div>' : '') +
     '<p class="hp-lim-intro">Mark what hurts. <b>Easier</b> drops the exercises that load it hardest and trims sets and minutes on the rest. <b>Skip</b> takes out everything that uses it. The plan changes from today; finished days keep what they had.</p>' +
     '<div class="hp-field"><label for="hp-lim-note">What\'s hurt? (optional)</label>' +
       '<input type="text" id="hp-lim-note" maxlength="80" placeholder="e.g. left heel, right hamstring" value="' + esc(L.note) + '"></div>' +
@@ -153,5 +163,5 @@ $('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) cl
 // Any "Set limits" / "Edit" button anywhere in the app opens the editor.
 root.addEventListener('click', (e)=>{
   const t = e.target && e.target.closest ? e.target.closest('[data-open-limits]') : null;
-  if(t){ e.preventDefault(); e.stopPropagation(); openLimitsEditor(); }
+  if(t){ e.preventDefault(); e.stopPropagation(); openLimitsEditor('', t.dataset.openLimits === 'later'); }
 });
