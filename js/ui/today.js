@@ -9,7 +9,7 @@ import { throwsWait, tookThrowsNote } from '../engine/throwing.js';
 import { annotateRows, changeDay, loadWeekData, tickRows } from '../engine/week.js';
 import { openChange, refreshChange } from './change-day.js';
 import { $, ignoreNextTap, lostFocus, toast } from './dom.js';
-import { carryOn, celebrate, dayEnd, dayEndHtml, hasStopped, isDayOver, isSkippedToday, kindOfDay, restComesFirst, tapped } from './day-end.js';
+import { carryOn, celebrate, dayEnd, dayEndHtml, hasStopped, isDayOver, isSkippedToday, kindOfDay, restComesFirst, tapped, untickedWarmUp } from './day-end.js';
 import { asksItself, effortHtml, wireEffort } from './day-effort.js';
 import { daySizeHtml, dayLevel } from './day-level.js';
 import { IF_BETTER, previewHtml } from './day-preview.js';
@@ -20,7 +20,7 @@ import { watch } from './motion.js';
 import { dayOnPage, dayPanel, turnTo, updateTabBadge } from './panels.js';
 import { newVersionHtml, noticeSlotHtml, wireNotice } from './notices.js';
 import { checkRest, startPlayer } from './player.js';
-import { mainButtonHtml, partsListHtml, wireMainButton, wirePartsList } from './parts-list.js';
+import { mainButtonHtml, partsListHtml, tick, wireMainButton, wirePartsList } from './parts-list.js';
 import { adviceHtml } from './readiness.js';
 import { barbellsCardHtml, wireBarbells } from './lifting.js';
 import { hurtsLaterHtml, noteDayOver, statusCardHtml, statusRows, wireStatusCard } from './status-card.js';
@@ -131,6 +131,8 @@ export async function renderDay(){
   // One question at a time: it waits until how hard it was is answered or skipped.
   const noticeHtml = isToday ? noticeSlotHtml(notices) : '';
   const effortPart = part(['effort', askEffort && effortHtml(d, end)]), laterHtml = part(['hurts-later', over ? hurtsLaterHtml() : '']);
+  // The tap that finishes a day whose warm-up was done and never ticked.
+  const warmUp = isToday ? untickedWarmUp(d, rows) : [], warmPart = part(['warm-up-done', warmUp.length ? '<div class="ask-line"><span>Did you warm up?</span><button type="button" class="button" id="day-warmed">Mark it done</button></div>' : '']);
   const awayCard = isToday ? timeAwayCardHtml() : '', awayFirst = !!awayCard && !urgent && restComesFirst(d), undo = kind === 'off' && dateStr >= todayStr, ways = parts.length || ahead || d.session;
   // In the *Change today* sheet: beside the main button it would look like another of it.
   const canMarkAll = rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0;
@@ -167,7 +169,7 @@ export async function renderDay(){
     (ahead ? preview(ahead.d, ahead.rows, unwell) : '') +
     '<div id="day-parts">' + (resting ? '' : partsListHtml(d, rows, parts)) + '</div>' +
     (resting && !restComesFirst(d) ? '<div class="part" data-part="show-work"><button type="button" class="button" id="day-work">Show the easy work</button></div>' : '') +
-    (end ? '' : effortPart + laterHtml) +
+    (end ? '' : effortPart + warmPart + laterHtml) +
 
     '<div class="day-more">' +
       acts.map(a=>'<div class="row"><b class="main">' + esc(a.type) + (a.name ? '<span class="quiet">' + esc(a.name) + '</span>' : '') + '</b><span class="quiet">' +
@@ -202,6 +204,8 @@ export async function renderDay(){
   wireStatusCard(el, dateStr);
   wireWhys(el);
   wireEffort(el, d, rows, renderDay);
+  const warmed = $('#day-warmed', el);
+  if(warmed) warmed.onclick = async e=>{ ignoreNextTap(e); await tick(d, rows, warmUp, true); await renderDay(); };
 
   wirePartsList($('#day-parts', el), d, rows, parts, renderDay);
   wireMainButton(el, d, resting || end ? [] : parts, startPlayer, ()=>{ closePanels(); setResting(true); return renderDay(); });

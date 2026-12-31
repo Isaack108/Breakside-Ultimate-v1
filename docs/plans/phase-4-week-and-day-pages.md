@@ -128,6 +128,13 @@ A fresh reviewer found eleven things and no lost data. All are fixed, each with 
 | A tournament added here wasn't in the month's list until a reload | It is redrawn (no test) |
 | `turnTo` failed with no page open | It does nothing |
 
+## After the owner's first look
+
+The owner liked the rest and named two things (points 40 and 41 in the [screen map](../specs/screen-map.md#owner-feedback-to-address)).
+
+- **No celebration.** It came on training days in every way to finish. It never came on a practice or game day that said how hard it was with its warm-up unticked: the game had its check, and the day stayed open. Now that day asks "Did you warm up?", and one tap finishes it. The warm-up is still never taken away by the answer.
+- **A played game was hard to take back.** Only *Clear* inside the closed question did it, and *Change today* had gone. Now the circle and the number take it back, and *Change today* stays until the day is done.
+
 ## Docs
 
 README, the in-app guide, `docs/decisions.md`, the screen map, the roadmap and `CLAUDE.md`.

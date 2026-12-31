@@ -106,9 +106,7 @@ export function dayEnd(d, rows){
   if(!isDayOver(d, rows)) return '';
   // The rest was skipped because it hurt.
   if(isTrainingToday(d)) return parts.some(p=>!p.optional && p.rows.some(r=>r.checked)) ? 'plain' : '';
-  // An answer alone may be a mis-tap, or from before the practice was added. It never takes the warm-up away.
-  const warmUp = parts.filter(isBeforeSession), asked = aroundIt(parts);
-  if(warmUp.length && !warmUp.some(p=>p.done)) return '';
+  const asked = aroundIt(parts);
   return asked.length && asked.every(isPartDone) && !endsPlain(d) && !isEasyDay(d) ? 'done' : 'plain';
 }
 // Whether today's workout is over: nothing it asks for is left, and on a practice or game day the work after it is done.
@@ -121,8 +119,19 @@ export function isDayOver(d, rows){
   // The app can't see whether a practice, game or pickup was played. The session effort says so, and so does work that comes
   // after it, unless the work before it was never done: then it may have been ticked before the practice was added.
   const left = aroundIt(parts).filter(p=>isAsked(d, p)), before = parts.filter(isBeforeSession);
-  if((d.session || kindOfDay(d) === 'pickup') && (readinessCache[d.dateStr] || {}).sessionRpe != null) return left.every(isBeforeSession);
+  if((d.session || kindOfDay(d) === 'pickup') && (readinessCache[d.dateStr] || {}).sessionRpe != null){
+    // An answer alone may be a mis-tap, or from before the practice was added. It never takes the warm-up away.
+    return left.every(isBeforeSession) && (!before.length || before.some(p=>p.done));
+  }
   return sessionOver(d, parts) && !left.length && before.some(p=>p.done);
+}
+
+// The warm-up of a practice, game or pickup that was played, when it is all that keeps the day from being done: nobody goes
+// back to tick it by itself, so Today asks. [] when there is nothing to ask.
+export function untickedWarmUp(d, rows){
+  const parts = partsOf(d, rows), warmUp = parts.filter(isBeforeSession), left = aroundIt(parts).filter(p=>isAsked(d, p));
+  const played = sessionOver(d, parts) || (readinessCache[d.dateStr] || {}).sessionRpe != null;
+  return played && !isTrainingToday(d) && asksForWork(d) && !warmUp.some(p=>p.done) && left.length && left.every(isBeforeSession) ? left.flatMap(p=>p.rows.filter(r=>!isSkippedToday(d, r))) : [];
 }
 
 // ---------- a finished day ----------

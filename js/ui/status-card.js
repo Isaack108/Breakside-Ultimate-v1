@@ -64,7 +64,7 @@ export const statusRows = (d, stored, low, over) => [over ? null : checkInRow(d,
 // For a whole week: only what isn't about one day. A day's rows can be behind it, so these have their own ids.
 export const weekRows = (dates, low) => [lowWeeksRow(low, 'week-low'), injuryRow({ dateStr: dates[6] }, 'week-injury')].filter(Boolean);
 // What is left of it then. A strain often shows up hours later, and a limit protects tomorrow.
-export const hurtsLaterHtml = () => '<div class="hurts-later"><span class="quiet">Does anything hurt now?</span><button type="button" class="button" id="day-hurts" data-open-limits="later">Set limits</button></div>';
+export const hurtsLaterHtml = () => '<div class="ask-line"><span class="quiet">Does anything hurt now?</span><button type="button" class="button" id="day-hurts" data-open-limits="later">Set limits</button></div>';
 
 // The reasons are wired by wireWhys, and the limits open themselves (js/ui/limits.js).
 export function wireStatusCard(el, dateStr){

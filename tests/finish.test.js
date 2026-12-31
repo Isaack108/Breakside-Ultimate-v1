@@ -89,6 +89,46 @@ test('an answer never takes the warm-up away: it may be a mis-tap, or from befor
   if(slots.after.length) assert.deepEqual(await button(app), { label: 'Start after-practice work', wait: 'After practice, not before' });
 });
 
+test('a game answered with its warm-up unticked can still be changed, and asks for the one tap that finishes it', async () => {
+  const app = await open();
+  await app.setGame(DAY, 4, 'game');
+  const asks = async () => { const { d, rows } = await today(app); return app.call('untickedWarmUp', d, rows).map(r => r.slotKey); };
+  assert.deepEqual(await asks(), [], 'not before the game');
+  await answer(app, 7);
+  const html = await screen(app), { before } = await split(app);
+  assert.match(html, /id="status-change"/, 'a mis-tap: the day can go back to training');
+  assert.match(html, /Did you warm up\?.*id="day-warmed"/s);
+  assert.deepEqual(await asks(), before);
+  await app.tick(DAY, r => before.includes(r.slotKey));
+  assert.equal(await end(app), 'done');
+  assert.deepEqual(await asks(), []);
+  // With some of it ticked nobody is asked, and it is still the player's to finish.
+  await app.call('saveEffort', DAY, null);
+  assert.equal(await end(app), '');
+});
+
+test('the warm-up is not asked about after stopping, on an Easy day, or for someone ill', async () => {
+  for(const set of [app => app.call('stopForToday'), app => app.checkIn(DAY, 'easy'), app => app.checkIn(DAY, { feel: 1, freshness: 5, cause: 'ill' })]){
+    const app = await open();
+    await app.setGame(DAY, 4, 'game');
+    await set(app);
+    await answer(app, 7);
+    assert.doesNotMatch(await screen(app), /day-warmed/);
+  }
+});
+
+test('the circle of today\'s practice or game can be tapped, and no other day\'s', async () => {
+  const app = await open(), next = add(DAY, 1), list = async date => { const { d, rows } = await today(app, date); return app.list(d, rows); };
+  for(const date of [DAY, next]) await app.setGame(date, 4, 'game');
+  const circle = html => (html.match(/data-role="session-tick"[^>]*aria-checked="(\w+)"/) || [])[1];
+  assert.equal(circle(await list(DAY)), 'false');
+  await answer(app, 7);
+  assert.equal(circle(await list(DAY)), 'true');
+  await answer(app, null);
+  assert.equal(circle(await list(DAY)), 'false');
+  assert.equal(circle(await list(next)), undefined);
+});
+
 test('a throwing drill near a tournament isn\'t asked for, so leaving it out costs nothing', async () => {
   const app = await open({ events: [{ id: 'e', name: 'Regionals', type: 'Tournament', start: add(DAY, 4), end: add(DAY, 5), prepDays: 7, recoveryDays: 2 }] });
   await app.setGame(DAY, 3, 'practice');

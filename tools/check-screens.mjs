@@ -205,6 +205,7 @@ const SCREENS = [
   { name: 'today-practice-lift-done', ...on('2026-03-10'), seed: PRACTICES, go: markAll },
   { name: 'today-practice-part-done', ...on('2026-03-10'), go: steps(tap('[data-key="before"] [data-role="part-open"]'), tap('[data-key="before"] [data-role="drill-tick"]'), settled, tap('[data-key="before"] [data-role="part-open"]'), after, settled, openEffort, effort(6)) },
   { name: 'today-game-done', ...on('2026-03-15'), go: steps(warmUp, rate(9)) },
+  { name: 'today-game-answered', seed: { 'daystatus2:2026-03-11': { level: 4, kind: 'game', off: false }, 'readiness:2026-03-11': { sessionRpe: 7 } }, go: page => page.locator('#day-warmed').scrollIntoViewIfNeeded() },
   { name: 'today-pickup-done', seed: { 'daystatus2:2026-03-11': { level: 1, kind: 'practice', off: false } }, go: steps(tap('#status-change'), tap('#day-all'), settled, rate(5)) },
   { name: 'today-tournament-done', ...on('2026-03-28'), seed: { events: EVENT }, go: steps(warmUp, rate(10)) },
   { name: 'today-all-done-easy', seed: checkIn({ feel: 2, freshness: 2, soreWhere: 'all' }), go: markAll },

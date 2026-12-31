@@ -10,12 +10,13 @@ import { icon } from './icons.js';
 import { tappedThrough } from './motion.js';
 
 const MOST = 10;
-const effortOn = dateStr => { const { sessionRpe } = readinessCache[dateStr] || {}; return sessionRpe == null ? null : sessionRpe; };
+export const effortOn = dateStr => { const { sessionRpe } = readinessCache[dateStr] || {}; return sessionRpe == null ? null : sessionRpe; };
 function question(d){
   const kind = kindOfDay(d);
   return 'How hard was ' + (kind === 'event' ? 'today' : kind === 'pickup' ? 'pickup' : d.session === 'game' ? 'the game' : d.session ? 'practice' : 'that') + '?';
 }
 let openOn = null;   // the day whose row was opened by a tap
+export const openEffort = dateStr => { openOn = dateStr; };
 
 export async function saveEffort(dateStr, value){
   // Cleared, it isn't asked for again.
@@ -59,6 +60,8 @@ export function wireEffort(el, d, rows, redraw){
   $$('[data-effort]', box).forEach(b=>{
     b.onclick = e=>done(e, async ()=>{
       buzz('tick');
+      // The one that is set takes itself back.
+      if(b.getAttribute('aria-pressed') === 'true') return saveEffort(d.dateStr, null);
       tapped(d, rows);
       await saveEffort(d.dateStr, Number(b.dataset.effort));
     });

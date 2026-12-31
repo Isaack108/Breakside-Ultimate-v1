@@ -373,6 +373,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* A stop that isn't the app's to tick: the practice itself, or the next session. Its edge is dashed, because there
    is nothing to tap */
 .mark .node { display:flex; align-items:center; justify-content:center; border:2px dashed var(--edge); color:var(--dim); }
+.mark .tick.node { border-style:solid; }
 .mark .node.next { border:2px solid var(--accent); color:var(--ink); }
 .mark.done .node { border:2px solid var(--accent); background:var(--accent); color:var(--on-accent); }
 /* Work that is optional comes after the path and isn't on it */
@@ -438,7 +439,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .scale > .choice { padding:0; font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
 .scale > .choice[aria-pressed="true"] { font-weight:900; }
 .scale-ends { display:flex; justify-content:space-between; margin-top:var(--space-2); font-size:var(--text-s); }
-.hurts-later { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); margin-top:var(--space-4); }
+.ask-line { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); margin-top:var(--space-4); }
 .day-more { margin-top:var(--space-6); border-top:1px solid var(--line); }
 .day-more .row { min-height:56px; }
 .day-more:empty { display:none; }

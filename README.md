@@ -234,7 +234,9 @@ injury limit, there is only a plain line, such as "You did 5 exercises."
 **How hard was that?** opens under it: tap a number from 1, easy, to 10, all out, for the whole day together, or **Skip**.
 Tap the row later to change or clear it. You can also answer before the day is finished, or on a past day. On a
 practice, game or pickup day your answer also says that you played, so the day is finished once the rest of its work
-is done. If you ticked none of the warm-up, the button still offers it.
+is done. If you ticked none of the warm-up, the button still offers it, and **Mark it done** beside "Did you warm up?"
+finishes the day. The circle beside **Practice** or **Game** asks the same question. Tap it again, or the number that is
+set, to take the answer back.
 
 A phone that can vibrate gives a small buzz
 when you tick: turn it off in *You*, under **Vibration on taps**. Today is always today: other days are

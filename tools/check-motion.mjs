@@ -511,6 +511,21 @@ check('a practice is finished by how hard it was, with the finish', day({ 'dayst
   is(await page.locator('.day-end').count(), left ? 0 : 1, 'the number of teal blocks after the answer');
   if(left){ await page.locator('[data-key="after"] [data-role="part-tick"]').click(); await page.waitForSelector(FINISH); await settle(page); is(await page.textContent('.day-title:visible'), 'Practice day done', 'the title'); }
 });
+const GAME = day({ 'daystatus2:2026-03-11': { level: 4, kind: 'game', off: false } }), CIRCLE = '#day-parts [data-role="session-tick"]';
+check('the circle of a game asks how hard it was, and takes the answer back', GAME, async page => {
+  await center(page, CIRCLE); await page.click(CIRCLE); await settle(page);
+  is(await page.locator('.scale:visible').count(), 1, 'the number of questions open'); is(await effortSaved(page), null, 'the answer after one tap');
+  await sleep(400); await page.click('[data-effort="7"]'); await settle(page); is(await page.getAttribute(CIRCLE, 'aria-checked'), 'true', 'that the game is ticked');
+  await sleep(400); await center(page, CIRCLE); await page.click(CIRCLE); await settle(page); is(await effortSaved(page), null, 'the answer after a tap on the tick'); is(await page.getAttribute(CIRCLE, 'aria-checked'), 'false', 'that it is ticked');
+  await page.click('.hp-toast'); await settle(page); is(await effortSaved(page), 7, 'the answer after Undo');
+  await sleep(400); await page.click('#day-effort'); await settle(page); await page.click('[data-effort="7"]'); await settle(page); is(await effortSaved(page), null, 'the answer after a tap on the number that is set');
+});
+check('a game whose warm-up was never ticked is finished by one tap, with the finish, and can be taken back', GAME, async page => {
+  await page.click('#day-effort'); await settle(page); await page.click('[data-effort="7"]'); await settle(page); await sleep(400);
+  is(await page.locator(FINISH + ', .day-end').count(), 0, 'the number of finishes before it'); is(await page.locator('#status-change').count(), 1, 'the number of ways to change the day');
+  await center(page, '#day-warmed'); await page.click('#day-warmed'); await page.waitForSelector(FINISH); await page.waitForSelector('.confetti'); await settle(page); is(await page.textContent('.day-title:visible'), 'Game day done', 'the title');
+  await sleep(400); await center(page, CIRCLE); await page.click(CIRCLE); await settle(page); is(await page.textContent('.day-title:visible'), 'Game day', 'the title after a tap on the game'); is(await page.locator('#status-change').count(), 1, 'the number of ways to change the day after it');
+});
 check('finishing today from its page in Plan is celebrated too, and the week shows it', {}, async page => {
   await allButOne(page);
   await openDay(page); await page.locator(BOX + '[aria-checked="false"]').first().click();
