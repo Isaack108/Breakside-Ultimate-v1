@@ -221,6 +221,9 @@ circle at the top right.
 the order to do them, one line each. Work that goes together is one part, such as
 **Landings** with its four drills.
 
+- **A line greets you** and says one thing about the day, such as *Evening, Sam. Fresh legs, good day
+  to sprint.* When you are hurt, working around a limit or easing back it only says hello, or nothing. It goes
+  once the day is done.
 - **Every row** has the name, one smaller line under it, and how much to do on the right. A row with
   one exercise has its name, and a row with several has the name of the group.
 - **Tap a part** for its rest timer and weights. A group opens to its drills, each with its own tick.

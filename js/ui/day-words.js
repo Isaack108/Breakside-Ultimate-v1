@@ -1,10 +1,8 @@
 // The words on Today: the day's name and the line under it, an exercise's dose split into a big
 // number and what goes with it, which notes stay in sight, and what the main button does next.
 import { TRAINABLE, estMinutes } from '../data.js';
-import { addDays, daysBetween, parseISODate } from '../util.js';
-import { todayStr } from '../storage/state.js';
-import { sessionOn } from '../engine/calendar.js';
-import { equipmentNeeded, hasGym, needsField, onDay } from '../engine/equipment.js';
+import { daysBetween } from '../util.js';
+import { equipmentNeeded, FULL_GYM, hasGym, needsField, onDay } from '../engine/equipment.js';
 import { isEasyScale } from '../engine/readiness.js';
 import { THROWING_CAT } from '../engine/throwing.js';
 import { asksForWork, hasBegun, hasStopped, isBeforeSession, kindOfDay, nextOf, restComesFirst, sessionOver, tickedIn, workLeft } from './day-end.js';
@@ -36,23 +34,21 @@ export function finishedTitle(d, rows){
   return kindOfDay(d) === 'event' && event.end > event.start ? 'Day ' + dayOfEvent(d) + ' done' : kindOfDay(d) === 'taper' ? 'Done for today' : dayTitle(d, rows) + ' done';
 }
 const dayOfEvent = d => daysBetween(d.status.event.start, d.dateStr) + 1;
-// "Next practice: tomorrow." for a session in the next three days, or ''.
-const SOON = 3;
-function nextSession(dateStr){
-  for(let i = 1; i <= SOON; i++){
-    const date = addDays(dateStr, i), session = sessionOn(date);
-    if(session) return 'Next ' + session + ': ' + (i === 1 && dateStr === todayStr ? 'tomorrow' : parseISODate(date).toLocaleDateString(undefined, { weekday:'long' })) + '.';
-  }
-  return '';
+// Where the day's work is done: "Field", "Gym", "Field and gym", or '' when anywhere will do. The team's own session is on
+// a field, and a sled or a box to jump from is in a gym.
+function whereOf(d, rows){
+  const field = !!d.session || kindOfDay(d) === 'pickup' || rows.some(r=>needsField(r.ex)), gym = rows.some(r=>['orange', 'blue'].indexOf(r.color) >= 0 ? equipmentNeeded(r.ex) : r.color === 'red' && equipmentNeeded(r.ex) === FULL_GYM) && onDay(d.dateStr, hasGym);
+  return field && gym ? 'Field and gym' : field ? 'Field' : gym ? 'Gym' : '';
 }
-// What the day asks for: its length or its one fact in `strong`, and a sentence for under it in `rest`. How much of the
-// plan it is stands beside the first (day-level.js). `resting` is an Easy day the player chose to rest on.
+// What the day asks for: its length or its one fact in `strong`, and what goes under it in `rest`. Under a length that is
+// only where to do it (the owner, 2027-01-01): anything else a day has to say goes in dayKeptNote, or in a row of the
+// card. How much of the plan it is stands beside the first (day-level.js). `resting` is an Easy day the player chose to
+// rest on.
 const lineOf = (strong, rest = '') => ({ strong, rest });
 const minutesOf = parts => estMinutes(parts.flatMap(p=>p.rows)), about = parts => 'About ' + minutesOf(parts) + ' min';
-const inDays = n => n + (n === 1 ? ' day' : ' days');
 const savedWords = n => !n ? '' : n === 1 ? 'You did 1 exercise, and it is saved.' : 'You did ' + n + ' exercises, and they are saved.';
 export function dayLine(d, rows, parts, resting){
-  const kind = kindOfDay(d), { event, daysOut } = d.status;
+  const kind = kindOfDay(d), { event } = d.status;
   if(hasStopped(d)) return lineOf('You stopped for today', savedWords(tickedIn(rows)));
   if(restComesFirst(d)) return lineOf(resting ? 'Resting today' : '', 'See below when it is safe to train again.');
   if(resting) return lineOf('Resting today', 'It won\'t count as missed.');
@@ -62,16 +58,13 @@ export function dayLine(d, rows, parts, resting){
   if(kind === 'rest') return lineOf('Rest is part of your plan');
   if(kind === 'session') return isEasyScale(d.readinessScale.scale) ? lineOf('') : aroundSession(d, parts);
   if(!rows.length) return lineOf('');
-  if(kind === 'easy') return lineOf(about(parts.filter(p=>!p.optional || p.key === 'mobility')), 'You can rest instead. It won\'t count as missed.');
-  if(kind === 'taper') return lineOf(about(parts.filter(p=>!p.optional)), inDays(daysOut) + ' to ' + event.name + '. No lifts or hard work, so you arrive fresh.');
-  const field = rows.some(r=>needsField(r.ex)), gym = rows.some(r=>(r.color === 'orange' || r.color === 'blue') && equipmentNeeded(r.ex)) && onDay(d.dateStr, hasGym);
-  return lineOf('About ' + estMinutes(rows) + ' min', [field && gym ? 'Where: field and gym.' : field ? 'Where: field.' : gym ? 'Where: gym.' : '', nextSession(d.dateStr)].filter(Boolean).join(' '));
+  const counted = kind === 'easy' ? parts.filter(p=>!p.optional || p.key === 'mobility') : kind === 'taper' ? parts.filter(p=>!p.optional) : parts;
+  return lineOf(about(counted), whereOf(d, counted.flatMap(p=>p.rows)));
 }
-// The minutes are the app's work, so the line under them says that the session itself isn't in them.
+// The minutes are the app's work, and the session itself isn't in them.
 function aroundSession(d, parts){
-  const name = d.session === 'game' ? 'the game' : 'practice', own = parts.filter(p=>!p.optional), before = own.filter(isBeforeSession), after = own.filter(p=>!isBeforeSession(p));
-  return before.length && after.length ? lineOf(about(own), minutesOf(before) + ' min before ' + name + ' and ' + minutesOf(after) + ' after.')
-    : own.length ? lineOf(about(own), 'Do this ' + (before.length ? 'before ' : 'after ') + name + '.') : lineOf((d.session === 'game' ? 'The game' : 'Practice') + ' is your training for the day');
+  const own = parts.filter(p=>!p.optional);
+  return own.length ? lineOf(about(own), whereOf(d, own.flatMap(p=>p.rows))) : lineOf((d.session === 'game' ? 'The game' : 'Practice') + ' is your training for the day');
 }
 
 // ---------- a dose ----------

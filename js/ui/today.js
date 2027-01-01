@@ -30,6 +30,7 @@ import { asksEasyWeek, postSeasonCardHtml, seasonCardHtml, wirePostSeason, wireS
 import { returnHtml, timeAwayCardHtml, wireTimeAway } from './time-away.js';
 import { closePanels, dayViewDate } from './view.js';
 import { newWeek, readWeeks, weeksHtml, wireWeeks } from './weeks-on-plan.js';
+import { welcomeHtml } from './welcome.js';
 import { whyLine, wireWhys } from './why.js';
 import { dayFactsHtml, dayKeptNote, saveTypedSet } from './workout-rows.js';
 
@@ -115,6 +116,7 @@ export async function renderDay(){
   // Its page in Plan keeps the check-in and *Change today*, to put something right.
   const over = isDayOver(d, rows);
   noteDayOver(d, over);
+  const welcome = onPage ? '' : welcomeHtml(d, rows, stored, low, ahead);
   const urgent = urgentHtml(d, stored), notes = (await betterFirst(d, rows) ? caution('<b>' + IF_BETTER + '</b>') : '') + safetyNotes(d, stored, low);
   const acts = activities.filter(a=>a.date === dateStr);
   const hasTraining = rows.some(r=>TRAINABLE.indexOf(r.color) >= 0);
@@ -156,6 +158,7 @@ export async function renderDay(){
         // A finished day says it only when there is something to explain.
         daySizeHtml(line, hasStopped(d) || (end && level && level.words === 'Full day') ? null : level) +
       '</header>' +
+      welcome +
       // Right under "You stopped for today", before anything else is asked.
       part(['stopped', hasStopped(d) ? '<div class="day-safety">' + (saidPain(stored) ? '' : cautionList(adviceFor('pain'))) + '</div><div class="day-acts"><button type="button" class="button" data-open-limits>Set limits</button><button type="button" class="button" id="day-carry-on">Carry on</button></div>' : '']) +
       part(['urgent', urgent && '<div class="day-safety urgent">' + urgent + '</div>']) +

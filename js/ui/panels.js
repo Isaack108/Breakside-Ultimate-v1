@@ -275,8 +275,9 @@ function reopen(state){
   tab = state.tab;
   pages = state.pages.map(asOfNow);
   paintPlace();
-  withoutMotion(drawPlace);
+  const drawn = withoutMotion(drawPlace);
   toHeight(0);
+  return drawn;
 }
 // The privacy page has no script, so its link back starts the app afresh. This tab remembers what was open.
 export function leaveForPrivacy(){
@@ -289,7 +290,8 @@ function backFromPrivacy(){
   left.pages.forEach((p, i)=> whenStill(()=> window.history.pushState({ tab: left.tab, pages: left.pages.slice(0, i + 1) }, '')));
   return left;
 }
-// After a reload, such as the one that loads a new version, and after the privacy page.
+// After a reload, such as the one that loads a new version, and after the privacy page. Resolves once a page that was open
+// is drawn again.
 export function startPlace(){
   try { window.history.scrollRestoration = 'manual'; } catch(e){}
   const was = backFromPrivacy() || window.history.state, open = (was && Array.isArray(was.pages) && was.pages) || [];
@@ -299,10 +301,9 @@ export function startPlace(){
     if(open.length) travel(-open.length);
     const back = stepsToHere().map(id=>({ name: 'setup', y: 0, opener: null, day: todayStr, on: null, id }));
     back.forEach((p, i)=> whenStill(()=> window.history.pushState({ tab: 'day', pages: back.slice(0, i + 1), sheet: 0 }, '')));
-    reopen({ tab: 'day', pages: back });
-    return;
+    return reopen({ tab: 'day', pages: back });
   }
-  if(!open.length) return;
-  if(open.every(canReopen) && $('.tab[data-tab="' + was.tab + '"]')) reopen(was);
-  else travel(-open.length);
+  if(open.length && open.every(canReopen) && $('.tab[data-tab="' + was.tab + '"]')) return reopen(was);
+  if(open.length) travel(-open.length);
+  return Promise.resolve();
 }

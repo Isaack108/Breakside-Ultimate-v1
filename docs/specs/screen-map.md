@@ -93,6 +93,12 @@ Given on 2026-12-31, about PR 16's preview:
 | 41 | **A game that is marked as played has to be easy to take back** | 16 |
 | 42 | **After setting an injury and removing every one, the animation still has to play** | 16 |
 
+Given on 2027-01-01, when they approved the loading screen and the welcome line:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 43 | **The grey line under the day's length says only where:** field, gym or both. It said too many things | 24, then every screen |
+
 **No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. PR 16 built the day pages, and PR 17 the month and the event page.
 
 ## Rules for every screen
@@ -138,7 +144,9 @@ flowchart TD
 - The mark and wordmark on near-black, with one flight path drawn across.
 - It is part of the page itself, so it shows at once, offline too.
 - It goes as soon as Today is ready. **There is no minimum time and it never waits for the network.** On a fast phone it may only flash past, so it fades out rather than cutting.
-- If the app can't load, the existing error message takes its place.
+- If the app can't load, this screen says so, with a *Reload* button. If it stops with an error, the existing message takes its place.
+
+[Built in PR 24](../decisions.md#a-loading-screen-that-never-holds-up-the-day-and-a-greeting-that-stays-out-of-the-way).
 
 ## Setup
 
@@ -171,7 +179,7 @@ Top to bottom on a training day:
 1. **Header:** the mark and your avatar, with sync as a small icon beside it. Tapping the icon opens the sync page in *You*, which says in words where your data is saved. If sync fails, the icon changes shape as well as color.
 2. **The day:** its name ("Speed day"), then its length and level ("About 55 min · Lighter day"), with the reasons for the level on a tap, and where.
 3. **The main button.** See below.
-4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
+4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury. [On a day that something has changed it is only the greeting](../decisions.md#a-loading-screen-that-never-holds-up-the-day-and-a-greeting-that-stays-out-of-the-way), and it goes once the day is done.
 5. **The status card** ([rule 7](#rules-for-every-screen)): "How do you feel?", then the check-in, what else took work out, "Injury · 2 limits", and always last "Change today". The first opens the check-in sheet. It saves and closes with the last answer, a message offers *Undo*, and the workout changes in view: work that goes slides out. Without a check-in it is the full session.
    - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come below the first two, in the same sheet.
    - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note, *Injured or hurting? Set limits* and *Clear check-in*. Opened again, it stays open and saves each change. With no watch there is only the note.
@@ -195,7 +203,7 @@ Top to bottom on a training day:
 | **Rest day** | "Rest is part of your plan" and what is next | None. *Optional recovery* is a quiet link |
 | **Day off** | "Day off", with *Undo* | None |
 | **Easy or Lighter day** | The smaller session, and one line, "Lighter day", whose info button says what was taken out and why | *Start*. On an Easy day, *Rest today* is offered equally. None for a player who is ill or hurt |
-| **Just before a tournament** | "Resting up", how many days are left, and a short session | *Start warm-up* |
+| **Just before a tournament** | "Resting up", "No lifts or hard work" in a note, how many days are left, and a short session | *Start warm-up* |
 | **Just after one** | "Rest is part of your plan", what you are recovering from, and what is next | None |
 | **All done** | What you did, and tomorrow | None |
 

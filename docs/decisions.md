@@ -6,6 +6,29 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Under the day's length, only where
+
+Asked for by the owner on 2027-01-01, after the preview of Phase 4's twenty-fourth pull request ([point 43](specs/screen-map.md#owner-feedback-to-address)). Where the rest went is our judgment.
+
+- **The grey line under "About 52 min" is "Field", "Gym" or "Field and gym",** and nothing else, on every kind of day. A day that can be done anywhere has none. A practice, game or pickup counts as a field, and sprints with a sled or jumps from a box need the gym as well.
+- **What it used to say is still on the page or a tap away.** The next practice or game is in *Plan*. How long the work before a practice takes is in its list, and after one the list shows how many moves. That an Easy day can be rested is the *Rest today* button, and why is behind the level's info button.
+- **"No lifts or hard work, so you arrive fresh" moved to the note under the card,** because it is an instruction. The tournament's name and the days to go are in a chip, as on the earlier days of resting up.
+- **Days with no length keep their line,** such as "Day 2 of 2" or "See below when it is safe to train again".
+
+### A loading screen that never holds up the day, and a greeting that stays out of the way
+
+Decided 2027-01-01, in Phase 4's twenty-fourth pull request ([plan](plans/phase-4-loading-and-welcome.md)), within the [screen map](specs/screen-map.md#loading). Our judgment. The owner approved it on 2027-01-01.
+
+- **The loading screen only covers what was there before:** a header and tabs that did nothing yet. Nothing waits for it, and a tap counts from the moment Today is drawn, while the mark is still on its way to the header.
+- **Every way of failing to start ends on a message.** That includes a file that arrives but can't run, and a browser too old for the app, which used to leave an empty page. When the app can't load, the loading screen itself says so, with a *Reload* button under the thumb: an app on the home screen has none of its own.
+- **After 10 seconds it says "Still loading. Your signal may be weak."** Only a first visit takes that long: an installed app has its files.
+- **The welcome line is one plain sentence under the day's own lines,** with no box, icon or button, so that the day and the main button still lead.
+- **A sentence shows only on a day that nothing has changed.** The rule lists what is allowed, so a kind of day nobody thought of gets only the greeting. That is the case with a sore spot, pain today or yesterday, limits, easing back, weeks of low check-ins, a lighter week, a taper, a practice close to an event and a day off.
+- **Ill, in pain on an Easy day, or stopped: no line at all.** The advice comes first.
+- **It stays until the day is done, so every sentence has to hold all day.** It first went with the first tick, and that moved the list under the finger: a quick second tick missed. So a practice has *Today you train with your team*, and not *Have a good practice*, which is wrong once you are back.
+- **"Fresh legs" only ever comes from the player's check-in.** No watch number is read.
+- **It says "good day", not "good night to sprint"** as in the screen map's example, because the app can stay open from afternoon to evening. Only the greeting follows the clock.
+
 ### Setup asks one question a screen, and counts from the day it is done
 
 Decided 2027-01-01, in Phase 4's twenty-third pull request ([plan](plans/phase-4-setup.md)), within the [screen map](specs/screen-map.md#setup). Our judgment. The owner approved it on 2027-01-01, once the date boxes fit on an iPhone.
@@ -186,7 +209,7 @@ The owner asked for this on 2026-12-30, about Today in Phase 4's thirteenth pull
 
 - **Rows, in this order:** the check-in, less conditioning, speed, throwing, the injury limits, and *Change today*. All but the last show only when they apply, so most days have two or three. The owner moved the day's own row out on 2026-12-30 ([points 26 and 27](specs/screen-map.md#owner-feedback-to-address)).
 - **The day's level stands beside its length,** "About 55 min · Lighter day", and opens the reasons. It is "Full day", "Lighter day", "Only easy work", "Around your sore spot", "Easy throwing only", "Within your limits", "Rest first", "Kept as planned", or "Slightly lighter" when only a rule took something out, such as low weeks. A day before a tournament has no "Full day". When a check-in and limits both count, the check-in names it and the sheet has both. A day with no work has none. The owner asked for the line with its dot, which is otherwise not our style. The dot goes when the two don't fit beside each other.
-- **The grey line under the title has one job on each kind of day,** in words that need no guessing (the owner asked on 2026-12-31). On a training day it says where, "Where: gym", and when the next practice or game is. Not "You need a gym": dumbbells are enough on some of those days. On an Easy day: "You can rest instead. It won't count as missed." A rest day says "Rest is part of your plan", where "This counts" didn't say what it counted for.
+- **(Replaced: under a length it now [says only where](#under-the-days-length-only-where))** **The grey line under the title has one job on each kind of day,** in words that need no guessing (the owner asked on 2026-12-31). On a training day it says where, "Where: gym", and when the next practice or game is. Not "You need a gym": dumbbells are enough on some of those days. On an Easy day: "You can rest instead. It won't count as missed." A rest day says "Rest is part of your plan", where "This counts" didn't say what it counted for.
 - ***Change today* opens a sheet** with *Mark all done*, swaps, the kind of day, limits and time away. **(Replaced)** Each closed it and opened its own: now [they are all in it](#everything-that-changes-a-day-is-one-sheet).
 - **Tomorrow is a card with the day's name, length and pillar icons.** The day's own pillar has the big icon. It names no exercises (the owner, 2026-12-31). A practice or game has its intensity: "Medium intensity, plus about 20 min in the app". A rest day shows the next day with something to do, in the same card. For someone who should rest today it has only the day's name and "Only if you are better. Check in first."
 - **Once the workout is done, the check-in and *Change today* go** (the owner, 2026-12-31), and so does the dot on the tab. "Does anything hurt now?" with *Set limits* stays under the session effort, because a strain often shows up hours later and a limit protects tomorrow. The limits open there with the advice about pain on top, head knocks included, because nothing else on Today leads to it by then. What was done today stays as it was. Done means that nothing the day asks for is left, skipped work included. On a practice, game or pickup day it is once the work after it is done, or its session effort is logged: until then it may still be called off, and the app can't see it. Plan still has the check-in and the day's kind, to put something right. Someone who stopped, or who should rest first, keeps both rows, and so does a past day.

@@ -5,8 +5,8 @@ Every logo and icon the app uses. **To replace one, keep its file name.** No cod
 | File | Where it goes | In the app now |
 |---|---|---|
 | `logo.svg` | Mark beside wordmark, on dark | Top of the page on wide screens, privacy page |
-| `mark.svg` | Mark alone, on dark | Top of the page on phones |
-| `wordmark.svg` | Wordmark, on dark, at least 120 px wide, and better from 170 px | |
+| `mark.svg` | Mark alone, on dark | Top of the page on phones, loading screen |
+| `wordmark.svg` | Wordmark, on dark, at least 120 px wide, and better from 170 px | Loading screen |
 | `wordmark-small.svg` | Wordmark under 120 px wide, with no cut | |
 | `logo-on-light.svg`, `mark-on-light.svg`, `wordmark-on-light.svg` | The same, on light backgrounds | |
 | `mark-on-teal.svg` | Mark on full teal, for finishing a day and a new week on plan | |

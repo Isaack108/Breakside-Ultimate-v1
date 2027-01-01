@@ -18,6 +18,7 @@ export const GUIDE_PAGES = {
     <p><b>Today</b> has today's training, <b>Plan</b> your week and your month, and <b>Progress</b> how you are getting on. The circle at the top right opens <b>You</b>, with your settings, your account, the exercise library and this guide.</p>
     ${heading('Today, from the top')}
     ${list('<b>The day:</b> what kind it is, about how long it takes, and how much of the plan it is, such as <i>Lighter day</i>. Tap that for the reasons.',
+      '<b>A greeting,</b> with a word about the day. It goes once the day is done.',
       '<b>The card:</b> your check-in, your injury limits if you have any, and <i>Change today</i>.',
       '<b>The parts,</b> in the order to do them. A part with several drills has the name of the group. Tap a part to open it, or its circle to mark it done.',
       '<b>The button</b> at the bottom starts the workout, or goes on where you were.',

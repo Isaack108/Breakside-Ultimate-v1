@@ -122,7 +122,10 @@ test('the day is called what it is', async () => {
 test('the days around a tournament, and days that are two kinds at once', async () => {
   const app = await open(), day = async n => { const { d, rows, parts } = await on(app, add(MON, n)), l = app.call('dayLine', d, rows, parts); return [app.call('dayTitle', d, rows), (l.strong + '. ' + l.rest).replace(/\d+ min/g, 'N min')]; };
   await app.addEvent({ name: 'Regionals', type: 'Tournament', start: add(MON, 4), end: add(MON, 5), prepDays: 3, recoveryDays: 1 });
-  assert.deepEqual(await day(3), ['Resting up', 'About N min. 1 day to Regionals. No lifts or hard work, so you arrive fresh.']);
+  assert.deepEqual(await day(3), ['Resting up', 'About N min. Field']);
+  const before = (await on(app, add(MON, 3))).d;
+  assert.equal(app.call('dayKeptNote', before), 'No lifts or hard work, so you arrive fresh.', 'what not to add stays in sight');
+  assert.equal(words(app.call('dayFactsHtml', before)), 'Regionals, 1 day to go');
   assert.deepEqual(await day(5), ['Tournament', 'Regionals. Day 2 of 2.']);
   assert.deepEqual(await day(6), ['Recovery day', 'Rest is part of your plan. You are recovering from Regionals.']);
   // A practice keeps its warm-up and its stop, and the line says which tournament.
@@ -130,7 +133,7 @@ test('the days around a tournament, and days that are two kinds at once', async 
     await app.setGame(add(MON, n), 3);
     const today = await on(app, add(MON, n)), [title, line] = await day(n);
     assert.equal(title, 'Practice day');
-    assert.match(line, /before practice|your training for the day/i);
+    assert.match(line, /N min\. Field$|your training for the day/);
     assert.match(words(app.call('dayFactsHtml', today.d)), /Regionals/);
     assert.match(words(drawList(app, today)), /PracticeMedium/);
   }
@@ -162,13 +165,27 @@ test('near a tournament the button doesn\'t add throwing to a practice', async (
   assert.ok(met, 'a day had some');
 });
 
-test('the line under it says how long, where, and what is coming', async () => {
+test('under how long it takes is only where to do it', async () => {
   const app = await open(), line = async date => { const { d, rows, parts } = await on(app, date), l = app.call('dayLine', d, rows, parts); return [l.strong.replace(/\d+/, 'N'), l.rest]; };
-  assert.deepEqual(await line(MON), ['About N min', 'Where: field.']);
-  assert.deepEqual(await line(WED), ['About N min', 'Where: gym.']);
+  assert.deepEqual(await line(MON), ['About N min', 'Field']);
+  assert.deepEqual(await line(WED), ['About N min', 'Gym']);
   assert.deepEqual(await line(TUE), ['Rest is part of your plan', ''], 'a rest day');
   await app.setGame(add(MON, 3), 3);
-  assert.deepEqual(await line(MON), ['About N min', 'Where: field. Next practice: Thursday.']);
+  assert.deepEqual(await line(MON), ['About N min', 'Field'], 'nothing about what is coming');
+  assert.deepEqual(await line(add(MON, 3)), ['About N min', 'Field'], 'a practice');
+  // A sled is in a gym, and the sprints are on a field.
+  const { d, rows, parts } = await on(app, MON), sled = app.get('EXERCISES').red.flatMap(c => c.list).find(ex => ex.id === 'r11');
+  const withSled = parts.map((p, i) => i ? p : { ...p, rows: [...p.rows, { ...rows.find(r => r.color === 'red'), ex: sled }] });
+  assert.equal(app.call('dayLine', d, rows, withSled).rest, 'Field and gym');
+  // Any day with a length, whatever it is.
+  for(const setUp of [app => app.checkIn(MON, 'easy'), app => app.checkIn(MON, 'lighter'), app => app.setGame(MON, 2), app => app.setGame(MON, 3), app => app.setGame(MON, 4, 'game'), app => app.addEvent({ start: add(MON, 2), end: add(MON, 2), prepDays: 2 })]){
+    const other = await open();
+    await setUp(other);
+    for(let n = 0; n < 7; n++){
+      const { d, rows, parts } = await on(other, add(MON, n)), l = other.call('dayLine', d, rows, parts);
+      if(/^About/.test(l.strong)) assert.match(l.rest, /^(Field|Gym|Field and gym|)$/);
+    }
+  }
 });
 
 // ---------- the main button ----------
@@ -246,7 +263,8 @@ test('an Easy day starts with mobility, and says resting counts as well', async 
   assert.equal(await dock(), 'Start easy workRest today');
   const said = app.call('dayLine', today.d, today.rows, today.parts);
   assert.match(said.strong, /^About \d+ min$/);
-  assert.equal(said.rest, 'You can rest instead. It won\'t count as missed.');
+  assert.equal(said.rest, 'Field');
+  assert.ok(app.call('dayLevel', today.d, { logged: true }).paras.includes('You can rest instead. It won\'t count as missed.'), 'a tap away');
   assert.doesNotMatch(drawList(app, today), /data-next/, 'neither is pushed');
   await tickPart(app, MON, 'mobility');
   assert.equal(await dock(), 'Resume easy work', 'one of them, once work has started');

@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 23 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 24 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -84,8 +84,8 @@ One screen or feature per pull request, in this order, following the [build rout
 | 21 | **You** | Done ([plan](plans/phase-4-you.md)). Settings, account and data in the new design. *Name* came in PR 23. *Theme* comes in PR 25, when there is something to set | **Yes** |
 | 22 | **Library and guide** | Done ([plan](plans/phase-4-library-and-guide.md)). The exercise library with the same sheet as on Today, and *How Breakside works* as a list of topics | |
 | 23 | **Setup** | Done ([plan](plans/phase-4-setup.md)). The eight steps, *Name* in *You*, and what a player already using the app is asked. Asks for the season properly: Today's line is only for when a season is over | **Yes** |
-| 24 | **Loading and welcome** | The loading screen and the welcome line | **Yes** |
-| 25 | **Light theme** | Dark, light, or same as the phone, with its row in *You*. The logo in the header and on Welcome needs its version for light backgrounds | **Yes** |
+| 24 | **Loading and welcome** | Done ([plan](plans/phase-4-loading-and-welcome.md)). The loading screen, which covers the page only until Today is drawn, and the welcome line | **Yes** |
+| 25 | **Light theme** | Dark, light, or same as the phone, with its row in *You*. The logo in the header, on Welcome and on the loading screen needs its version for light backgrounds, and the loading screen has to know the theme before the app runs | **Yes** |
 | 26 | **Cleanup and polish** | Old styles, fonts and screens removed. Screen readers, text at 200%, small phones, start-up time, and setup timed against 3 minutes | **Yes,** a full walk-through |
 
 **Why this order:** the tools come before the screens. Today and the player come next, because doing today's workout is the one thing that must never break. Setup is late because it leads into finished screens.
