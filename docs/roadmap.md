@@ -82,7 +82,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 19 | **Streak and score on screen** | Done ([plan](plans/phase-4-streak-on-screen.md)). The count on Today, the week filling in, the streak celebration, and *On hold* until the player says what kept them away. The score came in PR 20 | **Yes** |
 | 20 | **Progress** | Done ([plan](plans/phase-4-progress.md)). Weeks on plan and the training score, then lifts, tests, stage, check-ins and history, each with its own page and one kind of chart | **Yes** |
 | 21 | **You** | Done ([plan](plans/phase-4-you.md)). Settings, account and data in the new design. *Name* comes in PR 23 and *Theme* in PR 25, when there is something to set | **Yes** |
-| 22 | **Library and guide** | The exercise library and *How Breakside works*, rewritten for the new screens | |
+| 22 | **Library and guide** | Done ([plan](plans/phase-4-library-and-guide.md)). The exercise library with the same sheet as on Today, and *How Breakside works* as a list of topics | |
 | 23 | **Setup** | The eight steps, *Name* in *You*, and what a player already using the app is asked. Asks for the season properly: until then Today has a one-line prompt | **Yes** |
 | 24 | **Loading and welcome** | The loading screen and the welcome line | **Yes** |
 | 25 | **Light theme** | Dark, light, or same as the phone, with its row in *You* | **Yes** |

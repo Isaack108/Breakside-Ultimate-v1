@@ -6,6 +6,20 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### The library opens in place, and the guide is a list of topics
+
+Decided 2027-01-01, in Phase 4's twenty-second pull request ([plan](plans/phase-4-library-and-guide.md)), within the [screen map](specs/screen-map.md#you). Our judgment.
+
+- **The library is six rows, one per pillar, that open in place.** Several can be open, because closing one above would move the row under your finger. The filters are gone: the rows do the same with one tap, and the search looks through all of them.
+- **An exercise has the same sheet as on Today,** without swaps and the rest timer, which need a day. It shows when to stop, which the library never did.
+- **A row says only what stands in the way:** skipped, left out by limits, only with a full gym, comes later, or lighter. The sheet says all that apply.
+- **The amount is the usual one, and the page says so.** The day decides. An exercise that an *Easier* limit makes lighter says it there too.
+- **A skipped exercise comes back from its sheet.** If other limits still leave it out, the message says so.
+- **The sheet closes if another device or a new day changes what it says,** so that no tap lands on a button that has just changed.
+- **What an exercise is for is in plain words.** A few promise less than before, where the report doesn't support more, such as *speeds recovery*. Names, doses, ids and order are as they were.
+- **The guide is 19 topics, each its own page.** What to do comes first, then why. Each ends with buttons to what it is about, and only to settings this player has. It has no search: the line under each topic says what is in it.
+- **Eight statements in the old guide were wrong, and are now right.** They were about conditioning after a hard day, practices around an event, which days before a tournament are excused, what shares a day in Advanced, where the lift-and-jump pairs are, what limits on pushing and pulling take out, where a skipped exercise comes back, and that a Lighter day has no Nordics or Copenhagens. No rule changed.
+
 ### You: one page, one setting, and the limits open at once
 
 Decided 2027-01-01, in Phase 4's twenty-first pull request ([plan](plans/phase-4-you.md)), within the [screen map](specs/screen-map.md#you). Our judgment. The owner approved it on 2027-01-01.
@@ -258,7 +272,7 @@ Decided 2026-12-29, in Phase 4's eleventh pull request ([plan](plans/phase-4-exe
 - **A swap tapped within half a second of the list changing does nothing,** so a finger can't land on an exercise it hasn't seen. The main button has had the same rule since PR 7.
 - **A weight typed but not saved goes when an exercise is swapped or skipped,** as before. Saving it could log it for the wrong lift.
 - **The limits have an entry in the browser's history too,** because the sheet opens them. Back closes them, like *Cancel*.
-- **The exercise library keeps its own how-to until PR 22.** It has no day, so it has no swaps or doses to offer.
+- **The exercise library kept its own how-to until [PR 22](#the-library-opens-in-place-and-the-guide-is-a-list-of-topics).** It has no day, so it has no swaps to offer.
 
 ### Watch numbers have the names in the player's own app
 

@@ -128,7 +128,7 @@ test('every variable in use exists', () => {
 });
 
 // Spaces from before the design system go as each screen is rebuilt. Lower these when they do; never raise them.
-const SPACES = { page: 56, scripts: 2 };
+const SPACES = { page: 33, scripts: 2 };
 test('raw spaces only go down', () => {
   const count = text => (text.match(/(?:padding|margin|gap)[\w-]*:[^;}"]*\dpx/g) || []).length;
   assert.ok(count(pageStyle) <= SPACES.page, 'breakside.html has ' + count(pageStyle));
@@ -196,8 +196,8 @@ test('safety instructions are full-strength text with the triangle, and nothing 
   const triangle = html => html.includes(ICON_SHAPES['alert-triangle']);
   for(const html of [caution('Stop'), banner('caution', 'Stop')]) assert.ok(triangle(html) && html.includes('Stop'));
   for(const html of [remark('Lighter'), banner('info', 'Lighter'), banner('good', 'Lighter')]) assert.ok(!triangle(html) && html.includes('Lighter'));
-  // Only the parts that draw a safety instruction name it, and the guide, which says what it means.
-  assert.deepEqual(scripts.filter(file => read(file).includes('alert-triangle')).sort(), ['js/ui/how-it-works.js', 'js/ui/icons.js']);
+  // Only the parts that draw a safety instruction name it.
+  assert.deepEqual(scripts.filter(file => read(file).includes('alert-triangle')).sort(), ['js/ui/icons.js']);
   for(const part of ['.caution', '.remark', '.banner']){
     const rule = system.match(new RegExp('^\\' + part + ' \\{([^}]*)\\}', 'm'))[1];
     assert.match(rule, /color:var\(--ink\)/, part);

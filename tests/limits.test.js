@@ -313,7 +313,7 @@ test('jumping and landing covers layouts and calf raises', async () => {
 
 test('the gym warm-up says to leave out what hurts', async () => {
   const app = await openMonday();
-  assert.match(app.call('howHtml', { id: 'g16' }, true), /Leave out any warm-up set or movement that hurts/);
+  assert.match(app.call('librarySheetHtml', 'g16'), /Leave out any warm-up set or movement that hurts/);
 });
 
 // ---------- the warm-up while top speed or the groin is skipped ----------
@@ -330,8 +330,8 @@ test('skipping top-speed sprinting turns the warm-up\'s build-up runs into easy 
   for(const tier of ['foundation', 'advanced']){
     const app = await openMonday();
     app.set('settings.tier', tier);
-    // What the exercise bank shows.
-    const bank = () => app.call('howHtml', { id: 'g15' }, true);
+    // What the exercise library shows.
+    const bank = () => app.call('librarySheetHtml', 'g15');
     for(const areas of [{}, { speed: 'easy' }, { hinge: 'skip' }]){
       await app.setLimits({ areas });
       for(const html of [await fieldWarmUp(app, MON), bank()]){
@@ -357,7 +357,7 @@ test('skipping the groin eases the warm-up\'s running and keeps it straight ahea
   for(const tier of ['foundation', 'advanced']){
     const app = await openMonday();
     app.set('settings.tier', tier);
-    const bank = () => app.call('howHtml', { id: 'g15' }, true);
+    const bank = () => app.call('librarySheetHtml', 'g15');
     for(const areas of [{}, { groin: 'easy' }, { speed: 'skip' }]){
       await app.setLimits({ areas });
       for(const html of [await fieldWarmUp(app, MON), bank()]) assert.match(html, SIDEWAYS, tier + ' ' + JSON.stringify(areas));

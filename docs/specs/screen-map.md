@@ -258,7 +258,7 @@ Built in PR 14 as the top of Today, not as a page of its own ([why](../decisions
 
 ## Exercise sheet
 
-Opens from Today, the player, a day page and the library.
+Opens from Today, the player, a day page and the library, where it has no swaps.
 
 - Name, dose, and the how-to steps first. The name and dose stay in sight
 - **Swap:** a list of real choices with the dose you would get today, not a drop-down. *Back to planned* undoes it
@@ -333,6 +333,8 @@ Behind the avatar. One list, each row with its current setting. A row opens its 
 | **App** | Theme (dark, light or same as phone), sounds, haptics |
 | **Account and data** | Account and sync (sign in, sync, delete account), backup (download, restore), privacy |
 | **Learn** | Exercise library, how Breakside works |
+
+**Exercise library:** a search, and a row for each pillar that opens in place to its exercises. Each one opens [its sheet](#exercise-sheet). **How Breakside works:** a list of topics, each with its own page. [Built in PR 22](../decisions.md#the-library-opens-in-place-and-the-guide-is-a-list-of-topics).
 
 Stage overrides and *Return to Foundation* move to the stage page in Progress, behind a confirmation, as now.
 

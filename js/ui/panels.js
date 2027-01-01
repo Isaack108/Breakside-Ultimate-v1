@@ -3,10 +3,12 @@
 import { todayStr } from '../storage/state.js';
 import { isDate, mondayOf } from '../util.js';
 import { metaGet, metaSet } from '../storage/local.js';
+import { renderLibrary } from './bank.js';
 import { renderEditWeek } from './edit-week.js';
 import { canOpenEvent, eventPageClosed, renderEvent } from './events.js';
 import { wantsCheckIn } from './status-card.js';
 import { $, $$, lostFocus } from './dom.js';
+import { isGuidePage, renderGuide } from './how-it-works.js';
 import { monthOf, renderMonth } from './month.js';
 import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';
 import { checkRest, renderPlayer } from './player.js';
@@ -27,8 +29,8 @@ let planView = metaGet('planView', 'week') === 'month' ? 'month' : 'week';
 // ---------- what is on screen ----------
 // 'day', 'week', 'month' or 'progress', or the page on top.
 export function activePanel(){ return pages.length ? pages[pages.length - 1].name : tab === 'plan' ? planView : tab; }
-const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide', player: 'player', date: 'date', 'edit-week': 'edit-week', event: 'event' };
-const screenOf = name => $('#panel-' + (STANDING[name] || (isProgressPage(name) ? 'progress-page' : 'you')));
+const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', player: 'player', date: 'date', 'edit-week': 'edit-week', event: 'event' };
+const screenOf = name => $('#panel-' + (STANDING[name] || (isProgressPage(name) ? 'progress-page' : isGuidePage(name) ? 'guide' : 'you')));
 // The day whose page is open, also under the player's, or null. Without one, the Today tab shows today.
 export const dayOnPage = () => (pages.find(p=>p.name === 'date') || { on: null }).on;
 // The day or the Monday that an open page is about, or null.
@@ -48,7 +50,7 @@ export function followToday(){
   paintPlace();
   replacePlace();
 }
-const isPage = name => name === 'library' || name === 'guide' || isYouPage(name) || isProgressPage(name);
+const isPage = name => name === 'library' || isGuidePage(name) || isYouPage(name) || isProgressPage(name);
 // The player is for one day, so it isn't opened again on the next.
 const canReopen = p => p.name === 'player' ? p.day === todayStr : p.name === 'event' ? canOpenEvent(p.id) : DATED.indexOf(p.name) >= 0 ? isDate(p.on) : isPage(p.name);
 
@@ -87,6 +89,8 @@ async function drawPlace(){
   else if(name === 'progress') await renderProgress();
   else if(isProgressPage(name)) await renderProgressPage(name);
   else if(name === 'player') await renderPlayer();
+  else if(name === 'library') renderLibrary();
+  else if(isGuidePage(name)) renderGuide(name);
   else if(isYouPage(name)) renderYouPage(name);
   if(name !== 'player') await checkRest();
 }

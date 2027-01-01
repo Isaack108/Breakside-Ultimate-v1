@@ -32,14 +32,14 @@ export const openKey = (d, parts) => (parts.find(p=>partId(d, p) === openPart) |
 // ---------- notes ----------
 // What stays in sight without a tap, in full-strength text: what keeps a player safe, and anything
 // about the order that isn't only about the order.
+// When to stop comes first, in bold, so that a longer note can't bury it.
+export const stopNote = text => text ? { html: tip, text: esc(text).replace(/^Stop[^.]*\./, '<b>$&</b>') } : null;
 export function notesOf(d, r, facts){
   // Beside the work itself. The player asks about it before it ticks the work, and shows the note again there.
   const gate = !facts.live || !liftsALimit(d, r) ? '' : r.catKey !== 'acceleration' ? (d.throwsOff === 'arm' ? '' : 'Tick these once they are done without pain.')
     : returnNotes(d.back).find(n=>/acceleration/.test(n)) || ((r.orderNote || '').includes(PAIN_GATE_NOTE) ? '' : PAIN_GATE_NOTE);
   const order = offPath(r.orderNote || '');
-  // When to stop comes first, in bold, so that a longer note can't bury it.
-  const stop = text => text ? { html: tip, text: esc(text).replace(/^Stop[^.]*\./, '<b>$&</b>') } : null;
-  return [gate ? { html: caution, text: esc(gate), gate: true } : null, stop(facts.stop), stop(facts.stopThrow),
+  return [gate ? { html: caution, text: esc(gate), gate: true } : null, stopNote(facts.stop), stopNote(facts.stopThrow),
     // Why it is less, and not what to do: no triangle.
     facts.easedFor ? { html: tip, text: 'Lighter for your limit: ' + esc(facts.easedFor) } : null,
     facts.warmUp ? { html: caution, text: esc(facts.warmUp) } : null,

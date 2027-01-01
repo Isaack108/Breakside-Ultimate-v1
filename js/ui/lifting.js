@@ -6,7 +6,6 @@ import {
 } from '../engine/lifting.js';
 import { hasGym } from '../engine/equipment.js';
 import { refreezeLiveDays } from '../engine/week.js';
-import { renderBank } from './bank.js';
 import { $$, choose, toast } from './dom.js';
 import { icon, remark } from './icons.js';
 import { answersHtml, noticeHtml } from './notices.js';
@@ -61,7 +60,6 @@ export function wireBarbells(el){
     }
     await answerBarbells(answer);
     if(answer === 'back') await refreezeLiveDays();
-    renderBank();
     await rerenderActive();
     toast(answer === 'yes' ? 'Barbell lifts start on ' + formatShort(barbellsStart()) + '. The first four weeks are light.'
       : answer === 'later' ? 'You stay on the first lifts. The app asks again in two weeks.'

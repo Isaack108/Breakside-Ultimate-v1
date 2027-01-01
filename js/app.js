@@ -16,10 +16,8 @@ import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { SNAPSHOT_WINDOW } from './engine/scoring.js';
 import { snapshotRecentWeeks } from './engine/week.js';
-import { renderBank, renderFilterRow } from './ui/bank.js';
 import { $, $$, choose, toast } from './ui/dom.js';
 import { monthOf } from './ui/month.js';
-import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
 import { progressWaits } from './ui/progress.js';
 import { activePanel, datedPage, dayOnPage, dayPanel, followToday, goBack, leaveForPrivacy, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
@@ -87,8 +85,6 @@ async function reloadAllState(){
   clearProgressionMemo();
   await loadCoreState();
   await scorePastDays();
-  renderFilterRow();
-  renderBank();
   await rerenderActive();
 }
 
@@ -258,9 +254,6 @@ Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloa
     await migrateWeekdayChecklists();
     await scorePastDays();
     await renderDay();
-    renderFilterRow();
-    renderBank();
-    renderHowItWorks();
     updateTabBadge();
     startPlace();
     if(deleted) toast(deleted, 'success', 12000);

@@ -19,13 +19,13 @@ test('there are three tabs, each with its screen', () => {
 
 test('every part of the old tabs has exactly one new home', async () => {
   const app = await open(), page = name => app.run('YOU_PAGES.' + name + '.html()', 'YOU_PAGES'), progress = read('js/ui/progress.js') + read('js/ui/progress-pages.js') + read('js/ui/tests.js');
-  const homes = { ...Object.fromEntries(PAGES.map(name => [name, page(name)])), progress, plan: html.slice(html.indexOf('id="panel-plan"'), html.indexOf('id="panel-progress"')), library: html.slice(html.indexOf('id="panel-library"'), html.indexOf('id="panel-guide"')), guide: html.slice(html.indexOf('id="panel-guide"')) };
+  const homes = { ...Object.fromEntries(PAGES.map(name => [name, page(name)])), progress, plan: html.slice(html.indexOf('id="panel-plan"'), html.indexOf('id="panel-progress"')), library: html.slice(html.indexOf('id="panel-library"'), html.indexOf('id="panel-guide"')), guide: app.call('guideListHtml') };
   for(const [part, home] of [
     ['data-goal="regular"', 'goal'], ['data-equipment="gym"', 'equipment'], ['id="season-save"', 'season'], ['data-rest-day="auto"', 'rest'],
     ['Barbells come after', 'lifting'], ['data-stepper="avgPointLength"', 'points'], ['data-watch="garmin"', 'watch'], ['data-stepper="bodyweight"', 'body'], ['data-stepper="height"', 'body'], ['id="hp-sync-card"', 'sync'], ['id="hp-export"', 'backup'], ['id="hp-import-file"', 'backup'],
     ["score: { title: 'Training score'", 'progress'], ["lifts: { title: 'Lifts'", 'progress'], ["tests: { title: 'Tests'", 'progress'], ["stage: { title: 'Your stage'", 'progress'], ["'check-ins': { title: 'Check-ins'", 'progress'], ["history: { title: 'History'", 'progress'],
     ['Week 3 should be heavier', 'progress'], ['Show all results', 'progress'], ['unlocks nothing', 'progress'], ['did not count toward the next stage', 'progress'], ['Relaxed flying sprints come after', 'progress'], ['What a missed day does', 'progress'], ['id="activity-add"', 'progress'], ['Tracking since', 'progress'],
-    ['id="plan-week"', 'plan'], ['id="plan-month"', 'plan'], ['id="hp-search"', 'library'], ['id="guide-content"', 'guide']
+    ['id="plan-week"', 'plan'], ['id="plan-month"', 'plan'], ['id="library-search"', 'library'], ['id="guide-limits"', 'guide']
   ]) assert.deepEqual(Object.keys(homes).filter(h => homes[h].includes(part)), [home], part);
   assert.match(app.run('listHtml()', 'listHtml'), /href="privacy\.html"/);
 });

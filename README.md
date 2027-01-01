@@ -337,9 +337,16 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 - **App:** the rest alert, and vibration on taps.
 - **Account and data:** [account and sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.
-- **Learn:** the **exercise library**, where every exercise has what it is for and a short how-to
-  (Build and Advanced work has a lock and the stage's name until you unlock it), and **How Breakside works**,
-  the reasoning behind every rule, in more depth than this README.
+- **Learn:** the **exercise library** and **How Breakside works**.
+
+**The exercise library** has a row for each kind of training. Tap one to open it, then an exercise for how to do
+it, when to stop and what it is for. Or search, by name or by what it is for, such as "hamstring". The number is the
+usual amount: your day says how much to do. A line under the name says if your plan leaves it out for more than a day,
+and why, such as *Left out by your limits*, *Only with a full gym* or *Comes with Build*. If it hurts, skip it from now on there, and
+bring it back there too.
+
+**How Breakside works** explains the app and the reasons behind its rules, one topic on each page, with buttons to
+the settings it is about.
 
 *Back* at the top closes a page, and so does your phone's own Back.
 
@@ -743,7 +750,8 @@ left out and what is lighter: tap it for the names.
   With the groin skipped it also leaves out everything sideways.
 - **One exercise:** open it in a workout. **This hurts** is at the bottom: tap **Skip it from now on**. That also
   takes out what would hurt the same way: all hard throws, all top-speed sprints, or every
-  hard jump if it was a landing drill. Undo from the toast, or bring it back there or in the exercise library.
+  hard jump if it was a landing drill. Undo from the message, or bring it back later in the exercise library or in
+  *Injuries and limits*.
 
 Some starting points: a sore heel or plantar fasciitis, running, jumping and
 top speed on Easier. A pulled hamstring, top speed and short sprints & cutting on
@@ -918,8 +926,9 @@ stage you have earned, wait until that is over.
 
 A training day with nothing ticked by its end, and not marked off,
 counts as missed. **Games and practices rated Medium or harder count as played**
-on their own, so they are never missed. **Neither are the days of rest before and after a
-tournament,** even if you add it afterwards: resting then is the plan. An Easy day after a low check-in isn't scored unless you tick something.
+on their own, so they are never missed. **Neither are the last 3 days before a
+tournament and the recovery days after it,** even if you add it afterwards: resting then is the plan. Earlier days of a
+main event's rest still have work that counts. An Easy day after a low check-in isn't scored unless you tick something.
 A casual Chill/Light pickup day still has work that counts. Three
 consequences of a missed day:
 
