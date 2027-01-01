@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Progress is one list, and each row opens its page
 
-Decided 2027-01-01, in Phase 4's twentieth pull request ([plan](plans/phase-4-progress.md)), within the [screen map](specs/screen-map.md#progress). Our judgment, and the owner has still to approve how it looks.
+Decided 2027-01-01, in Phase 4's twentieth pull request ([plan](plans/phase-4-progress.md)), within the [screen map](specs/screen-map.md#progress). Our judgment. The owner approved it on 2027-01-01.
 
 - **Weeks on plan and the training score come first,** then a row each for lifts, tests, stage, check-ins and history, with its number and a small line. Nothing there is a target, and no color says that a number is bad.
 - **There is one kind of chart:** the disc's flight, with the disc at the latest point. Touching it says another day. One result alone is a number, not a chart.

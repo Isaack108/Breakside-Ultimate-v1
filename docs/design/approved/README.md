@@ -4,6 +4,7 @@ What the owner has said yes to, for the next screen to match.
 
 | Pictures | What was approved |
 |---|---|
+| `progress*`, `sheet-activity` | **Progress** (PR 20): the list with weeks on plan and the training score, for a new player, a long history and *On hold*, and the pages for the score, lifts, tests and their form, your stage, check-ins and history |
 | `today-weeks*`, `finish-week*`, `sheet-weeks` | **The streak on Today** (PR 19): the weeks on plan and this week filling in, a first week, a finished day, an ill day, *On hold* with its question and answers, the week's celebration after the day's own, and what counts as a week on plan |
 | `plan-month*`, `plan-event-*` | **Plan's month and event pages** (PR 17): the calendar with its path, band and key, what is coming up, limits, a past month and one without events, and an event's page while new, saved, too close to another, over and being deleted |
 | `plan-week*`, `plan-day-*`, `plan-edit*`, `plan-ill-today`, `today-game-answered` | **Plan's week and day pages** (PR 16): the week as a list of days, its states and reasons, a day opened over it, *Edit games and practices*, advice first for someone ill, and a game whose circle can be tapped, with "Did you warm up?" |
