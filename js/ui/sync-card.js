@@ -70,13 +70,15 @@ function accountBody({ state: s, user, linked, deleting }){
   // At most one main button: signing in, or finishing what was interrupted.
   const main = !user && (s === 'signed-out' || s === 'error') ? accountButton('hp-sync-signin', 'Sign in with Google', 'main') : deleting ? accountButton('hp-delete-finish', 'Finish deleting', 'main') : '';
   const rest = (deleting ? !user ? accountButton('hp-sync-signout', 'Use without an account', 'plain') : deleting.step === 'account' ? accountButton('hp-delete-keep', 'Keep my account', 'plain') : accountButton('hp-sync-now', 'Check again', 'plain') : '') +
+    // What is on this device may be all that is left.
+    (deleting ? accountButton('backup-first', 'Back up first', 'plain') : '') +
     (user && !deleting ? accountButton('hp-sync-now', 'Sync now') : '') +
     (!deleting && (user || (linked && s === 'signed-out')) ? accountButton('hp-sync-signout', user ? 'Sign out' : 'Use without an account', 'plain') : '');
   return '<div class="account-now' + (shape === HELP ? ' bad' : '') + '">' + icon(shape, 'l') + '<div><b class="title-s">' + words + '</b>' + (text && '<p>' + text + '</p>') + '</div></div>' +
     (main || rest ? '<div class="acts">' + main + rest + '</div>' : '') +
-    leadHtml('sync', (user ? 'Everything you log is on each device where you sign in with this Google account.' : 'With an account, everything you log follows you to your other devices. The app works the same without one.'), 'How syncing works', [
+    (deleting ? '' : leadHtml('sync', (user ? 'Everything you log is on each device where you sign in with this Google account.' : 'With an account, everything you log follows you to your other devices. The app works the same without one.'), 'How syncing works', [
       'Sign in with the same Google account on each device, and every check-off, check-in and setting follows you.',
-      'The app still works with no signal: what you log is kept on the device and uploads when it reconnects.']) +
+      'The app still works with no signal: what you log is kept on the device and uploads when it reconnects.'])) +
     '<a class="link" href="privacy.html">What is saved and who can see it</a>' +
     // Not while one is under way, nor signed out of an account that still has the data.
     (deleting || (!user && linked) ? '' : '<section class="list"><h3 class="heading">Delete</h3>' +

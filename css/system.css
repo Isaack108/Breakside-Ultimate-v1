@@ -756,7 +756,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .segments .choice[data-lv="full"][aria-checked="true"] { box-shadow:inset 0 0 0 2px var(--edge); }
 #hp-limits-body .row > .round { margin:calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; }
 @media (max-width:359px) { #hp-limits-modal .sheet-foot > .button { padding:var(--space-2) var(--space-3); font-size:var(--text-s); } }
-#limits-count { width:100%; margin:0 0 var(--space-1); font-size:var(--text-s); }
+#limits-count { display:flex; align-items:center; width:100%; min-height:var(--tap); margin:0 0 var(--space-1); font-size:var(--text-s); }
 /* ---------- the pages behind it ---------- */
 .page-lead + .acts { margin-top:var(--space-4); }
 .page-lead { display:flex; align-items:flex-start; gap:var(--space-2); }

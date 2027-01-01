@@ -157,9 +157,9 @@ test('the account page has one main button at most, and every way out of trouble
     ['offline', { state: 'offline', user: PERSON, linked: true }, ALL, 0],
     ['an error', { state: 'error', user: PERSON, linked: true }, ALL, 0],
     ['an error before signing in', { state: 'error' }, ['hp-sync-signin', ...OUT], 1],
-    ['deleting', { state: 'deleting', user: PERSON, linked: true, deleting: { step: 'data' } }, ['hp-delete-finish', 'hp-sync-now'], 1],
-    ['deleting, the account is left', { state: 'deleting', user: PERSON, linked: true, deleting: { step: 'account' } }, ['hp-delete-finish', 'hp-delete-keep'], 1],
-    ['deleting, signed out', { state: 'deleting', linked: true, deleting: { step: 'account' } }, ['hp-delete-finish', 'hp-sync-signout'], 1]
+    ['deleting', { state: 'deleting', user: PERSON, linked: true, deleting: { step: 'data' } }, ['hp-delete-finish', 'hp-sync-now', 'backup-first'], 1],
+    ['deleting, the account is left', { state: 'deleting', user: PERSON, linked: true, deleting: { step: 'account' } }, ['hp-delete-finish', 'hp-delete-keep', 'backup-first'], 1],
+    ['deleting, signed out', { state: 'deleting', linked: true, deleting: { step: 'account' } }, ['hp-delete-finish', 'hp-sync-signout', 'backup-first'], 1]
   ]){
     const html = account(app, state);
     assert.deepEqual(ids(html), buttons, about);

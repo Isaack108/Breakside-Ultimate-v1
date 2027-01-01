@@ -717,7 +717,7 @@ If you don't answer, you ease back by how long you were away.
 Hurt something? Open your check-in on Today and tap **Injured or hurting? Set limits** (or *You*, then
 **Injuries and limits**). There is no injury list: you mark what hurts by what it
 stops you doing. Each area can be **Full**, **Easier** or **Skip**. The line above **Save limits** counts what is
-left out and what is lighter, and **Which exercises change** has the names:
+left out and what is lighter: tap it for the names.
 
 | Area | Covers |
 |---|---|
