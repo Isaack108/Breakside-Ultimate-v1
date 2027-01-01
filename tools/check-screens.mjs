@@ -537,6 +537,12 @@ function smallTapAreas(least){
 }
 
 // A word that is wider than its button runs over the edge, or into the next one.
+// Safari on an iPhone adds a date box's padding to its full width, unless the box has no style of its own (RenderThemeIOS.mm).
+// Chromium doesn't, so this makes it. It runs last, because it changes the page.
+const datesTooWide = () => Array.from(document.querySelectorAll('input[type="date"]')).filter(el => el.checkVisibility() && getComputedStyle(el).appearance !== 'none').map(el => {
+  el.style.boxSizing = 'content-box';
+  return [el.id, Math.round(el.getBoundingClientRect().right - el.parentElement.getBoundingClientRect().right)];
+}).filter(([, over]) => over > 0).map(([id, over]) => id + ' by ' + over + ' px');
 const cutOff = () => Array.from(document.querySelectorAll('button, .tag, .hp-chip, h1, h2, h3')).filter(el => el.checkVisibility() && !el.matches('.sr-only') && el.clientWidth && el.scrollWidth > el.clientWidth + 1)
   .map(el => el.textContent.trim().slice(0, 50) + ' (' + el.scrollWidth + ' in ' + el.clientWidth + ')');
 
@@ -589,6 +595,7 @@ async function check(screen, width){
   problems.push(...(await page.evaluate(cutOff)).map(s => 'words wider than their place: ' + s));
   if(!screen.url) problems.push(...(await page.evaluate(oldNames, OLD_NAMES.source)).map(s => 'an old name: ' + s));
   problems.push(...errors.map(e => 'console: ' + e));
+  problems.push(...(await page.evaluate(datesTooWide)).map(s => 'a date box too wide on an iPhone: ' + s));
   await context.close();
   return problems;
 }

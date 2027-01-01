@@ -118,6 +118,8 @@ a { color:var(--accent); }
 .field > span:first-child { display:block; margin-bottom:var(--space-1); font-size:var(--text-s); color:var(--dim); }
 .input {
   width:100%; min-height:var(--tap); padding:var(--space-2) var(--space-3); border:1px solid var(--edge); border-radius:var(--radius-s); background:var(--bg); color:var(--ink); font-size:var(--text-m); }
+/* With its own style, a date box on an iPhone adds its padding to its full width, and sticks out */
+.input[type="date"] { -webkit-appearance:none; appearance:none; }
 textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .field > .quiet { display:block; margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; }
 /* One field under another, in a sheet */
