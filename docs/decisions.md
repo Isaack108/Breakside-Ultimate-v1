@@ -8,14 +8,14 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### The streak is on hold until the player says what kept them away
 
-Decided 2026-12-31, in Phase 4's nineteenth pull request ([plan](plans/phase-4-streak-on-screen.md)). The first two points are the owner's, and the rest is our judgment. The rules are in [training principles](training-principles.md#streak-and-training-score).
+Decided 2026-12-31, in Phase 4's nineteenth pull request ([plan](plans/phase-4-streak-on-screen.md)). The first two points are the owner's, and the rest is our judgment. The owner approved it on 2027-01-01. The rules are in [training principles](training-principles.md#streak-and-training-score).
 
-- **A week is celebrated only once its last day is really over, and never twice** (the owner). Which week was last celebrated is saved as its Monday, so that another device doesn't do it again.
+- **A week is celebrated only once the day is really over, and never twice** (the owner). That is the day that leaves nothing the week expects. Which week was last celebrated is saved as its Monday, so that another device doesn't do it again.
 - **A streak never shows as broken before the player could explain** (the owner). After a week or more with nothing ticked the app asks first, and until there is an answer the streak is on hold, not 0.
 - **The card on Today asks after 7 days, also with practices on the calendar.** It used to wait 14. Until there is an answer, nothing in the plan changes.
 - **From three days with nothing ticked, the streak asks by itself** if the answer would bring weeks back, and it stays on hold after the player ticks something. Someone who is ill from a Thursday would otherwise see 0 on Monday. Days missed here and there still end a streak.
 - **It waits for an answer without a time limit,** and asks about one gap at a time. Any answer ends it.
-- **Ill or injured, said late, still eases the plan from today,** as from *Change today*. An illness that has been over for two weeks changes only the count. An injury always holds hard work back until the accelerations are ticked pain-free, which is the careful choice. *I kept training*, said there, never ends a return.
+- **Ill or injured, said late, still eases the plan from today,** as from *Change today*. An illness that has been over for two weeks changes only the count. An injury always holds hard work back until the accelerations are ticked pain-free, which is the careful choice and was put to the owner. *I kept training*, said there, never ends a return.
 - **The day's finish comes first, and the week's after it.** It stays up for 4 seconds, or until a tap, which does nothing else. The day's finish is over in under a second, but this one has words to read and comes at most once a week.
 - **A week that gets on plan without a tap only changes the number,** such as after a late answer. So does one finished in pain, ill, or while easing back: nobody should push through for a celebration.
 - **A missed day looks like one to come.** Nothing is crossed out and nothing warns.

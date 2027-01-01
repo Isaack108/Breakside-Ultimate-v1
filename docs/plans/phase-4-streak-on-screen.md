@@ -86,7 +86,7 @@ It stays on hold until they answer, also after they tick something, however long
 - **The celebration doesn't cover another tab** that was opened through the day's finish, and a key that is held down doesn't keep it up.
 - ***Answer* moves the keyboard to the question on Today's card,** and nobody is promised a count they don't have.
 
-**Left for the owner:** *I was injured*, said about a gap long ago, holds hard work back from today until the accelerations are ticked pain-free, even if the player has sprinted since. That is the careful choice.
+**Put to the owner, who approved it:** *I was injured*, said about a gap long ago, holds hard work back from today until the accelerations are ticked pain-free, even if the player has sprinted since. That is the careful choice.
 
 ## What the design critic changed
 
