@@ -5,8 +5,12 @@ import { barbellsAgreed, barbellsClosed, barbellsStart, changeEquipment } from '
 import { isAdvanced } from '../engine/limits.js';
 import { limitLiveDays } from '../engine/week.js';
 import { todayStr } from '../storage/state.js';
-import { $, choose, toast } from './dom.js';
+import { $$, choose, toast } from './dom.js';
+import { remark } from './icons.js';
+import { leadHtml } from './why.js';
 
+// What lifts use: on the choice itself, and in full in the question before a change.
+const LIFTS_USE = { gym: 'Barbells, machines, bikes, sleds, boxes and bands', dumbbells: 'Dumbbells and your bodyweight', none: 'Your bodyweight, a loaded backpack and a chair' };
 const EQUIPMENT_ABOUT = {
   gym: 'Every exercise can come up: barbells, machines, bikes, sleds, boxes and bands.',
   dumbbells: 'Lifts use dumbbells and your bodyweight. Nothing needs a barbell, machine, bike, box or band.',
@@ -27,16 +31,18 @@ const equipmentName = key => EQUIPMENT.find(x=>x.key === key).label;
 
 export function equipmentSectionHtml(){
   const has = equipmentEntry().has;
-  return '<div class="hp-ref-card" id="hp-equipment-card">' +
-    '<p>What you can train with. Plans and swaps use only what you have. Landings, Nordics, Copenhagens and throwing stay.' + (isAdvanced() ? ' So do your sprints, except those with a sled, a band or a box.' : ' So do your sprints.') + '</p>' +
-    '<div class="hp-field" style="margin-bottom:0"><label for="hp-equipment">You have</label><select id="hp-equipment">' +
-      EQUIPMENT.map(x=>'<option value="' + x.key + '"' + (x.key === has ? ' selected' : '') + '>' + x.label + '</option>').join('') + '</select></div>' +
-    '<div class="hp-sub">' + EQUIPMENT_ABOUT[has] + (has === 'gym' ? '' : ' ' + LIGHT_LIFTS) + '</div></div>';
+  return leadHtml('equipment', 'Plans and swaps use only what you have. Landings, Nordics, Copenhagens and throwing stay.', 'What each one means', [
+      isAdvanced() ? 'Your sprints stay too, except those with a sled, a band or a box.' : 'Your sprints stay too.',
+      'Dumbbells only: nothing needs a barbell, machine, bike, box or band.', 'No gym: nothing needs a gym or dumbbells.',
+      'For one day away from your gym, use Change today instead. This is for longer.']) +
+    '<div class="choices stack" role="group" aria-label="You have">' + EQUIPMENT.map(x=>'<button type="button" class="choice" id="equipment-' + x.key + '" data-equipment="' + x.key + '" aria-pressed="' + (x.key === has) + '">' +
+      '<span><b>' + x.label + '</b><span class="quiet">' + LIFTS_USE[x.key] + '</span></span></button>').join('') + '</div>' +
+    '<div class="page-notes"><div data-part="equipment-lifts">' + (has === 'gym' ? '' : remark(LIGHT_LIFTS)) + '</div></div>';
 }
 export function wireEquipmentSection(el, redraw){
-  const select = $('#hp-equipment', el);
-  select.onchange = async ()=>{
-    const has = select.value;
+  $$('[data-equipment]', el).forEach(b=>{ b.onclick = async ()=>{
+    const has = b.dataset.equipment;
+    if(has === equipmentEntry().has) return;
     const yes = await choose('Change to ' + equipmentName(has) + '?',
       '<p>' + EQUIPMENT_ABOUT[has] + (has === 'gym' ? '' : ' ' + LIGHT_LIFTS) + '</p>' +
       '<p>It applies from today. Finished days, and exercises you have ticked, stay as they are.' + barbellsChange(has) + '</p>',
@@ -48,5 +54,5 @@ export function wireEquipmentSection(el, redraw){
       toast('Equipment: ' + equipmentName(has) + '.' + (start && start > todayStr ? ' Barbell lifts start on ' + formatShort(start) + (closed ? ', once this is over: ' + closed : '.') : ''), 'success', 8000);
     }
     redraw();
-  };
+  }; });
 }

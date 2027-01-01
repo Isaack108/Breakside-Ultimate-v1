@@ -105,7 +105,7 @@ export function deleteAccount(){
         const choice = await host.choose('Delete your account?',
           'This deletes your account and all your training data in the cloud. It can\'t be undone.<br><br>' +
           '<b>First, open Breakside on your other devices</b> and wait for Synced. They keep their own copy and stop syncing.<br><br>' +
-          'You can also download a backup from this card first. Google will ask you to sign in again.',
+          'You can also download a backup first, from Backup in You. Google will ask you to sign in again.',
           [{ label:'Cancel', value:'', cls:'save' }, { label:'Delete account, keep data on this device', value:'keep', cls:'cancel' },
             { label:'Delete account and data on this device', value:'wipe', cls:'cancel' }]);
         if(!choice || Sync.user !== user) return;
@@ -202,7 +202,7 @@ async function deleteCloudData(second, record){
 function say(record, gone){
   if(gone){
     setStep(record, 'account');
-    host.toast('Your cloud data is deleted, but maybe not the account. To finish, go to Today, tap the circle at the top right, then Sync and backup.', 'error', 9000);
+    host.toast('Your cloud data is deleted, but maybe not the account. To finish, go to Today, tap the circle at the top right, then Account and sync.', 'error', 9000);
   } else {
     forgetDeletion();
     host.toast('Your account couldn\'t be deleted. ' + NOTHING_DELETED, 'error', 9000);

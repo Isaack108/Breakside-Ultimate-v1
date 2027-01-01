@@ -30,7 +30,7 @@ test('its date changes with its words', () => {
   const [, date] = page.match(/<p class="date">Last changed ([^<]+)<\/p>/);
   const words = page.slice(page.indexOf('<main>')).replace(/<a [^>]*href="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const now = date + ' ' + createHash('sha256').update(words).digest('hex').slice(0, 12);
-  assert.equal(now, '1 January 2027 350bd7c42f15', 'The words changed: set today\'s date on the page, then update this line.');
+  assert.equal(now, '1 January 2027 5f76806de6c8', 'The words changed: set today\'s date on the page, then update this line.');
 });
 
 test('the app contacts only what the page says', () => {

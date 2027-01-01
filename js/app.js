@@ -245,7 +245,7 @@ function maybeRemindBackup(){
   metaSet('backupNagAt', now);
   const days = last ? Math.floor((now - last) / DAY) : 0;
   toast('Your training log is saved only on this device' + (days ? ' and was last backed up ' + days + ' days ago' : ' and has not been backed up yet') +
-    '. Tap here to open Sync and backup.', 'warn', 12000, ()=> openPage('sync'));
+    '. Tap here to download one.', 'warn', 12000, ()=> openPage('backup'));
 }
 
 Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloadAllState, historyLoaded: scoreLoadedHistory });

@@ -997,7 +997,11 @@ const tour = [
   ['a normal one again', page => page.click('#event-normal')], ['no recovery', page => page.selectOption('#event-recovery', '0')], ['add it', page => page.click('#event-save')], ['open it', page => page.click('#plan-month [data-event]')], ['delete it', page => page.locator('#event-delete').click()], ['undo that', page => page.click(UNDO)],
   ['progress', page => page.click('.tab[data-tab="progress"]')], ['its stages', page => page.click('#progress-stage')], ['back to progress', page => page.click('#back')],
   ['history', page => page.click('#progress-history')], ['add an activity', page => page.click('#activity-add')], ['a lift', page => page.click('[data-kind="Lift"]'), 'nothing has to move'], ['save it', page => page.click('#activity-save')],
-  ['delete it', page => page.locator('[data-activity]').first().click()], ['back from history', page => page.click('#back')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],
+  ['delete it', page => page.locator('[data-activity]').first().click()], ['back from history', page => page.click('#back')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')],
+  ['another goal', page => page.click('#goal-regular')], ['change it', page => page.click('#hp-choice-foot .save')], ['back to you', page => page.click('#back')],
+  ['the season', page => page.click('#you-season')], ['its dates', async page => { await page.fill('#season-start', '2026-04-15'); await page.fill('#season-end', '2026-06-07'); }, 'nothing has to move'], ['add it', page => page.click('#season-save')], ['yes', page => page.click('#hp-choice-foot .save')],
+  ['remove it', page => page.locator('[data-season-remove]').click()], ['yes, remove it', page => page.click('#hp-choice-foot .save')], ['back from the season', page => page.click('#back')],
+  ['the limits', page => page.click('#you-limits')], ['no sprints', page => page.click('#hp-limits-modal [data-area="speed"][data-lv="skip"]'), 'nothing has to move'], ['leave them', page => page.click('#hp-limits-cancel')],
   ['exercises', page => page.click('#you-library')], ['a how-to there', page => page.locator('.hp-bank-ex').first().click()], ['back twice', async page => { await page.click('#back'); await sleep(60); await page.click('#back'); }]
 ];
 // Classes that only say what has just moved, and leftovers, don't count.
@@ -1115,20 +1119,58 @@ check("the phone's Back closes one page at a time, and Forward opens it again", 
   await page.goBack(); await sleep(100); await page.goBack(); await settle(page); is(await at(page), 'day', 'the screen');
 });
 check("the phone's Back closes a sheet before the page under it", {}, async page => {
-  await page.click('#you-button'); await page.click('#you-limits'); await settle(page);
-  await page.click('#panel-you [data-open-limits]'); await settle(page);
+  await page.click('#you-button'); await settle(page); await page.click('#you-limits'); await settle(page);
   is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of sheets open');
   await page.goBack(); await settle(page); await sleep(150);
   is(await page.locator('#hp-limits-modal.open').count(), 0, 'the number of sheets open after Back');
-  is(await at(page), 'limits', 'the screen'); is(await deep(page), 2, 'the number of pages open');
-  await page.goBack(); await settle(page); is(await at(page), 'you', 'the screen after Back again');
+  is(await at(page), 'you', 'the screen'); is(await deep(page), 1, 'the number of pages open'); is(await page.evaluate(() => document.activeElement.id), 'you-limits', 'what the keyboard is on');
+  await page.click('#you-limits'); await settle(page); await page.click('#hp-limits-modal [data-area="speed"][data-lv="skip"]'); await page.click('#hp-limits-save'); await settle(page);
+  is(await page.textContent('[data-value="limits"]'), '1 set', 'the row after saving');
+  await page.goBack(); await settle(page); is(await at(page), 'day', 'the screen after Back again');
 });
 check('an open page is open again after a reload, and Back still closes it', {}, async page => {
   await page.click('.tab[data-tab="progress"]'); await page.click('#you-button'); await page.click('#you-equipment'); await settle(page);
-  await page.reload(); await page.waitForSelector('#hp-equipment, #panel-you.active .hp-ref-card');
+  await page.reload(); await page.waitForSelector('#panel-you.active [data-equipment]');
   is(await at(page), 'equipment', 'the screen after a reload');
   await page.goBack(); await settle(page); is(await at(page), 'you', 'the screen');
   await page.click('#back'); await settle(page); await sleep(150); is(await at(page), 'progress', 'the screen'); is(await deep(page), 0, 'the number of pages open');
+});
+
+// ---------- the pages in You ----------
+const mine = async (page, name) => { await page.click('#you-button'); await settle(page); await page.click('#you-' + name); await settle(page); };
+check('a goal is asked about first, and Cancel leaves it as it was', {}, async page => {
+  await mine(page, 'goal');
+  const on = () => page.locator('[data-goal][aria-pressed="true"]').getAttribute('data-goal');
+  await page.click('[data-goal="light"]'); await settle(page); await page.click('#hp-choice-foot .cancel'); await settle(page); is(await on(), 'competitive', 'the goal after Cancel');
+  await page.click('[data-goal="light"]'); await settle(page); await page.click('#hp-choice-foot .save'); await settle(page); is(await on(), 'light', 'the goal');
+  is(await page.evaluate(() => document.activeElement.id), 'goal-light', 'what the keyboard is on'); is(await page.locator('#panel-you .remark').count(), 2, 'the number of notes');
+  await page.click('[data-goal="light"]'); is(await page.locator('#hp-choice-modal.open').count(), 0, 'the number of questions after tapping the same goal');
+});
+check('a season is added, shown along the path and removed', {}, async page => {
+  await mine(page, 'season'); is(await page.locator('#season-ahead > .stop').count(), 1, 'the number of phases');
+  await page.fill('#season-start', '2026-04-15'); await page.fill('#season-end', '2026-06-07'); await page.click('#season-save'); await settle(page); await page.click('#hp-choice-foot .save'); await settle(page); await sleep(400);
+  is(await page.locator('#season-ahead b').allTextContents().then(all => all.join()), 'Off-Season,Pre-Season,In-Season,Post-Season,Off-Season', 'the year ahead');
+  await page.click('[data-season-remove]'); await settle(page); await page.click('#hp-choice-foot .save'); await settle(page); await sleep(400); is(await page.locator('.season:not(.leaving)').count(), 0, 'the number of seasons');
+  await page.click('[data-phase="inseason"]'); await settle(page); is(await page.locator('[data-phase][aria-pressed="true"]').textContent(), 'In-Season', 'the phase set by hand');
+});
+check('a rest day is saved with the tap', {}, async page => {
+  await mine(page, 'rest'); await page.click('#rest-Friday'); await settle(page);
+  is(await page.locator('[data-rest-day][aria-pressed="true"]').getAttribute('data-rest-day'), 'Friday', 'the rest day');
+  await page.click('#back'); await settle(page); is(await page.textContent('[data-value="rest"]'), 'Friday', 'the row');
+});
+check('the limits say what they change as they are tapped, and a swipe down leaves them', { iphone: true }, async page => {
+  await page.click('#you-button'); await settle(page); await page.click('#you-limits'); await settle(page);
+  const count = () => page.textContent('#limits-count'), before = await count();
+  await page.click('[data-area="speed"][data-lv="skip"]'); is(/left out/.test(await count()) && await count() !== before, true, 'whether the count changed');
+  await page.click('#hp-lim-effect summary'); await page.click('[data-area="jumping"][data-lv="easy"]'); is(await page.locator('#hp-lim-effect details[open]').count(), 1, 'whether the names stay open');
+  await page.locator('#hp-limits-body').evaluate(el => { el.scrollTop = 0; });
+  const top = await page.locator('#hp-limits-modal > div').evaluate(el => el.getBoundingClientRect().top); await swipe(page, top + 30, top + 230, 300); await settle(page); await sleep(300);
+  is(await page.locator('#hp-limits-modal.open').count(), 0, 'the number of sheets open after a swipe down'); is(await page.textContent('[data-value="limits"]'), 'None', 'the row, with nothing saved');
+});
+check('a backup is one tap from the account page, and comes before deleting', {}, async page => {
+  await mine(page, 'sync'); await page.click('#backup-first'); await settle(page); is(await at(page), 'backup', 'the page');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#hp-export')]); is(/^breakside-backup-/.test(file.suggestedFilename()), true, 'whether it is a backup');
+  await settle(page); is(/Last downloaded/.test(await page.textContent('#panel-you')), true, 'whether the page says so');
 });
 
 // ---------- the iPhone's switch ----------

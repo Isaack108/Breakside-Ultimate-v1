@@ -416,6 +416,7 @@ test('restoring a backup while signed in replaces the cloud copy too', async t =
   await phone.signIn(newPlayer());
   await phone.label('Synced');
   await phone.openSync();
+  await phone.page.click('#backup-first');
   await phone.page.setInputFiles('#hp-import-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ keys: backup })) });
   await phone.page.click('#hp-choice-foot >> text=Restore');
   const cloud = await until('the restore to upload', async () => { const c = await cloudOf(phone.uid); return !Object.keys(c.overload || {}).length && c; });

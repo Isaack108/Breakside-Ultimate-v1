@@ -6,6 +6,19 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### You: one page, one setting, and the limits open at once
+
+Decided 2027-01-01, in Phase 4's twenty-first pull request ([plan](plans/phase-4-you.md)), within the [screen map](specs/screen-map.md#you). Our judgment, and waiting for the owner's yes.
+
+- **Every choice shows at once and a tap saves it.** The dropdowns are gone. Goal, equipment and season still ask first, with the same words, because those change the plan.
+- **What prevents injuries stays in sight,** not behind the info button: what every goal keeps, Light's line about hucks and pulls, and that barbells need 8 sessions with clean reps.
+- **The season page shows the year ahead along the path.** It is worked out each time from the same rule as the plan and saves nothing. Phases start on a Monday, but a season shows the player's own dates. Smaller weeks around an event say so, so they never look like a season.
+- **The limits row opens the editor.** Its page only repeated the value and had one button. Opened after a workout, the advice about pain still comes first.
+- **The count by *Save limits* is always there,** and the names of the exercises are a tap away.
+- **Sync and backup are two pages,** *Account and sync* and *Backup*, because they answer different questions and had up to seven buttons together. Each has one main button at most. Deleting has *Back up first* beside it.
+- **"You have no backup yet" is only for players without an account.** With one, the cloud has the other copy.
+- **The barbell question is the app's own,** no longer the browser's box.
+
 ### Progress is one list, and each row opens its page
 
 Decided 2027-01-01, in Phase 4's twentieth pull request ([plan](plans/phase-4-progress.md)), within the [screen map](specs/screen-map.md#progress). Our judgment. The owner approved it on 2027-01-01.

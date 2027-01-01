@@ -125,18 +125,8 @@
 .hp-day-state-note { font-size:var(--text-s); line-height:1.5; color:var(--dim); }
 .hp-preset-btn { font-size:var(--text-s); }
 
-.hp-ref-card p b, .hp-sub b, .hp-day-state-note b, .hp-lim-intro b, .hp-lim-effect b, #hp-choice-body b { color:var(--ink); }
+.hp-ref-card p b, .hp-sub b, .hp-day-state-note b, #hp-choice-body b { color:var(--ink); }
 
-.hp-events-list { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
-.hp-event-card { padding:12px 14px; display:flex; align-items:center; gap:12px; }
-.hp-event-info { flex:1; min-width:0; }
-.hp-event-name { font-weight:600; font-size:var(--text-m); overflow-wrap:anywhere; }
-.hp-event-dates { font-size:var(--text-s); color:var(--dim); margin-top:2px; }
-.hp-event-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-
-/* A button that is only an icon */
-.hp-event-delete { display:inline-flex; align-items:center; justify-content:center; width:var(--tap); height:var(--tap); flex-shrink:0; padding:0; border:0; border-radius:var(--radius-pill); background:none; color:var(--dim); cursor:pointer; }
-.hp-event-delete:active { box-shadow:inset 0 0 0 2px var(--ink); }
 .hp-ref-card > :is(.caution, .remark) { padding:0 0 10px; }
 
 /* What to do and how hard today: full-strength, like a safety note */
@@ -206,14 +196,9 @@
 .hp-ref-table td.d { color:var(--dim); }
 
 /* Athlete panel */
-.hp-seg { display:flex; gap:6px; flex-wrap:wrap; }
-.hp-seg-btn { flex:1 1 40%; }
 .hp-sub { font-size:var(--text-s); color:var(--dim); line-height:1.6; margin-top:10px; }
-.hp-field { margin-bottom:14px; }
-.hp-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .hp-btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 /* A part of a card with its own title */
-.hp-card-part { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
 .hp-list { margin:8px 0; padding-left:20px; color:var(--dim); font-size:var(--text-s); line-height:1.6; }
 .hp-list b { color:var(--ink); }
 
@@ -265,18 +250,6 @@
 .hp-rest-bar.done, .hp-rest-bar.done .hp-rest-label { background:var(--accent); color:var(--on-accent); }
 .hp-rest-bar.done .hp-rest-btn { background:var(--on-accent); color:var(--accent); }
 
-/* Injuries & limits */
-.hp-lim-intro { font-size:var(--text-s); line-height:1.55; color:var(--dim); margin:0 0 14px; }
-.hp-lim-group { font-size:var(--text-s); color:var(--dim); margin:16px 0 4px; }
-.hp-lim-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
-.hp-lim-label { font-size:var(--text-s); min-width:0; }
-.hp-lim-label small { display:block; color:var(--dim); font-size:var(--text-s); margin-top:1px; }
-.hp-lim-seg { display:flex; flex-shrink:0; border-radius:var(--radius-pill); background:var(--raised); }
-.hp-lim-btn { flex:none; min-width:52px; padding:0 9px; font-weight:600; }
-.hp-lim-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
-.hp-lim-chip { display:inline-flex; align-items:center; gap:2px; background:var(--raised); border-radius:var(--radius-pill); padding:0 0 0 14px; font-size:var(--text-s); }
-.hp-lim-chip button { display:inline-flex; align-items:center; justify-content:center; border:none; background:transparent; color:var(--dim); min-width:var(--tap); min-height:var(--tap); cursor:pointer; }
-.hp-lim-effect { margin-top:16px; font-size:var(--text-s); line-height:1.55; color:var(--dim); }
 .hp-how-toggle .hp-lim-badge, .hp-how-toggle .hp-adv-badge { margin:0 var(--space-1); vertical-align:middle; }
 
 @media (max-width: 560px) {
@@ -284,7 +257,6 @@
   .hp-rest-bar { bottom:calc(76px + env(safe-area-inset-bottom)); }
   .hp-bank-table td.ben { display:none; }
   .hp-bank-table td:first-child { width:62%; }
-  .hp-grid2, .hp-event-form-grid { grid-template-columns:1fr; }
   .hp-how-ben { display:block; }
 }
 /* Seven days across, each still 44 px wide */
@@ -396,14 +368,15 @@
   <!-- After the check-in, because it opens over it -->
   <div class="hp-modal" id="hp-limits-modal" role="dialog" aria-modal="true" aria-labelledby="hp-limits-title">
     <div class="hp-modal-content">
-      <div class="hp-modal-head">
-        <div class="hp-modal-title" id="hp-limits-title">Injuries &amp; limits</div>
+      <div class="sheet-head">
+        <div><h2 class="title-s" id="hp-limits-title">Injuries and limits</h2></div>
       </div>
-      <div class="hp-modal-body" id="hp-limits-body"></div>
-      <div class="hp-modal-foot">
-        <button id="hp-limits-save" class="save">Save</button>
-        <button id="hp-limits-clear" class="cancel">Clear all</button>
-        <button id="hp-limits-cancel" class="cancel" data-way-out>Cancel</button>
+      <div class="sheet-body" id="hp-limits-body" tabindex="0"></div>
+      <div class="sheet-foot">
+        <p id="limits-count" role="status"></p>
+        <button type="button" class="button do" id="hp-limits-save">Save limits</button>
+        <button type="button" class="button plain" id="hp-limits-clear">Clear all</button>
+        <button type="button" class="button plain" id="hp-limits-cancel" data-way-out>Cancel</button>
       </div>
     </div>
   </div>
