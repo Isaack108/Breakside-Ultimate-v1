@@ -175,9 +175,9 @@ is saved, who can see it and how to delete it. In the app it is linked from
 
 ## The daily loop
 
-1. Open it. It lands on **Today**. (A teal dot on the tab means today's check-in
-   is still waiting for you.)
-2. First, tell it about your schedule: open **Plan**, then **Edit games
+1. Open it. The first time, it asks [a few questions](#the-first-time). After that it lands on
+   **Today**. (A teal dot on the tab means today's check-in is still waiting for you.)
+2. Keep your schedule right: open **Plan**, then **Edit games
    and practices**, and say which days have a practice or a game, and how
    hard. Pickup is a Chill or Light practice. Everything else is built around those.
 3. On **Today**, tap **How do you feel?**, answer it and then **How sore are you?** That saves it,
@@ -189,6 +189,27 @@ is saved, who can see it and how to delete it. In the app it is linked from
 
 That is the whole loop. Steps 3 and 5 are optional but they are what make the
 app adapt instead of just displaying a fixed plan.
+
+## The first time
+
+One question a screen, and a tap on an answer moves on. It takes about two minutes, without an account or a signal.
+
+1. **Are you 18 or older?** The training is made for adults, so *No* stops here.
+2. **What should we call you?** Skip it if you like.
+3. **How much do you want to train?** See [Training goal](#training-goal). If you aren't sure, start with Regular.
+4. **What can you train with?** See [Equipment](#equipment).
+5. **When do you play?** Tap the days, then practice or game and how hard. This fills the rest of this week and the next
+   8 weeks. Add later weeks yourself in Plan.
+6. **When is your season?** Its first and last day, or *Not sure yet*. See [Season phase](#season-phase).
+7. **Do you wear a watch?** The check-in then uses your watch's own names.
+
+Then you see your first seven days. If something hurts already, tap **Something hurts right now?** there, before you
+start. You can change every answer later, under the circle at the top right or in **Plan**. Your training counts from the day you finish, so
+you can close the app halfway and come back.
+
+- **Already have an account?** Tap **I already have an account** on the first screen. Your training comes back, and you
+  are asked only what is missing.
+- **Used the app before it had these questions?** It asks what it doesn't know yet, once. Your training stays as it is.
 
 ## Finding your way
 

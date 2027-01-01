@@ -92,10 +92,18 @@ const ANSWERS = {
 //   tz       IANA zone; the whole process switches to it
 //   storage  Map of raw localStorage entries; pass the same one to reopen the app
 //   seed     { key: value } written before startup, without the husky_ prefix
-async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed = {} }){
+//   setup    true to open it as someone who hasn't been through setup. Otherwise it is done
+const SETUP_DONE = { setupDone: '2026-01-01', adult: true };
+function withSetupDone(storage){
+  let s = {};
+  try { s = JSON.parse(storage.get('husky_settings2') || '{}'); } catch(e){ return; }
+  if(s && typeof s === 'object' && !Array.isArray(s) && !s.setupDone) storage.set('husky_settings2', JSON.stringify({ ...s, ...SETUP_DONE }));
+}
+async function openApp({ now, tz = 'America/New_York', storage = new Map(), seed = {}, setup = false }){
   process.env.TZ = tz;
   const clock = { now: wallClock(now) };
   Object.entries(seed).forEach(([k, v]) => storage.set('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
+  if(!setup) withSetupDone(storage);
 
   const box = {
     __test: { reach: {} }, __clock: clock, URLSearchParams,

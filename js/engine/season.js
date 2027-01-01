@@ -158,7 +158,9 @@ export async function askSeasonLater(){
   await saveSettings();
 }
 // Whether Today asks: no season under way or ahead, and the phase isn't set by hand.
-export const seasonDue = () => historyMode() !== 'wait' && settings.seasonPhase === 'auto' &&
+export const seasonDue = () => historyMode() !== 'wait' && seasonMissing();
+// The same for setup, which a signed-in player goes through before their history has loaded.
+export const seasonMissing = () => settings.seasonPhase === 'auto' &&
   !(isDate(settings.seasonAskOn) && settings.seasonAskOn > todayStr) && !joinedSeasons().some(s => s.end >= todayStr);
 
 // ---------- post-season weeks ----------

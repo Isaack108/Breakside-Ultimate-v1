@@ -29,30 +29,35 @@ function barbellsChange(has){
 }
 const equipmentName = key => EQUIPMENT.find(x=>x.key === key).label;
 
+export const equipmentChoicesHtml = has => '<div class="choices stack" role="group" aria-label="You have">' + EQUIPMENT.map(x=>'<button type="button" class="choice" id="equipment-' + x.key + '" data-equipment="' + x.key + '" aria-pressed="' + (x.key === has) + '">' +
+  '<span><b>' + x.label + '</b><span class="quiet">' + LIFTS_USE[x.key] + '</span></span></button>').join('') + '</div>';
 export function equipmentSectionHtml(){
   const has = equipmentEntry().has;
   return leadHtml('equipment', 'Plans and swaps use only what you have. Landings, Nordics, Copenhagens and throwing stay.', 'What each one means', [
       isAdvanced() ? 'Your sprints stay too, except those with a sled, a band or a box.' : 'Your sprints stay too.',
       'Dumbbells only: nothing needs a barbell, machine, bike, box or band.', 'No gym: nothing needs a gym or dumbbells.',
       'For one day away from your gym, use Change today instead. This is for longer.']) +
-    '<div class="choices stack" role="group" aria-label="You have">' + EQUIPMENT.map(x=>'<button type="button" class="choice" id="equipment-' + x.key + '" data-equipment="' + x.key + '" aria-pressed="' + (x.key === has) + '">' +
-      '<span><b>' + x.label + '</b><span class="quiet">' + LIFTS_USE[x.key] + '</span></span></button>').join('') + '</div>' +
+    equipmentChoicesHtml(has) +
     '<div class="page-notes"><div data-part="equipment-lifts">' + (has === 'gym' ? '' : remark(LIGHT_LIFTS)) + '</div></div>';
+}
+// Asks before other equipment changes a plan in use. Returns false if the player thought better of it.
+export async function askEquipment(has){
+  if(has === equipmentEntry().has) return true;
+  const yes = await choose('Change to ' + equipmentName(has) + '?',
+    '<p>' + EQUIPMENT_ABOUT[has] + (has === 'gym' ? '' : ' ' + LIGHT_LIFTS) + '</p>' +
+    '<p>It applies from today. Finished days, and exercises you have ticked, stay as they are.' + barbellsChange(has) + '</p>',
+    [{ label: 'Change equipment', value: true, cls: 'save' }, { label: 'Cancel', value: false, cls: 'cancel' }]);
+  if(!yes) return false;
+  await changeEquipment(has);
+  await limitLiveDays();
+  const start = gymBackFrom() && barbellsStart(), closed = barbellsClosed();
+  toast('Equipment: ' + equipmentName(has) + '.' + (start && start > todayStr ? ' Barbell lifts start on ' + formatShort(start) + (closed ? ', once this is over: ' + closed : '.') : ''), 'success', 8000);
+  return true;
 }
 export function wireEquipmentSection(el, redraw){
   $$('[data-equipment]', el).forEach(b=>{ b.onclick = async ()=>{
-    const has = b.dataset.equipment;
-    if(has === equipmentEntry().has) return;
-    const yes = await choose('Change to ' + equipmentName(has) + '?',
-      '<p>' + EQUIPMENT_ABOUT[has] + (has === 'gym' ? '' : ' ' + LIGHT_LIFTS) + '</p>' +
-      '<p>It applies from today. Finished days, and exercises you have ticked, stay as they are.' + barbellsChange(has) + '</p>',
-      [{ label: 'Change equipment', value: true, cls: 'save' }, { label: 'Cancel', value: false, cls: 'cancel' }]);
-    if(yes){
-      await changeEquipment(has);
-      await limitLiveDays();
-      const start = gymBackFrom() && barbellsStart(), closed = barbellsClosed();
-      toast('Equipment: ' + equipmentName(has) + '.' + (start && start > todayStr ? ' Barbell lifts start on ' + formatShort(start) + (closed ? ', once this is over: ' + closed : '.') : ''), 'success', 8000);
-    }
+    if(b.dataset.equipment === equipmentEntry().has) return;
+    await askEquipment(b.dataset.equipment);
     redraw();
   }; });
 }

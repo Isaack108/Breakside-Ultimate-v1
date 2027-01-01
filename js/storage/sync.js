@@ -372,9 +372,14 @@ export async function onUser(user){
   repaint();
 }
 
-function localHasUserData(){
+function onlyPlays(raw){
+  try { const s = JSON.parse(raw); return !s || (!s.off && Object.keys(s).every(k=>['level', 'kind', 'off'].indexOf(k) >= 0)); } catch(e){ return false; }
+}
+// `plays` is whether games and practices count by themselves.
+function localHasUserData(plays = true){
   return allLocalKeys().some(k=>{
-    if(/^(check|swap|readiness|daystatus2):/.test(k)) return true;
+    if(/^(check|swap|readiness):/.test(k)) return true;
+    if(/^daystatus2:/.test(k)) return plays || !onlyPlays(localStorage.getItem('husky_' + k));
     const e = splitValue(k, localStorage.getItem('husky_' + k));
     return ['events', 'tests', 'activities', 'overload'].indexOf(k) >= 0 && !!e && Object.keys(e).length > 0;
   });
@@ -399,7 +404,8 @@ async function linkDevice(user){
     }
     let use = 'device';
     if(Object.keys(cloud).length){
-      if(!localHasUserData()) use = 'cloud';
+      // Games and practices alone are what setup asked on a new phone. They mustn't put an account's history up for choice.
+      if(!localHasUserData(false)) use = 'cloud';
       else if(changedEntries(toDocs(snapshotLocalData()), cloud).length){
         use = await host.choose('Your cloud account already has training data',
           'This device also has its own saved data. Which copy should this device use?<br><br>' +

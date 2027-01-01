@@ -567,8 +567,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 
 /* ---------- the session player ---------- */
 /* One exercise over the whole screen, readable at arm's length. The header and the tabs make room */
-#husky-root:has(#panel-player.active) :is(.top, .tabs) { display:none; }
-#husky-root:has(#panel-player.active) .hp-wrap { padding-top:0; padding-bottom:0; }
+#husky-root:has(:is(#panel-player, #panel-setup).active) :is(.top, .tabs) { display:none; }
+#husky-root:has(:is(#panel-player, #panel-setup).active) .hp-wrap { padding-top:0; padding-bottom:0; }
 .player.active { display:flex; flex-direction:column; max-width:560px; min-height:100vh; min-height:100dvh; margin:0 auto; }
 .player-top { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:var(--space-2); padding-top:calc(var(--space-2) + env(safe-area-inset-top)); background:var(--bg); }
 .player-top > .round { flex:none; margin-left:calc(-1 * var(--space-3)); color:var(--ink); }
@@ -650,6 +650,35 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .sheet .line { gap:var(--space-4); }
 .sheet .line > .link { min-width:var(--tap); text-align:right; }
 .sheet .list:first-child { margin-top:0; }
+
+/* ---------- setup ---------- */
+/* One question over the whole screen, with the player's header: the disc says how far along it is */
+#setup-step, .setup-page { display:flex; flex:1; flex-direction:column; }
+.setup-page > * { margin-top:0; margin-bottom:0; }
+.setup-page > * + * { margin-top:var(--space-5); }
+.setup-page > .title-m { margin-top:var(--space-6); outline:0; text-wrap:balance; }
+.setup-page > .title-l { margin-top:var(--space-4); outline:0; overflow-wrap:break-word; text-wrap:balance; }
+.setup-page > .setup-lead { margin-top:var(--space-3); line-height:1.5; }
+.setup-page > p { line-height:1.5; }
+.setup-page > .dock { margin-top:auto; }
+/* As large as the main button it turns into */
+.setup-page > .dock > .button { width:100%; min-height:60px; font-size:var(--text-l); }
+.setup-page > .setup-note { margin-top:var(--space-5); color:var(--dim); }
+.setup-page > .link { align-self:flex-start; }
+.setup-page > .list { margin-top:var(--space-7); }
+.setup-page .list .acts { margin-top:var(--space-4); }
+.setup .choices.stack .choice { min-height:64px; }
+.setup .player-ways { min-height:var(--tap); text-align:center; }
+.path.still { cursor:default; }
+/* What a chosen day is: one under the other, in the order of the week */
+.setup-day .heading { margin:0 0 var(--space-2); }
+.setup-day .choices + .choices { margin-top:var(--space-2); }
+.setup-day p { margin:var(--space-2) 0 0; font-size:var(--text-s); line-height:1.5; }
+/* Welcome: the name of the app, and what it is for */
+.setup-open { display:flex; flex:1; flex-direction:column; justify-content:center; gap:var(--space-4); }
+.setup-open img { width:200px; height:auto; margin-bottom:var(--space-7); }
+.setup-open .title-l { outline:0; text-wrap:balance; }
+.setup-open p { margin:0; color:var(--dim); font-size:var(--text-l); line-height:1.5; }
 
 /* ---------- weeks on plan ---------- */
 .weeks { display:flow-root; margin-top:var(--space-6); padding-top:var(--space-5); border-top:1px solid var(--line); }

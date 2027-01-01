@@ -1,7 +1,7 @@
 // *Edit games and practices*, a page over Plan: what each day of the week is, and ways to fill in a whole week. Every tap
 // saves. What fills or clears the week can be undone.
-import { GAME_LEVELS } from '../data.js';
-import { addDays, dayOfWeekName, esc, formatShort, parseISODate, weekDates } from '../util.js';
+import { GAME_LEVELS, ORDERED_DAYS } from '../data.js';
+import { addDays, dayOfWeekName, esc, formatShort, mondayOf, parseISODate, weekDates } from '../util.js';
 import { checklistCache, dateStatusCache, events, loadDateStatus, readinessCache, saveEvents, setEvents, todayStr } from '../storage/state.js';
 import { getEffectiveStatus } from '../engine/calendar.js';
 import { changeDay, isDayBegun, loadWeekData, putBack } from '../engine/week.js';
@@ -133,6 +133,13 @@ async function copyTo(first, sets, clears, isOpen = isStillOpen){
     written++;
   }
   return { written, left };
+}
+// What setup asks: `week` has the { level, kind } of each weekday with a practice or a game. It fills the rest of this week and
+// the `weeks` after it, and clears the other days, so that another answer replaces the first.
+export async function fillWeeks(week, weeks){
+  const monday = mondayOf(todayStr), sets = ORDERED_DAYS.map(day=>week[day] || { level: 0 });
+  await loadWeekData(monday);
+  for(let w = 0; w <= weeks; w++) await copyTo(addDays(monday, 7 * w), sets, true);
 }
 const ADD_OR_REPLACE = '<p><b>Add</b> keeps games you already entered on other days. <b>Replace</b> also clears them.</p>';
 async function copyLastWeek(dates){

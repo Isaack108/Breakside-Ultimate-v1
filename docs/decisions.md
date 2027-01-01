@@ -6,6 +6,22 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Setup asks one question a screen, and counts from the day it is done
+
+Decided 2027-01-01, in Phase 4's twenty-third pull request ([plan](plans/phase-4-setup.md)), within the [screen map](specs/screen-map.md#setup). Our judgment.
+
+- **Training counts from the day setup is done.** Someone who stops halfway and comes back on Thursday has missed nothing. What they tried and took back leaves no trace, such as a Light goal to climb up from.
+- **A tap is the answer and moves on.** Only what needs more than one tap has a button: the name, the week and the season.
+- **A goal or equipment picked in setup changes without a question.** There is no plan in use yet. Someone who already trains is still asked first, in the same words as in *You*.
+- **Your week fills this week and the next 8.** The screen says so. A longer stretch would fill weeks nobody has thought about. Nothing says yet when they run out.
+- **How hard starts at Medium for a practice and High for a game,** as in Plan, and every level can be seen and changed there.
+- **Light's line about hucks and pulls stands under the goals,** in sight before the tap, because it prevents injuries.
+- **The week at the end starts today,** not on Monday: on a Friday most of this week is over. On a day without training, the button leads to the first day that has some.
+- **No to 18 stops the app, for people who already use it too.** They can still take their data with them or delete it, and sign out of or delete an account. Going back is possible, because a tap can be a mistake.
+- **People who already train are asked only what is missing,** once: 18 or older and a name always, and a goal, equipment, week, season or watch if they never said.
+- **An account that has been through setup ends it.** Games tapped in setup don't count as training, so signing in never asks which copy to keep because of them.
+- **The name is only for greeting.** It is optional, up to 30 letters, and can be changed or removed in *You*. Its first letter is in the circle at the top right.
+
 ### The library opens in place, and the guide is a list of topics
 
 Decided 2027-01-01, in Phase 4's twenty-second pull request ([plan](plans/phase-4-library-and-guide.md)), within the [screen map](specs/screen-map.md#you). Our judgment.

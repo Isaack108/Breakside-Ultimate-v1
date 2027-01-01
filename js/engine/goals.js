@@ -2,7 +2,7 @@
 // exercises a player is ready for. Moving up adds sessions one step at a time. The rules are in
 // docs/training-principles.md ("Training goals").
 import { addDays, isDate, isObj, mondayOf, weekDates } from '../util.js';
-import { checklistCache, compliance, overloadLog, planCache, saveSettings, settings, todayStr } from '../storage/state.js';
+import { checklistCache, compliance, overloadLog, planCache, saveSettings, scoresFrom, settings, todayStr } from '../storage/state.js';
 import { historyMode } from '../storage/sync.js';
 import { getEventPhase, taperOn } from './calendar.js';
 import { deloadsUntil } from './deload.js';
@@ -113,7 +113,7 @@ export async function noteGoalSteps(){
 const startedToday = () => (checklistCache[todayStr] || new Set()).size > 0 || Object.keys(overloadLog[todayStr] || {}).length > 0;
 export const goalStarts = () => {
   const now = mondayOf(todayStr);
-  return !startedToday() && (todayStr === now || (historyMode() !== 'wait' && !Object.keys(compliance).length)) ? now : addDays(now, 7);
+  return !startedToday() && (todayStr === now || scoresFrom || (historyMode() !== 'wait' && !Object.keys(compliance).length)) ? now : addDays(now, 7);
 };
 export async function chooseGoal(key){
   const from = goalStarts(), picks = goalPicks().filter(x=>x.from < from);

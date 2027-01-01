@@ -7,10 +7,12 @@ import { hasClaudeStorage, LOCAL_ONLY_PREFIX, metaGet } from '../storage/local.j
 import {
   Sync, syncError, syncFail, syncLinked, syncNow, syncSignIn, syncSignOut, syncState
 } from '../storage/sync.js';
+import { settings } from '../storage/state.js';
 import { $, toast } from './dom.js';
 import { icon, remark } from './icons.js';
 import { watch } from './motion.js';
 import { openPage } from './panels.js';
+import { isSettingUp } from './setup.js';
 import { startOfLine } from './watch-names.js';
 import { leadHtml, wireWhys } from './why.js';
 
@@ -41,7 +43,7 @@ export function paintSyncState(){
     button.innerHTML = icon(shape) + '<span class="sr-only">Account and sync: ' + words + more + '</span>';
     button.classList.toggle('bad', shape === HELP);
   }
-  const user = Sync.user, first = user && (user.displayName || user.email || '').trim().charAt(0).toUpperCase();
+  const user = Sync.user, first = (Array.from(settings.name || (user && (user.displayName || user.email)) || '')[0] || '').toUpperCase();
   $('#you-button').innerHTML = '<span>' + (first ? esc(first) : icon('user')) + '</span><span class="sr-only">You</span>';
   const row = $('[data-value="sync"]');
   if(row) row.textContent = words;
@@ -101,7 +103,7 @@ export function renderSyncCard(){
   ['hp-delete-account', 'hp-delete-finish'].forEach(id=> on(id, ()=> deleteAccount().catch(syncFail)));
   on('hp-delete-keep', ()=> keepAccount().catch(e=>{ console.error(e); toast('That needs a connection. Try again when you have signal.', 'warn'); }));
   on('hp-delete-device', ()=> deleteDeviceData().catch(syncFail));
-  on('backup-first', ()=> openPage('backup'));
+  on('backup-first', ()=> isSettingUp() ? exportBackup() : openPage('backup'));   // setup has no pages
 }
 
 // The day of the last backup that was downloaded on this device, or ''.

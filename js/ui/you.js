@@ -9,6 +9,7 @@ import { goalOn, GOALS, nextGoal } from '../engine/goals.js';
 import { hasAdvancedLifts, liftingStep, onBarbells } from '../engine/lifting.js';
 import { limitsActive } from '../engine/limits.js';
 import { seasonNow } from '../engine/season.js';
+import { playerName } from '../engine/setup.js';
 import { $, $$ } from './dom.js';
 import { equipmentSectionHtml, wireEquipmentSection } from './equipment.js';
 import { buzzCardHtml, canBuzz, wantsBuzz, wireBuzzCard } from './haptics.js';
@@ -19,6 +20,7 @@ import { limitCount } from './limits.js';
 import { watch } from './motion.js';
 import { openPage } from './panels.js';
 import { phaseName, seasonSectionHtml, wireSeasonSection } from './season.js';
+import { namePageHtml, wireNamePage } from './setup.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { accountHtml, backupHtml, backupWords, renderSyncCard, syncWords, wireBackup } from './sync-card.js';
 import { goalSectionHtml, wireGoalSection } from './training-goal.js';
@@ -65,6 +67,7 @@ export const YOU_PAGES = {
   lifting: { title: 'Lifting steps', when: ()=> !hasAdvancedLifts(), value: ()=> onBarbells(liftingStep(todayStr)) ? 'Barbells' : 'First lifts', wire: wireBarbells,
     html: ()=> liftingStepsHtml() || '<p class="quiet">There are no steps left: you have Advanced\'s own lifts.</p>' },
   points: { title: 'Point length', value: ()=> settings.avgPointLength ? settings.avgPointLength + ' seconds' : 'Not set', html: pointLengthHtml, wire: numbers },
+  name: { title: 'Name', value: ()=> playerName() || 'Not set', html: namePageHtml, wire: wireNamePage },
   watch: { title: 'Watch', value: watchValue, html: watchPageHtml, wire: el => wireWatchPage(el, ()=>renderYouPage('watch')) },
   body: { title: 'Bodyweight and height', value: ()=> [settings.bodyweight && settings.bodyweight + ' lb', settings.height && settings.height + ' in'].filter(Boolean).join(', ') || 'Not set', html: bodyHtml, wire: numbers },
   buzz: { title: 'Vibration on taps', when: canBuzz, value: ()=> wantsBuzz() ? 'On' : 'Off', html: buzzCardHtml, wire: el => wireBuzzCard(el, ()=>renderYouPage('buzz')) },
@@ -74,7 +77,7 @@ export const YOU_PAGES = {
 };
 const YOU_GROUPS = [
   ['Training', ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points']],
-  ['About you', ['watch', 'body']],
+  ['About you', ['name', 'watch', 'body']],
   ['App', ['sound', 'buzz']],
   ['Account and data', ['sync', 'backup', 'privacy']],
   ['Learn', ['library', 'guide']]

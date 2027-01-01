@@ -1,7 +1,7 @@
 // Scoring: how much of the prescribed work was done, and which weeks and sessions count
 // as training.
 import { addDays, daysBetween, mondayOf, weekDates } from '../util.js';
-import { activities, checklistCache, compliance, readinessCache, settings, todayStr } from '../storage/state.js';
+import { activities, checklistCache, compliance, readinessCache, scoresFrom, settings, todayStr } from '../storage/state.js';
 import { getEventPhase } from './calendar.js';
 import { oneLegLandingsOff } from './fitness-tests.js';
 import { isAdvanced } from './limits.js';
@@ -173,7 +173,7 @@ function complianceStatus(prescribed, done, isOff, dateStr){
 // six unambiguous days of checks, so nothing older than that gets re-scored.
 export const SNAPSHOT_WINDOW = 13;
 export function canSnapshot(dateStr){
-  if(dateStr >= todayStr) return false;
+  if(dateStr >= todayStr || dateStr < scoresFrom) return false;   // nobody misses a day before their setup is done
   const age = daysBetween(dateStr, todayStr);
   if(age <= 0 || age > SNAPSHOT_WINDOW || dateStr < settings.foundationStart) return false;
   const since = settings.checklistDateKeyedSince;

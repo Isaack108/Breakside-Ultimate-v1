@@ -22,6 +22,10 @@ export let overloadLog = {};      // dateStr -> { slotKey: {exId, w, reps, rpe} 
 export let tests = [];            // [{id, date, bw, height, sprint, jump, season, landing:{by, drills, box}, landA, landB, landC}], see engine/fitness-tests.js
 export let activities = [];       // [{id, date, type, min, hr, kcal, source, name}]
 export let progressionStart = null;
+// The first day that can count against a new player, as long as `foundationStart` can't say it: UNFINISHED until setup is
+// done, and then the day it was, until the server has confirmed that the account has no training. '' for everyone else.
+export const UNFINISHED = '9999-12-31';
+export let scoresFrom = '';
 let lockedDays = {};
 export let lockedDayPrescriptions = {};
 export let daySubstitutions = {};
@@ -32,6 +36,7 @@ export function clearProgressionMemo(){ progPauseMemo = {}; progWeekMemo = {}; }
 
 // Other modules can read these but not reassign them, so they do it through here.
 export function setEvents(list){ events = list; }
+export function setScoresFrom(dateStr){ scoresFrom = dateStr; }
 export function setActivities(list){ activities = list; }
 export function resetDayCaches(){ checklistCache = {}; overridesCache = {}; dateStatusCache = {}; readinessCache = {}; planCache = {}; }
 
@@ -345,6 +350,11 @@ export async function saveHurt(dateStr, on){
 export async function clearReadiness(dateStr){
   readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS);
   await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
+}
+export async function saveProgressionStart(dateStr){
+  progressionStart = dateStr;
+  clearProgressionMemo();
+  await storageAPI.set('progressionStart', progressionStart);
 }
 export async function loadProgressionStart(){
   const res = await storageAPI.get('progressionStart');
