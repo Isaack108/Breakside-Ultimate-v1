@@ -231,7 +231,7 @@ test('an answer about time away is undone alone, with an older one it corrected'
   assert.deepEqual(app.stored('settings2').timeAway, { ...OLD, '2026-01-05': { why: 'ill', days: 5, asked: true } });
 });
 test('an answer dropped to make room for a new one comes back too', async () => {
-  const many = Object.fromEntries(Array.from({ length: 21 }, (_, i) => [add('2026-01-01', i), { why: 'trained' }])), app = await open({ ...TRAINED, timeAway: many });
+  const many = Object.fromEntries(Array.from({ length: 61 }, (_, i) => [add('2026-01-01', i), { why: 'trained' }])), app = await open({ ...TRAINED, timeAway: many });
   const before = await app.call('saveTimeAway', 'ill', 5), after = app.get('settings.timeAway');
   assert.equal(after['2026-01-01'], undefined);
   await app.call('undoTimeAway', before, after);
