@@ -677,7 +677,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* Welcome: the name of the app, and what it is for */
 .setup-open { display:flex; flex:1; flex-direction:column; justify-content:center; gap:var(--space-4); }
 .setup-open img { width:200px; height:auto; margin-bottom:var(--space-7); }
-.setup-open .title-l { outline:0; text-wrap:balance; }
+.setup-open .title-m { outline:0; text-wrap:balance; }
 .setup-open p { margin:0; color:var(--dim); font-size:var(--text-l); line-height:1.5; }
 
 /* ---------- weeks on plan ---------- */

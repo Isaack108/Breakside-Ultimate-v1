@@ -62,7 +62,7 @@ const PART = '#day-parts .stop:not(:has(.drill)) [data-role="part-tick"]';
 async function newDevice(t, { offlineCopy = false, setup = false } = {}){
   const context = await browser.newContext({ timezoneId: 'America/New_York', locale: 'en-US' });
   if(!setup) await context.addInitScript(() => {
-    if(!localStorage.getItem('husky_settings2')) localStorage.setItem('husky_settings2', JSON.stringify({ adult: true, setupDone: '2026-01-01' }));
+    if(!localStorage.length) localStorage.setItem('husky_settings2', JSON.stringify({ adult: true, setupDone: '2026-01-01' }));
   });
   t.after(() => limited('closing the device', context.close()));
   // The emulator's account chooser works without its styling, which comes from other sites.
@@ -91,6 +91,17 @@ async function newDevice(t, { offlineCopy = false, setup = false } = {}){
     },
     // A rest day has a name but no parts.
     drawn(){ return this.page.waitForSelector('.day-title'); },
+    // Once its data is deleted, a device starts with setup, like a new one.
+    async pastSetup(){
+      await this.page.waitForSelector('#setup-start-now, .day-title');
+      if(await this.page.isVisible('#setup-start-now')) await this.page.evaluate(async () => {
+        const s = await import('/js/storage/state.js');
+        Object.assign(s.settings, { adult: true, setupDone: '2026-01-01' });
+        await s.saveSettings();
+        await (await import('/js/storage/host.js')).host.reloadAll();
+      });
+      await this.drawn();
+    },
     async signIn(player){
       await limited('signing in', this.page.evaluate(async who => {
         const { Sync, syncInit } = await import('/js/storage/sync.js');
@@ -798,13 +809,14 @@ test('a tab that saw one deletion still notices the next', async t => {
   await phone.open(MON);
   await deleteHere(phone);
   await toastSays(phone, GONE_HERE);
+  await phone.pastSetup();
   await phone.tick(0);
   const other = await secondTab(phone);
   assert.equal(await other.ticked(), 1);
   await deleteHere(other);
   await toastSays(other, GONE_HERE);
   await until('the first tab to start again, empty', async () => await phone.ticked().catch(() => 1) === 0);
-  await phone.drawn();
+  await phone.pastSetup();
   await phone.tick(1);
   assert.equal(await (await secondTab(phone)).ticked(), 1, 'the old tick did not come back');
 });

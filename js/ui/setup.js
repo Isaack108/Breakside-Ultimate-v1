@@ -147,7 +147,7 @@ function dayHtml(day){
     '<div class="choices two" role="group" aria-label="' + day + ': practice or game">' + [['practice', 'Practice'], ['game', 'Game']].map(([k, name])=>answerButton('id="' + day + '-' + k + '" data-kind="' + k + '"', k === kind, name)).join('') + '</div>' +
     '<div class="choices how-hard' + (kind === 'practice' ? ' five' : '') + '" role="group" aria-label="' + day + ': how hard">' +
       GAME_LEVELS.filter(g=>g.level >= LEAST_LEVEL[kind]).map(g=>answerButton('id="' + day + '-level-' + g.level + '" data-level="' + g.level + '"', g.level === level, levelMark(g.level) + g.abbr)).join('') + '</div>' +
-    '<p class="quiet">' + esc(GAME_LEVELS[level].label) + '</p></section>';
+    '<p class="quiet">' + esc(GAME_LEVELS[level].label) + (kind === 'practice' && !GAME_LEVELS[level].blocksHeavy ? '. Your plan calls it a pickup day.' : '') + '</p></section>';
 }
 const daysChosen = () => ORDERED_DAYS.filter(day=>weekNow()[day]);
 function setDay(day, to){
@@ -189,7 +189,7 @@ async function firstWeek(){
 // Each has its `html`, from what `load` found, and `wire`.
 const SETUP_PAGES = {
   welcome: {
-    html: ()=> '<div class="setup-open"><img src="brand/logo.svg" alt="Breakside">' + setupTitle('Train for ultimate, planned around your games.', 'l') +
+    html: ()=> '<div class="setup-open"><img src="brand/logo.svg" alt="Breakside">' + setupTitle('Train for ultimate, planned around your games.') +
       leadLine('A few short questions first. You can change every answer later.') + '</div>' +
       dockHtml(setupButton('setup-start-now', 'Get started', 'main') + '<div class="player-ways" id="setup-account">' + accountLineHtml() + '</div>'),
     wire(){ onTap('setup-start-now', e=>giveAnswer(e, ()=>{})); paintSetupAccount(); }
@@ -235,7 +235,7 @@ const SETUP_PAGES = {
   },
   goal: {
     html: ()=> setupTitle('How much do you want to train?') + leadLine('Every choice keeps your warm-ups and injury prevention.') + goalChoicesHtml(plan.trains || isAnswered('goal') ? goalAsked() : '') +
-      '<div class="page-notes">' + remark(LIGHT_THROWS) + '</div>' + (plan.trains ? '' : quietLink('setup-goal-skip', 'Not sure? Start with Regular')),
+      '<div class="page-notes">' + remark(LIGHT_THROWS) + '</div>' + (plan.trains ? '' : dockHtml(quietLink('setup-goal-skip', 'Not sure? Start with Regular'))),
     wire(el){
       $$('[data-goal]', el).forEach(b=>{ b.onclick = e=>giveAnswer(e, ()=>plan.trains ? changeGoal(b.dataset.goal) : chooseGoal(b.dataset.goal)); });
       onTap('setup-goal-skip', e=>giveAnswer(e, ()=>chooseGoal('regular')));
