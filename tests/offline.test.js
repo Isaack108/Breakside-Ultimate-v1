@@ -85,7 +85,7 @@ test('the offline copy has every file the pages and the manifest ask for, and no
   // An address in a stylesheet starts from the stylesheet's own folder.
   const css = files.filter(f => f.endsWith('.css')), fonts = css.flatMap(f => Array.from(read(f).matchAll(/url\(['"]?([^)'"]+)/g), m => path.posix.join(path.posix.dirname(f), m[1])));
   assert.equal(css.length, 2);
-  assert.equal(fonts.length, 4);
+  assert.equal(new Set(fonts).size, 5);   // four fonts, and the logo on the streak's screen
   assert.deepEqual(wanted.concat(fonts).filter(f => !files.includes(f)), []);
 });
 

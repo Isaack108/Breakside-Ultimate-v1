@@ -47,6 +47,19 @@ const SEEN = { now: '2026-03-18T09:00', seed: { _lastBackupAt: new Date('2026-03
 const PRACTICES = { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-06-02', seasonPhase: 'preseason' },
   ...Object.fromEntries(['09', '10', '12', '14'].map(n => ['daystatus2:2026-03-' + n, { level: 3, kind: 'practice', off: false }])), 'daystatus2:2026-03-15': { level: 0, off: false } };
 const EASY_WEEKS = { settings2: { ...PLAYER.settings2, foundationStart: '2025-06-02', checklistDateKeyedSince: '2025-06-02', seasonsSince: '2026-01-01', seasons: [{ start: '2025-12-01', end: '2026-03-01' }] }, progressionStart: '2025-06-02' };
+// Days trained from `from` until before `to`, except for those with nothing ticked from `quiet` on. Every Friday was missed and Sunday is free.
+const iso = time => new Date(time).toISOString().slice(0, 10), DAY_MS = 86400000;
+function trained(from, to, quiet = to){
+  const days = {};
+  for(let at = Date.parse(from); at < Date.parse(to); at += DAY_MS){
+    const date = iso(at), free = new Date(at).getUTCDay() === 0, done = !free && date < quiet && new Date(at).getUTCDay() !== 5 ? 4 : 0, p = free ? 0 : 4;
+    days[date] = { p, d: done, status: free ? 'none' : done ? 'complete' : 'missed', op: p, od: done, sp: 0, sd: 0, vp: 0, vd: 0 };
+  }
+  return days;
+}
+const streak = (from, quiet, more = {}) => ({ progressionStart: from, compliance: trained(from, '2026-03-11', quiet), ...more });
+// Nothing is left after today, so finishing it finishes the week.
+const LAST_DAY = Object.fromEntries(['12', '13', '14', '15'].map(d => ['daystatus2:2026-03-' + d, { level: 0, off: true }]));
 const LIMITS = { areas: { speed: 'skip', jumping: 'easy' }, skipEx: ['o4'], note: 'left hamstring', since: '2026-03-08' };
 const checkIn = answers => ({ 'readiness:2026-03-11': { logged: true, ...answers } });
 // Four weeks of low check-ins, and a hard game yesterday.
@@ -104,6 +117,12 @@ const markAll = steps(tap('#status-change'), tap('#day-all'), page => page.waitF
 // It again, to stay for the picture.
 const celebration = steps(tap('#status-change'), tap('#day-all'), async page => {
   const copy = await page.waitForSelector('.finish').then(el => el.evaluate(x => x.outerHTML));
+  await landed(page);
+  await page.evaluate(html => document.getElementById('husky-root').insertAdjacentHTML('beforeend', html), copy);
+});
+// The same for the screen after it, when the week is on plan.
+const weekDone = steps(tap('#status-change'), tap('#day-all'), async page => {
+  const copy = await page.waitForSelector('.week-done').then(el => el.evaluate(x => x.outerHTML));
   await landed(page);
   await page.evaluate(html => document.getElementById('husky-root').insertAdjacentHTML('beforeend', html), copy);
 });
@@ -199,6 +218,18 @@ const SCREENS = [
   { name: 'finish', sheet: true, go: celebration },
   { name: 'finish-long', sheet: true, ...LONG, go: celebration },
   { name: 'today-all-done', go: markAll },
+  { name: 'weeks', seed: streak('2026-01-26') },
+  { name: 'weeks-first', seed: { progressionStart: '2026-03-10' } },
+  { name: 'weeks-asked', seed: streak('2026-01-26', '2026-03-03') },
+  { name: 'weeks-held', seed: streak('2026-01-26', '2026-03-05', { compliance: { ...trained('2026-01-26', '2026-03-10', '2026-03-04'), ...trained('2026-03-10', '2026-03-11') } }) },
+  { name: 'weeks-held-open', seed: streak('2026-01-26', '2026-03-05', { compliance: { ...trained('2026-01-26', '2026-03-10', '2026-03-04'), ...trained('2026-03-10', '2026-03-11') } }), go: steps(tap('[data-weeks-ask]'), settled) },
+  { name: 'weeks-ill', seed: streak('2026-01-26', undefined, checkIn({ feel: 1, freshness: 4, cause: 'ill' })) },
+  { name: 'weeks-done', seed: streak('2026-01-26', undefined, LAST_DAY), go: markAll },
+  { name: 'weeks-celebration', sheet: true, seed: streak('2026-01-26', undefined, LAST_DAY), go: weekDone },
+  { name: 'weeks-celebration-first', sheet: true, seed: streak('2026-03-09', undefined, LAST_DAY), go: weekDone },
+  { name: 'weeks-celebration-long', sheet: true, seed: streak('2025-02-03', undefined, LAST_DAY), go: weekDone },
+  { name: 'weeks-long', seed: streak('2025-02-03') },
+  { name: 'sheet-weeks', sheet: true, seed: streak('2026-01-26'), go: tap('[data-why="weeks"]') },
   { name: 'today-all-done-long', ...LONG, go: markAll },
   { name: 'today-all-done-answered', go: steps(markAll, effort(7)) },
   { name: 'today-all-done-changing', go: steps(markAll, effort(7), settled, openEffort) },

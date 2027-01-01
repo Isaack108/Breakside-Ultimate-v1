@@ -44,6 +44,6 @@ test('the page preloads every module, and only modules that exist', () => {
 test('every module is used, or is waiting for its screen', () => {
   const seen = new Set(['js/app.js']);
   for(const f of seen) importsOf(f).forEach(t => seen.add(t));
-  // Phase 4's PR 19 draws the streak. Take a file off the list in load-app.js once a screen imports it.
+  // Take a file off the list in load-app.js once a screen imports it.
   assert.deepEqual(files.filter(f => !seen.has(f)), NOT_USED_YET.map(f => path.relative(ROOT, f).split(path.sep).join('/')));
 });

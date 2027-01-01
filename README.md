@@ -224,6 +224,8 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **Once the workout is done,** the check-in and **Change today** are gone from here. On a practice, game or pickup day that is after the work that follows it, or once you say how hard it was. To put something right, open the day in Plan, where both still are. If something hurts later, tap **Set limits** beside "Does anything hurt now?", and tomorrow's workout changes.
 - **Change today,** the last row of the card, asks what's different today: no gym or no field, something hurts, time away, the kind of day, or other work instead. Beside it is what you have set, such as "Dumbbells only". It also has **Mark all done**, for a day you did without the app. See [Day controls](#day-controls).
 - **Tomorrow** shows what kind of day comes next, which pillars are in it and how long it takes.
+- **Weeks on plan** counts the weeks in a row you followed your plan, with this week filling in under it.
+  See [Weeks on plan](#weeks-on-plan).
 
 The tap that finishes the day fills the screen for a moment: the disc lands, and the number of
 exercises you did is as large as it goes. Then it becomes the block at the top of Today, under a title such as
@@ -238,9 +240,24 @@ is done. If you ticked none of the warm-up, the button still offers it, and **Ma
 finishes the day. The circle beside **Practice** or **Game** asks the same question. Tap it again, or the number that is
 set, to take the answer back.
 
+When the day also puts your week on plan, the screen stays teal and shows your new count. It goes after
+a few seconds, or with a tap, and comes once a week at most.
+
 A phone that can vibrate gives a small buzz
 when you tick: turn it off in *You*, under **Vibration on taps**. Today is always today: other days are
 in [Plan](#your-week).
+
+### Weeks on plan
+
+A week is on plan when you do about three-quarters of its work, or miss no more than one training day.
+It counts as soon as nothing is left to do in it. Extra work adds nothing.
+
+Rest days, Easy days, days off and tournaments never count against it. Nor do days you were ill, hurt or away, once the
+app knows: check in, or say so in **Change today**.
+
+**On hold** means that nothing was ticked for some days and the app wants to know why before it counts them. Tap
+**Answer** and say what kept you away. Any answer brings your weeks back. *I was ill* or *I was injured* can
+also make your next days easier.
 
 ### Doing the workout
 
@@ -653,7 +670,7 @@ you never need to log anything to get your full session.
 
 ## Coming back after time away
 
-After five days with nothing ticked, or a week if your [training goal](#training-goal) leaves
+After five days with nothing ticked, or a week if you have practices or your [training goal](#training-goal) leaves
 days free, Today asks **What kept you away?** You can also open it yourself: **Change today**, then **Been away, ill or hurt**.
 
 | Your answer | What happens |

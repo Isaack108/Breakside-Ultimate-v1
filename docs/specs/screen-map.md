@@ -176,7 +176,7 @@ Top to bottom on a training day:
    - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note, *Injured or hurting? Set limits* and *Clear check-in*. Opened again, it stays open and saves each change. With no watch there is only the note.
 6. **The parts,** in order, one line each. See [Grouped parts](#grouped-parts).
 7. **Change today,** the last row of the status card, opens the [change-day sheet](#change-day-sheet), which holds swaps, the kind of day, limits and time away. None of them has its own control on Today.
-8. **Tomorrow:** a small, quiet card with the kind of day, its pillar icons and its length. Then your weeks on plan.
+8. **Tomorrow:** a small, quiet card with the kind of day, its pillar icons and its length. Your weeks on plan are the last thing on the page.
 
 **Not on Today:** Prev and Next, Back to today, a date box, the browser note, and a list of pillars. Other days are in Plan. Swiping to the next day is allowed as an extra, never as the only way.
 
@@ -315,11 +315,12 @@ Each opens to its own page. Every chart has an empty state that says what fills 
 - **A week with nothing expected,** such as when you are ill, away or at a tournament, holds the streak. It neither grows nor breaks.
 - **This week** fills in as you go. A rest day fills in at the end of the day like any other.
 - **It never pushes.** No "don't lose your streak", no countdown, no warning, no notice. When a streak ends, the app just shows the new count.
+- **It asks before it breaks.** After days with nothing ticked that would end it, it is *On hold*, not 0, until the player says what kept them away.
 - **Extra work earns nothing.**
 
 **The training score** is the share of expected work you did over the last 4 weeks. Weeks and days that expected nothing don't use them up. It counts the same work a trained week does (lifts, speed and Prevention), so it moves with your stage. It appears after your first full week. Both wait for your history to load, like every other score.
 
-**When a week completes on plan,** a full screen shows the new number in jersey-style type, with the mark and one warm line. It shows once, and any tap ends it.
+**When a week completes on plan,** a full screen shows the new number in jersey-style type, with the mark and one warm line. It comes after the day's own finish, shows once, and any tap ends it. A day that ends plainly, such as in pain, has none.
 
 ## You
 

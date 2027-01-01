@@ -154,12 +154,14 @@ export function dayEndHtml(d, rows){
   if(end === 'plain') return '<div class="day-end-plain" data-part="day-end">' + doneLine(d, rows) + '</div>';
   return dayEndBlock(tickedIn(rows), played ? 'and ' + played : '');
 }
+// The disc and its two broad curves, for a screen that is all teal.
+export const DISC_FLIGHT = '<svg class="day-end-arcs" viewBox="0 0 320 132" preserveAspectRatio="none" aria-hidden="true"><path d="M0 117C120 115 232 96 279 18L303 18C262 118 130 133 0 133Z"/><path d="M0 98C90 97 190 84 268 26C205 100 100 108 0 107Z"/></svg>' +
+  '<span class="day-end-disc" aria-hidden="true"><span><i></i></span></span>';
 // The disc's trail is drawn in a 320 by 132 space and stretched to the block.
 export function dayEndBlock(done, more = 'done'){
   return '<div class="day-end" data-part="day-end">' +
     '<svg class="day-end-trail" viewBox="0 0 320 132" preserveAspectRatio="none" aria-hidden="true"><path d="M0 126C100 126 200 120 284 16L296 38C206 132 100 128 0 128Z"/></svg>' +
-    '<svg class="day-end-arcs" viewBox="0 0 320 132" preserveAspectRatio="none" aria-hidden="true"><path d="M0 117C120 115 232 96 279 18L303 18C262 118 130 133 0 133Z"/><path d="M0 98C90 97 190 84 268 26C205 100 100 108 0 107Z"/></svg>' +
-    '<span class="day-end-disc" aria-hidden="true"><span><i></i></span></span>' +
+    DISC_FLIGHT +
     '<span class="day-end-number' + (done > 9 ? ' two' : '') + '">' + done + '</span><span class="day-end-words">exercise' + (done === 1 ? '' : 's') + (more ? '<br>' + more : '') + '</span></div>';
 }
 
@@ -172,15 +174,19 @@ const TABS = 80;   // px at the bottom of the screen that the tabs cover
 // so optional recovery ticked later doesn't bring it again.
 let finishedBy = null;
 export function tapped(d, rows){ finishedBy = dayEnd(d, rows) ? null : d.dateStr; $('#hp-said').textContent = ''; }
-// Fills the screen from the block, over the day's `title`. Says whether it was that tap.
-export function celebrate(box, d, rows, title){
+// Fills the screen from the block, over the day's `title`. `week` is what comes after it when the day also puts the week
+// on plan: { html, words, shown }. Says whether it was that tap.
+export function celebrate(box, d, rows, title, week = null){
   if(finishedBy !== d.dateStr) return false;
   finishedBy = null;
   const end = dayEnd(d, rows), block = $('[data-part="day-end"]', box);
   if(!block || !title) return false;
   $('#hp-said').textContent = title.textContent + '. ' + doneLine(d, rows);   // for a screen reader
   if(end === 'done') buzz('done');
-  if(end === 'done'){ fillScreen(dayEndHtml(d, rows), block, title); return true; }
+  if(end === 'done'){
+    if(fillScreen(dayEndHtml(d, rows), block, title, week) && week) $('#hp-said').textContent += ' ' + week.words;
+    return true;
+  }
   const at = block.getBoundingClientRect();
   if(at.top < 0 || at.bottom > window.innerHeight - TABS) glideTo(block, 'center');
   return true;
