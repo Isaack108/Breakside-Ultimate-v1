@@ -104,14 +104,16 @@ export function renderSyncCard(){
 
 // The day of the last backup that was downloaded on this device, or ''.
 const lastBackup = () => { const at = Number(metaGet('lastBackupAt', 0)) || 0; return at ? formatShort(toISODate(new Date(at))) : ''; };
-export const backupWords = () => hasClaudeStorage ? '' : lastBackup() || (syncLinked() ? '' : 'None yet');
+export const backupWords = () => hasClaudeStorage ? '' : lastBackup() || (syncState() === 'synced' ? '' : 'None yet');
+// Only *Synced* means that the cloud has everything. While an account is being deleted, this device may hold all that is left.
+const backupText = (state, linked, last) => (last ? 'Last downloaded on this device: <b>' + last + '</b>.' : state === 'synced' ? 'Your account already has a copy. A file is an extra one.' : linked ? 'You have no backup file yet.' : 'You have no backup yet. Your training log is saved only on this device.') +
+  (state === 'deleting' ? ' <b>Your account is being deleted, so this device may have the only copy.</b>' : linked && state !== 'synced' ? ' This device may have changes that are nowhere else.' : '');
 const PRE_SYNC = ['backup_pre-sync', 'backup_pre-import'].map(name=>LOCAL_ONLY_PREFIX + name);
 // Guarded like every other storage read: with storage blocked (iOS "Block All Cookies", for one) this threw and took the app down.
 function savedCopy(){ try { return PRE_SYNC.map(name=>localStorage.getItem(name)).find(Boolean) || null; } catch(e){ return null; } }
 export function backupHtml(){
   if(hasClaudeStorage) return sandboxed;
-  const last = lastBackup();
-  return '<p>' + (last ? 'Last downloaded on this device: <b>' + last + '</b>.' : syncLinked() ? 'Your account already has a copy. A file is an extra one.' : 'You have no backup yet. Your training log is saved only on this device.') + '</p>' +
+  return '<p>' + backupText(syncState(), syncLinked(), lastBackup()) + '</p>' +
     '<div class="acts">' + accountButton('hp-export', 'Download backup', 'main') + accountButton('hp-import-btn', 'Restore from file', 'plain') + (savedCopy() ? accountButton('hp-stash-dl', 'Download pre-sync copy', 'plain') : '') + '</div>' +
     '<input type="file" id="hp-import-file" aria-label="Backup file" accept="application/json,.json" hidden>' +
     '<div class="page-notes">' + remark('The file holds your training history and check-ins, so keep it private.') + '</div>';

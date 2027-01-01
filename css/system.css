@@ -752,6 +752,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .limit-area .quiet { display:block; }
 .segments { display:flex; flex:none; border-radius:var(--radius-pill); background:var(--raised); }
 .segments .choice { flex:none; min-width:52px; background:none; }
+/* An area nobody limited stays quiet, so the limited ones stand out */
+.segments .choice[data-lv="full"][aria-checked="true"] { box-shadow:inset 0 0 0 2px var(--edge); }
 #hp-limits-body .row > .round { margin:calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; }
 @media (max-width:359px) { #hp-limits-modal .sheet-foot > .button { padding:var(--space-2) var(--space-3); font-size:var(--text-s); } }
 #limits-count { width:100%; margin:0 0 var(--space-1); font-size:var(--text-s); }

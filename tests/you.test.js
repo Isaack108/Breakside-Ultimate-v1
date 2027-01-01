@@ -55,7 +55,7 @@ test('the year ahead is what the plan will do, week by week', async () => {
   // A phase starts on a Monday, and the season on the player's own day.
   assert.match(inSight(page(one, 'season')), /In-Season Wed, Apr 15 to Sun, Jun 7\./);
   const two = await open({ seasons: [season('2026-02-16', '2026-05-24'), season('2026-06-10', '2026-08-30')] });
-  assert.match(inSight(page(two, 'season')), /In-Season From Mon, Jun 1\. Your season is Wed, Jun 10 to Sun, Aug 30, too soon to build up again\./);
+  assert.match(inSight(page(two, 'season')), /In-Season From Mon, Jun 1\. Your next season starts on Wed, Jun 10, too soon to build up again first\./);
 });
 
 test('smaller weeks around an event do not look like a season', async () => {
@@ -67,10 +67,33 @@ test('smaller weeks around an event do not look like a season', async () => {
   assert.match(inSight(page(near, 'season')), /For the events on your calendar\./);
 });
 
+test('each season has its own stop, also right after another or after a week that stays as it was', async () => {
+  const two = await open({ seasons: [season('2026-04-01', '2026-05-25'), season('2026-06-04', '2026-09-20')] });
+  assert.match(inSight(page(two, 'season')), /In-Season Wed, Apr 1 to Mon, May 25\..*In-Season Thu, Jun 4 to Sun, Sep 20\./);
+  const held = await open({ seasons: [season('2026-03-17', '2026-06-07')], seasonHeld: { week: '2026-03-09', phase: 'inseason', from: 'inseason' } });
+  assert.match(inSight(page(held, 'season')), /This week In-Season.*In-Season Tue, Mar 17 to Sun, Jun 7\./);
+});
+test('the path never ends before the last season, and the rest of the year is a tap away', async () => {
+  const on = (name, start) => ({ id: name, name, type: 'Tournament', start, end: start, prepDays: 1, recoveryDays: 1 });
+  const spread = [on('Alpha', '2026-04-11'), on('Beta', '2026-05-23'), on('Gamma', '2026-07-04'), on('Delta', '2026-08-01')];
+  const app = await open({ seasons: [season('2026-10-01', '2026-11-20')] }, { events: spread }), html = page(app, 'season');
+  assert.match(inSight(html), /Thu, Oct 1 to Fri, Nov 20\..*Post-Season/);
+  const many = [on('Beta', '2026-05-23'), on('Gamma', '2026-07-18'), on('Delta', '2026-09-12'), on('Epsilon', '2026-11-07'), on('Zeta', '2027-01-09')];
+  const busy = await open({ seasons: [season('2026-03-20', '2026-04-04')] }, { events: many }), short = page(busy, 'season');
+  assert.equal(busy.call('seasonsAhead').length, 14);
+  assert.equal(short.match(/class="stop mark"/g).length, 6);
+  assert.match(short, /id="season-all">Show the rest of the year</);
+  assert.doesNotMatch(html, /season-all/);
+  // Two events close together share their smaller weeks, and both are named.
+  const close = await open({ seasons: [season('2026-08-01', '2026-10-04')] }, { events: [on('Alpha', '2026-04-11'), on('Beta', '2026-04-25')] });
+  assert.match(inSight(page(close, 'season')), /Smaller weeks around Alpha and Beta\./);
+});
+
 test('looking at the season saves nothing', async () => {
-  const app = await open({ seasons: [season('2025-12-01', '2026-03-01')] }), before = JSON.stringify(app.stored('settings2'));
+  const storage = new Map(), app = await openApp({ now: NOW, storage, seed: { settings2: { seasonsSince: '2026-01-01', seasons: [season('2025-12-01', '2026-03-01')] } } }), before = JSON.stringify([...storage]);
   for(const name of ['season', 'goal', 'equipment', 'rest', 'lifting', 'sync', 'backup']) page(app, name);
-  assert.equal(JSON.stringify(app.stored('settings2')), before);
+  assert.ok(before.length > 100);
+  assert.equal(JSON.stringify([...storage]), before);
 });
 
 test('easy weeks can be added there, and it says when that is too close to the next season', async () => {
@@ -152,8 +175,13 @@ test('a backup has its own page, which warns only when there is no other copy', 
   assert.match(inSight(html), /You have no backup yet\. Your training log is saved only on this device\..*keep it private/);
   assert.equal(app.call('backupWords'), 'None yet');
   app.run("metaSet('linkedUid', 'a')", 'metaSet');
-  assert.equal(app.call('backupWords'), '');
-  assert.doesNotMatch(inSight(page(app, 'backup')), /no backup yet/);
+  // Linked says only that there was an account once. Only Synced means that the cloud has everything.
+  assert.equal(app.call('backupWords'), 'None yet');
+  const says = (...args) => app.call('backupText', ...args);
+  assert.match(says('synced', true, ''), /already has a copy/);
+  for(const state of ['deleting', 'signed-out', 'offline', 'error']) assert.doesNotMatch(says(state, true, ''), /already has a copy/, state);
+  for(const last of ['', 'Mon, Mar 2']) assert.match(says('deleting', true, last), /this device may have the only copy/);
+  assert.match(says('offline', true, ''), /may have changes that are nowhere else/);
   app.run("metaSet('lastBackupAt', new Date('2026-03-02T12:00').getTime())", 'metaSet');
   assert.equal(app.call('backupWords'), 'Mon, Mar 2');
   assert.doesNotMatch(html, /hp-delete/);

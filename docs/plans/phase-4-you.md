@@ -21,13 +21,13 @@
 |---|---|---|
 | **Training goal** | Three grey paragraphs and a dropdown | The three goals, each with what a week holds, and a tap chooses. When a change starts, or what the next step up waits for, is a line under them. Light's "no hucks or pulls, so build those up at practice" stays in sight, and so does what every goal keeps, because that is injury prevention |
 | **Equipment** | The same | The same as the goal |
-| **Season** | One card with everything in it | This week's phase, large, with why. **The year ahead** along the flight path: each phase to come and the day it starts. A phase starts on a Monday, but a season is shown with the player's own dates, and smaller weeks around an event are never called a season. Your seasons, a row each, with a way to remove it. *Add season* with its two dates. Easy weeks: add one or take one back, with the warning beside the button when another would run into the next season. *Set it yourself* at the bottom |
+| **Season** | One card with everything in it | This week's phase, large, with why. **The year ahead** along the flight path: each phase to come and the day it starts. A phase starts on a Monday, but a season is shown with its own dates, as an event moves them, and smaller weeks around an event are never called a season. Your seasons, a row each, with a way to remove it. *Add season* with its two dates. Easy weeks: add one or take one back, with the warning beside the button when another would run into the next season. *Set it yourself* at the bottom |
 | **Rest day** | A paragraph and a dropdown | Eight choices, *Auto* and the seven days |
 | **Injuries and limits** | A page whose only button opens the editor | The row opens the editor at once. It is redrawn: what to do in one line, one row per area with its three levels, and a line above *Save limits* that counts what is left out and what is lighter as you tap. The names are a tap away. What *Easier* and *Skip* do, what each area covers, *Clear all* and how to skip one exercise stay. Opened after a workout, the advice about pain and a knock to the head comes first and stays in sight |
 | **Lifting steps** | A paragraph | The steps along the path: first lifts with how many of the 8 sessions are done, learning the barbell lifts, the 4-week wave. One says where you are. The condition, 8 sessions with clean reps, is in sight, and the count stops at 8 |
 | **Point length, Bodyweight and height** | Grey cards | One line and the steppers |
 | **Vibration** | A grey card | The same as *Rest alert* |
-| **Sync and backup** | One card with account, backup and deletion | Two pages. **Account and sync:** whether you are synced, and one main button at most: *Sign in with Google*, or *Finish deleting* when that was interrupted. Deleting is at the bottom, with *Back up first* beside it. It isn't offered while a deletion is under way, or to someone signed out of an account that still has their data. **Backup:** when the last one was, *Download backup*, and *Restore from file*. "You have no backup yet" shows only to a player with no account |
+| **Sync and backup** | One card with account, backup and deletion | Two pages. **Account and sync:** whether you are synced, and one main button at most: *Sign in with Google*, or *Finish deleting* when that was interrupted. Deleting is at the bottom, with *Back up first* beside it. It isn't offered while a deletion is under way, or to someone signed out of an account that still has their data. **Backup:** when the last one was, *Download backup*, and *Restore from file*. It says that the account has a copy only while everything is synced |
 
 **One question style.** The barbell question still used the browser's own pop-up. It gets the app's. The questions before changing goal, equipment or season stay, with the same words: they say what happens and when.
 
@@ -85,6 +85,8 @@
 - **Sync and backup become two pages.** They answer different questions, and together they had up to seven buttons. The header's icon leads to *Account and sync*, and the reminder to back up leads to *Backup*.
 - **The path for the season is computed, not saved,** so it always says what the plan will do. It goes one year ahead. Far weeks can still change when events are added, and it follows.
 - **Two approved things change:** the *You* list gets *Backup* as a row and *Account and sync* in place of *Sync and backup*, and the limits sheet loses its old look. The sign-off says so.
+- **The names open from the count too,** and an area at *Full* has a grey ring, so that the limited ones stand out. Both from the design critic.
+- ***Add season* is the main button only until there is a season ahead.** After that the page is for looking, and a second season is rare.
 - **Season rows have no weekday** ("Feb 16 – May 10, 2026"): the weekday said nothing and broke the line on small phones.
 
 ## The plan's review

@@ -107,34 +107,41 @@ function movedWords(season){
 
 // ---------- the page in You ----------
 // The phases to come, this week's first, with the Monday each starts on. It asks the engine about each week of the next
-// year, so it says what the plan will do, and saves nothing. Smaller weeks around an event aren't a season, so they are apart.
+// year, so it says what the plan will do, and saves nothing. Each season has its own stop, even when nothing lies between
+// two, and smaller weeks around an event aren't a season, so they are apart.
 const WEEKS_AHEAD = 52, PHASES_SHOWN = 6;
+let wholeYear = false;   // for this visit only
 const forEvents = now => now.why === 'event' || (now.why === 'events' && now.phase !== 'offseason');
+// Weeks with the same one are one stop.
+const stopKey = now => now.phase + (forEvents(now) ? ' events' : now.phase !== 'inseason' ? '' : now.season && now.why !== 'after' ? ' ' + now.season.start : ' ' + now.why);
 export function seasonsAhead(){
   const out = [];
   for(let i = 0; i < WEEKS_AHEAD; i++){
     const from = addDays(mondayOf(todayStr), 7 * i), now = seasonNow(from), last = out[out.length - 1];
-    if(last && last.phase === now.phase && forEvents(last.now) === forEvents(now)) last.weeks++; else out.push({ phase: now.phase, from, weeks: 1, now });
+    if(last && stopKey(last.now) === stopKey(now)) last.weeks++; else out.push({ phase: now.phase, from, weeks: 1, now, names: [] });
     const at = out[out.length - 1];
-    if(now.why === 'season' && !at.season) at.season = now.season;
+    if(now.why === 'season') at.season = now.season;
+    if(now.event && !at.names.includes(now.event.name)) at.names.push(now.event.name);
   }
   return out;
 }
 const WHAT_FOR = { offseason: 'Build strength and skills.', preseason: 'Speed and conditioning come first.', inseason: 'Less lifting: games carry the load.', postseason: 'Recover. Training builds back up after it.' };
 const PHASE_ICONS = { offseason: 'barbell', preseason: 'run', inseason: 'trophy', postseason: 'battery-charging' };
 const weeksText = n => n + ' week' + (n === 1 ? '' : 's');
-// A phase begins on a Monday, and a season on the player's own day.
-function aheadText({ phase, from, weeks, now, season }, last){
+// A phase begins on a Monday, and a season on its own first day, or that of an event that starts it early.
+function aheadText({ phase, from, weeks, now, season, names }, last){
   const dates = season && formatShort(season.start) + ' to ' + formatShort(season.end);
   if(now.why === 'season') return dates + '. ' + WHAT_FOR[phase];
-  if(season) return 'From ' + formatShort(from) + '. Your season is ' + dates + ', too soon to build up again.';
+  if(season) return 'From ' + formatShort(from) + '. Your next season starts on ' + formatShort(season.start) + ', too soon to build up again first.';
   return 'From ' + formatShort(from) + (last ? '' : ', for ' + weeksText(weeks)) + '. ' +
-    (now.why === 'event' ? 'Smaller weeks around ' + now.event.name + '.' : forEvents(now) ? 'For the events on your calendar.' : WHAT_FOR[phase]);
+    (now.why === 'event' ? 'Smaller weeks around ' + (names.length > 2 ? names.length + ' events' : names.join(' and ')) + '.' : forEvents(now) ? 'For the events on your calendar.' : WHAT_FOR[phase]);
 }
 function aheadHtml(){
-  const all = seasonsAhead();
-  return '<ol class="stops stages" id="season-ahead">' + all.slice(0, PHASES_SHOWN).map((s, i)=>'<li class="stop mark" data-part="phase-' + (i ? s.phase + '-' + s.from : 'now') + '"><div class="line"><span class="node' + (i ? '' : ' next') + '">' + icon(i ? PHASE_ICONS[s.phase] : 'map-pin', 's') + '</span>' +
-    '<div class="line-name">' + (i ? '' : '<span class="now">This week</span>') + '<b class="title-s">' + label(s.phase) + '</b><span class="quiet">' + esc(i ? aheadText(s, i === all.length - 1) : whyText(s.now)) + '</span></div></div>' + (i ? '' : postSectionHtml()) + '</li>').join('') + '</ol>';
+  // Never cut off before the last season and its easy weeks.
+  const all = seasonsAhead(), least = Math.max(PHASES_SHOWN, all.findLastIndex(s=>s.season) + 2), shown = wholeYear || all.length <= least + 1 ? all.length : least;
+  return '<ol class="stops stages" id="season-ahead">' + all.slice(0, shown).map((s, i)=>'<li class="stop mark" data-part="phase-' + (i ? s.phase + '-' + s.from : 'now') + '"><div class="line"><span class="node' + (i ? '' : ' next') + '">' + icon(i ? PHASE_ICONS[s.phase] : 'map-pin', 's') + '</span>' +
+    '<div class="line-name">' + (i ? '' : '<span class="now">This week</span>') + '<b class="title-s">' + label(s.phase) + '</b><span class="quiet">' + esc(i ? aheadText(s, i === all.length - 1) : whyText(s.now)) + '</span></div></div>' + (i ? '' : postSectionHtml()) + '</li>').join('') + '</ol>' +
+    (shown < all.length ? '<button type="button" class="link" id="season-all">Show the rest of the year</button>' : '');
 }
 // The phase's amounts next to a normal week. An easy week has amounts of its own.
 const amountsText = phase => phase === 'postseason' ? '' : 'Next to a normal week: ' + ['orange', 'red', 'blue', 'skill'].map(c=>COLORS[c].label + ' ' + Math.round(100 * SEASON_PHASES[phase].mult[c]) + '%').join(', ') + '.';
@@ -169,6 +176,8 @@ async function confirmSeasons(removing, season, list){
 }
 export function wireSeasonSection(el, redraw){
   wirePostSeason(el, redraw);
+  const more = $('#season-all', el);
+  if(more) more.onclick = ()=>{ wholeYear = true; redraw(); };
   $('#season-save', el).onclick = async ()=>{
     const start = $('#season-start', el).value, end = $('#season-end', el).value, problem = seasonProblem(start, end);
     if(problem){ toast(problem, 'warn'); return; }

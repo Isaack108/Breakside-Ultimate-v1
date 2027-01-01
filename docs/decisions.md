@@ -12,11 +12,12 @@ Decided 2027-01-01, in Phase 4's twenty-first pull request ([plan](plans/phase-4
 
 - **Every choice shows at once and a tap saves it.** The dropdowns are gone. Goal, equipment and season still ask first, with the same words, because those change the plan.
 - **What prevents injuries stays in sight,** not behind the info button: what every goal keeps, Light's line about hucks and pulls, and that barbells need 8 sessions with clean reps.
-- **The season page shows the year ahead along the path.** It is worked out each time from the same rule as the plan and saves nothing. Phases start on a Monday, but a season shows the player's own dates. Smaller weeks around an event say so, so they never look like a season.
+- **The season page shows the year ahead along the path.** It is worked out each time from the same rule as the plan and saves nothing. Phases start on a Monday, but a season shows its own dates, moved by an event where the plan moves them. Each season has its own stop, and the path never ends before the last one. Smaller weeks around an event say so, so they never look like a season.
 - **The limits row opens the editor.** Its page only repeated the value and had one button. Opened after a workout, the advice about pain still comes first.
 - **The count by *Save limits* is always there,** and the names of the exercises are a tap away.
 - **Sync and backup are two pages,** *Account and sync* and *Backup*, because they answer different questions and had up to seven buttons together. Each has one main button at most. Deleting has *Back up first* beside it.
-- **"You have no backup yet" is only for players without an account.** With one, the cloud has the other copy.
+- **The backup page says that the cloud has a copy only while it says *Synced*.** Otherwise this device may have changes that are nowhere else, and while an account is being deleted it may have the only copy.
+- **Limits that are swiped or tapped away unsaved say so.**
 - **The barbell question is the app's own,** no longer the browser's box.
 
 ### Progress is one list, and each row opens its page

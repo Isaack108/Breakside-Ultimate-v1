@@ -18,7 +18,7 @@ import { renderBank } from './bank.js';
 import { saidHurtToday } from './day-end.js';
 import { $, $$, focusBack, root, toast } from './dom.js';
 import { caution, cautionList, icon, remark } from './icons.js';
-import { dragDown } from './motion.js';
+import { dragDown, glideTo } from './motion.js';
 import { activePanel, rerenderActive, sheetClosed, sheetOpened } from './panels.js';
 
 // ---------- injuries & limits: saving and the editor ----------
@@ -122,10 +122,19 @@ const hideLimits = () => {
   if(activePanel() === 'player') rerenderActive();
 };
 const closeLimits = () => { hideLimits(); sheetClosed(hideLimits); };
+// Swiped or tapped away by accident, what was marked would be gone without a word.
+const leaveLimits = () => {
+  const now = limits(), lost = sameAs(limitsDraft) !== sameAs(now) || limitsDraft.note !== now.note;
+  closeLimits();
+  if(lost) toast('Your limits were not saved.', 'warn');
+};
 const effectOpen = () => !!$('#hp-lim-effect details[open]');
 function paintLimitsEffect(){
   $('#hp-lim-effect').innerHTML = limitsEffectHtml(limitsDraft, effectOpen());
-  $('#limits-count').textContent = limitsCountText(limitsDraft);
+  const count = $('#limits-count'), words = limitsCountText(limitsDraft);
+  count.innerHTML = words === NO_LIMIT ? words : '<button type="button" class="link" id="limits-names">' + words + '</button>';
+  // The names are at the end of a long list, so the count leads to them.
+  if(words !== NO_LIMIT) $('#limits-names').onclick = ()=>{ const names = $('#hp-lim-effect details'); names.open = true; $('summary', names).focus({ preventScroll: true }); glideTo($('#hp-lim-effect')); };
 }
 const areaHtml = (a, level) => '<div class="limit-area"><span><b>' + esc(a.label) + '</b><span class="quiet">' + esc(limitHint(a)) + '</span></span>' +
   '<div class="segments" role="radiogroup" aria-label="' + esc(a.label) + '">' + LIMIT_LEVELS.map(l=>'<button type="button" role="radio" class="choice" aria-checked="' + (level === l.key) + '" data-area="' + a.key + '" data-lv="' + l.key + '">' + l.label + '</button>').join('') + '</div></div>';
@@ -164,8 +173,8 @@ $('#hp-limits-save').onclick = async ()=>{
 };
 $('#hp-limits-clear').onclick = ()=>{ limitsDraft = { areas:{}, skipEx:[], note:'' }; renderLimitsEditor(); };
 $('#hp-limits-cancel').onclick = closeLimits;
-dragDown($('#hp-limits-modal').firstElementChild, ()=>$('#hp-limits-body'), closeLimits);
-$('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) closeLimits(); };
+dragDown($('#hp-limits-modal').firstElementChild, ()=>$('#hp-limits-body'), leaveLimits);
+$('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) leaveLimits(); };
 // Any "Set limits" / "Edit" button anywhere in the app opens the editor.
 root.addEventListener('click', (e)=>{
   const t = e.target && e.target.closest ? e.target.closest('[data-open-limits]') : null;

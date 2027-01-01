@@ -856,7 +856,7 @@ async function swipe(page, from, to, ms, steps = 8){
   for(let i = 1; i <= steps; i++){ await sleep(ms / steps); await send('touchMove', from + (to - from) * i / steps); }
   await send('touchEnd');
 }
-const bodyTop = page => page.locator('.sheet-body').evaluate(el => el.scrollTop), boxTop = page => page.locator(SHEET + ' > div').evaluate(el => el.getBoundingClientRect().top);
+const bodyTop = page => page.locator('.sheet-body:visible').evaluate(el => el.scrollTop), boxTop = page => page.locator(SHEET + ' > div').evaluate(el => el.getBoundingClientRect().top);
 check('every way out closes an exercise\'s sheet, with the keyboard back where it was and nothing left in the history', {}, async page => {
   await page.locator(LINE).nth(1).click(); await settle(page);
   const ways = { 'the phone\'s Back': () => page.goBack(), Escape: () => page.keyboard.press('Escape'), 'a tap outside': () => page.touchscreen.tap(195, 20), 'the cross': () => page.click(SHEET + ' [data-way-out]'), 'a swipe down': async () => { const top = await boxTop(page); await swipe(page, top + 30, top + 230, 300); } };
@@ -877,7 +877,7 @@ check('a short pull springs back, a flick closes, and what is scrolled down scro
   const down = await bodyTop(page); if(down < 40) fail('it did not scroll: ' + down);
   await swipe(page, 400, 460, 300); await settle(page); await sleep(300);
   is(await sheets(page), 1, 'the number of sheets open after scrolling up'); if(await bodyTop(page) >= down) fail('it did not scroll back up');
-  await page.locator('.sheet-body').evaluate(el => { el.scrollTop = 0; });
+  await page.locator('.sheet-body:visible').evaluate(el => { el.scrollTop = 0; });
   await swipe(page, top + 30, top + 95, 40, 2); await settle(page);
   is(await sheets(page), 0, 'the number of sheets open after a flick');
 });
@@ -902,7 +902,7 @@ check('a change from another device keeps the keyboard in the sheet, and a finge
   await sheetOf(page);
   const top = await boxTop(page), finger = await page.context().newCDPSession(page), send = (type, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 195, y }] });
   const arrives = () => page.evaluate(async () => { const { limits } = await import('./js/engine/limits.js'), { saveLimits } = await import('./js/ui/limits.js'), id = document.querySelector('[data-swap]').dataset.swap; await saveLimits({ ...limits(), skipEx: [id] }); return id; });
-  await page.focus('.sheet-body');
+  await page.focus('.sheet-body:visible');
   await send('touchStart', top + 200); for(const y of [230, 260, 280]) await send('touchMove', top + y);
   const gone = await arrives(); await settle(page); is(await page.locator('[data-swap="' + gone + '"]').count(), 0, 'the number of swaps after the change');
   await sleep(150); await send('touchEnd'); await settle(page);
@@ -1162,10 +1162,10 @@ check('the limits say what they change as they are tapped, and a swipe down leav
   await page.click('#you-button'); await settle(page); await page.click('#you-limits'); await settle(page);
   const count = () => page.textContent('#limits-count'), before = await count();
   await page.click('[data-area="speed"][data-lv="skip"]'); is(/left out/.test(await count()) && await count() !== before, true, 'whether the count changed');
-  await page.click('#hp-lim-effect summary'); await page.click('[data-area="jumping"][data-lv="easy"]'); is(await page.locator('#hp-lim-effect details[open]').count(), 1, 'whether the names stay open');
+  await page.click('#limits-names'); await sleep(500); is(await page.evaluate(() => document.activeElement.matches('#hp-lim-effect summary')), true, 'whether the count leads to the names'); await page.click('[data-area="jumping"][data-lv="easy"]'); is(await page.locator('#hp-lim-effect details[open]').count(), 1, 'whether the names stay open');
   await page.locator('#hp-limits-body').evaluate(el => { el.scrollTop = 0; });
   const top = await page.locator('#hp-limits-modal > div').evaluate(el => el.getBoundingClientRect().top); await swipe(page, top + 30, top + 230, 300); await settle(page); await sleep(300);
-  is(await page.locator('#hp-limits-modal.open').count(), 0, 'the number of sheets open after a swipe down'); is(await page.textContent('[data-value="limits"]'), 'None', 'the row, with nothing saved');
+  is(await page.locator('#hp-limits-modal.open').count(), 0, 'the number of sheets open after a swipe down'); is(await page.textContent('[data-value="limits"]'), 'None', 'the row, with nothing saved'); is(await page.textContent('#hp-toasts').then(t => t.includes('Your limits were not saved.')), true, 'that it says so');
 });
 check('a backup is one tap from the account page, and comes before deleting', {}, async page => {
   await mine(page, 'sync'); await page.click('#backup-first'); await settle(page); is(await at(page), 'backup', 'the page');
