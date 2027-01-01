@@ -14,11 +14,12 @@ const DOUBLE_TAP = 350, SAME_SPOT = 24;   // ms, px
 const isTap = e => e.detail > 0;
 let firstTap = null;
 export function ignoreNextTap(e){
-  if(!firstTap) document.addEventListener('click', second=>{
+  // Its press too, or the keyboard would move to what is under the finger now.
+  if(!firstTap) ['mousedown', 'click'].forEach(type=>document.addEventListener(type, second=>{
     if(!isTap(firstTap) || !isTap(second) || second.timeStamp - firstTap.timeStamp >= DOUBLE_TAP || Math.hypot(second.clientX - firstTap.clientX, second.clientY - firstTap.clientY) > SAME_SPOT) return;
     second.preventDefault();
     second.stopImmediatePropagation();
-  }, true);
+  }, true));
   // Copied now: a test's clock gives an event its time only once it is read.
   firstTap = { detail: e.detail, timeStamp: e.timeStamp, clientX: e.clientX, clientY: e.clientY };
 }

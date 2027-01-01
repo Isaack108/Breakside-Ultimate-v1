@@ -124,6 +124,8 @@ A fresh subagent checked this plan against [REVIEW.md](../REVIEW.md). What chang
 
 **The quick second tick was lost at first.** The line went with the first tick, and the list moved up under the finger. `check:motion` found it. The line now stays until the day is done.
 
+**A double tap on an answer moved the keyboard to another row.** The second tap already opened nothing, but the line had moved the rows, so a different one was under the finger. `ignoreNextTap` in `js/ui/dom.js` now ignores its press as well as its click.
+
 ## The change's review
 
 A second fresh subagent checked the finished change. All five findings are fixed, each with a test:
