@@ -30,7 +30,7 @@ test('its date changes with its words', () => {
   const [, date] = page.match(/<p class="date">Last changed ([^<]+)<\/p>/);
   const words = page.slice(page.indexOf('<main>')).replace(/<a [^>]*href="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const now = date + ' ' + createHash('sha256').update(words).digest('hex').slice(0, 12);
-  assert.equal(now, '31 December 2026 567969b72163', 'The words changed: set today\'s date on the page, then update this line.');
+  assert.equal(now, '31 December 2026 2d62fc9d96c5', 'The words changed: set today\'s date on the page, then update this line.');
 });
 
 test('the app contacts only what the page says', () => {
@@ -48,7 +48,7 @@ test('the app contacts only what the page says', () => {
 test('the page has been checked against what the app saves', () => {
   // Written one way only, so that the lists below see every one.
   assert.doesNotMatch(app, /storageAPI\.set\((?!')|\bsettings\[[^\]]+\]\s*=[^=]/);
-  assert.deepEqual(names(/storageAPI\.set\('([^']+)'/g), ['activities', 'check:', 'compliance', 'daySubstitutions', 'daystatus2:', 'events',
+  assert.deepEqual(names(/storageAPI\.set\('([^']+)'/g), ['activities', 'check:', 'compliance', 'daySubstitutions', 'daystatus2:', 'events', 'hurt:',
     'lockedDayPrescriptions', 'lockedDays', 'overload', 'plan:', 'progressionStart', 'readiness:',
     'settings2', 'swap:', 'tests']);
   assert.deepEqual(fieldsOf(between('DEFAULT_READINESS = {', '}')), ['avgStress', 'cause', 'feel', 'freshness', 'hrv', 'logged', 'note', 'restingHr', 'sessionRpe', 'sleep',

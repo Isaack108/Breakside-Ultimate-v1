@@ -311,13 +311,13 @@ Each opens to its own page. Every chart has an empty state that says what fills 
 **The streak counts weeks on plan.**
 
 - **A week is on plan** when you did at least 75% of the work it still expected, or missed no more than one training day and did at least one. Both numbers are our judgment.
-- **Expected work leaves out** rest days, days off, taper and recovery days, Easy days with nothing ticked, and anything a check-in or a limit removed.
+- **Expected work leaves out** rest days, days off, tournaments with their taper and recovery days, the easy weeks after a season, Easy days, anything a check-in or a limit removed, and days the player was ill, hurt or away once the app knows. The full rules are in [training principles](../training-principles.md#streak-and-training-score).
 - **A week with nothing expected,** such as when you are ill, away or at a tournament, holds the streak. It neither grows nor breaks.
 - **This week** fills in as you go. A rest day fills in at the end of the day like any other.
 - **It never pushes.** No "don't lose your streak", no countdown, no warning, no notice. When a streak ends, the app just shows the new count.
 - **Extra work earns nothing.**
 
-**The training score** is the share of expected work you did over the last 4 weeks. It counts the same work a trained week does (lifts, speed and Prevention), so it moves with your stage. It appears after your first full week. Both wait for your history to load, like every other score.
+**The training score** is the share of expected work you did over the last 4 weeks. Weeks and days that expected nothing don't use them up. It counts the same work a trained week does (lifts, speed and Prevention), so it moves with your stage. It appears after your first full week. Both wait for your history to load, like every other score.
 
 **When a week completes on plan,** a full screen shows the new number in jersey-style type, with the mark and one warm line. It shows once, and any tap ends it.
 

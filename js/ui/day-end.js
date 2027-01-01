@@ -5,7 +5,7 @@ import { partsOf } from '../engine/parts.js';
 import { HAMSTRING_CAT } from '../engine/practice.js';
 import { hasSoreSpot, hasUpperSpot, isEasyScale, saidIll, saidPain } from '../engine/readiness.js';
 import { metaGet, metaSet } from '../storage/local.js';
-import { readinessCache, settings, todayStr } from '../storage/state.js';
+import { readinessCache, saveHurt, settings, todayStr } from '../storage/state.js';
 import { $ } from './dom.js';
 import { buzz } from './haptics.js';
 import { fillScreen, glideTo } from './motion.js';
@@ -30,9 +30,11 @@ export function restComesFirst(d){
   return d.dateStr === todayStr && isEasyDay(d) && (saidPain(said) || saidIll(said) || away === 'ill' || away === 'injured' || (!!d.back && !!(d.back.ill || d.back.hurt)));
 }
 // What the player was told hurts today: { on, skipped, stopped }. Remembered on this device for the day, and changes
-// nothing in the plan or the score. *Carry on* after stopping brings the work back, but not the celebration.
+// nothing in the plan or the day's score. That there was one is saved for the streak (see saveHurt in state.js).
+// *Carry on* after stopping brings the work back, but not the celebration.
 const hurtToday = () => { const said = metaGet('hurtToday', null); return said && said.on === todayStr ? said : null; };
-const noteHurt = change => metaSet('hurtToday', Object.assign({ on: todayStr, skipped: [] }, hurtToday(), change));
+const noteHurt = change => { metaSet('hurtToday', Object.assign({ on: todayStr, skipped: [] }, hurtToday(), change)); saveHurt(todayStr, true); };
+export const saidHurtToday = () => !!hurtToday();
 export const stopForToday = () => noteHurt({ stopped: true });
 export const carryOn = () => noteHurt({ stopped: false });
 export const hasStopped = d => d.dateStr === todayStr && !!(hurtToday() || {}).stopped;
@@ -41,8 +43,8 @@ export const exerciseToday = r => r.slotKey + ' ' + r.ex.id;
 export const isSkippedToday = (d, r) => d.dateStr === todayStr && !r.checked && ((hurtToday() || {}).skipped || []).indexOf(exerciseToday(r)) >= 0;
 export function skipToday(rows, on = true){
   const ids = rows.map(exerciseToday), skipped = ((hurtToday() || {}).skipped || []).filter(id=>ids.indexOf(id) < 0).concat(on ? ids : []);
-  // Taken back at once, it was a mis-tap.
-  if(!skipped.length && (hurtToday() || {}).stopped === undefined) metaSet('hurtToday', null); else noteHurt({ skipped });
+  // Taken back at once, it was a mis-tap. A limit set today still says that something hurts.
+  if(!skipped.length && (hurtToday() || {}).stopped === undefined){ metaSet('hurtToday', null); if(settings.limitsRaisedOn !== todayStr) saveHurt(todayStr, false); } else noteHurt({ skipped });
 }
 export const endsPlain = d => {
   const said = readinessCache[d.dateStr], back = d.back;

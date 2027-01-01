@@ -236,8 +236,9 @@ test('a skipped exercise stays unticked and isn\'t asked for again, in the playe
   assert.match(words(app.call('partsListHtml', d, rows, parts)), new RegExp(lift.name + '[^A-Z]*skipped today'));
   assert.equal(app.call('dayEnd', d, rows), 'plain', 'nothing is left, so the day ends in one line');
   assert.equal(app.call('dayEnd', d, rows.map(r => ({ ...r, checked: true }))), 'plain', 'and is never celebrated');
-  // Nothing about it leaves the device, and tomorrow starts afresh.
-  assert.deepEqual(Array.from(app.storage.keys()).filter(k => /hurt/i.test(k)), ['husky__hurtToday']);
+  // What was skipped stays on the device (keys with two underscores). That the day had a skip is saved, for the streak. Tomorrow starts afresh.
+  assert.deepEqual(Array.from(app.storage.keys()).filter(k => /hurt/i.test(k)).sort(), ['husky__hurtFrom', 'husky__hurtToday', 'husky_hurt:' + WED]);
+  assert.equal(app.stored('hurt:' + WED), true, 'and says nothing more');
   await reach(app, add(WED, 1));
   assert.equal(app.run('hurtToday()', 'hurtToday'), null);
 });

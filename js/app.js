@@ -6,7 +6,7 @@ import { exportBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
 import { allLocalKeys, corruptKeys, forgetReads, hasClaudeStorage, metaGet, metaSet, storageAPI } from './storage/local.js';
 import {
-  clearProgressionMemo, compliance, dropPreviews, loadActivities, loadCompliance, loadDateStatus, loadDaySubstitutions, loadEvents, loadLockedDays, loadOverload, loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, resetDayCaches, RETAIN_DAYS, saveSettings, settings, setToday, todayStr
+  clearProgressionMemo, compliance, dropPreviews, loadActivities, loadCompliance, loadDateStatus, loadDaySubstitutions, loadEvents, loadHurtDays, loadLockedDays, loadOverload, loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, resetDayCaches, RETAIN_DAYS, saveSettings, settings, setToday, todayStr
 } from './storage/state.js';
 import { historyMode, recheckHistory, syncInit, syncLinked } from './storage/sync.js';
 import { noteDeloads } from './engine/deload.js';
@@ -44,6 +44,7 @@ async function loadCoreState(){
   await loadOverload();
   await loadTests();
   await loadActivities();
+  loadHurtDays();
   // Plans freeze from this day on; days scored before it keep their old score.
   if(!isDate(settings.plansSince)){ settings.plansSince = todayStr; await saveSettings(); }
   prunePlans();

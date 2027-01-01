@@ -6,6 +6,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { NOT_USED_YET } = require('./load-app.js');
 
 const ROOT = path.join(__dirname, '..');
 const files = fs.readdirSync(path.join(ROOT, 'js'), { recursive: true })
@@ -40,8 +41,9 @@ test('the page preloads every module, and only modules that exist', () => {
   assert.deepEqual(preloaded, files.concat('vendor/tabler/icons.js'));
 });
 
-test('every module is used', () => {
+test('every module is used, or is waiting for its screen', () => {
   const seen = new Set(['js/app.js']);
   for(const f of seen) importsOf(f).forEach(t => seen.add(t));
-  assert.deepEqual(files.filter(f => !seen.has(f)), []);
+  // Phase 4's PR 19 draws the streak. Take a file off the list in load-app.js once a screen imports it.
+  assert.deepEqual(files.filter(f => !seen.has(f)), NOT_USED_YET.map(f => path.relative(ROOT, f).split(path.sep).join('/')));
 });

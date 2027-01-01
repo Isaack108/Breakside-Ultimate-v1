@@ -11,7 +11,7 @@ import { isPostDay, isPostWeek } from './season.js';
 // ---------- trained weeks ----------
 // Taper and recovery days owe nothing, because resting then is the plan. `win` keeps a day
 // excused after its tournament is deleted; asking the calendar excuses one added later.
-const inTournamentWindow = (d, c) => !!c.win || !!getEventPhase(d);
+export const inTournamentWindow = (d, c) => !!c.win || !!getEventPhase(d);
 // Nor do the easy weeks after a season.
 const owesNothing = (d, c) => isPostDay(d) || inTournamentWindow(d, c);
 // What a past day counts as, for every screen and rule. The saved score stays as the version
@@ -23,17 +23,17 @@ export function scoreOn(d){
   return c.status === 'missed' && owesNothing(d, c) ? Object.assign({}, c, { p:0, d:0, status:'none', op:0, od:0 }) : c;
 }
 // A day scored before trained weeks existed has no counts for speed and Prevention.
-const hasWorkCounts = c => c.vp !== undefined;
+export const hasWorkCounts = c => c.vp !== undefined;
 // The work a trained week is judged on, as [done, owed]. An outside lift excuses only that
 // day's lifts. A practice in a taper still owes its warm-up; the tournament's own days owe
 // nothing, even if they were set as games first.
-function workOn(d, c){
+export function workOn(d, c){
   const phase = getEventPhase(d);
   const owes = !isPostDay(d) && (c.status === 'played' ? !phase || phase.phase !== 'event' : !inTournamentWindow(d, c));
   const pair = (done, planned) => [done || 0, owes ? planned || 0 : done || 0];
   return { lifts: c.lift ? [0, 0] : pair(c.od, c.op), speed: pair(c.sd, c.sp), prevention: pair(c.vd, c.vp) };
 }
-const sumPairs = pairs => pairs.reduce((s, [a, b])=> [s[0] + a, s[1] + b], [0, 0]);
+export const sumPairs = pairs => pairs.reduce((s, [a, b])=> [s[0] + a, s[1] + b], [0, 0]);
 // Weeks before Build, and before Advanced: 16 in all, with at least 8 of them in Build.
 export const BUILD_WEEKS_REQUIRED = 8;
 export const ADVANCED_WEEKS_REQUIRED = 16;
@@ -43,8 +43,9 @@ export const TRAINED_WEEK = { share: 0.75, shareOfEach: 0.5, days: 2, onRecord: 
 // A day nobody scored can't count as trained. Tournament days never have a score, and `win`
 // beside one shows it was there, even if it has been deleted since.
 export const tournamentIn = dates => dates.some(d=>(compliance[d] && compliance[d].win) || getEventPhase(d));
-const onRecord = dates => dates.filter(d=>compliance[d]).length >= TRAINED_WEEK.onRecord || (tournamentIn(dates) &&
-  dates.filter(d=>compliance[d] || compliance[addDays(d, -1)] || compliance[addDays(d, 1)] || getEventPhase(d)).length >= TRAINED_WEEK.onRecord);
+// `ahead` is the days still to come, for a week that isn't over (see streak.js).
+export const onRecord = (dates, ahead = []) => dates.filter(d=>compliance[d] || ahead.includes(d)).length >= TRAINED_WEEK.onRecord || (tournamentIn(dates) &&
+  dates.filter(d=>compliance[d] || ahead.includes(d) || compliance[addDays(d, -1)] || compliance[addDays(d, 1)] || getEventPhase(d)).length >= TRAINED_WEEK.onRecord);
 
 // ---------- acceleration and landing sessions ----------
 // A landing session needs a one-leg landing, unless an unclean check has taken those out:
@@ -155,6 +156,8 @@ export function activityOnDate(dateStr){
 }
 // An activity you called a lift. Its type is free text, or the watch's own word for it.
 export const isLiftActivity = a => /lifting|\blifts?\b|\bweights?\b|weight ?training|strength|\bgym\b/i.test(a.type || '');
+// Whether a lift was logged by hand in place of the day's own.
+export const liftedElsewhere = (dateStr, { op, od }) => op > 0 && !od && activities.some(a=>a.date === dateStr && isLiftActivity(a));
 function complianceStatus(prescribed, done, isOff, dateStr){
   if(isOff) return 'off';
   if(!prescribed) return 'none';
@@ -210,7 +213,7 @@ export function snapshotCompliance(dateStr, prescribed, done, isOff, source, ext
     ['sp', 'sd', 'vp', 'vd'].forEach(k=>{ rec[k] = isOff ? 0 : x[k] || 0; });
     if(x.acc) rec.acc = true;
     if(x.land) rec.land = true;
-    if(rec.op > 0 && !rec.od && activities.some(a=>a.date === dateStr && isLiftActivity(a))) rec.lift = true;
+    if(liftedElsewhere(dateStr, rec)) rec.lift = true;
     if(source === 'taper' || source === 'recovery') rec.win = true;
   }
   const keys = Object.keys(rec);

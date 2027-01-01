@@ -645,6 +645,44 @@ A week counts when it is over and:
 
 **Weeks from before this rule** (PR 10) keep the old one, 80% of everything planned.
 
+## Streak and training score
+
+They show the player how well they follow their own plan. **No rule of the plan reads them,** and every number is tier C. The owner approved counting weeks and the score's four weeks ([decision](decisions.md#the-streak-counts-weeks-and-the-score-covers-four)). `js/engine/streak.js` works them out from the days' scores. No screen shows them until Phase 4's PR 19.
+
+**What a day expects** is the lifts, speed and Prevention that a [trained week](#trained-weeks) counts, without arm care. Nothing is expected on:
+
+- rest days, and days with only throwing, conditioning or Recovery
+- days off, and Easy days
+- taper, tournament and recovery days, even with a practice. What is ticked there earns nothing.
+- the easy weeks after a season
+- days with another activity logged and less than half of the work done. From half on, only what was done is expected. A logged lift excuses only the lifts.
+
+Work that a check-in, a limit or a smaller training goal took out isn't expected either.
+
+**Days the player was ill, hurt or away** are left out if less than half was done. Otherwise they expect only what was done.
+
+| What the player told the app | Days left out |
+|---|---|
+| Any answer to "What kept you away?" | Those before it, back to the last training day that was done, and at least the length they gave |
+| That they were ill, injured or resting | Also that day and on, until a training day is done |
+| A check-in with pain or illness, a new or stricter limit, or a skip or a stop because it hurt | The same days before it, that day whatever was done, and on until a training day is done |
+
+**How a day went.** It is done with at least half of what it expected, a lift logged by hand, or a practice or game whose effort was answered. A practice nobody ticked is neither done nor missed, because the app can't see whether it was played. Only days with lifts, speed, a practice or a game can be missed training days.
+
+**How a week went:**
+
+| Result | When | Streak |
+|---|---|---|
+| On plan | At least 75% of what it expected was done, or no more than one training day was missed and at least one was done | Grows by one |
+| Held | It expected nothing, or has fewer than six days on record. Also with nothing done, if no training day was missed, or one was and another day was left out or was a practice nobody ticked | Stays |
+| Missed | Anything else | Starts again from 0 |
+
+**This week** counts as soon as it is on plan and nothing it expects is left. It never ends a streak before it is over.
+
+**The training score** is what was done ÷ what was expected over the last four finished weeks, from 0 to 100. Weeks that expected nothing and days that were left out don't use the four weeks up, or being ill would push good weeks out and lower it. It looks further back for the missing days, and the oldest week can count in part. It appears after the first week that expected something and has six days on record. A new week comes in on Mondays, and a late tick or answer can change it on any day.
+
+**Telling the app about being ill, hurt or away never makes a week's result worse,** and neither does marking off a day with nothing ticked. But half a workout or more says that the player is back, so it ends the days that are left out.
+
 ## Missed sessions
 
 A past day with prescribed work, nothing ticked and no day-off mark is recorded as missed. Without this the planner would assume perfect compliance forever. A missed day:
@@ -768,6 +806,7 @@ Swapping a day's main work for another kind plans the original work elsewhere in
 | The lifting steps: sets, reps, effort, 4 and 8 sessions, 4 and 8 barbell weeks | See [The lifting steps](#the-lifting-steps) | C |
 | Barbells: days clear of a tournament after the first week, and before asking again | 7 and 14 | C |
 | Exercise choice, and sets and reps in Advanced | See the exercise bank | Provenance unknown for those inherited from version 1; not evaluated |
+| Streak and training score | 75% of the week, or one missed training day; half a day's work; four weeks | C |
 
 These have no tier because they came after the dossier or were not rated in it:
 

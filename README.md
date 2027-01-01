@@ -267,8 +267,8 @@ with a tick for each.
   back or undo a part. What you jumped past comes back at the end.
 - **How to** and **Swap** open the exercise's sheet. **Log weight** or **Change weight** is beside them once a lift has begun.
 - **Something hurts?** can skip the exercise for today, set an injury limit, or stop for today.
-  What you did is saved, and **Carry on** on Today takes a stop back. Another device doesn't know
-  about a skip or a stop, so set a limit if it should.
+  What you did is saved, and **Carry on** on Today takes a stop back. Another device still
+  asks for that work, so set a limit if it shouldn't.
 - **After an injury, a long break or a sore arm** some work has to be pain-free before harder work
   comes back. **Done** then asks whether anything hurt before it marks it.
 - **✕** or your phone's Back closes it and keeps everything, the sets you have done included. Today then
