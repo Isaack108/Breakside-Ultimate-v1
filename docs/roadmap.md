@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 20 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 21 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -81,7 +81,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 18 | **Streak and score rules** | Done ([plan](plans/phase-4-streak-and-score-rules.md)). The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
 | 19 | **Streak and score on screen** | Done ([plan](plans/phase-4-streak-on-screen.md)). The count on Today, the week filling in, the streak celebration, and *On hold* until the player says what kept them away. The score came in PR 20 | **Yes** |
 | 20 | **Progress** | Done ([plan](plans/phase-4-progress.md)). Weeks on plan and the training score, then lifts, tests, stage, check-ins and history, each with its own page and one kind of chart | **Yes** |
-| 21 | **You** | Waiting for the owner ([plan](plans/phase-4-you.md)). Settings, account and data in the new design. *Name* comes in PR 23 and *Theme* in PR 25, when there is something to set | **Yes** |
+| 21 | **You** | Done ([plan](plans/phase-4-you.md)). Settings, account and data in the new design. *Name* comes in PR 23 and *Theme* in PR 25, when there is something to set | **Yes** |
 | 22 | **Library and guide** | The exercise library and *How Breakside works*, rewritten for the new screens | |
 | 23 | **Setup** | The eight steps, *Name* in *You*, and what a player already using the app is asked. Asks for the season properly: until then Today has a one-line prompt | **Yes** |
 | 24 | **Loading and welcome** | The loading screen and the welcome line | **Yes** |

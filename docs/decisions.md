@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### You: one page, one setting, and the limits open at once
 
-Decided 2027-01-01, in Phase 4's twenty-first pull request ([plan](plans/phase-4-you.md)), within the [screen map](specs/screen-map.md#you). Our judgment, and waiting for the owner's yes.
+Decided 2027-01-01, in Phase 4's twenty-first pull request ([plan](plans/phase-4-you.md)), within the [screen map](specs/screen-map.md#you). Our judgment. The owner approved it on 2027-01-01.
 
 - **Every choice shows at once and a tap saves it.** The dropdowns are gone. Goal, equipment and season still ask first, with the same words, because those change the plan.
 - **What prevents injuries stays in sight,** not behind the info button: what every goal keeps, Light's line about hucks and pulls, and that barbells need 8 sessions with clean reps.
