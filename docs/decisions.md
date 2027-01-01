@@ -6,6 +6,20 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### A loading screen that never holds up the day, and a greeting that stays out of the way
+
+Decided 2027-01-01, in Phase 4's twenty-fourth pull request ([plan](plans/phase-4-loading-and-welcome.md)), within the [screen map](specs/screen-map.md#loading). Our judgment.
+
+- **The loading screen only covers what was there before:** a header and tabs that did nothing yet. Nothing waits for it, and a tap counts from the moment Today is drawn, while the mark is still on its way to the header.
+- **Every way of failing to start ends on a message.** That includes a file that arrives but can't run, and a browser too old for the app, which used to leave an empty page. When the app can't load, the loading screen itself says so, with a *Reload* button under the thumb: an app on the home screen has none of its own.
+- **After 10 seconds it says "Still loading. Your signal may be weak."** Only a first visit takes that long: an installed app has its files.
+- **The welcome line is one plain sentence under the day's own lines,** with no box, icon or button, so that the day and the main button still lead.
+- **A sentence shows only on a day that nothing has changed.** The rule lists what is allowed, so a kind of day nobody thought of gets only the greeting. That is the case with a sore spot, pain today or yesterday, limits, easing back, weeks of low check-ins, a lighter week, a taper, a practice close to an event and a day off.
+- **Ill, in pain on an Easy day, or stopped: no line at all.** The advice comes first.
+- **It stays until the day is done, so every sentence has to hold all day.** It first went with the first tick, and that moved the list under the finger: a quick second tick missed. So a practice has *Today you train with your team*, and not *Have a good practice*, which is wrong once you are back.
+- **"Fresh legs" only ever comes from the player's check-in.** No watch number is read.
+- **It says "good day", not "good night to sprint"** as in the screen map's example, because the app can stay open from afternoon to evening. Only the greeting follows the clock.
+
 ### Setup asks one question a screen, and counts from the day it is done
 
 Decided 2027-01-01, in Phase 4's twenty-third pull request ([plan](plans/phase-4-setup.md)), within the [screen map](specs/screen-map.md#setup). Our judgment. The owner approved it on 2027-01-01, once the date boxes fit on an iPhone.

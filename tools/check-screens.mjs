@@ -34,7 +34,7 @@ const light = flags.includes('--light');
 const NOW = '2026-03-11T17:10:00';
 const SETUP_DONE = { setupDone: '2026-01-05', adult: true };
 const PLAYER = {
-  settings2: { ...SETUP_DONE, tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive' },
+  settings2: { ...SETUP_DONE, tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive', name: 'Sam' },
   'daystatus2:2026-03-10': { level: 3, kind: 'practice', off: false },
   'daystatus2:2026-03-15': { level: 4, kind: 'game', off: false }
 };
@@ -186,6 +186,11 @@ const TRAINS = { ...PLAYER, settings2: { tier: 'foundation', foundationStart: '2
 const plays = week => Object.fromEntries(Array.from({ length: 30 }, (_, i) => iso(Date.parse('2026-03-09') + i * DAY_MS)).flatMap((d, i) => { const on = week[ORDERED[i % 7]]; return on ? [['daystatus2:' + d, { ...on, off: false }]] : []; }));
 const ORDERED = Object.keys(ALL_WEEK);
 const SCREENS = [
+  // `start` is how starting goes: held up, held up for long, a file that can't be fetched, and an error.
+  { name: 'loading', start: 'waits' },
+  { name: 'loading-slow', start: 'slow' },
+  { name: 'loading-failed', start: 'fails' },
+  { name: 'loading-error', start: 'breaks' },
   { name: 'setup-welcome', setup: true },
   { name: 'setup-age', ...setup('age', {}, { adult: undefined, name: undefined }) },
   { name: 'setup-under-18', ...setup('age', {}, { adult: undefined, name: undefined }), go: tap('#setup-under') },
@@ -209,6 +214,9 @@ const SCREENS = [
   { name: 'you-name-long', seed: withSettings({ name: 'Maximiliana-Alexandra van Dijk' }), go: steps(you('name')) },
   { name: 'today' },
   { name: 'today-new-player', seed: null },
+  { name: 'today-first-day', seed: { settings2: { ...PLAYER.settings2, setupDone: '2026-03-11', foundationStart: '2026-03-11' } } },
+  { name: 'today-fresh', ...on('2026-03-13'), seed: checkInOn('2026-03-13', { feel: 5, freshness: 4 }) },
+  { name: 'today-welcome-long', ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, name: 'Maximiliana-Alexandra van Dijk' } } },
   { name: 'today-speed', ...on('2026-03-13') },
   { name: 'today-long-names', ...on('2026-03-12'), seed: { settings2: { ...PLAYER.settings2, tier: 'advanced', foundationStart: '2025-01-06' } } },
   { name: 'today-longest-button', ...LONG, go: tap('[data-role="part-tick"]') },
@@ -517,7 +525,7 @@ const SITE = 'http://127.0.0.1:' + server.address().port + '/';
 function smallTapAreas(least){
   const reach = least / 2 - 1, small = [];
   const targets = document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [onclick]');
-  const open = [...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover, .finish')].pop();
+  const open = [...document.querySelectorAll('#loading, .sheet.open, .hp-modal.open, dialog[open], .cover, .finish')].pop();
   document.querySelectorAll('.hp-toast').forEach(el => el.remove());   // each covers what is under it for a few seconds
   for(const el of targets){
     if(open ? !open.contains(el) : false) continue;
@@ -550,6 +558,14 @@ const cutOff = () => Array.from(document.querySelectorAll('button, .tag, .hp-chi
 const oldNames = list => { const text = document.body.innerText; return Array.from(text.matchAll(new RegExp(list, 'g')), m => text.slice(Math.max(0, m.index - 25), m.index + 35).replace(/\s+/g, ' ')); };
 
 const browser = await chromium.launch();
+const STARTS = { waits: '#loading', slow: '#loading-words:not(.sr-only)', fails: '#loading.failed .button', breaks: '.banner.caution' };
+async function startsBadly(page, how){
+  if(how === 'slow') await page.addInitScript(() => { const real = window.setTimeout; window.setTimeout = (run, ms, ...more) => real(run, ms === 10000 ? 0 : ms, ...more); });
+  await page.route('**/js/app.js', async route => {
+    if(how === 'fails') await route.abort();
+    else if(how === 'breaks') await route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8').replace('await migrateWeekdayChecklists();', 'throw new Error("This is a test");') });
+  });
+}
 async function openScreen(screen, width, scale = 1){
   const context = await browser.newContext({ viewport: { width, height: HEIGHT }, deviceScaleFactor: scale, hasTouch: true, isMobile: true, reducedMotion: 'reduce', timezoneId: 'America/New_York', locale: 'en-US' });
   context.setDefaultTimeout(8000);
@@ -565,8 +581,10 @@ async function openScreen(screen, width, scale = 1){
     if(light) document.addEventListener('readystatechange', () => { document.documentElement.dataset.theme = 'light'; });
     if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
   }, { seed, light, buzz: !!screen.buzz });
-  await page.goto(SITE + (screen.url || 'breakside.html'), { waitUntil: 'load' });
-  if(!screen.url) await page.waitForSelector(screen.setup ? '#setup-title' : '.day-title');
+  if(screen.start) await startsBadly(page, screen.start);
+  await page.goto(SITE + (screen.url || 'breakside.html'), { waitUntil: screen.start ? 'commit' : 'load' });
+  if(screen.start) await page.waitForSelector(STARTS[screen.start]);
+  else if(!screen.url) await page.waitForSelector(screen.setup ? '#setup-title' : '.day-title');
   if(screen.go) await screen.go(page);
   // These players have reduce-motion on, so a picture is never taken halfway through anything.
   const moves = await page.evaluate(() => document.fonts.ready.then(() => document.getAnimations().filter(a => a.effect.getComputedTiming().endTime > 0).map(a => a.animationName || a.transitionProperty || 'a script')));
@@ -585,7 +603,7 @@ async function check(screen, width){
   await page.screenshot({ path: path.join(OUT, screen.name + '-' + width + (light ? '-light' : '') + '.png') });
   // Here too, so that the main button and the tabs cover nothing. What a sheet covers can't be tapped.
   await page.addScriptTag({ path: AXE });
-  const { violations } = await page.evaluate(() => axe.run([...document.querySelectorAll('.sheet.open, .hp-modal.open, dialog[open], .cover, .finish')].pop() || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
+  const { violations } = await page.evaluate(() => axe.run([...document.querySelectorAll('#loading, .sheet.open, .hp-modal.open, dialog[open], .cover, .finish')].pop() || document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
   for(const v of violations) problems.push(v.id + ': ' + v.help + ' (' + v.nodes.length + ')\n      ' +
     v.nodes.slice(0, 4).map(n => n.target.join(' ') + (v.id === 'color-contrast' ? ' ' + (n.any[0] || {}).message : '')).join('\n      '));
   await page.setViewportSize({ width, height: HEIGHT });
@@ -594,7 +612,7 @@ async function check(screen, width){
   problems.push(...(await page.evaluate(smallTapAreas, TAP)).map(s => 'tap area under ' + TAP + ' px: ' + s));
   problems.push(...(await page.evaluate(cutOff)).map(s => 'words wider than their place: ' + s));
   if(!screen.url) problems.push(...(await page.evaluate(oldNames, OLD_NAMES.source)).map(s => 'an old name: ' + s));
-  problems.push(...errors.map(e => 'console: ' + e));
+  if(!screen.start) problems.push(...errors.map(e => 'console: ' + e));
   problems.push(...(await page.evaluate(datesTooWide)).map(s => 'a date box too wide on an iPhone: ' + s));
   await context.close();
   return problems;

@@ -17,6 +17,9 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/big-shoulders-latin.woff2" crossorigin>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/system.css">
+<!-- The loading screen's, ahead of everything that can wait behind it -->
+<link rel="preload" as="image" href="brand/mark.svg" fetchpriority="high">
+<link rel="preload" as="image" href="brand/wordmark.svg" fetchpriority="high">
 <!-- Every file in js/ and the icons, so the browser fetches them together. tests/modules.test.js checks the list. -->
 <link rel="modulepreload" href="js/app.js">
 <link rel="modulepreload" href="js/data.js">
@@ -108,6 +111,7 @@
 <link rel="modulepreload" href="js/ui/week-words.js">
 <link rel="modulepreload" href="js/ui/week.js">
 <link rel="modulepreload" href="js/ui/weeks-on-plan.js">
+<link rel="modulepreload" href="js/ui/welcome.js">
 <link rel="modulepreload" href="js/ui/workout-rows.js">
 <link rel="modulepreload" href="js/ui/you.js">
 <link rel="modulepreload" href="js/util.js">
@@ -224,6 +228,14 @@
 </head>
 <body>
 <div id="husky-root">
+  <!-- The loading screen. It needs no script to show, and liftLoading() in js/ui/motion.js takes it away as soon as there
+       is a screen to use. Every way of failing to start has to take it away too: see the script at the end. -->
+  <div id="loading">
+    <div class="loading-back" aria-hidden="true"><div><svg viewBox="0 0 390 700" preserveAspectRatio="none"><path d="M-10 590C150 600 330 500 402 300C360 540 190 650 -10 630Z"/></svg></div></div>
+    <img class="loading-mark" fetchpriority="high" src="brand/mark.svg" alt="">
+    <img class="loading-name" fetchpriority="high" src="brand/wordmark.svg" alt="">
+    <p class="sr-only" id="loading-words" role="status">Loading Breakside</p>
+  </div>
   <div class="hp-wrap">
 
     <header class="top">
@@ -344,17 +356,37 @@
 </div>
 
 <script>
-// The app is made of ES modules, which browsers only load from a web address.
-function moduleLoadFailed(){
-  const box = document.createElement('div');
-  box.className = 'banner caution';
-  box.innerHTML = '<span>' + (location.protocol === 'file:'
+// The app is made of ES modules, which browsers only load from a web address. The loading screen covers a page that can do
+// nothing, so what went wrong is said on it.
+function moduleLoadFailed(tooOld){
+  const loading = document.getElementById('loading'), words = document.getElementById('loading-words'), isFile = location.protocol === 'file:';
+  if(!loading || loading.className) return;   // the app runs, or it has been said
+  loading.className = 'failed';
+  document.querySelector('.hp-wrap').inert = true;
+  words.className = '';
+  words.innerHTML = isFile
     ? '<b>Breakside cannot run as a file opened directly.</b> It has to be opened from a web address. The README, under "On one computer", shows how to serve it from this folder.'
-    : '<b>Breakside could not load.</b> Check your connection, then reload the page. Your saved data has not been deleted.') + '</span>';
-  const wrap = document.querySelector('.hp-wrap');
-  wrap.insertBefore(box, wrap.firstChild);
+    : tooOld ? '<b>This browser is too old for Breakside.</b> Update it, or open Breakside in another one.'
+    : '<b>Breakside could not load.</b> Check your connection, then reload. Your saved data has not been deleted.';
+  // An app on the home screen has no reload button of its own.
+  if(!isFile && !tooOld) loading.insertAdjacentHTML('beforeend', '<button type="button" class="button main" onclick="location.reload()">Reload</button>');
 }
+// A file that arrives but can't run tells only the window. js/app.js ends this once it runs, and then shows its own errors.
+function cannotRun(e){ if((e.filename || '').indexOf(location.origin + '/') === 0) moduleLoadFailed(); }
+window.addEventListener('error', cannotRun);
+window.appRuns = ()=>{
+  window.removeEventListener('error', cannotRun);
+  document.querySelector('.hp-wrap').inert = false;
+};
+// It waits for nothing: these are only words for someone on a weak signal.
+setTimeout(()=>{
+  const words = document.getElementById('loading-words');
+  if(!words || !words.className) return;   // gone, or it says that the app could not load
+  words.className = '';
+  words.textContent = 'Still loading. Your signal may be weak.';
+}, 10000);
 </script>
+<script nomodule>moduleLoadFailed(true)</script>
 <script type="module" src="js/app.js" onerror="moduleLoadFailed()"></script>
 </body>
 </html>

@@ -29,7 +29,8 @@ const SITE = 'http://127.0.0.1:' + server.address().port + '/';
 const PLAYER = { settings2: { setupDone: '2026-01-05', adult: true, tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive', plansSince: '2026-03-01' } };
 const NEW = {};   // someone opening the app for the first time
 const browser = await chromium.launch();
-async function open({ still = false, record = false, iphone = false, seed = PLAYER, now = '2026-03-11T17:10:00-04:00' } = {}){
+// `held` opens the page without its app, which starts once `page.release()` is called.
+async function open({ held = false, still = false, record = false, iphone = false, seed = PLAYER, now = '2026-03-11T17:10:00-04:00' } = {}){
   const size = { width: 390, height: 844 };
   const context = await browser.newContext({ viewport: size, hasTouch: true, isMobile: true, reducedMotion: still ? 'reduce' : 'no-preference', timezoneId: 'America/New_York', locale: 'en-US',
     ...(record ? { recordVideo: { dir: OUT, size } } : {}) });
@@ -46,8 +47,12 @@ async function open({ still = false, record = false, iphone = false, seed = PLAY
     Element.prototype.animate = function(...a){ window.moved.push('a script'); return start.apply(this, a); };
     ['animationstart', 'transitionrun'].forEach(type => document.addEventListener(type, e => { if(e.target.getAnimations().some(a => a.effect.getComputedTiming().endTime > 0)) window.moved.push(e.animationName || e.propertyName); }, true));
   }, { seed, iphone });
-  await page.goto(SITE + 'breakside.html');
-  await page.waitForSelector(seed === NEW ? '#setup-title' : '.day-title');
+  if(held){
+    const waits = new Promise(done => { page.release = done; });
+    await page.route('**/js/app.js', async route => { await waits; await route.continue(); });
+  }
+  await page.goto(SITE + 'breakside.html', { waitUntil: held ? 'commit' : 'load' });
+  await page.waitForSelector(held ? '.loading-mark' : seed === NEW ? '#setup-title' : '.day-title');
   return { context, page };
 }
 
@@ -260,7 +265,8 @@ check('work that has to be pain-free asks first', HURT, async page => {
   is((await page.textContent('#panel-player')).includes('Skipped today'), true, 'that it is skipped');
 });
 // ---------- the change-day sheet ----------
-const change = async (page, row) => { await page.click('#status-change'); await settle(page); if(row){ await page.click('#change-' + row); await settle(page); await sleep(400); } };
+// Its first rows can open right under the finger, where a second tap within 350 ms is a double tap and does nothing.
+const change = async (page, row) => { await page.click('#status-change'); await settle(page); await sleep(400); if(row){ await page.click('#change-' + row); await settle(page); await sleep(400); } };
 const lifts = page => page.locator('#day-parts').innerText(), changed = page => page.textContent('#status-change .quiet'), opened = page => page.locator('.hp-modal.open, .sheet.open').count();
 const inView = async (page, sel) => { const at = await page.locator(sel).evaluate(el => { const b = el.getBoundingClientRect(); return [b.top, innerHeight - b.bottom]; }); if(at[0] < -5 || at[0] > 700) fail(sel + ' is ' + Math.round(at[0]) + ' px down'); };
 check('one row of the change sheet is open at a time, with all its answers in sight', {}, async page => {
@@ -1254,6 +1260,66 @@ check('the name in You shows in its row and in the circle, and emptying it takes
   await mine(page, 'name'); await page.fill('#you-name', '  Sam  '); await page.click('#name-save'); await settle(page); is(await page.textContent('#you-button').then(t => t.trim()[0]), 'S', 'the circle');
   await page.click('#back'); await settle(page); is(await page.textContent('[data-value="name"]'), 'Sam', 'the row'); await page.click('#you-name'); await settle(page); await page.fill('#you-name', ''); await page.click('#name-save'); await settle(page);
   await page.click('#back'); await settle(page); is(await page.textContent('[data-value="name"]'), 'Not set', 'the row without it');
+});
+
+// ---------- the loading screen ----------
+// Where its mark is in every frame until it has gone, and then where the page's own is.
+const followMark = page => page.evaluate(() => new Promise(done => {
+  const at = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.height]; }, seen = [];
+  const look = () => {
+    const mark = document.querySelector('.loading-mark'), home = Array.from(document.querySelectorAll('.logo img, .setup-open img')).find(x => x.getBoundingClientRect().height);
+    if(mark){ seen.push(at(mark)); requestAnimationFrame(look); } else done({ seen, home: home && at(home), shown: !home || getComputedStyle(home).visibility });
+  };
+  look();
+}));
+const isNear = (a, b, by) => a.every((n, i) => Math.abs(n - b[i]) <= by);
+for(const [where, seed] of [['in the header', PLAYER], ['on setup\'s Welcome', NEW]]) check('the loading screen\'s mark lands on the one ' + where, { held: true, seed }, async page => {
+  await settle(page);
+  is(await page.evaluate(() => document.elementFromPoint(200, 800).closest('#loading') !== null), true, 'that it covers the page');
+  const following = followMark(page);
+  await sleep(50);
+  page.release();
+  const { seen, home, shown } = await following, last = seen.at(-1);
+  is(isNear(seen[0], last, 20), false, 'that it stays where it was');
+  if(!isNear(last, home, 6)) fail('it ended at ' + last.map(Math.round) + ', and the page\'s own is at ' + home.map(Math.round));
+  is(shown, 'visible', 'the page\'s own mark');
+});
+check('a tap counts while the loading screen goes', { held: true }, async page => {
+  const spot = await middle(page, PLAN);
+  // It is there for a quarter of a second, which looking from outside can miss.
+  const goes = page.evaluate(() => new Promise(done => new MutationObserver(() => done()).observe(document.getElementById('loading'), { attributes: true })));
+  page.release();
+  await goes;
+  await page.touchscreen.tap(...spot);
+  await page.waitForSelector('#panel-plan.active');
+  await settle(page);
+  is(await page.locator('#loading').count(), 0, 'the number of loading screens');
+});
+check('with reduce-motion the loading screen is there and then gone', { held: true, still: true }, async page => {
+  is(await page.locator('.loading-mark').isVisible(), true, 'that it shows');
+  page.release();
+  await page.waitForSelector('#loading', { state: 'detached' });
+  is(await page.locator('.day-title').isVisible(), true, 'that Today is there');
+  is(await page.evaluate(() => window.moved.length), 0, 'the number of things that moved');
+});
+check('after a reload it goes from a page that was open, and from a long way down', {}, async page => {
+  await page.click('#you-button'); await settle(page);
+  await page.reload();
+  await page.waitForSelector('#loading', { state: 'detached' });
+  is(await page.locator('#panel-you.active').count(), 1, 'the number of open pages');
+  await page.click('#back'); await settle(page);
+  is(await page.locator('.logo img').evaluate(el => getComputedStyle(el).visibility), 'visible', 'the mark in the header');
+});
+check('the welcome line answers the check-in, and a tick leaves it where it is', {}, async page => {
+  const words = () => page.locator('.welcome').textContent();
+  const before = await words();
+  await page.click(CHECK_IN); await settle(page); await page.click(ANSWER('feel', 5)); await sleep(300); await page.click(ANSWER('freshness', 5)); await settle(page);
+  await page.waitForFunction(was => document.querySelector('.welcome').textContent !== was, before);
+  is(/Fresh legs/.test(await words()), true, 'that it says so');
+  await settle(page);
+  const fresh = await words();
+  await page.locator(BOX).first().evaluate(el => el.click()); await settle(page);
+  is(await words(), fresh, 'the line after a tick');
 });
 
 // ---------- the iPhone's switch ----------

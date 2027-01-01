@@ -347,9 +347,14 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .day-acts { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2) var(--space-4); }
 .day-acts > .button.plain { background:var(--bg); box-shadow:inset 0 0 0 1px var(--edge), 0 0 0 var(--space-2) var(--bg); }
 .day-note { color:var(--ink); font-size:var(--text-s); line-height:1.5; }
+/* As narrow as its words, which keeps the path whole beside them, and apart from the facts above it. What it takes in
+   height comes back from the empty end of the path, so that the first safety lines stay above the button */
+.welcome { width:fit-content; max-width:min(100% - var(--space-8), 17rem); margin:0; line-height:1.5; overflow-wrap:anywhere; text-wrap:pretty; box-shadow:0 0 0 var(--space-1) var(--bg); }
+.flight > .day-head + .welcome { margin-top:var(--space-5); }
+.flight:has(> .welcome) { padding-bottom:var(--space-5); }
 .day-facts { display:flex; flex-wrap:wrap; gap:var(--space-2) var(--space-4); }
 .day-acts > .quiet { width:fit-content; margin:0; font-size:var(--text-s); }
-.day-note, .day-facts, .day-safety, .day-acts > .quiet { background:var(--bg); }
+.day-note, .welcome, .day-facts, .day-safety, .day-acts > .quiet { background:var(--bg); }
 /* No loose dots of the path between one note and the next */
 .day-note, .day-facts, .day-safety { box-shadow:0 0 0 var(--space-4) var(--bg); }
 /* The triangle is under the status card's icons, and the words under its labels */
@@ -683,6 +688,28 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .setup-open .title-m { outline:0; text-wrap:balance; }
 .setup-open p { margin:0; color:var(--dim); font-size:var(--text-l); line-height:1.5; }
 
+/* ---------- loading ---------- */
+/* The one screen that is there before any script: the mark over the wordmark, and the flight path as one broad band behind
+   them (docs/design/brand/round-2/shots/b3.png). Taps go through it from the moment it starts to go */
+#loading { position:fixed; inset:0; z-index:3000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(var(--space-7) + var(--space-3)); }
+.loading-mark, .loading-name, #loading-words { position:relative; }
+/* The mark leans, so it looks centered a little to the left */
+.loading-mark { height:122px; left:-13px; }
+.loading-name { width:220px; max-width:60vw; }
+#loading:not(.failed) > #loading-words:not(.sr-only) { position:absolute; left:var(--space-5); right:var(--space-5); bottom:calc(var(--space-8) + env(safe-area-inset-bottom)); margin:0; text-align:center; }
+.loading-back { position:absolute; inset:0; overflow:hidden; background:var(--bg); }
+.loading-back svg { display:block; width:100%; height:100%; }
+.loading-back path { fill:var(--band); }
+/* The band is uncovered from left to right, by a window that slides in over a picture that stays. The browser can do that
+   while the app's files keep it busy, which it can't with a clip-path */
+.loading-back > div { height:100%; overflow:hidden; animation:window-in var(--glide) var(--ease); }
+.loading-back svg { animation:hold-still var(--glide) var(--ease); }
+.lifting { pointer-events:none; }
+/* It couldn't load: the same screen says so, with the one thing to do under the thumb */
+.failed > #loading-words { box-sizing:border-box; max-width:20rem; margin:0 var(--space-5); text-align:center; line-height:1.5; }
+.failed > .button { position:absolute; left:max(var(--space-5), 50% - 10rem); width:min(100% - 2 * var(--space-5), 20rem); bottom:calc(var(--space-7) + env(safe-area-inset-bottom)); }
+.lifting > :not(.flies) { animation:fade-out var(--fast) both; }
+
 /* ---------- weeks on plan ---------- */
 .weeks { display:flow-root; margin-top:var(--space-6); padding-top:var(--space-5); border-top:1px solid var(--line); }
 .weeks-count { display:flex; align-items:flex-end; gap:var(--space-3); }
@@ -935,6 +962,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .gone { display:none; }
 @keyframes fade-in { from { opacity:0; } to { opacity:1; } }
 @keyframes fade-out { from { opacity:1; } to { opacity:0; } }
+@keyframes window-in { from { transform:translateX(-100%); } to { transform:none; } }
+@keyframes hold-still { from { transform:translateX(100%); } to { transform:none; } }
 @keyframes drop-in { from { transform:translateY(-200%); } to { transform:none; } }
 @keyframes slide-in { from { opacity:0; transform:translateX(32px); } to { opacity:1; transform:none; } }
 @keyframes spring-up { from { transform:scale(0.2); } to { transform:scale(1); } }
@@ -953,7 +982,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .just-ticked .tick > .icon { animation:spring-up var(--slow) var(--spring); }
 .just-ticked .tick { animation:ring-out var(--glide) var(--ease); }
 .just-ticked .struck { animation:strike var(--slow) var(--ease); }
-.sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .status > .just-swapped > .quiet, .level-link.just-swapped, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
+.sheet-head.just-swapped > div, .just-swapped > .line .line-name, .day-title.just-swapped, .welcome.just-swapped, .status > .just-swapped > .quiet, .level-link.just-swapped, .just-resized > .line .number { animation:slide-in var(--slow) var(--ease); }
 .just-opened > * > .turns, .just-opened > .turns { animation:turn-open var(--slow) var(--ease); }
 .just-closed > * > .turns, .just-closed > .turns { animation:turn-shut var(--slow) var(--ease); }
 .finish:not(.after) { animation:fill var(--slow) var(--ease); }

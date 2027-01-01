@@ -22,6 +22,7 @@ import { monthOf } from './ui/month.js';
 import { drawIcons, icon } from './ui/icons.js';
 import { progressWaits } from './ui/progress.js';
 import { activePanel, datedPage, dayOnPage, dayPanel, followToday, goBack, leaveForPrivacy, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
+import { liftLoading } from './ui/motion.js';
 import { dropCheckIn, onNewDay } from './ui/readiness.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { newVersionReady } from './ui/notices.js';
@@ -29,6 +30,7 @@ import { seasonCardWaiting } from './ui/season.js';
 import { isSettingUp, paintSetupAccount, setupAgain, startSetup } from './ui/setup.js';
 import { paintSyncState } from './ui/sync-card.js';
 import { renderDay } from './ui/today.js';
+import { refreshGreeting } from './ui/welcome.js';
 import {
   calMonthAnchor, closePanels, dayViewDate, openReadinessDate, setCalMonthAnchor, setDayViewDate,
   setWeekAnchor, weekAnchor
@@ -135,10 +137,12 @@ window.addEventListener('error', (e)=>{
 });
 
 function showFatal(e){
+  const loading = $('#loading');
+  if(loading) loading.remove();
   const wrap = $('.hp-wrap');
   const box = document.createElement('div');
   box.className = 'banner caution';
-  box.innerHTML = icon('alert-circle') + '<span><b>The dashboard hit an error while loading.</b> ' + esc((e && e.message) || e) +
+  box.innerHTML = icon('alert-circle') + '<span><b>Breakside hit an error while starting.</b> ' + esc((e && e.message) || e) +
     '<br>Your saved data has not been deleted. Download a backup, then try reloading.' +
     '<div class="hp-btn-row" style="margin-top:10px"><button class="hp-btn" data-f="backup">Download backup</button>' +
     '<button class="hp-btn" data-f="reload">Reload</button></div></span>';
@@ -170,7 +174,8 @@ async function rollOverToNewDay(){
   await rerenderActive();
 }
 function checkDateRollover(){
-  if(document.visibilityState === 'hidden' || toISODate(new Date()) === todayStr) return;
+  if(document.visibilityState === 'hidden') return;
+  if(toISODate(new Date()) === todayStr){ refreshGreeting(); return; }
   rollOverToNewDay().catch(e=>{ console.error(e); toast('Could not move to the new day. Reopen the app.', 'error'); });
 }
 document.addEventListener('visibilitychange', checkDateRollover);
@@ -252,6 +257,7 @@ function maybeRemindBackup(){
 Object.assign(host, { toast, choose, paintSync: ()=>{ paintSyncState(); paintSetupAccount(); }, reloadAll: reloadAllState, historyLoaded: scoreLoadedHistory });
 
 (async function init(){
+  if(window.appRuns) window.appRuns();   // from here on errors are caught below
   let deleted = '';
   try {
     deleted = await finishCleanUp();
@@ -261,7 +267,8 @@ Object.assign(host, { toast, choose, paintSync: ()=>{ paintSyncState(); paintSet
     await scorePastDays();
     if(!isSettingUp()) await renderDay();
     updateTabBadge();
-    startPlace();
+    // Also when a page that was open can't be drawn: then the message about it has to be seen.
+    startPlace().finally(liftLoading);
     if(deleted) toast(deleted, 'success', 12000);
     if(corruptKeys.length){
       toast('Some saved data could not be read and was reset (' + corruptKeys.slice(0,4).join(', ') +

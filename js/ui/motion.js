@@ -267,6 +267,25 @@ export function coverScreen(word, detail){
   cover.onclick = ()=>uncover();
   document.getElementById('husky-root').appendChild(cover);
 }
+// ---------- the loading screen ----------
+// Takes it off the screen that has just been drawn under it. Its mark flies to the one on the page, which is the mark
+// alone, or the left end of a whole logo. Without one in sight it fades with the rest.
+export function liftLoading(){
+  const loading = document.getElementById('loading');
+  if(!loading) return;
+  const mark = $('.loading-mark', loading), home = moving() && $$('.logo img, .setup-open img').find(x=>shown(x) && x.getBoundingClientRect().bottom > 0);
+  if(!moving() || !mark.animate){ loading.remove(); return; }
+  loading.classList.add('lifting');
+  const from = mark.getBoundingClientRect(), to = home && home.getBoundingClientRect(), flies = to && from.height, alone = flies && to.width < to.height * 2;
+  if(flies){
+    mark.classList.add('flies');
+    // There is only ever one mark. A whole logo stays, or its name would cut in at the end.
+    if(alone) home.style.visibility = 'hidden';
+    mark.animate([{ transformOrigin: '0 0', transform: 'none' }, { transformOrigin: '0 0', transform: 'translate(' + px(to.left - from.left) + ',' + px(to.top - from.top) + ') scale(' + to.height / from.height + ')' }], { duration: lasts('slow'), easing: token('ease'), fill: 'forwards' });
+  }
+  setTimeout(()=>{ loading.remove(); if(alone) home.style.visibility = ''; }, lasts(flies ? 'slow' : 'fast'));
+}
+
 // ---------- a finished day ----------
 // Fills the whole screen for the tap that finished the day. `html` is the teal block the page has at `block`, made
 // giant, with the title of the page over it. It grows from the finger while the disc flies, and then shrinks into the

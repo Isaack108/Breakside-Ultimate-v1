@@ -138,7 +138,9 @@ flowchart TD
 - The mark and wordmark on near-black, with one flight path drawn across.
 - It is part of the page itself, so it shows at once, offline too.
 - It goes as soon as Today is ready. **There is no minimum time and it never waits for the network.** On a fast phone it may only flash past, so it fades out rather than cutting.
-- If the app can't load, the existing error message takes its place.
+- If the app can't load, this screen says so, with a *Reload* button. If it stops with an error, the existing message takes its place.
+
+[Built in PR 24](../decisions.md#a-loading-screen-that-never-holds-up-the-day-and-a-greeting-that-stays-out-of-the-way).
 
 ## Setup
 
@@ -171,7 +173,7 @@ Top to bottom on a training day:
 1. **Header:** the mark and your avatar, with sync as a small icon beside it. Tapping the icon opens the sync page in *You*, which says in words where your data is saved. If sync fails, the icon changes shape as well as color.
 2. **The day:** its name ("Speed day"), then its length and level ("About 55 min · Lighter day"), with the reasons for the level on a tap, and where.
 3. **The main button.** See below.
-4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury.
+4. **Welcome line:** one sentence, personal and true, such as "Evening, Sam. Fresh legs, good night to sprint." It is written from the day's plan, never random, and never jokes about pain, illness or injury. [On a day that something has changed it is only the greeting](../decisions.md#a-loading-screen-that-never-holds-up-the-day-and-a-greeting-that-stays-out-of-the-way), and it goes once the day is done.
 5. **The status card** ([rule 7](#rules-for-every-screen)): "How do you feel?", then the check-in, what else took work out, "Injury · 2 limits", and always last "Change today". The first opens the check-in sheet. It saves and closes with the last answer, a message offers *Undo*, and the workout changes in view: work that goes slides out. Without a check-in it is the full session.
    - Soreness of 3 or lower asks "All over, or one spot?" An answer of 1 asks about pain or illness. Both come below the first two, in the same sheet.
    - The check-in sheet has the answers, what the day becomes, watch numbers with [that watch's names](../roadmap.md#watch-aware-check-in), a note, *Injured or hurting? Set limits* and *Clear check-in*. Opened again, it stays open and saves each change. With no watch there is only the note.
