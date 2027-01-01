@@ -81,9 +81,6 @@ test('work of the player\'s own stage that hasn\'t joined yet says so', async ()
   for(const id of ['o12', 'o14', 'o20']) assert.equal(under(advanced, id), 'Comes after barbells', id);
   assert.equal(under(await open({ tier: 'advanced' }), 'o12'), '');
 });
-  if(!advanced.call('hasAdvancedLifts')) for(const id of ['o12', 'o14', 'o20']) assert.equal(under(advanced, id), 'Comes after barbells', id);
-  else assert.fail('this player should be on the lifting steps');
-});
 
 test('an exercise that an Easier limit makes lighter says so, because the amount is the usual one', async () => {
   const app = await open();
