@@ -3,7 +3,7 @@
 import { TRAINABLE } from '../data.js';
 import { esc } from '../util.js';
 import { freezeDay, logSet, overloadLog, setLogged, todayStr } from '../storage/state.js';
-import { restingUp } from '../engine/calendar.js';
+import { restingUp, toGo } from '../engine/calendar.js';
 import { onDay } from '../engine/equipment.js';
 import { isHardWork } from '../engine/hard-days.js';
 import { LANDING_CAT } from '../engine/landing.js';
@@ -61,8 +61,8 @@ function resultChips(d, comp = scoreOn(d.dateStr)){
 export const dayFactsHtml = d => onDay(d.dateStr, ()=>{
   const kind = kindOfDay(d), red = (d.rows || []).filter(r=>r.color === 'red');
   // Left out where the day's name and line, or the practice on its path, already say it.
-  const said = ['off', 'event', 'recovery', 'taper', 'pickup'].indexOf(kind) >= 0 || (kind === 'session' && d.status.source === 'manual');
-  return (d.status.chipLabel && (!said || (kind !== 'session' && restComesFirst(d))) ? chip(esc(d.status.chipLabel), dayMark(d.status)) : '') +
+  const said = ['off', 'event', 'recovery', 'pickup'].indexOf(kind) >= 0 || (kind === 'session' && d.status.source === 'manual');
+  return (d.status.chipLabel && (!said || (kind !== 'session' && restComesFirst(d))) ? chip(esc(kind === 'taper' ? toGo(d.status.event, d.status.daysOut) : d.status.chipLabel), dayMark(d.status)) : '') +
     (lowSpeed(d, red.length) ? chip('Low volume, still max effort') : '') + easingChips(d) + resultChips(d);
 });
 
@@ -74,7 +74,7 @@ const isWorkFirst = d => (d.rows || []).some(r=>r.color === 'red' || r.catKey ==
 export function dayKeptNote(d){
   const kind = kindOfDay(d);
   if(kind === 'off') return '';
-  return [kind === 'session' && d.counts.orange > 0 && (d.rows || []).some(r=>r.color === 'orange') ? LIFT_AFTER.replace('it', d.session === 'game' ? 'the game' : 'practice') : '',
+  return [kind === 'taper' ? 'No lifts or hard work, so you arrive fresh.' : '', kind === 'session' && d.counts.orange > 0 && (d.rows || []).some(r=>r.color === 'orange') ? LIFT_AFTER.replace('it', d.session === 'game' ? 'the game' : 'practice') : '',
     d.cls === 'semi' && !isEasyScale(d.readinessScale.scale) && (d.rows || []).length ? PICKUP + (isWorkFirst(d) ? ' ' + PLAY_LATER : '') : '', lacksNote(d), d.isRest ? '' : taperNote(d) || deloadNote(d)].filter(Boolean).join(' ');
 }
 const lacksNote = d => [d.noField ? 'No field: no sprints, hard cuts, games or disc work here.' : '',

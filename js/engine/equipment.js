@@ -5,7 +5,8 @@ import { EXERCISES, findExercise } from '../data.js';
 import { addDays, daysBetween, isDate, isObj, mondayOf } from '../util.js';
 import { dateStatusCache, settings } from '../storage/state.js';
 
-const FULL_GYM = 'gym', DUMBBELLS = 'dumbbells';
+export const FULL_GYM = 'gym';
+const DUMBBELLS = 'dumbbells';
 export const EQUIPMENT = [{ key: FULL_GYM, label:'Full gym' }, { key: DUMBBELLS, label:'Dumbbells only' }, { key:'none', label:'No gym' }];
 // What each exercise needs. Every other one needs no more than a floor, a field, a disc, cones, a
 // partner, a chair or a backpack. tests/equipment.test.js lists those too, so a new one is decided on.

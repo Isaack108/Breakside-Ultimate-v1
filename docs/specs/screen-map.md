@@ -93,6 +93,12 @@ Given on 2026-12-31, about PR 16's preview:
 | 41 | **A game that is marked as played has to be easy to take back** | 16 |
 | 42 | **After setting an injury and removing every one, the animation still has to play** | 16 |
 
+Given on 2027-01-01, when they approved the loading screen and the welcome line:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 43 | **The grey line under the day's length says only where:** field, gym or both. It said too many things | 24, then every screen |
+
 **No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. PR 16 built the day pages, and PR 17 the month and the event page.
 
 ## Rules for every screen
@@ -197,7 +203,7 @@ Top to bottom on a training day:
 | **Rest day** | "Rest is part of your plan" and what is next | None. *Optional recovery* is a quiet link |
 | **Day off** | "Day off", with *Undo* | None |
 | **Easy or Lighter day** | The smaller session, and one line, "Lighter day", whose info button says what was taken out and why | *Start*. On an Easy day, *Rest today* is offered equally. None for a player who is ill or hurt |
-| **Just before a tournament** | "Resting up", how many days are left, and a short session | *Start warm-up* |
+| **Just before a tournament** | "Resting up", "No lifts or hard work" in a note, how many days are left, and a short session | *Start warm-up* |
 | **Just after one** | "Rest is part of your plan", what you are recovering from, and what is next | None |
 | **All done** | What you did, and tomorrow | None |
 

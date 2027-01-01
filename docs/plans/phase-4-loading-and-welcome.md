@@ -137,3 +137,7 @@ A second fresh subagent checked the finished change. All five findings are fixed
 | The day after a sore arm said "Bring a disc" over "Easy throws only for now" | Only the greeting while hard throws wait |
 | "While you are fresh" was wrong once the sprints were done | "The fast work comes before the lifts." |
 | An error in a browser extension could say "could not load" and leave the page dead | Only the app's own files count, and the page wakes up when the app starts |
+
+## The owner's look
+
+**Approved on 2027-01-01, with one change:** the grey line under the day's length says only where, "Field", "Gym" or "Field and gym" ([decision](../decisions.md#under-the-days-length-only-where)). It had been there since PR 13. "No lifts or hard work", for the days just before a tournament, is now a note under the card, so that it stays in sight.

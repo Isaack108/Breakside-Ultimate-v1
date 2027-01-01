@@ -35,7 +35,7 @@ export function dayLevel(d, stored, low = 0){
   if(limited) return { words: 'Within your limits', paras: ['The plan works around your injury limits. ' + limitWords(), 'Change them in the Injury row, or in You.'] };
   // Not one of this day's answers. The row in the card has the reason.
   if(low || tookHardNote(d) || tookThrowsNote(d)) return { words: 'Slightly lighter', paras: ['The plan takes some work out today. A row in the card says what, and why.'] };
-  if(kindNow === 'taper') return null;   // its title and the line under it say so
+  if(kindNow === 'taper') return null;   // its title and the note under the card say so
   return { words: 'Full day', paras: ['Nothing is taken out by a check-in or an injury limit.', d.dateStr >= todayStr ? 'A low check-in or a limit makes the day smaller.' : ''] };
 }
 // `line` is dayLine's. The dot between the two goes away when they don't fit on one line (.day-size).

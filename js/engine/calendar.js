@@ -50,7 +50,8 @@ export function taperOn(dateStr){
 }
 
 // What a player reads for a taper day.
-export const restingUp = (ev, daysOut) => 'Resting up for ' + ev.name + ', ' + daysOut + (daysOut === 1 ? ' day' : ' days') + ' to go';
+export const toGo = (ev, daysOut) => ev.name + ', ' + daysOut + (daysOut === 1 ? ' day' : ' days') + ' to go';
+export const restingUp = (ev, daysOut) => 'Resting up for ' + toGo(ev, daysOut);
 
 export function getEffectiveStatus(dateStr){
   const evPhase = windowOn(dateStr);

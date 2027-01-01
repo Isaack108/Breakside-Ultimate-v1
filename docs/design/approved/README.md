@@ -4,6 +4,7 @@ What the owner has said yes to, for the next screen to match.
 
 | Pictures | What was approved |
 |---|---|
+| `loading*`, `today-first-day`, `today-fresh`, `today-welcome-long` (320 px), `today-speed`, `today-practice`, `today-game`, `today-rest`, `today-lighter`, `today-before-tournament`, `today-limits`, `today-easy`, `today-pickup` | **The loading screen and the welcome line** (PR 24): the logo while the app starts, a weak signal and a failure, the greeting and its sentence, and only the place under the day's length. Older `today-*` pictures have no greeting and a longer grey line: don't match that |
 | `setup-*`, `you-name*`, `you-list` | **Setup** (PR 23): one question a screen with the path at the top, the page for under 18s, *Your week is set*, what someone who already trains is asked, and *Name* in *You* |
 | `you-*` except `you-name*`, `you-list`, `you-page-top` and `you-sound*`, `sheet-limits*`, `limits-later` | **You** (PR 21): one page per setting with every choice showing, the year ahead and the lifting steps along the path, every state of the account, backup, and the limits sheet with its count |
 | `progress*`, `sheet-activity` | **Progress** (PR 20): the list with weeks on plan and the training score, for a new player, a long history and *On hold*, and the pages for the score, lifts, tests and their form, your stage, check-ins and history |
