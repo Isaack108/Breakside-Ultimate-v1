@@ -4,7 +4,8 @@ What the owner has said yes to, for the next screen to match.
 
 | Pictures | What was approved |
 |---|---|
-| `you-*` except `you-page-top` and `you-sound*`, `sheet-limits*`, `limits-later` | **You** (PR 21): the list with *Backup* as its own row, one page per setting with every choice showing, the year ahead and the lifting steps along the path, every state of the account, backup, and the limits sheet with its count |
+| `setup-*`, `you-name*`, `you-list` | **Setup** (PR 23): one question a screen with the path at the top, the page for under 18s, *Your week is set*, what someone who already trains is asked, and *Name* in *You* |
+| `you-*` except `you-name*`, `you-list`, `you-page-top` and `you-sound*`, `sheet-limits*`, `limits-later` | **You** (PR 21): one page per setting with every choice showing, the year ahead and the lifting steps along the path, every state of the account, backup, and the limits sheet with its count |
 | `progress*`, `sheet-activity` | **Progress** (PR 20): the list with weeks on plan and the training score, for a new player, a long history and *On hold*, and the pages for the score, lifts, tests and their form, your stage, check-ins and history |
 | `today-weeks*`, `finish-week*`, `sheet-weeks` | **The streak on Today** (PR 19): the weeks on plan and this week filling in, a first week, a finished day, an ill day, *On hold* with its question and answers, the week's celebration after the day's own, and what counts as a week on plan |
 | `plan-month*`, `plan-event-*` | **Plan's month and event pages** (PR 17): the calendar with its path, band and key, what is coming up, limits, a past month and one without events, and an event's page while new, saved, too close to another, over and being deleted |

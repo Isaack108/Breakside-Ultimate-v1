@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Setup asks one question a screen, and counts from the day it is done
 
-Decided 2027-01-01, in Phase 4's twenty-third pull request ([plan](plans/phase-4-setup.md)), within the [screen map](specs/screen-map.md#setup). Our judgment.
+Decided 2027-01-01, in Phase 4's twenty-third pull request ([plan](plans/phase-4-setup.md)), within the [screen map](specs/screen-map.md#setup). Our judgment. The owner approved it on 2027-01-01, once the date boxes fit on an iPhone.
 
 - **Training counts from the day setup is done.** Someone who stops halfway and comes back on Thursday has missed nothing. What they tried and took back leaves no trace, such as a Light goal to climb up from.
 - **A tap is the answer and moves on.** Only what needs more than one tap has a button: the name, the week and the season.

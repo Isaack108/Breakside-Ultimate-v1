@@ -149,3 +149,7 @@ Also fixed: *No* after a *Yes* takes the answer and the name back, Welcome has *
 **Worth knowing:** a new player who starts with two practices and a game in their first week, before a season, now gets an off-season week. Before, the practices made it in-season.
 
 The design critic saw full-page pictures, so it missed that the buttons stay at the bottom of the screen. From its list: a smaller title on Welcome, *Not sure?* at the bottom, and the week now says that a light practice is called a pickup day.
+
+## The owner's sign-off
+
+Approved on 2027-01-01, after one fix. On an iPhone the two season dates overlapped and ran off the screen, as they did in *Season*, events and activities. Safari adds a date box's padding to its full width when the box keeps the built-in style, so `.input[type="date"]` no longer has it. Chromium doesn't do this, so `npm run check:screens` now imitates it on every screen with a date box.
