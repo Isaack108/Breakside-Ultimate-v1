@@ -1,10 +1,10 @@
 // The card on Today that asks what kept the player away, and says how the plan eases them back.
-import { esc } from '../util.js';
+import { addDays, daysBetween, esc } from '../util.js';
 import { saveSettings, settings, todayStr } from '../storage/state.js';
 import { liftingStep } from '../engine/lifting.js';
 import { limitsActive } from '../engine/limits.js';
 import { adviceFor } from '../engine/readiness.js';
-import { returnProgress, returnWaits, returnNotes, tickedToday, timeAwayToday } from '../engine/time-away.js';
+import { returnProgress, returnWaits, returnNotes, tickedOn, tickedToday, timeAwayToday } from '../engine/time-away.js';
 import { $, $$, ignoreNextTap, offerUndo } from './dom.js';
 import { caution, cautionList, remark } from './icons.js';
 import { openLimitsEditor } from './limits.js';
@@ -22,7 +22,7 @@ const REASONS = [
 // Asked only when the app can't tell. `days` is the shortest time in each answer.
 const LENGTHS = [{ days:0, label:'Under 5 days' }, { days:5, label:'5 to 13 days' }, { days:14, label:'2 to 3 weeks' },
   { days:28, label:'4 to 7 weeks' }, { days:56, label:'8 weeks or more' }];
-const ANSWERS_KEPT = 20;
+const ANSWERS_KEPT = 60;   // one that is dropped no longer covers its days in the streak
 // The reason given on Today's card that still needs a length, or null.
 let asking = null, askingOn = null;
 const openQuestion = value => { asking = value; askingOn = todayStr; };
@@ -40,14 +40,32 @@ export function needsLength(why){
 // `days` is the time away the player gave, or null when it is on record. Saying rest corrects
 // an earlier answer in place; illness and injury add to it, so neither can be lost.
 export async function saveTimeAway(why, days){
-  const earlier = why === 'rested' || why === 'partly' ? earlierAnswer(timeAwayToday()) : null, all = settings.timeAway || {};
+  const known = timeAwayToday(), earlier = why === 'rested' || why === 'partly' ? earlierAnswer(known) : null, all = settings.timeAway || {};
   const kept = Object.fromEntries(Object.entries(all).filter(([date])=>date !== todayStr).sort().slice(-ANSWERS_KEPT));
-  const length = days === null ? {} : { days, asked: true };
+  const gone = days === null && known.unsure && why !== 'trained' ? known.away : days, length = gone === null ? {} : { days: gone, asked: true };
   if(earlier) kept[earlier] = Object.assign({}, all[earlier], { why }, length);
   else kept[todayStr] = Object.assign({ why }, length, tickedToday());
   settings.timeAway = kept;
   await saveSettings();
   return all;
+}
+// An answer to the streak's question, about the time before the day the player came back. `also` are days in it on which
+// they trained, and the answer covers the days before those too. An injury, and an illness in the first two weeks back, also count
+// from today, as if said there. Nothing said before is lost by it, and *I kept training* never ends a return or a wait under way.
+const STILL_EASES = 14;
+export async function saveSpellAnswer(why, { on, also = [] }){
+  const all = settings.timeAway || {}, mine = also.concat(on), kept = Object.fromEntries(Object.entries(all).filter(([date])=>!mine.includes(date)).sort().slice(-ANSWERS_KEPT));
+  const now = why === 'injured' || (why === 'ill' && daysBetween(on, todayStr) < STILL_EASES);
+  also.forEach(date=>{ kept[date] = all[date] || { why: 'partly' }; });
+  if(on !== todayStr) kept[on] = Object.assign({}, all[on], { why: why === 'trained' && timeAwayToday().back ? 'partly' : why }, tickedOn(on));
+  const said = (all[todayStr] || {}).why, yesterday = addDays(todayStr, -1);
+  if(on === todayStr && !now) kept[todayStr] = Object.assign({}, all[todayStr], { why: why === 'trained' && timeAwayToday().back ? 'partly' : why }, tickedToday());
+  // One day holds one reason, so being both ill and injured takes two. These marks carry yesterday's over to today.
+  else if(now && said !== why && (said === 'ill' || said === 'injured')) kept[yesterday] = Object.assign({}, kept[yesterday], { why, ticked: true, accelerated: true });
+  else if(now) kept[todayStr] = Object.assign({}, all[todayStr], { why }, tickedToday());
+  settings.timeAway = kept;
+  await saveSettings();
+  return { before: all, now };
 }
 // Puts back only the answers that differ, so one from another device since stays. `before` and `after` are all of them,
 // before and after the answer.
@@ -67,8 +85,14 @@ async function showAwayCard(){
 }
 // The sheet was closed before it had a length for `why`, so Today asks for it.
 export function askOnToday(why){ openQuestion(why); return showAwayCard(); }
-export async function answerTimeAway(why, days){
-  const before = await saveTimeAway(why, days), after = settings.timeAway;
+export const answerTimeAway = async (why, days) => afterAnswer(why, await saveTimeAway(why, days));
+// The same for the streak's question. One about a while ago changes only the count.
+export async function answerSpell(why, spell){
+  const { before, now } = await saveSpellAnswer(why, spell);
+  return afterAnswer(now ? why : 'rested', before);
+}
+async function afterAnswer(why, before){
+  const after = settings.timeAway;
   let dropLimits = null;
   openQuestion(null);
   // What to do when ill or hurt is on Today, and mustn't be missed.
@@ -81,6 +105,7 @@ export async function answerTimeAway(why, days){
   });
   if(why === 'injured' && !limitsActive()) dropLimits = openLimitsEditor('Mark what hurts here and the plan works around it until you clear it. If nothing does any more, tap Cancel.');
 }
+export const reasonsHtml = () => awayAnswersHtml(REASONS, 'spell-why', WHY_ASK);
 const awayAnswersHtml = (list, key, label) => '<div class="choices stack" role="group" aria-label="' + label + '">' + list.map(o=>'<button type="button" class="choice" data-' + key + '="' +
   (o.value === undefined ? o.days : o.value) + '">' + esc(o.label) + '</button>').join('') + '</div>';
 const WHY_ASK = 'What kept you away?', LONG_ASK = 'How long were you away?';
@@ -101,8 +126,8 @@ export function timeAwayCardHtml(){
   if(askingOn !== todayStr) asking = null;
   const cancel = '<button type="button" class="hp-link-btn" data-away-cancel>Cancel</button>';
   if(asking) return '<div class="hp-ref-card" id="hp-away-card"><h3>' + LONG_ASK + '</h3>' + questionHtml(asking) + cancel + '</div>';
-  if(ask) return '<div class="hp-ref-card" id="hp-away-card"><h3>' + WHY_ASK + '</h3>' +
-    '<div class="hp-sub" style="margin-top:0">' + (away && !(today && today.asked) ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back. Tick what you do and this won\'t ask.' +
+  if(ask) return '<div class="hp-ref-card" id="hp-away-card"><h3 id="away-title" tabindex="-1">' + WHY_ASK + '</h3>' +
+    '<div class="hp-sub" style="margin-top:0">' + (away && !(today && today.asked) ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back, and keeps your weeks on plan.' +
       (away >= 14 && ['light', 'steady', 'heavy', 'advanced'].indexOf(liftingStep(todayStr)) >= 0 ? ' Whatever you answer, the lifting wave starts again at week 1.' : '') +
       '</div>' + (notes.length ? (returnWaits(back).length ? caution : remark)('Until you answer: ' + esc(notes.join(' '))) : '') +
     questionHtml(null) + '</div>';

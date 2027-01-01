@@ -40,9 +40,12 @@ export function afterSeason(){
 const JUST_BACK = 7;              // days after a two-week return with throwing still short
 const WEEK_NEEDS = 2;             // days trained for a week of the return to count
 const TRAINED_LASTS = 14;         // days "I kept training" holds without a tick
-const NOTHING_LOGGED = 14;        // days with only unticked practices before the app asks
+const NOTHING_LOGGED = 14;        // days with only unticked practices before they count as time away by themselves
+const SILENT = 7;                 // and before the app asks, which changes nothing until there is an answer
+const ASK_AGAIN = 14;             // days after an answer before that question comes again
+const SPELL = 3;                  // days in a row with nothing ticked that the streak asks about
 
-const start = () => ({ started:false, idle:0, resting:0, free:0, unlogged:0, answered:false, ret:null, ill:0, hurt:null, answeredOn:null, accelerate:false, jumpsFrom:null, shortEnd:null });
+const start = () => ({ started:false, idle:0, resting:0, free:0, unlogged:0, silent:0, answered:false, toldOn:null, ret:null, ill:0, hurt:null, answeredOn:null, accelerate:false, jumpsFrom:null, shortEnd:null });
 const awayDays = st => st.idle >= GAP ? st.idle : 0;
 export const isAway = st => awayDays(st) > 0;
 const longer = (ret, days) => Math.max(ret ? ret.weeks : 0, days >= LONGER_GAP ? 4 : 2);
@@ -65,11 +68,11 @@ const oldestDay = () => addDays(todayStr, -RETAIN_DAYS);
 const firstDay = () => progressionStart > oldestDay() ? progressionStart : oldestDay();
 // What a past day held. `logged` is anything ticked, an activity or a set; `session` is a practice, game or tournament on the calendar, ticked or not.
 const hasTicks = date => (checklistCache[date] || new Set()).size > 0;
+const wasTicked = date => hasTicks(date) || ['od', 'sd', 'vd'].some(k=>((compliance[date] || {})[k] || 0) > 0);
 function pastDay(date, active){
-  const c = compliance[date], phase = getEventPhase(date);
-  const ticked = hasTicks(date) || (!!c && (c.od || 0) + (c.sd || 0) + (c.vd || 0) > 0);
+  const c = compliance[date], phase = getEventPhase(date), ticked = wasTicked(date);
   const isEvent = !!phase && phase.phase === 'event';
-  return { logged: ticked || active.has(date) || (!!c && (c.status === 'external' || (c.status !== 'played' && c.d > 0))),
+  return { event: isEvent, logged: ticked || active.has(date) || (!!c && (c.status === 'external' || (c.status !== 'played' && c.d > 0))),
     session: isEvent || (c ? c.status === 'played' : playsOn(date)), rest: isPostDay(date) || (!!phase && !isEvent), free: !!c && c.status === 'none' && !c.p && !((readinessCache[date] || {}).logged && isTrimmed({ readinessScale: getReadinessScale(readinessCache[date]) })) && goalLeavesFree(mondayOf(date)), accelerated: !!c && !!c.acc };
 }
 // The Monday after the easy weeks at the end of a season starts a return, however much of them
@@ -86,10 +89,11 @@ function noteSeasonOver(st, date){
 function noteAnswers(st, date){
   noteSeasonOver(st, date);
   const answer = (settings.timeAway || {})[date];
+  if(answer) st.toldOn = date;
   if(answer && answer.why === 'trained'){
     // The easy weeks after a season had no sprints or jumps, whatever else the player did.
     const over = st.ret && st.ret.season ? { ret: Object.assign({}, st.ret, { weeks: st.ret.season, week: Math.min(st.ret.week, st.ret.season - 1) }), accelerate: st.accelerate } : {};
-    Object.assign(st, start(), { started:true, idle: GAP - TRAINED_LASTS, hurt: st.hurt === 'answer' ? null : st.hurt }, over);
+    Object.assign(st, start(), { started:true, toldOn: date, idle: GAP - TRAINED_LASTS, hurt: st.hurt === 'answer' ? null : st.hurt }, over);
   } else if(answer){
     if(answer.asked && answer.days >= GAP) st.idle = Math.max(st.idle, answer.days);
     else if(!awayDays(st) && st.unlogged >= NOTHING_LOGGED) st.idle = st.unlogged;
@@ -109,9 +113,11 @@ function closeDay(st, date, day){
       if(st.idle >= LANDING_CHECK_GAP) st.jumpsFrom = date;
     }
     if(st.ill) st.ill--;
-    Object.assign(st, { started:true, idle:0, resting:0, free:0, unlogged:0, answered:false });
+    Object.assign(st, { started:true, idle:0, resting:0, free:0, unlogged:0, silent:0, answered:false });
   } else {
     if(st.started && !isPostDay(date)) st.unlogged++;
+    // Saying how hard a practice was says that the player was there.
+    if((readinessCache[date] || {}).sessionRpe != null) st.silent = 0; else if(st.started && !day.rest && !day.event) st.silent++;
     if(day.session){
       st.started = true;
       // A practice nobody ticked keeps a gap short, but can't end one of two weeks or more:
@@ -144,7 +150,7 @@ function noteCheckIn(st, date){
   const r = readinessCache[date];
   if(saidPain(r)) st.hurt = 'check-in';
   if(saidIll(r)) st.ill = 2;
-  if(saidPain(r) || saidIll(r)) st.answered = true;
+  if(saidPain(r) || saidIll(r)){ st.answered = true; st.toldOn = date; }
 }
 // What was ticked before an answer came doesn't count against it: `ticked` is that anything
 // was, `accelerated` that the accelerations were.
@@ -154,8 +160,9 @@ function noteLateAnswers(st, date){
   if(answer && answer.why === 'injured' && answer.accelerated) st.hurt = 'answer';
   if(settings.sprintsBackOn === date && settings.sprintsBackLate) st.hurt = 'limit';
 }
-export const tickedToday = () => Object.assign({}, hasTicks(todayStr) ? { ticked: true } : {}, acceleratedToday() ? { accelerated: true } : {}, hasThrown(todayStr) ? { threw: true } : {});
-export const acceleratedToday = () => Array.from(checklistCache[todayStr] || []).some(k=>k.indexOf(':acceleration:') >= 0);
+export const tickedOn = date => Object.assign({}, hasTicks(date) ? { ticked: true } : {}, ranOn(date) ? { accelerated: true } : {}, hasThrown(date) ? { threw: true } : {});
+export const ranOn = date => Array.from(checklistCache[date] || []).some(k=>k.indexOf(':acceleration:') >= 0);
+export const tickedToday = () => tickedOn(todayStr), acceleratedToday = () => ranOn(todayStr);
 function endWeek(st, date){
   if(st.ret && date >= addDays(st.ret.from, 6)){
     const counts = st.ret.days >= WEEK_NEEDS && st.ret.loggedDays > 0, week = st.ret.week + (counts ? 1 : 0);
@@ -235,12 +242,28 @@ function easedDay(st, date, isSessionDay){
 // The part of it that comes from landing checks alone, for a past day nobody explained: it
 // goes back to full size, but not to jumps the player had been told to leave out.
 export const checksOn = (st, date) => returnOn(Object.assign(start(), { jumpsFrom: st.jumpsFrom }), date, false);
-// What Today's card needs: whether to ask, and how long the player has been away.
+// What Today's card needs: whether to ask, and how long the player has been away. `unsure` is that only practices nobody
+// ticked keep it from being time away: the answer saves the length, or it would ease nothing.
 export function timeAwayToday(){
-  const st = standings([])[todayStr], away = awayDays(st), r = readinessCache[todayStr], answered = st.answered || saidPain(r) || saidIll(r), onlyPractices = !away && st.unlogged >= NOTHING_LOGGED;
-  return { ask: historyMode() !== 'wait' && !answered && !isPostDay(todayStr) && (away > 0 || onlyPractices), away: away || (onlyPractices ? st.unlogged : 0),
+  const st = standings([])[todayStr], r = readinessCache[todayStr], sick = saidPain(r) || saidIll(r), known = awayDays(st) || (st.unlogged >= NOTHING_LOGGED ? st.unlogged : 0);
+  const unsure = !known && st.silent >= SILENT && (!st.toldOn || daysBetween(st.toldOn, todayStr) >= ASK_AGAIN);
+  return { ask: historyMode() !== 'wait' && !sick && !isPostDay(todayStr) && (unsure || (known > 0 && !st.answered)), away: known || (unsure ? st.unlogged : 0), unsure,
     loading: historyMode() === 'wait', answeredOn: st.answeredOn,
     back: returnOn(st, todayStr, sessionOn(todayStr) !== null) };
+}
+// The stretches of three days or more with nothing ticked, oldest first: `from` the first day, and `on` the day that ended it,
+// the next one with a tick, or today. Rest around a tournament or after a season is the plan, so it isn't counted.
+export function untickedSpells(){
+  const out = [];
+  let days = 0, from = null;
+  for(let date = firstDay(); progressionStart && date <= todayStr; date = addDays(date, 1)){
+    const phase = getEventPhase(date);
+    if(date === todayStr || wasTicked(date)){
+      if(days >= SPELL) out.push({ on: date, from });
+      days = 0; from = null;
+    } else if(!phase && !isPostDay(date)){ days++; from = from || date; }
+  }
+  return out;
 }
 
 // Whether a return, or an injury the player told the app about, is still easing the plan, or

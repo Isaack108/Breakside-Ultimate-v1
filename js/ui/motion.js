@@ -270,7 +270,8 @@ export function coverScreen(word, detail){
 // ---------- a finished day ----------
 // Fills the whole screen for the tap that finished the day. `html` is the teal block the page has at `block`, made
 // giant, with the title of the page over it. It grows from the finger while the disc flies, and then shrinks into the
-// block. A tap anywhere goes through it and ends it. With reduce-motion it is a picture that stands for a moment.
+// block. A tap anywhere goes through it and ends it. With reduce-motion it is a picture that stands for a moment. `next`
+// is a second screen ({ html, shown }), which comes before it shrinks, or right after the tap that ended it, unless that tap led away.
 const STANDS = 900, SAME_TAP = 350, NEAR = 24;   // ms, ms, px: the second tap of a double tap ends nothing
 let finger = null, unfill = null;
 document.addEventListener('pointerdown', e=>{ finger = { x: e.clientX, y: e.clientY, when: Date.now(), covered: !!unfill }; }, true);
@@ -282,9 +283,11 @@ function placeOf(el){
   for(let x = el; x; x = x.offsetParent){ left += x.offsetLeft; top += x.offsetTop; }
   return { left, top };
 }
-export function fillScreen(html, block, title){
+// The block, or the one that a redraw put in its place.
+const onPageNow = block => block.isConnected ? block : document.querySelector('.screen.active .day-end');
+export function fillScreen(html, block, title, next = null){
   if(unfill) unfill();
-  if(!shown(block)) return;
+  if(!shown(block)) return false;
   const cover = document.createElement('div'), from = finger && Date.now() - finger.when < 2000 ? finger : { x: window.innerWidth / 2, y: window.innerHeight }, at = placeOf(title), moves = moving() && !!cover.animate;
   cover.className = 'finish';
   cover.setAttribute('aria-hidden', 'true');
@@ -292,7 +295,8 @@ export function fillScreen(html, block, title){
   Object.assign(cover.style, { width: px(window.innerWidth), height: px(window.innerHeight) });
   cover.style.setProperty('--x', px(from.x));
   cover.style.setProperty('--y', px(from.y));
-  cover.style.setProperty('--room', px(window.innerHeight - at.top - title.offsetHeight));   // under the title
+  const room = px(window.innerHeight - at.top - title.offsetHeight);   // under the title
+  cover.style.setProperty('--room', room);
   cover.innerHTML = html;
   // The page's own title comes out from under this one, so it can't be seen to move.
   const name = title.cloneNode(true);
@@ -305,10 +309,14 @@ export function fillScreen(html, block, title){
     cover.remove();
     unfill = null;
   };
-  const stop = e=>{ if(e.type !== 'pointerdown' || Date.now() - from.when > SAME_TAP || Math.hypot(e.clientX - from.x, e.clientY - from.y) > NEAR) end(); };
+  const stop = e=>{
+    if(e.type === 'pointerdown' && Date.now() - from.when <= SAME_TAP && Math.hypot(e.clientX - from.x, e.clientY - from.y) <= NEAR) return;
+    end();
+    if(next) timer = setTimeout(()=>standScreen(next, block, room, ''), SAME_TAP);
+  };
   const land = ()=>{
-    // A redraw may have replaced it.
-    const to = block.isConnected ? block : document.querySelector('.screen.active .day-end');
+    if(next){ end(); standScreen(next, block, room, ' after'); return; }
+    const to = onPageNow(block);
     if(!moves || !to || !shown(to)){ end(); return; }
     shrinkInto(cover, to);
     timer = setTimeout(()=>{ end(); throwConfetti($('.day-end-disc i', to)); }, lasts('glide'));
@@ -319,6 +327,47 @@ export function fillScreen(html, block, title){
   document.getElementById('husky-root').appendChild(cover);
   // Once it covers all, the page goes to its top under it, also for someone who ends it with a tap.
   setTimeout(()=>{ if(shown(block)) window.scrollTo(0, 0); }, moves ? lasts('slow') : 0);
+  return true;
+}
+// The second screen, of the same color. It stands until a tap or a key, or for a few seconds, and then lifts off the page.
+// It takes that tap itself, so nothing under it is hit. `next.shown` is called once it is there. ` after` is for one that follows the first without a gap.
+const WEEK_STANDS = 4000;   // ms
+function standScreen(next, block, room, how){
+  const under = onPageNow(block);
+  if(unfill || !under || !shown(under)) return;
+  const cover = document.createElement('div'), since = Date.now(), moves = moving() && !!cover.animate;
+  cover.className = 'finish week-done' + how;
+  cover.setAttribute('aria-hidden', 'true');
+  Object.assign(cover.style, { width: px(window.innerWidth), height: px(window.innerHeight) });
+  cover.style.setProperty('--room', room);
+  cover.innerHTML = next.html;
+  const end = ()=>{
+    clearTimeout(timer);
+    document.removeEventListener('keydown', onKey, true);
+    cover.remove();
+    unfill = null;
+  };
+  let lifting = false;   // a key that is held down keeps coming
+  const lift = ()=>{
+    if(lifting) return;
+    lifting = true;
+    clearTimeout(timer);
+    if(!moves){ end(); return; }
+    cover.style.pointerEvents = 'none';
+    cover.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], { duration: lasts('glide'), easing: token('ease'), fill: 'forwards' });
+    timer = setTimeout(()=>{
+      const to = onPageNow(block);
+      end();
+      if(to && shown(to)) throwConfetti($('.day-end-disc i', to));
+    }, lasts('glide'));
+  };
+  const onKey = e=>{ e.preventDefault(); e.stopPropagation(); lift(); };
+  cover.onclick = ()=>{ if(Date.now() - since > SAME_TAP) lift(); };
+  let timer = setTimeout(lift, WEEK_STANDS);
+  unfill = end;
+  document.addEventListener('keydown', onKey, true);
+  document.getElementById('husky-root').appendChild(cover);
+  next.shown();
 }
 // Each piece of the giant block goes to where the same one is in the real block.
 function shrinkInto(cover, block){

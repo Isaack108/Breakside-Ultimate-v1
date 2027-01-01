@@ -6,9 +6,24 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### The streak is on hold until the player says what kept them away
+
+Decided 2026-12-31, in Phase 4's nineteenth pull request ([plan](plans/phase-4-streak-on-screen.md)). The first two points are the owner's, and the rest is our judgment. The rules are in [training principles](training-principles.md#streak-and-training-score).
+
+- **A week is celebrated only once its last day is really over, and never twice** (the owner). Which week was last celebrated is saved as its Monday, so that another device doesn't do it again.
+- **A streak never shows as broken before the player could explain** (the owner). After a week or more with nothing ticked the app asks first, and until there is an answer the streak is on hold, not 0.
+- **The card on Today asks after 7 days, also with practices on the calendar.** It used to wait 14. Until there is an answer, nothing in the plan changes.
+- **From three days with nothing ticked, the streak asks by itself** if the answer would bring weeks back, and it stays on hold after the player ticks something. Someone who is ill from a Thursday would otherwise see 0 on Monday. Days missed here and there still end a streak.
+- **It waits for an answer without a time limit,** and asks about one gap at a time. Any answer ends it.
+- **Ill or injured, said late, still eases the plan from today,** as from *Change today*. An illness that has been over for two weeks changes only the count. An injury always holds hard work back until the accelerations are ticked pain-free, which is the careful choice. *I kept training*, said there, never ends a return.
+- **The day's finish comes first, and the week's after it.** It stays up for 4 seconds, or until a tap, which does nothing else. The day's finish is over in under a second, but this one has words to read and comes at most once a week.
+- **A week that gets on plan without a tap only changes the number,** such as after a late answer. So does one finished in pain, ill, or while easing back: nobody should push through for a celebration.
+- **A missed day looks like one to come.** Nothing is crossed out and nothing warns.
+- **A celebrated week stays on the count** if a practice is added to it afterwards.
+
 ### The streak and the score leave out what the player told the app about
 
-Decided 2026-12-31, in Phase 4's eighteenth pull request ([plan](plans/phase-4-streak-and-score-rules.md)), within [the owner's choice of weeks and four weeks](#the-streak-counts-weeks-and-the-score-covers-four). Our judgment. The rules are in [training principles](training-principles.md#streak-and-training-score). No screen shows them until PR 19.
+Decided 2026-12-31, in Phase 4's eighteenth pull request ([plan](plans/phase-4-streak-and-score-rules.md)), within [the owner's choice of weeks and four weeks](#the-streak-counts-weeks-and-the-score-covers-four). Our judgment. The rules are in [training principles](training-principles.md#streak-and-training-score). The streak is on Today since [PR 19](#the-streak-is-on-hold-until-the-player-says-what-kept-them-away), and the score comes in PR 20.
 
 - **Nothing about the streak or the score is saved.** Both are worked out from the days, so a late tick or answer corrects them, and two devices can't disagree for long.
 - **Being ill, hurt or away never costs, once the app knows.** The days before an answer to "What kept you away?" are left out, back to the last training day that was done. So are the days after illness, injury or rest, until the next one.

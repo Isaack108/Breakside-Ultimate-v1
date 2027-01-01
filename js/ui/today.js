@@ -29,6 +29,7 @@ import { openTests, testDayHtml } from './tests.js';
 import { asksEasyWeek, postSeasonCardHtml, seasonCardHtml, wirePostSeason, wireSeasonCard } from './season.js';
 import { returnHtml, timeAwayCardHtml, wireTimeAway } from './time-away.js';
 import { closePanels, dayViewDate } from './view.js';
+import { newWeek, readWeeks, weeksHtml, wireWeeks } from './weeks-on-plan.js';
 import { whyLine, wireWhys } from './why.js';
 import { dayFactsHtml, dayKeptNote, saveTypedSet } from './workout-rows.js';
 
@@ -136,6 +137,7 @@ export async function renderDay(){
   const warmUp = isToday ? untickedWarmUp(d, rows) : [], warmPart = part(['warm-up-done', warmUp.length ? '<div class="ask-line"><span>' + (warmUp.some(r=>r.catKey === LANDING_CAT) ? 'Did you do the warm-up and the landings?' : 'Did you warm up?') + '</span><button type="button" class="button" id="day-warmed">Mark it done</button></div>' : '']);
   const awayCard = isToday ? timeAwayCardHtml() : '', awayFirst = !!awayCard && !urgent && restComesFirst(d), undo = kind === 'off' && dateStr >= todayStr, ways = parts.length || ahead || d.session;
   // In the *Change today* sheet: beside the main button it would look like another of it.
+  const streak = isToday ? readWeeks(data) : null, weeks = weeksHtml(streak, unwell);
   const canMarkAll = rows.some(r=>!r.checked && !isSkippedToday(d, r)) && !isFuture && !end && !resting && !restComesFirst(d) && !hasStopped(d) && ['off', 'recovery'].indexOf(kind) < 0;
   const changes = { canMarkAll, markAll: async ()=>{
     buzz('tick');
@@ -175,7 +177,7 @@ export async function renderDay(){
     '<div class="day-more">' +
       acts.map(a=>'<div class="row"><b class="main">' + esc(a.type) + (a.name ? '<span class="quiet">' + esc(a.name) + '</span>' : '') + '</b><span class="quiet">' +
         [a.min ? a.min + ' min' : '', a.hr ? a.hr + ' bpm' : ''].filter(Boolean).map(esc).join(', ') + '</span></div>').join('') +
-    '</div>' + (end ? '' : tomorrow) + '</div>' + (resting || end ? '' : mainButtonHtml(d, parts));
+    '</div>' + (end ? '' : tomorrow) + weeks + '</div>' + (resting || end ? '' : mainButtonHtml(d, parts));
 
   if(onPage){
     $('#day-before', el).onclick = ()=> turnTo(addDays(dateStr, -1));
@@ -185,6 +187,7 @@ export async function renderDay(){
   if(change) change.onclick = e=>{ ignoreNextTap(e); openChange(d, 'status-change', changes); };
   refreshChange(dayPanel(), [d], changes);
   if(isToday){
+    wireWeeks(el, streak, renderDay);
     wireTimeAway(el, renderDay, ()=>openChange(d, 'away-change', Object.assign({ at: 'away' }, over ? { only: 'away' } : changes)));
     wireNotice($('#day-notice', el), notices, box=>{
       wireBarbells(box);
@@ -211,7 +214,7 @@ export async function renderDay(){
   wirePartsList($('#day-parts', el), d, rows, parts, renderDay);
   wireMainButton(el, d, resting || end ? [] : parts, startPlayer, ()=>{ closePanels(); setResting(true); return renderDay(); });
   updateTabBadge();
-  const finished = celebrate(el, d, rows, end ? $('.day-title', el) : null);
+  const finished = celebrate(el, d, rows, end ? $('.day-title', el) : null, newWeek(streak));
   play();
   // The last tick takes the row it came from away, so the keyboard goes to what is there instead.
   if(finished && lostFocus()) $('.day-title', el).focus({ preventScroll: true });

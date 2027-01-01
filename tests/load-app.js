@@ -16,7 +16,7 @@ if(!vm.SourceTextModule) throw new Error('Run the tests with "npm test": they ne
 const JS = path.join(__dirname, '..', 'js');
 const ENTRY = path.join(JS, 'app.js');
 // Rules that no screen uses yet, so js/app.js doesn't reach them. tests/modules.test.js checks the list.
-const NOT_USED_YET = ['engine/streak.js'].map(f => path.join(JS, f));
+const NOT_USED_YET = [].map(f => path.join(JS, f));
 const STARTUP = '(async function init(){';
 
 // Every module reachable from js/app.js: file path -> source with the test line added.

@@ -37,7 +37,7 @@ async function open({ still = false, record = false, iphone = false, seed = PLAY
   page.on('pageerror', e => fail('error in the page: ' + e.message));
   await page.clock.install({ time: new Date(now) });
   await page.addInitScript(({ seed, iphone }) => {
-    if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, JSON.stringify(v)));
+    if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, k === 'progressionStart' ? v : JSON.stringify(v)));
     if(iphone) Object.defineProperty(HTMLInputElement.prototype, 'switch', { value: false, configurable: true });
     // Everything that starts, even if it is over before anyone looks.
     window.moved = [];
@@ -1026,6 +1026,64 @@ async function take(name, still, out){
   fs.renameSync(await video.path(), path.join(OUT, out));
   return seen;
 }
+// ---------- weeks on plan ----------
+// Six weeks with a day missed in each, and a week that today finishes: the rest of it is off. `quiet` is the day it all stopped.
+function weeksSeed({ from = '2026-01-26', quiet = '2026-03-11', off = ['12', '13', '14', '15'], ...more } = {}){
+  const compliance = {};
+  for(let at = Date.parse(from); at < Date.parse('2026-03-11'); at += 86400000){
+    const date = new Date(at).toISOString().slice(0, 10), weekday = new Date(at).getUTCDay(), p = weekday ? 4 : 0, d = weekday && weekday !== 5 && (date < quiet || date === '2026-03-10') ? 4 : 0;
+    compliance[date] = { p, d, status: !p ? 'none' : d ? 'complete' : 'missed', op: p, od: d, sp: 0, sd: 0, vp: 0, vd: 0 };
+  }
+  return { settings2: { ...PLAYER.settings2, plansSince: undefined }, progressionStart: from, compliance, ...Object.fromEntries(off.map(d => ['daystatus2:2026-03-' + d, { level: 0, off: true }])), ...more };
+}
+const WEEK_DONE = '.week-done', countShown = page => page.textContent('.weeks-number'), celebrated = page => page.evaluate(() => JSON.parse(localStorage.getItem('husky_settings2')).weekCelebrated || null);
+check('a week on plan is celebrated once, after the day, until a tap that does nothing else', { seed: weeksSeed() }, async page => {
+  is(await countShown(page), '6', 'the count before');
+  await finishIt(page); await page.waitForSelector(WEEK_DONE);
+  is(await page.textContent(WEEK_DONE + ' .day-end-number'), '7', 'the count on it'); is(await page.textContent('#hp-said').then(t => t.endsWith(' 7 weeks on plan.')), true, 'that a screen reader hears it');
+  is(await celebrated(page), '2026-03-09', 'the week that is saved'); await sleep(600);
+  await page.touchscreen.tap(...await middle(page, '.tab[data-tab="progress"]')); await page.waitForSelector('.confetti'); await settle(page);
+  is(await page.evaluate(async () => (await import('./js/ui/panels.js')).activePanel()), 'day', 'the screen after a tap on a tab it covers'); is(await countShown(page), '7', 'the count after'); is(await page.locator('.week-dots .full').count(), 3, 'the number of days filled in');
+  await sleep(400); await page.locator(BOX).last().click(); await settle(page); is(await countShown(page), '7', 'the count once a tick is taken back'); await sleep(400);
+  await page.locator(BOX).last().click(); await page.waitForSelector(FINISH); await page.evaluate(() => { window.again = 0; new MutationObserver(() => { if(document.querySelector('.week-done')) window.again++; }).observe(document.querySelector('#husky-root'), { childList: true }); });
+  await settle(page); is(await page.evaluate(() => window.again), 0, 'the number of times it comes back');
+});
+check('a tap on the finish skips to the week, a double tap does not end it, and a key does', { seed: weeksSeed() }, async page => {
+  await finishIt(page); await sleep(400); await page.touchscreen.tap(200, 300); await sleep(60); is(await page.locator(FINISH).count(), 0, 'what is left of the finish');
+  await page.waitForSelector(WEEK_DONE); await page.touchscreen.tap(200, 300); await sleep(100); is(await page.locator(WEEK_DONE).count(), 1, 'the number of them after a tap too soon to mean it');
+  await sleep(500); await page.keyboard.press('Enter'); await settle(page); is(await page.locator('.day-end').count(), 1, 'the number of teal blocks');
+});
+check('the week never covers a screen opened through the finish, and a held key does not keep it up', { seed: weeksSeed() }, async page => {
+  await finishIt(page); await sleep(400); await page.touchscreen.tap(...await middle(page, PLAN)); await sleep(700); is(await page.locator(FINISH).count(), 0, 'the number of screens over Plan'); is(await celebrated(page), null, 'the week that is saved');
+  await page.click(TODAY); await settle(page); await sleep(400); await page.locator(BOX).last().click(); await settle(page); await sleep(400); await page.locator(BOX).last().click(); await page.waitForSelector(WEEK_DONE); await sleep(400);
+  for(let i = 0; i < 12; i++){ await page.keyboard.down('a'); await sleep(50); } is(await page.locator(WEEK_DONE).count(), 0, 'what is left of it while the key is down'); await page.keyboard.up('a');
+});
+check('the week goes by itself, and with reduce-motion it is a picture', { seed: weeksSeed(), still: true }, async page => {
+  await page.evaluate(() => { window.moved = []; });
+  await finishIt(page); await page.waitForSelector(WEEK_DONE); await page.waitForSelector(WEEK_DONE, { state: 'detached', timeout: 6000 });
+  is(await page.evaluate(() => window.moved.length), 0, 'what moved'); is(await page.locator('.confetti').count(), 0, 'the confetti');
+});
+check('a week with work still to come is not celebrated, nor one on a day with pain', { seed: weeksSeed({ off: [] }) }, async page => {
+  await finishIt(page); await settle(page); is(await celebrated(page), null, 'the week that is saved'); is(await countShown(page), '6', 'the count');
+});
+check('pain keeps a week from being celebrated, and it still counts', { seed: weeksSeed({ 'readiness:2026-03-11': { logged: true, feel: 4, freshness: 3, soreWhere: 'leg' } }) }, async page => {
+  await allButOne(page); await sleep(400); await page.locator(BOX).last().evaluate(el => el.click()); await settle(page); is(await celebrated(page), null, 'the week that is saved'); is(await countShown(page), '7', 'the count');
+});
+const HELD = weeksSeed({ quiet: '2026-03-04' });
+check('on hold, the panel asks, an answer brings the count back, and Undo takes it away', { seed: HELD }, async page => {
+  is(await page.textContent('.weeks-held'), 'On hold', 'what stands for the count'); is(await page.locator('.weeks-number, .week-dots').count(), 0, 'the number of counts');
+  await page.click('[data-weeks-ask]'); await settle(page); is(await page.evaluate(() => document.activeElement.id), 'weeks-question', 'what the keyboard is on'); await sleep(400);
+  await page.click('[data-weeks-cancel]'); await settle(page); is(await page.locator('[data-spell-why]').count(), 0, 'the number of answers after Cancel'); await sleep(400);
+  await page.click('[data-weeks-ask]'); await settle(page); await sleep(400); await page.click('[data-spell-why="rested"]'); await settle(page); is(await countShown(page), '6', 'the count');
+  await page.click(UNDO); await settle(page); is(await page.locator('.weeks-held').count(), 1, 'that it is on hold again');
+});
+check('on hold, a finished week is not celebrated', { seed: HELD }, async page => { await finishIt(page); await settle(page); is(await celebrated(page), null, 'the week that is saved'); });
+check("while Today's card asks, the panel leads to it", { seed: weeksSeed({ quiet: '2026-03-04', compliance: Object.fromEntries(Object.entries(HELD.compliance).filter(([date]) => date !== '2026-03-10')) }) }, async page => {
+  is(await page.locator('#hp-away-card').count(), 1, 'the number of cards'); await page.evaluate(() => scrollTo(0, 9999)); await page.click('[data-weeks-ask]'); await settle(page); await sleep(400);
+  const top = await page.locator('#hp-away-card').evaluate(el => el.getBoundingClientRect().top); if(top < 0 || top > 700) fail('the card is at ' + Math.round(top));
+  await page.click('[data-away-why="rested"]'); await settle(page); is(await countShown(page), '6', 'the count');
+});
+
 // ---------- pages, and the phone's Back ----------
 const at = page => page.evaluate(async () => (await import('./js/ui/panels.js')).activePanel());
 const height = page => page.evaluate(() => Math.round(scrollY));

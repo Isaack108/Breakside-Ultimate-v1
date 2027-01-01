@@ -347,7 +347,7 @@ The app asks "What kept you away?" after five empty days, or a week when some of
 
 **What counts as time away**
 
-- **Anything ticked, an activity or a logged set ends a gap.** An unticked practice keeps one from reaching two weeks, but can't end a longer one, because a repeating schedule goes on while its player is ill. After 14 days with only unticked practices, the app asks but changes nothing by itself.
+- **Anything ticked, an activity or a logged set ends a gap.** An unticked practice keeps one from reaching two weeks, but can't end a longer one, because a repeating schedule goes on while its player is ill. After 7 days with only unticked practices, the app asks but changes nothing by itself. The answer then eases as after any gap of 5–13 days. In the 14 days after an answer, or a check-in of ill or hurt, it waits for 14 days instead. Saying how hard a practice was counts as having been there.
 - **An answer can be corrected later.** Saying rest, travel or life replaces an earlier answer. Illness and injury only add to one, so neither is lost by a wrong tap.
 - **A past day nobody started stays as it was eased,** unless it sits in a gap nobody has explained. Those keep the full day, for players who tick late.
 - **Taper, recovery and [post-season](#post-season-weeks) days don't start a gap,** because rest is the plan then.
@@ -647,7 +647,7 @@ A week counts when it is over and:
 
 ## Streak and training score
 
-They show the player how well they follow their own plan. **No rule of the plan reads them,** and every number is tier C. The owner approved counting weeks and the score's four weeks ([decision](decisions.md#the-streak-counts-weeks-and-the-score-covers-four)). `js/engine/streak.js` works them out from the days' scores. No screen shows them until Phase 4's PR 19.
+They show the player how well they follow their own plan. **No rule of the plan reads them,** and every number is tier C. The owner approved counting weeks and the score's four weeks ([decision](decisions.md#the-streak-counts-weeks-and-the-score-covers-four)). `js/engine/streak.js` works them out from the days' scores. Today shows the streak. No screen shows the score until Phase 4's PR 20.
 
 **What a day expects** is the lifts, speed and Prevention that a [trained week](#trained-weeks) counts, without arm care. Nothing is expected on:
 
@@ -677,7 +677,9 @@ Work that a check-in, a limit or a smaller training goal took out isn't expected
 | Held | It expected nothing, or has fewer than six days on record. Also with nothing done, if no training day was missed, or one was and another day was left out or was a practice nobody ticked | Stays |
 | Missed | Anything else | Starts again from 0 |
 
-**This week** counts as soon as it is on plan and nothing it expects is left. It never ends a streak before it is over.
+**This week** counts as soon as it is on plan and nothing it expects is left. It never ends a streak before it is over. Once it was celebrated, work added to it doesn't take it off the count.
+
+**On hold.** The streak shows *On hold* instead of a number while Today asks "What kept you away?". It also does when three days or more in a row had nothing ticked and an answer about them would bring weeks back. It then asks by itself, about one such gap at a time, until there is an answer. Rest around a tournament and after a season doesn't count toward the three days. An answer is saved under the day the player came back. *Injured*, and *ill* in the first 14 days back, are also saved under today, so the plan eases from today.
 
 **The training score** is what was done ÷ what was expected over the last four finished weeks, from 0 to 100. Weeks that expected nothing and days that were left out don't use the four weeks up, or being ill would push good weeks out and lower it. It looks further back for the missing days, and the oldest week can count in part. It appears after the first week that expected something and has six days on record. A new week comes in on Mondays, and a late tick or answer can change it on any day.
 

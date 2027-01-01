@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 18 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 19 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -79,7 +79,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 16 | **Plan: week and day pages** | Done ([plan](plans/phase-4-week-and-day-pages.md)). Replaces This Week. Day navigation lives here. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
 | 17 | **Plan: month and events** | Done ([plan](plans/phase-4-month-and-events.md)). Replaces the Calendar. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
 | 18 | **Streak and score rules** | Done ([plan](plans/phase-4-streak-and-score-rules.md)). The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
-| 19 | **Streak and score on screen** | The count on Today, the week filling in, and the streak celebration. The rules are in `js/engine/streak.js`, with [two things left to settle](plans/phase-4-streak-and-score-rules.md#left-for-later) | **Yes** |
+| 19 | **Streak and score on screen** | Done ([plan](plans/phase-4-streak-on-screen.md)). The count on Today, the week filling in, the streak celebration, and *On hold* until the player says what kept them away. The score comes in PR 20 | **Yes** |
 | 20 | **Progress** | Trends for lifts, tests, consistency, stage and check-ins | **Yes** |
 | 21 | **You** | Settings, account and data in the new design | **Yes** |
 | 22 | **Library and guide** | The exercise library and *How Breakside works*, rewritten for the new screens | |
