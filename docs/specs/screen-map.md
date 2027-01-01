@@ -300,11 +300,11 @@ Simple trends. Numbers count up when the screen opens.
 2. **Training score,** 0–100, and its line over the last 12 weeks
 3. **Lifts:** the estimated best for each main lift over time
 4. **Tests:** 10 m sprint, broad jump and the landing check, with *Test now*
-5. **Your stage:** Foundation, Build or Advanced, and what is left for the next one
+5. **Your stage:** Foundation, Build or Advanced, and what the next one needs
 6. **Check-ins:** the last four weeks, with watch numbers for players who log them
-7. **History:** past sessions, and *Add an activity*
+7. **History:** the last four weeks, a row a day, and *Add an activity*
 
-Each opens to its own page. Every chart has an empty state that says what fills it.
+Each but the first opens its own page, and a page without data says what fills it. [Built in PR 20](../decisions.md#progress-is-one-list-and-each-row-opens-its-page).
 
 ### Streak and training score
 

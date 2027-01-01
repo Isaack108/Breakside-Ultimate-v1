@@ -95,7 +95,8 @@ export function renderHowItWorks(){
         <li>Its own week and the next two can get smaller. At 4 or more missed the plan shrinks by about 15%, which usually means fewer lifts and throwing drills. At 2 or 3 it is 7%, which often changes nothing. The week in <i>Plan</i> says so when it is smaller.</li>
         <li>Its lifts, speed and injury prevention count as not done when the app decides whether the week was a trained one.</li>
       </ul>
-      <p>An activity you log on that date (in <i>Progress</i>) means the day no longer counts as missed: the session happened and just was not ticked. If you call it a lift, that day's lifts stop counting against your week. Marking a day off is always cleaner than leaving it blank.</p>
+      <p>An activity you log on that date (in <i>Progress</i>, under <i>History</i>) means the day no longer counts as missed: the session happened and just was not ticked. If you call it a lift, that day's lifts stop counting against your week. Marking a day off is always cleaner than leaving it blank.</p>
+      <p><b>Your training score</b>, in <i>Progress</i>, is how much of your lifts, speed and injury prevention you did in the last four weeks, out of 100. Days you are ill, hurt or away never lower it, once the app knows. It changes nothing in your plan.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Training Goal</h3>
@@ -120,10 +121,10 @@ export function renderHowItWorks(){
     </div>
     <div class="hp-ref-card">
       <h3>Landing Check &amp; Tests</h3>
-      <p>Open them in <i>Progress</i> after four trained weeks with sprints and landings, or from Today, which says when it is a good day: a speed day at full size. Do them after your warm-up, in place of that day's sprints, jumps and landing drills. Repeat them when the season changes, or every 16 weeks.</p>
+      <p>Open them in <i>Progress</i>, under <i>Tests</i>, after four trained weeks with sprints and landings, or from Today, which says when it is a good day: a speed day at full size. Do them after your warm-up, in place of that day's sprints, jumps and landing drills. Repeat them when the season changes, or every 16 weeks.</p>
       <p><b>Not every landing clean?</b> Landings go low and onto two feet for two weeks and two landing sessions, then you check again. Harder jumps, jump catches and layouts come back the day after a clean check, at every stage.</p>
       <p><b>The 10 m sprint and broad jump</b> show your progress and unlock nothing. Changes under about 5% are probably noise. The broad jump for distance opens once your landing check is clean.</p>
-      <p>The form stays closed, and says why, on a Lighter, Easy or sore-spot day, while you ease back, with a limit on your legs, on or next to a hard practice or game, and in the 7 days before a tournament.</p>
+      <p>The tests stay closed, and say why, once something hurts, on a Lighter, Easy or sore-spot day, while you ease back, with a limit on your legs, on or next to a hard practice or game, and in the 7 days before a tournament. A landing that wasn't clean can still be logged after something hurts.</p>
     </div>
     <div class="hp-ref-card">
       <h3>Equipment</h3>

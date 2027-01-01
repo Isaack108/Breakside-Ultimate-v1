@@ -1,192 +1,76 @@
-// Progress: lifts, tests, your stage, check-ins, missed sessions and activities.
-import { EXERCISES } from '../data.js';
-import { esc, formatShort, isDate } from '../util.js';
-import {
-  activities, compliance, overloadLog, saveActivities, setActivities, settings, todayStr
-} from '../storage/state.js';
-import { hasGym } from '../engine/equipment.js';
-import { goBackTo, overrideToBuild, tierGateStatus } from '../engine/fitness-tests.js';
-import { isAdvanced, isBuild } from '../engine/limits.js';
-import {
-  adherenceInWindow, missedLoadMultiplier, scoreOn, sessionsDone, TRAINED_WEEK
-} from '../engine/scoring.js';
-import { FLYING_NEEDS } from '../engine/speed.js';
-import { epley1RM } from '../engine/volume.js';
-import { snapshotRecentWeeks } from '../engine/week.js';
-import { renderBank } from './bank.js';
-import { checkInChartHtml, wireCheckInChart } from './check-in-chart.js';
-import { $, $$, toast } from './dom.js';
-import { barbellsAgreed } from '../engine/lifting.js';
+// The Progress tab: whether the training is working. Weeks on plan and the training score first, then a row for each page
+// behind it, with its number and a small line. The pages are in progress-pages.js. It is for reading, so it has no main button.
+import { esc, formatShort, mondayOf } from '../util.js';
+import { tests, todayStr } from '../storage/state.js';
+import { historyMode } from '../storage/sync.js';
+import { landingResult, tierGateStatus } from '../engine/fitness-tests.js';
+import { loadWeekData } from '../engine/week.js';
+import { sparkHtml } from './chart.js';
+import { checkInLines } from './check-in-chart.js';
+import { hasStopped, restComesFirst } from './day-end.js';
+import { $, $$ } from './dom.js';
 import { icon } from './icons.js';
 import { watch } from './motion.js';
-import { MAIN_LIFTS } from './rest-timer.js';
-import { stepperHtml, wireSteppers } from './steppers.js';
-import { buildStepsHtml, gateNote, gateRowsHtml, openTests, showTestsWhen, testsTableHtml } from './tests.js';
-import { renderDays } from './week.js';
+import { activePanel, openPage } from './panels.js';
+import { bestMainLift, historyDays, HISTORY_SHOWN, isProgressPage, liftTrends, scoreLine, stageNow, stageSparkHtml, WAITING } from './progress-pages.js';
+import { testLine } from './tests.js';
+import { answerOnToday, readWeeks, weeksHtml } from './weeks-on-plan.js';
+import { wireWhys } from './why.js';
 
-// ---------- render: progress ----------
-export function renderProgress(){
-  const el = $('#panel-progress');
-  const gate = tierGateStatus();
-  const prog = gate.prog;
-  const adherence14 = adherenceInWindow(14);
-  const missed = missedLoadMultiplier().missed;
-  const sessions = sessionsDone(), percent = n => Math.round(100 * n) + '%';
-  const weeksPct = Math.min(100, Math.round(100 * prog.gateWeeks / gate.weeksNeeded));
+// Drawn before the player's history had loaded, so it has to be drawn again once it has.
+let drawnWaiting = false;
+export const noteWaiting = () => { drawnWaiting = historyMode() === 'wait'; };
+export const progressWaits = () => drawnWaiting && historyMode() !== 'wait' && (activePanel() === 'progress' || isProgressPage(activePanel()));
 
-  const mainLifts = MAIN_LIFTS;   // the contrast complexes' heavy part is a squat or trap-bar pull
-  const liftRows = [];
-  Object.keys(overloadLog).sort().reverse().forEach(d=>{
-    Object.keys(overloadLog[d]).forEach(k=>{
-      const r = overloadLog[d][k];
-      liftRows.push(Object.assign({date:d}, r));
-    });
-  });
-  const bestByEx = {};
-  liftRows.forEach(r=>{
-    const e = epley1RM(r.w, r.reps, r.rpe);
-    if(e == null) return;
-    if(!bestByEx[r.exId] || e > bestByEx[r.exId].e1rm) bestByEx[r.exId] = {e1rm:e, date:r.date, w:r.w, reps:r.reps, rpe:r.rpe};
-  });
-  const exName = id => {
-    for(const c of Object.keys(EXERCISES)){
-      for(const cat of EXERCISES[c]){
-        const f = cat.list.find(x=>x.id===id);
-        if(f) return f.name;
-      }
-    }
-    return id;
-  };
-  const bestSquatE1RM = mainLifts.map(id=>bestByEx[id]).filter(Boolean).reduce((m,x)=> (!m || x.e1rm > m.e1rm) ? x : m, null);
+// ---------- the rows ----------
+// `value` is a number with its `unit`, or `word` one word.
+const trendRowHtml = ({ id, title, sub, spark = '', value, unit, word }) => '<button type="button" class="row tap trend" id="progress-' + id + '" data-part="' + id + '"><span class="main"><b>' + title + '</b><span class="quiet">' + esc(sub) + '</span></span>' + spark +
+  (value != null ? '<b class="number"><span data-count="' + id + '">' + esc(value) + '</span><small>' + unit + '</small></b>' : word ? '<b class="word">' + esc(word) + '</b>' : '') + icon('chevron-right', 's') + '</button>';
+function liftsRow(){
+  const lifts = liftTrends(), lift = bestMainLift(lifts) || lifts[0];
+  return lift ? { sub: lift.name, spark: sparkHtml(lift.line), value: lift.best.v, unit: 'est. one rep' } : { sub: 'None logged yet' };
+}
+function testsRow(){
+  const key = ['sprint', 'jump'].find(k=>testLine(k).points.length), check = tests.filter(t=>landingResult(t).check).length;
+  if(!key) return { sub: check ? 'Landing check done' : 'None done yet' };
+  const line = testLine(key), last = line.points[line.points.length - 1];
+  return { sub: key === 'sprint' ? '10 m sprint' : 'Broad jump', spark: sparkHtml(line), value: last.say, unit: key === 'sprint' ? 'seconds' : 'inches' };
+}
+function stageRow(){
+  const gate = tierGateStatus(), { name, last } = stageNow();
+  return { sub: last ? 'The last stage' : Math.min(gate.prog.gateWeeks, gate.weeksNeeded) + ' of ' + gate.weeksNeeded + ' weeks', spark: stageSparkHtml(), word: name };
+}
+function checkInsRow(){
+  const feel = checkInLines(todayStr).find(l=>l.m.key === 'feel'), last = feel && feel.points[feel.points.length - 1];
+  return last ? { sub: 'How you felt', spark: sparkHtml(feel, 1), word: last.say } : { sub: 'None in the last four weeks' };
+}
+function historyRow(){
+  const days = historyDays(), done = days.filter(d=>d.full).length;
+  return { sub: 'Last four weeks', spark: days.some(d=>d.state) ? daysSparkHtml(days) : '', value: done, unit: done === 1 ? 'day done' : 'days done' };
+}
+// Four weeks of days, a week to a line, with the done ones filled.
+const daysSparkHtml = days => '<svg class="spark day-spark" viewBox="0 0 72 30" aria-hidden="true">' + days.slice(-HISTORY_SHOWN).map((d, i)=>'<rect' + (d.full ? ' class="full"' : '') + ' x="' + (1 + i % 7 * 10.2) + '" y="' + (1 + Math.floor(i / 7) * 7.5) + '" width="8" height="5.5" rx="2"/>').join('') + '</svg>';
 
-  const recentActivities = activities.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+function scoreHtml(held){
+  const line = scoreLine(), last = line && line.points[line.points.length - 1];
+  const says = !line ? WAITING : held ? 'It waits for the same answer.' : !last ? 'It starts after your first full week.' : '';
+  return '<button type="button" class="score" id="progress-score" data-part="score"><span class="score-head"><span class="main"><b class="title-s">Training score</b>' + (says ? '<span class="quiet">' + says + '</span>' : '<span class="quiet">How much of your plan you did</span>') + '</span>' +
+      (says ? '' : '<b class="score-number"><span data-count="score">' + last.v + '</span><small>out of 100</small></b>') + icon('chevron-right', 's') + '</span>' +
+    (says || line.points.length < 2 ? '' : sparkHtml(line, Infinity, true) + '<span class="chart-foot"><span>' + formatShort(line.from) + '</span><span>' + formatShort(line.to) + '</span></span>') + '</button>';
+}
 
-  const play = watch(el);
-  el.innerHTML = '<h2 class="sr-only">Progress</h2>' +
-    '<div class="hp-ref-card">' +
-      '<h3>Lifts</h3>' +
-      '<p>Open a lift, on Today or on its day in Plan. Log the weight, the reps and how hard it was. Week 3 should be heavier than week 1 at the same effort: if it isn\'t, your weights aren\'t going up. On the first lifts, they should climb as every set reaches 10 reps.</p>' +
-      (Object.keys(bestByEx).length
-        ? '<table class="hp-mini-table"><tr><th>Lift</th><th>Estimated best</th><th>From, how hard</th><th>When</th></tr>' +
-          Object.keys(bestByEx).sort((a,b)=>bestByEx[b].e1rm-bestByEx[a].e1rm).slice(0,10).map(id=>
-            '<tr><td>' + esc(exName(id)) + '</td><td class="mono">' + esc(bestByEx[id].e1rm) + '</td><td class="mono">' +
-            esc(bestByEx[id].w) + ' x ' + esc(bestByEx[id].reps) + ', ' + esc(bestByEx[id].rpe) + '/10' + '</td><td class="mono">' + esc(bestByEx[id].date) + '</td></tr>').join('') +
-          '</table>'
-        : '<div class="hp-sub">Nothing logged yet. On a strength day, open a lift on Today and save the set.</div>') +
-    '</div>' +
-
-    '<div class="hp-ref-card" id="hp-tests-card">' +
-      '<h3>Landing Check &amp; Tests</h3>' +
-      '<p>The landing check decides when harder jumps are safe. The 10 m sprint and broad jump only show your progress: they unlock nothing. Do them at the start of a speed day, in place of that day\'s sprints, jumps and landing drills.</p>' +
-      '<div class="hp-sub" id="hp-tests-when"></div>' +
-      testsTableHtml() +
-      (bestSquatE1RM && settings.bodyweight ? '<div class="hp-sub">Best squat or trap-bar lift in your log: about <b>' + (bestSquatE1RM.e1rm / settings.bodyweight).toFixed(1) +
-        '× bodyweight</b> for one rep (from ' + esc(bestSquatE1RM.w) + ' x ' + esc(bestSquatE1RM.reps) + ' on ' + formatShort(bestSquatE1RM.date) + '). It unlocks nothing: watch the trend.</div>' : '') +
-      '<div class="hp-btn-row"><button class="hp-btn primary" id="hp-open-test">Landing check and tests</button></div>' +
-    '</div>' +
-
-    '<div class="hp-ref-card">' +
-      '<h3>Your Stage' + (isAdvanced() ? ' <span class="hp-badge">Advanced</span>' : ' <span class="hp-badge">' + (isBuild() ? 'Build' : 'Foundation') + '</span>') + '</h3>' +
-      '<p>Three stages: Foundation, Build, then Advanced. Harder work needs a base first: enough training weeks, and landings that someone has seen are clean. Build adds harder jumps, faster sprints, full-speed cuts and 180° turns, one at a time. Advanced adds all-out sprints, depth jumps, lift-and-jump pairs and live layout D.</p>' +
-      buildStepsHtml() +
-      '<div class="hp-kv-grid">' + gateRowsHtml(gate) + '</div>' +
-      '<div class="hp-bar"><div class="hp-bar-fill" data-bar="weeks" style="width:' + weeksPct + '%"></div></div>' +
-      '<div class="hp-sub">' + (prog.weeksLogged > prog.gateWeeks ? (prog.weeksLogged - prog.gateWeeks) + ' finished week' + (prog.weeksLogged - prog.gateWeeks === 1 ? '' : 's') + ' did not count toward the next stage. ' : '') +
-        'A finished week counts as trained when you tick at least ' + percent(TRAINED_WEEK.share) + ' of its lifts, speed and injury prevention, and half of each, over two days or more with a lift or speed exercise among them. Toward the next stage it also needs an acceleration session and a landing session with a one-leg landing. Recovery, throwing, arm care and conditioning don\'t affect it. A practice\'s warm-up, landings and Nordics do, so tick them.</div>' +
-      '<div class="hp-sub">Acceleration sessions done: <b>' + sessions.accelerations + '</b>.' +
-        (!isAdvanced() && (prog.adherentWeeks < FLYING_NEEDS.weeks || sessions.accelerations < FLYING_NEEDS.sessions)
-          ? ' Relaxed flying sprints come after ' + FLYING_NEEDS.sessions + ' of them and ' + FLYING_NEEDS.weeks + ' trained weeks.' : '') + '</div>' +
-      (isAdvanced() ? '<div class="hp-sub hp-good">' + icon('check', 's') + 'Advanced' +
-          (settings.tierUnlockedAt ? ' since ' + formatShort(settings.tierUnlockedAt) : ' unlocked') + '.</div>'
-        : '<div class="hp-sub">' + esc(gateNote(gate)) + '</div>') +
-      '<div class="hp-btn-row">' +
-        (isAdvanced() ? '<button class="hp-btn danger" data-stage-down="build">Return to Build</button>' : '') +
-        (isAdvanced() || isBuild() ? '<button class="hp-btn danger" data-stage-down="foundation">Return to Foundation</button>'
-          : '<button class="hp-btn danger" id="hp-tier-override">Override: start Build</button>') +
-      '</div>' +
-    '</div>' +
-
-    '<div class="hp-ref-card">' +
-      '<h3>Check-ins</h3>' +
-      '<p>Your last four weeks. Only your two answers, how you feel and how sore you are, change a day.</p>' +
-      (checkInChartHtml(todayStr) || '<div class="hp-sub">No check-ins in the last four weeks. Days without one are full sessions.</div>') +
-    '</div>' +
-
-    '<div class="hp-ref-card">' +
-      '<h3>Missed Sessions</h3>' +
-      '<p>A training day with nothing ticked by its end counts as missed. Missed sessions count for half toward spotting a recovery week, and can make their own week and the next two smaller, so you don\'t jump back into work you haven\'t built up to. Medium or harder games and practices count as played on their own; only the Recovery work on those days is optional. The days of rest before and after a tournament are never missed. A casual pickup day still has work that counts. Marking a day off is always cleaner than leaving it blank.</p>' +
-      '<div class="hp-mini-text">' +
-        'Done in the last 14 days (lifts, speed and injury prevention): <b>' + (adherence14 == null ? 'no data yet' : Math.round(adherence14*100) + '%') + '</b><br>' +
-        'Missed sessions (this week and the two before): <b>' + missed + (missed >= 2 ? ', so weeks are smaller' : '') + '</b><br>' +
-        'Tracking since: ' + formatShort(settings.foundationStart) +
-      '</div>' +
-      (Object.keys(compliance).length
-        ? '<table class="hp-mini-table"><tr><th>Date</th><th>Done</th><th>Status</th></tr>' +
-          Object.keys(compliance).sort().reverse().slice(0,10).map(d=>[d, scoreOn(d)]).map(([d, c])=>
-            '<tr><td class="mono">' + esc(d) + '</td><td class="mono">' + (c.status === 'none' ? '—' : esc(c.d) + '/' + esc(c.p)) + '</td><td class="mono">' +
-            (c.status === 'none' ? 'not scored' : esc(c.status)) + '</td></tr>').join('') + '</table>'
-        : '') +
-    '</div>' +
-
-    '<div class="hp-ref-card">' +
-      '<h3>Activity Log</h3>' +
-      '<p>Log training you did outside the plan. If you ticked nothing that day, it changes from <i>missed</i> to <i>logged externally</i>.</p>' +
-      '<div class="hp-grid2" style="margin-top:10px;">' +
-        '<div class="hp-field"><label for="hp-act-date">Date</label><input type="date" id="hp-act-date" value="' + todayStr + '"></div>' +
-        '<div class="hp-field"><label for="hp-act-type">Type</label><input type="text" id="hp-act-type" placeholder="e.g. Ultimate, Lift, Run"></div>' +
-      '</div>' +
-      '<div class="hp-grid2">' +
-        '<div class="hp-field"><label>Duration (min)</label>' + stepperHtml('min', 60, {step:5, min:5, max:300, def:60, sub:'min'}) + '</div>' +
-        '<div class="hp-field"><label>Avg HR (optional)</label>' + stepperHtml('hr', null, {step:5, min:60, max:220, def:150, sub:'bpm', nullable:true}) + '</div>' +
-      '</div>' +
-      '<div class="hp-sub" style="margin-top:0">Lifted somewhere else? Put “Lift” or “Weights” as the type on a day the plan had lifts, and your lifting weeks move on.</div>' +
-      '<div class="hp-btn-row"><button class="hp-btn" id="hp-act-add">Add activity</button></div>' +
-      (recentActivities.length
-        ? '<table class="hp-mini-table"><tr><th>Date</th><th>Type</th><th>Min</th><th>HR</th><th></th></tr>' +
-          recentActivities.map(a=>'<tr><td class="mono">' + esc(a.date) + '</td><td>' + esc(a.type) + '</td><td class="mono">' + esc(a.min ?? '—') +
-            '</td><td class="mono">' + esc(a.hr ?? '—') + '</td>' +
-            '<td><button class="hp-event-delete" data-act-del="' + esc(a.id) + '" title="Delete" aria-label="Delete ' + esc(a.type) + ' on ' + esc(a.date) + '">' + icon('x') + '</button></td></tr>').join('') + '</table>'
-        : '') +
-    '</div>';
-  $$('.hp-ref-card', el).forEach(card=>{ const title = $('h3', card); if(title) card.dataset.part = title.firstChild.textContent; });
+// ---------- the tab ----------
+export async function renderProgress(){
+  const el = $('#panel-progress'), monday = mondayOf(todayStr);
+  if(!el.childElementCount) el.innerHTML = '<h2 class="sr-only">Progress</h2>';
+  const data = await loadWeekData(monday), d = data.week.days.find(x=>x.dateStr === todayStr);
+  if(activePanel() !== 'progress' || monday !== mondayOf(todayStr)) return;   // another page was asked for meanwhile, or a new week began
+  noteWaiting();
+  const weeks = readWeeks(data), play = watch(el), rows = { lifts: ['Lifts', liftsRow], tests: ['Tests', testsRow], stage: ['Your stage', stageRow], 'check-ins': ['Check-ins', checkInsRow], history: ['History', historyRow] };
+  el.innerHTML = '<h2 class="sr-only">Progress</h2>' + weeksHtml(weeks, restComesFirst(d) || hasStopped(d), false) + scoreHtml(weeks && weeks.held) +
+    '<div class="trends">' + Object.entries(rows).map(([id, [title, row]])=>trendRowHtml({ id, title, ...row() })).join('') + '</div>';
+  $$('button[id^="progress-"]', el).forEach(b=>{ b.onclick = ()=>openPage(b.id.slice('progress-'.length)); });
+  $$('[data-weeks-ask]', el).forEach(b=>{ b.onclick = answerOnToday; });
+  wireWhys(el);
   play();
-  wireCheckInChart(el);
-
-  $('#hp-open-test', el).onclick = ()=> openTests();
-  showTestsWhen(el);
-  const overrideBtn = $('#hp-tier-override', el);
-  if(overrideBtn) overrideBtn.onclick = async ()=>{
-    if(!confirm('Start Build without the trained weeks and lifting sessions?\n\nOnly do this if you have trained like this for years. You still need a clean landing check and four landing sessions before anything new joins the plan.')) return;
-    await overrideToBuild();
-    renderProgress(); renderBank(); renderDays();
-  };
-  $$('[data-stage-down]', el).forEach(b=>{ b.onclick = async ()=>{
-    const stage = b.dataset.stageDown;
-    if(!confirm((stage === 'build' ? 'Return to Build? Advanced exercises leave the plan. To come back you will need a new clean landing check, with the box drills.'
-      : 'Return to Foundation? Harder jumps, sprints and cuts leave the plan. To come back you will need a new clean landing check.') +
-      (barbellsAgreed() && hasGym() ? '\n\nYour lifts stay on barbells, with a heavy week in most waves. You can go back to the first lifts in You, under Lifting steps.' : ''))) return;
-    await goBackTo(stage);
-    renderProgress(); renderBank(); renderDays();
-  }; });
-
-  const actState = { min: 60, hr: null };
-  wireSteppers($('#hp-act-add', el).closest('.hp-ref-card'), actState);
-  $('#hp-act-add', el).onclick = async ()=>{
-    const date = $('#hp-act-date', el).value;
-    const type = $('#hp-act-type', el).value.trim().slice(0, 60) || 'Activity';
-    if(!isDate(date)){ toast('Pick a date for the activity.', 'warn'); return; }
-    activities.push({ id:'mn_'+Date.now(), date, type, min: actState.min, hr: actState.hr, kcal:null, source:'manual', name:'' });
-    activities.sort((a,b)=>a.date.localeCompare(b.date));
-    await saveActivities();
-    await snapshotRecentWeeks();   // it can change what that day counts as
-    renderProgress(); renderDays();
-  };
-  $$('[data-act-del]', el).forEach(btn=>{
-    btn.onclick = async ()=>{
-      setActivities(activities.filter(a=>a.id !== btn.dataset.actDel));
-      await saveActivities();
-      await snapshotRecentWeeks();
-      renderProgress(); renderDays();
-    };
-  });
 }

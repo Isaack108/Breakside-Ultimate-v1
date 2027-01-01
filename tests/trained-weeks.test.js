@@ -154,7 +154,7 @@ test('a weekend set as games and then entered as a tournament owes nothing', asy
   const before = JSON.stringify([score(app, SAT), score(app, SUN)]);
   await weekendTournament(app);
   assert.equal(trainedBy(app, NEXT_MON), 1);
-  assert.equal(app.call('adherenceInWindow', 14), 1);
+  assert.equal(app.run('scoreWeeks(1)[0].share', 'scoreWeeks'), 1);
   assert.equal(JSON.stringify([score(app, SAT), score(app, SUN)]), before, 'the saved scores stay');
 });
 
@@ -206,16 +206,16 @@ test('a logged lift does not count toward the step up in Foundation lifting', as
   assert.equal(app.call('liftSessionsBefore', NEXT_MON), 0);
 });
 
-test('a day logged as an outside activity is left out of the 14-day adherence', async () => {
+test('a day logged as an outside activity is not owed, and can\'t lower the training score', async () => {
   const app = await open();
   await app.tick(MON);
-  await log(app, WED, 'Lift');
+  await log(app, WED, 'Run');
   await goTo(app, TUE);
   await goTo(app, THU);
-  const tuesday = score(app, TUE);
   assert.equal(score(app, WED).status, 'external');
-  const m = score(app, MON), sum = (c, ks) => ks.reduce((n, k) => n + c[k], 0);
-  assert.equal(app.call('adherenceInWindow', 14), sum(m, ['od', 'sd', 'vd']) / (sum(m, ['op', 'sp', 'vp']) + sum(tuesday, ['op', 'sp', 'vp'])));
+  assert.ok(score(app, WED).p > 0, 'it had work planned');
+  const days = app.run("pastDays('" + MON + "')", 'pastDays');
+  assert.deepEqual([days[MON].state, days[WED].state, days[WED].owed], ['done', 'excused', 0]);
 });
 
 // ---------- sessions ----------

@@ -450,10 +450,10 @@ test('from Advanced to Build, a locked day keeps only what Build has open, at Bu
 });
 
 // ---------- on screen ----------
-test('Progress says what has joined and what comes next', async () => {
+test('Your stage says what has joined and what comes next', async () => {
   const text = async opts => (await build(opts)).call('buildStepsHtml').replace(/<[^>]+>/g, '|');
   assert.match(await text({ tests: [] }), /Nothing new joins the plan until your landing check is clean/);
-  assert.match(await text({}), /Started: \|Two-foot jumps — new now\|/);
-  assert.match(await text({ inBuild: 0, did: { 6: ['r27'] } }), /Started: \|Two-foot jumps\|.*\|One-leg jumps — next\|/);
+  assert.match(await text({}), /Started: \|Two-foot jumps\| New now\|/);
+  assert.match(await text({ inBuild: 0, did: { 6: ['r27'] } }), /Started: \|Two-foot jumps\|.*\|One-leg jumps\| Next\|/);
   assert.equal(await text({ tests: [], settings2: { tier: 'foundation' } }), '');
 });

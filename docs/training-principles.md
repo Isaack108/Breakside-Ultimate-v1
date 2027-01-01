@@ -641,13 +641,13 @@ A week counts when it is over and:
 
 **A practice** scores as played without a tick, but its warm-up, landings and Nordics count toward the week, and only when ticked. The card says to tick the parts a team's own warm-up covers.
 
-**Sessions** are counted too: days with at least half the accelerations ticked, and days with at least half the landing drills. A landing session also needs its one-leg landing, unless an unclean check has taken those out: two-foot landings alone don't prepare anyone for harder jumps. Build-up runs aren't accelerations. Progress shows both.
+**Sessions** are counted too: days with at least half the accelerations ticked, and days with at least half the landing drills. A landing session also needs its one-leg landing, unless an unclean check has taken those out: two-foot landings alone don't prepare anyone for harder jumps. Build-up runs aren't accelerations. Progress shows both, under *Your stage*.
 
 **Weeks from before this rule** (PR 10) keep the old one, 80% of everything planned.
 
 ## Streak and training score
 
-They show the player how well they follow their own plan. **No rule of the plan reads them,** and every number is tier C. The owner approved counting weeks and the score's four weeks ([decision](decisions.md#the-streak-counts-weeks-and-the-score-covers-four)). `js/engine/streak.js` works them out from the days' scores. Today shows the streak. No screen shows the score until Phase 4's PR 20.
+They show the player how well they follow their own plan. **No rule of the plan reads them,** and every number is tier C. The owner approved counting weeks and the score's four weeks ([decision](decisions.md#the-streak-counts-weeks-and-the-score-covers-four)). `js/engine/streak.js` works them out from the days' scores. Today shows the streak, and Progress shows both.
 
 **What a day expects** is the lifts, speed and Prevention that a [trained week](#trained-weeks) counts, without arm care. Nothing is expected on:
 

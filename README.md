@@ -314,9 +314,18 @@ with a tick for each.
     Past events are in the month they were in.
   - **Add event** adds a tournament, tryout or camp. A name and a first day are enough, and the page shows what the plan does around it.
 
-**Progress** — your lifting log and estimated bests, the landing check and tests, your stage
-and what the next one needs, four weeks of check-ins as charts, missed sessions, and your
-activity log.
+**Progress** shows whether your training is working. Your weeks on plan and your training score come first, and a
+tap on any row opens its page:
+
+- **Training score:** how much of your plan you did in the last four weeks, out of 100, and its line over 12 weeks. It counts
+  lifts, speed and injury prevention. Days you are ill, hurt or away never lower it, once the app knows. It has no target.
+- **Lifts:** the most you could lift once, worked out from the sets you log. Tap a lift for its chart and its last sets.
+- **Tests:** your 10 m sprint and broad jump over time, your last landing check, and when to test.
+- **Your stage:** Foundation, Build or Advanced, and what the next one needs.
+- **Check-ins:** how you felt and how sore you were over four weeks, and your watch's numbers if you type them in.
+- **History:** the last four weeks, day by day, and the training you did outside the plan.
+
+Touch a chart, or use the arrow keys, to read any day on it.
 
 **You** — tap the circle at the top right. It has the first letter of your name once you
 are signed in. A list shows each setting as it is now, and a tap opens it:
@@ -833,12 +842,12 @@ The cycle **restarts at week 1**, with the lifts you were on, after any of:
 - two full Monday-to-Sunday weeks without lifting, even if you kept practicing
 - two easy weeks [after your season](#after-your-season)
 
-If you trained somewhere else, log it by hand in Progress. It counts as
+If you trained somewhere else, log it by hand in Progress → *History*. It counts as
 lifting only on a day the plan had a lift.
 
 Log your sets, inside the lift, on Today or on its day in Plan, so you can check the cycle is working: once your lifts follow it, week 3
 should be heavier than week 1 at the same effort. If it isn't, your weights aren't going up, and
-Progress shows you that.
+Progress → *Lifts* shows you that.
 
 ## Lighter weeks
 
@@ -920,9 +929,9 @@ consequences of a missed day:
 - Its lifts, speed and injury prevention count as not done when the app decides whether the week
   was a [trained one](#foundation-build-and-advanced).
 
-An activity logged that day (Progress → *Activity Log*) means the day no longer counts as
-missed: the session happened and just was not ticked. If the type
-says lift, weights, strength or gym and the plan had lifts that day, your lifting cycle moves
+An activity logged that day (Progress → *History*) means the day no longer counts as
+missed: the session happened and just was not ticked. If you
+log it as a lift and the plan had lifts that day, your lifting cycle moves
 on and those lifts stop counting against your week.
 
 The last **13 days** are scored (the checklist is stored per real date). Nothing
@@ -970,7 +979,7 @@ toward the week only when ticked.
 At most one joins each week, once you have done the ones before it, and none in the five days
 before a tournament. Work you haven't done for six weeks starts over. A step your limits rule
 out is passed over, without bringing the next one forward, and nothing
-new joins in a week when you change a limit on your legs. Progress shows what has joined and what is next.
+new joins in a week when you change a limit on your legs. Progress → *Your stage* shows what has joined and what is next.
 
 **The jumps** come up to two days a week, at least 48 hours apart: on the speed day, and on a
 field day without a lift. They follow two landing drills and come before any sprints. With the
@@ -989,7 +998,7 @@ nothing new joins the plan until that is clean and you have done four landing se
 only if you have trained like this for years. If an earlier version's override put you in
 Advanced, you are now in Build, and your weeks there count.
 
-**Going back** is in Progress: *Return to Build* or *Return to Foundation*. Harder work
+**Going back** is in Progress, under *Your stage*: *Return to Build* or *Return to Foundation*. Harder work
 leaves the plan at once, except what you have ticked. Coming up again needs a new clean check. Your trained weeks still count.
 
 ### Two short speed days
@@ -1025,7 +1034,7 @@ aren't owed later, and your first ones never come in the five days before a tour
 
 ## Landing check and tests
 
-Progress → *Landing check and tests*. They open after four trained weeks with sprints and
+Progress → *Tests*. They open after four trained weeks with sprints and
 landings, and Today says when it is a good day: a speed day at full size. Do them after your
 warm-up, in place of that day's sprints, jumps and landing drills, and tick those.
 
@@ -1046,13 +1055,14 @@ higher than 15 cm onto each leg. Use something sturdy and measure it. A stair is
 progress and unlock nothing. Changes under about 5% are probably noise. The broad jump opens
 once your landing check is clean. Repeat everything when the season changes, or every 16 weeks.
 
-**The form stays closed, and says why:** on a Lighter, Easy or sore-spot day, while you ease
+**The tests stay closed, and say why:** once something hurts, on a Lighter, Easy or sore-spot day, while you ease
 back, with a limit on your legs, on or next to a hard practice or game, and from 7 days before
-a tournament until you have recovered from it.
+a tournament until you have recovered from it. A landing that wasn't clean can still be logged after something hurts.
 
 ## Logging other training
 
-To record training outside the plan, use Progress → *Activity Log*. The app doesn't connect to
+To record training outside the plan, open Progress → *History* and tap *Add an activity*. Say whether it was Ultimate, a lift,
+a run or something else, how long it took and, if you like, your heart rate. Tap the cross beside one to delete it. The app doesn't connect to
 Strava or a watch.
 
 ---

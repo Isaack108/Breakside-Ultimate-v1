@@ -19,6 +19,6 @@ export function wireWhys(el){
   $$('[data-why]', el).forEach(b=>{ b.onclick = ()=>{
     const { why } = b.dataset, sheet = $('#why-sheet');
     sheet.firstElementChild.innerHTML = whySheetHtml(why);
-    openSheet(sheet, ()=>$('[data-why="' + why + '"]'), ()=>{});
+    openSheet(sheet, ()=>$('[data-why="' + why + '"]', el), ()=>{});   // another screen can have the same one
   }; });
 }
