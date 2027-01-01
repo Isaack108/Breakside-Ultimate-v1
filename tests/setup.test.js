@@ -16,7 +16,7 @@ const at = app => app.run('stepNow()', 'stepNow');
 const back = async app => { app.run('goBack()', 'openStep'); await app.call('renderSetup'); };
 const week = (app, days) => app.run('keep({ week: ' + JSON.stringify(days) + ' })', 'isSettingUp');
 const TUE_SUN = { Tuesday: { kind: 'practice', level: 3 }, Sunday: { kind: 'game', level: 4 } };
-const ANSWERS = { age: 'confirmAdult', name: '()=>saveName("Sam")', goal: '()=>chooseGoal("regular")', equipment: '()=>changeEquipment("gym")', week: '()=>fillWeeks(weekNow(), WEEKS_FILLED)', season: 'askSeasonLater', watch: '()=>chooseWatch("garmin")' };
+const ANSWERS = { age: 'confirmAdult', name: '()=>saveName("Sam")', goal: '()=>chooseGoal("regular")', equipment: '()=>changeEquipment("gym")', week: 'keepWeek', season: 'askSeasonLater', watch: '()=>chooseWatch("garmin")' };
 async function answerUntil(app, last, answers = {}){
   while(at(app) !== last) await give(app, answers[at(app)] || ANSWERS[at(app)]);
 }
@@ -89,6 +89,19 @@ test('No to 18 saves nothing and cannot be passed by closing the app', async () 
   await finish(app);
   assert.equal(settingsOf(app).setupDone, undefined);
   assert.equal(at(app), 'welcome');
+});
+
+test('a Yes that is taken back takes the name with it, and never makes someone a player', async () => {
+  const app = await open();
+  week(app, TUE_SUN);
+  await answerUntil(app, 'season');
+  await app.call('() => giveAnswer && notAdult(true)');
+  assert.deepEqual([settingsOf(app).adult, settingsOf(app).name], [false, '']);
+  const again = await open({}, { storage: app.storage });
+  assert.equal(planNow(again).trains, false);
+  await finish(again);
+  assert.equal(settingsOf(again).setupDone, undefined);
+  assert.doesNotMatch(app.run('SETUP_PAGES["not-yet"].html()', 'setupHeadHtml'), /nothing was saved/);
 });
 
 test('an answer that was not given stays on the question', async () => {
@@ -238,6 +251,51 @@ test('an account with training keeps its dates', async () => {
   app.setClock('2026-03-12T09:00');
   await app.historyArrives('server');
   assert.deepEqual([settingsOf(app).foundationStart, app.storage.get('husky_progressionStart'), app.get('scoresFrom')], [was, '2026-03-11', '']);
+});
+test('opening a setup left at Ready saves nothing over an account that trained meanwhile', async () => {
+  const app = await open(LINKED);
+  week(app, TUE_SUN);
+  await answerUntil(app, 'ready', { equipment: '()=>changeEquipment("dumbbells")' });
+  const later = await open({}, { storage: new Map(app.storage), now: '2026-04-15T09:00' });
+  assert.equal(at(later), 'ready');
+  const before = [JSON.stringify(settingsOf(later)), later.storage.get('husky__outbox')];
+  await later.call('firstWeek');
+  assert.deepEqual([JSON.stringify(settingsOf(later)), later.storage.get('husky__outbox')], before);
+  // Finishing all the same, before the server answers: the account's goal and its time without a gym stay as they were.
+  await finish(later);
+  later.storage.set('husky_check:2026-03-20', '["x"]');
+  await later.call('reloadAllState');
+  const s = settingsOf(later);
+  await later.historyArrives('server');
+  for(const k of ['goalPicks', 'equipment', 'foundationStart', 'plansSince']) assert.deepEqual(settingsOf(later)[k], s[k], k);
+});
+test('a goal and equipment changed in You before the server answers stay', async () => {
+  const app = await open(LINKED);
+  await through(app, { goal: '()=>chooseGoal("light")' });
+  app.setClock('2026-03-13T09:00');
+  await app.noticeNewDay();
+  await app.call('chooseGoal', 'regular');
+  await app.call('changeEquipment', 'none');
+  await app.historyArrives('server');
+  const s = settingsOf(app);
+  assert.deepEqual([s.goalPicks, s.equipment.has, s.equipment.since, s.foundationStart], [[{ from: '2026-03-09', goal: 'light' }, { from: '2026-03-16', goal: 'regular' }], 'none', '2026-03-13', '2026-03-11']);
+});
+const GAME = { level: 4, kind: 'game', off: false };
+test('games from another device are never cleared, whether they come before or after the answer', async () => {
+  const app = await open(TRAINED);
+  await answerUntil(app, 'week');
+  await arrives(app, { 'daystatus2:2026-03-12': GAME, 'daystatus2:2026-03-22': GAME });
+  assert.deepEqual(planNow(app).steps.slice(planNow(app).steps.indexOf(at(app))), ['equipment', 'season', 'watch'], 'it goes on without the week. A full gym is saved as nothing, so it asks again');
+  assert.deepEqual(playsOn(app), ['2026-03-12 game4', '2026-03-22 game4']);
+
+  const late = await open(TRAINED);
+  week(late, { Tuesday: { kind: 'practice', level: 3 } });
+  await answerUntil(late, 'season');
+  await arrives(late, { 'daystatus2:2026-03-12': GAME });
+  await back(late);
+  week(late, { Monday: { kind: 'practice', level: 3 } });
+  await give(late, ANSWERS.week);
+  assert.deepEqual(playsOn(late).slice(0, 3), ['2026-03-12 game4', '2026-03-16 practice3', '2026-03-23 practice3'], 'and the Tuesdays filled here are gone');
 });
 test('a goal chosen before the server answers still counts this week', async () => {
   const app = await open(LINKED);

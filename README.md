@@ -209,6 +209,7 @@ you can close the app halfway and come back.
 
 - **Already have an account?** Tap **I already have an account** on the first screen. Your training comes back, and you
   are asked only what is missing.
+- **Have a backup?** Tap **Restore from file** on the first screen.
 - **Used the app before it had these questions?** It asks what it doesn't know yet, once. Your training stays as it is.
 
 ## Finding your way

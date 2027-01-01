@@ -1244,6 +1244,12 @@ check('setup: what is typed stays while an account answers, and a wrong season i
   for(const b of ['#setup-next', '#goal-light', '#equipment-none', '#setup-next']){ await page.click(b); await settle(page); await sleep(400); }
   await page.fill('#setup-start', '2026-05-24'); await page.fill('#setup-end', '2026-03-28'); await page.click('#setup-next'); await settle(page); is(await asked(page), 'When is your season?', 'the question'); is(await page.inputValue('#setup-start'), '2026-05-24', 'the first day');
 });
+check('setup: a backup restored on Welcome brings the training back, and asks only what is missing', { seed: NEW }, async page => {
+  const keys = { 'check:2026-03-09': '["x"]', settings2: JSON.stringify({ tier: 'foundation', foundationStart: '2026-01-05', adult: true, name: 'Sam' }), progressionStart: '2026-01-05' };
+  await page.setInputFiles('#setup-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'husky-pipeline', version: 1, keys })) });
+  await page.click('#hp-choice-foot .save'); await settle(page); await page.waitForSelector('.setup-note'); is(await asked(page), GOAL, 'the question'); is(await page.textContent('.path-count'), '1 of 5', 'how many there are');
+  await page.click('#goal-competitive'); await settle(page); await sleep(400); is(await asked(page), KIT, 'the question after their own goal');
+});
 check('the name in You shows in its row and in the circle, and emptying it takes it away', {}, async page => {
   await mine(page, 'name'); await page.fill('#you-name', '  Sam  '); await page.click('#name-save'); await settle(page); is(await page.textContent('#you-button').then(t => t.trim()[0]), 'S', 'the circle');
   await page.click('#back'); await settle(page); is(await page.textContent('[data-value="name"]'), 'Sam', 'the row'); await page.click('#you-name'); await settle(page); await page.fill('#you-name', ''); await page.click('#name-save'); await settle(page);

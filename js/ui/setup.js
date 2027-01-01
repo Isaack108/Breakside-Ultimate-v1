@@ -1,9 +1,9 @@
 // First-run setup: one question a screen, before there is a Today. A tap on an answer saves it and moves on. What is asked
 // comes from engine/setup.js, and panels.js keeps each question in the phone's history.
 import { GAME_LEVELS, ORDERED_DAYS, TRAINABLE } from '../data.js';
-import { addDays, esc, mondayOf } from '../util.js';
+import { addDays, dayOfWeekName, esc, mondayOf } from '../util.js';
 import { deletionRecord, deleteDeviceData } from '../storage/account.js';
-import { exportBackup } from '../storage/backup.js';
+import { exportBackup, importBackup } from '../storage/backup.js';
 import { hasClaudeStorage, metaGet, metaSet } from '../storage/local.js';
 import { settings, todayStr } from '../storage/state.js';
 import { Sync, syncFail, syncLinked, syncSignIn } from '../storage/sync.js';
@@ -12,7 +12,7 @@ import { chooseGoal } from '../engine/goals.js';
 import { changeEquipment } from '../engine/lifting.js';
 import { askSeasonLater, saveSeasons, seasonProblem, seasonsGiven } from '../engine/season.js';
 import {
-  alreadyTrains, confirmAdult, finishSetup, NAME_LETTERS, playerName, saveName, setupDue, startUncounted, stepsFor, tidyAnswers
+  alreadyTrains, confirmAdult, finishSetup, hasPlays, NAME_LETTERS, notAdult, playerName, previewStart, saveName, setupDue, startUncounted, stepsFor
 } from '../engine/setup.js';
 import { annotateRows, loadWeekData } from '../engine/week.js';
 import { FIRST_LEVEL, LEAST_LEVEL } from './day-state.js';
@@ -31,7 +31,7 @@ import { weekDayHtml } from './week.js';
 const WEEKS_FILLED = 8;   // after this one
 const LONG_NAME = 14;   // letters that fit in the largest title
 // What this device knows of a setup under way, or null. `steps` are the screens, which stay the same while it lasts, and `at`
-// is where the player is. `said` are the questions answered, `week` the days as they were tapped, `season` the one added here,
+// is where the player is. `said` are the questions answered, `week` the days as they were tapped, `filled` the dates they went on, `season` the one added here,
 // and `linked` whether an account was linked. `signing` is a sign-in that may reload the page.
 let plan = null;
 const keep = more => { plan = Object.assign({}, plan, more); metaSet('setup', plan); };
@@ -75,6 +75,8 @@ export async function setupAgain(){
     if(!plan.trains) return;
     // Their questions so far stay, for Back. Those to come may have been answered.
     const here = plan.steps.slice(0, plan.steps.indexOf(plan.at) + 1), left = await stepsFor(true);
+    // Their games have just come in, so *When do you play?* would only ask what the plan knows.
+    if(plan.at === 'week' && !plan.filled && left.indexOf('week') < 0){ await begin(); clearPlace(); return; }
     keep({ steps: plan.steps.filter(s=>here.indexOf(s) >= 0 || left.indexOf(s) >= 0) });
     return;
   }
@@ -157,6 +159,15 @@ function setDay(day, to){
   return renderSetup();
 }
 
+// Someone who already trains loses only what was filled in here: a game from another device stays.
+async function keepWeek(){
+  if(plan.trains && !plan.filled && await hasPlays()) return;
+  const ours = plan.filled || [], dates = [];
+  for(let d = todayStr; d <= addDays(mondayOf(todayStr), 7 * WEEKS_FILLED + 6); d = addDays(d, 1)) if(weekNow()[dayOfWeekName(d)]) dates.push(d);
+  keep({ filled: ours.concat(dates) });
+  await fillWeeks(weekNow(), WEEKS_FILLED, plan.trains ? date=>ours.indexOf(date) >= 0 : true, ()=>!!plan && stepNow() === 'week');
+}
+
 const addedSeason = () => plan.season || { start: '', end: '' };
 // The seasons without the one added here, which another answer replaces.
 const otherSeasons = () => seasonsGiven().filter(s=>!plan.season || s.start !== plan.season.start || s.end !== plan.season.end);
@@ -176,7 +187,7 @@ async function noSeason(){
 
 // The seven days from today on, and the first with something to do. On a Friday most of this week is over.
 async function firstWeek(){
-  await tidyAnswers();
+  await previewStart();
   const days = [];
   for(const monday of [mondayOf(todayStr), addDays(mondayOf(todayStr), 7)]){
     const { week, rowsByDate } = await loadWeekData(monday);
@@ -191,22 +202,29 @@ const SETUP_PAGES = {
   welcome: {
     html: ()=> '<div class="setup-open"><img src="brand/logo.svg" alt="Breakside">' + setupTitle('Train for ultimate, planned around your games.') +
       leadLine('A few short questions first. You can change every answer later.') + '</div>' +
-      dockHtml(setupButton('setup-start-now', 'Get started', 'main') + '<div class="player-ways" id="setup-account">' + accountLineHtml() + '</div>'),
-    wire(){ onTap('setup-start-now', e=>giveAnswer(e, ()=>{})); paintSetupAccount(); }
+      dockHtml(setupButton('setup-start-now', 'Get started', 'main') + '<div class="player-ways" id="setup-account">' + accountLineHtml() + '</div>' +
+        '<div class="player-ways"><button type="button" class="link" id="setup-restore">Restore from file</button><input type="file" id="setup-file" aria-label="Backup file" accept="application/json,.json" hidden></div>'),
+    wire(){
+      onTap('setup-start-now', e=>giveAnswer(e, ()=>{}));
+      paintSetupAccount();
+      const file = $('#setup-file');
+      onTap('setup-restore', ()=>file.click());
+      file.onchange = ()=>{ const f = file.files && file.files[0]; if(f) importBackup(f); file.value = ''; };
+    }
   },
   age: {
     html: ()=> setupTitle('Are you 18 or older?') + leadLine('The training is made for adults.') +
-      '<div class="choices stack" role="group" aria-labelledby="setup-title">' + answerButton('id="setup-adult"', isAnswered('age'), 'Yes, I am 18 or older') + answerButton('id="setup-under"', false, 'No') + '</div>',
+      '<div class="choices stack" role="group" aria-labelledby="setup-title">' + answerButton('id="setup-adult"', settings.adult === true, 'Yes, I am 18 or older') + answerButton('id="setup-under"', false, 'No') + '</div>',
     wire(){
       onTap('setup-adult', e=>giveAnswer(e, confirmAdult));
-      onTap('setup-under', e=>{ ignoreNextTap(e); openStep(NOT_YET); });
+      onTap('setup-under', async e=>{ ignoreNextTap(e); await notAdult(!plan.trains); openStep(NOT_YET); });
     }
   },
   // Nobody is locked out of what they have saved, or of an account they have just made.
   [NOT_YET]: {
     html(){
       const account = Sync.user || syncLinked() || deletionRecord();
-      return setupTitle('Breakside is for adults') + leadLine('The training was made for players who are 18 or older, and hasn\'t been checked for anyone younger. So Breakside stops here' + (plan.trains || account ? '.' : ', and nothing was saved.')) +
+      return setupTitle('Breakside is for adults') + leadLine('The training was made for players who are 18 or older, and hasn\'t been checked for anyone younger. So Breakside stops here' + (plan.trains || account || isAnswered('age') ? '.' : ', and nothing was saved.')) +
         '<p>For training that suits your age, ask your coach or a physio. We would love to see you back at 18.</p>' +
         '<button type="button" class="link" id="setup-mistake">I tapped that by mistake</button>' +
         (plan.trains ? '<section class="list"><h3 class="heading">Your training so far</h3><p>It is yours. Download a copy, or delete it.</p><div class="acts">' + setupButton('setup-backup', 'Download backup') +
@@ -261,7 +279,7 @@ const SETUP_PAGES = {
         $$('[data-kind]', box).forEach(b=>{ b.onclick = ()=>{ if(b.dataset.kind !== weekNow()[day].kind) setDay(day, { kind: b.dataset.kind, level: FIRST_LEVEL[b.dataset.kind] }); }; });
         $$('[data-level]', box).forEach(b=>{ b.onclick = ()=>setDay(day, { kind: weekNow()[day].kind, level: Number(b.dataset.level) }); });
       });
-      onTap('setup-next', e=>giveAnswer(e, ()=>fillWeeks(weekNow(), WEEKS_FILLED)));
+      onTap('setup-next', e=>giveAnswer(e, keepWeek));
     }
   },
   season: {

@@ -20,6 +20,8 @@ Decided 2027-01-01, in Phase 4's twenty-third pull request ([plan](plans/phase-4
 - **No to 18 stops the app, for people who already use it too.** They can still take their data with them or delete it, and sign out of or delete an account. Going back is possible, because a tap can be a mistake.
 - **People who already train are asked only what is missing,** once: 18 or older and a name always, and a goal, equipment, week, season or watch if they never said.
 - **An account that has been through setup ends it.** Games tapped in setup don't count as training, so signing in never asks which copy to keep because of them.
+- **Nothing on a signed-in phone is put right before the server has answered.** Only then is it known whether the account is empty. Games that arrive from another device are never cleared by setup.
+- **Welcome also has *Restore from file*,** which the screen map didn't ask for. Someone moving to a new phone without an account would otherwise answer everything first, and the file would then replace the answers.
 - **The name is only for greeting.** It is optional, up to 30 letters, and can be changed or removed in *You*. Its first letter is in the circle at the top right.
 
 ### The library opens in place, and the guide is a list of topics

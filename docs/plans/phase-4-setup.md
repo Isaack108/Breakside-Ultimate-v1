@@ -135,3 +135,17 @@ A fresh reviewer checked the first version. It confirmed what the version before
 | Should | Someone who trains but never set a game wasn't asked when they play | They are |
 | Should | *Not sure* on the goal would have changed the goal of someone who has one | It isn't shown to them |
 | Should | The backup reminder could open over setup; practices could have made a first week in-season | Neither |
+
+
+## The change's review
+
+A fresh reviewer checked the finished change and ran it. Two things affected players, both signed in on a device that was behind the server:
+
+- **Games from another device could be cleared** by *No fixed days*, or by going back to *Your week*. Setup now clears only what it filled in itself, and drops the question when games arrive while it is open.
+- **Opening a setup left at *Ready* saved over the account's goal and equipment.** Nothing is put right now until the server has confirmed that the account is empty.
+
+Also fixed: *No* after a *Yes* takes the answer and the name back, Welcome has *Restore from file*, filling the week stops if data from an account comes in between, and someone with only a schedule entered before there was a setup is still asked which copy to keep.
+
+**Worth knowing:** a new player who starts with two practices and a game in their first week, before a season, now gets an off-season week. Before, the practices made it in-season.
+
+The design critic saw full-page pictures, so it missed that the buttons stay at the bottom of the screen. From its list: a smaller title on Welcome, *Not sure?* at the bottom, and the week now says that a light practice is called a pickup day.

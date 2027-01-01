@@ -25,6 +25,14 @@ export async function confirmAdult(){
   await saveSettings();
 }
 
+// A Yes that is taken back. Of a new player the name goes too.
+export async function notAdult(isNew){
+  if(!settings.adult) return;
+  settings.adult = false;
+  if(isNew) settings.name = '';
+  await saveSettings();
+}
+
 // ---------- who is asked what ----------
 // Anything trained or logged before a day.
 function trainedBefore(end){
@@ -32,7 +40,7 @@ function trainedBefore(end){
     [compliance, overloadLog].some(log=>Object.keys(log).some(date=>date < end)) || tests.concat(activities).some(x=>x.date < end);
 }
 // Whether a game or a practice is set on any day, past or to come.
-async function hasPlays(){
+export async function hasPlays(){
   for(const k of allLocalKeys()){
     if(k.indexOf('daystatus2:') !== 0) continue;
     const saved = await storageAPI.get(k);
@@ -42,7 +50,7 @@ async function hasPlays(){
 }
 // Settings alone don't make someone a player, and nor do games once the age is answered: those can be from a setup that was
 // left halfway, here or on another device.
-export const alreadyTrains = async () => trainedBefore(UNFINISHED) || events.length > 0 || (!settings.adult && await hasPlays());
+export const alreadyTrains = async () => trainedBefore(UNFINISHED) || events.length > 0 || (!('adult' in settings) && await hasPlays());
 
 const SETUP_ASKS = ['age', 'name', 'goal', 'equipment', 'week', 'season', 'watch'];
 // The screens for this player, in order: all of them for a new one, and only what is missing for one who trains.
@@ -60,24 +68,33 @@ export async function stepsFor(trains){
 export function startUncounted(isNew){
   setScoresFrom(isNew ? UNFINISHED : isDate(metaGet('newFrom', null)) ? metaGet('newFrom', null) : '');
 }
-// A wrong tap the day before leaves no trace: no goal to climb up to, no time without a gym, no season that held this week.
-export async function tidyAnswers(){
-  const monday = mondayOf(todayStr), goal = (nextGoal() || { goal: goalOn(monday) }).goal, { has } = equipmentEntry();
-  settings.goalPicks = goal === GOALS[0].key ? [] : [{ from: monday, goal }];
+// Makes a day the first one. A wrong tap the day before leaves no trace: no goal to climb up to, no time without a gym, no
+// season that held this week. What was changed in You since then stays.
+async function startCounting(from){
+  const monday = mondayOf(from), isToday = from === todayStr, next = isToday && nextGoal(), goal = next ? next.goal : goalOn(monday), kit = settings.equipment, { has } = equipmentEntry();
+  settings.goalPicks = (goal === GOALS[0].key ? [] : [{ from: monday, goal }]).concat(isToday ? [] : (settings.goalPicks || []).filter(x=>x.from > monday));
   settings.goalSteps = null;
-  settings.equipment = has === 'gym' ? null : { has, since: todayStr, was: null, gone: todayStr, before: null };
+  if(!isObj(kit) || !(kit.since > from)) settings.equipment = has === 'gym' ? null : { has, since: from, was: null, gone: from, before: null };
   settings.seasonHeld = null;
   settings.postWeeks = null;
   // Season dates and events decide from the first week on. Counting practices was for weeks before players gave dates.
   settings.seasonsSince = addDays(monday, -7);
+  settings.foundationStart = from;
+  settings.plansSince = from;
   await saveSettings();
+  await saveProgressionStart(from);
   await notePostWeeks();
   await noteGoalSteps();
 }
+// For the week that *Ready* shows. Until the server has confirmed that the account is empty, nothing is put right: the account
+// may have years of training, and what is saved here would replace it.
+export async function previewStart(){
+  if(historyMode() === 'save') await startCounting(todayStr);
+}
 export async function finishSetup(isNew){
   settings.setupDone = todayStr;
-  if(!isNew){ await saveSettings(); return; }
-  await tidyAnswers();
+  await saveSettings();
+  if(!isNew) return;
   metaSet('newFrom', todayStr);
   startUncounted(false);
   await settleStart();
@@ -87,12 +104,7 @@ export async function finishSetup(isNew){
 export async function settleStart(){
   const from = metaGet('newFrom', null);
   if(!isDate(from) || historyMode() !== 'save') return;
-  if(!trainedBefore(from)){
-    settings.foundationStart = from;
-    settings.plansSince = from;
-    await saveSettings();
-    await saveProgressionStart(from);
-  }
+  if(!trainedBefore(from)) await startCounting(from);
   metaSet('newFrom', null);
   setScoresFrom('');
 }

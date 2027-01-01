@@ -146,7 +146,7 @@ One question per screen, large tap targets, and a progress line drawn as a fligh
 
 | # | Screen | What it asks | If skipped |
 |---|---|---|---|
-| 1 | **Welcome** | "Train for ultimate, planned around your games." *Get started*, and a small *I already have an account* | |
+| 1 | **Welcome** | "Train for ultimate, planned around your games." *Get started*, and small: *I already have an account* and *Restore from file* | |
 | 2 | **Age** | "Are you 18 or older?" *Yes* or *No* | Can't be skipped. *No* explains kindly that the training is made for adults, and stops. Nothing is saved |
 | 3 | **Name** | "What should we call you?" First name or nickname | The app greets without a name |
 | 4 | **Goal** | "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds | Regular |

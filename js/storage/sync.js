@@ -15,6 +15,7 @@ import { host } from './host.js';
 import {
   allLocalKeys, hasClaudeStorage, metaGet, metaSet, readsAreStale, replaceLocalData, snapshotLocalData, stashLocalBackup
 } from './local.js';
+import { settings } from './state.js';
 
 export const PROJECT_ID = 'breakside-ultimate-v1';
 // Firebase Hosting serves the app at both addresses, and a player may use either.
@@ -404,8 +405,9 @@ async function linkDevice(user){
     }
     let use = 'device';
     if(Object.keys(cloud).length){
-      // Games and practices alone are what setup asked on a new phone. They mustn't put an account's history up for choice.
-      if(!localHasUserData(false)) use = 'cloud';
+      // Once the age is answered, games and practices alone are what setup asked on a new phone. They mustn't put an account's
+      // history up for choice.
+      if(!localHasUserData(!('adult' in settings))) use = 'cloud';
       else if(changedEntries(toDocs(snapshotLocalData()), cloud).length){
         use = await host.choose('Your cloud account already has training data',
           'This device also has its own saved data. Which copy should this device use?<br><br>' +
