@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 17 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 18 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -78,8 +78,8 @@ One screen or feature per pull request, in this order, following the [build rout
 | 15 | **Change-day sheet** | Done ([plan](plans/phase-4-change-day-sheet.md)). One sheet for no gym, no field, something hurts, time away and the kind of day. The old controls for them go | **Yes** |
 | 16 | **Plan: week and day pages** | Done ([plan](plans/phase-4-week-and-day-pages.md)). Replaces This Week. Day navigation lives here. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
 | 17 | **Plan: month and events** | Done ([plan](plans/phase-4-month-and-events.md)). Replaces the Calendar. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
-| 18 | **Streak and score rules** | The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
-| 19 | **Streak and score on screen** | The count on Today, the week filling in, and the streak celebration | **Yes** |
+| 18 | **Streak and score rules** | Done ([plan](plans/phase-4-streak-and-score-rules.md)). The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
+| 19 | **Streak and score on screen** | The count on Today, the week filling in, and the streak celebration. The rules are in `js/engine/streak.js`, with [two things left to settle](plans/phase-4-streak-and-score-rules.md#left-for-later) | **Yes** |
 | 20 | **Progress** | Trends for lifts, tests, consistency, stage and check-ins | **Yes** |
 | 21 | **You** | Settings, account and data in the new design | **Yes** |
 | 22 | **Library and guide** | The exercise library and *How Breakside works*, rewritten for the new screens | |
@@ -165,7 +165,7 @@ This is a new design, not a reskin.
 
 ### Streaks and training score
 
-They reward following the plan, not training more, so they never push a player to train through pain or illness. **The streak counts weeks on plan, and the score covers the last 4 weeks** ([decision](decisions.md#the-streak-counts-weeks-and-the-score-covers-four)). The exact rules are in the [screen map](specs/screen-map.md#streak-and-training-score).
+They reward following the plan, not training more, so they never push a player to train through pain or illness. **The streak counts weeks on plan, and the score covers the last 4 weeks** ([decision](decisions.md#the-streak-counts-weeks-and-the-score-covers-four)). The exact rules are in [training principles](training-principles.md#streak-and-training-score).
 
 | What happens | Streak and score |
 |---|---|
@@ -174,6 +174,8 @@ They reward following the plan, not training more, so they never push a player t
 | Easy day, even with nothing ticked | Counts as following the plan |
 | Work removed by a check-in or an injury limit | Counts as following the plan: only the work left is expected |
 | Day marked off, such as for illness | Never breaks the streak or lowers the score |
+| Days ill, hurt or away, once the player says so | Never break the streak, and don't pull the score down: it looks further back instead |
+| Skipping something or stopping because it hurt | Counts as following the plan: only what was done that day is expected |
 | Extra work, or training on a rest day | Earns nothing |
 
 - **They are judged against the player's [training goal](research/change-plan.md#training-goals).** Following a Light plan in full earns as much as following a Competitive one.

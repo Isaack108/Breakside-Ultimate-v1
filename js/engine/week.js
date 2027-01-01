@@ -403,6 +403,21 @@ function countDone(dateStr, rows){
   const checked = checklistCache[dateStr] || new Set();
   return rows.reduce((s,r)=> s + (checked.has(r.slotKey) ? 1 : 0), 0);
 }
+// What a day's rows count as in its score (see snapshotCompliance).
+export function dayCounts(d, all){
+  // A practice is the day's work, even one that a taper or recovery window hides.
+  const played = !d.status.isOff && playsOn(d.dateStr);
+  // It scores in full, so what goes around it is left out of the day's own score.
+  const rows = all.filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
+  const easy = isEasyScale(d.readinessScale.scale), isDone = r=>(checklistCache[d.dateStr] || new Set()).has(r.slotKey);
+  // The Prevention an Easy day offers is only there to keep you moving, so it counts neither way.
+  // Nor do arm care, which is unproven, and Build's jumps. The version before it can't count it, and two signed-in
+  // devices that disagree on a score would keep overwriting each other.
+  const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red' && !isJump(r)), prevention = easy ? [] : all.filter(r=>r.color === 'prevention' && r.catKey !== ARM_CARE);
+  return { p: rows.length, d: countDone(d.dateStr, rows), played, easy, op: lifts.length, od: countDone(d.dateStr, lifts), sp: speed.length, sd: countDone(d.dateStr, speed),
+    vp: prevention.length, vd: countDone(d.dateStr, prevention),
+    acc: sessionDone(all, 'acceleration', isDone), land: sessionDone(all, LANDING_CAT, isDone) };
+}
 
 // ---------- week data (shared by the week view and the Today view) ----------
 // Preloads the week plus its flanking days (what lets buffering see across a
@@ -446,21 +461,9 @@ export async function loadWeekData(mondayStr){
   let week = computeCustomWeek(dates);
   let rowsByDate = buildWeekRows(week.days);
   if(mode !== 'wait') week.days.forEach(d=>{
-    // A practice is the day's work, even one that a taper or recovery window hides.
-    const played = !d.status.isOff && playsOn(d.dateStr);
-    // It scores in full, so what goes around it is left out of the day's own score.
-    const all = rowsByDate[d.dateStr] || [], rows = all.filter(r=>!played || AROUND_PRACTICE.indexOf(r.catKey) < 0);
-    const easy = isEasyScale(d.readinessScale.scale), isDone = r=>(checklistCache[d.dateStr] || new Set()).has(r.slotKey);
-    // The Prevention an Easy day offers is only there to keep you moving, so it counts neither way.
-    // Nor do arm care, which is unproven, and Build's jumps. The version before it can't count it, and two signed-in
-    // devices that disagree on a score would keep overwriting each other.
-    const lifts = rows.filter(r=>r.color === 'orange'), speed = all.filter(r=>r.color === 'red' && !isJump(r)), prevention = easy ? [] : all.filter(r=>r.color === 'prevention' && r.catKey !== ARM_CARE);
     // On the previous version an older event's long taper hides a day off, so its score stands.
-    const early = d.status.isOff && (getEventPhase(d.dateStr) || {}).phase === 'taper';
-    if(!(early && compliance[d.dateStr])) snapshotCompliance(d.dateStr, rows.length, countDone(d.dateStr, rows), d.status.isOff, (getEventPhase(d.dateStr) || { phase: d.status.source }).phase,
-      { played, easy, op: lifts.length, od: countDone(d.dateStr, lifts), sp: speed.length, sd: countDone(d.dateStr, speed),
-        vp: prevention.length, vd: countDone(d.dateStr, prevention),
-        acc: sessionDone(all, 'acceleration', isDone), land: sessionDone(all, LANDING_CAT, isDone) });
+    const early = d.status.isOff && (getEventPhase(d.dateStr) || {}).phase === 'taper', { p, d: done, ...counts } = dayCounts(d, rowsByDate[d.dateStr] || []);
+    if(!(early && compliance[d.dateStr])) snapshotCompliance(d.dateStr, p, done, d.status.isOff, (getEventPhase(d.dateStr) || { phase: d.status.source }).phase, counts);
   });
   // Finished days inside the scoring window are frozen exactly as they were
   // scored, so nothing later can rewrite them.

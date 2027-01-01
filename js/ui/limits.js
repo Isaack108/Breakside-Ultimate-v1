@@ -2,7 +2,7 @@
 // also updates plans already frozen for today and later).
 import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort } from '../util.js';
-import { saveSettings, settings, todayStr } from '../storage/state.js';
+import { hurtDays, saveHurt, saveSettings, settings, todayStr } from '../storage/state.js';
 import { BUILD_STEPS, isJumpId, REPEATS } from '../engine/build.js';
 import {
   catsFor, easedAreas, givesArmBack, givesLegsBack, hasAnyLimit, isAdvanced, isBuild, LIMIT_AREAS, LIMIT_LEVELS, limitBlocks, limitHint, limits,
@@ -15,6 +15,7 @@ import { FLYING, isFlying } from '../engine/speed.js';
 import { lacksEquipment } from '../engine/equipment.js';
 import { limitLiveDays } from '../engine/week.js';
 import { renderBank } from './bank.js';
+import { saidHurtToday } from './day-end.js';
 import { $, $$, focusBack, root, toast } from './dom.js';
 import { caution, cautionList, icon, remark } from './icons.js';
 import { activePanel, rerenderActive, sheetClosed, sheetOpened } from './panels.js';
@@ -28,12 +29,20 @@ export function limitsListHtml(){
     .concat(LIMIT_AREAS.filter(a=>L.areas[a.key]).map(a=>a.label + ': ' + (L.areas[a.key] === 'skip' ? 'skip' : 'easier')), L.skipEx.map(findExercise).filter(Boolean).map(ex=>ex.name + ': skip'))
     .filter(Boolean).map(t=>'<li>' + esc(t) + '</li>').join('') + '</ul>';
 }
+// The limits before the first one that saved today as a day that hurt. Back to them the same day, it was a mis-tap.
+let beforeHurt = null;
+const sameAs = L => JSON.stringify([LIMIT_AREAS.map(a=>L.areas[a.key] || ''), L.skipEx]);
 export async function saveLimits(next){
   const wasActive = limitsActive(), before = limits();
   const clean = normalizeLimits(next);
   if(!hasAnyLimit(clean)){ delete clean.since; clean.note = ''; }
   else if(!wasActive || !clean.since) clean.since = todayStr;
-  if(limitsMore(before, clean)) settings.limitsRaisedOn = todayStr;   // see stepWaits in goals.js
+  // See stepWaits in goals.js. For the streak it is the day the player said that something hurts.
+  if(limitsMore(before, clean)){
+    settings.limitsRaisedOn = todayStr;
+    if(!hurtDays.has(todayStr)) beforeHurt = { on: todayStr, was: sameAs(before) };
+    await saveHurt(todayStr, true);
+  } else if(beforeHurt && beforeHurt.on === todayStr && beforeHurt.was === sameAs(clean) && !saidHurtToday()) await saveHurt(todayStr, false);
   settings.limits = clean;
   if(givesLegsBack(before, clean) || givesLegsBack(clean, before)) settings.legLimitsOn = todayStr;   // see openStepsOn in build.js
   // Accelerations come back before any other hard work on the legs does (see time-away.js). A limit undone the day it was set was a mis-tap.

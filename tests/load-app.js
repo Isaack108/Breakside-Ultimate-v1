@@ -15,6 +15,8 @@ if(!vm.SourceTextModule) throw new Error('Run the tests with "npm test": they ne
 
 const JS = path.join(__dirname, '..', 'js');
 const ENTRY = path.join(JS, 'app.js');
+// Rules that no screen uses yet, so js/app.js doesn't reach them. tests/modules.test.js checks the list.
+const NOT_USED_YET = ['engine/streak.js'].map(f => path.join(JS, f));
 const STARTUP = '(async function init(){';
 
 // Every module reachable from js/app.js: file path -> source with the test line added.
@@ -37,15 +39,16 @@ function readModule(file){
   sources.set(file, '__test.reach[' + JSON.stringify(file) + '] = code => eval(code); ' + js);
   for(const m of js.matchAll(/^(?:import|\}) .*from '(\..*?)';$/gm)) readModule(path.resolve(path.dirname(file), m[1]));
 }
-readModule(ENTRY);
+[ENTRY, ...NOT_USED_YET].forEach(readModule);
 
 // Loads a fresh copy of every module into one test's context and runs them.
 async function runApp(context){
   const modules = new Map();
   for(const [file, source] of sources) modules.set(file, new vm.SourceTextModule(source, { context, identifier: file }));
-  const entry = modules.get(ENTRY);
-  await entry.link((specifier, from) => modules.get(path.resolve(path.dirname(from.identifier), specifier)));
-  await entry.evaluate();
+  for(const file of [ENTRY, ...NOT_USED_YET]){
+    await modules.get(file).link((specifier, from) => modules.get(path.resolve(path.dirname(from.identifier), specifier)));
+    await modules.get(file).evaluate();
+  }
 }
 
 // Any property read gives another stand-in; any property can be set.
@@ -251,4 +254,4 @@ function summarize(week){
 // The exercise ids shown on a day, in order.
 const idsOn = (week, date) => week.rowsByDate[date].map(r => r.ex.id).join(' ');
 
-module.exports = { openApp, summarize, idsOn };
+module.exports = { openApp, summarize, idsOn, NOT_USED_YET };

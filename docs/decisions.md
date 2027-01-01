@@ -6,6 +6,22 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### The streak and the score leave out what the player told the app about
+
+Decided 2026-12-31, in Phase 4's eighteenth pull request ([plan](plans/phase-4-streak-and-score-rules.md)), within [the owner's choice of weeks and four weeks](#the-streak-counts-weeks-and-the-score-covers-four). Our judgment. The rules are in [training principles](training-principles.md#streak-and-training-score). No screen shows them until PR 19.
+
+- **Nothing about the streak or the score is saved.** Both are worked out from the days, so a late tick or answer corrects them, and two devices can't disagree for long.
+- **Being ill, hurt or away never costs, once the app knows.** The days before an answer to "What kept you away?" are left out, back to the last training day that was done. So are the days after illness, injury or rest, until the next one.
+- **All five answers count the same for the days before.** If only *I was ill* kept a streak, the app would reward a false answer, and that answer changes what is safe to do.
+- **A check-in with pain or illness, a new limit, and a skip or a stop count as telling the app too.** Each covers the days before and after it. Leaving out an exercise from now on is a limit, even if the player just dislikes it. It may forgive a day missed for another reason, which is better than costing someone who is hurt.
+- **One small tick doesn't end the cover.** Otherwise a hurt player who does a little would be worse off than one who does nothing.
+- **A skip or a stop because it hurt counts as following the plan.** The vision says so, and until now only a limit did that. The day is saved with the player's data, one key a day, and changes no plan. A skip taken back at once removes it only on the device that said it.
+- **Another activity leaves the day out** unless at least half the workout was done, and then only what was done is expected. It earns nothing, and it isn't a missed day.
+- **A practice nobody ticked isn't a missed day,** because the app can't see whether it was played. It isn't a done one either, unless its effort was answered.
+- **A practice in a taper or recovery expects nothing,** unlike in a trained week, because resting around a tournament never breaks a streak.
+- **Days that were left out don't use up the score's four weeks,** and it looks further back instead. With four calendar weeks, two weeks of illness would push two good weeks out and lower the score.
+- **A week with less than six days on record holds the streak,** as it can't be a trained week. So a first week that starts on a Wednesday doesn't count yet.
+
 ### Plan's month is a calendar to read, and each event has its page
 
 Decided 2026-12-31, in Phase 4's seventeenth pull request ([plan](plans/phase-4-month-and-events.md)), from the [screen map](specs/screen-map.md#plan) and the owner's [points 9 to 13](specs/screen-map.md#owner-feedback-to-address). Our judgment. The owner approved it on 2026-12-31.
@@ -168,7 +184,7 @@ Decided 2026-12-29, in Phase 4's twelfth pull request ([plan](plans/phase-4-sess
 - **Work that has to be pain-free is asked about after the tap on *Done*.** "Did anything hurt?" has two answers that look the same. *No, nothing hurt* ticks it. *Yes, something hurt* leaves it unticked. Until now the player had to find the tick box, and could do so without reading the note. *Mark all done* still ticks it, as before.
 - ***Skip today* is new, and only for today.** The exercise stays unticked, and neither the player nor Today's button asks for it again. Skipping from now on changes the plan and could put another exercise in its place on the spot, so it stays in the exercise's own sheet.
 - **Stopping for pain takes the work off Today,** with the advice, *Set limits* and *Carry on*. After a skip or a stop, the day never gets the teal finish, only the plain one. Undoing a skip at once gives it back.
-- **Skips and stops are remembered on that device for the day,** like *Rest today*, and change no plan and no score. A second device still says *Resume*. Set a limit to change both.
+- **Skips and stops are remembered on that device for the day,** like *Rest today*, and change no plan and no score. A second device still says *Resume*. Set a limit to change both. Since PR 18 the day itself is saved, [for the streak](#the-streak-and-the-score-leave-out-what-the-player-told-the-app-about).
 - **On a practice or game day the player ends at the session,** with "Have a good practice". Its list shows only what comes before it, and the work after it opens from its own button.
 - **A reload during the practice stays on that page.** A phone can drop the app while it is in a bag, and it opened the Nordics before the practice was over.
 - **A page that was jumped past comes back at the end.** Work that has to be pain-free doesn't.
@@ -375,7 +391,7 @@ The owner chose both on 2026-12-27. The numbers are our judgment (tier C).
 - **A week is on plan** at 75% of the work it still expected, or with no more than one training day missed and at least one done. The second part is for Light and Regular plans, where one missed session is a large share of the week.
 - **A week with nothing expected holds the streak:** illness, time away or a tournament neither grows nor breaks it.
 - **The app never warns that a streak is at risk.** That would push a tired or hurt player to train.
-- **The score counts the same work a trained week does,** so it moves with the player's stage. Conditioning and throwing don't count toward it, though the warm-ups and arm care on those days do.
+- **The score counts the same work a trained week does,** so it moves with the player's stage. Conditioning, throwing and arm care don't count toward it, though other Prevention on those days does.
 
 ### Players choose a training goal
 

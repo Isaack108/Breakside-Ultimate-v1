@@ -2,7 +2,7 @@
 // ticks, frozen plans and logs, with the functions that load and save each one.
 import { ORDERED_DAYS } from '../data.js';
 import { addDays, dayOfWeekName, isDate, isObj, toISODate } from '../util.js';
-import { dropStravaCopies, hasClaudeStorage, isStravaKey, metaSet, safeParse, storageAPI } from './local.js';
+import { allLocalKeys, dropStravaCopies, hasClaudeStorage, isStravaKey, metaGet, metaSet, safeParse, storageAPI } from './local.js';
 
 // Both move forward when the app is left open past midnight (rollOverToNewDay).
 export let todayDate = new Date();
@@ -15,6 +15,7 @@ export let overridesCache = {};   // dateStr -> { slotKey: exerciseId }
 export let dateStatusCache = {};  // dateStr -> {level, kind, off, removed, lowOn, was, kept, keptWeek, beside, locked} manual per-date settings, persistent (the last four only on a day marked off, see changeDay in engine/week.js)
 export let events = [];           // [{id, name, type, start, end, prepDays, recoveryDays, pointLength, main, taperDays}], see engine/calendar.js
 export let readinessCache = {};   // dateStr -> check-in (see DEFAULT_READINESS)
+export let hurtDays = new Set();   // dateStrs, see saveHurt
 export let compliance = {};       // dateStr -> {p:prescribed, d:done, status, op/od: lift exercises prescribed/done, ...} (see snapshotCompliance)
 export let planCache = {};        // dateStr -> frozen prescription (see freezeDay) or null
 export let overloadLog = {};      // dateStr -> { slotKey: {exId, w, reps, rpe} }
@@ -328,6 +329,18 @@ export async function takeBackReadiness(dateStr){
   const { watchScore, sleep, hrv, restingHr, avgStress, sessionRpe, note } = Object.assign({}, DEFAULT_READINESS, readinessCache[dateStr]);
   readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS, { watchScore, sleep, hrv, restingHr, avgStress, sessionRpe, note });
   await storageAPI.set('readiness:' + dateStr, JSON.stringify(readinessCache[dateStr]));
+}
+// The days something was skipped or stopped because it hurt, or a limit was set (see engine/streak.js). Each is a key of its own: in the
+// check-in, a skip on a device with no signal could undo an ill or pain check-in from another one, and in a list of all
+// of them, two devices could lose a day.
+export function loadHurtDays(){ hurtDays = new Set(allLocalKeys().filter(k=>k.indexOf('hurt:') === 0).map(k=>k.slice(5)).filter(isDate)); }
+export async function saveHurt(dateStr, on){
+  if(hurtDays.has(dateStr) === on) return;
+  // Only the device that said it takes it back: another one may have meant it.
+  if(!on && metaGet('hurtFrom', null) !== dateStr) return;
+  metaSet('hurtFrom', on ? dateStr : null);
+  if(on){ hurtDays.add(dateStr); await storageAPI.set('hurt:' + dateStr, 'true'); }
+  else { hurtDays.delete(dateStr); await storageAPI.remove('hurt:' + dateStr); }
 }
 export async function clearReadiness(dateStr){
   readinessCache[dateStr] = Object.assign({}, DEFAULT_READINESS);
