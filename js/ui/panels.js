@@ -60,8 +60,8 @@ function paintPlace(){
   const now = screenOf(activePanel()), dated = pages.filter(p=>p.on).pop();
   setDayViewDate(dayOnPage() || todayStr);
   // The week below is the one of the day that is open, and so is the month. Opened from Progress, a day leaves Plan as it was.
-  if(dated && tab === 'plan') setWeekAnchor(mondayOf(dated.on));
-  if(dated && tab === 'plan' && planView === 'month') setCalMonthAnchor(monthOf(dated.on));
+  if(dated && tab !== 'progress') setWeekAnchor(mondayOf(dated.on));
+  if(dated && tab !== 'progress' && planView === 'month') setCalMonthAnchor(monthOf(dated.on));
   $$('.tab').forEach(t=>{
     const on = t.dataset.tab === tab;
     if(on && !t.classList.contains('active')) moveInto($('#tab-mark'), t);
