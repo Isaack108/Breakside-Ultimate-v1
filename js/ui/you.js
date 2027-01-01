@@ -7,22 +7,23 @@ import { hasClaudeStorage } from '../storage/local.js';
 import { EQUIPMENT, equipmentEntry } from '../engine/equipment.js';
 import { goalOn, GOALS, nextGoal } from '../engine/goals.js';
 import { hasAdvancedLifts, liftingStep, onBarbells } from '../engine/lifting.js';
-import { limits, limitsActive } from '../engine/limits.js';
+import { limitsActive } from '../engine/limits.js';
 import { seasonNow } from '../engine/season.js';
 import { renderBank } from './bank.js';
-import { $, $$, toast } from './dom.js';
+import { $, $$ } from './dom.js';
 import { equipmentSectionHtml, wireEquipmentSection } from './equipment.js';
 import { buzzCardHtml, canBuzz, wantsBuzz, wireBuzzCard } from './haptics.js';
 import { restSoundHtml, restSoundWords, wireRestSound } from './rest-sound.js';
 import { icon } from './icons.js';
 import { liftingStepsHtml, wireBarbells } from './lifting.js';
-import { limitCount, limitsListHtml } from './limits.js';
+import { limitCount } from './limits.js';
 import { watch } from './motion.js';
 import { openPage } from './panels.js';
 import { phaseName, seasonSectionHtml, wireSeasonSection } from './season.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
-import { renderSyncCard, syncWords } from './sync-card.js';
+import { accountHtml, backupHtml, backupWords, renderSyncCard, syncWords, wireBackup } from './sync-card.js';
 import { goalSectionHtml, wireGoalSection } from './training-goal.js';
+import { leadHtml, wireWhys } from './why.js';
 import { watchPageHtml, watchValue, wireWatchPage } from './watch-names.js';
 import { renderDays } from './week.js';
 
@@ -34,42 +35,34 @@ function goalValue(){
 }
 const limitsValue = () => limitsActive() ? limitCount() + ' set' : 'None';
 
-function restDayHtml(){
-  return '<div class="hp-ref-card">' +
-    '<p>Every week keeps one day free of training. Auto picks the day that fits around your games best, usually one wedged between hard sessions. A game or practice always takes priority over a chosen rest day, so you can still play any day: the rest day moves for that week.</p>' +
-    '<div class="hp-field" style="margin-bottom:0"><label for="hp-rest-day">Preferred rest day</label>' +
-      '<select id="hp-rest-day">' + ['auto'].concat(ORDERED_DAYS).map(k=>
-        '<option value="' + k + '"' + ((settings.restDay || 'auto') === k ? ' selected' : '') + '>' + (k === 'auto' ? 'Auto' : k) + '</option>').join('') +
-      '</select></div></div>';
-}
+// ---------- the small pages ----------
+const restDay = () => settings.restDay || 'auto';
+const restDayHtml = () => leadHtml('rest', 'One day a week stays free of training. A game or practice always comes first.', 'How the rest day is picked', [
+    'Auto picks the day that fits around your games best, usually one wedged between hard sessions.',
+    'You can still play on any day. When a game or practice is on your rest day, the rest day moves for that week.']) +
+  '<div class="choices days" role="group" aria-label="Rest day">' + ['auto'].concat(ORDERED_DAYS).map(k=>'<button type="button" class="choice" id="rest-' + k + '" data-rest-day="' + k + '" aria-pressed="' + (restDay() === k) + '"' +
+    '>' + (k === 'auto' ? 'Auto' : k.slice(0, 3) + '<span class="sr-only">' + k.slice(3) + '</span>') + '</button>').join('') + '</div>';
 function wireRestDay(el){
-  $('#hp-rest-day', el).onchange = async (e)=>{
-    settings.restDay = e.target.value;
+  $$('[data-rest-day]', el).forEach(b=>{ b.onclick = async ()=>{
+    settings.restDay = b.dataset.restDay;
     await saveSettings();
-    toast(settings.restDay === 'auto' ? 'Rest day: picked automatically each week.' : 'Rest day: ' + settings.restDay + ', unless a game is on it.', 'success');
-    renderDays();
-  };
+    again('rest');
+  }; });
 }
-function limitsHtml(){
-  return '<div class="hp-ref-card">' +
-    '<p>Hurt something? Mark what hurts rather than the diagnosis. Each area (top-speed sprinting, jumping, running, the main lifts, pulling and grip, throwing, catching) can be Full, Easier or Skip, and single exercises can be skipped by name. The plan works around it from today on.</p>' +
-    (limitsActive() ? limitsListHtml() + '<div class="hp-btn-row"><button class="hp-btn" data-open-limits>Edit limits</button></div>'
-      : '<div class="hp-sub" style="margin-top:0">No limits set: you get the full plan.</div><div class="hp-btn-row"><button class="hp-btn" data-open-limits>Set limits</button></div>') + '</div>';
-}
-const pointLengthHtml = () => '<div class="hp-ref-card"><p>How long you are usually on the field for one point. It sets the length of Advanced intervals in-season.</p>' +
-  '<div class="hp-field" style="margin-bottom:0"><label>Average point length (seconds)</label>' + stepperHtml('avgPointLength', settings.avgPointLength, {step:5, min:15, max:180, def:90, sub:'sec'}) + '</div></div>';
-const bodyHtml = () => '<div class="hp-ref-card"><p>Saved with each fitness test, and used to show your best squat next to your bodyweight.</p><div class="hp-grid2">' +
-  '<div class="hp-field"><label>Bodyweight (lb)</label>' + stepperHtml('bodyweight', settings.bodyweight, {step:1, min:60, max:400, def:165, sub:'lb'}) + '</div>' +
-  '<div class="hp-field"><label>Height (in)</label>' + stepperHtml('height', settings.height, {step:1, min:48, max:90, def:70, sub:'in'}) + '</div></div></div>';
+const numberField = (field, name, unit, opts) => '<div class="field"><span>' + name + '</span>' + stepperHtml(field, settings[field], { ...opts, sub: unit, aria: name + ', ' + unit }) + '</div>';
+const pointLengthHtml = () => '<div class="fields"><p>How long you are usually on the field for one point. It sets the length of Advanced intervals in-season.</p>' + numberField('avgPointLength', 'Average point length', 'sec', { step: 5, min: 15, max: 180, def: 90 }) + '</div>';
+const bodyHtml = () => '<div class="fields"><p>Saved with each fitness test, and used to show your best squat next to your bodyweight.</p>' +
+  numberField('bodyweight', 'Bodyweight', 'lb', { step: 1, min: 60, max: 400, def: 165 }) + numberField('height', 'Height', 'in', { step: 1, min: 48, max: 90, def: 70 }) + '</div>';
 const numbers = el => wireSteppers(el, settings, saveNumber);
 
-// `value` is what the list shows, `html` the page. `when` hides a row that has nothing behind it.
+// `value` is what the list shows, `html` the page. `when` hides a row that has nothing behind it, and `opens` is for one that
+// opens a sheet in place of a page.
 const YOU_PAGES = {
   goal: { title: 'Training goal', value: goalValue, html: goalSectionHtml, wire: el => wireGoalSection(el, ()=>again('goal')) },
   equipment: { title: 'Equipment', value: ()=> EQUIPMENT.find(x=>x.key === equipmentEntry().has).label, html: equipmentSectionHtml, wire: el => wireEquipmentSection(el, ()=>{ again('equipment'); renderBank(); }) },
   season: { title: 'Season', value: ()=> phaseName(seasonNow(todayStr).phase), html: seasonSectionHtml, wire: el => wireSeasonSection(el, ()=>again('season')) },
-  rest: { title: 'Rest day', value: ()=> !settings.restDay || settings.restDay === 'auto' ? 'Auto' : settings.restDay, html: restDayHtml, wire: wireRestDay },
-  limits: { title: 'Injuries and limits', value: limitsValue, html: limitsHtml },
+  rest: { title: 'Rest day', value: ()=> restDay() === 'auto' ? 'Auto' : restDay(), html: restDayHtml, wire: wireRestDay },
+  limits: { title: 'Injuries and limits', value: limitsValue, opens: 'data-open-limits' },
   lifting: { title: 'Lifting steps', when: ()=> !hasAdvancedLifts(), value: ()=> onBarbells(liftingStep(todayStr)) ? 'Barbells' : 'First lifts', wire: wireBarbells,
     html: ()=> liftingStepsHtml() || '<p class="quiet">There are no steps left: you have Advanced\'s own lifts.</p>' },
   points: { title: 'Point length', value: ()=> settings.avgPointLength ? settings.avgPointLength + ' seconds' : 'Not set', html: pointLengthHtml, wire: numbers },
@@ -77,17 +70,18 @@ const YOU_PAGES = {
   body: { title: 'Bodyweight and height', value: ()=> [settings.bodyweight && settings.bodyweight + ' lb', settings.height && settings.height + ' in'].filter(Boolean).join(', ') || 'Not set', html: bodyHtml, wire: numbers },
   buzz: { title: 'Vibration on taps', when: canBuzz, value: ()=> wantsBuzz() ? 'On' : 'Off', html: buzzCardHtml, wire: el => wireBuzzCard(el, ()=>renderYouPage('buzz')) },
   sound: { title: 'Rest alert', value: restSoundWords, html: restSoundHtml, wire: el => wireRestSound(el, ()=>renderYouPage('sound')) },
-  sync: { title: 'Sync and backup', value: ()=> hasClaudeStorage ? '' : syncWords(), html: ()=> '<div class="hp-ref-card" id="hp-sync-card"><div id="hp-sync-card-body"></div></div>', wire: renderSyncCard }
+  sync: { title: 'Account and sync', value: ()=> hasClaudeStorage ? '' : syncWords(), html: accountHtml, wire: renderSyncCard },
+  backup: { title: 'Backup', value: backupWords, html: backupHtml, wire: el => wireBackup(el, ()=>renderYouPage('backup')) }
 };
 const YOU_GROUPS = [
   ['Training', ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points']],
   ['About you', ['watch', 'body']],
   ['App', ['sound', 'buzz']],
-  ['Account and data', ['sync', 'privacy']],
+  ['Account and data', ['sync', 'backup', 'privacy']],
   ['Learn', ['library', 'guide']]
 ];
 const LINKS = { library: 'Exercise library', guide: 'How Breakside works' };
-export const isYouPage = name => name === 'you' || !!YOU_PAGES[name];
+export const isYouPage = name => name === 'you' || (!!YOU_PAGES[name] && !YOU_PAGES[name].opens);
 
 const rowHtml = (tag, id, title, value) => '<' + tag + ' class="row tap" id="you-' + id + '"><b class="main">' + title + '</b>' +
   '<span class="quiet" data-value="' + id + '">' + esc(value) + '</span>' + icon('chevron-right', 's') + '</' + tag.split(' ')[0] + '>';
@@ -95,7 +89,7 @@ function listHtml(){
   return YOU_GROUPS.map(([group, names])=>{
     const rows = names.map(name=> name === 'privacy' ? rowHtml('a href="privacy.html"', name, 'Privacy', '')
       : LINKS[name] ? rowHtml('button type="button"', name, LINKS[name], '')
-      : YOU_PAGES[name].when && !YOU_PAGES[name].when() ? '' : rowHtml('button type="button"', name, YOU_PAGES[name].title, YOU_PAGES[name].value())).join('');
+      : YOU_PAGES[name].when && !YOU_PAGES[name].when() ? '' : rowHtml('button type="button"' + (YOU_PAGES[name].opens ? ' ' + YOU_PAGES[name].opens + ' aria-haspopup="dialog"' : ''), name, YOU_PAGES[name].title, YOU_PAGES[name].value())).join('');
     return rows && '<section class="list"><h3 class="quiet">' + group + '</h3>' + rows + '</section>';
   }).join('');
 }
@@ -106,6 +100,7 @@ export function renderYouPage(name){
   drawnPage = name;
   el.innerHTML = '<h2 class="title-m" id="you-title" tabindex="-1">' + (page ? page.title : 'You') + '</h2>' + (page ? page.html() : listHtml());
   if(page && page.wire) page.wire(el);
-  $$('button.row', el).forEach(row=>{ row.onclick = ()=> openPage(row.id.slice('you-'.length)); });
+  wireWhys(el);
+  $$('button.row[id^="you-"]:not([data-open-limits])', el).forEach(row=>{ row.onclick = ()=> openPage(row.id.slice('you-'.length)); });
   play();
 }

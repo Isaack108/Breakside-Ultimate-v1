@@ -335,7 +335,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
   steps and point length.
 - **About you:** your [watch](#readiness-check-in), and bodyweight and height.
 - **App:** the rest alert, and vibration on taps.
-- **Account and data:** [sync](#cloud-sync-use-it-on-several-devices),
+- **Account and data:** [account and sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.
 - **Learn:** the **exercise library**, where every exercise has what it is for and a short how-to
   (Build and Advanced work has a lock and the stage's name until you unlock it), and **How Breakside works**,
@@ -343,7 +343,7 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
 
 *Back* at the top closes a page, and so does your phone's own Back.
 
-**The cloud at the top** shows where your data is saved. Tap it for sync and backup.
+**The cloud at the top** shows where your data is saved. Tap it for your account and sync.
 
 | Shape | Means |
 |---|---|
@@ -448,7 +448,7 @@ One you have already rested or played for asks first, because those days then co
 
 ## Training goal
 
-Choose how much a week holds in *You*. The goal never changes which exercises you are
+Choose how much a week holds in *You*: a tap picks it, and the app says what changes and when before it does. The goal never changes which exercises you are
 ready for.
 
 | Each week | Light | Regular | Competitive |
@@ -716,7 +716,8 @@ If you don't answer, you ease back by how long you were away.
 
 Hurt something? Open your check-in on Today and tap **Injured or hurting? Set limits** (or *You*, then
 **Injuries and limits**). There is no injury list: you mark what hurts by what it
-stops you doing. Each area can be **Full**, **Easier** or **Skip**:
+stops you doing. Each area can be **Full**, **Easier** or **Skip**. The line above **Save limits** counts what is
+left out and what is lighter: tap it for the names.
 
 | Area | Covers |
 |---|---|
@@ -782,8 +783,8 @@ They get harder in steps:
   card says how to make them easier or harder.
 - **Barbells are your choice.** After 8 lifting sessions Today asks whether every rep was
   clean. *Yes* starts them on the next Monday clear of tournaments. *Not yet* asks again in two
-  weeks. *No barbells where I train* stops asking and swaps the trap bar for dumbbells. You
-  can start them, or go back to the first lifts, in *You*.
+  weeks. *No barbells where I train* stops asking and swaps the trap bar for dumbbells. **Lifting steps** in *You*
+  shows where you are, and can start them or go back to the first lifts.
 - **Barbells wait** while a limit is on squats, deadlifts or a leg exercise, and while you
   are easing back.
 - **A session counts** when you tick at least half its lifts. Steps change at the start of
@@ -872,8 +873,8 @@ check-in, the bigger cut counts, never both.
 
 ## Season phase
 
-Today asks when your season is, and you can add or remove dates in *You* at any
-time. Add every season you play, such as college and club. *Not sure* is fine: the app asks
+Today asks when your season is, and you can add or remove dates under **Season** in *You* at any
+time. It shows the phase you are in and each one in the year ahead, with its dates. Add every season you play, such as college and club. *Not sure* is fine: the app asks
 again in 8 weeks, and asks for your next season when the last one is over. Before saving, it
 shows what this week and next week become.
 
@@ -1069,7 +1070,7 @@ Strava or a watch.
 
 # Cloud sync (use it on several devices)
 
-Optional and free. Tap the cloud at the top, or the circle and then **Sync and backup**. Choose **Sign in with Google** on
+Optional and free. Tap the cloud at the top, or the circle and then **Account and sync**. Choose **Sign in with Google** on
 each device, with the same account. There is nothing to set up or paste. Every
 check-off, check-in and setting then follows you.
 
@@ -1080,7 +1081,7 @@ has an arrow until everything is saved in your account, and then a check.
 **First sign-in on a device that already has data:** if your account has different
 data from another device, it asks which copy to use: the cloud's, or this device's
 (which then replaces the cloud copy for all devices). Either way a copy of this
-device's previous data is kept locally, downloadable from **Download pre-sync copy**.
+device's previous data is kept locally: **Download pre-sync copy** is under **Backup** in *You*.
 
 **When two devices change things offline,** both keep their work: each day, lift
 log date, event and setting is saved separately. If both changed the same one, for
@@ -1094,15 +1095,15 @@ missed. Everything you logged is kept.
 
 **Signing out** keeps your data on the device and stops syncing it.
 
-**Deleting your account** is in the same card. First open the app on your other
+**Deleting your account** is on the same page. First open the app on your other
 devices and wait for **Synced**. Then tap **Delete account** and choose whether to
 keep the data on this device. Google asks you to sign in again, and then your cloud
 data and account are deleted for good. Only an empty record with a random ID stays. It needs a connection. If it is interrupted,
-the card shows how far it got and lets you finish, or keep the account. Your other
+the page shows how far it got and lets you finish, or keep the account. Your other
 devices stop syncing and keep their own copy. If one says you were signed out, tap
 **Use without an account**.
 
-**Without an account,** the card has **Delete this device's data**, which removes
+**Without an account,** the page has **Delete this device's data**, which removes
 everything the app saved in that browser. Backup files you downloaded are yours to
 delete.
 
@@ -1144,7 +1145,7 @@ limit, sync pauses until the next day and the app keeps working from the device.
 
 # Backing up your data
 
-**You → Sync and backup → Download backup** saves everything as one JSON
+**You → Backup → Download backup** saves everything as one JSON
 file; **Restore from file** loads it back (on any device). Signed in, a restore
 also replaces the cloud copy. Without an account there is no other copy: if you
 clear your browser data, it is gone. So the app reminds you to download a backup

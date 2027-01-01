@@ -9,7 +9,7 @@ const { openApp } = require('./load-app.js');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const html = read('breakside.html');
 const open = (seed = {}) => openApp({ now: '2026-03-11T09:00', seed: { settings2: { tier: 'foundation', foundationStart: '2026-01-05' }, ...seed } });
-const PAGES = ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'sound', 'buzz', 'sync'];
+const PAGES = ['goal', 'equipment', 'season', 'rest', 'lifting', 'points', 'watch', 'body', 'sound', 'buzz', 'sync', 'backup'];
 
 test('there are three tabs, each with its screen', () => {
   const tabs = Array.from(html.matchAll(/class="tab[ "][^>]*data-tab="(\w+)"[^>]*aria-controls="([\w-]+)"/g), m => [m[1], m[2]]);
@@ -21,8 +21,8 @@ test('every part of the old tabs has exactly one new home', async () => {
   const app = await open(), page = name => app.run('YOU_PAGES.' + name + '.html()', 'YOU_PAGES'), progress = read('js/ui/progress.js') + read('js/ui/progress-pages.js') + read('js/ui/tests.js');
   const homes = { ...Object.fromEntries(PAGES.map(name => [name, page(name)])), progress, plan: html.slice(html.indexOf('id="panel-plan"'), html.indexOf('id="panel-progress"')), library: html.slice(html.indexOf('id="panel-library"'), html.indexOf('id="panel-guide"')), guide: html.slice(html.indexOf('id="panel-guide"')) };
   for(const [part, home] of [
-    ['id="hp-goal"', 'goal'], ['id="hp-equipment"', 'equipment'], ['id="hp-season-section"', 'season'], ['id="hp-rest-day"', 'rest'], ['data-open-limits', 'limits'],
-    ['Barbells come after', 'lifting'], ['data-stepper="avgPointLength"', 'points'], ['data-watch="garmin"', 'watch'], ['data-stepper="bodyweight"', 'body'], ['data-stepper="height"', 'body'], ['id="hp-sync-card"', 'sync'],
+    ['data-goal="regular"', 'goal'], ['data-equipment="gym"', 'equipment'], ['id="season-save"', 'season'], ['data-rest-day="auto"', 'rest'],
+    ['Barbells come after', 'lifting'], ['data-stepper="avgPointLength"', 'points'], ['data-watch="garmin"', 'watch'], ['data-stepper="bodyweight"', 'body'], ['data-stepper="height"', 'body'], ['id="hp-sync-card"', 'sync'], ['id="hp-export"', 'backup'], ['id="hp-import-file"', 'backup'],
     ["score: { title: 'Training score'", 'progress'], ["lifts: { title: 'Lifts'", 'progress'], ["tests: { title: 'Tests'", 'progress'], ["stage: { title: 'Your stage'", 'progress'], ["'check-ins': { title: 'Check-ins'", 'progress'], ["history: { title: 'History'", 'progress'],
     ['Week 3 should be heavier', 'progress'], ['Show all results', 'progress'], ['unlocks nothing', 'progress'], ['did not count toward the next stage', 'progress'], ['Relaxed flying sprints come after', 'progress'], ['What a missed day does', 'progress'], ['id="activity-add"', 'progress'], ['Tracking since', 'progress'],
     ['id="plan-week"', 'plan'], ['id="plan-month"', 'plan'], ['id="hp-search"', 'library'], ['id="guide-content"', 'guide']
@@ -33,10 +33,14 @@ test('every part of the old tabs has exactly one new home', async () => {
 test('You lists every page with what it is set to', async () => {
   const app = await open(), list = app.run('listHtml()', 'listHtml');
   // A phone that can't vibrate has no row for it.
-  for(const name of PAGES.filter(n => n !== 'buzz').concat('library', 'guide')) assert.ok(list.includes('id="you-' + name + '"'), name);
+  for(const name of PAGES.filter(n => n !== 'buzz').concat('limits', 'library', 'guide')) assert.ok(list.includes('id="you-' + name + '"'), name);
   assert.doesNotMatch(list, /id="you-buzz"|undefined|null|NaN/);
   assert.match(list, /data-value="goal">Competitive</);
   assert.match(list, /data-value="limits">None</);
+  // The limits open their sheet straight from the list, so they have no page to come back to.
+  assert.match(list, /id="you-limits"/);
+  assert.equal(list.match(/<button type="button" data-open-limits aria-haspopup="dialog" class="row tap" id="you-limits">/g).length, 1);
+  assert.equal(app.call('isYouPage', 'limits'), false);
   await app.setLimits({ areas: { speed: 'skip' }, skipEx: ['o4'], note: '', since: '2026-03-11' });
   assert.match(app.run('listHtml()', 'listHtml'), /data-value="limits">2 set</);
 });
@@ -92,6 +96,6 @@ test('Plan opens on the week or the month, as this phone last had it', async () 
 
 test('the shortcuts open the page they name', () => {
   assert.match(read('js/ui/season.js'), /openPage\('season'\)/);
-  assert.match(read('js/app.js'), /open Sync and backup\.', 'warn', 12000, \(\)=> openPage\('sync'\)/);
+  assert.match(read('js/app.js'), /Tap here to download one\.', 'warn', 12000, \(\)=> openPage\('backup'\)/);
   assert.match(read('js/app.js'), /\$\('#sync-button'\)\.onclick = \(\)=> openPage\('sync'\)/);
 });

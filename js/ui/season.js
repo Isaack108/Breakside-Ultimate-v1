@@ -8,11 +8,13 @@ import { $, $$, choose, toast } from './dom.js';
 import { icon } from './icons.js';
 import { answersHtml, noticeHtml } from './notices.js';
 import { openPage, rerenderActive } from './panels.js';
+import { leadHtml } from './why.js';
 
 export const phaseName = phase => SEASON_PHASES[phase].label;
 const label = phaseName;
-const withYear = date => formatShort(date) + ' ' + parseISODate(date).getFullYear();
-const range = s => withYear(s.start) + ' – ' + withYear(s.end);
+// "Feb 16 – May 10, 2026", and with both years when they differ.
+const dayAndMonth = (date, year) => parseISODate(date).toLocaleDateString(undefined, Object.assign({ month: 'short', day: 'numeric' }, year && { year: 'numeric' }));
+const range = s => dayAndMonth(s.start, s.start.slice(0, 4) !== s.end.slice(0, 4)) + ' – ' + dayAndMonth(s.end, true);
 
 let cardShown = false;
 // Whether Today was drawn without this card, or the question about easy weeks, while history was loading.
@@ -67,9 +69,9 @@ export function wirePostSeason(el, redraw){
 function postSectionHtml(){
   const post = postSeasonNow();
   if(!post || (!post.canAdd && !post.canTakeBack)) return '';
-  return '<div class="hp-sub">Your easy weeks end on ' + formatShort(post.until) + '.' + (post.canAdd ? esc(clashText(post)) : '') + '</div><div class="hp-btn-row">' +
-    (post.canAdd ? '<button type="button" class="hp-btn" data-post="1">Add an easy week</button>' : '') +
-    (post.canTakeBack ? '<button type="button" class="hp-btn" data-post="-1">Take one back</button>' : '') + '</div>';
+  return '<p>Your easy weeks end on ' + formatShort(post.until) + '.' + (post.canAdd ? esc(clashText(post)) : '') + '</p><div class="acts">' +
+    (post.canAdd ? '<button type="button" class="button" data-post="1">Add an easy week</button>' : '') +
+    (post.canTakeBack ? '<button type="button" class="button plain" data-post="-1">Take one back</button>' : '') + '</div>';
 }
 // Plan's reasons for these weeks, as plain text.
 export const postSeasonNote = () => 'After your season: one light lift and easy aerobic work, with no sprints, jumps or throwing drills. You can skip the lift and the aerobic work, but keep the short prevention work. Nothing here counts as missed. Training builds back up afterwards.';
@@ -98,28 +100,65 @@ export const inSeasonNote = (now, barbells) => (now.why === 'after' ? 'Easing ou
   (now.why === 'after' ? 'Your body is still recovering from the season, so building starts again after two weeks.' : 'Games carry the load; the lifts exist to hold what you built.') +
   (barbells ? ' The barbell lifts are the same every week, so they stay familiar. A week with a tournament has one lift.' : '');
 
-function movedNote(season){
+function movedWords(season){
   const { start, end, startEvent, endEvent } = movedSeason(season);
-  return [startEvent && 'Starts early, on ' + formatShort(start) + ', for ' + startEvent.name + '.', endEvent && 'Runs on to ' + formatShort(end) + ' for ' + endEvent.name + '.']
-    .filter(Boolean).map(t=>'<div class="hp-event-dates">' + esc(t) + '</div>').join('');
+  return [startEvent && 'Starts early, on ' + formatShort(start) + ', for ' + startEvent.name + '.', endEvent && 'Runs on to ' + formatShort(end) + ' for ' + endEvent.name + '.'].filter(Boolean).join(' ');
 }
+
+// ---------- the page in You ----------
+// The phases to come, this week's first, with the Monday each starts on. It asks the engine about each week of the next
+// year, so it says what the plan will do, and saves nothing. Each season has its own stop, even when nothing lies between
+// two, and smaller weeks around an event aren't a season, so they are apart.
+const WEEKS_AHEAD = 52, PHASES_SHOWN = 6;
+let wholeYear = false;   // for this visit only
+const forEvents = now => now.why === 'event' || (now.why === 'events' && now.phase !== 'offseason');
+// Weeks with the same one are one stop.
+const stopKey = now => now.phase + (forEvents(now) ? ' events' : now.phase !== 'inseason' ? '' : now.season && now.why !== 'after' ? ' ' + now.season.start : ' ' + now.why);
+export function seasonsAhead(){
+  const out = [];
+  for(let i = 0; i < WEEKS_AHEAD; i++){
+    const from = addDays(mondayOf(todayStr), 7 * i), now = seasonNow(from), last = out[out.length - 1];
+    if(last && stopKey(last.now) === stopKey(now)) last.weeks++; else out.push({ phase: now.phase, from, weeks: 1, now, names: [] });
+    const at = out[out.length - 1];
+    if(now.why === 'season') at.season = now.season;
+    if(now.event && !at.names.includes(now.event.name)) at.names.push(now.event.name);
+  }
+  return out;
+}
+const WHAT_FOR = { offseason: 'Build strength and skills.', preseason: 'Speed and conditioning come first.', inseason: 'Less lifting: games carry the load.', postseason: 'Recover. Training builds back up after it.' };
+const PHASE_ICONS = { offseason: 'barbell', preseason: 'run', inseason: 'trophy', postseason: 'battery-charging' };
+const weeksText = n => n + ' week' + (n === 1 ? '' : 's');
+// A phase begins on a Monday, and a season on its own first day, or that of an event that starts it early.
+function aheadText({ phase, from, weeks, now, season, names }, last){
+  const dates = season && formatShort(season.start) + ' to ' + formatShort(season.end);
+  if(now.why === 'season') return dates + '. ' + WHAT_FOR[phase];
+  if(season) return 'From ' + formatShort(from) + '. Your next season starts on ' + formatShort(season.start) + ', too soon to build up again first.';
+  return 'From ' + formatShort(from) + (last ? '' : ', for ' + weeksText(weeks)) + '. ' +
+    (now.why === 'event' ? 'Smaller weeks around ' + (names.length > 2 ? names.length + ' events' : names.join(' and ')) + '.' : forEvents(now) ? 'For the events on your calendar.' : WHAT_FOR[phase]);
+}
+function aheadHtml(){
+  // Never cut off before the last season and its easy weeks.
+  const all = seasonsAhead(), least = Math.max(PHASES_SHOWN, all.findLastIndex(s=>s.season) + 2), shown = wholeYear || all.length <= least + 1 ? all.length : least;
+  return '<ol class="stops stages" id="season-ahead">' + all.slice(0, shown).map((s, i)=>'<li class="stop mark" data-part="phase-' + (i ? s.phase + '-' + s.from : 'now') + '"><div class="line"><span class="node' + (i ? '' : ' next') + '">' + icon(i ? PHASE_ICONS[s.phase] : 'map-pin', 's') + '</span>' +
+    '<div class="line-name">' + (i ? '' : '<span class="now">This week</span>') + '<b class="title-s">' + label(s.phase) + '</b><span class="quiet">' + esc(i ? aheadText(s, i === all.length - 1) : whyText(s.now)) + '</span></div></div>' + (i ? '' : postSectionHtml()) + '</li>').join('') + '</ol>' +
+    (shown < all.length ? '<button type="button" class="link" id="season-all">Show the rest of the year</button>' : '');
+}
+// The phase's amounts next to a normal week. An easy week has amounts of its own.
+const amountsText = phase => phase === 'postseason' ? '' : 'Next to a normal week: ' + ['orange', 'red', 'blue', 'skill'].map(c=>COLORS[c].label + ' ' + Math.round(100 * SEASON_PHASES[phase].mult[c]) + '%').join(', ') + '.';
 export function seasonSectionHtml(){
-  const now = seasonNow(todayStr), seasons = seasonsGiven(), m = SEASON_PHASES[now.phase].mult, post = now.phase === 'postseason';
-  return '<div class="hp-ref-card" id="hp-season-section">' +
-    '<p>Add the season you are in or the next one. Play two, such as college and club? Add both. Pre-season is the 8 weeks before a season, after it come two easy weeks, and the rest of the year is off-season. An event up to 3 weeks before or after a season counts as part of it.</p>' +
-    (seasons.length ? '<div class="hp-events-list">' + seasons.map((s, i)=>'<div class="hp-event-card"><div class="hp-event-info"><div class="hp-event-name">' + range(s) + '</div>' + movedNote(s) + '</div>' +
-      '<button type="button" class="hp-event-delete" data-season-remove="' + i + '" title="Remove season" aria-label="Remove the season ' + range(s) + '">' + icon('x') + '</button></div>').join('') + '</div>' : '') +
-    '<div class="hp-event-form-grid">' +
-      '<div class="hp-field"><label for="hp-season-start">' + (seasons.length ? 'Another season: first day' : 'First day') + '</label><input type="date" id="hp-season-start"></div>' +
-      '<div class="hp-field"><label for="hp-season-end">Last day</label><input type="date" id="hp-season-end"></div>' +
-    '</div>' +
-    '<div class="hp-btn-row"><button type="button" class="hp-btn primary" id="hp-season-add">Add season</button></div>' +
-    '<div class="hp-sub">This week: <b>' + label(now.phase) + '</b>. ' + esc(whyText(now)) + '<br>' + SEASON_PHASES[now.phase].desc +
-      (post ? '' : '<br>Next to a normal week: ' + ['orange', 'red', 'blue', 'skill'].map(c=>COLORS[c].label + ' &times;' + m[c]).join(' · ')) + '</div>' + postSectionHtml() +
-    '<div class="hp-sub">Auto uses your dates and events. Or set the phase by hand, and it stays until you change it:</div>' +
-    '<div class="hp-seg" id="hp-season-seg">' + ['auto','offseason','preseason','inseason'].map(k=>
-      '<button class="hp-seg-btn' + (settings.seasonPhase === k ? ' on' : '') + '" data-phase="' + k + '">' + (k === 'auto' ? 'Auto' : label(k)) + '</button>').join('') + '</div>' +
-  '</div>';
+  const now = seasonNow(todayStr), seasons = seasonsGiven(), ahead = seasons.some(s=>s.end >= todayStr), title = ahead ? 'Add another season' : 'Add your season';
+  return leadHtml('season', 'Your season dates decide what each week is for.', 'How seasons work', [
+      'Pre-season is the 8 weeks before a season, after it come two easy weeks, and the rest of the year is off-season.',
+      'An event up to 3 weeks before or after a season counts as part of it.',
+      'This week is ' + label(now.phase) + '. ' + SEASON_PHASES[now.phase].desc, amountsText(now.phase)]) +
+    aheadHtml() +
+    (seasons.length ? '<section class="list"><h3 class="heading">Your seasons</h3>' + seasons.map((s, i)=>'<div class="row season" data-part="season-' + s.start + '-' + s.end + '"><span class="main"><b>' + range(s) + '</b>' + (movedWords(s) ? '<span class="quiet">' + esc(movedWords(s)) + '</span>' : '') + '</span>' +
+      '<button type="button" class="round" data-season-remove="' + i + '" aria-label="Remove the season ' + range(s) + '">' + icon('x') + '</button></div>').join('') + '</section>' : '') +
+    '<section class="list" id="season-add"><h3 class="heading">' + title + '</h3><p>' + (ahead ? 'Play two, such as college and club? Add both.' : 'The one you are in, or the next one.') + '</p>' +
+      '<div class="pair"><label class="field"><span>First day</span><input class="input" type="date" id="season-start"></label><label class="field"><span>Last day</span><input class="input" type="date" id="season-end"></label></div>' +
+      '<div class="acts"><button type="button" class="button' + (ahead ? '' : ' main') + '" id="season-save">Add season</button></div></section>' +
+    '<section class="list" id="season-by-hand"><h3 class="heading">Set it yourself</h3><p>Auto goes by your dates and events. A phase you set stays until you change it.</p>' +
+      '<div class="choices two" role="group" aria-label="Season phase">' + ['auto', 'offseason', 'preseason', 'inseason'].map(k=>'<button type="button" class="choice" id="phase-' + k + '" data-phase="' + k + '" aria-pressed="' + (settings.seasonPhase === k) + '">' + (k === 'auto' ? 'Auto' : label(k)) + '</button>').join('') + '</div></section>';
 }
 
 // Shows what the new dates do before saving them. Someone who set the phase by hand chooses when adding a season.
@@ -137,8 +176,10 @@ async function confirmSeasons(removing, season, list){
 }
 export function wireSeasonSection(el, redraw){
   wirePostSeason(el, redraw);
-  $('#hp-season-add', el).onclick = async ()=>{
-    const start = $('#hp-season-start').value, end = $('#hp-season-end').value, problem = seasonProblem(start, end);
+  const more = $('#season-all', el);
+  if(more) more.onclick = ()=>{ wholeYear = true; redraw(); };
+  $('#season-save', el).onclick = async ()=>{
+    const start = $('#season-start', el).value, end = $('#season-end', el).value, problem = seasonProblem(start, end);
     if(problem){ toast(problem, 'warn'); return; }
     if(!await confirmSeasons(false, { start, end }, seasonsGiven().concat({ start, end }))) return;
     toast('Season added. You can add another.', 'success');
@@ -148,7 +189,7 @@ export function wireSeasonSection(el, redraw){
     const all = seasonsGiven(), gone = all[Number(b.dataset.seasonRemove)];
     if(await confirmSeasons(true, gone, all.filter(s=>s !== gone))) redraw();
   }; });
-  $$('#hp-season-seg .hp-seg-btn', el).forEach(btn=>{ btn.onclick = async ()=>{
+  $$('[data-phase]', el).forEach(btn=>{ btn.onclick = async ()=>{
     await setSeasonPhase(btn.dataset.phase);
     redraw();
   }; });

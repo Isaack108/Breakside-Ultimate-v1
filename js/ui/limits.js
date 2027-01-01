@@ -1,4 +1,4 @@
-// Injuries and limits on screen: the editor, the list in You, and saving a change (which
+// Injuries and limits on screen: the editor, and saving a change (which
 // also updates plans already frozen for today and later).
 import { COLOR_ORDER, findExercise, TRAINABLE } from '../data.js';
 import { esc, formatShort } from '../util.js';
@@ -18,17 +18,11 @@ import { renderBank } from './bank.js';
 import { saidHurtToday } from './day-end.js';
 import { $, $$, focusBack, root, toast } from './dom.js';
 import { caution, cautionList, icon, remark } from './icons.js';
+import { dragDown, glideTo } from './motion.js';
 import { activePanel, rerenderActive, sheetClosed, sheetOpened } from './panels.js';
 
 // ---------- injuries & limits: saving and the editor ----------
 export const limitCount = () => { const L = limits(); return Object.keys(L.areas).length + L.skipEx.length; };
-// What is limited, one line each.
-export function limitsListHtml(){
-  const L = limits(), hurt = L.note ? L.note.charAt(0).toUpperCase() + L.note.slice(1) : '';
-  return '<ul class="limits-list">' + [[hurt, L.since ? (hurt ? 'since ' : 'Since ') + formatShort(L.since) : ''].filter(Boolean).join(', ')]
-    .concat(LIMIT_AREAS.filter(a=>L.areas[a.key]).map(a=>a.label + ': ' + (L.areas[a.key] === 'skip' ? 'skip' : 'easier')), L.skipEx.map(findExercise).filter(Boolean).map(ex=>ex.name + ': skip'))
-    .filter(Boolean).map(t=>'<li>' + esc(t) + '</li>').join('') + '</ul>';
-}
 // The limits before the first one that saved today as a day that hurt. Back to them the same day, it was a mis-tap.
 let beforeHurt = null;
 const sameAs = L => JSON.stringify([LIMIT_AREAS.map(a=>L.areas[a.key] || ''), L.skipEx]);
@@ -71,7 +65,7 @@ export async function skipExerciseNamed(id){
 }
 // What the draft limits leave out or lighten, from the bank at your tier.
 const PILLAR_NAMES = { orange:'lifting', red:'speed work', blue:'conditioning', skill:'throwing and skills' };
-function limitsEffectHtml(L){
+function limitsEffect(L){
   const skipped = [], lighter = [];
   let lighterLift = false;
   COLOR_ORDER.forEach(c=> catsFor(c).forEach(cat=> cat.list.forEach(ex=>{
@@ -82,12 +76,23 @@ function limitsEffectHtml(L){
   // Not in a rotation, so the list above misses them.
   const added = isAdvanced() ? [] : [FLYING].concat(isBuild() ? BUILD_STEPS.reduce((all, s)=>all.concat(s.ids), []).filter(id=>isJumpId(id) || isFlying(id) || id === REPEATS) : []);
   added.map(findExercise).forEach(ex=>{ if(limitBlocks(ex, L) && skipped.indexOf(ex.name) < 0) skipped.push(ex.name); });
-  if(!skipped.length && !lighter.length) return 'Nothing is limited: you get the full plan.';
-  const gone = TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>lacksEquipment(ex) || limitBlocks(ex, L))));
+  return { skipped, lighter, lighterLift, gone: TRAINABLE.filter(c=> catsFor(c).every(cat=> cat.list.every(ex=>lacksEquipment(ex) || limitBlocks(ex, L)))) };
+}
+const NO_LIMIT = 'Nothing is limited: you get the full plan.';
+// In the editor: a kind of work that is gone altogether, and behind a tap the names. `open` is whether they show already.
+function limitsEffectHtml(L, open = false){
+  const { skipped, lighter, lighterLift, gone } = limitsEffect(L);
+  if(!skipped.length && !lighter.length) return NO_LIMIT;
   return (gone.length ? remark('<b>No ' + gone.map(c=>PILLAR_NAMES[c]).join(' or ') + '</b> is planned while this is set.') : '') +
-    (skipped.length ? '<div><b>Left out (' + skipped.length + '):</b> ' + esc(skipped.join(', ')) + '</div>' : '') +
-    (lighter.length ? '<div style="margin-top:6px"><b>Lighter (' + lighter.length + '):</b> ' + esc(lighter.join(', ')) + ' — about a third fewer sets or minutes' +
-      (lighterLift ? ', and lifts stop with at least 3 reps left' : '') + '.</div>' : '');
+    '<details class="details"' + (open ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + 'Which exercises change</summary>' +
+    (skipped.length ? '<p><b>Left out (' + skipped.length + '):</b> ' + esc(skipped.join(', ')) + '.</p>' : '') +
+    (lighter.length ? '<p><b>Lighter (' + lighter.length + '):</b> ' + esc(lighter.join(', ')) + '. They have about a third fewer sets or minutes' +
+      (lighterLift ? ', and lifts stop with at least 3 reps left' : '') + '.</p>' : '') + '</details>';
+}
+// The same in a line, beside the way to save.
+function limitsCountText(L){
+  const { skipped, lighter } = limitsEffect(L), exercises = n => n + ' exercise' + (n === 1 ? '' : 's');
+  return !skipped.length && !lighter.length ? NO_LIMIT : [skipped.length && exercises(skipped.length) + ' left out', lighter.length && (skipped.length ? lighter.length : exercises(lighter.length)) + ' lighter'].filter(Boolean).join(', ') + '.';
 }
 let limitsDraft = null, limitsOpener = null;
 let limitsIntro = '';
@@ -100,6 +105,7 @@ export function openLimitsEditor(why, later = false){
   limitsOpener = document.activeElement;
   limitsDraft = JSON.parse(JSON.stringify(limits()));
   renderLimitsEditor();
+  $('#hp-limits-body').scrollTop = 0;
   under().inert = true;
   $('#hp-limits-modal').classList.add('open');
   sheetOpened(hideLimits);
@@ -116,43 +122,42 @@ const hideLimits = () => {
   if(activePanel() === 'player') rerenderActive();
 };
 const closeLimits = () => { hideLimits(); sheetClosed(hideLimits); };
+// Swiped or tapped away by accident, what was marked would be gone without a word.
+const leaveLimits = () => {
+  const now = limits(), lost = sameAs(limitsDraft) !== sameAs(now) || limitsDraft.note !== now.note;
+  closeLimits();
+  if(lost) toast('Your limits were not saved.', 'warn');
+};
+const effectOpen = () => !!$('#hp-lim-effect details[open]');
+function paintLimitsEffect(){
+  $('#hp-lim-effect').innerHTML = limitsEffectHtml(limitsDraft, effectOpen());
+  const count = $('#limits-count'), words = limitsCountText(limitsDraft);
+  count.innerHTML = words === NO_LIMIT ? words : '<button type="button" class="link" id="limits-names">' + words + '</button>';
+  // The names are at the end of a long list, so the count leads to them.
+  if(words !== NO_LIMIT) $('#limits-names').onclick = ()=>{ const names = $('#hp-lim-effect details'); names.open = true; $('summary', names).focus({ preventScroll: true }); glideTo($('#hp-lim-effect')); };
+}
+const areaHtml = (a, level) => '<div class="limit-area"><span><b>' + esc(a.label) + '</b><span class="quiet">' + esc(limitHint(a)) + '</span></span>' +
+  '<div class="segments" role="radiogroup" aria-label="' + esc(a.label) + '">' + LIMIT_LEVELS.map(l=>'<button type="button" role="radio" class="choice" aria-checked="' + (level === l.key) + '" data-area="' + a.key + '" data-lv="' + l.key + '">' + l.label + '</button>').join('') + '</div></div>';
 function renderLimitsEditor(){
-  const L = limitsDraft;
-  const body = $('#hp-limits-body');
-  let group = '';
-  const rows = LIMIT_AREAS.map(a=>{
-    const lv = L.areas[a.key] || 'full';
-    const head = a.group !== group ? '<div class="hp-lim-group">' + esc(a.group) + '</div>' : '';
-    group = a.group;
-    return head + '<div class="hp-lim-row"><div class="hp-lim-label">' + esc(a.label) + '<small>' + esc(limitHint(a)) + '</small></div>' +
-      '<div class="hp-lim-seg" role="radiogroup" aria-label="' + esc(a.label) + '">' +
-      LIMIT_LEVELS.map(l=>'<button type="button" role="radio" class="hp-lim-btn ' + l.key + (lv === l.key ? ' on' : '') +
-        '" aria-checked="' + (lv === l.key) + '" data-area="' + a.key + '" data-lv="' + l.key + '">' + l.label + '</button>').join('') +
-      '</div></div>';
-  }).join('');
-  const skipped = L.skipEx.map(findExercise).filter(Boolean);
-  body.innerHTML = (limitsIntro ? '<div style="margin:0 0 14px">' + limitsIntro + '</div>' : '') +
-    '<p class="hp-lim-intro">Mark what hurts. <b>Easier</b> drops the exercises that load it hardest and trims sets and minutes on the rest. <b>Skip</b> takes out everything that uses it. The plan changes from today; finished days keep what they had.</p>' +
-    '<div class="hp-field"><label for="hp-lim-note">What\'s hurt? (optional)</label>' +
-      '<input type="text" id="hp-lim-note" maxlength="80" placeholder="e.g. left heel, right hamstring" value="' + esc(L.note) + '"></div>' +
-    rows +
-    '<div class="hp-lim-group">Single exercises you skipped</div>' +
-    (skipped.length
-      ? '<div class="hp-lim-chips">' + skipped.map(ex=>'<span class="hp-lim-chip">' + esc(ex.name) +
-          '<button type="button" data-unskip="' + ex.id + '" aria-label="Bring back ' + esc(ex.name) + '">' + icon('x', 's') + '</button></span>').join('') + '</div>'
-      : '<p class="hp-lim-intro" style="margin:4px 0 0">None. To skip one, open it in a workout: <i>This hurts</i> is at the bottom.</p>') +
-    '<div class="hp-lim-effect" id="hp-lim-effect">' + limitsEffectHtml(L) + '</div>' +
-    '<div style="margin:14px 0 4px">' + caution('Pain that lasts more than a week or two, keeps getting worse, or changes how you move is worth showing a physio or doctor.') + '</div>';
+  const L = limitsDraft, body = $('#hp-limits-body'), skipped = L.skipEx.map(findExercise).filter(Boolean), groups = [...new Set(LIMIT_AREAS.map(a=>a.group))];
+  body.innerHTML = (limitsIntro ? '<div>' + limitsIntro + '</div>' : '') +
+    '<div><p>Mark what hurts, not the diagnosis. The plan changes from today, and finished days stay as they were.</p>' +
+      '<p><b>Easier</b> drops what loads it hardest and trims the rest. <b>Skip</b> takes out everything that uses it.</p></div>' +
+    '<label class="field"><span>What\'s hurt? (optional)</span><input class="input" type="text" id="hp-lim-note" maxlength="80" placeholder="e.g. left heel, right hamstring" value="' + esc(L.note) + '">' +
+      (L.since ? '<span class="quiet">Limited since ' + formatShort(L.since) + '</span>' : '') + '</label>' +
+    groups.map(g=>'<section><h3 class="heading">' + esc(g) + '</h3>' + LIMIT_AREAS.filter(a=>a.group === g).map(a=>areaHtml(a, L.areas[a.key] || 'full')).join('') + '</section>').join('') +
+    '<section><h3 class="heading">Single exercises you skip</h3>' +
+      (skipped.length ? skipped.map(ex=>'<div class="row"><b class="main">' + esc(ex.name) + '</b><button type="button" class="round" data-unskip="' + ex.id + '" aria-label="Bring back ' + esc(ex.name) + '">' + icon('x') + '</button></div>').join('')
+        : '<p>None. To skip one, open it in a workout: <i>This hurts</i> is at the bottom.</p>') + '</section>' +
+    '<div id="hp-lim-effect"></div>' +
+    caution('Pain that lasts more than a week or two, keeps getting worse, or changes how you move is worth showing a physio or doctor.');
+  paintLimitsEffect();
   $$('[data-area]', body).forEach(b=>{
     b.onclick = ()=>{
       const a = b.dataset.area, lv = b.dataset.lv;
       if(lv === 'full') delete limitsDraft.areas[a]; else limitsDraft.areas[a] = lv;
-      $$('[data-area="' + a + '"]', body).forEach(x=>{
-        const on = x.dataset.lv === lv;
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-checked', on ? 'true' : 'false');
-      });
-      $('#hp-lim-effect', body).innerHTML = limitsEffectHtml(limitsDraft);
+      $$('[data-area="' + a + '"]', body).forEach(x=> x.setAttribute('aria-checked', String(x.dataset.lv === lv)));
+      paintLimitsEffect();
     };
   });
   $$('[data-unskip]', body).forEach(b=>{
@@ -168,7 +173,8 @@ $('#hp-limits-save').onclick = async ()=>{
 };
 $('#hp-limits-clear').onclick = ()=>{ limitsDraft = { areas:{}, skipEx:[], note:'' }; renderLimitsEditor(); };
 $('#hp-limits-cancel').onclick = closeLimits;
-$('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) closeLimits(); };
+dragDown($('#hp-limits-modal').firstElementChild, ()=>$('#hp-limits-body'), leaveLimits);
+$('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) leaveLimits(); };
 // Any "Set limits" / "Edit" button anywhere in the app opens the editor.
 root.addEventListener('click', (e)=>{
   const t = e.target && e.target.closest ? e.target.closest('[data-open-limits]') : null;

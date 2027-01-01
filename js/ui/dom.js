@@ -63,13 +63,18 @@ export function offerUndo(said, undo){
 }
 export function choose(title, bodyHtml, options){
   return new Promise(resolve=>{
-    const m = $('#hp-choice-modal');
+    const m = $('#hp-choice-modal'), from = document.activeElement;
     $('#hp-choice-title').textContent = title;
     $('#hp-choice-body').innerHTML = bodyHtml;
     $('#hp-choice-foot').innerHTML = options.map((o,i)=>
       '<button type="button" data-i="' + i + '" class="' + (o.cls || '') + '">' + esc(o.label) + '</button>').join('');
     $$('#hp-choice-foot button').forEach(b=>{
-      b.onclick = ()=>{ m.classList.remove('open'); resolve(options[Number(b.dataset.i)].value); };
+      b.onclick = ()=>{
+        m.classList.remove('open');
+        // The keyboard goes back to the button that asked. Not to a field, which would open the phone's own keyboard.
+        if(from && from.isConnected && from.matches('button, [role="checkbox"]')) from.focus({ preventScroll: true });
+        resolve(options[Number(b.dataset.i)].value);
+      };
     });
     m.classList.add('open');
   });

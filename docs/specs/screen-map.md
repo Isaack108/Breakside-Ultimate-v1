@@ -324,14 +324,14 @@ Each but the first opens its own page, and a page without data says what fills i
 
 ## You
 
-Behind the avatar. One list, each row with its current setting:
+Behind the avatar. One list, each row with its current setting. A row opens its page, and *Injuries and limits* opens its sheet. [Built in PR 21](../decisions.md#you-one-page-one-setting-and-the-limits-open-at-once), except *Name* (PR 23) and *Theme* (PR 25):
 
 | Group | Rows |
 |---|---|
 | **Training** | Goal, equipment, season, rest day, limits, lifting steps, point length |
 | **About you** | Name, watch, bodyweight and height |
 | **App** | Theme (dark, light or same as phone), sounds, haptics |
-| **Account and data** | Sign in, sync, back up, restore, delete account, privacy |
+| **Account and data** | Account and sync (sign in, sync, delete account), backup (download, restore), privacy |
 | **Learn** | Exercise library, how Breakside works |
 
 Stage overrides and *Return to Foundation* move to the stage page in Progress, behind a confirmation, as now.

@@ -25,15 +25,9 @@ import { MAIN_LIFTS } from './rest-timer.js';
 import { followTests, gateNote, planForTests, testFormHtml, testsPageHtml, testsShut, wireTestForm, wireTestsPage } from './tests.js';
 import { spanOf, weekName } from './week-words.js';
 import { answerOnToday, COUNTS } from './weeks-on-plan.js';
-import { keepReasons, wireWhys } from './why.js';
+import { leadHtml, wireWhys } from './why.js';
 
 export const WAITING = 'Your training history is still loading.';
-const infoButton = (key, label) => '<button type="button" class="round" data-why="' + key + '" aria-haspopup="dialog" aria-label="' + esc(label) + '">' + icon('info-circle') + '</button>';
-// What a page is about in one sentence, with the rest behind its info button.
-function leadHtml(key, words, title, paras){
-  keepReasons(key, title, paras);
-  return '<div class="page-lead"><p>' + words + '</p>' + infoButton(key, title) + '</div>';
-}
 
 // ---------- the training score ----------
 const SCORE_SHOWN = 12;   // weeks
@@ -125,7 +119,7 @@ export function stageNeeds(gate){
       gate.stage === 'advanced' ? need('One-leg jump days, last 6 weeks', gate.jumps, JUMP_SESSIONS_REQUIRED) : [],
       { name: gate.stage === 'advanced' ? 'Landing check, with the box drills' : 'Landing check', word: !check.check ? 'Not done' : check.check === 'unclean' ? 'Not clean yet' : check.box === 'clean' ? 'Clean, with box' : 'Clean', met: gate.checkMet });
 }
-const needHtml = n => '<div class="need"><div><span>' + n.name + '</span>' + (n.word ? '<b class="word">' + n.word + '</b>' : '<b class="number">' + Math.min(n.have, n.of) + '/' + n.of + '</b>') + (n.met ? '<span class="met">' + icon('check', 's') + '<span class="sr-only">Done</span></span>' : '') + '</div>' +
+export const needHtml = n => '<div class="need"><div><span>' + n.name + '</span>' + (n.word ? '<b class="word">' + n.word + '</b>' : '<b class="number">' + Math.min(n.have, n.of) + '/' + n.of + '</b>') + (n.met ? '<span class="met">' + icon('check', 's') + '<span class="sr-only">Done</span></span>' : '') + '</div>' +
   (n.word ? '' : '<div class="bar"><i data-bar="' + n.name + '" style="width:' + Math.min(100, Math.round(100 * n.have / n.of)) + '%"></i></div>') + '</div>';
 // What Build has added so far, and what comes next.
 export function buildStepsHtml(){

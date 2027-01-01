@@ -69,6 +69,8 @@ const checkIn = answers => ({ 'readiness:2026-03-11': { logged: true, ...answers
 // Four weeks of low check-ins, and a hard game yesterday.
 const LOW_WEEKS = Object.fromEntries(Array.from({ length: 31 }, (_, i) => ['readiness:' + new Date(Date.UTC(2026, 1, 10 + i)).toISOString().slice(0, 10), { logged: true, feel: 2, freshness: 4 }]));
 const wears = is => ({ settings2: { ...PLAYER.settings2, watch: { is, from: null, on: '2026-03-01', was: null } } });
+// The same player with other settings, and every week since a Monday trained in full.
+const withSettings = (settings, since) => ({ settings2: { ...PLAYER.settings2, ...settings }, ...(since ? { compliance: fullWeeks(since, '2026-03-11'), progressionStart: since, _lastBackupAt: BACKED_UP } : {}) });
 const on = day => ({ now: day + 'T17:10:00' });
 const checkInOn = (date, answers) => ({ ['readiness:' + date]: { logged: true, ...answers } });
 const LAST_BACKUP = '_lastBackupAt', BACKED_UP = Date.parse('2026-03-09');   // so no reminder covers the page
@@ -110,7 +112,7 @@ const change = key => steps(tap('#status-change'), settled, tap('#change-' + key
 const open = color => tap('.stop:has(> .line [data-pillar="' + color + '"]) [data-role="part-open"]');
 // The sheet of the first exercise in the open part.
 const how = tap('.stop:has(> .line [aria-expanded="true"]) [data-role="exercise-open"]');
-const toEnd = page => page.locator('.sheet-body').evaluate(el => { el.scrollTop = el.scrollHeight; });
+const toEnd = page => page.locator('.sheet-body:visible').evaluate(el => { el.scrollTop = el.scrollHeight; });
 // A limit set on another device on what the open sheet's exercise was swapped for.
 const skipPlanned = page => page.evaluate(async () => {
   const { findExercise } = await import('./js/data.js'), { limits } = await import('./js/engine/limits.js'), { saveLimits } = await import('./js/ui/limits.js');
@@ -387,7 +389,33 @@ const SCREENS = [
   { name: 'sheet-activity-other', sheet: true, go: progress('history', tap('#activity-add'), tap('[data-kind="Other"]')) },
   { name: 'you', buzz: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('#you-button') },
   { name: 'you-new-player', seed: null, go: tap('#you-button') },
-  ...['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'sync'].map(page => ({ name: 'you-' + page, go: you(page) })),
+  ...['goal', 'equipment', 'season', 'rest', 'lifting', 'points', 'watch', 'body', 'sync', 'backup'].map(page => ({ name: 'you-' + page, go: you(page) })),
+  { name: 'you-goal-light', seed: withSettings({ goalPicks: [{ from: '2026-01-05', goal: 'light' }] }), go: you('goal') },
+  { name: 'you-goal-moving-up', seed: withSettings({ goalPicks: [{ from: '2026-01-05', goal: 'light' }, { from: '2026-03-09', goal: 'competitive' }] }, '2026-01-05'), go: you('goal') },
+  { name: 'you-goal-next-week', go: you('goal', tap('[data-goal="regular"]'), tap('#hp-choice-foot .save')) },
+  { name: 'you-goal-question', sheet: true, go: you('goal', tap('[data-goal="light"]')) },
+  { name: 'you-goal-why', sheet: true, go: you('goal', tap('[data-why="goal"]')) },
+  { name: 'you-equipment-no-gym', seed: withSettings({ equipment: { has: 'none', since: '2026-03-02', gone: '2026-03-02' } }), go: you('equipment') },
+  { name: 'you-season-ahead', seed: withSettings({ seasonsSince: '2026-01-01', seasons: [{ start: '2026-04-15', end: '2026-06-07' }] }), go: you('season') },
+  { name: 'you-season-busy', seed: { ...withSettings({ seasonsSince: '2026-01-01', seasons: [{ start: '2026-03-20', end: '2026-04-04' }] }), events: [['Beta', '2026-05-23'], ['Gamma', '2026-07-18'], ['Delta', '2026-09-12'], ['Epsilon', '2026-11-07']].map(([name, day]) => ({ id: name, name, type: 'Tournament', start: day, end: day, prepDays: 1, recoveryDays: 1 })) }, go: you('season') },
+  { name: 'you-season-two', seed: { ...withSettings({ seasonsSince: '2026-01-01', seasons: [{ start: '2026-02-16', end: '2026-05-10' }, { start: '2026-06-20', end: '2026-10-04' }] }), events: [{ id: 'e1', name: 'College Regionals at Burlington', type: 'Tournament', start: '2026-05-23', end: '2026-05-24', prepDays: 3, recoveryDays: 2 }] }, go: you('season') },
+  { name: 'you-season-by-hand', seed: withSettings({ seasonPhase: 'preseason' }), go: you('season') },
+  { name: 'you-season-easy-weeks', seed: { ...EASY_WEEKS, [LAST_BACKUP]: BACKED_UP }, go: you('season') },
+  { name: 'you-season-why', sheet: true, go: you('season', tap('[data-why="season"]')) },
+  { name: 'you-lifting-ready', seed: withSettings({}, '2026-02-16'), go: you('lifting') },
+  { name: 'you-lifting-question', sheet: true, seed: withSettings({}, '2026-02-16'), go: you('lifting', tap('[data-barbells="yes"]')) },
+  { name: 'you-lifting-agreed', seed: withSettings({ barbellsFrom: '2026-03-16' }, '2026-02-16'), go: you('lifting') },
+  { name: 'you-lifting-barbells', seed: withSettings({ foundationStart: '2025-11-03', barbellsFrom: '2025-12-29' }, '2025-11-10'), go: you('lifting') },
+  { name: 'you-lifting-no-gym', seed: withSettings({ equipment: { has: 'dumbbells', since: '2026-03-02', gone: '2026-03-02' } }), go: you('lifting') },
+  { name: 'you-sync-first', go: steps(synced({ available: true, user: null }), page => page.evaluate(async () => { (await import('./js/storage/local.js')).metaSet('linkedUid', null); (await import('./js/ui/sync-card.js')).paintSyncState(); }), you('sync')) },
+  { name: 'you-sync-offline', go: steps(page => page.context().setOffline(true), synced({ available: true, user: PERSON, loaded: 'cache' }, you('sync'))) },
+  { name: 'you-sync-error', go: synced({ available: true, user: PERSON, loaded: 'server', error: 'the cloud refused access (permission denied)' }, you('sync')) },
+  { name: 'you-sync-deleting', go: steps(page => page.evaluate(async () => (await import('./js/storage/local.js')).metaSet('deleting', { uid: 'a', step: 'data', at: Date.now() })), synced({ available: true, user: PERSON, loaded: 'server' }, you('sync'))) },
+  { name: 'you-backup-deleting', go: steps(page => page.evaluate(async () => (await import('./js/storage/local.js')).metaSet('deleting', { uid: 'a', step: 'data', at: Date.now() })), synced({ available: true, user: PERSON, loaded: 'server' }, you('backup'))) },
+  { name: 'you-backup-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, you('backup')) },
+  { name: 'you-backup-done', go: steps(page => page.evaluate(async () => { const { LOCAL_ONLY_PREFIX, metaSet } = await import('./js/storage/local.js'); metaSet('lastBackupAt', Date.now()); localStorage.setItem(LOCAL_ONLY_PREFIX + 'backup_pre-sync', '{}'); }), you('backup')) },
+  { name: 'sheet-limits-later', sheet: true, go: page => page.evaluate(async () => (await import('./js/ui/limits.js')).openLimitsEditor('', true)) },
+  { name: 'sheet-limits-many', sheet: true, seed: withSettings({ limits: { areas: { speed: 'skip', cutting: 'skip', jumping: 'skip', running: 'easy', groin: 'skip', squat: 'skip', hinge: 'skip' }, skipEx: ['o4', 'o9'], note: 'left hamstring and the knee above it', since: '2026-03-08' } }), go: steps(tap('#you-button'), tap('#you-limits'), tap('#hp-lim-effect summary')) },
   { name: 'you-buzz', buzz: true, go: you('buzz') },
   { name: 'sync-saved', go: synced({ available: true, user: PERSON, loaded: 'server' }) },
   { name: 'sync-going', go: synced({ available: true, user: PERSON, loaded: 'cache' }) },
