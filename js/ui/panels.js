@@ -11,6 +11,7 @@ import { monthOf, renderMonth } from './month.js';
 import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.js';
 import { checkRest, renderPlayer } from './player.js';
 import { renderProgress } from './progress.js';
+import { isProgressPage, progressPageArrives, renderProgressPage } from './progress-pages.js';
 import { renderDay } from './today.js';
 import { closePanels, setCalMonthAnchor, setDayViewDate, setWeekAnchor } from './view.js';
 import { renderDays } from './week.js';
@@ -27,7 +28,7 @@ let planView = metaGet('planView', 'week') === 'month' ? 'month' : 'week';
 // 'day', 'week', 'month' or 'progress', or the page on top.
 export function activePanel(){ return pages.length ? pages[pages.length - 1].name : tab === 'plan' ? planView : tab; }
 const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', guide: 'guide', player: 'player', date: 'date', 'edit-week': 'edit-week', event: 'event' };
-const screenOf = name => $('#panel-' + (STANDING[name] || 'you'));
+const screenOf = name => $('#panel-' + (STANDING[name] || (isProgressPage(name) ? 'progress-page' : 'you')));
 // The day whose page is open, also under the player's, or null. Without one, the Today tab shows today.
 export const dayOnPage = () => (pages.find(p=>p.name === 'date') || { on: null }).on;
 // The day or the Monday that an open page is about, or null.
@@ -47,7 +48,7 @@ export function followToday(){
   paintPlace();
   replacePlace();
 }
-const isPage = name => name === 'library' || name === 'guide' || isYouPage(name);
+const isPage = name => name === 'library' || name === 'guide' || isYouPage(name) || isProgressPage(name);
 // The player is for one day, so it isn't opened again on the next.
 const canReopen = p => p.name === 'player' ? p.day === todayStr : p.name === 'event' ? canOpenEvent(p.id) : DATED.indexOf(p.name) >= 0 ? isDate(p.on) : isPage(p.name);
 
@@ -58,9 +59,9 @@ export function updateTabBadge(){
 function paintPlace(){
   const now = screenOf(activePanel()), dated = pages.filter(p=>p.on).pop();
   setDayViewDate(dayOnPage() || todayStr);
-  // The week below is the one of the day that is open, and so is the month.
-  if(dated) setWeekAnchor(mondayOf(dated.on));
-  if(dated && planView === 'month') setCalMonthAnchor(monthOf(dated.on));
+  // The week below is the one of the day that is open, and so is the month. Opened from Progress, a day leaves Plan as it was.
+  if(dated && tab !== 'progress') setWeekAnchor(mondayOf(dated.on));
+  if(dated && tab !== 'progress' && planView === 'month') setCalMonthAnchor(monthOf(dated.on));
   $$('.tab').forEach(t=>{
     const on = t.dataset.tab === tab;
     if(on && !t.classList.contains('active')) moveInto($('#tab-mark'), t);
@@ -83,7 +84,8 @@ async function drawPlace(){
   else if(name === 'month') await renderMonth();
   else if(name === 'edit-week') await renderEditWeek();
   else if(name === 'event') renderEvent();
-  else if(name === 'progress') renderProgress();
+  else if(name === 'progress') await renderProgress();
+  else if(isProgressPage(name)) await renderProgressPage(name);
   else if(name === 'player') await renderPlayer();
   else if(isYouPage(name)) renderYouPage(name);
   if(name !== 'player') await checkRest();
@@ -137,6 +139,8 @@ export function openPage(name, on = null, id = null){
   if(name === 'player') drawn.then(()=>{ if(activePanel() === name) growInto(arrived(), from); });
   else if(LOADS.indexOf(name) >= 0) drawn.then(()=>{ if(activePanel() === name) arrived(); });
   else arrived();
+  // Its title is there at once, and its charts once they are drawn.
+  if(isProgressPage(name)) drawn.then(()=>{ if(activePanel() === name) progressPageArrives(); });
 }
 // From an open day to the one before or after it. Back then goes to that day in its week or month.
 export async function turnTo(dateStr){

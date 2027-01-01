@@ -6,6 +6,24 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Progress is one list, and each row opens its page
+
+Decided 2027-01-01, in Phase 4's twentieth pull request ([plan](plans/phase-4-progress.md)), within the [screen map](specs/screen-map.md#progress). Our judgment. The owner approved it on 2027-01-01.
+
+- **Weeks on plan and the training score come first,** then a row each for lifts, tests, stage, check-ins and history, with its number and a small line. Nothing there is a target, and no color says that a number is bad.
+- **There is one kind of chart:** the disc's flight, with the disc at the latest point. Touching it says another day. One result alone is a number, not a chart.
+- **The score's line is drawn on a scale that ends at 100** and starts at 50, or lower if it has to. Fitted to its own highs and lows, a change of two points would look like a collapse.
+- **While the streak is on hold, so is the score.** The same days may lower both, and nobody should see that before they could explain.
+- **The streak's question is only on Today.** *Answer* in Progress goes there, so it is never open in two places.
+- **A week that kept the count isn't called one that didn't count.** What was planned in it still counts for the score.
+- **Check-ins are said in the player's own words,** "Good" and not 4/5. Watch numbers stay below, under "These numbers never change the plan."
+- **A lift's numbers have no unit,** because the app never asked whether they are pounds or kilos. The ratio to bodyweight names the bodyweight it used, as the app starts with a guess of 165 lb.
+- **Tests wait once something hurts or the day's speed work has begun.** *Test now* and the card on Today asked for sprints then. Once something hurts, a landing that wasn't clean can still be logged, because that is what takes harder jumps out. An answer given before another device's *Not clean* arrived never replaces it.
+- **The form is a page, not a sheet,** because it is long. What was typed stays until it is saved or the day ends.
+- **The list of days is four weeks long,** and no longer ten days. It shows what was saved and scores nothing. Older activities are listed below it.
+- **An activity's kind is a choice,** Ultimate, Lift, Run or a name of its own, because a word like "lift" in the old text field decided whether a day's lifts were owed. A day to come is refused. Deleting one offers *Undo* instead of asking first.
+- **"Missed sessions" as a percentage of the last 14 days is gone.** The training score says it better, and leaves out days that were ill, hurt or away.
+
 ### The streak is on hold until the player says what kept them away
 
 Decided 2026-12-31, in Phase 4's nineteenth pull request ([plan](plans/phase-4-streak-on-screen.md)). The first two points are the owner's, and the rest is our judgment. The owner approved it on 2027-01-01. The rules are in [training principles](training-principles.md#streak-and-training-score).
@@ -23,7 +41,7 @@ Decided 2026-12-31, in Phase 4's nineteenth pull request ([plan](plans/phase-4-s
 
 ### The streak and the score leave out what the player told the app about
 
-Decided 2026-12-31, in Phase 4's eighteenth pull request ([plan](plans/phase-4-streak-and-score-rules.md)), within [the owner's choice of weeks and four weeks](#the-streak-counts-weeks-and-the-score-covers-four). Our judgment. The rules are in [training principles](training-principles.md#streak-and-training-score). The streak is on Today since [PR 19](#the-streak-is-on-hold-until-the-player-says-what-kept-them-away), and the score comes in PR 20.
+Decided 2026-12-31, in Phase 4's eighteenth pull request ([plan](plans/phase-4-streak-and-score-rules.md)), within [the owner's choice of weeks and four weeks](#the-streak-counts-weeks-and-the-score-covers-four). Our judgment. The rules are in [training principles](training-principles.md#streak-and-training-score). The streak is on Today since [PR 19](#the-streak-is-on-hold-until-the-player-says-what-kept-them-away), and the score is in Progress since [PR 20](#progress-is-one-list-and-each-row-opens-its-page).
 
 - **Nothing about the streak or the score is saved.** Both are worked out from the days, so a late tick or answer corrects them, and two devices can't disagree for long.
 - **Being ill, hurt or away never costs, once the app knows.** The days before an answer to "What kept you away?" are left out, back to the last training day that was done. So are the days after illness, injury or rest, until the next one.
@@ -249,7 +267,7 @@ Decided 2026-12-28, in Phase 4's ninth pull request ([plan](plans/phase-4-check-
 - ***Skip* is only on the first question.** After that it is *Back*. Someone who has just said "Awful" isn't offered the full session as the quick way out.
 - **Skipping is remembered on that device for the day,** and the dot on the tab goes with it.
 - **It opens by itself only on a day that asks for something.** On a rest day, a day off, a recovery day or a finished day it is the closed line. While *What kept you away?* is open it waits, so there is one question at a time.
-- **Players see words, not numbers,** here, in the reason a day changed, in the guide and in the README. Answers are still saved from 1 to 5, and Progress charts them that way until PR 20.
+- **Players see words, not numbers,** here, in the reason a day changed, in the guide and in the README. Answers are still saved from 1 to 5, and Progress charted them that way until [PR 20](#progress-is-one-list-and-each-row-opens-its-page).
 - **The line says pain, illness and one sore spot too.** They change later days, so they can't be out of sight.
 - **The second tap of a double tap does nothing:** one in the same spot within 0.35 seconds. Each answer is where the last question's was, and after the last one the workout moves up under the finger.
 - **Half a check-in is dropped at midnight,** and a tap in the first minute after it opens the new day instead of answering for the old one. Before, it kept the app on yesterday. Now that the last answer saves by itself, it would have been saved to the wrong day.

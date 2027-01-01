@@ -129,7 +129,7 @@ export async function renderDay(){
   drawnDate = dateStr;
   const post = isToday ? postSeasonCardHtml() : '', asksWeek = isToday && asksEasyWeek();
   // Every one is asked for, even behind another: seasonCardWaiting goes by it.
-  const notices = () => [asksWeek ? postSeasonCardHtml() : '', testDayHtml(d), newVersionHtml(), seasonCardHtml(), barbellsCardHtml(d)];
+  const notices = () => [asksWeek ? postSeasonCardHtml() : '', testDayHtml(d, rows), newVersionHtml(), seasonCardHtml(), barbellsCardHtml(d)];
   // One question at a time: it waits until how hard it was is answered or skipped.
   const noticeHtml = isToday ? noticeSlotHtml(notices) : '';
   const effortPart = part(['effort', askEffort && effortHtml(d, end)]), laterHtml = part(['hurts-later', over ? hurtsLaterHtml() : '']);

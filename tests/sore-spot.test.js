@@ -317,7 +317,7 @@ test('the chart shows each measure that has data, on its own scale, and nothing 
   assert.deepEqual(measures(await chart([[1, { feel: 4, freshness: 4 }]])), ['feel', 'freshness']);
   const page = await chart([[3, { feel: 4, freshness: 4, watchScore: 60, hrv: 48 }], [1, { feel: 3, freshness: 5, watchScore: 80, sleep: 7.5, restingHr: 52, avgStress: 30 }]]);
   assert.deepEqual(measures(page), ['feel', 'freshness', 'watchScore', 'sleep', 'hrv', 'restingHr', 'avgStress']);
-  assert.match(page, /48 ms/);
+  assert.match(page, /48<small>ms<\/small>/);
   assert.match(page, /never change the plan/i);
 });
 

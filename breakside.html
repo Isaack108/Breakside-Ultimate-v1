@@ -54,9 +54,11 @@
 <link rel="modulepreload" href="js/storage/local.js">
 <link rel="modulepreload" href="js/storage/state.js">
 <link rel="modulepreload" href="js/storage/sync.js">
+<link rel="modulepreload" href="js/ui/activities.js">
 <link rel="modulepreload" href="js/ui/awake.js">
 <link rel="modulepreload" href="js/ui/bank.js">
 <link rel="modulepreload" href="js/ui/change-day.js">
+<link rel="modulepreload" href="js/ui/chart.js">
 <link rel="modulepreload" href="js/ui/check-in-chart.js">
 <link rel="modulepreload" href="js/ui/day-effort.js">
 <link rel="modulepreload" href="js/ui/day-end.js">
@@ -84,6 +86,7 @@
 <link rel="modulepreload" href="js/ui/player-sets.js">
 <link rel="modulepreload" href="js/ui/why.js">
 <link rel="modulepreload" href="js/ui/player.js">
+<link rel="modulepreload" href="js/ui/progress-pages.js">
 <link rel="modulepreload" href="js/ui/progress.js">
 <link rel="modulepreload" href="js/ui/readiness.js">
 <link rel="modulepreload" href="js/ui/rest-sound.js">
@@ -122,7 +125,7 @@
 .hp-day-state-note { font-size:var(--text-s); line-height:1.5; color:var(--dim); }
 .hp-preset-btn { font-size:var(--text-s); }
 
-.hp-ref-card p b, .hp-sub b, .hp-mini-text b, .hp-day-state-note b, .hp-lim-intro b, .hp-lim-effect b, #hp-choice-body b { color:var(--ink); }
+.hp-ref-card p b, .hp-sub b, .hp-day-state-note b, .hp-lim-intro b, .hp-lim-effect b, #hp-choice-body b { color:var(--ink); }
 
 .hp-events-list { display:flex; flex-direction:column; gap:8px; margin-bottom:16px; }
 .hp-event-card { padding:12px 14px; display:flex; align-items:center; gap:12px; }
@@ -206,11 +209,6 @@
 .hp-seg { display:flex; gap:6px; flex-wrap:wrap; }
 .hp-seg-btn { flex:1 1 40%; }
 .hp-sub { font-size:var(--text-s); color:var(--dim); line-height:1.6; margin-top:10px; }
-.hp-good { display:flex; align-items:center; gap:6px; color:var(--ink); }
-.hp-good .icon { color:var(--accent); }
-.hp-bar { height:10px; border-radius:var(--radius-pill); background:var(--raised); overflow:hidden; margin:10px 0 6px; }
-.hp-bar-fill { height:100%; border-radius:var(--radius-pill); background:var(--accent); }
-.hp-ref-card h3 .hp-badge { vertical-align:middle; font-family:var(--font-text); }
 .hp-field { margin-bottom:14px; }
 .hp-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .hp-btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
@@ -218,30 +216,11 @@
 .hp-card-part { margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
 .hp-list { margin:8px 0; padding-left:20px; color:var(--dim); font-size:var(--text-s); line-height:1.6; }
 .hp-list b { color:var(--ink); }
-.hp-mini-table { width:100%; border-collapse:collapse; margin-top:8px; }
-.hp-mini-table td, .hp-mini-table th { padding:8px 6px; font-size:var(--text-s); border-bottom:1px solid var(--line); text-align:left; }
-.hp-mini-table th { color:var(--dim); font-weight:500; }
-.hp-mini-table td.mono, .hp-mini-text { font-size:var(--text-s); color:var(--dim); }
-.hp-mini-text { line-height:1.8; }
 
 /* Readiness check-in */
-.hp-readiness-buttons { display:flex; gap:8px; margin-top:8px; }
-.hp-readiness-btn-option { flex-direction:column; }
-.hp-readiness-buttons.stack { flex-direction:column; }
-.hp-readiness-buttons.stack .hp-readiness-btn-option { flex:none; align-items:flex-start; font-size:var(--text-m); text-align:left; padding:12px 16px; }
 :is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
 .hp-advice { margin:0; padding-left:var(--space-4); }
 .hp-advice li { margin-bottom:var(--space-1); }
-.hp-trends { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:18px; margin-top:12px; }
-.hp-trend { margin:0; }
-.hp-trend figcaption, .hp-trend-foot { display:flex; justify-content:space-between; gap:8px; font-size:var(--text-s); color:var(--dim); }
-.hp-trend figcaption b { color:var(--ink); white-space:nowrap; }
-.hp-trend svg { display:block; width:100%; margin:4px 0; touch-action:pan-y; }
-.hp-trend polyline { fill:none; stroke:var(--accent); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
-.hp-trend circle { fill:var(--accent); stroke:var(--surface); stroke-width:1; }
-.hp-trend .base { stroke:var(--line); }
-.hp-trend .hair { stroke:var(--dim); }
-.hp-readiness-label { font-size:var(--text-s); color:var(--dim); margin-bottom:8px; display:block; font-weight:600; }
 .hp-readiness-note { font-size:var(--text-s); color:var(--dim); margin-top:6px; line-height:1.5; }
 
 /* What today's sheets hold */
@@ -260,10 +239,6 @@
 .hp-toast.success .icon { color:var(--accent); }
 .hp-toast.error .icon { color:var(--alert); }
 
-.hp-kv-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); gap:8px; }
-.hp-kv { background:var(--raised); border-radius:var(--radius-s); padding:10px 12px; }
-.hp-kv .k { font-size:var(--text-s); color:var(--dim); }
-.hp-kv .v { font-size:var(--text-m); font-weight:700; margin-top:2px; }
 .hp-details { margin-bottom:12px; }
 .hp-details summary { cursor:pointer; font-size:var(--text-s); color:var(--dim); min-height:var(--tap); display:flex; align-items:center; gap:6px; list-style:none; }
 .hp-details summary::-webkit-details-marker { display:none; }
@@ -298,8 +273,6 @@
 .hp-lim-label small { display:block; color:var(--dim); font-size:var(--text-s); margin-top:1px; }
 .hp-lim-seg { display:flex; flex-shrink:0; border-radius:var(--radius-pill); background:var(--raised); }
 .hp-lim-btn { flex:none; min-width:52px; padding:0 9px; font-weight:600; }
-.hp-step-list { list-style:none; margin:10px 0; padding:0; font-size:var(--text-s); line-height:1.9; }
-.hp-step-list li { display:flex; align-items:center; gap:8px; }
 .hp-lim-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
 .hp-lim-chip { display:inline-flex; align-items:center; gap:2px; background:var(--raised); border-radius:var(--radius-pill); padding:0 0 0 14px; font-size:var(--text-s); }
 .hp-lim-chip button { display:inline-flex; align-items:center; justify-content:center; border:none; background:transparent; color:var(--dim); min-width:var(--tap); min-height:var(--tap); cursor:pointer; }
@@ -360,6 +333,8 @@
 
     <div class="screen" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress"></div>
 
+    <section class="screen" id="panel-progress-page" aria-labelledby="progress-title"></section>
+
     <section class="screen" id="panel-you" aria-labelledby="you-title"></section>
 
     <section class="screen player" id="panel-player" aria-label="Workout"></section>
@@ -393,6 +368,7 @@
 
   <div class="sheet" id="change-sheet" role="dialog" aria-modal="true" aria-labelledby="change-title"><div></div></div>
   <div class="sheet" id="why-sheet" role="dialog" aria-modal="true" aria-labelledby="why-title"><div></div></div>
+  <div class="sheet" id="activity-sheet" role="dialog" aria-modal="true" aria-labelledby="activity-title"><div></div></div>
   <div class="sheet" id="week-menu" role="dialog" aria-modal="true" aria-labelledby="week-menu-title"><div></div></div>
 
   <div class="hp-modal" id="hp-choice-modal" role="dialog" aria-modal="true" aria-labelledby="hp-choice-title">
@@ -428,20 +404,6 @@
         <button id="hp-limits-save" class="save">Save</button>
         <button id="hp-limits-clear" class="cancel">Clear all</button>
         <button id="hp-limits-cancel" class="cancel" data-way-out>Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="hp-modal" id="hp-test-modal">
-    <div class="hp-modal-content">
-      <div class="hp-modal-head">
-        <div class="hp-modal-title">Landing Check &amp; Tests</div>
-        <div class="hp-readiness-note">Be honest: the landing check protects your knees.</div>
-      </div>
-      <div class="hp-modal-body" id="hp-test-body"></div>
-      <div class="hp-modal-foot">
-        <button id="hp-test-save" class="save">Save results</button>
-        <button id="hp-test-cancel" class="cancel" data-way-out>Cancel</button>
       </div>
     </div>
   </div>

@@ -221,16 +221,6 @@ export function snapshotCompliance(dateStr, prescribed, done, isOff, source, ext
   compliance[dateStr] = rec;
   compliancePendingSave = true;
 }
-// How much of the work a trained week counts was done. Days logged as an outside activity are
-// left out, and days from before those counts existed go by everything they had.
-export function adherenceInWindow(days){
-  const cutoff = addDays(todayStr, -days);
-  const [done, owed] = sumPairs(Object.keys(compliance).filter(d => d >= cutoff && d < todayStr && compliance[d].status !== 'external').map(d=>{
-    const c = scoreOn(d);
-    return hasWorkCounts(c) ? sumPairs(Object.values(workOn(d, c))) : [c.d || 0, c.p || 0];
-  }));
-  return owed ? done / owed : null;
-}
 // Missed sessions trim volume rather than letting the generator keep prescribing against
 // an assumption of full compliance. A week counts the ones in it and in the two weeks before
 // it. So it looks the same when opened early as on its first morning, and none drops out of the

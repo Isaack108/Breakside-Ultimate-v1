@@ -21,6 +21,7 @@ import { $, $$, choose, toast } from './ui/dom.js';
 import { monthOf } from './ui/month.js';
 import { renderHowItWorks } from './ui/how-it-works.js';
 import { drawIcons, icon } from './ui/icons.js';
+import { progressWaits } from './ui/progress.js';
 import { activePanel, datedPage, dayOnPage, dayPanel, followToday, goBack, leaveForPrivacy, openPage, rerenderActive, showTab, startPlace, updateTabBadge } from './ui/panels.js';
 import { dropCheckIn, onNewDay } from './ui/readiness.js';
 import { loadReturnHistory } from './engine/time-away.js';
@@ -92,12 +93,12 @@ async function reloadAllState(){
 }
 
 // Used when the player's history has loaded, or the server has confirmed it, and
-// nothing in it was new. Redraws only if a score changed or the season question was waiting, so a signal that comes
+// nothing in it was new. Redraws only if a score changed, or the season question or Progress was waiting, so a signal that comes
 // and goes doesn't clear a weight you are typing.
 async function scoreLoadedHistory(){
   const shown = JSON.stringify(compliance);
   await dropPreviews();
-  if(await scorePastDays() || JSON.stringify(compliance) !== shown || (activePanel() === dayPanel() && dayViewDate === todayStr && seasonCardWaiting())) await rerenderActive();
+  if(await scorePastDays() || JSON.stringify(compliance) !== shown || progressWaits() || (activePanel() === dayPanel() && dayViewDate === todayStr && seasonCardWaiting())) await rerenderActive();
 }
 
 // ---------- tabs and pages ----------

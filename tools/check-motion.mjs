@@ -995,7 +995,9 @@ const tour = [
   ['month', page => page.click('[data-plan="month"]')], ['next month', page => page.click('#month-after')], ['this month again', page => page.click('#month-now')], ['a day of it', page => page.click('#month-2026-03-13')], ['back to the month', page => page.click('#back')],
   ['add an event', page => page.click('#event-add')], ['its name', page => page.fill('#event-name', 'Regionals'), 'nothing has to move'], ['its first day', page => page.fill('#event-start', '2026-03-28')], ['a main event', page => page.click('#event-main')],
   ['a normal one again', page => page.click('#event-normal')], ['no recovery', page => page.selectOption('#event-recovery', '0')], ['add it', page => page.click('#event-save')], ['open it', page => page.click('#plan-month [data-event]')], ['delete it', page => page.locator('#event-delete').click()], ['undo that', page => page.click(UNDO)],
-  ['progress', page => page.click('.tab[data-tab="progress"]')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],
+  ['progress', page => page.click('.tab[data-tab="progress"]')], ['its stages', page => page.click('#progress-stage')], ['back to progress', page => page.click('#back')],
+  ['history', page => page.click('#progress-history')], ['add an activity', page => page.click('#activity-add')], ['a lift', page => page.click('[data-kind="Lift"]'), 'nothing has to move'], ['save it', page => page.click('#activity-save')],
+  ['delete it', page => page.locator('[data-activity]').first().click()], ['back from history', page => page.click('#back')], ['you', page => page.click('#you-button')], ['a page in you', page => page.click('#you-goal')], ['back', page => page.click('#back')],
   ['exercises', page => page.click('#you-library')], ['a how-to there', page => page.locator('.hp-bank-ex').first().click()], ['back twice', async page => { await page.click('#back'); await sleep(60); await page.click('#back'); }]
 ];
 // Classes that only say what has just moved, and leftovers, don't count.
@@ -1005,7 +1007,7 @@ const pageNow = page => page.evaluate(() => {
   copy.querySelectorAll('[style]').forEach(el => el.setAttribute('style', el.getAttribute('style').replace(/[\s;]/g, '')));
   copy.querySelectorAll('[class]').forEach(el => { el.classList.remove('just-ticked', 'just-unticked', 'just-swapped', 'just-resized', 'just-opened', 'just-closed', 'arriving', 'sliding'); });
   ['class', 'style'].forEach(a => copy.querySelectorAll('[' + a + '=""]').forEach(el => el.removeAttribute(a)));
-  return copy.innerHTML.replace(/\bev_\d+/g, 'ev');   // an event's id is the time it was added
+  return copy.innerHTML.replace(/\b(ev|mn)_\d+/g, '$1');   // the id of an event or an activity is the time it was added
 });
 async function take(name, still, out){
   const { context, page } = await open({ still, record: true }), seen = [];
@@ -1096,7 +1098,8 @@ check('a tap on a tab counts while a page slides in', {}, async page => {
   await page.click('#you-button'); await settle(page); is(await at(page), 'you', 'the screen');
 });
 check('Back tapped twice quickly closes two pages, at the height each was left', {}, async page => {
-  await page.click('.tab[data-tab="progress"]'); await page.evaluate(() => scrollTo(0, 300)); await page.evaluate(() => document.querySelector('#you-button').click()); await settle(page);
+  await page.setViewportSize({ width: 390, height: 480 });
+  await page.click('.tab[data-tab="progress"]'); await page.waitForSelector('#progress-history'); await page.evaluate(() => scrollTo(0, 300)); await page.evaluate(() => document.querySelector('#you-button').click()); await settle(page);
   await page.evaluate(() => scrollTo(0, 120)); await page.evaluate(() => document.querySelector('#you-library').click()); await settle(page);
   is(await height(page), 0, 'the top of the new page');
   await page.evaluate(() => { document.querySelector('#back').click(); }); is(await height(page), 120, 'the height of You');

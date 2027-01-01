@@ -57,6 +57,10 @@ function trained(from, to, quiet = to){
   }
   return days;
 }
+// The same with everything a trained week has: speed, landings and injury prevention.
+function fullWeeks(from, to){
+  return Object.fromEntries(Object.entries(trained(from, to)).map(([date, c]) => [date, c.p && c.d ? { p: 6, d: 6, status: 'complete', op: 2, od: 2, sp: 2, sd: 2, vp: 2, vd: 2, acc: true, land: true } : { ...c, p: 0, d: 0, op: 0, status: 'none' }]));
+}
 const streak = (from, quiet, more = {}) => ({ progressionStart: from, compliance: trained(from, '2026-03-11', quiet), ...more });
 // Nothing is left after today, so finishing it finishes the week.
 const LAST_DAY = Object.fromEntries(['12', '13', '14', '15'].map(d => ['daystatus2:2026-03-' + d, { level: 0, off: true }]));
@@ -66,6 +70,30 @@ const checkIn = answers => ({ 'readiness:2026-03-11': { logged: true, ...answers
 const LOW_WEEKS = Object.fromEntries(Array.from({ length: 31 }, (_, i) => ['readiness:' + new Date(Date.UTC(2026, 1, 10 + i)).toISOString().slice(0, 10), { logged: true, feel: 2, freshness: 4 }]));
 const wears = is => ({ settings2: { ...PLAYER.settings2, watch: { is, from: null, on: '2026-03-01', was: null } } });
 const on = day => ({ now: day + 'T17:10:00' });
+const checkInOn = (date, answers) => ({ ['readiness:' + date]: { logged: true, ...answers } });
+const LAST_BACKUP = '_lastBackupAt', BACKED_UP = Date.parse('2026-03-09');   // so no reminder covers the page
+// Somebody who has trained since January and logged what the pages in Progress show: lifts, tests, check-ins and activities.
+const CLEAN = { by: 'partner', drills: { snap: true, broad: true, hop: true, bound: true, stop: true }, box: null };
+const testsOn = (...list) => list.map(([date, sprint, jump, landing = CLEAN]) => ({ id: 't' + date, date, sprint, jump, landing, season: 'offseason', bw: null, height: null }));
+const weekly = (from, n, make) => Object.fromEntries(Array.from({ length: n }, (_, i) => [iso(Date.parse(from) + 7 * i * DAY_MS), make(i)]));
+const FEELS = [4, 4, 3, 5, 4, 2, 3, 4, 4, 5, 4, 3, 4, 4, 2, 3, 4, 5, 5, 4, 4, 3, 4, 4];
+function trains(more = {}){
+  const overload = {};
+  // Every Monday and Thursday, a little more, with an easy fourth week.
+  ['2026-01-19', '2026-01-22'].forEach((from, half) => Object.assign(overload, weekly(from, 7, i => ({ 'orange-a': { exId: 'o1', w: 95 + 5 * i - (i % 4 === 3 ? 15 : 0), reps: 8, rpe: 7 + (i % 3) / 2 }, ['orange-' + half]: half ? { exId: 'o6', w: 40 + 5 * (i >> 1), reps: 10, rpe: 8 } : { exId: 'o4', w: 115 + 5 * i, reps: 8, rpe: 8 } }))));
+  // Every week full, with two that were not.
+  const compliance = Object.fromEntries(Object.entries(fullWeeks('2026-01-19', '2026-03-11')).map(([date, c]) => [date, c.d && (date >= '2026-02-09' && date < '2026-02-14' || date === '2026-01-22') ? { ...c, d: 3, od: 1, vd: 1, sd: 1 } : c]));
+  return { ...streak('2026-01-05'), compliance, [LAST_BACKUP]: BACKED_UP, settings2: { ...PLAYER.settings2, bodyweight: 165 }, overload, tests: testsOn(['2026-02-04', 2.04, 84], ['2026-03-04', 1.95, 89]),
+    ...Object.fromEntries(FEELS.map((feel, i) => ['readiness:' + iso(Date.parse('2026-02-15') + i * DAY_MS), { logged: i % 9 !== 7, feel, freshness: feel > 3 ? 4 : 3, soreWhere: feel > 3 ? undefined : 'all', watchScore: 40 + 9 * feel, sleep: 6 + feel / 2 }])),
+    activities: [{ id: 'b', date: '2026-01-31', type: 'Lift', min: 50, hr: null, kcal: null, source: 'manual', name: '' }, { id: 'a', date: '2026-03-07', type: 'Bike to work and back', min: 40, hr: 128, kcal: null, source: 'manual', name: '' }], ...more };
+}
+// Two years of it, in Advanced, with the longest names there are.
+const LONG_RUN = trains({ ...streak('2024-03-11'), settings2: { ...PLAYER.settings2, tier: 'advanced', tierUnlockedAt: '2025-09-01', foundationStart: '2024-03-11', bodyweight: 165 },
+  compliance: fullWeeks('2025-02-10', '2026-03-11'),
+  overload: { ...weekly('2025-09-01', 27, i => ({ a: { exId: 'o3', w: 245 + 5 * i, reps: 3, rpe: 8 }, b: { exId: 'o4', w: 185 + 5 * (i >> 1), reps: 6, rpe: 7.5 }, c: { exId: 'o2', w: 225, reps: 5, rpe: 8 } })) } });
+// Foundation, trained enough for its tests. March 16 is a good day for them.
+const TEST_DAY = { [LAST_BACKUP]: Date.parse('2026-03-15'), settings2: { ...PLAYER.settings2, bodyweight: 165 }, 'daystatus2:2026-03-10': { level: 0, off: false }, 'daystatus2:2026-03-15': { level: 0, off: false }, compliance: fullWeeks('2026-01-05', '2026-03-16') };
+const BUILDING = { ...trains(), settings2: { ...PLAYER.settings2, tier: 'build', buildSince: '2026-02-23' }, compliance: fullWeeks('2025-12-01', '2026-03-09'), tests: testsOn(['2026-02-20', 1.95, 89]) };
 
 const tap = selector => page => page.locator(selector).first().click();
 // Answers the check-in, in its sheet.
@@ -90,6 +118,7 @@ const skipPlanned = page => page.evaluate(async () => {
   await saveLimits({ ...limits(), skipEx: [id] });
 });
 const tab = (name, ...then) => steps(tap('.tab[data-tab="' + name + '"]'), ...then);
+const progress = (page, ...then) => tab('progress', settled, tap('#progress-' + page), settled, ...then);
 const month = (...then) => tab('plan', tap('[data-plan="month"]'), ...then);
 // A day's page, from its row in the week.
 const dayOf = (date, ...then) => tab('plan', tap('#week-' + date), page => page.waitForSelector('#panel-date .day-title'), settled, ...then);
@@ -323,10 +352,39 @@ const SCREENS = [
   { name: 'event-over', ...on('2026-04-08'), seed: { ...SEEN.seed, _lastBackupAt: new Date('2026-04-07T12:00').getTime() }, go: month(tap('#month-before'), settled, tap('[data-event="ev"]'), settled) },
   { name: 'event-delete', ...on('2026-03-27'), seed: { ...SEEN.seed, _lastBackupAt: new Date('2026-03-26T12:00').getTime() }, go: month(tap('[data-event="ev"]'), settled, tap('#event-delete'), settled) },
   { name: 'progress-new-player', seed: null, go: tab('progress') },
-  { name: 'progress', go: tab('progress'), seed: { ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5 }),
-    'readiness:2026-03-09': { logged: true, feel: 3, freshness: 3, soreWhere: 'all', watchScore: 48, sleep: 6 },
-    overload: { '2026-03-05': { 'orange-a': { exId: 'o1', w: 225, reps: 5, rpe: 7 } } },
-    activities: [{ id: 'a', date: '2026-03-07', type: 'Bike to work and back', min: 40, hr: 128, kcal: null, source: 'manual', name: '' }] } },
+  { name: 'progress', go: tab('progress'), seed: trains() },
+  { name: 'progress-long', go: tab('progress'), seed: LONG_RUN },
+  { name: 'progress-held', go: tab('progress'), seed: trains(streak('2026-01-05', '2026-02-26')) },
+  { name: 'progress-ill', go: tab('progress'), seed: trains(checkIn({ feel: 1, freshness: 4, cause: ['ill'] })) },
+  { name: 'progress-first-week', go: tab('progress'), seed: streak('2026-03-02') },
+  { name: 'progress-score', go: progress('score'), seed: trains() },
+  { name: 'progress-score-long', go: progress('score'), seed: LONG_RUN },
+  { name: 'progress-score-held', go: progress('score'), seed: trains(streak('2026-01-05', '2026-02-26')) },
+  { name: 'progress-score-new-player', go: progress('score'), seed: null },
+  { name: 'progress-lifts', go: progress('lifts'), seed: trains() },
+  { name: 'progress-lifts-long', go: progress('lifts'), seed: LONG_RUN },
+  { name: 'progress-lifts-new-player', go: progress('lifts'), seed: null },
+  { name: 'progress-tests', go: progress('tests'), seed: trains() },
+  { name: 'progress-tests-closed', go: progress('tests') },
+  { name: 'progress-tests-due', ...on('2026-03-16'), go: progress('tests'), seed: TEST_DAY },
+  { name: 'progress-tests-corrected', ...on('2026-03-16'), go: progress('tests'), seed: { ...TEST_DAY, tests: testsOn(['2026-03-16', 1.94, 88]), ...checkInOn('2026-03-16', { feel: 2, freshness: 2, soreWhere: 'leg' }) } },
+  { name: 'progress-tests-hurt', ...on('2026-03-16'), go: progress('tests'), seed: { ...TEST_DAY, _hurtToday: { on: '2026-03-16', skipped: [] } } },
+  { name: 'progress-form-hurt', ...on('2026-03-16'), go: progress('tests', tap('#tests-open')), seed: { ...TEST_DAY, _hurtToday: { on: '2026-03-16', skipped: [] } } },
+  { name: 'progress-tests-new-player', go: progress('tests'), seed: null },
+  { name: 'progress-form', ...on('2026-03-16'), go: progress('tests', tap('#tests-open')), seed: TEST_DAY },
+  { name: 'progress-form-answered', ...on('2026-03-16'), go: progress('tests', tap('#tests-open'), ...['snap', 'broad', 'hop', 'bound', 'stop'].map(k => tap('#test-' + k + '-true'))), seed: TEST_DAY },
+  { name: 'progress-stage', go: progress('stage'), seed: trains() },
+  { name: 'progress-stage-build', go: progress('stage'), seed: BUILDING },
+  { name: 'progress-stage-advanced', go: progress('stage'), seed: LONG_RUN },
+  { name: 'progress-stage-skip', sheet: true, go: progress('stage', tap('#stage-skip')) },
+  { name: 'progress-check-ins', go: progress('check-ins'), seed: trains() },
+  { name: 'progress-check-ins-table', go: progress('check-ins', tap('.details summary')), seed: trains() },
+  { name: 'progress-check-ins-watch', go: progress('check-ins'), seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, hrv: 62 }) } },
+  { name: 'progress-check-ins-new-player', go: progress('check-ins'), seed: null },
+  { name: 'progress-history', go: progress('history'), seed: trains() },
+  { name: 'progress-history-new-player', go: progress('history'), seed: null },
+  { name: 'sheet-activity', sheet: true, go: progress('history', tap('#activity-add')) },
+  { name: 'sheet-activity-other', sheet: true, go: progress('history', tap('#activity-add'), tap('[data-kind="Other"]')) },
   { name: 'you', buzz: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: tap('#you-button') },
   { name: 'you-new-player', seed: null, go: tap('#you-button') },
   ...['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points', 'watch', 'body', 'sync'].map(page => ({ name: 'you-' + page, go: you(page) })),
@@ -363,11 +421,9 @@ const SCREENS = [
   { name: 'sheet-watch-none', sheet: true, seed: { ...wears('none'), ...checkIn({ feel: 4, freshness: 4 }) }, go: watchBox },
   { name: 'sheet-check-in-watch', sheet: true, seed: { ...wears('oura'), ...checkIn({ feel: 4, freshness: 4, watchScore: 82 }) }, go: checkInRow },
   { name: 'today-watch', seed: { ...wears('garmin'), ...checkIn({ feel: 4, freshness: 4 }) } },
-  { name: 'progress-watch', seed: { ...wears('whoop'), ...checkIn({ feel: 4, freshness: 4, watchScore: 71, sleep: 7.5, hrv: 62 }) }, go: tab('progress') },
   { name: 'you-watch-chosen', seed: wears('whoop'), go: you('watch') },
   { name: 'you-watch-none', seed: wears('none'), go: you('watch') },
   { name: 'sheet-edit-note', sheet: true, seed: checkIn({ feel: 2, freshness: 4, note: 'Slept badly' }), go: watchBox },
-  { name: 'sheet-tests', sheet: true, go: tab('progress', tap('#hp-open-test')) },
   { name: 'sheet-choice', sheet: true, go: edit(tap('[data-repeat="4"]')) },
   { name: 'privacy', url: 'privacy.html' },
   { name: 'sample', url: SAMPLE }

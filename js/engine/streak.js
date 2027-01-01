@@ -156,7 +156,10 @@ export function streakNow(data){
 // full week, and while the history loads.
 export function trainingScore(monday = thisMonday()){
   if(historyMode() === 'wait') return null;
-  const weeks = weeksBefore(monday < thisMonday() ? monday : thisMonday());
+  return scoreAfter(weeksBefore(monday < thisMonday() ? monday : thisMonday()));
+}
+// The same, from every week before that Monday.
+function scoreAfter(weeks){
   if(!weeks.some(w=>w.full && w.sum[1])) return null;
   let left = SCORE_DAYS, done = 0, owed = 0;
   for(const { size, sum } of weeks.filter(w=>w.sum[1]).reverse()){
@@ -165,4 +168,21 @@ export function trainingScore(monday = thisMonday()){
     if(left <= 0) break;
   }
   return Math.round(100 * done / owed);
+}
+// The last `n` finished weeks, oldest first: `result` as in verdictOn, or 'free' when nothing was expected, `share` of the
+// work that was done, or null, and the training score as it stood once the week was over. Null while the history loads.
+export function scoreWeeks(n){
+  if(historyMode() === 'wait') return null;
+  const weeks = weeksBefore(thisMonday());
+  return weeks.map(({ monday, result, sum }, i)=>i < weeks.length - n ? null : { monday, result: sum[1] || result === 'on' ? result : 'free', share: sum[1] ? sum[0] / sum[1] : null, score: scoreAfter(weeks.slice(0, i + 1)) }).filter(Boolean);
+}
+// What each day before today came to, from a date on: its state, how much was done and whether it was a practice or game, or null without a record.
+export function pastDays(from){
+  const excused = daysExcused(), out = {};
+  for(let d = from; d < todayStr; d = addDays(d, 1)){
+    const c = compliance[d];
+    out[d] = dayResult(d, c, excused.has(d));
+    if(out[d]) out[d].played = c ? c.status === 'played' : false;
+  }
+  return out;
 }

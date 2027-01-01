@@ -79,8 +79,8 @@ One screen or feature per pull request, in this order, following the [build rout
 | 16 | **Plan: week and day pages** | Done ([plan](plans/phase-4-week-and-day-pages.md)). Replaces This Week. Day navigation lives here. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
 | 17 | **Plan: month and events** | Done ([plan](plans/phase-4-month-and-events.md)). Replaces the Calendar. Answers [the owner's points 9 to 13](specs/screen-map.md#owner-feedback-to-address) | **Yes** |
 | 18 | **Streak and score rules** | Done ([plan](plans/phase-4-streak-and-score-rules.md)). The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
-| 19 | **Streak and score on screen** | Done ([plan](plans/phase-4-streak-on-screen.md)). The count on Today, the week filling in, the streak celebration, and *On hold* until the player says what kept them away. The score comes in PR 20 | **Yes** |
-| 20 | **Progress** | Trends for lifts, tests, consistency, stage and check-ins | **Yes** |
+| 19 | **Streak and score on screen** | Done ([plan](plans/phase-4-streak-on-screen.md)). The count on Today, the week filling in, the streak celebration, and *On hold* until the player says what kept them away. The score came in PR 20 | **Yes** |
+| 20 | **Progress** | Done ([plan](plans/phase-4-progress.md)). Weeks on plan and the training score, then lifts, tests, stage, check-ins and history, each with its own page and one kind of chart | **Yes** |
 | 21 | **You** | Settings, account and data in the new design | **Yes** |
 | 22 | **Library and guide** | The exercise library and *How Breakside works*, rewritten for the new screens | |
 | 23 | **Setup** | The eight steps, and what a player already using the app is asked. Asks for the season properly: until then Today has a one-line prompt | **Yes** |
