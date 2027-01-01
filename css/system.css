@@ -46,7 +46,7 @@ button, input, select, textarea { font-family:inherit; }
 
 /* ---------- buttons ---------- */
 /* One .main on a screen: the next thing to do */
-.button, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-rest-btn {
+.button, .hp-btn, .hp-modal-foot button, .hp-rest-btn {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--tap); min-width:var(--tap);
   padding:var(--space-2) var(--space-4); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
   font-weight:600; font-size:var(--text-m); line-height:1.25; cursor:pointer; }
@@ -58,16 +58,16 @@ button, input, select, textarea { font-family:inherit; }
 .acts { display:flex; flex-wrap:wrap; gap:var(--space-2); }
 #rest-sound .acts { align-items:center; margin:var(--space-4) 0; }
 .button.plain, .hp-btn.danger, .hp-modal-foot button.cancel { background:transparent; box-shadow:inset 0 0 0 1px var(--edge); }
-.button:active, .hp-btn:active, .hp-preset-btn:active, .hp-modal-foot button:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
+.button:active, .hp-btn:active, .hp-modal-foot button:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
 /* Disabled is an outline with quiet text, never see-through */
 .button:disabled, .hp-btn:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--dim); cursor:default; }
 
 /* Everything you can press gives a little and springs back. While it is smaller its tap area is
    bigger, so a tap on the very edge still counts */
-.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day {
+.button, .choice, .hp-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day {
   position:relative; -webkit-tap-highlight-color:transparent; transition:transform var(--slow) var(--spring), background var(--fast), color var(--fast); }
-:is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day):active:not(:disabled) { transform:scale(var(--press)); }
-:is(.button, .choice, .hp-btn, .hp-preset-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day):active::after { content:''; position:absolute; inset:-5%; }
+:is(.button, .choice, .hp-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day):active:not(:disabled) { transform:scale(var(--press)); }
+:is(.button, .choice, .hp-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day):active::after { content:''; position:absolute; inset:-5%; }
 
 /* A link that is a button, in the color that means "you can tap this" */
 .link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
@@ -116,7 +116,7 @@ a { color:var(--accent); }
 /* ---------- fields ---------- */
 .field { display:block; }
 .field > span:first-child { display:block; margin-bottom:var(--space-1); font-size:var(--text-s); color:var(--dim); }
-.input, .hp-search {
+.input {
   width:100%; min-height:var(--tap); padding:var(--space-2) var(--space-3); border:1px solid var(--edge); border-radius:var(--radius-s); background:var(--bg); color:var(--ink); font-size:var(--text-m); }
 textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .field > .quiet { display:block; margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; }
@@ -124,7 +124,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .fields { display:grid; gap:var(--space-5); }
 .fields + .field { margin-top:var(--space-4); }
 .fields > p { margin:0; font-size:var(--text-s); line-height:1.5; }
-.input::placeholder, .hp-search::placeholder { color:var(--dim); opacity:1; }
+.input::placeholder { color:var(--dim); opacity:1; }
 
 /* The box is 24 px and the tap area 44 */
 .tick { position:relative; display:flex; align-items:center; justify-content:center; width:24px; height:24px; flex:none; border:2px solid var(--edge); border-radius:var(--radius-s); color:transparent; cursor:pointer; }
@@ -154,9 +154,9 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .row .quiet { font-size:var(--text-s); }
 
 /* A small fact about a day or an exercise. No box around it, so it doesn't look like a button */
-.tag, .hp-chip, .hp-adv-badge, .hp-lim-badge { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
+.tag, .hp-chip { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
 .tag.good .icon, .hp-chip.good .icon { color:var(--accent); }
-.tag.bad .icon, .hp-chip.bad .icon, .hp-lim-badge.skip .icon { color:var(--alert); }
+.tag.bad .icon, .hp-chip.bad .icon { color:var(--alert); }
 
 /* A list of rows, some of which open a page: the name, what it is set to, and an arrow */
 .list { margin-top:var(--space-5); }
@@ -164,7 +164,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .row.tap { width:100%; padding-left:0; padding-right:0; border-width:0 0 1px; border-color:var(--line); background:none; color:var(--ink); font-size:var(--text-m); text-align:left; text-decoration:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .row.tap:last-child { border-bottom:0; }
 .row.tap .quiet { font-size:var(--text-m); text-align:right; }
-.row.tap .icon { color:var(--dim); }
+.row.tap .icon:where(:not(.pillar *)) { color:var(--dim); }
 .row.tap:active { background:var(--surface); }
 :is(.inside, .sheet, .status) .row.tap:active { background:var(--raised); }
 /* How the player and the day are: one card, whose rows all have the icon, the name, a short value and the arrow in the
@@ -715,8 +715,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .row.tap.trend { display:flex; align-items:center; min-height:76px; }
 .trend .main .quiet { display:block; font-size:var(--text-s); line-height:1.35; text-align:left; }
 .trend > :is(.number, .word) { flex:0 0 var(--dose); white-space:nowrap; text-align:right; }
-:is(.trend, .lift) .number small { display:block; margin-left:0; line-height:1.3; }
-.lift .number { text-align:right; }
+:is(.trend, .opens) .number small { display:block; margin-left:0; line-height:1.3; }
+.opens .number { text-align:right; }
 .word { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
 @media (max-width:359px) { .trend > .spark { display:none; } }
 /* ---------- the pages behind You ---------- */
@@ -774,21 +774,45 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .table { width:100%; border-collapse:collapse; font-size:var(--text-s); font-variant-numeric:tabular-nums; }
 .table :is(th, td) { padding:var(--space-2) var(--space-3) var(--space-2) 0; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
 .table th { color:var(--dim); font-weight:400; }
-/* Lifts: each one opens in place to its chart */
+/* A row that opens in place, and several can be open: a lift to its chart, a pillar to its exercises */
 .ratio { margin-top:var(--space-6); }
 .ratio-from { margin:var(--space-3) 0 var(--space-4); }
 .ratio-from > p { margin:0; }
-.lift { border-bottom:1px solid var(--line); }
-.lift > .row.tap { display:flex; align-items:center; border-bottom:0; }
-.lift .main .quiet { display:block; font-size:var(--text-s); text-align:left; }
-.lift .turns { display:flex; }
-.lift.open .turns { transform:rotate(90deg); }
-.lift-body { display:none; padding-bottom:var(--space-5); }
-.lift.open > .lift-body { display:block; }
-.lift-body > .chart { margin-top:var(--space-2); }
-.lift-body > .table-box { margin-top:var(--space-4); }
+.opens { border-bottom:1px solid var(--line); }
+.opens > .row.tap { display:flex; align-items:center; border-bottom:0; }
+.opens .main .quiet { display:block; font-size:var(--text-s); text-align:left; }
+.opens .turns { display:flex; }
+.opens.open .turns { transform:rotate(90deg); }
+.opens-body { display:none; padding-bottom:var(--space-5); }
+.opens.open > .opens-body { display:block; }
+.opens-body > .chart { margin-top:var(--space-2); }
+.opens-body > .table-box { margin-top:var(--space-4); }
+/* The library, and the list of what the guide is about */
+.page-note { margin:0 0 var(--space-4); line-height:1.5; }
+#library-count { margin:var(--space-3) 0 0; font-size:var(--text-s); }
+#library-count:empty { display:none; }
+#library-list { margin-top:var(--space-3); }
+:is(#library-list, #panel-guide) .main .quiet { display:block; font-size:var(--text-s); line-height:1.35; text-align:left; }
+:is(#library-list, #panel-guide) .list h3 { font-size:var(--text-s); }
+#library-list > .list > h3 { color:var(--ink); font-weight:600; font-size:var(--text-m); }
+.opens-body > .list:first-child { margin-top:var(--space-2); }
+/* A page to read, from top to bottom */
+.guide { line-height:1.5; }
+.guide > * { margin:0; }
+.guide > * + * { margin-top:var(--space-3); }
+.guide > .heading { display:flex; align-items:center; gap:var(--space-2); }
+.guide > * + .heading { margin-top:var(--space-7); }
+.guide > .heading + * { margin-top:var(--space-2); }
+.guide ul { padding-left:var(--space-5); }
+.guide li + li { margin-top:var(--space-2); }
+.guide li > .icon { vertical-align:text-bottom; }
+.guide ul:has(> li > .icon:first-child) { padding-left:0; list-style:none; }
+.guide > .caution { font-size:var(--text-m); line-height:1.5; }
+.guide .table { font-size:var(--text-m); }
+.guide .table td { white-space:normal; vertical-align:top; }
+.guide > .acts { margin-top:var(--space-7); }
 /* The tests' form */
-#panel-progress-page > section:not(.list, .lift) { margin-top:var(--space-7); }
+#panel-progress-page > section:not(.list, .opens) { margin-top:var(--space-7); }
 #panel-progress-page section > p, #test-jump > p { margin:var(--space-2) 0 var(--space-4); }
 .test-drill { padding:var(--space-4) 0; border-top:1px solid var(--line); }
 .test-drill > p { margin:var(--space-1) 0 var(--space-3); color:var(--dim); font-size:var(--text-s); }

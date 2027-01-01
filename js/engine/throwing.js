@@ -33,6 +33,8 @@ const THROW_TIMES = { s1: [0.8, 1], s2: [0.8, 1], s3: [0.4, 0.6], s4: [0.4, 0.7]
 // A two-week return is followed by a week on the middle step (see time-away.js); a longer
 // one already ends with it. A taper keeps throwing short.
 export const stepAfter = weeks => THROW_STEPS.filter(n=>weeks >= n).length;
+// Pulls and huck reads, for someone who is new to hard throwing.
+export const isThrowTooSoon = (ex, weeks) => isFullEffort(ex) && stepAfter(weeks) <= 0;
 const eased = (d, step) => d.back && d.back.weeks ? (d.back.hard ? Math.min(step, 1) : 0) : d.justBack || d.taper || d.status.source === 'taper' ? Math.min(step, 1) : step;
 // After a sore arm, how many throwing days have to be ticked before hard throwing, the middle
 // step and the full dose are back. One sore spot above the hip only asks for an easy day first.

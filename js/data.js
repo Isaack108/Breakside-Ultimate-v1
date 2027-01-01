@@ -3,12 +3,12 @@
 
 // The keys are in saved data. The labels are the only names a player sees.
 export const COLORS = {
-  orange: { label:'Strength', desc:'Lifts, Core & Carries' },
-  skill:  { label:'Throwing and skills', desc:'Throws, Footwork & Contested Disc' },
-  blue:   { label:'Conditioning', desc:'Easy Aerobic Work to Repeat Sprints' },
-  red:    { label:'Speed', desc:'Sprints, Jumps, Stops & Cuts' },
-  prevention: { label:'Injury prevention', desc:'Warm-Ups, Landing, Hamstrings, Groin, Ankles & Arm Care' },
-  green:  { label:'Recovery', desc:'Mobility, Tissue Work, Core & Breathing' }
+  orange: { label:'Strength', desc:'Lifts, trunk work and carries' },
+  skill:  { label:'Throwing and skills', desc:'Throws, footwork, layouts and skies' },
+  blue:   { label:'Conditioning', desc:'From easy runs to repeat sprints' },
+  red:    { label:'Speed', desc:'Sprints, jumps, stops and cuts' },
+  prevention: { label:'Injury prevention', desc:'Warm-ups, landings, hamstrings, groin, ankles and arm care' },
+  green:  { label:'Recovery', desc:'Mobility, foam rolling, trunk control and breathing' }
 };
 // Intra-day sequencing: max-CNS work first, then skill quality while fresh,
 // then strength, then conditioning, then Nordics and ankle work, then recovery. The
@@ -23,38 +23,38 @@ export const TRAINABLE = ['orange','red','blue','skill'];
 export const EXERCISES = {
   // `vol` here is what Advanced does. engine/lifting.js sets the doses of the lifting steps.
   orange: [
-    { key:'squat_hinge', label:'Squat / Hinge', units:2, list:[
-      {id:'o1', name:'Trap Bar Deadlift', vol:'4x5', ben:'Posterior chain power out of cuts'},
-      {id:'o2', name:'Front Squat', vol:'4x5', ben:'Quad/core strength, jump-ball takeoff power'},
-      {id:'o3', name:'Back Squat', vol:'4x5', ben:'Foundational lower-body strength base'}
+    { key:'squat_hinge', label:'Squats and deadlifts', units:2, list:[
+      {id:'o1', name:'Trap Bar Deadlift', vol:'4x5', ben:'Strength to push off the ground: hamstrings, hips and back'},
+      {id:'o2', name:'Front Squat', vol:'4x5', ben:'Leg and trunk strength, and power for jumping at a disc'},
+      {id:'o3', name:'Back Squat', vol:'4x5', ben:'The base for strong legs and hips'}
     ]},
-    { key:'unilateral', label:'Unilateral Leg', units:2, list:[
-      {id:'o4', name:'Bulgarian Split Squat', vol:'4x6/side, 3010', ben:'Unilateral cutting-leg strength, ACL-protective'},
-      {id:'o5', name:'Single-Leg RDL', vol:'3x8/side', ben:'Hip hinge stability, decel control'},
-      {id:'o6', name:'Weighted Step-Up', vol:'3x8/side', ben:'Single-leg power for cutting & layouts'},
-      {id:'o7', name:'Loaded Walking Lunge', vol:'3x10/side', ben:'Unilateral strength-endurance for repeated cuts'}
+    { key:'unilateral', label:'One leg at a time', units:2, list:[
+      {id:'o4', name:'Bulgarian Split Squat', vol:'4x6/side, 3010', ben:'One-leg strength for cutting'},
+      {id:'o5', name:'Single-Leg RDL', vol:'3x8/side', ben:'Balance, and hamstring strength for stopping'},
+      {id:'o6', name:'Weighted Step-Up', vol:'3x8/side', ben:'One-leg strength for cuts and layout takeoffs'},
+      {id:'o7', name:'Loaded Walking Lunge', vol:'3x10/side', ben:'One-leg strength that lasts through cut after cut'}
     ]},
-    { key:'upper_pull', label:'Upper Pull', units:1, list:[
-      {id:'o8', name:'Pull-Ups / Rows', vol:'4x6-8', ben:'Upper back strength, disc control'},
-      {id:'o9', name:'Single-Arm DB Row', vol:'3x10/side', ben:'Unilateral pull, throwing-arm stability'}
+    { key:'upper_pull', label:'Pulls', units:1, list:[
+      {id:'o8', name:'Pull-Ups / Rows', vol:'4x6-8', ben:'Upper-back strength, and control when you reach for a disc'},
+      {id:'o9', name:'Single-Arm DB Row', vol:'3x10/side', ben:'Back strength, one side at a time, and a steadier throwing arm'}
     ]},
-    { key:'upper_push', label:'Upper Push', units:1, list:[
-      {id:'o10', name:'Incline DB Bench Press', vol:'4x8', ben:'Upper-body pushing strength, contact resilience'},
-      {id:'o11', name:'Landmine Press', vol:'3x8/side', ben:'Unilateral push, shoulder stability reaching for layouts'}
+    { key:'upper_push', label:'Pushes', units:1, list:[
+      {id:'o10', name:'Incline DB Bench Press', vol:'4x8', ben:'Chest and shoulder strength'},
+      {id:'o11', name:'Landmine Press', vol:'3x8/side', ben:'Pushing strength, and steady shoulders when you reach'}
     ]},
-    { key:'core_power', label:'Core / Rotational Power', units:1, list:[
-      {id:'o12', name:'Pallof Press (heavy)', vol:'3x10/side', ben:'Anti-rotation strength for disc release'},
-      {id:'o13', name:'Cable Chop & Lift', vol:'3x8/side', ben:'Rotational power for hucks & layout throws'},
-      {id:'o16', name:'Med-Ball Rotational Throw', vol:'4x5/side', ben:'Rate-of-force rotation — the throwing-power transfer lift'}
+    { key:'core_power', label:'Trunk and turning power', units:1, list:[
+      {id:'o12', name:'Pallof Press (heavy)', vol:'3x10/side', ben:'A trunk that stays steady as you release the disc'},
+      {id:'o13', name:'Cable Chop & Lift', vol:'3x8/side', ben:'Turning power for hucks'},
+      {id:'o16', name:'Med-Ball Rotational Throw', vol:'4x5/side', ben:'Fast turning, the way you throw'}
     ]},
-    { key:'carry_finisher', label:'Loaded Carry', units:1, list:[
-      {id:'o14', name:'Farmer Carry', vol:'3x40m', ben:'Grip, trunk stability, bracing under load'},
-      {id:'o15', name:'Suitcase Carry', vol:'3x30m/side', ben:'Anti-lateral-flexion core strength'}
+    { key:'carry_finisher', label:'Carries', units:1, list:[
+      {id:'o14', name:'Farmer Carry', vol:'3x40m', ben:'Grip, and a trunk that stays steady under weight'},
+      {id:'o15', name:'Suitcase Carry', vol:'3x30m/side', ben:'A trunk that doesn\'t bend to one side under weight'}
     ]},
-    { key:'contrast_complex', label:'Strength-Power Contrast', units:2, tier:'advanced', supersedes:'squat_hinge', list:[
-      {id:'o20', name:'Heavy Squat to Broad Jump Contrast', vol:'4x(3 squat @85% + 3 jumps)', ben:'Post-activation potentiation — strength expressed as speed'},
-      {id:'o21', name:'Trap Bar Pull to Vertical Jump Contrast', vol:'4x(3 pull + 4 jumps)', ben:'Converts max pulling strength into jump-ball height'},
-      {id:'o22', name:'Split Squat to Split Jump Contrast', vol:'3x(5/side + 5/side)', ben:'Unilateral contrast — the actual cutting expression'}
+    { key:'contrast_complex', label:'Lift-and-jump pairs', units:2, tier:'advanced', supersedes:'squat_hinge', list:[
+      {id:'o20', name:'Heavy Squat to Broad Jump Contrast', vol:'4x(3 squat @85% + 3 jumps)', ben:'A heavy lift, then a fast jump, to turn strength into speed'},
+      {id:'o21', name:'Trap Bar Pull to Vertical Jump Contrast', vol:'4x(3 pull + 4 jumps)', ben:'A heavy pull, then a jump, to turn strength into height'},
+      {id:'o22', name:'Split Squat to Split Jump Contrast', vol:'3x(5/side + 5/side)', ben:'A heavy split squat, then a jump, for a stronger push out of cuts'}
     ]},
     // Foundation's and Build's lifts, easiest first. engine/lifting.js picks one of each kind
     // for a session, and SHARED_LIFTS below adds the lifts Advanced has too.
@@ -81,45 +81,45 @@ export const EXERCISES = {
     // day used to repeat the top-speed block instead of training the start.
     // engine/speed.js sets how far r15 goes; `vol` here is only the range the bank shows.
     { key:'acceleration', label:'Acceleration', units:1, list:[
-      {id:'r15', name:'Acceleration Sprints (10-20m)', vol:'6x10-20m, 90-120s rest', ben:'First-step quickness — most cuts in ultimate are short'},
-      {id:'r16', name:'Falling Starts to 10m', vol:'6x10m, 90-120s rest', ben:'Forward lean and first-step drive out of a stance'},
+      {id:'r15', name:'Acceleration Sprints (10-20m)', vol:'6x10-20m, 90-120s rest', ben:'A faster first step. Most cuts in ultimate are short'},
+      {id:'r16', name:'Falling Starts to 10m', vol:'6x10m, 90-120s rest', ben:'Leaning forward and pushing hard from the first step'},
       // `swapOnly` keeps it out of the rotation: engine/check-in.js adds it after two trimmed speed days.
       {id:'r23', name:'Build-Up Runs', vol:'3x30-40m, walk-back rest', swapOnly:true, ben:'Keeps some fast running in when low check-ins have cost you two speed days'}
     ]},
     // The maximal sprints are Advanced. Foundation gets only the relaxed flying 10s, which
     // engine/speed.js adds and doses, so `swapOnly` keeps them out of the rotation.
-    { key:'top_speed', label:'Top-End Speed', units:2, list:[
-      {id:'r1', name:'Max Velocity Sprints', vol:'4-6x, 3-5min rest', tier:'advanced', ben:'Top-end speed — separating deep for hucks'},
-      {id:'r2', name:'Flying 30s', vol:'4x30m fly, 4 min rest', tier:'advanced', ben:'Maximal velocity exposure with a run-in'},
-      {id:'r11', name:'Resisted Sled Sprints (10% BW)', vol:'5x20m, full rest', tier:'advanced', ben:'Horizontal force production for the first three steps'},
-      {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, 4 min rest', tier:'advanced', ben:'Supramaximal stride rate — raises the speed ceiling'},
+    { key:'top_speed', label:'Top speed', units:2, list:[
+      {id:'r1', name:'Max Velocity Sprints', vol:'4-6x, 3-5min rest', tier:'advanced', ben:'Top speed, to get away deep for hucks'},
+      {id:'r2', name:'Flying 30s', vol:'4x30m fly, 4 min rest', tier:'advanced', ben:'Running at top speed, with a run-in to build up to it'},
+      {id:'r11', name:'Resisted Sled Sprints (10% BW)', vol:'5x20m, full rest', tier:'advanced', ben:'A harder push in the first three steps'},
+      {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, 4 min rest', tier:'advanced', ben:'Faster steps than you can manage by yourself'},
       {id:'r24', name:'Relaxed Flying 10s', vol:'2-4x10m fly, 4 min rest', swapOnly:true, ben:'Your first fast running, kept relaxed and built up slowly'},
       {id:'r25', name:'Fast Flying 10s', vol:'3-4x10m fly, 4-5 min rest', tier:'build', swapOnly:true, ben:'Close to top speed for a moment at a time, once relaxed runs are routine'},
       {id:'r26', name:'Fast Flying 20s', vol:'3-4x20m fly, 5 min rest', tier:'build', swapOnly:true, ben:'Holds near-top speed for longer, for deep cuts and deep defense'}
     ]},
     // The two maximal jumps here are Advanced: Foundation gets easier versions in
     // the landing block (under prevention).
-    { key:'deceleration', label:'Deceleration', units:1, list:[
-      {id:'r6', name:'Broad Jump to Stick', vol:'4x3', tier:'advanced', ben:'Deceleration & layout-landing safety'},
-      {id:'r7', name:'Deceleration Sprints', vol:'6x15m, 3-step stop', ben:'Trains eccentric braking'},
-      {id:'r8', name:'Lateral Bound to Stick', vol:'3x4/side', tier:'advanced', ben:'Single-leg absorption, ankle/knee resilience'}
+    { key:'deceleration', label:'Stops', units:1, list:[
+      {id:'r6', name:'Broad Jump to Stick', vol:'4x3', tier:'advanced', ben:'Landing under control from a long jump'},
+      {id:'r7', name:'Deceleration Sprints', vol:'6x15m, 3-step stop', ben:'Stopping under control'},
+      {id:'r8', name:'Lateral Bound to Stick', vol:'3x4/side', tier:'advanced', ben:'Landing sideways on one leg, for the ankle and the knee'}
     ]},
-    { key:'multidirectional_cod', label:'Changes of Direction', units:1, list:[
-      {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', tier:'build', step:'turns', ben:'Changes of direction at game angles'},
+    { key:'multidirectional_cod', label:'Cuts and turns', units:1, list:[
+      {id:'r9', name:'5-10-5 Pro Agility', vol:'4-6 reps', tier:'build', step:'turns', ben:'Quick turns both ways, as in a game'},
       {id:'r10', name:'Cutting Drill vs. Cone', vol:'6-8 reps', ben:'Planned cuts with a clean plant, before any at full speed'},
       {id:'r31', name:'Full-Speed 90° Cuts', vol:'6-8 reps, 90s rest', tier:'build', step:'cuts', replaces:'r10', ben:'The cut you use in games, planned, at the speed you use it'}
     ]},
     // Every reactive jump is Advanced. Listed last, so a speed session cut to two
     // units keeps the stopping and landing work and drops this.
-    { key:'contrast_reactive', label:'Advanced Reactive Work', units:2, tier:'advanced', list:[
-      {id:'r20', name:'Depth Jump to Sprint Complex', vol:'4x(3 depth jumps + 20m sprint)', ben:'Potentiated acceleration — the deep-cut launch'},
-      {id:'r21', name:'Heavy Sled Push to Free Sprint', vol:'4x(15m sled + 20m free)', ben:'Contrast accel — force then velocity'},
-      {id:'r22', name:'Trap Bar Jump to Flying 20', vol:'4x(3 jumps + 20m fly), 4 min rest', ben:'Loaded jump potentiation into max velocity'},
-      {id:'r13', name:'Depth Jump to Hurdle Hop', vol:'4x4, full rest', tier:'advanced', ben:'Chains absorption straight into re-projection'},
-      {id:'r14', name:'Single-Leg Depth Drop to Bound', vol:'3x3/side', tier:'advanced', ben:'Highest-demand reactive work — needs a real landing base'},
-      {id:'r3', name:'Depth Jumps', vol:'3x5, <0.2s contact', ben:'Reactive strength — explosive first-step cuts'},
-      {id:'r4', name:'Drop Catch / Reactive Bound', vol:'3x5', ben:'Elastic tendon stiffness, quick re-accel'},
-      {id:'r5', name:'Single-Leg Bound', vol:'3x4/side', ben:'Explosive power, layout push-off strength'}
+    { key:'contrast_reactive', label:'Depth jumps, bounds and jump-sprint pairs', units:2, tier:'advanced', list:[
+      {id:'r20', name:'Depth Jump to Sprint Complex', vol:'4x(3 depth jumps + 20m sprint)', ben:'A jump that leads straight into a sprint, for a faster start to deep cuts'},
+      {id:'r21', name:'Heavy Sled Push to Free Sprint', vol:'4x(15m sled + 20m free)', ben:'A heavy push, then a free sprint, for a faster start'},
+      {id:'r22', name:'Trap Bar Jump to Flying 20', vol:'4x(3 jumps + 20m fly), 4 min rest', ben:'A weighted jump, then a run at top speed'},
+      {id:'r13', name:'Depth Jump to Hurdle Hop', vol:'4x4, full rest', tier:'advanced', ben:'Landing and jumping again at once'},
+      {id:'r14', name:'Single-Leg Depth Drop to Bound', vol:'3x3/side', tier:'advanced', ben:'The hardest jump here. It needs clean landings first'},
+      {id:'r3', name:'Depth Jumps', vol:'3x5, <0.2s contact', ben:'Jumping again fast after a landing, for a quick first step'},
+      {id:'r4', name:'Drop Catch / Reactive Bound', vol:'3x5', ben:'Springy legs, for speeding up again quickly'},
+      {id:'r5', name:'Single-Leg Bound', vol:'3x4/side', ben:'One-leg power, for the takeoff of a layout'}
     ]},
     // Build's harder jumps, two feet before one. Which days get them, and how many, is in
     // engine/build.js; `vol` here is only the range the bank shows.
@@ -134,94 +134,94 @@ export const EXERCISES = {
     // Repeat sprints come last in Build, before the season only (see engine/repeat-sprints.js).
     // The four with 180° turns while tired are `swapOnly` and in no list of swaps, so they are
     // only seen on old days.
-    { key:'rsa', label:'Repeat Sprints', units:2, list:[
+    { key:'rsa', label:'Repeat sprints', units:2, list:[
       {id:'b1', name:'Repeat Sprints (20 m)', vol:'2x(6x20m), 30s rest, 3 min between sets', tier:'build', step:'repeats', ben:'Sprint after sprint without slowing down, as late in a long point'},
-      {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', tier:'advanced', swapOnly:true, ben:'Repeat sprints that get longer — mirrors variable cut lengths'}
+      {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', tier:'advanced', swapOnly:true, ben:'Repeat sprints that get longer, as cuts do'}
     ]},
-    { key:'shuttle_conditioning', label:'Shuttle Conditioning', units:2, tier:'advanced', list:[
-      {id:'b2', name:'Shuttle Run Ladders', vol:'4-6 reps, 90s rest', swapOnly:true, ben:'Repeated changes of direction under fatigue'},
-      {id:'b9', name:'300-Yard Shuttle Repeats', vol:'4 reps, 3 min rest', swapOnly:true, ben:'Longer repeat sprints, builds late-point fatigue resistance'}
+    { key:'shuttle_conditioning', label:'Shuttles', units:2, tier:'advanced', list:[
+      {id:'b2', name:'Shuttle Run Ladders', vol:'4-6 reps, 90s rest', swapOnly:true, ben:'Turning again and again while tired'},
+      {id:'b9', name:'300-Yard Shuttle Repeats', vol:'4 reps, 3 min rest', swapOnly:true, ben:'Longer repeat sprints, for the end of long points'}
     ]},
-    { key:'aerobic_base', label:'Aerobic Base', units:1, list:[
-      {id:'b4', name:'Long Aerobic Run/Bike', vol:'30-40 min Z2', ben:'Capillary density, faster between-point recovery'},
-      {id:'b10', name:'Easy Bike or Swim (Z2)', vol:'30-40 min Z2', ben:'Aerobic base with no impact, easy on legs sore from practice'}
+    { key:'aerobic_base', label:'Long and easy', units:1, list:[
+      {id:'b4', name:'Long Aerobic Run/Bike', vol:'30-40 min Z2', ben:'Recovering faster between points'},
+      {id:'b10', name:'Easy Bike or Swim (Z2)', vol:'30-40 min Z2', ben:'Easy fitness with no impact, for legs that are sore from practice'}
     ]},
-    { key:'tempo', label:'Tempo Runs', units:1, list:[
-      {id:'b3', name:'Tempo Runs (under 70%)', vol:'10x100m, 30s rest', ben:'Aerobic base that leaves you fresh'}
+    { key:'tempo', label:'Tempo runs', units:1, list:[
+      {id:'b3', name:'Tempo Runs (under 70%)', vol:'10x100m, 30s rest', ben:'Running fitness that leaves you fresh'}
     ]},
-    { key:'alt_modality', label:'Low-Impact Alternative', units:1, list:[
+    { key:'alt_modality', label:'Without impact', units:1, list:[
       {id:'b5', name:'Bike Sprint Intervals', vol:'8x15s, 45s rest', ben:'Repeat sprints with no pounding on your legs'},
-      {id:'b6', name:'Assault Bike / Row Tabata', vol:'8x20s/10s', ben:'Anaerobic glycolytic capacity'}
+      {id:'b6', name:'Assault Bike / Row Tabata', vol:'8x20s/10s', ben:'Very hard, short efforts with little rest'}
     ]},
-    { key:'game_specific', label:'Game-Specific', units:1, list:[
-      {id:'b7', name:'Small-Sided Games (3v3)', vol:'4x4 min, 2 min rest', ben:'Sport-specific conditioning + decisions under fatigue'},
+    { key:'game_specific', label:'Like a game', units:1, list:[
+      {id:'b7', name:'Small-Sided Games (3v3)', vol:'4x4 min, 2 min rest', ben:'Conditioning in a real game, with decisions to make while tired'},
       // `swapOnly`: never planned, only offered as a swap (see engine/speed.js).
       {id:'b23', name:'Relaxed 20 m Repeats (no group)', vol:'2x(5x20m), 40-60s rest, 3 min between sets', swapOnly:true, ben:'Straight, relaxed running for when there is nobody to play with'}
     ]},
-    { key:'game_sim_rsa', label:'Game-Like Repeat Sprints', units:2, tier:'advanced', list:[
-      {id:'b20', name:'Point-Length Repeats (your logged points)', dyn:'point_repeat', vol:'', ben:'Work:rest built from your real logged point lengths, not a generic interval'},
-      {id:'b21', name:'Point-Length Shuttle Sim', dyn:'point_shuttle', vol:'', swapOnly:true, ben:'Same duration as your actual points, with changes of direction inside every rep'},
-      {id:'b22', name:'Back-to-Back Point Sim (no sub)', dyn:'point_b2b', vol:'', ben:'Two points with no line change — the worst-case tournament demand'}
+    { key:'game_sim_rsa', label:'As long as your points', units:2, tier:'advanced', list:[
+      {id:'b20', name:'Point-Length Repeats (your logged points)', dyn:'point_repeat', vol:'', ben:'Work and rest as long as the points you logged'},
+      {id:'b21', name:'Point-Length Shuttle Sim', dyn:'point_shuttle', vol:'', swapOnly:true, ben:'As long as your points, with turns in every run'},
+      {id:'b22', name:'Back-to-Back Point Sim (no sub)', dyn:'point_b2b', vol:'', ben:'Two points in a row with no sub, the hardest thing a tournament asks'}
     ]}
   ],
   skill: [
-    { key:'throwing_power', label:'Throwing Power & Mechanics', units:2, list:[
-      {id:'s1', name:'Backhand Distance Ladder', vol:'5x6 throws, 20 to 45yd', ben:'Builds huck distance while mechanics stay clean'},
-      {id:'s2', name:'Forehand Distance Ladder', vol:'5x6 throws, 15 to 40yd', ben:'Flick power — the limiting throw for most players'},
-      {id:'s3', name:'Break-Mark Throws vs. Mark', vol:'4x10/side', ben:'Inside-out and around releases under a real mark'},
-      {id:'s4', name:'Off-Hand Throw Reps', vol:'3x15 each shape', ben:'Contralateral control and shoulder balance'},
-      {id:'s5', name:'Pulls / Long-Field Throws', vol:'12-15 pulls, full rest', ben:'Field-flipping pulls; loads the trunk rotationally'},
+    { key:'throwing_power', label:'Throwing', units:2, list:[
+      {id:'s1', name:'Backhand Distance Ladder', vol:'5x6 throws, 20 to 45yd', ben:'Longer backhands, while your form stays clean'},
+      {id:'s2', name:'Forehand Distance Ladder', vol:'5x6 throws, 15 to 40yd', ben:'Longer forehands, the throw most players are short of'},
+      {id:'s3', name:'Break-Mark Throws vs. Mark', vol:'4x10/side', ben:'Inside and around throws past a real mark'},
+      {id:'s4', name:'Off-Hand Throw Reps', vol:'3x15 each shape', ben:'Control with your other hand, and balanced shoulders'},
+      {id:'s5', name:'Pulls / Long-Field Throws', vol:'12-15 pulls, full rest', ben:'Longer pulls'},
       {id:'s16', name:'Huck Reads to a Moving Cutter', vol:'20 throws, 2 shapes', tier:'advanced', ben:'Leading a live cutter, not a cone'},
       // Only for Easy days (see engine/check-in.js).
       {id:'s19', name:'Easy Throwing', vol:'10-15 min, up to 20 yd', swapOnly:true, ben:'Keeps your touch on a day when your body needs a rest'}
     ]},
-    { key:'footwork_cutting', label:'Footwork & Cutting Technique', units:1, list:[
+    { key:'footwork_cutting', label:'Footwork and cutting', units:1, list:[
       {id:'s6', name:'Cut-Timing Cone Reads', vol:'8-10 reps, walk-back rest', ben:'Times the cut to the thrower, not to the drill'},
-      {id:'s7', name:'Fake-and-Go Combos', vol:'6x2/side', ben:'Sells the first move so the second one wins'},
-      {id:'s8', name:'Ladder Footwork to Cut Exit', vol:'4x through + 10yd exit', ben:'Tidy feet into a real acceleration'},
-      {id:'s9', name:'Mirror Defense Shuffle (partner)', vol:'6x15s', ben:'Reactive defensive footwork, hips square to the cutter'},
+      {id:'s7', name:'Fake-and-Go Combos', vol:'6x2/side', ben:'Selling the first move so that the second one works'},
+      {id:'s8', name:'Ladder Footwork to Cut Exit', vol:'4x through + 10yd exit', ben:'Quick, tidy feet that turn into a sprint'},
+      {id:'s9', name:'Mirror Defense Shuffle (partner)', vol:'6x15s', ben:'Following a cutter, with your hips square to them'},
       {id:'s17', name:'Live 1v1 Cut Reads', vol:'8x2 reps', tier:'advanced', ben:'Full-speed cutting against a real defender'}
     ]},
-    { key:'contested_disc', label:'Catching & Contested Disc', units:1, list:[
-      {id:'s10', name:'Layout Practice (soft surface)', vol:'10-12 reps/side', ben:'Layout mechanics and safe landing, learned off hard ground'},
-      {id:'s11', name:'Sky / Jump-Timing Reps', vol:'8-10 jump catches', tier:'advanced', ben:'Reads the disc at height and times the takeoff'},
+    { key:'contested_disc', label:'Catching, layouts and skies', units:1, list:[
+      {id:'s10', name:'Layout Practice (soft surface)', vol:'10-12 reps/side', ben:'Laying out and landing safely, learned on soft ground'},
+      {id:'s11', name:'Sky / Jump-Timing Reps', vol:'8-10 jump catches', tier:'advanced', ben:'Judging a high disc and timing the jump'},
       {id:'s12', name:'Box-Out & Body Position', vol:'6x2/side', ben:'Wins the space before the disc arrives'},
-      {id:'s13', name:'One-Hand / Off-Balance Catches', vol:'3x15', ben:'Catch reliability when two hands are not an option'},
-      {id:'s18', name:'Layout D Timing (live thrower)', vol:'10-12 reps', tier:'advanced', ben:'Bid timing at full speed — high-impact, needs a landing base'}
+      {id:'s13', name:'One-Hand / Off-Balance Catches', vol:'3x15', ben:'Catching when two hands aren\'t possible'},
+      {id:'s18', name:'Layout D Timing (live thrower)', vol:'10-12 reps', tier:'advanced', ben:'Timing a bid at full speed. It needs clean landings first'}
     ]},
-    { key:'disc_conditioning', label:'Disc-in-Hand Conditioning', units:1, list:[
-      {id:'s14', name:'Throw-and-Chase Continuous', vol:'6x60s, 60s rest', ben:'Holds skill quality under aerobic fatigue'},
+    { key:'disc_conditioning', label:'Conditioning with a disc', units:1, list:[
+      {id:'s14', name:'Throw-and-Chase Continuous', vol:'6x60s, 60s rest', ben:'Throwing well while you are tired'},
       {id:'s15', name:'2-Person Marking Ladder', vol:'5x45s', ben:'Marking footwork while breathing hard'}
     ]}
   ],
   // The week places all of this by its own rules (warm-ups, landing days and
   // PREHAB_PER_WEEK in engine/planner.js), so Prevention has no units.
   prevention: [
-    { key:'warm_up', label:'Warm-Up', units:1, list:[
-      {id:'g15', name:'Field Warm-Up', vol:'10-12 min', ben:'Raises temperature and builds up to fast running; structured warm-ups cut injuries by about a third in field sports'},
-      {id:'g16', name:'Gym Warm-Up', vol:'8-10 min', ben:'Mobility and ramp-up sets before the first lift'}
+    { key:'warm_up', label:'Warm-ups', units:1, list:[
+      {id:'g15', name:'Field Warm-Up', vol:'10-12 min', ben:'Warms you up and builds to fast running. Warm-ups like this cut injuries by about a third in field sports'},
+      {id:'g16', name:'Gym Warm-Up', vol:'8-10 min', ben:'Loosens you up, with lighter sets before the first lift'}
     ]},
     // Foundation's landing block. Which drills a day gets, and how much of each,
     // is in engine/landing.js; `vol` here is only the range the bank shows.
-    { key:'landing', label:'Landing', units:1, list:[
+    { key:'landing', label:'Landings', units:1, list:[
       {id:'g17', name:'Snap-Down', vol:'5-10 landings', ben:'Teaches a quiet, balanced landing before any real jumping'},
-      {id:'g18', name:'Jump and Stick', vol:'6-12 landings', ben:'Two-foot landing control — landing practice is among the best-supported knee protection'},
-      {id:'g19', name:'One-Leg Hop and Stick', vol:'3-8 a side', ben:'Single-leg landing control for cuts and layout takeoffs'},
-      {id:'g20', name:'Skater Hop to Stick', vol:'3-8 a side', ben:'Sideways landing control, the position a hard cut puts you in'},
+      {id:'g18', name:'Jump and Stick', vol:'6-12 landings', ben:'Landing on two feet under control. Landing practice is among the best-proven ways to protect your knees'},
+      {id:'g19', name:'One-Leg Hop and Stick', vol:'3-8 a side', ben:'Landing on one leg, for cuts and layout takeoffs'},
+      {id:'g20', name:'Skater Hop to Stick', vol:'3-8 a side', ben:'Landing sideways, the way a hard cut puts you down'},
       {id:'g21', name:'Pogo Hops', vol:'8-12 small hops', ben:'Easy spring for the calves and Achilles'},
       {id:'g22', name:'Low Box Jump (step down)', vol:'8-12 jumps', ben:'Takeoff practice with a soft landing on top of the box'}
     ]},
-    { key:'posterior_chain_prehab', label:'Hamstrings & Groin', units:2, list:[
-      {id:'g1', name:'Nordic Curl (eccentric only)', vol:'3x3-5 slow', ben:'#1 evidence-backed hamstring-strain preventer'},
-      {id:'g2', name:'Copenhagen Plank (bent-knee)', vol:'3x20-30s/side', ben:'Adductor resilience, prevents groin strains'}
+    { key:'posterior_chain_prehab', label:'Hamstrings and groin', units:2, list:[
+      {id:'g1', name:'Nordic Curl (eccentric only)', vol:'3x3-5 slow', ben:'The best-proven exercise against hamstring strains'},
+      {id:'g2', name:'Copenhagen Plank (bent-knee)', vol:'3x20-30s/side', ben:'Stronger inner thighs, against groin strains'}
     ]},
-    { key:'ankle_calf', label:'Ankle & Calf Resilience', units:1, list:[
+    { key:'ankle_calf', label:'Ankles and calves', units:1, list:[
       {id:'g13', name:'Single-Leg Balance Reach', vol:'2x6 reaches/side', ben:'Ankle and knee control; balance training cuts ankle sprains'},
-      {id:'g14', name:'Single-Leg Calf Raise (straight + bent knee)', vol:'2x12/side each', ben:'Calf and soleus strength for cutting, jumping and the Achilles'}
+      {id:'g14', name:'Single-Leg Calf Raise (straight + bent knee)', vol:'2x12/side each', ben:'Calf strength for cutting and jumping, and for your Achilles'}
     ]},
     // Before a practice or game, one tick for each part, so a limit or a low check-in can
     // take out one and leave the rest. Which parts a day gets is in engine/practice.js.
-    { key:'session_warm_up', label:'Practice & Game Warm-Up', units:1, list:[
+    { key:'session_warm_up', label:'Before a practice or game', units:1, list:[
       {id:'g23', name:'Jog and Skip', vol:'3 min', ben:'Raises your temperature before any fast running'},
       {id:'g24', name:'Dynamic Mobility', vol:'5/side each', ben:'Opens the hips, hamstrings and ankles for cutting and throwing'},
       {id:'g25', name:'Single-Leg Balance', vol:'2x20s/side', ben:'Ankle and knee control; balance training cuts ankle sprains'},
@@ -229,7 +229,7 @@ export const EXERCISES = {
       {id:'g27', name:'Warm-Up Build-Ups', vol:'3x30-40m, walk-back rest', ben:'Takes you close to top speed in steps, so the first sprint of the session is not a shock'},
       {id:'g28', name:'Easy Warm-Up Runs', vol:'3x30-40m, walk-back rest', ben:'Warms you up when sprinting is off the table'}
     ]},
-    { key:'arm_care', label:'Arm Care', units:1, list:[
+    { key:'arm_care', label:'Arm care', units:1, list:[
       {id:'g29', name:'Band External Rotation', vol:'2x12/side', ben:'Strengthens the small shoulder muscles that slow your arm after a throw'},
       {id:'g30', name:'Prone Y/T Raises', vol:'2x8 each shape', ben:'Shoulder-blade control for hucks, pulls and overhead catches'},
       {id:'g31', name:'Towel Squeeze', vol:'2x10/side, 3s hold', ben:'Grip and forearm strength for forehands'},
@@ -239,23 +239,23 @@ export const EXERCISES = {
   ],
   // Recovery. Its key is still the color it had with Prevention, because saved days hold it.
   green: [
-    { key:'mobility_joint', label:'Joint Mobility', units:1, list:[
-      {id:'g3', name:'90/90 Hip Switches', vol:'3x8/side', ben:'Restores hip rotation for low, wide cuts'},
-      {id:'g4', name:'Ankle CARs + Banded Mob', vol:'2x10/side', ben:'Ankle mobility for cutting angles & landing'},
-      {id:'g5', name:'Thoracic Spine Rotation', vol:'2x8/side', ben:'Rotational range for throwing mechanics'},
-      {id:'g6', name:'World Greatest Stretch', vol:'2x5/side', ben:'Full-body dynamic mobility, warm-up staple'}
+    { key:'mobility_joint', label:'Mobility', units:1, list:[
+      {id:'g3', name:'90/90 Hip Switches', vol:'3x8/side', ben:'Looser hips for low, wide cuts'},
+      {id:'g4', name:'Ankle CARs + Banded Mob', vol:'2x10/side', ben:'Looser ankles for cutting and landing'},
+      {id:'g5', name:'Thoracic Spine Rotation', vol:'2x8/side', ben:'A back that turns easily when you throw'},
+      {id:'g6', name:'World Greatest Stretch', vol:'2x5/side', ben:'Loosens the whole body'}
     ]},
-    { key:'tissue_prep', label:'Tissue Quality', units:1, list:[
-      {id:'g7', name:'Foam Roll / Fascia Release', vol:'5-10 min', ben:'Tissue quality, reduces DOMS compensation'},
-      {id:'g11', name:'Lacrosse Ball Trigger Point (calves/glutes)', vol:'5-8 min', ben:'Targets deep tissue spots foam rolling misses'}
+    { key:'tissue_prep', label:'Foam rolling and massage', units:1, list:[
+      {id:'g7', name:'Foam Roll / Fascia Release', vol:'5-10 min', ben:'Eases tight, sore muscles'},
+      {id:'g11', name:'Lacrosse Ball Trigger Point (calves/glutes)', vol:'5-8 min', ben:'Reaches the sore spots that a foam roller misses'}
     ]},
-    { key:'core_stability_iso', label:'Core Stability', units:1, list:[
-      {id:'g9', name:'Pallof Press (iso hold)', vol:'3x10s x8', ben:'Low-level anti-rotation core priming'},
-      {id:'g10', name:'Bird Dog / Dead Bug', vol:'2x8/side', ben:'Core-limb dissociation, low-back protection'}
+    { key:'core_stability_iso', label:'Trunk control', units:1, list:[
+      {id:'g9', name:'Pallof Press (iso hold)', vol:'3x10s x8', ben:'Practice at keeping your trunk still'},
+      {id:'g10', name:'Bird Dog / Dead Bug', vol:'2x8/side', ben:'Moving your arms and legs while your back stays still'}
     ]},
-    { key:'downshift', label:'Winding Down', units:1, list:[
-      {id:'g8', name:'Box Breathing / Nasal Walk', vol:'5-10 min', ben:'Parasympathetic downshift, speeds recovery'},
-      {id:'g12', name:'Legs-Up-The-Wall + Slow Breathing', vol:'8-10 min', ben:'Passive parasympathetic recovery, drains leg swelling'}
+    { key:'downshift', label:'Winding down', units:1, list:[
+      {id:'g8', name:'Box Breathing / Nasal Walk', vol:'5-10 min', ben:'Helps you wind down'},
+      {id:'g12', name:'Legs-Up-The-Wall + Slow Breathing', vol:'8-10 min', ben:'Helps you wind down, with your legs up'}
     ]}
   ]
 };

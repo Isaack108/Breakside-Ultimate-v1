@@ -9,7 +9,6 @@ import { goalOn, GOALS, nextGoal } from '../engine/goals.js';
 import { hasAdvancedLifts, liftingStep, onBarbells } from '../engine/lifting.js';
 import { limitsActive } from '../engine/limits.js';
 import { seasonNow } from '../engine/season.js';
-import { renderBank } from './bank.js';
 import { $, $$ } from './dom.js';
 import { equipmentSectionHtml, wireEquipmentSection } from './equipment.js';
 import { buzzCardHtml, canBuzz, wantsBuzz, wireBuzzCard } from './haptics.js';
@@ -57,9 +56,9 @@ const numbers = el => wireSteppers(el, settings, saveNumber);
 
 // `value` is what the list shows, `html` the page. `when` hides a row that has nothing behind it, and `opens` is for one that
 // opens a sheet in place of a page.
-const YOU_PAGES = {
+export const YOU_PAGES = {
   goal: { title: 'Training goal', value: goalValue, html: goalSectionHtml, wire: el => wireGoalSection(el, ()=>again('goal')) },
-  equipment: { title: 'Equipment', value: ()=> EQUIPMENT.find(x=>x.key === equipmentEntry().has).label, html: equipmentSectionHtml, wire: el => wireEquipmentSection(el, ()=>{ again('equipment'); renderBank(); }) },
+  equipment: { title: 'Equipment', value: ()=> EQUIPMENT.find(x=>x.key === equipmentEntry().has).label, html: equipmentSectionHtml, wire: el => wireEquipmentSection(el, ()=>again('equipment')) },
   season: { title: 'Season', value: ()=> phaseName(seasonNow(todayStr).phase), html: seasonSectionHtml, wire: el => wireSeasonSection(el, ()=>again('season')) },
   rest: { title: 'Rest day', value: ()=> restDay() === 'auto' ? 'Auto' : restDay(), html: restDayHtml, wire: wireRestDay },
   limits: { title: 'Injuries and limits', value: limitsValue, opens: 'data-open-limits' },

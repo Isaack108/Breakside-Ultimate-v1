@@ -13,7 +13,6 @@ import { FLYING_NEEDS } from '../engine/speed.js';
 import { pastDays, readOnce, scoreWeeks, streakHold } from '../engine/streak.js';
 import { epley1RM } from '../engine/volume.js';
 import { activityFacts, deleteActivity, openActivity } from './activities.js';
-import { renderBank } from './bank.js';
 import { lineChartHtml, wireCharts } from './chart.js';
 import { checkInChartHtml } from './check-in-chart.js';
 import { $, $$, choose } from './dom.js';
@@ -73,9 +72,9 @@ const setWords = x => x.w + ' × ' + x.reps + (x.rpe ? ', ' + x.rpe + '/10' : ''
 const LIFT_DAYS = 6;   // how many days of a lift are listed
 let openLift = null;   // the one that is open, or '' for none
 function liftHtml(l, open){
-  return '<section class="lift' + (open ? ' open' : '') + '" data-part="lift-' + esc(l.id) + '"><button type="button" class="row tap" id="lift-' + esc(l.id) + '" data-lift="' + esc(l.id) + '" aria-expanded="' + open + '">' +
+  return '<section class="opens' + (open ? ' open' : '') + '" data-part="lift-' + esc(l.id) + '"><button type="button" class="row tap" id="lift-' + esc(l.id) + '" data-lift="' + esc(l.id) + '" aria-expanded="' + open + '">' +
       '<span class="main"><b>' + esc(l.name) + '</b><span class="quiet">' + esc(setWords(l.best)) + ', ' + formatShort(l.best.date) + '</span></span><b class="number">' + l.best.v + '<small>one rep</small></b><span class="turns">' + icon('chevron-right', 's') + '</span></button>' +
-    '<div class="lift-body" data-fold="lift-' + esc(l.id) + '">' + lineChartHtml({ key: 'lift-' + l.id, label: 'Estimated for one rep', ...l.line }) +
+    '<div class="opens-body" data-fold="lift-' + esc(l.id) + '">' + lineChartHtml({ key: 'lift-' + l.id, label: 'Estimated for one rep', ...l.line }) +
       '<div class="table-box" tabindex="0" role="region" aria-label="' + esc(l.name) + ', last days"><table class="table"><tr><th>Date</th><th>Set, how hard</th><th>One rep</th></tr>' + l.days.slice(0, LIFT_DAYS).map(x=>'<tr><td>' + formatShort(x.date) + '</td><td>' + esc(setWords(x)) + '</td><td>' + x.v + '</td></tr>').join('') + '</table></div></div></section>';
 }
 function liftsPageHtml(){
@@ -150,7 +149,7 @@ function stagePageHtml(){
 }
 const CANCEL_STAGE = { label: 'Cancel', value: false, cls: 'cancel' };
 function wireStage(el){
-  const changed = async ()=>{ renderBank(); await rerenderActive(); }, skip = $('#stage-skip', el);
+  const changed = rerenderActive, skip = $('#stage-skip', el);
   if(skip) skip.onclick = async ()=>{
     if(!await choose('Start Build now?', '<p>It skips the trained weeks and the lifting sessions. Only do this if you have trained like this for years.</p><p>You still need a clean landing check and four landing sessions before anything new joins the plan.</p>', [{ label: 'Start Build', value: true, cls: 'confirm' }, CANCEL_STAGE])) return;
     await overrideToBuild();

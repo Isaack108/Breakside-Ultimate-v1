@@ -14,7 +14,6 @@ import { acceleratedToday } from '../engine/time-away.js';
 import { FLYING, isFlying } from '../engine/speed.js';
 import { lacksEquipment } from '../engine/equipment.js';
 import { limitLiveDays } from '../engine/week.js';
-import { renderBank } from './bank.js';
 import { saidHurtToday } from './day-end.js';
 import { $, $$, focusBack, root, toast } from './dom.js';
 import { caution, cautionList, icon, remark } from './icons.js';
@@ -51,7 +50,6 @@ export async function saveLimits(next){
   }
   await saveSettings();
   await limitLiveDays();
-  renderBank();
   await rerenderActive();
 }
 export async function skipExerciseNamed(id){

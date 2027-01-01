@@ -123,7 +123,6 @@
 /* The kind of day */
 .hp-day-state { display:flex; flex-direction:column; gap:8px; flex:1; min-width:0; }
 .hp-day-state-note { font-size:var(--text-s); line-height:1.5; color:var(--dim); }
-.hp-preset-btn { font-size:var(--text-s); }
 
 .hp-ref-card p b, .hp-sub b, .hp-day-state-note b, #hp-choice-body b { color:var(--ink); }
 
@@ -152,55 +151,16 @@
 .hp-step-input::placeholder { color:var(--dim); opacity:1; }
 .hp-step-val:focus-within { border-color:var(--accent); }
 
-.hp-filter-row { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-/* Shown pillars have a check as well as the border, because each icon keeps its own color */
-.hp-filter-chip { display:inline-flex; align-items:center; gap:6px; min-height:var(--tap); padding:8px 14px; border:1px solid var(--edge); border-radius:var(--radius-pill); background:none; color:var(--dim); font-weight:600; font-size:var(--text-s); cursor:pointer; }
-.hp-filter-chip > .icon { display:none; }
-.hp-filter-chip.on { background:var(--raised); border-color:var(--accent); color:var(--ink); }
-.hp-filter-chip.on > .icon { display:block; color:var(--accent); }
-.hp-search { margin-bottom:16px; }
-.hp-bank-group { margin-bottom:24px; }
-.hp-bank-title { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1.1; margin-bottom:8px; }
-.hp-bank-title .pillar { gap:10px; }
-.hp-bank-cat { margin-bottom:12px; }
-.hp-bank-cat-title { font-size:var(--text-s); color:var(--dim); margin:10px 0 4px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.hp-bank-table { width:100%; border-collapse:collapse; }
-.hp-bank-table tr { border-bottom:1px solid var(--line); }
-.hp-bank-table tr:last-child { border-bottom:none; }
-.hp-bank-table td { padding:4px 8px; font-size:var(--text-s); line-height:1.5; }
-.hp-bank-table td:first-child { font-weight:600; width:42%; }
-.hp-bank-table td.vol { color:var(--dim); width:20%; }
-.hp-bank-table td.ben { color:var(--dim); }
-.hp-bank-table tr.locked .hp-how-toggle { color:var(--dim); }
-/* How-to cues: expandable in the bank, and shown in a workout row's swap panel */
-.hp-bank-ex { cursor:pointer; }
-.hp-bank-table tr.hp-bank-ex.open { border-bottom:none; }
-.hp-how-toggle { display:flex; align-items:center; gap:6px; width:100%; min-height:var(--tap); background:none; border:0; padding:8px 0; margin:0; color:inherit; font:inherit; font-weight:600; text-align:left; cursor:pointer; }
-.hp-how-caret { color:var(--dim); transition:transform var(--slow) var(--ease); flex-shrink:0; display:flex; }
-.hp-bank-ex.open .hp-how-caret { transform:rotate(90deg); }
-.hp-bank-table tr.hp-how-row td { width:auto; font-weight:400; padding:0; }
-.hp-bank-table tr.hp-how-row td > div { padding:0 8px 14px 22px; }
-.hp-how-label { font-size:var(--text-s); color:var(--dim); margin-bottom:5px; }
-.hp-how-steps { margin:0; padding-left:20px; font-size:var(--text-s); line-height:1.55; color:var(--ink); }
-.hp-how-steps li + li { margin-top:4px; }
-.hp-how-ben { display:none; font-size:var(--text-s); color:var(--dim); line-height:1.5; margin-bottom:8px; }
-
 .hp-ref-card { padding:18px; margin-bottom:16px; }
 .hp-ref-card h3 { font-weight:700; font-size:var(--text-l); line-height:1.25; margin:0 0 8px; }
 .hp-ref-card p { font-size:var(--text-s); color:var(--dim); line-height:1.6; margin:0 0 10px; }
 .hp-ref-card p .pillar { display:inline; }
 .hp-ref-card p .pillar .icon { margin-right:6px; }
-.hp-ref-table { width:100%; border-collapse:collapse; margin-top:8px; }
-.hp-ref-table td { padding:7px 8px; font-size:var(--text-s); border-bottom:1px solid var(--line); }
-.hp-ref-table td:first-child { font-weight:600; width:40%; }
-.hp-ref-table td.d { color:var(--dim); }
 
 /* Athlete panel */
 .hp-sub { font-size:var(--text-s); color:var(--dim); line-height:1.6; margin-top:10px; }
 .hp-btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
 /* A part of a card with its own title */
-.hp-list { margin:8px 0; padding-left:20px; color:var(--dim); font-size:var(--text-s); line-height:1.6; }
-.hp-list b { color:var(--ink); }
 
 /* Readiness check-in */
 :is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
@@ -250,14 +210,10 @@
 .hp-rest-bar.done, .hp-rest-bar.done .hp-rest-label { background:var(--accent); color:var(--on-accent); }
 .hp-rest-bar.done .hp-rest-btn { background:var(--on-accent); color:var(--accent); }
 
-.hp-how-toggle .hp-lim-badge, .hp-how-toggle .hp-adv-badge { margin:0 var(--space-1); vertical-align:middle; }
 
 @media (max-width: 560px) {
   .hp-wrap { padding:calc(var(--space-4) + env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left)); }
   .hp-rest-bar { bottom:calc(76px + env(safe-area-inset-bottom)); }
-  .hp-bank-table td.ben { display:none; }
-  .hp-bank-table td:first-child { width:62%; }
-  .hp-how-ben { display:block; }
 }
 /* Seven days across, each still 44 px wide */
 @media (max-width: 359px) {
@@ -313,15 +269,13 @@
 
     <section class="screen" id="panel-library" aria-labelledby="library-title">
       <h2 class="title-m" id="library-title" tabindex="-1">Exercise library</h2>
-      <input class="hp-search" id="hp-search" type="search" aria-label="Search exercises" placeholder="Search exercises (e.g. 'nordic', 'sprint', 'flick')..." />
-      <div class="hp-filter-row" id="hp-filter-row"></div>
-      <div id="hp-bank-content"></div>
+      <p class="page-note">How to do each exercise and what it is for. The number is the usual amount: your day says how much to do.</p>
+      <input class="input" id="library-search" type="search" autocomplete="off" enterkeyhint="search" aria-label="Search exercises" placeholder="Search" />
+      <p class="quiet" id="library-count" role="status"></p>
+      <div id="library-list"></div>
     </section>
 
-    <section class="screen" id="panel-guide" aria-labelledby="guide-title">
-      <h2 class="title-m" id="guide-title" tabindex="-1">How Breakside works</h2>
-      <div id="guide-content"></div>
-    </section>
+    <section class="screen" id="panel-guide" aria-labelledby="guide-title"></section>
   </div>
 
   <div class="hp-rest-bar" id="hp-rest-bar" role="timer" aria-label="Rest timer">

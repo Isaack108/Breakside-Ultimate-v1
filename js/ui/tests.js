@@ -8,7 +8,6 @@ import {
 import { JUMP_SESSIONS_REQUIRED } from '../engine/build.js';
 import { isAdvanced, legsLimited } from '../engine/limits.js';
 import { loadWeekData } from '../engine/week.js';
-import { renderBank } from './bank.js';
 import { lineChartHtml, wireCharts } from './chart.js';
 import { saidHurtToday } from './day-end.js';
 import { $, $$, toast } from './dom.js';
@@ -206,7 +205,6 @@ async function saveResults(){
     tests.push(entry);
     testDraft = null;
     await saveTests();
-    renderBank();
     if(activePanel() === 'test-form') goBack();
     const saved = landingResult(entry), next = tierGateStatus();
     toast(saved.check === 'unclean' ? 'Saved. Landings stay low and on two feet for two weeks, then check again. Harder jumps wait until it is clean.'

@@ -1002,7 +1002,8 @@ const tour = [
   ['the season', page => page.click('#you-season')], ['its dates', async page => { await page.fill('#season-start', '2026-04-15'); await page.fill('#season-end', '2026-06-07'); }, 'nothing has to move'], ['add it', page => page.click('#season-save')], ['yes', page => page.click('#hp-choice-foot .save')],
   ['remove it', page => page.locator('[data-season-remove]').click()], ['yes, remove it', page => page.click('#hp-choice-foot .save')], ['back from the season', page => page.click('#back')],
   ['the limits', page => page.click('#you-limits')], ['no sprints', page => page.click('#hp-limits-modal [data-area="speed"][data-lv="skip"]'), 'nothing has to move'], ['leave them', page => page.click('#hp-limits-cancel')],
-  ['exercises', page => page.click('#you-library')], ['a how-to there', page => page.locator('.hp-bank-ex').first().click()], ['back twice', async page => { await page.click('#back'); await sleep(60); await page.click('#back'); }]
+  ['exercises', page => page.click('#you-library')], ['a pillar there', page => page.click('#library-orange')], ['a how-to', page => page.click('#library-o4')], ['close it', page => page.click('#exercise-sheet [data-way-out]')], ['the pillar again', page => page.click('#library-orange')],
+  ['back to you again', page => page.click('#back')], ['the guide', page => page.click('#you-guide')], ['a topic', page => page.click('#guide-limits')], ['back three times', async page => { await page.click('#back'); await sleep(60); await page.click('#back'); await sleep(60); await page.click('#back'); }]
 ];
 // Classes that only say what has just moved, and leftovers, don't count.
 const pageNow = page => page.evaluate(() => {
@@ -1110,6 +1111,36 @@ check('Back tapped twice quickly closes two pages, at the height each was left',
   await sleep(60); await page.evaluate(() => { document.querySelector('#back').click(); });
   await settle(page); await sleep(150);
   is(await at(page), 'progress', 'the screen'); is(await height(page), 300, 'the height of Progress'); is(await deep(page), 0, 'the number of pages open');
+});
+check('the library opens pillars in place, skips an exercise and brings it back, with the keyboard on its row', {}, async page => {
+  const on = () => page.evaluate(() => document.activeElement.id), row = id => page.locator('#library-' + id + ' .main .quiet'), sheets = () => page.locator('.sheet.open').count();
+  await page.click('#you-button'); await settle(page); await page.click('#you-library'); await settle(page);
+  await page.click('#library-red'); await settle(page); await page.click('#library-orange'); await settle(page);
+  is(await page.locator('.opens.open').count(), 2, 'the number of pillars open'); is(await on(), 'library-orange', 'the focus');
+  await page.click('#library-o25'); await settle(page); is(await sheets(), 1, 'the number of sheets open');
+  await page.goBack(); await settle(page); is(await sheets(), 0, 'the number of sheets after Back'); is(await on(), 'library-o25', 'the focus after Back');
+  await page.keyboard.press('Enter'); await settle(page); await page.click('[data-skip]'); await settle(page); await sleep(150);
+  is(await row('o25').innerText(), 'You skip this one', 'the row'); is(await on(), 'library-o25', 'the focus after the skip'); is(await page.locator('.opens.open').count(), 2, 'the number of pillars still open');
+  await page.click('#library-o25'); await settle(page); await page.click('[data-bring-back]'); await settle(page); await sleep(150);
+  is(await row('o25').count(), 0, 'the lines under it once it is back'); is(await sheets(), 0, 'the number of sheets at the end');
+  await page.click('#library-o25'); await settle(page); await page.click('#exercise-sheet [data-open-limits]'); await settle(page); is(await page.locator('#hp-limits-modal.open').count(), 1, 'the number of limit sheets'); is(await sheets(), 0, 'the number of sheets under it');
+});
+check('the search keeps what is typed, and a change from another device closes an open exercise that it changed', {}, async page => {
+  await page.click('#you-button'); await settle(page); await page.click('#you-library'); await settle(page);
+  await page.locator('#library-search').pressSequentially('nordic'); is(await page.evaluate(() => document.activeElement.id), 'library-search', 'the focus while typing'); is(await page.locator('#library-list .row').count(), 1, 'the number of rows');
+  await page.click('#library-g1'); await settle(page);
+  const redraw = change => page.evaluate(async change => { const { settings } = await import('./js/storage/state.js'); if(change) settings.limits = { areas: { hinge: 'skip' }, skipEx: [], note: '', since: '2026-03-11' }; await (await import('./js/ui/panels.js')).rerenderActive(); }, change);
+  await redraw(false); await settle(page); is(await page.locator('.sheet.open').count(), 1, 'the number of sheets after a change to something else');
+  await redraw(true); await settle(page); is(await page.locator('.sheet.open').count(), 0, 'the number of sheets after its own change'); is(await page.inputValue('#library-search'), 'nordic', 'the search');
+});
+check('a topic of the guide leads to its setting, and Back, Forward and a reload find it again', {}, async page => {
+  const title = () => page.locator('.screen.active h2').first().innerText();
+  await page.click('#you-button'); await settle(page); await page.click('#you-guide'); await settle(page); await page.click('#guide-goal'); await settle(page);
+  is(await title(), 'Training goal', 'the topic'); is(await at(page), 'guide-goal', 'the screen');
+  await page.click('#guide-to-goal'); await settle(page); is(await at(page), 'goal', 'the screen of the setting');
+  await page.goBack(); await settle(page); is(await at(page), 'guide-goal', 'the screen after Back'); is(await page.evaluate(() => document.activeElement.id), 'guide-to-goal', 'the focus after Back');
+  await page.goBack(); await settle(page); is(await title(), 'How Breakside works', 'the list'); await page.goForward(); await settle(page); is(await title(), 'Training goal', 'the topic after Forward');
+  await page.reload(); await page.waitForSelector('#guide-to-goal'); is(await title(), 'Training goal', 'the topic after a reload');
 });
 check("the phone's Back closes one page at a time, and Forward opens it again", {}, async page => {
   await page.click('#you-button'); await page.click('#you-season'); await settle(page);

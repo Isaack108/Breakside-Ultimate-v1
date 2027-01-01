@@ -173,6 +173,8 @@ const FAST = { ...on('2026-03-13'), seed: LONG.seed };
 const BACK = { ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, timeAway: { '2026-03-13': { why: 'injured', days: 5, asked: true } } } } };
 
 // name, then `seed` (saved data on top of PLAYER), `now`, `buzz` (a phone that vibrates), `go` (what to tap), or `url` for another page.
+// Every topic of How Breakside works.
+const GUIDE_TOPICS = Array.from(fs.readFileSync(new URL('../js/ui/how-it-works.js', import.meta.url), 'utf8').matchAll(/^  'guide-([a-z-]+)': \{/gm), m => m[1]);
 const SCREENS = [
   { name: 'today' },
   { name: 'today-new-player', seed: null },
@@ -423,12 +425,23 @@ const SCREENS = [
   { name: 'you-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, tap('#you-button')) },
   { name: 'you-sync-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, you('sync')) },
   { name: 'you-sync-signed-out', go: synced({ available: true, user: null }, you('sync')) },
-  { name: 'you-library', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('.hp-bank-ex'), tap('.hp-bank-ex.locked')) },
+  { name: 'you-library', go: you('library') },
+  { name: 'you-library-open', go: you('library', tap('#library-orange'), settled) },
+  { name: 'you-library-limits', seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('#library-red'), tap('#library-prevention'), settled) },
+  { name: 'you-library-no-gym', seed: withSettings({ equipment: { has: 'none', since: '2026-03-02', gone: '2026-03-02' } }), go: you('library', tap('#library-orange'), settled) },
+  { name: 'you-library-search', go: you('library', page => page.fill('#library-search', 'hamstring')) },
+  { name: 'you-library-nothing', go: you('library', page => page.fill('#library-search', 'volleyball')) },
+  { name: 'library-sheet', sheet: true, go: you('library', tap('#library-orange'), settled, tap('#library-o4')) },
+  { name: 'library-sheet-throw', sheet: true, go: you('library', tap('#library-skill'), settled, tap('#library-s1')) },
+  { name: 'library-sheet-skipped', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('#library-orange'), settled, tap('#library-o4')) },
+  { name: 'library-sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('#library-red'), settled, tap('#library-r15')) },
+  { name: 'library-sheet-later', sheet: true, go: you('library', tap('#library-red'), settled, tap('#library-r1')) },
   { name: 'you-sound', go: you('sound') },
   { name: 'you-sound-no-beep', go: steps(you('sound'), tap('[data-sound="off"]')) },
   { name: 'rest-over-no-beep', go: steps(you('sound'), tap('[data-sound="off"]'), page => page.evaluate(async () => (await import('./js/ui/rest-timer.js')).startRest(1, 'Goblet Squat')), async page => page.clock.setFixedTime(await page.evaluate(() => Date.now() + 1200)), page => page.waitForSelector('.cover')) },
   { name: 'you-sound-tested', go: steps(you('sound'), tap('#rest-sound-test'), page => page.waitForSelector('#rest-sound-other:not([hidden])')) },
   { name: 'you-guide', go: you('guide') },
+  ...GUIDE_TOPICS.map(topic => ({ name: 'you-guide-' + topic, go: you('guide', tap('#guide-' + topic)) })),
   { name: 'exercise-lift', sheet: true, go: steps(open('orange'), how) },
   { name: 'exercise-swaps', sheet: true, go: steps(open('orange'), how, toEnd) },
   { name: 'exercise-swapped', sheet: true, go: steps(open('orange'), how, tap('[data-swap]'), settled) },

@@ -8,7 +8,7 @@ import { onDay } from '../engine/equipment.js';
 import { isHardWork } from '../engine/hard-days.js';
 import { LANDING_CAT } from '../engine/landing.js';
 import { LIFT_KINDS, liftLogDefaults, liftTarget, PAIRS, startWeight } from '../engine/lifting.js';
-import { EASE_SCALE, easedAreas, howToSteps, sprintNote, trimMinutes, warmUpNote } from '../engine/limits.js';
+import { EASE_SCALE, easedAreas, sprintNote, trimMinutes, warmUpNote } from '../engine/limits.js';
 import { isStopOrCut } from '../engine/planner.js';
 import { BUILD_UPS, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
 import { activityOnDate, scoreOn } from '../engine/scoring.js';
@@ -22,18 +22,6 @@ import { buzz, feelTap } from './haptics.js';
 import { dayMark, icon } from './icons.js';
 import { startRest } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
-
-// The HOW_TO cues as a numbered list. The bank passes withBenefit so phones,
-// which hide the bank's "what it's for" column, still see it when expanded.
-export function howHtml(ex, withBenefit, live = true, soreSpot = false, back = null){
-  const steps = howToSteps(ex, live, soreSpot, back);
-  if(!steps.length) return '';
-  return '<div class="hp-how">' +
-    (withBenefit ? '<div class="hp-how-ben">' + esc(ex.ben) + '</div>' : '') +
-    '<div class="hp-how-label">How to do it</div>' +
-    '<ol class="hp-how-steps">' + steps.map(s=>'<li>' + esc(s) + '</li>').join('') + '</ol>' +
-  '</div>';
-}
 
 // Chips and summaries describe what is actually prescribed: the number of
 // exercises per pillar. The old unit-based labels called 4–6 strength units
