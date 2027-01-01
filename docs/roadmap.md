@@ -85,7 +85,7 @@ One screen or feature per pull request, in this order, following the [build rout
 | 22 | **Library and guide** | Done ([plan](plans/phase-4-library-and-guide.md)). The exercise library with the same sheet as on Today, and *How Breakside works* as a list of topics | |
 | 23 | **Setup** | Done ([plan](plans/phase-4-setup.md)). The eight steps, *Name* in *You*, and what a player already using the app is asked. Asks for the season properly: Today's line is only for when a season is over | **Yes** |
 | 24 | **Loading and welcome** | The loading screen and the welcome line | **Yes** |
-| 25 | **Light theme** | Dark, light, or same as the phone, with its row in *You* | **Yes** |
+| 25 | **Light theme** | Dark, light, or same as the phone, with its row in *You*. The logo in the header and on Welcome needs its version for light backgrounds | **Yes** |
 | 26 | **Cleanup and polish** | Old styles, fonts and screens removed. Screen readers, text at 200%, small phones, start-up time, and setup timed against 3 minutes | **Yes,** a full walk-through |
 
 **Why this order:** the tools come before the screens. Today and the player come next, because doing today's workout is the one thing that must never break. Setup is late because it leads into finished screens.

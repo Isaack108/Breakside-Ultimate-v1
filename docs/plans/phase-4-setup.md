@@ -21,7 +21,7 @@
 
 | Screen | What it asks | Moves on with | If skipped |
 |---|---|---|---|
-| **Welcome** | Nothing: "Train for ultimate, planned around your games." | *Get started*. Quieter: *I already have an account* | |
+| **Welcome** | Nothing: "Train for ultimate, planned around your games." | *Get started*. Quieter: *I already have an account* and *Restore from file* | |
 | **Age** | Are you 18 or older? | A tap | Can't be. *No* explains, and stops. Nothing is saved |
 | **Name** | What should we call you? | *Continue*. The button says *Skip* while the box is empty | No name |
 | **Goal** | How much do you want to train? | A tap | *Not sure* gives Regular, and says so |
