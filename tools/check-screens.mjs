@@ -368,6 +368,8 @@ const SCREENS = [
   { name: 'progress-tests-closed', go: progress('tests') },
   { name: 'progress-tests-due', ...on('2026-03-16'), go: progress('tests'), seed: TEST_DAY },
   { name: 'progress-tests-corrected', ...on('2026-03-16'), go: progress('tests'), seed: { ...TEST_DAY, tests: testsOn(['2026-03-16', 1.94, 88]), ...checkInOn('2026-03-16', { feel: 2, freshness: 2, soreWhere: 'leg' }) } },
+  { name: 'progress-tests-hurt', ...on('2026-03-16'), go: progress('tests'), seed: { ...TEST_DAY, _hurtToday: { on: '2026-03-16', skipped: [] } } },
+  { name: 'progress-form-hurt', ...on('2026-03-16'), go: progress('tests', tap('#tests-open')), seed: { ...TEST_DAY, _hurtToday: { on: '2026-03-16', skipped: [] } } },
   { name: 'progress-tests-new-player', go: progress('tests'), seed: null },
   { name: 'progress-form', ...on('2026-03-16'), go: progress('tests', tap('#tests-open')), seed: TEST_DAY },
   { name: 'progress-form-answered', ...on('2026-03-16'), go: progress('tests', tap('#tests-open'), ...['snap', 'broad', 'hop', 'bound', 'stop'].map(k => tap('#test-' + k + '-true'))), seed: TEST_DAY },

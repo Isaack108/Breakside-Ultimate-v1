@@ -23,9 +23,10 @@ export function gateNote(gate){
   const stage = gate.stage === 'advanced' ? 'Advanced' : 'Build';
   if(ready(gate) && gate.checkMet) return 'You have everything for ' + stage + '. It starts ' + (gate.last.date === todayStr ? 'tomorrow' : 'next time your data has synced') + '.';
   if(legsLimited()) return 'Not yet in ' + stage + '. The landing check waits while a limit is set on your legs, or a leg exercise is skipped.';
-  if(gate.checkMet) return 'Your landing check is clean. The training is what is left.';
+  const jumps = stage === 'Advanced' && gate.weeksMet && gate.liftsMet && gate.sessionsMet ? 'What is left is ' + JUMP_SESSIONS_REQUIRED + ' days with Build\'s one-leg jumps in six weeks. They need a day with no hard practice or game on either side. ' : '';
+  if(gate.checkMet) return 'Your landing check is clean. ' + (jumps.trim() || 'The training is what is left.');
   return 'Not yet in ' + stage + '. ' + (ready(gate) ? 'What is left is a ' + (gate.clean ? 'new ' : '') + 'clean landing check' + (stage === 'Advanced' ? ', with the two box drills.' : '.')
-    : stage === 'Advanced' ? (gate.weeksMet && gate.liftsMet && gate.sessionsMet ? 'What is left is ' + JUMP_SESSIONS_REQUIRED + ' days with Build\'s one-leg jumps in six weeks. They need a day with no hard practice or game on either side. ' : '') +
+    : stage === 'Advanced' ? jumps +
       'The landing check\'s two box drills open once you have the weeks, lifting and landing sessions, and jumps.' : 'It also needs a clean landing check.');
 }
 
