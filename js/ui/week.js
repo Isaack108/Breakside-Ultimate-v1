@@ -24,15 +24,16 @@ import { wireWhys } from './why.js';
 
 // A pillar's name when it isn't an icon's.
 const PILLAR_MARKS = ['red', 'orange', 'blue', 'skill', 'prevention', 'green'];
-function weekDayHtml(d, rows, ifBetter){
+// With `opens` false it is only to look at: setup shows the week before there is a Plan to go to.
+export function weekDayHtml(d, rows, ifBetter, opens = true){
   const w = dayInWords(d, rows, ifBetter), id = 'week-' + d.dateStr;
   const mark = w.done ? icon('check') : PILLAR_MARKS.indexOf(w.mark) >= 0 ? pillarIcon(w.mark) : icon(w.mark, 's');
   const badges = (w.limited ? icon('bandage', 's') + '<span class="sr-only">Within your injury limits</span>' : '') + (w.kept ? icon('lock', 's') + '<span class="sr-only">Workout kept</span>' : '');
   return '<li class="stop' + (w.passed ? ' done' : '') + (w.today ? ' today' : '') + '" data-part="' + id + '" data-ticked="' + w.done + '" data-is="' + esc(w.title + w.says) + '" data-dose="' + w.big + '">' +
     '<div class="line"><span class="node' + (w.done ? ' full' : '') + '">' + mark + '</span>' +
-    '<button type="button" class="line-open" id="' + id + '" data-day="' + d.dateStr + '"><span class="line-name"><span class="quiet">' + (w.today ? '<span class="now">Today</span> ' : '') + esc(w.when) + '</span>' +
+    (opens ? '<button type="button" class="line-open" id="' + id + '" data-day="' + d.dateStr + '">' : '<div class="line-open">') + '<span class="line-name"><span class="quiet">' + (w.today ? '<span class="now">Today</span> ' : '') + esc(w.when) + '</span>' +
       '<b>' + esc(w.title) + badges + '</b>' + (w.says ? '<span class="quiet">' + esc(w.says) + '</span>' : '') + '</span>' +
-      (w.big ? '<span class="number">' + w.big + '<small>' + esc(w.unit) + '</small></span>' : '') + '</button></div></li>';
+      (w.big ? '<span class="number">' + w.big + '<small>' + esc(w.unit) + '</small></span>' : '') + (opens ? '</button>' : '</div>') + '</div></li>';
 }
 const tallyHtml = tally => '<div class="tally"><span class="quiet">Exercises done</span>' + tally.map(({ color, done, total })=>'<span>' + pillarIcon(color, 's') + '<b><span data-count="' + color + '">' + done + '</span>/' + total + '</b><span class="sr-only"> done</span></span>').join('') + '</div>';
 

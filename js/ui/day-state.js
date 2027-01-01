@@ -10,7 +10,7 @@ import { levelMark } from './icons.js';
 
 export const DAY_STATES = [['training', 'Training'], ['practice', 'Practice'], ['game', 'Game'], ['off', 'Day off']];
 export const LEAST_LEVEL = { practice: 1, game: 3 };
-const FIRST_LEVEL = { practice: 3, game: 4 };
+export const FIRST_LEVEL = { practice: 3, game: 4 };
 // The last level each day had as a practice and as a game, so trying the other one doesn't lose it.
 const triedLevels = {};
 export const levelNow = dateStr => (dateStatusCache[dateStr] || {}).level || 0;

@@ -32,8 +32,9 @@ const light = flags.includes('--light');
 // ---------- the player ----------
 // A Wednesday in the off-season. The app plans everything else from this.
 const NOW = '2026-03-11T17:10:00';
+const SETUP_DONE = { setupDone: '2026-01-05', adult: true };
 const PLAYER = {
-  settings2: { tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive' },
+  settings2: { ...SETUP_DONE, tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive' },
   'daystatus2:2026-03-10': { level: 3, kind: 'practice', off: false },
   'daystatus2:2026-03-15': { level: 4, kind: 'game', off: false }
 };
@@ -175,7 +176,37 @@ const BACK = { ...on('2026-03-13'), seed: { settings2: { ...PLAYER.settings2, ti
 // name, then `seed` (saved data on top of PLAYER), `now`, `buzz` (a phone that vibrates), `go` (what to tap), or `url` for another page.
 // Every topic of How Breakside works.
 const GUIDE_TOPICS = Array.from(fs.readFileSync(new URL('../js/ui/how-it-works.js', import.meta.url), 'utf8').matchAll(/^  'guide-([a-z-]+)': \{/gm), m => m[1]);
+// Setup left at a question, by someone who answered the ones before it.
+const STEPS = ['welcome', 'age', 'name', 'goal', 'equipment', 'week', 'season', 'watch', 'ready'];
+const WEEK = { Tuesday: { kind: 'practice', level: 3 }, Thursday: { kind: 'practice', level: 2 }, Sunday: { kind: 'game', level: 4 } };
+const ALL_WEEK = Object.fromEntries(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((d, i) => [d, i % 3 === 2 ? { kind: 'game', level: 5 } : { kind: 'practice', level: 1 + i % 4 }]));
+const setup = (at, more = {}, settings2 = {}, days = {}) => ({ setup: true, seed: { _setup: { steps: STEPS, at, trains: false, said: STEPS.slice(1, STEPS.indexOf(at)), linked: false, ...more }, settings2: { adult: true, name: 'Sam', ...settings2 }, ...days } });
+// Who trained before there was a setup.
+const TRAINS = { ...PLAYER, settings2: { tier: 'foundation', foundationStart: '2026-01-05' }, compliance: trained('2026-01-05', '2026-03-11') };
+const plays = week => Object.fromEntries(Array.from({ length: 30 }, (_, i) => iso(Date.parse('2026-03-09') + i * DAY_MS)).flatMap((d, i) => { const on = week[ORDERED[i % 7]]; return on ? [['daystatus2:' + d, { ...on, off: false }]] : []; }));
+const ORDERED = Object.keys(ALL_WEEK);
 const SCREENS = [
+  { name: 'setup-welcome', setup: true },
+  { name: 'setup-age', ...setup('age', {}, { adult: undefined, name: undefined }) },
+  { name: 'setup-under-18', ...setup('age', {}, { adult: undefined, name: undefined }), go: tap('#setup-under') },
+  { name: 'setup-name-empty', ...setup('name', {}, { name: undefined }) },
+  { name: 'setup-name', ...setup('name') },
+  { name: 'setup-goal', ...setup('goal') },
+  { name: 'setup-equipment', ...setup('equipment') },
+  { name: 'setup-week-none', ...setup('week') },
+  { name: 'setup-week', ...setup('week', { week: WEEK }) },
+  { name: 'setup-week-all', ...setup('week', { week: ALL_WEEK }) },
+  { name: 'setup-season', ...setup('season') },
+  { name: 'setup-season-again', ...setup('season', { season: { start: '2026-03-28', end: '2026-05-24' } }, { seasons: [{ start: '2026-03-28', end: '2026-05-24' }] }) },
+  { name: 'setup-watch', ...setup('watch') },
+  { name: 'setup-ready', ...setup('ready', { week: WEEK }, { goalPicks: [{ from: '2026-03-09', goal: 'regular' }] }, plays(WEEK)) },
+  { name: 'setup-ready-rest', now: '2026-03-15T09:00:00', ...setup('ready', { week: WEEK }, { name: 'Maximiliana-Alexandra van Dijk', restDay: 'Sunday', goalPicks: [{ from: '2026-03-09', goal: 'light' }] }) },
+  { name: 'setup-ready-limits', ...setup('ready', { week: WEEK }, { limits: LIMITS }, plays(WEEK)) },
+  { name: 'setup-trains', setup: true, seed: TRAINS },
+  { name: 'setup-trains-under-18', setup: true, seed: TRAINS, go: tap('#setup-under') },
+  { name: 'setup-trains-goal', setup: true, seed: { ...TRAINS, settings2: { ...TRAINS.settings2, adult: true, name: 'Sam' } } },
+  { name: 'you-name', go: you('name') },
+  { name: 'you-name-long', seed: withSettings({ name: 'Maximiliana-Alexandra van Dijk' }), go: steps(you('name')) },
   { name: 'today' },
   { name: 'today-new-player', seed: null },
   { name: 'today-speed', ...on('2026-03-13') },
@@ -506,6 +537,12 @@ function smallTapAreas(least){
 }
 
 // A word that is wider than its button runs over the edge, or into the next one.
+// Safari on an iPhone adds a date box's padding to its full width, unless the box has no style of its own (RenderThemeIOS.mm).
+// Chromium doesn't, so this makes it. It runs last, because it changes the page.
+const datesTooWide = () => Array.from(document.querySelectorAll('input[type="date"]')).filter(el => el.checkVisibility() && getComputedStyle(el).appearance !== 'none').map(el => {
+  el.style.boxSizing = 'content-box';
+  return [el.id, Math.round(el.getBoundingClientRect().right - el.parentElement.getBoundingClientRect().right)];
+}).filter(([, over]) => over > 0).map(([id, over]) => id + ' by ' + over + ' px');
 const cutOff = () => Array.from(document.querySelectorAll('button, .tag, .hp-chip, h1, h2, h3')).filter(el => el.checkVisibility() && !el.matches('.sr-only') && el.clientWidth && el.scrollWidth > el.clientWidth + 1)
   .map(el => el.textContent.trim().slice(0, 50) + ' (' + el.scrollWidth + ' in ' + el.clientWidth + ')');
 
@@ -521,14 +558,15 @@ async function openScreen(screen, width, scale = 1){
   page.on('console', m => { if(m.type() === 'error' && !m.location().url.includes('/__/firebase/')) errors.push(m.text() + ' ' + m.location().url.replace(SITE, '')); });
   page.on('pageerror', e => errors.push(e.message));
   await page.clock.setFixedTime(new Date(new Date(screen.now || NOW).getTime()));
-  const seed = screen.seed === null ? {} : { ...PLAYER, ...screen.seed };
+  // `setup` is a screen of someone who hasn't been through setup, with only its own seed.
+  const seed = screen.setup ? screen.seed || {} : screen.seed === null ? { settings2: SETUP_DONE } : { ...PLAYER, ...screen.seed };
   await page.addInitScript(({ seed, light, buzz }) => {
     Object.defineProperty(Navigator.prototype, 'vibrate', buzz ? { value: () => true, configurable: true } : { value: undefined, configurable: true });
     if(light) document.addEventListener('readystatechange', () => { document.documentElement.dataset.theme = 'light'; });
     if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
   }, { seed, light, buzz: !!screen.buzz });
   await page.goto(SITE + (screen.url || 'breakside.html'), { waitUntil: 'load' });
-  if(!screen.url) await page.waitForSelector('.day-title');
+  if(!screen.url) await page.waitForSelector(screen.setup ? '#setup-title' : '.day-title');
   if(screen.go) await screen.go(page);
   // These players have reduce-motion on, so a picture is never taken halfway through anything.
   const moves = await page.evaluate(() => document.fonts.ready.then(() => document.getAnimations().filter(a => a.effect.getComputedTiming().endTime > 0).map(a => a.animationName || a.transitionProperty || 'a script')));
@@ -557,6 +595,7 @@ async function check(screen, width){
   problems.push(...(await page.evaluate(cutOff)).map(s => 'words wider than their place: ' + s));
   if(!screen.url) problems.push(...(await page.evaluate(oldNames, OLD_NAMES.source)).map(s => 'an old name: ' + s));
   problems.push(...errors.map(e => 'console: ' + e));
+  problems.push(...(await page.evaluate(datesTooWide)).map(s => 'a date box too wide on an iPhone: ' + s));
   await context.close();
   return problems;
 }

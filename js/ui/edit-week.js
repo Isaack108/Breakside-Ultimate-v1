@@ -1,7 +1,7 @@
 // *Edit games and practices*, a page over Plan: what each day of the week is, and ways to fill in a whole week. Every tap
 // saves. What fills or clears the week can be undone.
-import { GAME_LEVELS } from '../data.js';
-import { addDays, dayOfWeekName, esc, formatShort, parseISODate, weekDates } from '../util.js';
+import { GAME_LEVELS, ORDERED_DAYS } from '../data.js';
+import { addDays, dayOfWeekName, esc, formatShort, mondayOf, parseISODate, weekDates } from '../util.js';
 import { checklistCache, dateStatusCache, events, loadDateStatus, readinessCache, saveEvents, setEvents, todayStr } from '../storage/state.js';
 import { getEffectiveStatus } from '../engine/calendar.js';
 import { changeDay, isDayBegun, loadWeekData, putBack } from '../engine/week.js';
@@ -120,12 +120,12 @@ const gamesInWords = (dates, sets) => dates.map((dateStr, i)=> sets[i].level ? d
 const NOTHING = 'has no games or practices set to copy.';
 const CANCEL = { label: 'Cancel', value: null, cls: 'cancel' };
 // Copies each day's setting to the same weekday from `first` on. A day marked off stays off, and tournaments are left alone: their windows override the day either way. With `clears`, the other days
-// lose their games. Nothing stays tied to a weekday: any single day can still change. Returns how many days it changed, and `left`.
+// lose their games, or only those that it says yes to. Nothing stays tied to a weekday: any single day can still change. Returns how many days it changed, and `left`.
 async function copyTo(first, sets, clears, isOpen = isStillOpen){
   let written = 0, left = false;
   for(let i = 0; i < 7; i++){
     const target = addDays(first, i);
-    if(!sets[i].level && !clears) continue;
+    if(!sets[i].level && !(typeof clears === 'function' ? clears(target) : clears)) continue;
     await loadDateStatus(target);
     if(isSetAs(target, sets[i])) continue;
     if(!isOpen(target)){ left = true; continue; }
@@ -133,6 +133,14 @@ async function copyTo(first, sets, clears, isOpen = isStillOpen){
     written++;
   }
   return { written, left };
+}
+// What setup asks: `week` has the { level, kind } of each weekday with a practice or a game. It fills the rest of this week and
+// the `weeks` after it. Another answer replaces the first: `clears` says which other days lose theirs. It ends once `goesOn` says
+// no, when data from an account has come in between.
+export async function fillWeeks(week, weeks, clears, goesOn){
+  const monday = mondayOf(todayStr), sets = ORDERED_DAYS.map(day=>week[day] || { level: 0 });
+  await loadWeekData(monday);
+  for(let w = 0; w <= weeks && goesOn(); w++) await copyTo(addDays(monday, 7 * w), sets, clears);
 }
 const ADD_OR_REPLACE = '<p><b>Add</b> keeps games you already entered on other days. <b>Replace</b> also clears them.</p>';
 async function copyLastWeek(dates){

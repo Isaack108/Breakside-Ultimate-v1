@@ -58,8 +58,12 @@ const newPlayer = () => 'player' + (++players) + '-' + process.pid;
 
 // A part of Today that is one exercise, so that a tap is one tick.
 const PART = '#day-parts .stop:not(:has(.drill)) [data-role="part-tick"]';
-async function newDevice(t, { offlineCopy = false } = {}){
+// `setup` true is a device whose player hasn't been through setup. On the others it is done.
+async function newDevice(t, { offlineCopy = false, setup = false } = {}){
   const context = await browser.newContext({ timezoneId: 'America/New_York', locale: 'en-US' });
+  if(!setup) await context.addInitScript(() => {
+    if(!localStorage.length) localStorage.setItem('husky_settings2', JSON.stringify({ adult: true, setupDone: '2026-01-01' }));
+  });
   t.after(() => limited('closing the device', context.close()));
   // The emulator's account chooser works without its styling, which comes from other sites.
   await context.route(/^https:\/\/(unpkg|fonts\.googleapis)\.com\//, r => r.fulfill({ body: '', contentType: r.request().resourceType() === 'script' ? 'text/javascript' : 'text/css' }));
@@ -87,6 +91,17 @@ async function newDevice(t, { offlineCopy = false } = {}){
     },
     // A rest day has a name but no parts.
     drawn(){ return this.page.waitForSelector('.day-title'); },
+    // Once its data is deleted, a device starts with setup, like a new one.
+    async pastSetup(){
+      await this.page.waitForSelector('#setup-start-now, .day-title');
+      if(await this.page.isVisible('#setup-start-now')) await this.page.evaluate(async () => {
+        const s = await import('/js/storage/state.js');
+        Object.assign(s.settings, { adult: true, setupDone: '2026-01-01' });
+        await s.saveSettings();
+        await (await import('/js/storage/host.js')).host.reloadAll();
+      });
+      await this.drawn();
+    },
     async signIn(player){
       await limited('signing in', this.page.evaluate(async who => {
         const { Sync, syncInit } = await import('/js/storage/sync.js');
@@ -355,6 +370,53 @@ test('first sign-in with training on both sides asks, and does what was chosen',
     assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, ticks, button);
     await until('the phone to match', async () => await phone.ticked() === ticks);
   }
+});
+
+// ---------- setup ----------
+const question = device => device.page.textContent('#panel-setup.active #setup-title');
+const answer = async (device, ...buttons) => { for(const b of buttons){ await device.page.click(b); await device.page.waitForTimeout(700); } };
+const openNew = async t => { const device = await newDevice(t, { setup: true }); await device.open(MON, { wait: false }); await device.page.waitForSelector('#setup-start-now'); return device; };
+const TO_WEEK = ['#setup-start-now', '#setup-adult', '#setup-next', '#goal-regular', '#equipment-gym'];
+test('signing in from Welcome opens an account that has been through setup, without a question', async t => {
+  const player = newPlayer(), phone = await newDevice(t), laptop = await openNew(t);
+  await phone.open(MON); await phone.tick(0); await phone.signIn(player); await phone.label('Synced');
+  await laptop.signIn(player);
+  await laptop.drawn();
+  assert.equal(await laptop.ticked(), 1);
+  assert.equal(await laptop.page.locator('#hp-choice-modal.open').count(), 0, 'nothing to ask');
+});
+test('an account that trained before there was a setup is asked only what is missing', async t => {
+  const player = newPlayer(), phone = await newDevice(t), laptop = await openNew(t);
+  await phone.open(MON); await phone.tick(0); await phone.signIn(player); await phone.label('Synced');
+  await phone.evaluate(async () => { const s = await import('/js/storage/state.js'); delete s.settings.setupDone; delete s.settings.adult; await s.saveSettings(); });
+  await until('the cloud to forget it', async () => !('setupDone' in (await cloudOf(phone.uid)).settings2));
+  await laptop.signIn(player);
+  await laptop.page.waitForSelector('.setup-note');
+  assert.equal(await question(laptop), 'Are you 18 or older?');
+  assert.equal(await laptop.page.textContent('.path-count'), '1 of 7');
+  assert.equal(await laptop.page.locator('#hp-choice-modal.open').count(), 0, 'nothing to ask');
+});
+test('games tapped in setup never put an account\'s training up for choice', async t => {
+  const player = newPlayer(), phone = await newDevice(t), laptop = await openNew(t);
+  await phone.open(MON); await phone.tick(0); await phone.signIn(player); await phone.label('Synced');
+  await answer(laptop, ...TO_WEEK, '#day-Tuesday', '#setup-next');
+  assert.equal(await question(laptop), 'When is your season?');
+  await laptop.signIn(player);
+  await laptop.drawn();
+  assert.equal(await laptop.page.locator('#hp-choice-modal.open').count(), 0, 'nothing to ask');
+  assert.equal(await laptop.ticked(), 1);
+  assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 1);
+});
+test('an empty account changes nothing, and setup goes to it once it is done', async t => {
+  const phone = await openNew(t);
+  await phone.signIn(newPlayer());
+  await phone.page.waitForFunction(() => /no training yet/.test(document.querySelector('#setup-account').textContent));
+  await phone.page.click('#setup-start-now');
+  await answer(phone, '#setup-adult'); await phone.page.fill('#setup-name', 'Sam');
+  await answer(phone, '#setup-next', '#goal-regular', '#equipment-gym', '#day-Tuesday', '#setup-next', '#setup-no-season', '#watch-none', '#setup-done');
+  await phone.drawn(); await phone.label('Synced');
+  const { settings2 } = await until('the answers in the cloud', async () => { const c = await cloudOf(phone.uid); return c.settings2?.setupDone && c; });
+  assert.deepEqual([settings2.adult, settings2.name, settings2.setupDone, settings2.foundationStart], [true, 'Sam', MON, MON]);
 });
 
 test('a first sign-in that loses signal does not treat the account as empty', async t => {
@@ -747,13 +809,14 @@ test('a tab that saw one deletion still notices the next', async t => {
   await phone.open(MON);
   await deleteHere(phone);
   await toastSays(phone, GONE_HERE);
+  await phone.pastSetup();
   await phone.tick(0);
   const other = await secondTab(phone);
   assert.equal(await other.ticked(), 1);
   await deleteHere(other);
   await toastSays(other, GONE_HERE);
   await until('the first tab to start again, empty', async () => await phone.ticked().catch(() => 1) === 0);
-  await phone.drawn();
+  await phone.pastSetup();
   await phone.tick(1);
   assert.equal(await (await secondTab(phone)).ticked(), 1, 'the old tick did not come back');
 });

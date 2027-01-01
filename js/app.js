@@ -6,13 +6,14 @@ import { exportBackup } from './storage/backup.js';
 import { host } from './storage/host.js';
 import { allLocalKeys, corruptKeys, forgetReads, hasClaudeStorage, metaGet, metaSet, storageAPI } from './storage/local.js';
 import {
-  clearProgressionMemo, compliance, dropPreviews, loadActivities, loadCompliance, loadDateStatus, loadDaySubstitutions, loadEvents, loadHurtDays, loadLockedDays, loadOverload, loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, resetDayCaches, RETAIN_DAYS, saveSettings, settings, setToday, todayStr
+  clearProgressionMemo, compliance, dropPreviews, loadActivities, loadCompliance, loadDateStatus, loadDaySubstitutions, loadEvents, loadHurtDays, loadLockedDays, loadOverload, loadProgressionStart, loadReadiness, loadSettings, loadTests, migrateWeekdayChecklists, resetDayCaches, RETAIN_DAYS, saveSettings, scoresFrom, settings, setToday, todayStr, UNFINISHED
 } from './storage/state.js';
 import { historyMode, recheckHistory, syncInit, syncLinked } from './storage/sync.js';
 import { noteDeloads } from './engine/deload.js';
 import { noteGoalSteps } from './engine/goals.js';
 import { GAMES_AROUND, notePostWeeks } from './engine/season.js';
 import { maybeAutoUnlockTier } from './engine/fitness-tests.js';
+import { settleStart } from './engine/setup.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { SNAPSHOT_WINDOW } from './engine/scoring.js';
 import { snapshotRecentWeeks } from './engine/week.js';
@@ -25,6 +26,7 @@ import { dropCheckIn, onNewDay } from './ui/readiness.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { newVersionReady } from './ui/notices.js';
 import { seasonCardWaiting } from './ui/season.js';
+import { isSettingUp, paintSetupAccount, setupAgain, startSetup } from './ui/setup.js';
 import { paintSyncState } from './ui/sync-card.js';
 import { renderDay } from './ui/today.js';
 import {
@@ -68,6 +70,8 @@ const STAGE_NEWS = {
   'build-instead': 'You are now in Build, the new stage before Advanced. Skipping the landing check no longer opens Advanced. Progress shows the way back.'
 };
 async function scorePastDays(){
+  if(scoresFrom === UNFINISHED) return null;   // a new player in the middle of setup
+  await settleStart();
   // Practices stop deciding the season phase after this week. Another device may have set the date already.
   if(historyMode() === 'save' && !isDate(settings.seasonsSince)){ settings.seasonsSince = todayStr; await saveSettings(); }
   await notePostWeeks();
@@ -84,6 +88,7 @@ async function reloadAllState(){
   resetDayCaches();
   clearProgressionMemo();
   await loadCoreState();
+  await setupAgain();
   await scorePastDays();
   await rerenderActive();
 }
@@ -232,7 +237,7 @@ function requestPersistentStorage(){
 // has passed without a backup, a reminder at most every few days; never while
 // signed in.
 function maybeRemindBackup(){
-  if(hasClaudeStorage || syncLinked()) return;
+  if(hasClaudeStorage || syncLinked() || isSettingUp()) return;
   if(Object.keys(compliance).length < 7) return;
   const now = Date.now(), DAY = 86400000;
   const last = Number(metaGet('lastBackupAt', 0)) || 0;
@@ -244,7 +249,7 @@ function maybeRemindBackup(){
     '. Tap here to download one.', 'warn', 12000, ()=> openPage('backup'));
 }
 
-Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloadAllState, historyLoaded: scoreLoadedHistory });
+Object.assign(host, { toast, choose, paintSync: ()=>{ paintSyncState(); paintSetupAccount(); }, reloadAll: reloadAllState, historyLoaded: scoreLoadedHistory });
 
 (async function init(){
   let deleted = '';
@@ -252,8 +257,9 @@ Object.assign(host, { toast, choose, paintSync: paintSyncState, reloadAll: reloa
     deleted = await finishCleanUp();
     await loadCoreState();
     await migrateWeekdayChecklists();
+    await startSetup();
     await scorePastDays();
-    await renderDay();
+    if(!isSettingUp()) await renderDay();
     updateTabBadge();
     startPlace();
     if(deleted) toast(deleted, 'success', 12000);

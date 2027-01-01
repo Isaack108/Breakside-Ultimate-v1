@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 21 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 23 of [26](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -81,11 +81,11 @@ One screen or feature per pull request, in this order, following the [build rout
 | 18 | **Streak and score rules** | Done ([plan](plans/phase-4-streak-and-score-rules.md)). The rules alone, with tests: illness, limits, Easy days, tournaments, Light plans, time away, and two devices | |
 | 19 | **Streak and score on screen** | Done ([plan](plans/phase-4-streak-on-screen.md)). The count on Today, the week filling in, the streak celebration, and *On hold* until the player says what kept them away. The score came in PR 20 | **Yes** |
 | 20 | **Progress** | Done ([plan](plans/phase-4-progress.md)). Weeks on plan and the training score, then lifts, tests, stage, check-ins and history, each with its own page and one kind of chart | **Yes** |
-| 21 | **You** | Done ([plan](plans/phase-4-you.md)). Settings, account and data in the new design. *Name* comes in PR 23 and *Theme* in PR 25, when there is something to set | **Yes** |
+| 21 | **You** | Done ([plan](plans/phase-4-you.md)). Settings, account and data in the new design. *Name* came in PR 23. *Theme* comes in PR 25, when there is something to set | **Yes** |
 | 22 | **Library and guide** | Done ([plan](plans/phase-4-library-and-guide.md)). The exercise library with the same sheet as on Today, and *How Breakside works* as a list of topics | |
-| 23 | **Setup** | The eight steps, *Name* in *You*, and what a player already using the app is asked. Asks for the season properly: until then Today has a one-line prompt | **Yes** |
+| 23 | **Setup** | Done ([plan](plans/phase-4-setup.md)). The eight steps, *Name* in *You*, and what a player already using the app is asked. Asks for the season properly: Today's line is only for when a season is over | **Yes** |
 | 24 | **Loading and welcome** | The loading screen and the welcome line | **Yes** |
-| 25 | **Light theme** | Dark, light, or same as the phone, with its row in *You* | **Yes** |
+| 25 | **Light theme** | Dark, light, or same as the phone, with its row in *You*. The logo in the header and on Welcome needs its version for light backgrounds | **Yes** |
 | 26 | **Cleanup and polish** | Old styles, fonts and screens removed. Screen readers, text at 200%, small phones, start-up time, and setup timed against 3 minutes | **Yes,** a full walk-through |
 
 **Why this order:** the tools come before the screens. Today and the player come next, because doing today's workout is the one thing that must never break. Setup is late because it leads into finished screens.
@@ -129,20 +129,15 @@ Built in PR 4 ([plan](plans/phase-4-motion-and-haptics.md), [decision](decisions
 
 ### First-run setup
 
-Not built yet (checked 2026-12-24): a new player lands straight on Today. The [screen map](specs/screen-map.md#setup) has every step. Setup asks for:
+[Built in PR 23](decisions.md#setup-asks-one-question-a-screen-and-counts-from-the-day-it-is-done). The [screen map](specs/screen-map.md#setup) has every step. `js/ui/setup.js` asks, and `js/engine/setup.js` decides who is asked what and from which day training counts.
 
-- confirmation that the player is 18 or older
-- their training goal: "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds ([why](decisions.md#players-choose-a-training-goal)). It can be changed in settings. [PR 26](research/change-plan.md#training-goals) built the plans and the setting, so setup only has to ask, and to give Regular to a new player who skips the question.
-- their schedule of games and practices
-- season dates ([why](decisions.md#the-player-gives-season-dates-in-first-run-setup)). The plan uses them already, and a card on Today asks for them until setup exists. Setup can reuse `js/ui/season.js`.
-- their watch. [PR 10](plans/phase-4-watch-names.md) built the setting, so setup only has to ask, and to save *No watch* if the question is skipped: until it is set, every box shows.
-- their equipment: full gym, dumbbells only or no gym. Phase 3 built the plans and the setting, so setup only has to ask.
+**Still open:** *Your week* fills 8 weeks, and nothing says when they run out. The plan then has no games. *Repeat this week* in Plan has the same gap.
 
 It works offline and without an account, and ends on the first workout. The whole path must fit the 3-minute limit in [vision.md](vision.md#fast-first-workout).
 
 ### Watch-aware check-in
 
-Built in PR 10, except for the question in setup. The player picks Garmin, WHOOP, Oura, other or none in setup, and can change it in settings.
+Built in PR 10, and the question in setup in PR 23. The player picks Garmin, WHOOP, Oura, other or none in setup, and can change it in settings.
 
 | Watch | Name of the 0–100 score field |
 |---|---|

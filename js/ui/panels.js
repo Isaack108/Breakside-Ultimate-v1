@@ -14,6 +14,7 @@ import { arrive, growInto, moveInto, turnScreen, withoutMotion } from './motion.
 import { checkRest, renderPlayer } from './player.js';
 import { renderProgress } from './progress.js';
 import { isProgressPage, progressPageArrives, renderProgressPage } from './progress-pages.js';
+import { isSettingUp, isSetupStep, renderSetup, stepsToHere } from './setup.js';
 import { renderDay } from './today.js';
 import { closePanels, setCalMonthAnchor, setDayViewDate, setWeekAnchor } from './view.js';
 import { renderDays } from './week.js';
@@ -21,15 +22,15 @@ import { isYouPage, renderYouPage } from './you.js';
 import { keepAwake } from './awake.js';
 
 // pages: [{ name, y, opener, day, on, id }], with how far down the screen below was, what was tapped there, the day it was
-// opened, for some the date it shows, and for an event's its id, or 'new'
+// opened, for some the date it shows, and for an event's its id, or 'new'. In setup each question after the first is one, by its id
 let tab = 'day', pages = [];
 // Week or Month in Plan, as this phone last had it.
 let planView = metaGet('planView', 'week') === 'month' ? 'month' : 'week';
 
 // ---------- what is on screen ----------
-// 'day', 'week', 'month' or 'progress', or the page on top.
-export function activePanel(){ return pages.length ? pages[pages.length - 1].name : tab === 'plan' ? planView : tab; }
-const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', player: 'player', date: 'date', 'edit-week': 'edit-week', event: 'event' };
+// 'day', 'week', 'month' or 'progress', or the page on top. Until setup is done, it lies where the tabs do.
+export function activePanel(){ return pages.length ? pages[pages.length - 1].name : isSettingUp() ? 'setup' : tab === 'plan' ? planView : tab; }
+const STANDING = { day: 'day', week: 'plan', month: 'plan', progress: 'progress', library: 'library', player: 'player', date: 'date', 'edit-week': 'edit-week', event: 'event', setup: 'setup' };
 const screenOf = name => $('#panel-' + (STANDING[name] || (isProgressPage(name) ? 'progress-page' : isGuidePage(name) ? 'guide' : 'you')));
 // The day whose page is open, also under the player's, or null. Without one, the Today tab shows today.
 export const dayOnPage = () => (pages.find(p=>p.name === 'date') || { on: null }).on;
@@ -37,6 +38,8 @@ export const dayOnPage = () => (pages.find(p=>p.name === 'date') || { on: null }
 export const datedPage = () => (pages.find(p=>p.on) || { on: null }).on;
 // The event whose page is open, or null.
 export const eventOnPage = () => (pages.find(p=>p.name === 'event') || { id: null }).id;
+// The question on screen, or null for the first one.
+export const setupStep = () => activePanel() === 'setup' && pages.length ? pages[pages.length - 1].id : null;
 // The screen that draws a day, for a sheet that is open over it.
 export const dayPanel = () => dayOnPage() ? 'date' : 'day';
 const DATED = ['date', 'edit-week'];
@@ -52,7 +55,8 @@ export function followToday(){
 }
 const isPage = name => name === 'library' || isGuidePage(name) || isYouPage(name) || isProgressPage(name);
 // The player is for one day, so it isn't opened again on the next.
-const canReopen = p => p.name === 'player' ? p.day === todayStr : p.name === 'event' ? canOpenEvent(p.id) : DATED.indexOf(p.name) >= 0 ? isDate(p.on) : isPage(p.name);
+// Setup opens nothing but its own questions.
+const canReopen = p => isSettingUp() || p.name === 'setup' ? p.name === 'setup' && isSetupStep(p.id) : p.name === 'player' ? p.day === todayStr : p.name === 'event' ? canOpenEvent(p.id) : DATED.indexOf(p.name) >= 0 ? isDate(p.on) : isPage(p.name);
 
 export function updateTabBadge(){
   const today = $('.tab[data-tab="day"]');
@@ -89,10 +93,11 @@ async function drawPlace(){
   else if(name === 'progress') await renderProgress();
   else if(isProgressPage(name)) await renderProgressPage(name);
   else if(name === 'player') await renderPlayer();
+  else if(name === 'setup') await renderSetup();
   else if(name === 'library') renderLibrary();
   else if(isGuidePage(name)) renderGuide(name);
   else if(isYouPage(name)) renderYouPage(name);
-  if(name !== 'player') await checkRest();
+  if(name !== 'player' && name !== 'setup') await checkRest();
 }
 function toHeight(y){ try { window.scrollTo(0, y); } catch(e){} }
 
@@ -146,6 +151,22 @@ export function openPage(name, on = null, id = null){
   // Its title is there at once, and its charts once they are drawn.
   if(isProgressPage(name)) drawn.then(()=>{ if(activePanel() === name) progressPageArrives(); });
 }
+// The next question of setup. Its header stays where it is, so setup.js slides the question itself.
+export async function openStep(id){
+  const at = document.activeElement;
+  pages = pages.concat({ name: 'setup', y: 0, opener: at && at.id, day: todayStr, on: null, id });
+  remember();
+  paintPlace();
+  await drawPlace();
+  if(setupStep() === id) focusOn($('#setup-title'));   // the copy that slides out has no ids
+}
+// Everything that is open goes, without a redraw: setup is over, or starts again.
+export function clearPlace(){
+  const open = pages.length;
+  pages = [];
+  if(open) travel(-open);
+  paintPlace();
+}
 // From an open day to the one before or after it. Back then goes to that day in its week or month.
 export async function turnTo(dateStr){
   const page = pages[pages.length - 1];
@@ -185,7 +206,11 @@ function closeTo(left, slides = true){
     if((window.scrollY || 0) < y) drawn.then(()=>{ if(pages.length === left && el === screenOf(activePanel())) toHeight(y); });
     return el;
   };
-  if(slides) turnScreen(from, change, -1); else change();
+  if(from === screenOf('setup')){   // it slides by itself
+    pages = pages.slice(0, left);
+    paintPlace();
+    drawn = slides ? drawPlace() : withoutMotion(drawPlace);
+  } else if(slides) turnScreen(from, change, -1); else change();
   updateTabBadge();
   if(!opener) return;
   const back = ()=>focusOn(document.getElementById(opener));
@@ -269,6 +294,14 @@ export function startPlace(){
   try { window.history.scrollRestoration = 'manual'; } catch(e){}
   const was = backFromPrivacy() || window.history.state, open = (was && Array.isArray(was.pages) && was.pages) || [];
   if(was && was.sheet) travel(-was.sheet);   // sheets aren't opened again
+  if(isSettingUp() && !(open.length && open.every(canReopen))){
+    // Where it was left, with the questions before it under Back.
+    if(open.length) travel(-open.length);
+    const back = stepsToHere().map(id=>({ name: 'setup', y: 0, opener: null, day: todayStr, on: null, id }));
+    back.forEach((p, i)=> whenStill(()=> window.history.pushState({ tab: 'day', pages: back.slice(0, i + 1), sheet: 0 }, '')));
+    reopen({ tab: 'day', pages: back });
+    return;
+  }
   if(!open.length) return;
   if(open.every(canReopen) && $('.tab[data-tab="' + was.tab + '"]')) reopen(was);
   else travel(-open.length);

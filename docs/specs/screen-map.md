@@ -142,11 +142,11 @@ flowchart TD
 
 ## Setup
 
-One question per screen, large tap targets, and a progress line drawn as a flight path. Tapping an answer moves on by itself. Back always works, and closing the app keeps the answers so far. The whole path has to fit [3 minutes](../vision.md#fast-first-workout).
+One question per screen, large tap targets, and a progress line drawn as a flight path. Tapping an answer moves on by itself. Back always works, and closing the app keeps the answers so far. The whole path has to fit [3 minutes](../vision.md#fast-first-workout). [Built in PR 23](../decisions.md#setup-asks-one-question-a-screen-and-counts-from-the-day-it-is-done).
 
 | # | Screen | What it asks | If skipped |
 |---|---|---|---|
-| 1 | **Welcome** | "Train for ultimate, planned around your games." *Get started*, and a small *I already have an account* | |
+| 1 | **Welcome** | "Train for ultimate, planned around your games." *Get started*, and small: *I already have an account* and *Restore from file* | |
 | 2 | **Age** | "Are you 18 or older?" *Yes* or *No* | Can't be skipped. *No* explains kindly that the training is made for adults, and stops. Nothing is saved |
 | 3 | **Name** | "What should we call you?" First name or nickname | The app greets without a name |
 | 4 | **Goal** | "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds | Regular |
@@ -157,6 +157,7 @@ One question per screen, large tap targets, and a progress line drawn as a fligh
 
 **Ready** follows: "Your week is set", the week as seven days, and one button, *See today*. Below it, a quieter *Something hurts right now?* opens limits first, so an injured player doesn't start on a full plan.
 
+- **The seven days start today,** with the next ones after it.
 - **On a rest day** the button becomes *See your first session* and opens the next training day.
 - **People already using the app** are asked only what is missing.
 - **The name and the age answer are new saved data,** so they go on the privacy page.
@@ -324,7 +325,7 @@ Each but the first opens its own page, and a page without data says what fills i
 
 ## You
 
-Behind the avatar. One list, each row with its current setting. A row opens its page, and *Injuries and limits* opens its sheet. [Built in PR 21](../decisions.md#you-one-page-one-setting-and-the-limits-open-at-once), except *Name* (PR 23) and *Theme* (PR 25):
+Behind the avatar. One list, each row with its current setting. A row opens its page, and *Injuries and limits* opens its sheet. [Built in PR 21](../decisions.md#you-one-page-one-setting-and-the-limits-open-at-once), with *Name* in PR 23. *Theme* comes in PR 25:
 
 | Group | Rows |
 |---|---|
@@ -387,5 +388,5 @@ Stage overrides and *Return to Foundation* move to the stage page in Progress, b
 
 ## Open questions
 
-- **First session on a rest day.** Setup should end on a first workout, but the plan may say rest. This page shows the next session instead of moving the plan.
+- **When the weeks setup filled run out.** It fills 8, and nothing says when they are over ([roadmap](../roadmap.md#first-run-setup)).
 - **Logging each set's weight.** The app keeps one entry per lift. That stays for v1.0.

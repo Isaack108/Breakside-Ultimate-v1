@@ -70,10 +70,13 @@ function pageLine(){
     : 'Your check-in has only the two questions and a note.') +
     (now.from > todayStr ? ' This starts tomorrow, because today already has numbers.' : '') + '</p>';
 }
-export function watchPageHtml(){
+export function watchChoicesHtml(){
   const now = watchEntry();
+  return '<div class="choices stack" role="group" aria-label="Your watch">' + WATCHES.map(w=>'<button type="button" class="choice" id="watch-' + w.key + '" data-watch="' + w.key + '" aria-pressed="' + (!!now && now.is === w.key) + '">' + w.label + '</button>').join('') + '</div>';
+}
+export function watchPageHtml(){
   return '<div class="fields"><p>Your check-in uses the same names as your watch\'s app. You type the numbers in, <i>Progress</i> charts them, and they never change the plan.</p>' +
-    '<div class="choices stack" role="group" aria-label="Your watch">' + WATCHES.map(w=>'<button type="button" class="choice" id="watch-' + w.key + '" data-watch="' + w.key + '" aria-pressed="' + (!!now && now.is === w.key) + '">' + w.label + '</button>').join('') + '</div>' +
+    watchChoicesHtml() +
     pageLine() + '</div>';
 }
 export function wireWatchPage(el, redraw){

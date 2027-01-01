@@ -1,6 +1,6 @@
 // Taps through the app while things move, in a phone-sized browser, and fails if a tap is lost,
 // if anything still moves with reduce-motion on, or if the page isn't the same once it is still.
-// It also records both, for sign-offs: screens/motion.webm and screens/motion-reduced.webm.
+// It also records both, for sign-offs: screens/motion.webm and motion-reduced.webm, and the same of setup in motion-setup.webm.
 // Needs npm install, and once on a new computer: npx playwright install chromium
 //
 //   npm run check:motion
@@ -26,7 +26,8 @@ const server = http.createServer((req, res) => {
 await new Promise(done => server.listen(0, '127.0.0.1', done));
 const SITE = 'http://127.0.0.1:' + server.address().port + '/';
 
-const PLAYER = { settings2: { tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive', plansSince: '2026-03-01' } };
+const PLAYER = { settings2: { setupDone: '2026-01-05', adult: true, tier: 'foundation', foundationStart: '2026-01-05', goal: 'competitive', plansSince: '2026-03-01' } };
+const NEW = {};   // someone opening the app for the first time
 const browser = await chromium.launch();
 async function open({ still = false, record = false, iphone = false, seed = PLAYER, now = '2026-03-11T17:10:00-04:00' } = {}){
   const size = { width: 390, height: 844 };
@@ -46,7 +47,7 @@ async function open({ still = false, record = false, iphone = false, seed = PLAY
     ['animationstart', 'transitionrun'].forEach(type => document.addEventListener(type, e => { if(e.target.getAnimations().some(a => a.effect.getComputedTiming().endTime > 0)) window.moved.push(e.animationName || e.propertyName); }, true));
   }, { seed, iphone });
   await page.goto(SITE + 'breakside.html');
-  await page.waitForSelector('.day-title');
+  await page.waitForSelector(seed === NEW ? '#setup-title' : '.day-title');
   return { context, page };
 }
 
@@ -1005,6 +1006,16 @@ const tour = [
   ['exercises', page => page.click('#you-library')], ['a pillar there', page => page.click('#library-orange')], ['a how-to', page => page.click('#library-o4')], ['close it', page => page.click('#exercise-sheet [data-way-out]')], ['the pillar again', page => page.click('#library-orange')],
   ['back to you again', page => page.click('#back')], ['the guide', page => page.click('#you-guide')], ['a topic', page => page.click('#guide-limits')], ['back three times', async page => { await page.click('#back'); await sleep(60); await page.click('#back'); await sleep(60); await page.click('#back'); }]
 ];
+// The same for a new player.
+const setupTour = [
+  ['get started', page => page.click('#setup-start-now')], ['not 18', page => page.click('#setup-under')], ['by mistake', page => page.click('#setup-mistake')], ['18', page => page.click('#setup-adult')],
+  ['a name', page => page.fill('#setup-name', 'Sam'), 'nothing has to move'], ['after the name', page => page.click('#setup-next')], ['a goal', page => page.click('#goal-regular')], ['back to it', page => page.click('#setup-back')],
+  ['another goal', page => page.click('#goal-competitive')], ['a gym', page => page.click('#equipment-gym')],
+  ['a practice', page => page.click('#day-Tuesday')], ['a second', page => page.click('#day-Thursday')], ['a game', page => page.click('#day-Sunday')], ['it is a game', page => page.click('#Sunday-game'), 'nothing has to move'], ['a light practice', page => page.click('#Thursday-level-2'), 'nothing has to move'],
+  ['not on Thursday', page => page.click('#day-Thursday')], ['after the week', page => page.click('#setup-next')],
+  ['the season', async page => { await page.fill('#setup-start', '2026-03-28'); await page.fill('#setup-end', '2026-05-24'); }, 'nothing has to move'], ['after the season', page => page.click('#setup-next')], ['a watch', page => page.click('#watch-garmin')],
+  ['something hurts', page => page.click('#setup-hurts')], ['no sprints', page => page.click('#hp-limits-modal [data-area="speed"][data-lv="skip"]'), 'nothing has to move'], ['save that', page => page.click('#hp-limits-save')], ['see today', page => page.click('#setup-done')]
+];
 // Classes that only say what has just moved, and leftovers, don't count.
 const pageNow = page => page.evaluate(() => {
   const copy = document.querySelector('#husky-root').cloneNode(true);
@@ -1014,10 +1025,10 @@ const pageNow = page => page.evaluate(() => {
   ['class', 'style'].forEach(a => copy.querySelectorAll('[' + a + '=""]').forEach(el => el.removeAttribute(a)));
   return copy.innerHTML.replace(/\b(ev|mn)_\d+/g, '$1');   // the id of an event or an activity is the time it was added
 });
-async function take(name, still, out){
-  const { context, page } = await open({ still, record: true }), seen = [];
+async function take(steps, seed, still, out){
+  const { context, page } = await open({ still, record: true, seed }), seen = [];
   await sleep(500);
-  for(const [what, go, quiet] of tour){
+  for(const [what, go, quiet] of steps){
     running.getStore().step = what;
     await page.evaluate(() => { window.moved = []; });
     try { await go(page); } catch(e){ fail(e.message.split('\n').slice(0, 3).join(' ')); }
@@ -1204,6 +1215,47 @@ check('a backup is one tap from the account page, and comes before deleting', {}
   await settle(page); is(/Last downloaded/.test(await page.textContent('#panel-you')), true, 'whether the page says so');
 });
 
+// ---------- setup ----------
+const asked = page => page.evaluate(() => { const on = document.querySelector('#panel-setup.active #setup-title'); return on ? on.textContent : null; });
+const AGE = 'Are you 18 or older?', NAME = 'What should we call you?', GOAL = 'How much do you want to train?', KIT = 'What can you train with?';
+check('setup: Back goes one question back, a reload stays, and no tab shows', { seed: NEW }, async page => {
+  await page.click('#setup-start-now'); await settle(page); await page.click('#setup-adult'); await settle(page); await page.fill('#setup-name', 'Sam'); await page.keyboard.press('Enter'); await settle(page); is(await asked(page), GOAL, 'the question');
+  await page.reload(); await page.waitForSelector('#goal-light'); is(await asked(page), GOAL, 'the question after a reload'); is(await page.locator('.tabs').isVisible(), false, 'whether the tabs show');
+  await page.goBack(); await settle(page); is(await asked(page), NAME, 'the question after Back'); is(await page.inputValue('#setup-name'), 'Sam', 'the name in the box');
+  await page.click('#setup-back'); await settle(page); await sleep(150); is(await asked(page), AGE, 'the question before that'); is(await page.locator('#setup-adult[aria-pressed="true"]').count(), 1, 'whether its answer shows');
+  await page.goForward(); await settle(page); await sleep(150); is(await asked(page), NAME, 'the question after Forward');
+});
+check('setup: a fast double tap answers one question, and another tap while it moves the next', { seed: NEW }, async page => {
+  await page.click('#setup-start-now'); await settle(page); await twice(page, '#setup-adult'); await settle(page); await sleep(150); is(await asked(page), NAME, 'the question after a double tap');
+  await page.click('#setup-next'); await sleep(500); await page.click('#goal-light'); await settle(page); await sleep(150); is(await asked(page), KIT, 'the question');
+});
+check('setup: No stops for good, and only Back asks again', { seed: NEW }, async page => {
+  await page.click('#setup-start-now'); await settle(page); await page.click('#setup-under'); await settle(page); is(await asked(page), 'Breakside is for adults', 'the page'); is(await page.locator('#setup-step .button').count(), 0, 'the number of ways on');
+  await page.reload(); await page.waitForSelector('#setup-mistake'); await page.goBack(); await settle(page); is(await asked(page), AGE, 'the question after Back'); is(await page.evaluate(() => 'adult' in JSON.parse(localStorage.getItem('husky_settings2') || '{}')), false, 'whether anything was saved');
+});
+check('setup: after the last question Back leaves, and never returns to it', { seed: NEW, now: '2026-03-11T17:10:00-04:00' }, async page => {
+  for(const b of ['#setup-start-now', '#setup-adult', '#setup-next', '#setup-goal-skip', '#equipment-gym', '#setup-next', '#setup-no-season', '#watch-none']){ await page.click(b); await settle(page); await sleep(400); }
+  is(await asked(page), 'Your week is set', 'the title without a name'); await page.click('#setup-done'); await settle(page); await sleep(150); is(await asked(page), null, 'the question'); is(await page.locator('.tabs').isVisible(), true, 'whether the tabs show');
+  await page.goForward().catch(() => {}); await sleep(200); is(await asked(page), null, 'the question after Forward'); await page.reload(); await page.waitForSelector('.day-title'); is(await asked(page), null, 'the question after a reload');
+});
+check('setup: what is typed stays while an account answers, and a wrong season is not taken', { seed: NEW }, async page => {
+  for(const b of ['#setup-start-now', '#setup-adult']){ await page.click(b); await settle(page); await sleep(400); }
+  await page.fill('#setup-name', 'Sa'); await page.evaluate(async () => { await (await import('./js/storage/host.js')).host.reloadAll(); }); is(await page.inputValue('#setup-name'), 'Sa', 'the name in the box');
+  for(const b of ['#setup-next', '#goal-light', '#equipment-none', '#setup-next']){ await page.click(b); await settle(page); await sleep(400); }
+  await page.fill('#setup-start', '2026-05-24'); await page.fill('#setup-end', '2026-03-28'); await page.click('#setup-next'); await settle(page); is(await asked(page), 'When is your season?', 'the question'); is(await page.inputValue('#setup-start'), '2026-05-24', 'the first day');
+});
+check('setup: a backup restored on Welcome brings the training back, and asks only what is missing', { seed: NEW }, async page => {
+  const keys = { 'check:2026-03-09': '["x"]', settings2: JSON.stringify({ tier: 'foundation', foundationStart: '2026-01-05', adult: true, name: 'Sam' }), progressionStart: '2026-01-05' };
+  await page.setInputFiles('#setup-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'husky-pipeline', version: 1, keys })) });
+  await page.click('#hp-choice-foot .save'); await settle(page); await page.waitForSelector('.setup-note'); is(await asked(page), GOAL, 'the question'); is(await page.textContent('.path-count'), '1 of 5', 'how many there are');
+  await page.click('#goal-competitive'); await settle(page); await sleep(400); is(await asked(page), KIT, 'the question after their own goal');
+});
+check('the name in You shows in its row and in the circle, and emptying it takes it away', {}, async page => {
+  await mine(page, 'name'); await page.fill('#you-name', '  Sam  '); await page.click('#name-save'); await settle(page); is(await page.textContent('#you-button').then(t => t.trim()[0]), 'S', 'the circle');
+  await page.click('#back'); await settle(page); is(await page.textContent('[data-value="name"]'), 'Sam', 'the row'); await page.click('#you-name'); await settle(page); await page.fill('#you-name', ''); await page.click('#name-save'); await settle(page);
+  await page.click('#back'); await settle(page); is(await page.textContent('[data-value="name"]'), 'Not set', 'the row without it');
+});
+
 // ---------- the iPhone's switch ----------
 check('one tap on the switch is one tick', { iphone: true }, async page => {
   await center(page, BOX);
@@ -1234,18 +1286,20 @@ check('neither the keyboard nor a screen reader finds the switch', { iphone: tru
 const only = process.argv.slice(2), some = only.length ? jobs.filter(job => only.some(word => job.name.includes(word))) : jobs;
 // The recordings go first and by themselves, so that nothing slows them down.
 fs.mkdirSync(OUT, { recursive: true });
-const both = [['with motion', false, 'motion.webm'], ['with reduce-motion on', true, 'motion-reduced.webm']];
-const [moving, still] = only.length ? [[], []] : await Promise.all(both.map(([name, ...rest]) => running.run({ name }, () => take(name, ...rest))));
-tour.forEach(([what], i) => {
-  if(moving[i] === still[i]) return;
-  let at = 0;
-  while(moving[i][at] === still[i][at]) at++;
-  running.run({ name: 'the page differs with reduce-motion on', step: what }, () => fail(moving[i].slice(Math.max(0, at - 60), at + 80) + '  |  ' + still[i].slice(Math.max(0, at - 60), at + 80)));
-});
+const both = [['with motion', false, ''], ['with reduce-motion on', true, '-reduced']];
+for(const [steps, seed, out] of only.length ? [] : [[tour, PLAYER, 'motion'], [setupTour, NEW, 'motion-setup']]){
+  const [moving, still] = await Promise.all(both.map(([name, isStill, end]) => running.run({ name }, () => take(steps, seed, isStill, out + end + '.webm'))));
+  steps.forEach(([what], i) => {
+    if(moving[i] === still[i]) return;
+    let at = 0;
+    while(moving[i][at] === still[i][at]) at++;
+    running.run({ name: 'the page differs with reduce-motion on', step: what }, () => fail(moving[i].slice(Math.max(0, at - 60), at + 80) + '  |  ' + still[i].slice(Math.max(0, at - 60), at + 80)));
+  });
+}
 if(!bad && !only.length) console.log('✔ every step moves, stops, and ends on the page a reduce-motion player sees');
 await Promise.all(Array.from({ length: 3 }, async () => { for(let job; (job = some.shift());) await job.go(); }));
 
 await browser.close();
 server.close();
-console.log(bad ? '\n' + bad + ' problem' + (bad === 1 ? '' : 's') : '\nEverything passed.' + (only.length ? '' : ' The recordings are screens/motion.webm and screens/motion-reduced.webm'));
+console.log(bad ? '\n' + bad + ' problem' + (bad === 1 ? '' : 's') : '\nEverything passed.' + (only.length ? '' : ' The recordings are screens/motion*.webm'));
 process.exitCode = bad ? 1 : 0;

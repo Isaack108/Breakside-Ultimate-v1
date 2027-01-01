@@ -465,7 +465,7 @@ The player gives the dates of their seasons, and events on the calendar refine t
 
 - **An event within 21 days of a season's first or last day moves that edge.** The distance is always from the player's own dates.
 - **New dates can make the current week post-season or in-season, but nothing harder.** Any other change starts on Monday, so extra lifts never appear halfway through a week. The same goes for switching back to Auto. A light lifting week that turns in-season through new dates or a phase set by hand keeps its RPE 6–7.
-- **Weeks up to the one in which this version first opened** keep the old rule, where three Medium-or-harder days in a week, or five in three weeks, meant in-season.
+- **Weeks up to the one in which this version first opened** keep the old rule, where three Medium-or-harder days in a week, or five in three weeks, meant in-season. For a new player that is the week before setup was done, so their season goes by the dates they gave from the first week on.
 - **A phase set by hand wins,** starts at once, and stays until the player changes it. In a post-season week it waits for Monday.
 
 ### Tapers

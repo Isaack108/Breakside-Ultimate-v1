@@ -22,7 +22,7 @@ export const seasonCardWaiting = () => (seasonDue() && !cardShown) || (!askShown
 export function seasonCardHtml(){
   cardShown = seasonDue();
   if(!cardShown) return '';
-  // One line until setup asks it (PR 23). The Season page it opens has the reasons.
+  // Setup has asked it once. This is for when a season is over, or 8 weeks after *Not sure*.
   return '<div class="prompt" data-notice="season"><span>When is your ' + (seasonsGiven().length ? 'next ' : '') + 'season?</span><button type="button" class="link" data-season-open>Add dates</button>' +
     '<button type="button" class="round" data-season-later aria-label="Not sure yet">' + icon('x', 's') + '</button></div>';
 }
@@ -162,7 +162,7 @@ export function seasonSectionHtml(){
 }
 
 // Shows what the new dates do before saving them. Someone who set the phase by hand chooses when adding a season.
-async function confirmSeasons(removing, season, list){
+export async function confirmSeasons(removing, season, list){
   const byHand = settings.seasonPhase !== 'auto', set = label(settings.seasonPhase === 'auto' ? 'offseason' : settings.seasonPhase), p = previewSeasons(list);
   const effect = 'his week is <b>' + label(p.thisWeek) + '</b> and next week <b>' + label(p.nextWeek) + '</b>.';
   const body = '<p><b>' + range(season) + '</b></p><p>' + (!byHand ? 'T' + effect : removing ? 'You set <b>' + set + '</b> by hand, and it stays.' : 'You set <b>' + set + '</b> by hand. If you use your dates instead, t' + effect) + '</p>' +
