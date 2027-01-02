@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Dark until the player picks light, on each phone by itself
 
-Decided 2027-01-02, in Phase 4's twenty-fifth pull request ([plan](plans/phase-4-light-theme.md)), within the [screen map](specs/screen-map.md#you). Our judgment.
+Decided 2027-01-02, in Phase 4's twenty-fifth pull request ([plan](plans/phase-4-light-theme.md)), within the [screen map](specs/screen-map.md#you). Our judgment. The owner approved it on 2027-01-02.
 
 - **Dark for everyone who never opens the setting,** also on a phone that is set to light: "dark by default, with a light theme to choose for sunny fields". *Same as phone* is the third choice, and not the default.
 - **The choice stays on that phone,** like the vibration and the rest alert. A phone at the field and a laptop at home may differ, it has to be known before anything loads, and a second device shouldn't change color by surprise. So it isn't in a backup, and deleting this device's data brings dark back.
