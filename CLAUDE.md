@@ -82,16 +82,16 @@ To test offline, run `node tools/build-site.mjs`, serve `dist/` and open <http:/
 
 ## Build routine
 
-Follow this for every pull request in a build order, without waiting for the owner except where it says so. The current one is [Phase 4's](docs/roadmap.md#phase-4-build-order). Phase 1's is [done](docs/research/change-plan.md#build-order).
+Follow this for every pull request in a build order, without waiting for the owner except where it says so. The current one is [Phase 5's](docs/roadmap.md#phase-5-build-order). Phase [1's](docs/research/change-plan.md#build-order) and [4's](docs/roadmap.md#phase-4-build-order) are done.
 
-1. **Plan.** Read `docs/decisions.md`, `docs/owner-preferences.md` and the build order. For Phase 4 also read `docs/specs/screen-map.md`, and for training changes `docs/research/change-plan.md`. Write the plan to `docs/plans/` (`phase-4-<name>.md` in Phase 4): what changes for the player, the research sections that apply, and which tests and plans you expect to change.
+1. **Plan.** Read `docs/decisions.md`, `docs/owner-preferences.md` and the build order. For screens also read `docs/specs/screen-map.md`, and for training changes `docs/research/change-plan.md`. Write the plan to `docs/plans/` (`phase-5-<name>.md` in Phase 5): what changes for the player, the research sections that apply, and which tests and plans you expect to change.
 2. **Review the plan.** Start a fresh subagent and have it check the plan against `docs/REVIEW.md`. Revise the plan.
 3. **Decide minor choices yourself** from `docs/owner-preferences.md`, and record them in `docs/decisions.md`. Stop and ask the owner only when a choice changes what a player is told to do for safety, changes `docs/vision.md`, or needs the owner's accounts or money.
 4. **Build test-first,** and check only what the change can affect (see [What to run](#what-to-run)).
 5. **Review the change.** Have a fresh subagent check the finished change against `docs/REVIEW.md`, and fix anything that affects players. Update the docs that need it: decisions, change plan, roadmap, training principles, README and the in-app guide.
 6. **Open the pull request** after one full `npm test`, with a table of changed tests and why, and any judgment calls. Then turn on auto-merge, unless [it is one the owner merges](#what-to-run). Watch it until it merges, fix failing checks, and confirm that the deploy worked.
 
-### Phase 4 screens
+### Screens
 
 A pull request that changes what players see also follows the [`screen-pr` skill](.claude/skills/screen-pr/SKILL.md) ([why](docs/research/ui-craft.md)):
 
@@ -127,7 +127,7 @@ GitHub runs the full app tests, the missing-import check and the Firebase tests 
 - changes `firestore.rules`
 - needs a step from the owner in a console or in settings
 - has an open safety question, including a reviewer finding that affects players and isn't fixed
-- is marked **Sign-off** in the [Phase 4 build order](docs/roadmap.md#phase-4-build-order): add the label `sign-off`, which publishes a preview, post the [sign-off pack](docs/roadmap.md#sign-off) and wait for the owner's yes
+- is marked **Sign-off** in the [Phase 5 build order](docs/roadmap.md#phase-5-build-order): add the label `sign-off`, which publishes a preview, post the [sign-off pack](docs/roadmap.md#sign-off) and wait for the owner's yes
 
 Leave those for the owner, and say why in the pull request.
 
@@ -200,6 +200,10 @@ Read [docs/decisions.md](docs/decisions.md) before touching hosting, sync, stora
 - [docs/brand-brief.md](docs/brand-brief.md): the logo, colors, type and motif, written for a designer.
 - [docs/REVIEW.md](docs/REVIEW.md): what the reviewer subagent checks.
 - [docs/research/ui-craft.md](docs/research/ui-craft.md): how to get polished screens out of Claude Code, and the pillar colors' contrast and color-blindness numbers.
+- [docs/clinician-review.md](docs/clinician-review.md): every piece of injury and illness wording, and the questions for a clinician. Change the quote there when you change the words in the app.
+- [docs/release-audit.md](docs/release-audit.md): the checklist for v1.0.
+- [docs/research/timer-alerts.md](docs/research/timer-alerts.md): ways to alert a locked phone, what they cost, and the trial.
+- [docs/google-sign-in-privacy-link.md](docs/google-sign-in-privacy-link.md): the owner's steps in Google's settings.
 - `docs/plans/`: the plan for each build-order pull request, from PR 10 on, and for each part of Phase 2.
 - [docs/roadmap.md](docs/roadmap.md): the phases that lead to v1.0, and which are done. Update it when a phase starts or finishes.
 - [docs/training-principles.md](docs/training-principles.md): why each training rule exists and how sure we are of it. Update it whenever a rule or number changes.

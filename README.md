@@ -24,6 +24,8 @@ recovery and disc-skill work that auto-generates around your actual game schedul
 | `docs/training-principles.md` | Why each training rule exists, its current numbers, and how much evidence is behind each one. |
 | `docs/decisions.md` | Decisions made so far, and known issues to fix. |
 | `docs/owner-preferences.md` | What the owner wants, used to decide small choices. |
+| `docs/clinician-review.md` | All injury and illness wording, for a clinician to check. |
+| `docs/release-audit.md` | The checklist for v1.0. |
 | `docs/REVIEW.md` | The checklist every build-order change is reviewed against. |
 | `CLAUDE.md` | Working notes for Claude Code. |
 | `README.md` | This file. |

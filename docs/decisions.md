@@ -6,6 +6,18 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Phase 5 is two lists, and timer alerts wait for a trial
+
+Decided 2027-01-02, in the pull request that plans [Phase 5](roadmap.md#phase-5-timer-alerts-and-release). Our judgment, for the owner to approve.
+
+- **What Claude builds and what only the owner can do are kept apart.** The owner's list sets the pace, so it says what each task needs and when.
+- **Timer alerts don't hold up v1.0.** They aren't a must-have in [vision.md](vision.md), and they can't be relied on without signal.
+- **A free trial on two locked phones comes before any server.** Nobody could tell from reading whether a player notices the alert mid-workout, or what it does to music.
+- **Recommended, not decided: Cloudflare's free plan and not Firebase's Blaze.** Both should cost $0. Blaze needs a card and has no hard stop, and Google says its timer can run minutes late. [The numbers](research/timer-alerts.md#cost). The owner decides after the trial, and billing stays as it is.
+- **What happens when the 8 weeks from setup run out is fixed before v1.0.** Without practices and games in Plan, sprints can land the day before a real game, which [a release check](vision.md#safe-plans) forbids.
+- **The phone tests and the first-time tester come after the last change on screen.** A tester is new only once.
+- **The clinician gets questions first and wording second.** The questions can change what the app does. Writing them down showed gaps that weren't on our list: a sore back takes out no lifts or sprints, and the app names few warning signs.
+
 ### An account from the start, and a streak that burns
 
 Decided 2027-01-02, in Phase 4's twenty-seventh pull request ([plan](plans/phase-4-account-and-fire.md)). The owner asked for all three: the account question at the start of setup, the warning at the top of *You*, and the fire. The rest is our judgment, and the owner approved it on 2027-01-02.
