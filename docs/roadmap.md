@@ -8,7 +8,7 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 25 of [26](#phase-4-build-order) are done |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 26 of [27](#phase-4-build-order) are done |
 | 5 | Timer alerts and release | Not started |
 
 ## Phase 0: foundation and hosting
@@ -86,7 +86,8 @@ One screen or feature per pull request, in this order, following the [build rout
 | 23 | **Setup** | Done ([plan](plans/phase-4-setup.md)). The eight steps, *Name* in *You*, and what a player already using the app is asked. Asks for the season properly: Today's line is only for when a season is over | **Yes** |
 | 24 | **Loading and welcome** | Done ([plan](plans/phase-4-loading-and-welcome.md)). The loading screen, which covers the page only until Today is drawn, and the welcome line | **Yes** |
 | 25 | **Light theme** | Done ([plan](plans/phase-4-light-theme.md)). Dark, light, or same as the phone, with its row in *You*. The theme is known before the first thing is drawn, loading screen included, and every logo has its version for light backgrounds | **Yes** |
-| 26 | **Cleanup and polish** | Old styles, fonts and screens removed. Screen readers, text at 200%, small phones, start-up time, and setup timed against 3 minutes | **Yes,** a full walk-through |
+| 26 | **Cleanup and polish** | Done ([plan](plans/phase-4-cleanup.md)). Old styles, fonts and screens removed. Screen readers, text at 200%, small phones, start-up time, and setup timed against 3 minutes | **Yes,** a full walk-through |
+| 27 | **Account from the start, and the streak on fire** | Next, asked for by the owner on 2027-01-02. Setup first asks whether to make an account or to save on this device only, *You* says so at the top while nothing is in the cloud, and the weeks on plan catch fire from the second week | **Yes** |
 
 **Why this order:** the tools come before the screens. Today and the player come next, because doing today's workout is the one thing that must never break. Setup is late because it leads into finished screens.
 
@@ -177,6 +178,11 @@ They reward following the plan, not training more, so they never push a player t
 - **They change nothing in the plan.**
 - **Resting around a tournament never breaks a streak.** Taper and recovery days [no longer count as missed](decisions.md#a-trained-week-counts-lifts-speed-and-prevention); read them with `scoreOn`, not from the saved score.
 - **Past days wait for the player's history to load,** like every other score.
+
+**Two gaps, for after v1.0.** Both change saved data, and neither touches the plan:
+
+- **Two devices both say on the same day that something hurts.** *Undo* on one takes it back on both, and the day then counts as missed in the streak.
+- **Scores are kept for 400 days,** so a streak stops growing at 57 weeks. That can't happen before January 2028.
 
 ### Progress view
 

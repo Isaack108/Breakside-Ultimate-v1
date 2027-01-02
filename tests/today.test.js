@@ -60,7 +60,7 @@ for(const tier of STAGES) test('nothing is lost or hidden: ' + tier, async () =>
       assert.equal((list.match(/data-role="exercise-open"/g) || []).length, rows.length, about + ': one way to each sheet');
       assert.equal((list.match(/data-load-panel=/g) || []).length, rows.filter(r => r.color === 'orange').length, about + ': weights');
       // Every note an exercise's sheet has is in the list too. The ones that keep a player safe need no tap.
-      for(const [, note] of app.sheets(d, rows).matchAll(/<div class="(?:hp-ex-tip|caution)">(.*?)<\/div>(?=<div|<\/div>)/g)){
+      for(const [, note] of app.sheets(d, rows).matchAll(/<div class="(?:tip|caution)">(.*?)<\/div>(?=<div|<\/div>)/g)){
         // What the path shows by its order isn't said again.
         const text = words(app.call('offPath', plainText(note.replace(/<[^>]*>/g, '')))), order = rows.some(r => r.orderNote && words(r.orderNote) === text) && app.call('isOrderOnly', text);
         assert.ok((order ? words(app.sheets(d, rows)) : sight).includes(text), about + ': "' + text + '"');
@@ -697,8 +697,8 @@ test('the reasons for a smaller day and a gentler practice are one tap away', as
 test('for someone who was ill, when not to train comes before the card, which never offers easy work', async () => {
   const app = await open({ timeAway: { [MON]: { why: 'ill', days: 5, asked: true } } });
   const html = await screen(app);
-  assert.ok(html.indexOf('id="hp-away-card"') >= 0 && html.indexOf('id="hp-away-card"') < html.indexOf('id="status-check-in"'), 'the advice is first');
-  assert.equal(html.split('id="hp-away-card"').length, 2, 'and there once');
+  assert.ok(html.indexOf('id="away-card"') >= 0 && html.indexOf('id="away-card"') < html.indexOf('id="status-check-in"'), 'the advice is first');
+  assert.equal(html.split('id="away-card"').length, 2, 'and there once');
   assert.deepEqual(brief(await rowsOf(app)), ['How do you feel?: Check in', 'Change today: Swap, rest']);
   assert.equal(levelIn(html), 'Rest first');
 });

@@ -1,9 +1,9 @@
-// Finding elements on the page, toasts and the choice dialog.
+// Finding elements on the page, and toasts.
 import { esc } from '../util.js';
 import { icon } from './icons.js';
 import { leave, tappedThrough } from './motion.js';
 
-export const root = document.getElementById('husky-root');
+export const root = document.getElementById('app');
 export const $ = (sel, ctx) => (ctx||root).querySelector(sel);
 export const $$ = (sel, ctx) => Array.from((ctx||root).querySelectorAll(sel));
 
@@ -32,7 +32,7 @@ export function focusBack(opener){
 // Whether the keyboard is on nothing, because a redraw or a closed page took away what it was on.
 export const lostFocus = () => { const at = document.activeElement; return !at || at === document.body || !at.getClientRects().length; };
 
-// ---------- toasts & choice dialog ----------
+// ---------- toasts ----------
 const recentToasts = {}, TOAST_ICONS = { success: 'check', warn: 'info-circle', error: 'alert-circle' };
 // Returns what takes it away, for a newer one that replaces it.
 export function toast(msg, kind, ms, onTap){
@@ -40,17 +40,19 @@ export function toast(msg, kind, ms, onTap){
   const now = Date.now();
   if(recentToasts[text] && now - recentToasts[text] < 3000) return;
   recentToasts[text] = now;
-  const box = $('#hp-toasts');
+  const box = $('#toasts');
   if(!box) return;
   const t = document.createElement('div');
-  t.className = 'hp-toast ' + (kind || 'info');
+  t.className = 'toast ' + (kind || 'info');
   t.innerHTML = icon(TOAST_ICONS[kind] || 'info-circle') + '<span>' + esc(text) + '</span>';
   const remove = ()=>{ delete recentToasts[text]; if(t.parentNode) leave(t); };
   // Under the celebration nobody can see what they take back.
   t.onclick = e=>{ if(e && tappedThrough(e)) return; remove(); if(onTap) onTap(); };
   if(onTap){ t.tabIndex = 0; t.setAttribute('role', 'button'); t.onkeydown = e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); t.onclick(); } }; }
   box.appendChild(t);
-  setTimeout(remove, ms || (kind === 'error' ? 7000 : 3500));
+  // One that the keyboard or a screen reader is on waits until it has moved on.
+  const goes = ()=>{ if(document.activeElement === t) t.addEventListener('blur', remove, { once: true }); else remove(); };
+  setTimeout(goes, ms || (kind === 'error' ? 7000 : 3500));
   return remove;
 }
 // A message that takes a change back. Only the last change can be undone, so a newer one replaces it.
@@ -61,22 +63,4 @@ export function dropUndo(){ if(dropOffer) dropOffer(); dropOffer = null; }
 export function offerUndo(said, undo){
   dropUndo();
   dropOffer = toast(said + '. Tap here to undo.', 'success', UNDO_FOR, undo);
-}
-export function choose(title, bodyHtml, options){
-  return new Promise(resolve=>{
-    const m = $('#hp-choice-modal'), from = document.activeElement;
-    $('#hp-choice-title').textContent = title;
-    $('#hp-choice-body').innerHTML = bodyHtml;
-    $('#hp-choice-foot').innerHTML = options.map((o,i)=>
-      '<button type="button" data-i="' + i + '" class="' + (o.cls || '') + '">' + esc(o.label) + '</button>').join('');
-    $$('#hp-choice-foot button').forEach(b=>{
-      b.onclick = ()=>{
-        m.classList.remove('open');
-        // The keyboard goes back to the button that asked. Not to a field, which would open the phone's own keyboard.
-        if(from && from.isConnected && from.matches('button, [role="checkbox"]')) from.focus({ preventScroll: true });
-        resolve(options[Number(b.dataset.i)].value);
-      };
-    });
-    m.classList.add('open');
-  });
 }

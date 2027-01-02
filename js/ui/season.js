@@ -4,10 +4,11 @@ import { addDays, esc, formatShort, mondayOf, parseISODate } from '../util.js';
 import { settings, todayStr } from '../storage/state.js';
 import { askSeasonLater, changePostWeeks, movedSeason, postSeasonNow, previewSeasons, saveSeasons, seasonDue, seasonNow, seasonProblem, seasonsGiven, setSeasonPhase } from '../engine/season.js';
 import { returnAhead } from '../engine/time-away.js';
-import { $, $$, choose, toast } from './dom.js';
+import { $, $$, toast } from './dom.js';
 import { icon } from './icons.js';
 import { answersHtml, noticeHtml } from './notices.js';
 import { openPage, rerenderActive } from './panels.js';
+import { choose } from './sheet.js';
 import { leadHtml } from './why.js';
 
 export const phaseName = phase => SEASON_PHASES[phase].label;
@@ -57,8 +58,8 @@ export function postSeasonCardHtml(){
   const back = returnAhead(post.run, post.until);
   if(post.ask) return noticeHtml('easy-week', 'Do you need another easy week?', '<p>Still sore, tired or carrying an injury? Take one. If not, training starts again on ' + nextMonday(post) + ', with ' + thenText(back) + '.' + esc(clashText(post)) + '</p>' +
     answersHtml([['data-post="1"', ADD_WEEK], ['data-post="0"', READY]]));
-  return '<div class="hp-ref-card" id="hp-post-card"><h3>' + (post.weeks > 1 ? 'Easy week ' + post.week + ' of ' + post.weeks : 'An easy week') + '</h3>' +
-    '<div class="hp-sub" style="margin-top:0">' + ((post.why === 'held' ? 'This week stays easy until ' : 'Your season is over, so rest until ') + formatShort(post.until) + '. See a physio about anything that still hurts. You can skip the lift and the aerobic work, but keep the short prevention work. Then ' + (back === 1 ? 'comes ' : 'come ') + thenText(back) + '.') + '</div></div>';
+  return '<div class="panel day-card" id="post-card"><h3 class="heading">' + (post.weeks > 1 ? 'Easy week ' + post.week + ' of ' + post.weeks : 'An easy week') + '</h3>' +
+    '<p>' + ((post.why === 'held' ? 'This week stays easy until ' : 'Your season is over, so rest until ') + formatShort(post.until) + '. See a physio about anything that still hurts. You can skip the lift and the aerobic work, but keep the short prevention work. Then ' + (back === 1 ? 'comes ' : 'come ') + thenText(back) + '.') + '</p></div>';
 }
 export function wirePostSeason(el, redraw){
   $$('[data-post]', el).forEach(b=>{ b.onclick = async ()=>{
@@ -167,9 +168,9 @@ export async function confirmSeasons(removing, season, list){
   const effect = 'his week is <b>' + label(p.thisWeek) + '</b> and next week <b>' + label(p.nextWeek) + '</b>.';
   const body = '<p><b>' + range(season) + '</b></p><p>' + (!byHand ? 'T' + effect : removing ? 'You set <b>' + set + '</b> by hand, and it stays.' : 'You set <b>' + set + '</b> by hand. If you use your dates instead, t' + effect) + '</p>' +
     (!removing && p.outside.length ? '<p>Not in any season: ' + p.outside.map(ev=>esc(ev.name) + ' on ' + formatShort(ev.start)).join(', ') + '. If your season is already under way, add that one too.</p>' : '');
-  const save = (text, value) => ({ label: text, value, cls: 'save' }), back = { label: 'Go back', value: null, cls: 'cancel' };
+  const save = (text, value) => ({ label: text, value, cls: 'do' }), back = { label: 'Go back', value: null, cls: 'plain', out: true };
   const answer = await choose(removing ? 'Remove this season?' : 'Add this season?', body, removing ? [save('Remove', 'keep'), back]
-    : byHand ? [save('Use my dates', 'dates'), { label: 'Keep ' + set, value: 'keep', cls: 'cancel' }, back] : [save('Add season', 'dates'), back]);
+    : byHand ? [save('Use my dates', 'dates'), { label: 'Keep ' + set, value: 'keep', cls: 'plain' }, back] : [save('Add season', 'dates'), back]);
   if(!answer) return false;
   await saveSeasons(list, answer === 'dates');
   return true;

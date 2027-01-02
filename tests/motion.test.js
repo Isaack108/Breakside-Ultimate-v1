@@ -13,7 +13,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const plain = text => text.replace(/\/\*[\s\S]*?\*\//g, '');
 const tokens = plain(read('css/tokens.css'));
 const page = read('breakside.html');
-const css = plain(page.match(/<style>([\s\S]*?)<\/style>/)[1]) + plain(read('css/system.css'));
+const css = plain(read('css/system.css'));
 const scripts = fs.readdirSync(path.join(__dirname, '..', 'js'), { recursive: true }).filter(f => f.endsWith('.js')).map(f => f.split(path.sep).join('/'));
 const code = f => read('js/' + f).replace(/^\s*\/\/.*$/gm, '').replace(/ {2,}\/\/ .*$/gm, '');
 
@@ -33,6 +33,13 @@ test('only motion.js moves anything, so no screen can animate around the switch'
   }
   assert.doesNotMatch(code('ui/motion.js'), /matchMedia/, 'it reads the same tokens as the CSS');
   assert.match(code('ui/motion.js'), /behavior: moving\(\) \? 'smooth' : 'auto'/);
+});
+
+test('a sheet puts each screen out of reach itself, or Chrome can go on ignoring taps on one that slid in later', () => {
+  const list = code('ui/sheet.js').match(/\$\$\('([^']+)'\)\.forEach\(x=>\{ x\.inert/)[1].split(', ');
+  assert.deepEqual(list, ['.wrap > :not(main)', '.screen', '.rest-bar', '.sheet']);
+  const inMain = page.slice(page.indexOf('<main>') + 6, page.indexOf('</main>')), at = Array.from(inMain.matchAll(/\n {4}<\w+ ([^>]*)>/g), m => m[1]);
+  assert.ok(at.length >= 10 && at.every(x => /class="screen[ "]/.test(x)), 'everything in <main> is a screen');
 });
 
 test('everything timed in the CSS takes its time from a token, and nothing repeats', () => {

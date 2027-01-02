@@ -30,7 +30,7 @@ export function restSecondsFor(ex, color){
   if(SLOW_AND_HARD[ex.id]) return SLOW_AND_HARD[ex.id];
   return { red:120, blue:60, skill:60, prevention:30, green:30 }[color] || 60;
 }
-// Timed work ("30-40 min Z2", "10-12 min") and work/rest intervals with the
+// Timed work ("30-40 min easy", "10-12 min") and work/rest intervals with the
 // rest built in ("8x20s/10s") have no sets to rest between.
 function isTimedBlock(ex){
   const v = String(volFor(ex) || '').toLowerCase();
@@ -125,7 +125,7 @@ async function endRest(timer){
   if(timer.of && player.shown()) stopRest(); else paintRest();
 }
 export function paintRest(){
-  const bar = $('#hp-rest-bar');
+  const bar = $('#rest-bar');
   if(!bar) return;
   if(!restTimer){ bar.classList.remove('show', 'done'); return; }
   const left = leftOf(restTimer), ms = restTimer.endAt - Date.now();
@@ -137,17 +137,17 @@ export function paintRest(){
   if(restTimer.done && Date.now() - restTimer.doneAt > 30000){ stopRest(); return; }
   bar.classList.add('show');
   bar.classList.toggle('done', restTimer.done);
-  $('#hp-rest-time').textContent = restTimer.done ? overWord(restTimer) : fmtClock(left);
-  $('#hp-rest-label').textContent = restTimer.done ? overLabel(restTimer) : restTimer.label;
-  $('#hp-rest-fill').style.strokeDashoffset = restTimer.done ? 0 : DISC * (shareOf(restTimer) - 1);
-  $('#hp-rest-stop').textContent = restTimer.done ? 'Close' : 'Stop';
+  $('#rest-time').textContent = restTimer.done ? overWord(restTimer) : fmtClock(left);
+  $('#rest-label').textContent = restTimer.done ? overLabel(restTimer) : restTimer.label;
+  $('#rest-fill').style.strokeDashoffset = restTimer.done ? 0 : DISC * (shareOf(restTimer) - 1);
+  $('#rest-stop').textContent = restTimer.done ? 'Close' : 'Stop';
   const big = $('#rest-big-time');
   if(!big) return;
   if(big.textContent !== fmtClock(left)) big.textContent = fmtClock(left);
   $('#rest-big-left').style.strokeDashoffset = shareOf(restTimer) - 1;
 }
-$('#hp-rest-add').onclick = ()=>{ if(restTimer && restTimer.done) startRest(30, restTimer.label, restTimer.of, restTimer.enough); else addRest(); };
-$('#hp-rest-stop').onclick = stopRest;
+$('#rest-add').onclick = ()=>{ if(restTimer && restTimer.done) startRest(30, restTimer.label, restTimer.of, restTimer.enough); else addRest(); };
+$('#rest-stop').onclick = stopRest;
 document.addEventListener('visibilitychange', ()=>{ if(restTimer) paintRest(); });
 // One that was running when the app was closed.
 const keptRest = metaGet('rest', null);

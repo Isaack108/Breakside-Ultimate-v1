@@ -10,7 +10,7 @@ const GENERAL = ['Watch score', 'Sleep last night', 'Overnight HRV', 'Resting he
 const open = (watch, day = MON) => openApp({ now: day + 'T09:00', seed: { settings2: { ...SETTINGS, ...(watch !== undefined && { watch }) } } });
 const since = (is, from = null, on = '2026-03-01') => ({ is, from, on, was: null });
 const sheet = (app, values = {}, date = MON) => app.call('readinessFormHtml', app.call('readinessState', { logged: true, feel: 4, freshness: 4, ...values }), date);
-const boxes = html => Array.from(html.matchAll(/<div class="field"><span>([^<]+)<\/span><div class="hp-stepper[^>]*data-stepper="(\w+)"/g), m => [m[2], m[1]]);
+const boxes = html => Array.from(html.matchAll(/<div class="field"><span>([^<]+)<\/span><div class="stepper[^>]*data-stepper="(\w+)"/g), m => [m[2], m[1]]);
 const names = html => boxes(html).map(b => b[1]);
 const charts = html => Object.fromEntries(Array.from(html.matchAll(/data-measure="(\w+)"><figcaption><span><span class="chart-label">([^<]+)/g), m => [m[1], m[2]]));
 

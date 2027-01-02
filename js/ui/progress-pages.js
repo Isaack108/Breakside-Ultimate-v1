@@ -15,12 +15,13 @@ import { epley1RM } from '../engine/volume.js';
 import { activityFacts, deleteActivity, openActivity } from './activities.js';
 import { lineChartHtml, wireCharts } from './chart.js';
 import { checkInChartHtml } from './check-in-chart.js';
-import { $, $$, choose } from './dom.js';
+import { $, $$ } from './dom.js';
 import { icon } from './icons.js';
 import { arrive, watch } from './motion.js';
 import { activePanel, openPage, rerenderActive } from './panels.js';
 import { noteWaiting } from './progress.js';
 import { MAIN_LIFTS } from './rest-timer.js';
+import { choose } from './sheet.js';
 import { followTests, gateNote, planForTests, testFormHtml, testsPageHtml, testsShut, wireTestForm, wireTestsPage } from './tests.js';
 import { spanOf, weekName } from './week-words.js';
 import { answerOnToday, COUNTS } from './weeks-on-plan.js';
@@ -147,18 +148,18 @@ function stagePageHtml(){
     '<div class="acts stage-ways">' + (isAdvanced() ? '<button type="button" class="button plain" data-stage-down="build">Return to Build</button>' : '') +
       (isAdvanced() || isBuild() ? '<button type="button" class="button plain" data-stage-down="foundation">Return to Foundation</button>' : '<button type="button" class="button plain" id="stage-skip">Skip to Build</button>') + '</div>';
 }
-const CANCEL_STAGE = { label: 'Cancel', value: false, cls: 'cancel' };
+const CANCEL_STAGE = { label: 'Cancel', value: false, cls: 'plain', out: true };
 function wireStage(el){
   const changed = rerenderActive, skip = $('#stage-skip', el);
   if(skip) skip.onclick = async ()=>{
-    if(!await choose('Start Build now?', '<p>It skips the trained weeks and the lifting sessions. Only do this if you have trained like this for years.</p><p>You still need a clean landing check and four landing sessions before anything new joins the plan.</p>', [{ label: 'Start Build', value: true, cls: 'confirm' }, CANCEL_STAGE])) return;
+    if(!await choose('Start Build now?', '<p>It skips the trained weeks and the lifting sessions. Only do this if you have trained like this for years.</p><p>You still need a clean landing check and four landing sessions before anything new joins the plan.</p>', [{ label: 'Start Build', value: true }, CANCEL_STAGE])) return;
     await overrideToBuild();
     await changed();
   };
   $$('[data-stage-down]', el).forEach(b=>{ b.onclick = async ()=>{
     const stage = b.dataset.stageDown, name = stage === 'build' ? 'Build' : 'Foundation';
     if(!await choose('Return to ' + name + '?', (stage === 'build' ? '<p>Advanced exercises leave the plan. To come back you will need a new clean landing check, with the box drills.</p>' : '<p>Harder jumps, sprints and cuts leave the plan. To come back you will need a new clean landing check.</p>') +
-      (barbellsAgreed() && hasGym() ? '<p>Your lifts stay on barbells, with a heavy week in most waves. You can go back to the first lifts in You, under Lifting steps.</p>' : ''), [{ label: 'Return', value: true, cls: 'confirm' }, CANCEL_STAGE])) return;
+      (barbellsAgreed() && hasGym() ? '<p>Your lifts stay on barbells, with a heavy week in most waves. You can go back to the first lifts in You, under Lifting steps.</p>' : ''), [{ label: 'Return', value: true }, CANCEL_STAGE])) return;
     await goBackTo(stage);
     await changed();
   }; });

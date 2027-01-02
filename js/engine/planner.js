@@ -89,13 +89,6 @@ export function pickExercise(cat, usageIndex, seed){
   const idx = ((seed || 0) + usageIndex) % list.length;
   return list[idx];
 }
-export function tierLabel(n){
-  if(n<=0) return '';
-  if(n===1) return 'Touch';
-  if(n===2) return 'Moderate';
-  if(n===3) return 'Full Session';
-  return 'Full Session+';
-}
 export function getExerciseOrderForSession(color, categories){
   if(color === 'red'){
     const order = ['acceleration', 'contrast_reactive', 'top_speed', 'deceleration', 'multidirectional_cod'];

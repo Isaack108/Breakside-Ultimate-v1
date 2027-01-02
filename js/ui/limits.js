@@ -17,8 +17,9 @@ import { limitLiveDays } from '../engine/week.js';
 import { saidHurtToday } from './day-end.js';
 import { $, $$, focusBack, root, toast } from './dom.js';
 import { caution, cautionList, icon, remark } from './icons.js';
-import { dragDown, glideTo } from './motion.js';
+import { glideTo } from './motion.js';
 import { activePanel, rerenderActive, sheetClosed, sheetOpened } from './panels.js';
+import { lower, raise } from './sheet.js';
 
 // ---------- injuries & limits: saving and the editor ----------
 export const limitCount = () => { const L = limits(); return Object.keys(L.areas).length + L.skipEx.length; };
@@ -94,8 +95,6 @@ function limitsCountText(L){
 }
 let limitsDraft = null, limitsOpener = null;
 let limitsIntro = '';
-// The check-in may be open under it, and can't be reached until this is closed.
-const under = () => $('#hp-readiness-modal');
 // `why` is said at the top when something other than a button opens the editor.
 // `later` is after the workout, when Today has no other way to the advice about pain.
 export function openLimitsEditor(why, later = false){
@@ -103,51 +102,49 @@ export function openLimitsEditor(why, later = false){
   limitsOpener = document.activeElement;
   limitsDraft = JSON.parse(JSON.stringify(limits()));
   renderLimitsEditor();
-  $('#hp-limits-body').scrollTop = 0;
-  under().inert = true;
-  $('#hp-limits-modal').classList.add('open');
-  sheetOpened(hideLimits);
+  raise($('#limits-sheet'), leaveLimits);
+  sheetOpened(backFromLimits);
   // For undoing the check-in that opened it. What the player has marked by then stays.
   const mine = limitsDraft, blank = JSON.stringify(mine);
-  return ()=>{ if(limitsDraft === mine && JSON.stringify(mine) === blank && $('#hp-limits-modal').classList.contains('open')) closeLimits(); };
+  return ()=>{ if(limitsDraft === mine && JSON.stringify(mine) === blank && $('#limits-sheet').classList.contains('open')) closeLimits(); };
 }
-// The phone's Back hides it, like Cancel does.
 const hideLimits = () => {
-  $('#hp-limits-modal').classList.remove('open');
-  under().inert = false;
+  lower($('#limits-sheet'));
   focusBack(limitsOpener);
   // The day may have ended or changed under it, and the player waits to close until it is gone.
   if(activePanel() === 'player') rerenderActive();
 };
-const closeLimits = () => { hideLimits(); sheetClosed(hideLimits); };
-// Swiped or tapped away by accident, what was marked would be gone without a word.
-const leaveLimits = () => {
+const closeLimits = () => { hideLimits(); sheetClosed(backFromLimits); };
+// Any way out but the buttons can be an accident, and what was marked would be gone without a word.
+const sayingLost = goes => {
   const now = limits(), lost = sameAs(limitsDraft) !== sameAs(now) || limitsDraft.note !== now.note;
-  closeLimits();
+  goes();
   if(lost) toast('Your limits were not saved.', 'warn');
 };
-const effectOpen = () => !!$('#hp-lim-effect details[open]');
+const leaveLimits = () => sayingLost(closeLimits);
+const backFromLimits = () => sayingLost(hideLimits);   // the phone's Back
+const effectOpen = () => !!$('#limits-effect details[open]');
 function paintLimitsEffect(){
-  $('#hp-lim-effect').innerHTML = limitsEffectHtml(limitsDraft, effectOpen());
+  $('#limits-effect').innerHTML = limitsEffectHtml(limitsDraft, effectOpen());
   const count = $('#limits-count'), words = limitsCountText(limitsDraft);
   count.innerHTML = words === NO_LIMIT ? words : '<button type="button" class="link" id="limits-names">' + words + '</button>';
   // The names are at the end of a long list, so the count leads to them.
-  if(words !== NO_LIMIT) $('#limits-names').onclick = ()=>{ const names = $('#hp-lim-effect details'); names.open = true; $('summary', names).focus({ preventScroll: true }); glideTo($('#hp-lim-effect')); };
+  if(words !== NO_LIMIT) $('#limits-names').onclick = ()=>{ const names = $('#limits-effect details'); names.open = true; $('summary', names).focus({ preventScroll: true }); glideTo($('#limits-effect')); };
 }
 const areaHtml = (a, level) => '<div class="limit-area"><span><b>' + esc(a.label) + '</b><span class="quiet">' + esc(limitHint(a)) + '</span></span>' +
   '<div class="segments" role="radiogroup" aria-label="' + esc(a.label) + '">' + LIMIT_LEVELS.map(l=>'<button type="button" role="radio" class="choice" aria-checked="' + (level === l.key) + '" data-area="' + a.key + '" data-lv="' + l.key + '">' + l.label + '</button>').join('') + '</div></div>';
 function renderLimitsEditor(){
-  const L = limitsDraft, body = $('#hp-limits-body'), skipped = L.skipEx.map(findExercise).filter(Boolean), groups = [...new Set(LIMIT_AREAS.map(a=>a.group))];
+  const L = limitsDraft, body = $('#limits-body'), skipped = L.skipEx.map(findExercise).filter(Boolean), groups = [...new Set(LIMIT_AREAS.map(a=>a.group))];
   body.innerHTML = (limitsIntro ? '<div>' + limitsIntro + '</div>' : '') +
     '<div><p>Mark what hurts, not the diagnosis. The plan changes from today, and finished days stay as they were.</p>' +
       '<p><b>Easier</b> drops what loads it hardest and trims the rest. <b>Skip</b> takes out everything that uses it.</p></div>' +
-    '<label class="field"><span>What\'s hurt? (optional)</span><input class="input" type="text" id="hp-lim-note" maxlength="80" placeholder="e.g. left heel, right hamstring" value="' + esc(L.note) + '">' +
+    '<label class="field"><span>What\'s hurt? (optional)</span><input class="input" type="text" id="limits-note" maxlength="80" placeholder="e.g. left heel, right hamstring" value="' + esc(L.note) + '">' +
       (L.since ? '<span class="quiet">Limited since ' + formatShort(L.since) + '</span>' : '') + '</label>' +
     groups.map(g=>'<section><h3 class="heading">' + esc(g) + '</h3>' + LIMIT_AREAS.filter(a=>a.group === g).map(a=>areaHtml(a, L.areas[a.key] || 'full')).join('') + '</section>').join('') +
     '<section><h3 class="heading">Single exercises you skip</h3>' +
       (skipped.length ? skipped.map(ex=>'<div class="row"><b class="main">' + esc(ex.name) + '</b><button type="button" class="round" data-unskip="' + ex.id + '" aria-label="Bring back ' + esc(ex.name) + '">' + icon('x') + '</button></div>').join('')
         : '<p>None. To skip one, open it in a workout: <i>This hurts</i> is at the bottom.</p>') + '</section>' +
-    '<div id="hp-lim-effect"></div>' +
+    '<div id="limits-effect"></div>' +
     caution('Pain that lasts more than a week or two, keeps getting worse, or changes how you move is worth showing a physio or doctor.');
   paintLimitsEffect();
   $$('[data-area]', body).forEach(b=>{
@@ -161,18 +158,16 @@ function renderLimitsEditor(){
   $$('[data-unskip]', body).forEach(b=>{
     b.onclick = ()=>{ limitsDraft.skipEx = limitsDraft.skipEx.filter(id=>id !== b.dataset.unskip); renderLimitsEditor(); };
   });
-  $('#hp-lim-note', body).oninput = (e)=>{ limitsDraft.note = e.target.value.slice(0, 80); };
+  $('#limits-note', body).oninput = (e)=>{ limitsDraft.note = e.target.value.slice(0, 80); };
 }
-$('#hp-limits-save').onclick = async ()=>{
+$('#limits-save').onclick = async ()=>{
   closeLimits();
   const had = limitsActive();
   await saveLimits(limitsDraft);
   toast(limitsActive() ? 'Limits saved. From today the plan works around them.' : had ? 'Limits cleared: back to the full plan.' : 'No limits set.', 'success');
 };
-$('#hp-limits-clear').onclick = ()=>{ limitsDraft = { areas:{}, skipEx:[], note:'' }; renderLimitsEditor(); };
-$('#hp-limits-cancel').onclick = closeLimits;
-dragDown($('#hp-limits-modal').firstElementChild, ()=>$('#hp-limits-body'), leaveLimits);
-$('#hp-limits-modal').onclick = (e)=>{ if(e.target === $('#hp-limits-modal')) leaveLimits(); };
+$('#limits-clear').onclick = ()=>{ limitsDraft = { areas:{}, skipEx:[], note:'' }; renderLimitsEditor(); };
+$('#limits-cancel').onclick = closeLimits;
 // Any "Set limits" / "Edit" button anywhere in the app opens the editor.
 root.addEventListener('click', (e)=>{
   const t = e.target && e.target.closest ? e.target.closest('[data-open-limits]') : null;

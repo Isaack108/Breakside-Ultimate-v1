@@ -242,7 +242,7 @@ function replacePlace(){
 function travel(steps){
   whenStill(()=> new Promise(done=>{ landed = done; window.history.go(steps); }));
 }
-// An open sheet from js/ui/sheet.js has one too, and so has one opened from it. Each `out` closes its own.
+// An open sheet has one too, and so has one that opens over it. Each `out` closes its own, or calls sheetOpened again to stay.
 const sheetOuts = [];
 export function sheetOpened(out){ sheetOuts.push(out); remember(true); }
 // Closed by the player, so its entry goes. After the phone's Back it is gone already.
@@ -252,12 +252,6 @@ export function sheetClosed(out){
   sheetOuts.splice(at, 1);
   travel(-1);
 }
-// The older sheets with a way out that changes nothing. A question that needs an answer has none, and stays.
-function closeSheet(){
-  const open = $$('.hp-modal.open').pop(), out = open && $('[data-way-out]', open);
-  if(out) out.click();
-  return !!open;
-}
 window.addEventListener('popstate', e=>{
   if(landed){ const done = landed; landed = null; done(); return; }
   if(sheetOuts.length) sheetOuts.pop()();
@@ -265,11 +259,8 @@ window.addEventListener('popstate', e=>{
   else if(e.state && e.state.sheet){ travel(-1); return; }
   const next = (e.state && e.state.pages) || [];
   if(next.length > pages.length && next.every(canReopen)) reopen(e.state);   // Forward
-  else if(next.length < pages.length){
-    if(closeSheet()) travel(pages.length - next.length);
-    // Safari may have shown the page sliding away already, under the player's finger.
-    else closeTo(next.length, !e.hasUAVisualTransition);
-  }
+  // Safari may have shown the page sliding away already, under the player's finger.
+  else if(next.length < pages.length) closeTo(next.length, !e.hasUAVisualTransition);
 });
 function reopen(state){
   tab = state.tab;

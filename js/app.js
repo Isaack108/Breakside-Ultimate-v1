@@ -17,7 +17,7 @@ import { settleStart } from './engine/setup.js';
 import { CHECK_IN_HISTORY_DAYS } from './engine/readiness.js';
 import { SNAPSHOT_WINDOW } from './engine/scoring.js';
 import { snapshotRecentWeeks } from './engine/week.js';
-import { $, $$, choose, toast } from './ui/dom.js';
+import { $, $$, toast } from './ui/dom.js';
 import { monthOf } from './ui/month.js';
 import { drawIcons, icon } from './ui/icons.js';
 import { progressWaits } from './ui/progress.js';
@@ -27,6 +27,7 @@ import { dropCheckIn, onNewDay } from './ui/readiness.js';
 import { loadReturnHistory } from './engine/time-away.js';
 import { newVersionReady } from './ui/notices.js';
 import { seasonCardWaiting } from './ui/season.js';
+import { choose } from './ui/sheet.js';
 import { isSettingUp, paintSetupAccount, setupAgain, startSetup } from './ui/setup.js';
 import { paintSyncState } from './ui/sync-card.js';
 import { renderDay } from './ui/today.js';
@@ -142,13 +143,13 @@ window.addEventListener('error', (e)=>{
 function showFatal(e){
   const loading = $('#loading');
   if(loading) loading.remove();
-  const wrap = $('.hp-wrap');
+  const wrap = $('.wrap');
   const box = document.createElement('div');
   box.className = 'banner caution';
   box.innerHTML = icon('alert-circle') + '<span><b>Breakside hit an error while starting.</b> ' + esc((e && e.message) || e) +
     '<br>Your saved data has not been deleted. Download a backup, then try reloading.' +
-    '<div class="hp-btn-row" style="margin-top:10px"><button class="hp-btn" data-f="backup">Download backup</button>' +
-    '<button class="hp-btn" data-f="reload">Reload</button></div></span>';
+    '<div class="acts"><button type="button" class="button do" data-f="backup">Download backup</button>' +
+    '<button type="button" class="button" data-f="reload">Reload</button></div></span>';
   wrap.insertBefore(box, wrap.firstChild);
   box.querySelector('[data-f="backup"]').onclick = exportBackup;
   box.querySelector('[data-f="reload"]').onclick = ()=> location.reload();

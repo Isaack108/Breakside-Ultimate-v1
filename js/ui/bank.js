@@ -57,8 +57,9 @@ export function libraryStates({ color, cat, ex }){
 }
 
 // ---------- the page ----------
-// Words that players search for and no line here has, by kind or exercise.
-const ALSO = { core_power: 'core abs', carry_finisher: 'core', core_stability_iso: 'core abs', landing: 'plyometrics', s2: 'flick' };
+// Words that players search for and no line here has, by kind or exercise: gym shorthand and older names too.
+const ALSO = { core_power: 'core abs', carry_finisher: 'core', core_stability_iso: 'core abs', landing: 'plyometrics', s2: 'flick',
+  o5: 'rdl', o25: 'rdl db', o31: 'rdl', o9: 'db', o10: 'db', r11: 'resisted bodyweight', b4: 'z2 zone 2', b10: 'z2 zone 2', b8: 'suicide', b21: 'simulation', b22: 'back-to-back simulation', g4: 'cars banded mobility', g9: 'isometric' };
 const openPillars = new Set();   // kept until the app is closed
 const searchBox = () => $('#library-search');
 const countWords = n => n + (n === 1 ? ' exercise' : ' exercises');

@@ -173,7 +173,7 @@ const TABS = 80;   // px at the bottom of the screen that the tabs cover
 // The celebration is only for the tap that finished the day, on this phone. `rows` are as they were before the tap,
 // so optional recovery ticked later doesn't bring it again.
 let finishedBy = null;
-export function tapped(d, rows){ finishedBy = dayEnd(d, rows) ? null : d.dateStr; $('#hp-said').textContent = ''; }
+export function tapped(d, rows){ finishedBy = dayEnd(d, rows) ? null : d.dateStr; $('#said').textContent = ''; }
 // Fills the screen from the block, over the day's `title`. `week` is what comes after it when the day also puts the week
 // on plan: { html, words, shown }. Says whether it was that tap.
 export function celebrate(box, d, rows, title, week = null){
@@ -181,10 +181,10 @@ export function celebrate(box, d, rows, title, week = null){
   finishedBy = null;
   const end = dayEnd(d, rows), block = $('[data-part="day-end"]', box);
   if(!block || !title) return false;
-  $('#hp-said').textContent = title.textContent + '. ' + doneLine(d, rows);   // for a screen reader
+  $('#said').textContent = title.textContent + '. ' + doneLine(d, rows);   // for a screen reader
   if(end === 'done') buzz('done');
   if(end === 'done'){
-    if(fillScreen(dayEndHtml(d, rows), block, title, week) && week) $('#hp-said').textContent += ' ' + week.words;
+    if(fillScreen(dayEndHtml(d, rows), block, title, week) && week) $('#said').textContent += ' ' + week.words;
     return true;
   }
   const at = block.getBoundingClientRect();

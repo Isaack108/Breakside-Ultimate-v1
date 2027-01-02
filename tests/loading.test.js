@@ -11,7 +11,7 @@ const { openApp } = require('./load-app.js');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const page = read('breakside.html'), body = page.slice(page.indexOf('<body>'));
-const screen = body.slice(body.indexOf('<div id="loading">'), body.indexOf('<div class="hp-wrap">'));
+const screen = body.slice(body.indexOf('<div id="loading">'), body.indexOf('<!-- Every file in js/'));
 const app = read('js/app.js');
 
 test('it is the first thing in the page, and needs only files that are published', () => {
@@ -69,7 +69,7 @@ test('an error while starting takes it away', () => {
 // ---------- the page's own script ----------
 // Runs it with a page that holds only what it touches.
 function start(protocol = 'https:'){
-  const script = body.match(/<script>\n([\s\S]*?)<\/script>/)[1], listeners = {}, timers = [], words = { className: 'sr-only', textContent: 'Loading Breakside', innerHTML: '' };
+  const script = body.match(/<script>\n(\/\/ The app is made[\s\S]*?)<\/script>/)[1], listeners = {}, timers = [], words = { className: 'sr-only', textContent: 'Loading Breakside', innerHTML: '' };
   const buttons = [], loading = { className: '', insertAdjacentHTML: (_, html) => buttons.push(html) }, it = { up: true, wrap: {}, loading, buttons, words, timers, listeners };
   const box = {
     location: { protocol, origin: protocol + '//x' }, setTimeout: (run, ms) => timers.push({ run, ms }),
@@ -87,7 +87,7 @@ test('a file that can\'t be fetched, or can\'t run, puts the message on it, once
   gone.box.moduleLoadFailed();
   assert.equal(gone.loading.className, 'failed');
   assert.equal(gone.words.className, '', 'in sight');
-  assert.equal(gone.covered, '.hp-wrap', 'what it covers can\'t be reached with the keyboard');
+  assert.equal(gone.covered, '.wrap', 'what it covers can\'t be reached with the keyboard');
   assert.match(gone.words.innerHTML, /could not load\.<\/b> Check your connection/);
   assert.equal(gone.buttons.length, 1);
   assert.match(gone.buttons[0], /location\.reload\(\)">Reload</);

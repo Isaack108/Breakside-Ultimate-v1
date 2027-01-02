@@ -61,10 +61,13 @@
   --text-s: 0.8125rem;    /* 13 px: the smallest there is */
   --text-m: 1rem;         /* 16 px: anything smaller in a text box makes an iPhone zoom in */
   --text-l: 1.125rem;     /* 18 px: the main button */
-  --display-s: 1.75rem;   /* 28 px: section titles and numbers in a row */
-  --display-m: 2.75rem;   /* 44 px: a sheet's one number */
-  --display-l: 4.25rem;   /* 68 px: the title of the day */
-  --display-xl: 8rem;     /* 128 px: the one number of a finished day */
+  --text-across: min(1rem, 5.5vw);   /* 16 px: where seven stand side by side and can't go one under the other, like a month */
+  --text-across-s: min(0.8rem, 4.4vw);  /* and the days' names over them */
+  /* The large ones stop at a share of the screen, or text at 200% would run off it. No limit is reached at the usual size */
+  --display-s: min(1.75rem, 11vw);    /* 28 px: section titles and numbers in a row */
+  --display-m: min(2.75rem, 16vw);    /* 44 px: a sheet's one number */
+  --display-l: min(4.25rem, 21vw);    /* 68 px: the title of the day */
+  --display-xl: 128px;                /* the one number of a finished day, as large as it gets */
 
   --display-giant: 165vw; /* the same number across the whole screen: two digits get half of it */
 
@@ -82,6 +85,7 @@
   --radius-pill: 999px;
 
   --tap: 44px;            /* the least a finger needs */
+  --tabs: calc(max(52px, 2.5rem) + 9px);   /* the bar with the three tabs: an icon over a word, its edges and its line */
   --dose: 6.125rem;       /* the column of numbers in a list of exercises: as wide as the longest, 3×30–40 */
   /* Motion. Everything that moves takes its time from here: see js/ui/motion.js */
   --fast: 150ms;          /* an answer to a tap, a change of tab */
@@ -99,7 +103,9 @@
   :root { --spring: linear(0, 0.064, 0.221, 0.421, 0.628, 0.814, 0.963, 1.069, 1.133, 1.16, 1.16, 1.14, 1.11, 1.076, 1.044, 1.017, 0.996, 0.982, 0.975, 0.973, 0.975, 0.98, 0.985, 0.99, 1); }
 }
 /* "Throwing" has to stay clear of the disc on the narrowest phones */
-@media (max-width:359px) { :root { --display-l: 4rem; } }
+@media (max-width:359px) { :root { --display-l: min(4rem, 21vw); } }
+/* Large text: a day's longest name has to fit beside the disc */
+:root[data-text="large"] { --display-m: min(2.75rem, 14.8vw); --display-l: min(4.25rem, 19.5vw); }
 /* The one switch: with the phone's reduce-motion setting on, nothing takes any time and nothing
    gives. Every duration above has to be here too, which tests/motion.test.js checks */
 @media (prefers-reduced-motion: reduce) {

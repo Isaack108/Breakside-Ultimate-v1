@@ -360,7 +360,8 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
   steps and point length.
 - **About you:** your [watch](#readiness-check-in), and bodyweight and height.
 - **App:** the theme, the rest alert, and vibration on taps. The theme is dark until you pick **Light**, which is
-  easier to read in bright sun, or **Same as phone**. Each phone keeps its own.
+  easier to read in bright sun, or **Same as phone**. Each phone keeps its own. Text follows your phone's own
+  text size, up to twice the usual: change it in your phone's settings.
 - **Account and data:** [account and sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.
 - **Learn:** the **exercise library** and **How Breakside works**.
@@ -760,7 +761,7 @@ left out and what is lighter: tap it for the names.
 | Running conditioning | tempo, repeat sprints, small-sided games, long runs |
 | Groin & inner thigh | Copenhagen planks, cuts and sideways moves, all-out sprints, layouts |
 | Squats & lunges | knee-dominant leg lifts, all-out bike work |
-| Deadlifts & hamstrings | hinges, RDLs, Nordics, lower back, relaxed flying sprints |
+| Deadlifts & hamstrings | hinges, Romanian deadlifts, Nordics, lower back, relaxed flying sprints |
 | Pushing | presses, hard throwing, arm care: chest and shoulders |
 | Pulling & grip | rows, pull-ups, carries, hard throwing, arm care: back, arms, hands |
 | Core & rotation | chops, rotational throws, anti-rotation |

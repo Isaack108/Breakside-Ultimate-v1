@@ -27,7 +27,7 @@ export const dayMark = status => status.isOff ? icon('zzz', 's') : DAY_ICONS[sta
 // The words are full-strength, whatever is around them.
 export const caution = html => '<div class="caution">' + icon('alert-triangle', 's') + '<div>' + html + '</div></div>';
 // Several of them, such as what to do about an illness. '' with none.
-export const cautionList = list => list.length ? caution('<ul class="hp-advice">' + list.map(t=>'<li>' + esc(t) + '</li>').join('') + '</ul>') : '';
+export const cautionList = list => list.length ? caution('<ul class="advice">' + list.map(t=>'<li>' + esc(t) + '</li>').join('') + '</ul>') : '';
 // Any other note: what the app changed, or news. The same words without the triangle.
 export const remark = html => '<div class="remark">' + icon('info-circle', 's') + '<div>' + html + '</div></div>';
 // One line of either kind, with a button for the reasons. Use whyLine in why.js, which also fills the sheet.

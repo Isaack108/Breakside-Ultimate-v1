@@ -6,11 +6,12 @@ import {
 } from '../engine/lifting.js';
 import { hasGym } from '../engine/equipment.js';
 import { refreezeLiveDays } from '../engine/week.js';
-import { $$, choose, toast } from './dom.js';
+import { $$, toast } from './dom.js';
 import { icon, remark } from './icons.js';
 import { answersHtml, noticeHtml } from './notices.js';
 import { rerenderActive } from './panels.js';
 import { needHtml } from './progress-pages.js';
+import { choose } from './sheet.js';
 import { leadHtml } from './why.js';
 
 const button = (answer, label, kind) => '<button type="button" class="' + kind + '" data-barbells="' + answer + '">' + label + '</button>';
@@ -56,7 +57,7 @@ export function wireBarbells(el){
     const answer = b.dataset.barbells, onToday = !!b.closest('[data-notice]');
     if(!onToday){
       const [title, words, yes] = CONFIRM[answer];
-      if(!await choose(title, '<p>' + words + '</p>', [{ label: yes, value: true, cls: 'save' }, { label: 'Cancel', value: false, cls: 'cancel' }])) return;
+      if(!await choose(title, '<p>' + words + '</p>', [{ label: yes, value: true, cls: 'do' }, { label: 'Cancel', value: false, cls: 'plain', out: true }])) return;
     }
     await answerBarbells(answer);
     if(answer === 'back') await refreezeLiveDays();

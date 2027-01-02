@@ -117,7 +117,7 @@ async function newDevice(t, { offlineCopy = false, setup = false } = {}){
     },
     labelNow(){ return this.page.textContent('#sync-button'); },
     // The icon in the header, which a page covers.
-    async openSync(){ if(!await this.page.isVisible('#hp-sync-card')) await this.page.click('#sync-button'); },
+    async openSync(){ if(!await this.page.isVisible('#sync-card')) await this.page.click('#sync-button'); },
     // Ticks the nth one on Today, the way a player does.
     async tick(n = 0){
       const box = this.page.locator(PART).nth(n);
@@ -355,7 +355,7 @@ test('first sign-in: a new account takes this device\'s data, and an empty devic
   await laptop.signIn(player);
   await laptop.label('Synced');
   assert.equal(await laptop.ticked(), 1);
-  assert.equal(await laptop.page.locator('#hp-choice-modal.open').count(), 0, 'nothing to ask');
+  assert.equal(await laptop.page.locator('#question-sheet.open').count(), 0, 'nothing to ask');
 });
 
 test('first sign-in with training on both sides asks, and does what was chosen', async t => {
@@ -364,7 +364,7 @@ test('first sign-in with training on both sides asks, and does what was chosen',
     const phone = await newDevice(t), laptop = await newDevice(t);
     await phone.open(MON); await phone.tick(0); await phone.signIn(player); await phone.label('Synced');
     await laptop.open(MON); await laptop.tick(1); await laptop.tick(2); await laptop.signIn(player);
-    await laptop.page.click('#hp-choice-foot >> text=' + button);
+    await laptop.page.click('#question-foot >> text=' + button);
     await laptop.label('Synced');
     assert.equal(await laptop.ticked(), ticks, button);
     assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, ticks, button);
@@ -383,7 +383,7 @@ test('signing in from Welcome opens an account that has been through setup, with
   await laptop.signIn(player);
   await laptop.drawn();
   assert.equal(await laptop.ticked(), 1);
-  assert.equal(await laptop.page.locator('#hp-choice-modal.open').count(), 0, 'nothing to ask');
+  assert.equal(await laptop.page.locator('#question-sheet.open').count(), 0, 'nothing to ask');
 });
 test('an account that trained before there was a setup is asked only what is missing', async t => {
   const player = newPlayer(), phone = await newDevice(t), laptop = await openNew(t);
@@ -394,7 +394,7 @@ test('an account that trained before there was a setup is asked only what is mis
   await laptop.page.waitForSelector('.setup-note');
   assert.equal(await question(laptop), 'Are you 18 or older?');
   assert.equal(await laptop.page.textContent('.path-count'), '1 of 7');
-  assert.equal(await laptop.page.locator('#hp-choice-modal.open').count(), 0, 'nothing to ask');
+  assert.equal(await laptop.page.locator('#question-sheet.open').count(), 0, 'nothing to ask');
 });
 test('games tapped in setup never put an account\'s training up for choice', async t => {
   const player = newPlayer(), phone = await newDevice(t), laptop = await openNew(t);
@@ -403,7 +403,7 @@ test('games tapped in setup never put an account\'s training up for choice', asy
   assert.equal(await question(laptop), 'When is your season?');
   await laptop.signIn(player);
   await laptop.drawn();
-  assert.equal(await laptop.page.locator('#hp-choice-modal.open').count(), 0, 'nothing to ask');
+  assert.equal(await laptop.page.locator('#question-sheet.open').count(), 0, 'nothing to ask');
   assert.equal(await laptop.ticked(), 1);
   assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 1);
 });
@@ -430,7 +430,7 @@ test('a first sign-in that loses signal does not treat the account as empty', as
   assert.equal(await laptop.evaluate(() => localStorage.getItem('husky__linkedUid')), null);
   await laptop.context.unroute('http://127.0.0.1:8085/**');
   await laptop.evaluate(async () => (await import('/js/storage/sync.js')).syncNow());
-  await laptop.page.click('#hp-choice-foot >> text=Use cloud data');
+  await laptop.page.click('#question-foot >> text=Use cloud data');
   await laptop.label('Synced');
   assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 1);
 });
@@ -442,7 +442,7 @@ test('signing out keeps the data here and stops syncing; one account never gets 
   await phone.tick(0);
   await phone.label('Synced');
   await phone.openSync();
-  await phone.page.click('#hp-sync-signout');
+  await phone.page.click('#sync-signout');
   await phone.label('Sign in to sync');
   await phone.page.click('.tab[data-tab="day"]');
   await phone.tick(1);
@@ -461,8 +461,8 @@ test('signing out with changes still to upload warns first', async t => {
   await phone.offline(true);
   await phone.tick(0);
   await phone.openSync();
-  await phone.page.click('#hp-sync-signout');
-  await phone.page.click('#hp-choice-foot >> text=Stay signed in');
+  await phone.page.click('#sync-signout');
+  await phone.page.click('#question-foot >> text=Stay signed in');
   await phone.offline(false);
   await phone.label('Synced');
   assert.equal((await cloudOf(phone.uid))['days-2026-03']['check:' + MON].length, 1);
@@ -479,8 +479,8 @@ test('restoring a backup while signed in replaces the cloud copy too', async t =
   await phone.label('Synced');
   await phone.openSync();
   await phone.page.click('#backup-first');
-  await phone.page.setInputFiles('#hp-import-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ keys: backup })) });
-  await phone.page.click('#hp-choice-foot >> text=Restore');
+  await phone.page.setInputFiles('#import-file', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ keys: backup })) });
+  await phone.page.click('#question-foot >> text=Restore');
   const cloud = await until('the restore to upload', async () => { const c = await cloudOf(phone.uid); return !Object.keys(c.overload || {}).length && c; });
   assert.equal(cloud['days-2026-03']['check:' + MON].length, 1);
   await phone.label('Synced');
@@ -533,8 +533,8 @@ async function trained(t, player, options){
 }
 async function askToDelete(d, choice = 'keep data on this device'){
   await d.openSync();
-  await d.page.click('#hp-delete-account');
-  await d.page.click('#hp-choice-foot >> text=' + choice);
+  await d.page.click('#delete-account');
+  await d.page.click('#question-foot >> text=' + choice);
 }
 // Stands in for Google's window, which needs apis.google.com. The answer is a real
 // sign-in to the emulator. null is a closed window.
@@ -554,7 +554,7 @@ async function deleteWithGoogle(d, player, choice, as = player){
   await googleAnswers(d, as);
   await askToDelete(d, choice);
 }
-const toastSays = (d, text) => d.page.waitForSelector('.hp-toast:has-text("' + text + '")', { timeout: 40000 });
+const toastSays = (d, text) => d.page.waitForSelector('.toast:has-text("' + text + '")', { timeout: 40000 });
 
 test('deleting an account removes the cloud data and the account, and keeps this device\'s data', async t => {
   const player = newPlayer();
@@ -604,11 +604,11 @@ test('without an account, this device\'s data can be deleted', async t => {
   await phone.open(MON);
   await phone.tick(0);
   await phone.openSync();
-  await phone.page.click('#hp-delete-device');
-  await phone.page.click('#hp-choice-foot >> text=Cancel');
+  await phone.page.click('#delete-device');
+  await phone.page.click('#question-foot >> text=Cancel');
   assert.equal((await phone.stored('check:' + MON)).length, 1);
-  await phone.page.click('#hp-delete-device');
-  await phone.page.click('#hp-choice-foot >> text=Delete everything here');
+  await phone.page.click('#delete-device');
+  await phone.page.click('#question-foot >> text=Delete everything here');
   await toastSays(phone, 'All data on this device is deleted');
   assert.equal(await phone.ticked(), 0);
 });
@@ -627,7 +627,7 @@ test('the wrong Google account, a closed window, no signal or unsynced changes d
 
   await phone.context.route(DATA_HOST, r => r.abort());
   await phone.offline(true);
-  await phone.page.click('#hp-delete-account');
+  await phone.page.click('#delete-account');
   await toastSays(phone, 'needs a connection');
   await phone.context.unroute(DATA_HOST);
   await phone.offline(false);
@@ -658,7 +658,7 @@ test('other devices stop syncing, keep their data and put nothing back', async t
   await deleteWithGoogle(phone, player);
   await toastSays(phone, 'Your data stays on this device');
 
-  await open.page.click('#hp-choice-foot >> text=OK');
+  await open.page.click('#question-foot >> text=OK');
   await open.label('Sign in to sync');
   assert.equal(await open.ticked(), 1);
   assert.equal(await open.evaluate(() => localStorage.getItem('husky__linkedUid')), null);
@@ -699,12 +699,12 @@ test('closing the app part-way never brings the cloud copy back, and it can be f
   await laptop.open(MON);
   await laptop.tick(0);
   await laptop.signIn(player);
-  await laptop.page.waitForSelector('#hp-choice-foot >> text=Use this account again');
+  await laptop.page.waitForSelector('#question-foot >> text=Use this account again');
   assert.ok(await onlyMarker(phone.uid));
   await laptop.page.close(); laptop.page = null;
   // Undone.
   await phone.openSync();
-  await phone.page.click('#hp-delete-keep');
+  await phone.page.click('#delete-keep');
   await phone.label('Synced');
   const back = await cloudOf(phone.uid);
   assert.equal(back['days-2026-03']['check:' + MON].length, 2);
@@ -716,7 +716,7 @@ test('closing the app part-way never brings the cloud copy back, and it can be f
   await phone.open(MON);
   await phone.openSync();
   await googleAnswers(phone, player);
-  await phone.page.click('#hp-delete-finish');
+  await phone.page.click('#delete-finish');
   await toastSays(phone, 'Your data stays on this device');
   assert.equal(await accountNamed(player), null);
   assert.ok(await onlyMarker(phone.uid));
@@ -801,7 +801,7 @@ test('the tab that deleted the data says so, even if another tab cleared up firs
   await phone.page.reload();
   await phone.drawn();
   await phone.page.waitForTimeout(500);
-  assert.equal(await phone.page.locator('.hp-toast:has-text("is deleted")').count(), 0, 'said once');
+  assert.equal(await phone.page.locator('.toast:has-text("is deleted")').count(), 0, 'said once');
 });
 
 test('a tab that saw one deletion still notices the next', async t => {
@@ -853,7 +853,7 @@ test('if there is no room to delete this device\'s data, it says so', async t =>
   await phone.page.reload();
   await phone.drawn();
   assert.equal(await phone.ticked(), 1);
-  assert.equal(await phone.page.locator('.hp-toast:has-text("is deleted")').count(), 0);
+  assert.equal(await phone.page.locator('.toast:has-text("is deleted")').count(), 0);
 });
 
 test('Keep my account never uploads to an account that has gone, nor over newer training', async t => {
@@ -864,7 +864,7 @@ test('Keep my account never uploads to an account that has gone, nor over newer 
   await deleteWithGoogle(phone, player, 'and data on this device');
   await toastSays(phone, 'confirm that the account is');
   assert.equal(await accountNamed(player), null);
-  await phone.page.click('#hp-delete-keep');
+  await phone.page.click('#delete-keep');
   await toastSays(phone, 'Your data stays on this device');
   assert.equal(await phone.ticked(), 1);
   assert.ok(await onlyMarker(phone.uid));
@@ -880,10 +880,10 @@ test('Keep my account never uploads to an account that has gone, nor over newer 
   await laptop.tick(0);
   await laptop.tick(1);
   await laptop.signIn(other);
-  await laptop.page.click('#hp-choice-foot >> text=Use this account again');
+  await laptop.page.click('#question-foot >> text=Use this account again');
   await laptop.label('Synced');
-  await old.page.click('#hp-delete-keep');
-  await old.page.click('#hp-choice-foot >> text=Use cloud data');
+  await old.page.click('#delete-keep');
+  await old.page.click('#question-foot >> text=Use cloud data');
   await old.label('Synced');
   assert.equal(await laptop.ticked(), 2);
   assert.equal((await old.stored('check:' + MON)).length, 2);
@@ -898,13 +898,13 @@ test('only one tab can delete at a time', async t => {
   await tab.goto(phone.page.url());
   await until('the second tab: Synced', async () => (await tab.textContent('#sync-button')).includes('Synced'));
   await phone.openSync();
-  await phone.page.click('#hp-delete-account');
-  await phone.page.waitForSelector('#hp-choice-modal.open');
+  await phone.page.click('#delete-account');
+  await phone.page.waitForSelector('#question-sheet.open');
   await tab.bringToFront();
   await tab.click('#sync-button');
-  await tab.click('#hp-delete-account');
+  await tab.click('#delete-account');
   await toastSays({ page: tab }, 'already being deleted');
-  assert.equal(await tab.locator('#hp-choice-modal.open').count(), 0);
+  assert.equal(await tab.locator('#question-sheet.open').count(), 0);
   assert.equal(await step(phone), null);
 });
 

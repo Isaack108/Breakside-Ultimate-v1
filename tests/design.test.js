@@ -15,7 +15,6 @@ const uncss = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const unjs = js => js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
 const scripts = fs.readdirSync(path.join(ROOT, 'js'), { recursive: true }).filter(f => f.endsWith('.js')).sort().map(f => 'js/' + f.split(path.sep).join('/'));
 const page = read('breakside.html'), system = uncss(read('css/system.css')), tokens = uncss(read('css/tokens.css'));
-const pageStyle = uncss(page.match(/<style>([\s\S]*?)<\/style>/)[1]);
 
 const rules = css => Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g), m => [m[1].trim(), m[2]]);
 
@@ -109,14 +108,14 @@ test('the light theme gives every color its own value', () => {
 
 test('a color, text size, font, corner or duration is written only in css/tokens.css', () => {
   const raw = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(|\bcolor-mix\(|font-size:(?!var\()|font-family:(?!var\(|inherit)|border-radius:(?!var\(|0|50%)|(?:transition|animation)[^;}]*?[\s:.]\d*m?s\b/gi;
-  const styles = { 'breakside.html': pageStyle, 'css/system.css': system, 'privacy.html': uncss(read('privacy.html').match(/<style>([\s\S]*?)<\/style>/)[1]) };
+  const styles = { 'css/system.css': system, 'privacy.html': uncss(read('privacy.html').match(/<style>([\s\S]*?)<\/style>/)[1]) };
   for(const [file, css] of Object.entries(styles)) assert.deepEqual(css.match(raw) || [], [], file);
   for(const file of scripts){
     const js = unjs(read(file));
     assert.deepEqual(js.match(/['":]\s*#(?:[0-9a-f]{3}|[0-9a-f]{6})\b(?=['";])|\brgba?\(|font-(?:size|family):|(?:^|[^-])\bcolor:\s*(?:var|#)|background:/gi) || [], [], file);
   }
   // The status bar's color can't read a variable. tests/brand.test.js checks that it matches --bg.
-  assert.doesNotMatch(page.slice(page.indexOf('</style>')), /style="[^"]*(?:color|font|background)/);
+  assert.doesNotMatch(page, /<style|style="[^"]*(?:color|font|background)/);
 });
 
 test('every variable in use exists', () => {
@@ -127,29 +126,34 @@ test('every variable in use exists', () => {
   }
 });
 
-// Spaces from before the design system go as each screen is rebuilt. Lower these when they do; never raise them.
-const SPACES = { page: 33, scripts: 2 };
-test('raw spaces only go down', () => {
+test('spaces come from css/tokens.css', () => {
   const count = text => (text.match(/(?:padding|margin|gap)[\w-]*:[^;}"]*\dpx/g) || []).length;
-  assert.ok(count(pageStyle) <= SPACES.page, 'breakside.html has ' + count(pageStyle));
-  const inJs = scripts.reduce((n, f) => n + count(read(f)), 0);
-  assert.ok(inJs <= SPACES.scripts, 'js/ has ' + inJs);
+  assert.deepEqual(scripts.filter(f => count(read(f))), []);
   assert.ok(count(system) <= 3, 'css/system.css has ' + count(system));
+});
+
+test('no rule about the screen\'s size holds a variable, because a browser drops all of it', () => {
+  for(const file of ['css/tokens.css', 'css/system.css']) for(const [rule] of read(file).matchAll(/@media[^{]*/g)) assert.doesNotMatch(rule, /var\(/, file + ': ' + rule);
+});
+test('nothing is left of the design from before', () => {
+  const tools = fs.readdirSync(path.join(ROOT, 'tools')).map(f => 'tools/' + f);
+  // `husky_` in front of a saved key and the name in a backup file are data, and stay.
+  for(const file of ['breakside.html', 'css/system.css', ...scripts, ...tools]) assert.doesNotMatch(read(file), /\bhp-|husky-(?!pipeline')/, file);
 });
 
 // Any other variable as a text color would be one that no contrast check covers.
 test('text uses only the colors that the contrast checks cover', () => {
-  for(const [file, css] of [['breakside.html', pageStyle], ['css/system.css', system], ['css/tokens.css', tokens]]){
+  for(const [file, css] of [['css/system.css', system], ['css/tokens.css', tokens]]){
     const used = Array.from(css.matchAll(/(?:^|[\s;{])color:\s*([^;}]+)/g), m => m[1].trim());
     assert.deepEqual(used.filter(c => !/^(?:var\(--(?:ink|dim|accent|on-accent|alert|edge|bg|pillar)\)|transparent|inherit|currentColor)$/.test(c)), [], file);
   }
   // --bg, --edge and --line aren't for text: they are behind it, or draw lines.
-  assert.deepEqual(rules(pageStyle + system).filter(([, body]) => /(?:^|[\s;])color:var\(--(?:bg|edge|line)\)/.test(body)).map(([sel]) => sel), []);
+  assert.deepEqual(rules(system).filter(([, body]) => /(?:^|[\s;])color:var\(--(?:bg|edge|line)\)/.test(body)).map(([sel]) => sel), []);
   for(const file of scripts) assert.doesNotMatch(unjs(read(file)), /style="[^"]*(?:color|background|opacity|filter)/, file);
 });
 
 test('text is never made paler by making it see-through', () => {
-  for(const [file, css] of [['breakside.html', pageStyle], ['css/system.css', system]]){
+  for(const [file, css] of [['css/system.css', system]]){
     // The iPhone's switch is invisible and has no words: js/ui/haptics.js.
     assert.deepEqual((css.replace(/@keyframes [\w-]+ \{.*\}/g, '').replace(/^\.tap-switch \{.*\}$/m, '').match(/opacity:[^;}]*/g) || []).filter(o => o !== 'opacity:1'), [], file);
   }
@@ -159,7 +163,6 @@ test('text is never made paler by making it see-through', () => {
 test('a pillar\'s color is drawn only with its own icon and its name', async () => {
   assert.deepEqual(system.split('\n').filter(line => line.includes('--pillar-')), PILLARS.map(p => '.pillar[data-pillar="' + p + '"] { --pillar:var(--pillar-' + p + '); }'));
   assert.deepEqual(system.match(/[^{}]*\{[^{}]*var\(--pillar\)[^{}]*\}/g).map(r => r.trim()), ['.pillar .icon { color:var(--pillar); }']);
-  assert.doesNotMatch(pageStyle, /--pillar|data-pillar/);
   for(const file of scripts.filter(f => f !== 'js/ui/icons.js')) assert.doesNotMatch(read(file), /--pillar|data-pillar/, file);
 
   const { pillarIcon, pillarName } = await import('../js/ui/icons.js');
@@ -204,10 +207,10 @@ test('safety instructions are full-strength text with the triangle, and nothing 
     assert.match(rule, /font-size:var\(--text-s\)/, part);
   }
   // The row notes (sprint, throw and order notes, the effort cap), the line about the day, and the medical advice.
-  assert.match(pageStyle, /\.hp-ex-tip \{[^}]*color:var\(--ink\)/);
+  assert.match(system, /\.tip \{[^}]*color:var\(--ink\)/);
   assert.match(system, /\.day-note \{[^}]*color:var\(--ink\)/);
   // Nothing makes one paler, smaller or hidden in some place.
-  for(const [selector, body] of rules(pageStyle + system).filter(([s]) => /\.(?:caution|remark|banner|hp-ex-tip|day-note|hp-advice)\b/.test(s) && !/\.icon$/.test(s))){
+  for(const [selector, body] of rules(system).filter(([s]) => /\.(?:caution|remark|banner|tip|day-note|advice)\b/.test(s) && !/\.icon$/.test(s))){
     assert.doesNotMatch(body.replace(/color:var\(--ink\)|font-size:var\(--text-[sml]\)|display:flex/g, ''), /(?:^|[\s;])color:|font-size:|display:|visibility:|height:0|filter:/, selector);
   }
   // What to do, or not to do, so as not to get hurt or worse.

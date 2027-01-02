@@ -106,8 +106,8 @@ export function deleteAccount(){
           'This deletes your account and all your training data in the cloud. It can\'t be undone.<br><br>' +
           '<b>First, open Breakside on your other devices</b> and wait for Synced. They keep their own copy and stop syncing.<br><br>' +
           'You can also download a backup first, from Backup in You. Google will ask you to sign in again.',
-          [{ label:'Cancel', value:'', cls:'save' }, { label:'Delete account, keep data on this device', value:'keep', cls:'cancel' },
-            { label:'Delete account and data on this device', value:'wipe', cls:'cancel' }]);
+          [{ label:'Cancel', value:'', cls: 'do', out: true }, { label:'Delete account, keep data on this device', value:'keep', cls: 'plain' },
+            { label:'Delete account and data on this device', value:'wipe', cls: 'plain' }]);
         if(!choice || Sync.user !== user) return;
         record = { uid: user.uid, google: googleIdOf(user), wipe: choice === 'wipe' };
         if(!setStep(record, 'signIn')){ host.toast(NO_ROOM + ' ' + NOTHING_DELETED, 'error'); return; }
@@ -260,7 +260,7 @@ export function keepAccount(){
 export async function deleteDeviceData(){
   if(!await host.choose('Delete all data on this device?',
     'This deletes your training history, check-ins, settings and saved copies from this browser. It can\'t be undone. Download a backup first if you might want them again.',
-    [{ label:'Cancel', value:false, cls:'save' }, { label:'Delete everything here', value:true, cls:'cancel' }])) return;
+    [{ label:'Cancel', value:false, cls: 'do', out: true }, { label:'Delete everything here', value:true, cls: 'plain' }])) return;
   // These copies are going anyway, and the record needs room.
   for(const k of Object.keys(localStorage)) if(/^husky__(backup|corrupt)_/.test(k)) localStorage.removeItem(k);
   cleanUp({ wipe: true, deviceOnly: true });

@@ -118,6 +118,7 @@ test('the search finds an exercise by its name, its use or its kind, and says no
   assert.ok(found('hop landing').includes('g19'), 'every word, in any order');
   // Words that players use and the names don't have.
   assert.deepEqual(found('flick'), ['s2']);
+  assert.deepEqual([found('single rdl'), found('db row'), found('z2').sort(), found('cars'), found('sim no sub')], [['o5'], ['o9'], ['b10', 'b4'], ['g4'], ['b22']], 'the names some had before');
   assert.ok(found('core').includes('g9') && found('core').includes('o12'));
   assert.deepEqual(found('volleyball'), []);
   assert.deepEqual(found('shuttle'), []);

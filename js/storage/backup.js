@@ -55,7 +55,7 @@ export async function importBackup(file){
     'This replaces all data on this device' + (syncLinked() ? ' <b>and in your cloud account</b>' : '') +
     ' with the ' + n + ' saved items in the file' + (data.exportedAt ? ' (exported ' + esc(String(data.exportedAt).slice(0,10)) + ')' : '') +
     '. A copy of the current data is kept on this device first.',
-    [{label:'Restore', value:true, cls:'save'}, {label:'Cancel', value:false, cls:'cancel'}]);
+    [{label:'Restore', value:true, cls: 'do'}, {label:'Cancel', value:false, cls: 'plain', out: true}]);
   if(!ok) return;
   if(!stashLocalBackup('pre-import')) exportBackup();
   const before = snapshotLocalData();

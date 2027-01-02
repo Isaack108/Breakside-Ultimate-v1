@@ -65,17 +65,17 @@ function statusText(s, user, linked, deleting){
     error: esc(startOfLine(String(syncError()))) + '. Your data is still saved on this device.'
   }[s] || '';
 }
-export const accountHtml = () => '<div id="hp-sync-card"></div>';
+export const accountHtml = () => '<div id="sync-card"></div>';
 // The whole page for a state. It is worked out from what it is given, so every state can be tested.
 function accountBody({ state: s, user, linked, deleting }){
   const [words, shape] = syncSign(s), text = statusText(s, user, linked, deleting);
   // At most one main button: signing in, or finishing what was interrupted.
-  const main = !user && (s === 'signed-out' || s === 'error') ? accountButton('hp-sync-signin', 'Sign in with Google', 'main') : deleting ? accountButton('hp-delete-finish', 'Finish deleting', 'main') : '';
-  const rest = (deleting ? !user ? accountButton('hp-sync-signout', 'Use without an account', 'plain') : deleting.step === 'account' ? accountButton('hp-delete-keep', 'Keep my account', 'plain') : accountButton('hp-sync-now', 'Check again', 'plain') : '') +
+  const main = !user && (s === 'signed-out' || s === 'error') ? accountButton('sync-signin', 'Sign in with Google', 'main') : deleting ? accountButton('delete-finish', 'Finish deleting', 'main') : '';
+  const rest = (deleting ? !user ? accountButton('sync-signout', 'Use without an account', 'plain') : deleting.step === 'account' ? accountButton('delete-keep', 'Keep my account', 'plain') : accountButton('sync-now', 'Check again', 'plain') : '') +
     // What is on this device may be all that is left.
     (deleting ? accountButton('backup-first', 'Back up first', 'plain') : '') +
-    (user && !deleting ? accountButton('hp-sync-now', 'Sync now') : '') +
-    (!deleting && (user || (linked && s === 'signed-out')) ? accountButton('hp-sync-signout', user ? 'Sign out' : 'Use without an account', 'plain') : '');
+    (user && !deleting ? accountButton('sync-now', 'Sync now') : '') +
+    (!deleting && (user || (linked && s === 'signed-out')) ? accountButton('sync-signout', user ? 'Sign out' : 'Use without an account', 'plain') : '');
   return '<div class="account-now' + (shape === HELP ? ' bad' : '') + '">' + icon(shape, 'l') + '<div><b class="title-s">' + words + '</b>' + (text && '<p>' + text + '</p>') + '</div></div>' +
     (main || rest ? '<div class="acts">' + main + rest + '</div>' : '') +
     (deleting ? '' : leadHtml('sync', (user ? 'Everything you log is on each device where you sign in with this Google account.' : 'With an account, everything you log follows you to your other devices. The app works the same without one.'), 'How syncing works', [
@@ -86,10 +86,10 @@ function accountBody({ state: s, user, linked, deleting }){
     (deleting || (!user && linked) ? '' : '<section class="list"><h3 class="heading">Delete</h3>' +
       (user ? '<p>Deletes your account and all your training data in the cloud. You choose whether to keep the data on this device.</p>'
         : '<p>Deletes all your training data from this device. Without an account there is no other copy unless you downloaded one.</p>') +
-      '<div class="acts">' + accountButton('backup-first', 'Back up first') + (user ? accountButton('hp-delete-account', 'Delete account', 'plain') : accountButton('hp-delete-device', 'Delete this device\'s data', 'plain')) + '</div></section>');
+      '<div class="acts">' + accountButton('backup-first', 'Back up first') + (user ? accountButton('delete-account', 'Delete account', 'plain') : accountButton('delete-device', 'Delete this device\'s data', 'plain')) + '</div></section>');
 }
 export function renderSyncCard(){
-  const el = $('#hp-sync-card');
+  const el = $('#sync-card');
   if(!el) return;
   if(hasClaudeStorage){ el.innerHTML = sandboxed; return; }
   const state = syncState(), refocus = watch(el);
@@ -97,12 +97,12 @@ export function renderSyncCard(){
   refocus();
   wireWhys(el);
   const on = (id, fn)=>{ const b = $('#' + id, el); if(b) b.onclick = fn; };
-  on('hp-sync-signin', ()=> syncSignIn());
-  on('hp-sync-now', ()=>{ syncNow(); toast(syncState() === 'deleting' ? 'Checking…' : 'Syncing…'); });
-  on('hp-sync-signout', ()=> syncSignOut().catch(syncFail));
-  ['hp-delete-account', 'hp-delete-finish'].forEach(id=> on(id, ()=> deleteAccount().catch(syncFail)));
-  on('hp-delete-keep', ()=> keepAccount().catch(e=>{ console.error(e); toast('That needs a connection. Try again when you have signal.', 'warn'); }));
-  on('hp-delete-device', ()=> deleteDeviceData().catch(syncFail));
+  on('sync-signin', ()=> syncSignIn());
+  on('sync-now', ()=>{ syncNow(); toast(syncState() === 'deleting' ? 'Checking…' : 'Syncing…'); });
+  on('sync-signout', ()=> syncSignOut().catch(syncFail));
+  ['delete-account', 'delete-finish'].forEach(id=> on(id, ()=> deleteAccount().catch(syncFail)));
+  on('delete-keep', ()=> keepAccount().catch(e=>{ console.error(e); toast('That needs a connection. Try again when you have signal.', 'warn'); }));
+  on('delete-device', ()=> deleteDeviceData().catch(syncFail));
   on('backup-first', ()=> isSettingUp() ? exportBackup() : openPage('backup'));   // setup has no pages
 }
 
@@ -118,16 +118,16 @@ function savedCopy(){ try { return PRE_SYNC.map(name=>localStorage.getItem(name)
 export function backupHtml(){
   if(hasClaudeStorage) return sandboxed;
   return '<p>' + backupText(syncState(), syncLinked(), lastBackup()) + '</p>' +
-    '<div class="acts">' + accountButton('hp-export', 'Download backup', 'main') + accountButton('hp-import-btn', 'Restore from file', 'plain') + (savedCopy() ? accountButton('hp-stash-dl', 'Download pre-sync copy', 'plain') : '') + '</div>' +
-    '<input type="file" id="hp-import-file" aria-label="Backup file" accept="application/json,.json" hidden>' +
+    '<div class="acts">' + accountButton('export', 'Download backup', 'main') + accountButton('import-btn', 'Restore from file', 'plain') + (savedCopy() ? accountButton('stash-dl', 'Download pre-sync copy', 'plain') : '') + '</div>' +
+    '<input type="file" id="import-file" aria-label="Backup file" accept="application/json,.json" hidden>' +
     '<div class="page-notes">' + remark('The file holds your training history and check-ins, so keep it private.') + '</div>';
 }
 export function wireBackup(el, redraw){
-  const on = (id, fn)=>{ const b = $('#' + id, el); if(b) b.onclick = fn; }, file = $('#hp-import-file', el);
-  on('hp-export', ()=>{ exportBackup(); redraw(); });
-  on('hp-import-btn', ()=> file.click());
+  const on = (id, fn)=>{ const b = $('#' + id, el); if(b) b.onclick = fn; }, file = $('#import-file', el);
+  on('export', ()=>{ exportBackup(); redraw(); });
+  on('import-btn', ()=> file.click());
   if(file) file.onchange = ()=>{ const f = file.files && file.files[0]; if(f) importBackup(f); file.value = ''; };
-  on('hp-stash-dl', ()=>{
+  on('stash-dl', ()=>{
     try { const b = JSON.parse(savedCopy()); downloadJson({ app:'husky-pipeline', version:1, exportedAt:b.savedAt, keys:b.keys }, 'breakside-pre-sync-copy.json'); }
     catch(e){ toast('That saved copy could not be read.', 'error'); }
   });

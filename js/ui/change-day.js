@@ -123,7 +123,7 @@ function offerBack(dateStr, said, was){
   offerUndo(said, async ()=>{
     const undone = await undoDay(dateStr, was, left);
     await rerenderActive();
-    if(undone) $('#hp-said').textContent = 'Undone.'; else toast('This day has changed since, so it stays as it is.', 'warn');
+    if(undone) $('#said').textContent = 'Undone.'; else toast('This day has changed since, so it stays as it is.', 'warn');
   });
 }
 

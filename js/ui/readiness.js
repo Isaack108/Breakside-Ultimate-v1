@@ -11,6 +11,7 @@ import { cautionList, icon, remark } from './icons.js';
 import { openLimitsEditor } from './limits.js';
 import { glideTo, watch } from './motion.js';
 import { rerenderActive, sheetClosed, sheetOpened } from './panels.js';
+import { choose, lower, raise } from './sheet.js';
 import { skipCheckIn } from './status-card.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { openReadinessDate, setOpenReadinessDate } from './view.js';
@@ -43,7 +44,7 @@ export function shortCheckIn(r){
 }
 // Read out after a check-in. When not to train comes first: the day's own words can say that there is easy work.
 export function sayCheckIn(dateStr, readinessScale){
-  $('#hp-said').textContent = ['Checked in.'].concat(checkInAdvice(readinessCache[dateStr])).join(' ') + (changesDay({ readinessScale }) || hasUpperSpot({ readinessScale }) ? ' You get ' + readinessEffectText(readinessScale) + '.' : '');
+  $('#said').textContent = ['Checked in.'].concat(checkInAdvice(readinessCache[dateStr])).join(' ') + (changesDay({ readinessScale }) || hasUpperSpot({ readinessScale }) ? ' You get ' + readinessEffectText(readinessScale) + '.' : '');
 }
 // The form's copy of a check-in: only the fields it still has, and only answers it knows.
 export function readinessState(stored){
@@ -85,9 +86,9 @@ const noteHtml = state => '<label class="field"><span>Notes</span><textarea clas
 export function readinessFormHtml(state, dateStr = todayStr){
   const numbers = watchHtml(state, dateStr);
   return '<div class="fields" data-rf="questions">' + questionsHtml(state) + '</div>' +
-    '<div class="field hp-ex-tip" data-rf="preview" data-part="preview"></div>' +
+    '<div class="field tip" data-rf="preview" data-part="preview"></div>' +
     (dateStr === todayStr ? '<div class="check-in-limits"><button type="button" class="button plain" id="check-in-limits" data-open-limits>' + icon('bandage', 's') + 'Injured or hurting? Set limits</button></div>' : '') +
-    (numbers && '<details class="hp-details"' + (hasWatchNumbers(state) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + startOfLine(numbersName(dateStr)) + ' (optional)</summary><div class="fields">' + numbers + '</div></details>') +
+    (numbers && '<details class="details"' + (hasWatchNumbers(state) ? ' open' : '') + '><summary>' + icon('chevron-right', 's') + startOfLine(numbersName(dateStr)) + ' (optional)</summary><div class="fields">' + numbers + '</div></details>') +
     noteHtml(state);
 }
 export const adviceHtml = r => cautionList(checkInAdvice(r));
@@ -133,7 +134,6 @@ function wireReadinessForm(ctx, state, answered, noted){
   return draw;
 }
 
-export const CLEAR_CHECK_IN = 'Clear this day\'s check-in, with its numbers, notes and how hard it was?';
 const LIMITS_WHY = 'Today\'s check-in is saved. If this may last past today, mark what hurts here and the plan works around it until you clear it. If it\'s only for today, tap Cancel.';
 
 // ---------- saving ----------
@@ -155,7 +155,7 @@ export async function undoCheckIn(dateStr, before){
   if(sheetNow && sheetNow.dateStr === dateStr) sheetNow.undone();
   if(dropLimits) dropLimits();
   await rerenderActive();
-  $('#hp-said').textContent = 'Check-in undone.';
+  $('#said').textContent = 'Check-in undone.';
 }
 let dropLimits = null;    // the limits that the last answers opened, for undoing both
 
@@ -169,14 +169,13 @@ const isOver = dateStr => dateStr === todayStr && toISODate(new Date()) !== toda
 export function dropCheckIn(){ if(sheetNow) sheetNow.drop(); }
 // A first check-in closes with its last answer. One that is changed stays open, and each change is saved at once.
 export function renderReadinessModal(){
-  const modal = $('#hp-readiness-modal'), dateStr = openReadinessDate;
+  const el = $('#check-in-sheet'), dateStr = openReadinessDate;
   if(!dateStr) return;
-  const opener = document.activeElement, stored = readinessCache[dateStr] || {}, first = !stored.logged, state = readinessState(stored), body = $('#hp-readiness-body'), clear = $('#hp-readiness-clear'), cancel = $('#hp-readiness-cancel');
+  const opener = document.activeElement, stored = readinessCache[dateStr] || {}, first = !stored.logged, state = readinessState(stored), body = $('#check-in-body'), clear = $('#check-in-clear'), cancel = $('#check-in-cancel');
   const asked = Object.assign({}, state);
   let saved = Object.assign({}, state), isOpen = true, saving = Promise.resolve();
-  $('#hp-readiness-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
+  $('#check-in-date').textContent = parseISODate(dateStr).toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'});
   body.innerHTML = readinessFormHtml(state, dateStr);
-  body.scrollTop = 0;
 
   // One after the other, each with what is on the screen by then.
   const save = extrasOnly => saving = saving.then(async ()=>{
@@ -188,17 +187,21 @@ export function renderReadinessModal(){
   const hide = ()=>{
     if(!isOpen) return;
     isOpen = false;
-    modal.classList.remove('open'); setOpenReadinessDate(null); sheetNow = null;
+    lower(el); setOpenReadinessDate(null); sheetNow = null;
     if(!first && differ(state, saved, EXTRAS)) save(true);
     focusBack(opener);
   };
   const close = ()=>{ if(!isOpen) return; hide(); sheetClosed(onBack); };
   // Pain or one sore spot today opens the injury limits, unless some are set.
-  const askLimits = ()=>{ if(dateStr === todayStr && opensLimits(saved) && differ(saved, asked, ANSWERS) && !limitsActive() && !$('#hp-limits-modal').classList.contains('open')) dropLimits = openLimitsEditor(LIMITS_WHY); };
+  const askLimits = ()=>{ if(dateStr === todayStr && opensLimits(saved) && differ(saved, asked, ANSWERS) && !limitsActive() && !$('#limits-sheet').classList.contains('open')) dropLimits = openLimitsEditor(LIMITS_WHY); };
   // Every way out asks first: someone who has just said that they are ill or hurt mustn't lose it.
-  const mayGo = () => !isUnfinished() || confirm('Your check-in isn\'t finished, so your answers won\'t be saved. Leave anyway?');
-  const leave = ()=>{ if(mayGo()){ close(); if(!first) askLimits(); } };
-  const onBack = ()=>{ if(!mayGo()){ sheetOpened(onBack); return; } hide(); if(!first) askLimits(); };   // the phone's Back
+  // `goes` runs only if the sheet is still open by then: at midnight one that is for today closes by itself.
+  const mayGo = async goes => { if((!isUnfinished() || await choose('Leave your check-in?', '<p>It isn\'t finished, so your answers won\'t be saved.</p>',
+    [{ label: 'Keep going', value: false, cls: 'do', out: true }, { label: 'Leave without saving', value: true, cls: 'plain' }])) && isOpen) goes(); };
+  const gone = ()=>{ close(); if(!first) askLimits(); };
+  const leave = ()=>mayGo(gone);
+  // The phone's Back has closed it already, unless there is something to ask.
+  const onBack = ()=>{ if(isUnfinished()){ sheetOpened(onBack); leave(); return; } hide(); if(!first) askLimits(); };
   const answered = async ()=>{
     if(!isOpen || nextQuestion(state) || !differ(state, saved, ANSWERS)) return;
     if(isOver(dateStr)){ newDay(); return; }
@@ -216,10 +219,10 @@ export function renderReadinessModal(){
     // One that was the first is gone altogether, so its sheet starts over the next time.
     undone: ()=>{ if(!readinessCache[dateStr].logged){ close(); return; } Object.assign(state, take(readinessState(readinessCache[dateStr]), ANSWERS)); saved = Object.assign({}, saved, take(state, ANSWERS)); redraw(); } };
   clear.style.display = first ? 'none' : '';
-  clear.onclick = async (e)=>{
-    e.stopPropagation();
+  clear.onclick = async ()=>{
     if(isOver(dateStr)){ newDay(); return; }
-    if(!confirm(CLEAR_CHECK_IN)) return;
+    if(!await choose('Clear this check-in?', '<p>Its answers, numbers and note go, and how hard the day was.</p>',
+      [{ label: 'Clear it', value: true, cls: 'plain' }, { label: 'Keep it', value: false, cls: 'do', out: true }]) || !isOpen) return;
     await saving;
     saved = Object.assign({}, state);
     close();
@@ -227,17 +230,13 @@ export function renderReadinessModal(){
     await rerenderActive();
   };
   cancel.textContent = first ? 'Cancel' : 'Done';
-  cancel.onclick = (e)=>{
-    e.stopPropagation();
+  cancel.onclick = e=>{
     ignoreNextTap(e);
-    if(!first){ leave(); return; }
-    if(!mayGo()) return;
-    if(dateStr === todayStr) skipCheckIn();   // a no to checking in, so the dot on the tab goes
-    close();
+    mayGo(()=>{
+      if(first && dateStr === todayStr) skipCheckIn();   // a no to checking in, so the dot on the tab goes
+      gone();
+    });
   };
-  modal.onclick = (e)=>{ if(e.target === modal) leave(); };
-  modal.onkeydown = (e)=>{ if(e.key === 'Escape') leave(); };
-  modal.classList.add('open');
-  $('#hp-readiness-title').focus({ preventScroll:true });
+  raise(el, leave);
   sheetOpened(onBack);
 }

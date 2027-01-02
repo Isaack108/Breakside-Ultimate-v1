@@ -53,7 +53,7 @@ export function wireWeeks(el, weeks, redraw){
   const held = weeks && weeks.held, on = (sel, act)=>$$(sel, el).forEach(b=>{ b.onclick = e=>{ ignoreNextTap(e); return act(b); }; });
   if(!held) return;
   on('[data-weeks-ask]', async ()=>{
-    if(held.why === 'ask'){ const card = $('#hp-away-card'), title = $('#away-title'); if(card) glideTo(card, 'nearest'); if(title) title.focus({ preventScroll: true }); return; }
+    if(held.why === 'ask'){ const card = $('#away-card'), title = $('#away-title'); if(card) glideTo(card, 'nearest'); if(title) title.focus({ preventScroll: true }); return; }
     openFor = held.on;
     await redraw();
     const question = $('#weeks-question');

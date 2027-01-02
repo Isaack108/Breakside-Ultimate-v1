@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="text-scale" content="scale">
 <meta name="theme-color" content="#0B0F10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -33,6 +34,31 @@
   window.showTheme();
 })();
 </script>
+<script>
+// How large the text is. Everything is in rem, which follows the browser's own setting, and in Chrome on Android the phone's
+// too, because of the text-scale tag above. An iPhone's Text Size reaches a web page only through Apple's own font, which is
+// 17 px at the usual size. So the page is sized by that: never under the usual size, and at most twice it.
+(function(){
+  var root = document.documentElement;
+  function sizeText(){
+    if(window.CSS && CSS.supports && CSS.supports('font', '-apple-system-body')){
+      var probe = document.createElement('span');
+      probe.style.font = '-apple-system-body';
+      root.appendChild(probe);
+      var share = parseFloat(getComputedStyle(probe).fontSize) / 17;
+      root.removeChild(probe);
+      root.style.fontSize = share > 1 ? Math.round(100 * Math.min(share, 2)) + '%' : '';
+    }
+    // With so little room, what stands side by side goes one under the other: see "large text" in css/system.css.
+    if(window.innerWidth / parseFloat(getComputedStyle(root).fontSize) < 20) root.dataset.text = 'large';
+    else delete root.dataset.text;
+  }
+  window.addEventListener('resize', sizeText);
+  window.addEventListener('pageshow', sizeText);
+  document.addEventListener('visibilitychange', sizeText);   // it was changed in the phone's settings
+  sizeText();
+})();
+</script>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/system.css">
 <!-- The loading screen's, ahead of everything that can wait behind it -->
@@ -40,7 +66,23 @@
 <link rel="preload" as="image" href="brand/wordmark.svg" fetchpriority="high">
 <link rel="preload" as="image" href="brand/mark-on-light.svg" fetchpriority="high">
 <link rel="preload" as="image" href="brand/wordmark-on-light.svg" fetchpriority="high">
-<!-- Every file in js/ and the icons, so the browser fetches them together. tests/modules.test.js checks the list. -->
+</head>
+<body>
+<div id="app">
+  <!-- The loading screen. It needs no script to show, and liftLoading() in js/ui/motion.js takes it away as soon as there
+       is a screen to use. Every way of failing to start has to take it away too: see the script at the end. -->
+  <div id="loading">
+    <div class="loading-back" aria-hidden="true"><div><svg viewBox="0 0 390 700" preserveAspectRatio="none"><path d="M-10 590C150 600 330 500 402 300C360 540 190 650 -10 630Z"/></svg></div></div>
+    <img class="loading-mark on-dark" fetchpriority="high" src="brand/mark.svg" alt="">
+    <img class="loading-mark on-light" fetchpriority="high" src="brand/mark-on-light.svg" alt="">
+    <img class="loading-name on-dark" fetchpriority="high" src="brand/wordmark.svg" alt="">
+    <img class="loading-name on-light" fetchpriority="high" src="brand/wordmark-on-light.svg" alt="">
+    <p class="sr-only" id="loading-words" role="status">Loading Breakside</p>
+  </div>
+  <!-- Every file in js/ and the icons, so the browser fetches them together. tests/modules.test.js checks the list. In the
+       head they would share a weak signal with the styles, and hold up the loading screen. A template is not read ahead,
+       and a script waits for the styles. -->
+  <template id="ahead">
 <link rel="modulepreload" href="js/app.js">
 <link rel="modulepreload" href="js/data.js">
 <link rel="modulepreload" href="js/engine/build.js">
@@ -137,129 +179,10 @@
 <link rel="modulepreload" href="js/ui/you.js">
 <link rel="modulepreload" href="js/util.js">
 <link rel="modulepreload" href="vendor/tabler/icons.js">
-<style>
-/* Styles of the screens from before the design system (css/tokens.css and css/system.css). Each
-   screen's own pull request replaces its part. The shared parts of these classes are in system.css. */
+  </template>
+  <script>document.head.appendChild(document.getElementById('ahead').content);</script>
 
-#husky-root { min-height:100vh; overflow-x:clip; }
-.mono { font-variant-numeric:tabular-nums; }
-
-/* Opened from the home screen the page runs under the status bar and beside the notch. */
-.hp-wrap { max-width:980px; margin:0 auto; padding:calc(28px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 60px max(20px, env(safe-area-inset-left)); }
-
-/* The kind of day */
-.hp-day-state { display:flex; flex-direction:column; gap:8px; flex:1; min-width:0; }
-.hp-day-state-note { font-size:var(--text-s); line-height:1.5; color:var(--dim); }
-
-.hp-ref-card p b, .hp-sub b, .hp-day-state-note b, #hp-choice-body b { color:var(--ink); }
-
-.hp-ref-card > :is(.caution, .remark) { padding:0 0 10px; }
-
-/* What to do and how hard today: full-strength, like a safety note */
-.hp-ex-tip { font-size:var(--text-s); color:var(--ink); margin-top:4px; line-height:1.5; }
-.hp-swap-hint { font-size:var(--text-s); color:var(--dim); margin-top:5px; line-height:1.5; }
-.hp-load-grid { display:flex; gap:8px; flex-wrap:wrap; }
-.hp-load-prev { font-size:var(--text-s); color:var(--dim); margin-top:2px; }
-.hp-load-prev.logged { color:var(--ink); }
-
-/* Steppers (thumb-friendly numeric entry) */
-.hp-stepper { display:flex; align-items:stretch; gap:6px; }
-.hp-stepper.grow { flex:1 1 130px; }
-.hp-step-btn { width:46px; min-height:46px; border-radius:var(--radius-s); border:0; background:var(--raised); color:var(--ink); font-size:var(--text-l); font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; line-height:1; }
-.hp-step-btn:active { background:var(--accent); color:var(--on-accent); }
-.hp-step-val { flex:1; min-width:56px; min-height:46px; border-radius:var(--radius-s); border:1px solid var(--edge); background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:700; font-size:var(--text-m); }
-.hp-step-val small { font-size:var(--text-s); font-weight:500; color:var(--dim); }
-.hp-step-clear { border:0; background:var(--raised); color:var(--ink); border-radius:var(--radius-s); padding:0 12px; min-height:46px; font-size:var(--text-s); cursor:pointer; white-space:nowrap; }
-.hp-step-clear:active { box-shadow:inset 0 0 0 2px var(--ink); }
-.hp-step-input { width:100%; min-width:0; background:transparent; border:none; outline:none; color:var(--ink); text-align:center; font-weight:700; font-size:var(--text-m); padding:0; min-height:44px; flex:1; }
-/* The unit sits inside the box, so the whole box can be tapped to type */
-.hp-step-input:not(:only-child) { padding-bottom:18px; }
-.hp-step-val small { margin-top:-22px; padding-bottom:4px; pointer-events:none; }
-.hp-step-input::placeholder { color:var(--dim); opacity:1; }
-.hp-step-val:focus-within { border-color:var(--accent); }
-
-.hp-ref-card { padding:18px; margin-bottom:16px; }
-.hp-ref-card h3 { font-weight:700; font-size:var(--text-l); line-height:1.25; margin:0 0 8px; }
-.hp-ref-card p { font-size:var(--text-s); color:var(--dim); line-height:1.6; margin:0 0 10px; }
-.hp-ref-card p .pillar { display:inline; }
-.hp-ref-card p .pillar .icon { margin-right:6px; }
-
-/* Athlete panel */
-.hp-sub { font-size:var(--text-s); color:var(--dim); line-height:1.6; margin-top:10px; }
-.hp-btn-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-/* A part of a card with its own title */
-
-/* Readiness check-in */
-:is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
-.hp-advice { margin:0; padding-left:var(--space-4); }
-.hp-advice li { margin-bottom:var(--space-1); }
-.hp-readiness-note { font-size:var(--text-s); color:var(--dim); margin-top:6px; line-height:1.5; }
-
-/* What today's sheets hold */
-.hp-modal-head { padding:20px 20px 12px; flex-shrink:0; }
-.hp-modal-title { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1.1; }
-.hp-modal-body { padding:0 20px 16px; overflow-y:auto; -webkit-overflow-scrolling:touch; flex:1 1 auto; min-height:0; }
-#hp-choice-body { font-size:var(--text-s); line-height:1.6; color:var(--dim); }
-.hp-modal-foot { padding:14px 20px 18px; flex-shrink:0; border-top:1px solid var(--line); display:flex; gap:8px; flex-wrap:wrap; }
-.hp-modal-foot button { flex:1 1 110px; min-height:48px; }
-
-/* Toasts */
-.hp-toasts { position:fixed; left:50%; transform:translateX(-50%); top:max(12px, env(safe-area-inset-top)); z-index:2000;
-  display:flex; flex-direction:column; gap:8px; width:min(92vw, 440px); pointer-events:none; }
-.hp-toast { display:flex; align-items:flex-start; gap:10px; pointer-events:auto; background:var(--raised); color:var(--ink);
-  border-radius:var(--radius-m); padding:12px 14px; font-size:var(--text-s); line-height:1.5; box-shadow:var(--shadow); animation:drop-in var(--slow) var(--ease); cursor:pointer; }
-.hp-toast.success .icon { color:var(--accent); }
-.hp-toast.error .icon { color:var(--alert); }
-
-.hp-details { margin-bottom:12px; }
-.hp-details summary { cursor:pointer; font-size:var(--text-s); color:var(--dim); min-height:var(--tap); display:flex; align-items:center; gap:6px; list-style:none; }
-.hp-details summary::-webkit-details-marker { display:none; }
-.hp-details[open] > summary .icon { transform:rotate(90deg); }
-
-/* Rest timer */
-.hp-rest-bar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom)); z-index:940;
-  width:min(calc(100vw - 24px), 440px); display:none; align-items:center; gap:10px; background:var(--raised);
-  border-radius:var(--radius-m); padding:10px 10px 10px 14px; box-shadow:var(--shadow); overflow:hidden; }
-.hp-rest-bar { translate:0 200%; pointer-events:none; transition:translate var(--slow) var(--ease), display var(--slow) allow-discrete; }
-.hp-rest-bar.show { display:flex; translate:0 0; pointer-events:auto; }
-@starting-style { .hp-rest-bar.show { translate:0 200%; } }
-/* The disc from above, emptying as you rest */
-.rest-disc { width:44px; height:44px; flex:none; transform:rotate(-90deg); fill:none; }
-.rest-disc .rim { stroke:var(--edge); stroke-width:2; }
-.rest-disc .left { stroke:var(--accent); stroke-width:16; stroke-dasharray:50.27; transition:stroke-dashoffset var(--slow) linear; }
-.rest-disc .groove { stroke:var(--raised); stroke-width:1.5; }
-.hp-rest-bar.done .rest-disc { background:var(--on-accent); border-radius:50%; }
-.hp-rest-bar.done .rest-disc { animation:spring-up var(--glide) var(--spring); }
-.hp-rest-time { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
-.hp-rest-text { flex:1; min-width:0; }
-.hp-rest-label { font-size:var(--text-s); color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.hp-rest-btn { min-width:54px; background:var(--surface); font-size:var(--text-s); }
-.hp-rest-bar.done, .hp-rest-bar.done .hp-rest-label { background:var(--accent); color:var(--on-accent); }
-.hp-rest-bar.done .hp-rest-btn { background:var(--on-accent); color:var(--accent); }
-
-
-@media (max-width: 560px) {
-  .hp-wrap { padding:calc(var(--space-4) + env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(var(--space-5), env(safe-area-inset-left)); }
-  .hp-rest-bar { bottom:calc(76px + env(safe-area-inset-bottom)); }
-}
-/* Seven days across, each still 44 px wide */
-@media (max-width: 359px) {
-}
-</style>
-</head>
-<body>
-<div id="husky-root">
-  <!-- The loading screen. It needs no script to show, and liftLoading() in js/ui/motion.js takes it away as soon as there
-       is a screen to use. Every way of failing to start has to take it away too: see the script at the end. -->
-  <div id="loading">
-    <div class="loading-back" aria-hidden="true"><div><svg viewBox="0 0 390 700" preserveAspectRatio="none"><path d="M-10 590C150 600 330 500 402 300C360 540 190 650 -10 630Z"/></svg></div></div>
-    <img class="loading-mark on-dark" fetchpriority="high" src="brand/mark.svg" alt="">
-    <img class="loading-mark on-light" fetchpriority="high" src="brand/mark-on-light.svg" alt="">
-    <img class="loading-name on-dark" fetchpriority="high" src="brand/wordmark.svg" alt="">
-    <img class="loading-name on-light" fetchpriority="high" src="brand/wordmark-on-light.svg" alt="">
-    <p class="sr-only" id="loading-words" role="status">Loading Breakside</p>
-  </div>
-  <div class="hp-wrap">
+  <div class="wrap">
 
     <header class="top">
       <h1 class="logo">
@@ -279,6 +202,7 @@
       <button type="button" class="tab" data-tab="progress" role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="false" tabindex="-1"><span data-icon="progress" data-size="l"></span>Progress</button>
     </div>
 
+    <main>
     <div class="screen active fades" id="panel-day" role="tabpanel" aria-labelledby="tab-day"></div>
 
     <div class="screen" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
@@ -321,17 +245,18 @@
     </section>
 
     <section class="screen" id="panel-guide" aria-labelledby="guide-title"></section>
+    </main>
   </div>
 
-  <div class="hp-rest-bar" id="hp-rest-bar" role="timer" aria-label="Rest timer">
-    <svg class="rest-disc" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="20"/><circle class="left" id="hp-rest-fill" cx="22" cy="22" r="8"/><circle class="groove" cx="22" cy="22" r="11"/></svg>
-    <div class="hp-rest-text"><div class="hp-rest-time" id="hp-rest-time">0:00</div>
-    <div class="hp-rest-label" id="hp-rest-label"></div></div>
-    <button type="button" class="hp-rest-btn" id="hp-rest-add">+30 s</button>
-    <button type="button" class="hp-rest-btn" id="hp-rest-stop">Stop</button>
+  <div class="rest-bar" id="rest-bar" role="timer" aria-label="Rest timer">
+    <svg class="rest-disc" viewBox="0 0 44 44" aria-hidden="true"><circle class="rim" cx="22" cy="22" r="20"/><circle class="left" id="rest-fill" cx="22" cy="22" r="8"/><circle class="groove" cx="22" cy="22" r="11"/></svg>
+    <div class="rest-text"><div class="rest-time" id="rest-time">0:00</div>
+    <div class="rest-label" id="rest-label"></div></div>
+    <button type="button" class="button" id="rest-add">+30 s</button>
+    <button type="button" class="button" id="rest-stop">Stop</button>
   </div>
-  <div class="hp-toasts" id="hp-toasts" role="status" aria-live="polite"></div>
-  <div class="sr-only" id="hp-said" role="status"></div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="said" role="status"></div>
 
   <div class="sheet" id="exercise-sheet" role="dialog" aria-modal="true" aria-labelledby="exercise-name"><div></div></div>
 
@@ -342,41 +267,37 @@
   <div class="sheet" id="activity-sheet" role="dialog" aria-modal="true" aria-labelledby="activity-title"><div></div></div>
   <div class="sheet" id="week-menu" role="dialog" aria-modal="true" aria-labelledby="week-menu-title"><div></div></div>
 
-  <div class="hp-modal" id="hp-choice-modal" role="dialog" aria-modal="true" aria-labelledby="hp-choice-title">
-    <div class="hp-modal-content">
-      <div class="hp-modal-head"><div class="hp-modal-title" id="hp-choice-title"></div></div>
-      <div class="hp-modal-body" id="hp-choice-body"></div>
-      <div class="hp-modal-foot" id="hp-choice-foot"></div>
-    </div>
-  </div>
-
-  <div class="hp-modal" id="hp-readiness-modal" role="dialog" aria-modal="true" aria-labelledby="hp-readiness-title">
-    <div class="hp-modal-content">
-      <div class="hp-modal-head">
-        <div class="hp-modal-title" id="hp-readiness-title" tabindex="-1">Check-in</div>
-        <div class="hp-readiness-note" id="hp-readiness-date"></div>
-      </div>
-      <div class="hp-modal-body" id="hp-readiness-body"></div>
-      <div class="hp-modal-foot">
-        <button id="hp-readiness-clear" class="cancel">Clear check-in</button>
-        <button id="hp-readiness-cancel" class="cancel" data-way-out>Cancel</button>
+  <div class="sheet" id="check-in-sheet" role="dialog" aria-modal="true" aria-labelledby="check-in-title">
+    <div>
+      <div class="sheet-head"><div><h2 class="title-s" id="check-in-title" tabindex="-1">Check-in</h2><p class="quiet" id="check-in-date"></p></div></div>
+      <div class="sheet-body" id="check-in-body"></div>
+      <div class="sheet-foot">
+        <button type="button" class="button plain" id="check-in-clear">Clear check-in</button>
+        <button type="button" class="button plain" id="check-in-cancel">Cancel</button>
       </div>
     </div>
   </div>
 
   <!-- After the check-in, because it opens over it -->
-  <div class="hp-modal" id="hp-limits-modal" role="dialog" aria-modal="true" aria-labelledby="hp-limits-title">
-    <div class="hp-modal-content">
-      <div class="sheet-head">
-        <div><h2 class="title-s" id="hp-limits-title">Injuries and limits</h2></div>
-      </div>
-      <div class="sheet-body" id="hp-limits-body" tabindex="0"></div>
+  <div class="sheet" id="limits-sheet" role="dialog" aria-modal="true" aria-labelledby="limits-title">
+    <div>
+      <div class="sheet-head"><div><h2 class="title-s" id="limits-title" tabindex="-1">Injuries and limits</h2></div></div>
+      <div class="sheet-body" id="limits-body" tabindex="0"></div>
       <div class="sheet-foot">
         <p id="limits-count" role="status"></p>
-        <button type="button" class="button do" id="hp-limits-save">Save limits</button>
-        <button type="button" class="button plain" id="hp-limits-clear">Clear all</button>
-        <button type="button" class="button plain" id="hp-limits-cancel" data-way-out>Cancel</button>
+        <button type="button" class="button do" id="limits-save">Save limits</button>
+        <button type="button" class="button plain" id="limits-clear">Clear all</button>
+        <button type="button" class="button plain" id="limits-cancel">Cancel</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Last, because sync can ask something over any of them -->
+  <div class="sheet" id="question-sheet" role="dialog" aria-modal="true" aria-labelledby="question-title">
+    <div>
+      <div class="sheet-head"><div><h2 class="title-s" id="question-title" tabindex="-1"></h2></div></div>
+      <div class="sheet-body" id="question-body"></div>
+      <div class="sheet-foot" id="question-foot"></div>
     </div>
   </div>
 </div>
@@ -388,7 +309,7 @@ function moduleLoadFailed(tooOld){
   const loading = document.getElementById('loading'), words = document.getElementById('loading-words'), isFile = location.protocol === 'file:';
   if(!loading || loading.className) return;   // the app runs, or it has been said
   loading.className = 'failed';
-  document.querySelector('.hp-wrap').inert = true;
+  document.querySelector('.wrap').inert = true;
   words.className = '';
   words.innerHTML = isFile
     ? '<b>Breakside cannot run as a file opened directly.</b> It has to be opened from a web address. The README, under "On one computer", shows how to serve it from this folder.'
@@ -402,7 +323,7 @@ function cannotRun(e){ if((e.filename || '').indexOf(location.origin + '/') === 
 window.addEventListener('error', cannotRun);
 window.appRuns = ()=>{
   window.removeEventListener('error', cannotRun);
-  document.querySelector('.hp-wrap').inert = false;
+  document.querySelector('.wrap').inert = false;
 };
 // It waits for nothing: these are only words for someone on a weak signal.
 setTimeout(()=>{
