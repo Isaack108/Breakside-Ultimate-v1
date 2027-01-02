@@ -6,7 +6,7 @@ import { deletionRecord, deleteDeviceData } from '../storage/account.js';
 import { exportBackup, importBackup } from '../storage/backup.js';
 import { hasClaudeStorage, metaGet, metaSet } from '../storage/local.js';
 import { settings, todayStr } from '../storage/state.js';
-import { Sync, syncFail, syncLinked, syncSignIn } from '../storage/sync.js';
+import { Sync, syncFail, syncLinked, syncNow, syncSignIn } from '../storage/sync.js';
 import { equipmentEntry } from '../engine/equipment.js';
 import { chooseGoal } from '../engine/goals.js';
 import { changeEquipment } from '../engine/lifting.js';
@@ -23,7 +23,7 @@ import { icon, levelMark, remark } from './icons.js';
 import { watch } from './motion.js';
 import { clearPlace, goBack, openPage, openStep, setupStep, showTab } from './panels.js';
 import { confirmSeasons } from './season.js';
-import { accountHtml, paintSyncState, renderSyncCard } from './sync-card.js';
+import { accountHtml, NOT_LINKED, paintSyncState, renderSyncCard } from './sync-card.js';
 import { changeGoal, goalAsked, goalChoicesHtml, LIGHT_THROWS } from './training-goal.js';
 import { chooseWatch, watchChoicesHtml } from './watch-names.js';
 import { weekDayHtml } from './week.js';
@@ -122,24 +122,55 @@ const isAnswered = step => plan.said.indexOf(step) >= 0;
 const onTap = (id, fn) => { const b = $('#' + id); if(b) b.onclick = fn; };
 
 // A sign-in that is under way, or has only just brought the page back.
-const isChecking = () => Sync.linking || (syncLinked() ? !!Sync.user && !Sync.loaded : !!plan.signing && (Sync.starting || !!Sync.user));
-function accountLineHtml(){
-  if(hasClaudeStorage) return '';
-  if(isChecking()) return '<p class="quiet" role="status">Checking your account…</p>';
-  if(syncLinked()) return '<p class="quiet" role="status">' + (Sync.user ? 'You are signed in. This account has no training yet.' : 'Your account syncs when you have signal.') + '</p>';
-  return '<button type="button" class="link" id="setup-sign-in">I already have an account</button>';
+let opening = false;   // the sign-in asked for here waits for Firebase to load
+const isChecking = () => Sync.linking || (syncLinked() ? !!Sync.user && !Sync.loaded : !!plan.signing && Sync.starting);
+// The end of Welcome: where the training is saved, or that there is an account. Either way the next tap goes on, signal or not.
+function startWaysHtml(){
+  const restore = '<button type="button" class="link" id="setup-restore">Restore from file</button>', go = setupButton('setup-start-now', 'Get started', 'main');
+  const says = words => '<p role="status">' + words + '</p>', after = '<div class="player-ways">' + restore + '</div>';
+  if(hasClaudeStorage) return go + after;
+  if(opening) return says('Connecting to Google…') + setupButton('setup-start-now', 'Save on this device only') + after;
+  if(isChecking()) return says('Checking your account…') + go + after;
+  if(syncLinked()) return says(Sync.user ? 'You are signed in. This account has no training yet.' : 'Your account syncs when you have signal.') + go + after;
+  // The signal went while the account was being looked at, so nothing goes to it yet.
+  if(Sync.user) return says(NOT_LINKED + ' You can also start now.') + go + setupButton('setup-again', 'Try again') + after;
+  return '<p>An account, made with Google, saves your training in the cloud. You can also make one later, in You.</p>' +
+    setupButton('setup-sign-in', 'Create an account', 'main') + setupButton('setup-start-now', 'Save on this device only') +
+    '<div class="player-ways"><button type="button" class="link" id="setup-have">I already have an account</button>' + restore + '</div>' +
+    '<div class="player-ways"><a class="link" href="privacy.html">What is saved and who can see it</a></div>';
 }
 // The account can change by itself, while Welcome is open.
 export function paintSetupAccount(){
+  if(!plan) return;
+  // An account with nothing in it has just been linked. Its first change from another device must not start the questions again.
+  if(Sync.user && syncLinked() && !Sync.linking && !plan.linked) keep({ linked: true });
   const el = $('#setup-account');
-  if(!el || !plan) return;
-  el.innerHTML = accountLineHtml();
-  onTap('setup-sign-in', async ()=>{
-    keep({ signing: true });
-    await syncSignIn();
+  if(!el) return;
+  const html = startWaysHtml(), at = document.activeElement;
+  // A button that is being tapped stays the same one.
+  if(el.dataset.says === html) return;
+  const refocus = at && el.contains(at) && at.id;
+  el.innerHTML = el.dataset.says = html;
+  if(refocus) ($('#' + refocus) || $('#setup-start-now')).focus({ preventScroll: true });
+  onTap('setup-start-now', e=>giveAnswer(e, ()=>{}));
+  onTap('setup-restore', ()=>$('#setup-file').click());
+  onTap('setup-again', e=>{ ignoreNextTap(e); syncNow(); });
+  // Google's sign-in opens an account or makes one, so both ask for the same.
+  ['setup-sign-in', 'setup-have'].forEach(id=>onTap(id, async e=>{
+    // *Get started* can come under the finger right away.
+    ignoreNextTap(e);
+    opening = true;
+    paintSetupAccount();
+    await syncSignIn(()=>{
+      const wanted = !!plan && stepNow() === 'welcome' && !Sync.user;
+      opening = false;
+      if(wanted) keep({ signing: true });
+      paintSetupAccount();
+      return wanted;
+    });
     if(plan && !Sync.user) keep({ signing: false });
     paintSetupAccount();
-  });
+  }));
 }
 
 const weekNow = () => plan.week || {};
@@ -201,14 +232,11 @@ async function firstWeek(){
 const SETUP_PAGES = {
   welcome: {
     html: ()=> '<div class="setup-open"><img class="on-dark" src="brand/logo.svg" alt="Breakside"><img class="on-light" src="brand/logo-on-light.svg" alt="Breakside">' + setupTitle('Train for ultimate, planned around your games.') +
-      leadLine('A few short questions first. You can change every answer later.') + '</div>' +
-      dockHtml(setupButton('setup-start-now', 'Get started', 'main') + '<div class="player-ways" id="setup-account">' + accountLineHtml() + '</div>' +
-        '<div class="player-ways"><button type="button" class="link" id="setup-restore">Restore from file</button><input type="file" id="setup-file" aria-label="Backup file" accept="application/json,.json" hidden></div>'),
+      leadLine('For players 18 and older. A few short questions first, and you can change every answer later.') + '</div>' +
+      dockHtml('<div id="setup-account"></div><input type="file" id="setup-file" aria-label="Backup file" accept="application/json,.json" hidden>'),
     wire(){
-      onTap('setup-start-now', e=>giveAnswer(e, ()=>{}));
       paintSetupAccount();
       const file = $('#setup-file');
-      onTap('setup-restore', ()=>file.click());
       file.onchange = ()=>{ const f = file.files && file.files[0]; if(f) importBackup(f); file.value = ''; };
     }
   },

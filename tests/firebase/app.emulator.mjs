@@ -418,6 +418,69 @@ test('an empty account changes nothing, and setup goes to it once it is done', a
   const { settings2 } = await until('the answers in the cloud', async () => { const c = await cloudOf(phone.uid); return c.settings2?.setupDone && c; });
   assert.deepEqual([settings2.adult, settings2.name, settings2.setupDone, settings2.foundationStart], [true, 'Sam', MON, MON]);
 });
+// The button itself, and then what an iPhone's home screen app does: Google's page takes the place of this one, and the app opens again.
+test('an account made with Welcome\'s button gets the answers, also when the app was opened again in between', async t => {
+  for(const again of [false, true]){
+    const phone = await openNew(t);
+    if(again){
+      await phone.evaluate(async () => { const { metaGet, metaSet } = await import('/js/storage/local.js'); metaSet('setup', { ...metaGet('setup', null), signing: true }); });
+      await phone.signIn(newPlayer());
+      await phone.page.reload();
+    } else {
+      await googleAnswers(phone, null);
+      await answer(phone, '#setup-sign-in');   // and the wait after it, or the next one is a double tap
+      assert.equal(await question(phone), 'Train for ultimate, planned around your games.', 'a closed window changes nothing');
+      await googleAnswers(phone, newPlayer());
+      await phone.page.click('#setup-sign-in');
+    }
+    await phone.page.waitForFunction(() => /no training yet/.test(document.querySelector('#setup-account')?.textContent));
+    assert.equal(await phone.page.locator('#setup-sign-in').count(), 0);
+    await answer(phone, '#setup-start-now', '#setup-adult');
+    await phone.page.fill('#setup-name', 'Sam');
+    await answer(phone, '#setup-next');
+    const uid = await phone.evaluate(async () => (await import('/js/storage/sync.js')).Sync.user.uid);
+    await until('the name in the cloud', async () => (await cloudOf(uid)).settings2?.name === 'Sam');
+  }
+});
+test('a sign-in that waits for Firebase says so, and is dropped once the player has gone on', async t => {
+  const phone = await newDevice(t, { setup: true }), held = [];
+  await phone.context.route('**/vendor/firebase/firebase-auth.js', route => { held.push(route); });
+  await phone.open(MON, { wait: false });
+  await phone.page.waitForSelector('#setup-sign-in');
+  await until('Firebase to be asked for', async () => held.length);
+  await phone.page.click('#setup-sign-in');
+  assert.equal(await phone.page.textContent('#setup-account [role="status"]'), 'Connecting to Google…');
+  await phone.page.waitForTimeout(700);
+  await answer(phone, '#setup-start-now');
+  const opened = []; phone.context.on('page', p => opened.push(p));
+  const before = await phone.page.locator('.toast').count();
+  await phone.context.unroute('**/vendor/firebase/firebase-auth.js');
+  for(const route of held) await route.continue();
+  await until('Firebase', async () => phone.evaluate(async () => !!(await import('/js/storage/sync.js')).Sync.auth));
+  await phone.page.waitForTimeout(1500);
+  assert.equal(await question(phone), 'Are you 18 or older?');
+  assert.deepEqual([opened.length, await phone.page.locator('.toast').count()], [0, before]);
+});
+test('a connection that leads nowhere is not a sync error, and says what to do', async t => {
+  const phone = await openNew(t);
+  await googleAnswers(phone, null);
+  await phone.evaluate(async () => { const { Sync } = await import('/js/storage/sync.js'); Sync.fb.auth = { ...Sync.fb.auth, signInWithPopup: async () => { throw Object.assign(new Error('Firebase: Error (auth/internal-error).'), { code: 'auth/internal-error' }); } }; });
+  await phone.page.click('#setup-sign-in');
+  await phone.page.waitForSelector('.toast:has-text("Check your connection and try again")');
+  assert.doesNotMatch(await phone.labelNow(), /error/i);
+  assert.equal(await phone.page.locator('#setup-sign-in').count(), 1);
+});
+test('a first sign-in from Welcome that loses signal says so, and can be tried again', async t => {
+  const phone = await openNew(t);
+  await googleAnswers(phone, newPlayer());
+  await phone.context.route('http://127.0.0.1:8085/**', route => route.abort());
+  await phone.page.click('#setup-sign-in');
+  await phone.page.waitForSelector('#setup-again', { timeout: 60000 });
+  assert.equal(await phone.page.locator('#setup-start-now').count(), 1, 'it never has to wait');
+  await phone.context.unroute('http://127.0.0.1:8085/**');
+  await phone.page.click('#setup-again');
+  await phone.page.waitForFunction(() => /no training yet/.test(document.querySelector('#setup-account')?.textContent));
+});
 
 test('a first sign-in that loses signal does not treat the account as empty', async t => {
   const player = newPlayer();

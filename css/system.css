@@ -740,7 +740,13 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .setup-page > p { line-height:1.5; }
 .setup-page > .dock { margin-top:auto; }
 /* As large as the main button it turns into */
-.setup-page > .dock > .button { width:100%; min-height:60px; font-size:var(--text-l); }
+.setup-page > .dock .button { width:100%; min-height:60px; font-size:var(--text-l); }
+/* Where the training is saved: two ways on, and the smaller ones under them */
+#setup-account p { margin-bottom:var(--space-4); font-size:var(--text-m); line-height:1.5; text-align:left; }
+#setup-account .button + .button { margin-top:var(--space-3); }
+#setup-account .player-ways { flex-wrap:wrap; gap:0 var(--space-6); }
+#setup-account .player-ways + .player-ways { margin-top:0; }
+#setup-account a.link { color:var(--dim); }
 .setup-page > .setup-note { margin-top:var(--space-5); color:var(--dim); }
 .setup-page > .link { align-self:flex-start; }
 .setup-page > .list { margin-top:var(--space-7); }
@@ -787,6 +793,15 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .weeks { display:flow-root; margin-top:var(--space-6); padding-top:var(--space-5); border-top:1px solid var(--line); }
 .weeks-count { display:flex; align-items:flex-end; gap:var(--space-3); }
 .weeks-number, .weeks-held { font-family:var(--font-display); font-weight:900; font-size:var(--display-l); line-height:0.8; }
+/* The flame round the number, in the number's own size: `--up` is how far it rises above it, and the line makes room for that */
+[data-fire] { position:relative; isolation:isolate; margin-top:var(--up); padding:0 0.22em; }
+[data-fire="1"] { --up:0.24em; }
+[data-fire="2"] { --up:0.4em; }
+[data-fire="3"] { --up:0.56em; }
+[data-fire="4"] { --up:0.72em; }
+[data-fire="5"] { --up:0.88em; }
+.flames { position:absolute; left:0; bottom:-0.1em; z-index:-1; width:100%; height:calc(0.85em + var(--up)); overflow:visible; fill:var(--accent); }
+.flames path + path { fill:var(--band); }
 .weeks-held { display:block; margin-top:var(--space-2); font-size:var(--display-m); }
 .weeks-words { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:0.95; }
 .weeks-count > .round { flex:none; align-self:center; margin:0 calc(-1 * var(--space-3)) 0 auto; }
@@ -811,6 +826,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 #panel-progress > .weeks { margin-top:0; padding-top:var(--space-2); border-top:0; }
 #panel-progress .weeks-number { font-size:var(--display-xl); line-height:0.75; }
 #panel-progress .weeks-words { font-size:var(--display-m); line-height:0.9; }
+/* With its flame, beside the words and the info button */
+#panel-progress .weeks-number[data-fire] { font-size:var(--display-fire); }
 @media (max-width:359px) { #panel-progress .weeks-words { font-size:var(--display-s); } }
 #panel-progress .week-dots { margin-top:var(--space-7); }
 /* A line over time is the disc's flight, and the disc is at its latest point */
@@ -871,6 +888,12 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .account-now.bad > .icon { color:var(--alert); }
 .account-now > div { min-width:0; }
 .account-now .title-s { display:block; }
+/* At the top of You, while nothing is in the cloud */
+.only-here { margin-top:var(--space-4); padding-bottom:var(--space-6); border-bottom:1px solid var(--line); }
+.only-here .heading { display:flex; align-items:center; gap:var(--space-2); margin:0; }
+.only-here .heading > .icon { flex:none; color:var(--accent); }
+.only-here p { margin:var(--space-2) 0 var(--space-4); line-height:1.5; }
+.only-here .button { width:100%; }
 .account-now p { margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; overflow-wrap:anywhere; }
 #sync-card > .page-lead { margin-top:var(--space-6); font-size:var(--text-s); line-height:1.5; }
 #panel-you > .fields > p, #panel-you > .page-lead { font-size:var(--text-m); }
@@ -1013,6 +1036,22 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .week-done .day-end-number { --giant:min(110vw, 60vh); font-size:var(--giant); }
 .week-done .day-end-number.two { --giant:min(82vw, 60vh); }
 .week-done .day-end-number.three { --giant:min(55vw, 60vh); }
+/* On the teal it is a dark flame, and the number is what glows */
+.week-done .flames, .week-done .flames path + path { fill:var(--on-accent); }
+.week-done [data-fire] { align-self:flex-start; margin-bottom:0.05em; color:var(--accent); }
+.week-done .day-end-number[data-fire] { --giant:min(88vw, 52vh - 150px); }
+.week-done .day-end-number.two[data-fire] { --giant:min(64vw, 52vh - 150px); }
+.week-done .day-end-number.three[data-fire] { --giant:min(47vw, 52vh - 150px); }
+/* A phone on its side: the words stand beside the number */
+@media (max-height:480px) {
+  .finish.week-done { display:grid; grid-template-columns:auto 1fr; grid-template-rows:1fr auto; column-gap:var(--space-5); }
+  .week-mark { display:none; }
+  .week-done .day-end-number { grid-row:1 / 3; align-self:end; }
+  .week-done .day-end-number[data-fire], .week-done .day-end-number.two[data-fire], .week-done .day-end-number.three[data-fire] { --giant:40vh; align-self:end; }
+  .week-done .day-end-words { align-self:end; }
+}
+.week-done .day-end-disc { z-index:1; }
+.week-done .day-end-disc i { box-shadow:inset 0 0 0 6px var(--accent-deep), 0 0 0 6px var(--accent); }
 .week-done p { position:relative; margin:0; font-weight:600; font-size:var(--text-l); }
 /* Strips and little discs, in the block's own colors. The pillars' would look like they mean something */
 .confetti { position:fixed; top:0; left:0; z-index:2001; overflow:hidden; pointer-events:none; }
@@ -1055,6 +1094,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
   /* The disc stays beside the day's name, smaller. Its path would only show as loose dots between the words */
   & .flight-disc { width:48px; height:63px; }
   & .flight > .flight-curve { display:none; }
+  & #panel-progress .weeks-words { font-size:var(--display-s); }
   & .month-grid > .quiet { font-size:var(--text-across-s); }
   & .player-ways { flex-wrap:wrap; gap:0 var(--space-6); }
   & .player-ways .link { font-size:var(--text-s); }
@@ -1080,6 +1120,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 @keyframes drop-in { from { transform:translateY(-200%); } to { transform:none; } }
 @keyframes slide-in { from { opacity:0; transform:translateX(32px); } to { opacity:1; transform:none; } }
 @keyframes spring-up { from { transform:scale(0.2); } to { transform:scale(1); } }
+@keyframes flare { from { transform:scaleY(0); } to { transform:none; } }
+@keyframes catch { from { color:var(--on-accent); } to { color:var(--accent); } }
 @keyframes ring-out { from { box-shadow:0 0 0 0 var(--accent); } to { box-shadow:0 0 0 10px transparent; } }
 @keyframes light-up { 0% { opacity:0; } 12% { opacity:1; } 45% { opacity:1; } 100% { opacity:0; } }
 @keyframes fill { from { clip-path:circle(0 at var(--x) var(--y)); } to { clip-path:circle(150% at var(--x) var(--y)); } }
@@ -1106,4 +1148,9 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .flash { position:fixed; inset:0; z-index:2000; background:var(--accent); pointer-events:none; animation:light-up var(--flight) linear both; }
 /* The old background, going from a page that has just taken on other colors */
 .veil { position:fixed; inset:0; z-index:2000; pointer-events:none; animation:fade-out var(--slow) var(--ease) both; }
+/* The flame shoots up once the number is there, but not for someone who is ill or hurt */
+.flames { transform-origin:50% 100%; }
+.arriving .weeks:not(.calm) .flames { animation:flare var(--glide) var(--spring); }
+.week-done .flames { animation:flare var(--glide) var(--spring) var(--glide) backwards; }
+.week-done .flames + span { animation:catch var(--glide) var(--ease) var(--glide) backwards; }
 .arriving polyline { stroke-dasharray:1; animation:draw var(--glide) var(--ease); }

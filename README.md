@@ -192,7 +192,11 @@ app adapt instead of just displaying a fixed plan.
 
 ## The first time
 
-One question a screen, and a tap on an answer moves on. It takes about two minutes, without an account or a signal.
+One question a screen, and a tap on an answer moves on. It takes about two minutes, and works without an account or a signal.
+
+The first screen asks where your training is saved. **Create an account** signs you in with Google and keeps a copy in
+the cloud, so you don't lose it with your phone. **Save on this device only** starts without one. You can make an account later, at the
+top of *You*.
 
 1. **Are you 18 or older?** The training is made for adults, so *No* stops here.
 2. **What should we call you?** Skip it if you like.
@@ -250,7 +254,7 @@ the order to do them, one line each. Work that goes together is one part, such a
 - **Change today,** the last row of the card, asks what's different today: no gym or no field, something hurts, time away, the kind of day, or other work instead. Beside it is what you have set, such as "Dumbbells only". It also has **Mark all done**, for a day you did without the app. See [Day controls](#day-controls).
 - **Tomorrow** shows what kind of day comes next, which pillars are in it and how long it takes.
 - **Weeks on plan** counts the weeks in a row you followed your plan, with this week filling in under it.
-  See [Weeks on plan](#weeks-on-plan).
+  The number catches fire at 2 weeks. See [Weeks on plan](#weeks-on-plan).
 
 The tap that finishes the day fills the screen for a moment: the disc lands, and the number of
 exercises you did is as large as it goes. Then it becomes the block at the top of Today, under a title such as
@@ -276,6 +280,9 @@ in [Plan](#your-week).
 
 A week is on plan when you do about three-quarters of its work, or miss no more than one training day.
 It counts as soon as nothing is left to do in it. Extra work adds nothing.
+
+From 2 weeks in a row the number catches fire, and the flame grows every 2 weeks, up to 10. Being ill or hurt never puts it out, once the
+app knows.
 
 Rest days, Easy days, days off and tournaments never count against it. Nor do days you were ill, hurt or away, once the
 app knows: check in, or say so in **Change today**.
@@ -376,6 +383,8 @@ bring it back there too.
 the settings it is about.
 
 *Back* at the top closes a page, and so does your phone's own Back.
+
+**Without an account,** the top of *You* says that your training is saved on this device only, with a button to make one.
 
 **The cloud at the top** shows where your data is saved. Tap it for your account and sync.
 
@@ -1106,7 +1115,7 @@ Strava or a watch.
 
 # Cloud sync (use it on several devices)
 
-Optional and free. Tap the cloud at the top, or the circle and then **Account and sync**. Choose **Sign in with Google** on
+Optional and free. Tap the cloud at the top, or the circle and then **Account and sync**. Or use **Create an account** in setup or at the top of *You*. Choose **Sign in with Google** on
 each device, with the same account. There is nothing to set up or paste. Every
 check-off, check-in and setting then follows you.
 

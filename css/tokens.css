@@ -69,6 +69,7 @@
   --display-l: min(4.25rem, 21vw);    /* 68 px: the title of the day */
   --display-xl: 128px;                /* the one number of a finished day, as large as it gets */
 
+  --display-fire: min(8rem, 28vw);    /* the weeks on plan in Progress, which share the line with their flame */
   --display-giant: 165vw; /* the same number across the whole screen: two digits get half of it */
 
   --space-1: 4px;

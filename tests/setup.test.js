@@ -62,6 +62,51 @@ test('a player with nothing missing is asked nothing, and setup is never asked t
   assert.equal(planNow(await open({}, { storage: fresh.storage, now: '2026-06-01T09:00' })), null);
 });
 
+// ---------- Welcome: where the training is saved ----------
+const ways = (app, { linked = false, plan = {}, ...sync } = {}) => {
+  app.run("metaSet('linkedUid', " + (linked ? "'a'" : 'null') + ')', 'metaSet');
+  app.run('keep(' + JSON.stringify({ signing: false, ...plan }) + ')', 'isSettingUp');
+  app.run('Object.assign(Sync, ' + JSON.stringify({ user: null, loaded: null, linking: false, starting: false, ...sync }) + ')', 'syncLinked');
+  const html = app.run('startWaysHtml()', 'startWaysHtml');
+  return { ids: Array.from(html.matchAll(/id="([\w-]+)"/g), m => m[1]), mains: (html.match(/class="button main"/g) || []).length, says: html.replace(/<[^>]+>/g, ' ') };
+};
+test('Welcome offers an account first and this device second, and always a way to start', async () => {
+  const app = await open(), user = { email: 'a@example.com' };
+  const fresh = ways(app);
+  assert.deepEqual(fresh.ids, ['setup-sign-in', 'setup-start-now', 'setup-have', 'setup-restore']);
+  assert.match(fresh.says, /saves your training in the cloud.*Create an account .*Save on this device only .*What is saved and who can see it/s);
+  const all = ['setup-start-now', 'setup-restore'];
+  for(const [about, state, ids, words] of [
+    ['opening Google\'s page', { plan: { signing: true }, starting: true }, all, /Checking your account…/],
+    ['looking at what the account has', { user, linking: true }, all, /Checking your account…/],
+    ['its history is on the way', { user, linked: true }, all, /Checking your account…/],
+    ['an empty account', { user, linked: true, loaded: 'server' }, all, /You are signed in\. This account has no training yet\./],
+    ['no signal, with an account', { linked: true }, all, /Your account syncs when you have signal\./],
+    ['the signal went while it was being looked at', { user, plan: { signing: true } }, ['setup-start-now', 'setup-again', 'setup-restore'], /nothing is saved there yet/],
+  ]){
+    const now = ways(app, state);
+    assert.deepEqual(now.ids, ids, about);
+    assert.match(now.says, words, about);
+    assert.equal(now.mains, 1, about);
+    assert.doesNotMatch(now.says, /on this device only|Create an account|made with Google/, about);
+  }
+});
+test('Welcome says who it is for before it offers an account', async () => {
+  const app = await open();
+  assert.match(app.run('SETUP_PAGES.welcome.html()', 'startWaysHtml'), /For players 18 and older\./);
+});
+test('an account linked on Welcome doesn\'t start the questions again when another device sends something', async () => {
+  const user = JSON.stringify({ email: 'a@example.com' });
+  for(const late of [false, true]){   // also when it was still being checked as the player went on
+    const app = await open(), link = () => { app.run("metaSet('linkedUid', 'a')", 'metaSet'); app.run('Object.assign(Sync, { user: ' + user + ', linking: false })', 'syncLinked'); app.call('paintSetupAccount'); };
+    if(late) await answerUntil(app, 'name');
+    link();
+    await answerUntil(app, 'goal');
+    await app.call('setupAgain');
+    assert.equal(at(app), 'goal', String(late));
+  }
+});
+
 // ---------- the answers ----------
 test('each answer is saved at once, and where the player is comes back after closing', async () => {
   const app = await open(), storage = app.storage;

@@ -6,6 +6,19 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### An account from the start, and a streak that burns
+
+Decided 2027-01-02, in Phase 4's twenty-seventh pull request ([plan](plans/phase-4-account-and-fire.md)). The owner asked for all three: the account question at the start of setup, the warning at the top of *You*, and the fire. The rest is our judgment.
+
+- **Welcome offers an account first, and saving on this device second.** Both are one tap. Without a signal the first says so and the second works: the app never needs an account.
+- **The question comes before age,** because the owner wanted it at the start. So the screen says first that Breakside is for players 18 and older, and the page after *No* lets someone who has just made an account delete it.
+- **After Google's page the player still taps *Get started*.** It shows that it worked. An iPhone's installed app is opened again by Google's page, and would otherwise be a question further by itself.
+- **The warning in *You* can't be dismissed.** It says what is at risk and no more: a downloaded backup is safe. The cloud at the top of the tabs stays quiet, and the triangle stays for safety.
+- **Nobody with an account reads that they are signed out before Firebase has said so.** On a weak signal that takes a while. A sign-in that lost its signal halfway says that nothing is in the account yet, with *Try again*. If Firebase takes a while to load, the button says *Connecting…*, and Google's page doesn't open for someone who has gone on meanwhile. Welcome used to say *Checking your account…* until the app was closed.
+- **The number burns from the second week, and higher every two weeks up to ten.** We read the owner's "when you go for more 2 weeks and so on" that way.
+- **It never goes out for a day that is ill or hurt.** That would be a reason to hide one from the check-in. On those days it doesn't shoot up in Progress either. A streak of 0 or 1, or on hold, has no flame, and nothing smolders.
+- **It moves once and then stands still,** in Progress and when a week is celebrated, as nothing in the app repeats.
+
 ### Text follows the phone's size, and nothing is left of the old design
 
 Decided 2027-01-02, in Phase 4's twenty-sixth pull request ([plan](plans/phase-4-cleanup.md)). Our judgment. The owner approved it on 2027-01-02.
@@ -433,7 +446,7 @@ Decided 2026-12-27, in Phase 4's fifth pull request ([plan](plans/phase-4-three-
 - ***You* is a list that shows each setting as it is now.** A row opens a page. The screen map has rows for a name, watch, theme and sounds, which come when there is something behind them.
 - **The phone's Back closes a page, not the app.** It closes a sheet over that page first. Over a tab, the exercise sheet and the limits close with it as well. The other sheets there still close only from their buttons, until their own pull requests.
 - **Each open page is one entry in the browser's history,** with no address of its own. After a reload the page opens again, so Back always does something.
-- **The sync icon has four shapes,** so its color is never the only sign. A crossed-out cloud, for data on one device only, is quiet: using no account is fine. Something the player has to do had a triangle, and since 2026-12-30 has a [circle with an exclamation mark](#instructions-stay-in-sight-and-explanations-are-a-tap-away).
+- **The sync icon has four shapes,** so its color is never the only sign. A crossed-out cloud, for data on one device only, is quiet: using no account is fine. Since 2027-01-02 [the top of *You* says more](#an-account-from-the-start-and-a-streak-that-burns). Something the player has to do had a triangle, and since 2026-12-30 has a [circle with an exclamation mark](#instructions-stay-in-sight-and-explanations-are-a-tap-away).
 - **Effort is reps left, not RPE.** It is the same scale: RPE counts reps left from 10. Carries and medicine-ball throws have no reps to stop short of, so theirs is "out of 10". The planner keeps its RPE labels.
 - **When something lowers the effort, only the lower one shows.** Showing both let a player pick the harder one. The day's list used to leave it out after a low check-in.
 - **"Deload" is "lighter week" and "taper" is "resting up".** Weeks that are light for another reason got other words, so one name means one thing. A *Lighter day* is still from a check-in, and the guide says how they differ.

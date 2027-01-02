@@ -144,6 +144,13 @@ const synced = (state, ...then) => steps(page => page.evaluate(async state => {
 }, state), ...then);
 const PERSON = { displayName: 'Alexandria', email: 'alexandria.montgomery-featherstone@example-university.edu' };
 
+// Welcome, by how far an account is.
+const welcome = (meta, state) => page => page.evaluate(async ([meta, state]) => {
+  const { Sync } = await import('./js/storage/sync.js'), { metaSet } = await import('./js/storage/local.js'), { paintSetupAccount } = await import('./js/ui/setup.js');
+  Object.entries(meta).forEach(([key, value]) => metaSet(key, value));
+  Object.assign(Sync, { available: true }, state);
+  paintSetupAccount();
+}, [meta, state]);
 // The session player. `done` taps its button and answers, `n` times. `jumpTo` goes to a page through the whole workout.
 const start = steps(tap('#day-main'), page => page.waitForSelector('#player-done'), settled);
 const done = (n = 1) => async page => { for(let i = 0; i < n; i++){ await tap('#player-done')(page); await settled(page); } };
@@ -200,6 +207,9 @@ const SCREENS = [
   { name: 'loading-failed', start: 'fails' },
   { name: 'loading-error', start: 'breaks' },
   { name: 'setup-welcome', setup: true },
+  { name: 'setup-welcome-signed-in', setup: true, go: welcome({ linkedUid: 'a' }, { user: PERSON, loaded: 'server' }) },
+  { name: 'setup-welcome-checking', setup: true, go: welcome({ linkedUid: null }, { linking: true }) },
+  { name: 'setup-welcome-no-signal', setup: true, go: welcome({ linkedUid: null }, { user: PERSON }) },
   { name: 'setup-age', ...setup('age', {}, { adult: undefined, name: undefined }) },
   { name: 'setup-under-18', ...setup('age', {}, { adult: undefined, name: undefined }), go: tap('#setup-under') },
   { name: 'setup-name-empty', ...setup('name', {}, { name: undefined }) },
@@ -299,6 +309,8 @@ const SCREENS = [
   { name: 'finish-long', sheet: true, ...LONG, go: celebration },
   { name: 'today-all-done', go: markAll },
   { name: 'weeks', seed: streak('2026-01-26') },
+  { name: 'weeks-two', seed: streak('2026-02-23') },
+  { name: 'weeks-ten', seed: streak('2025-12-29') },
   { name: 'weeks-first', seed: { progressionStart: '2026-03-10' } },
   { name: 'weeks-asked', seed: streak('2026-01-26', '2026-03-03') },
   { name: 'weeks-held', seed: streak('2026-01-26', '2026-03-05', { compliance: { ...trained('2026-01-26', '2026-03-10', '2026-03-04'), ...trained('2026-03-10', '2026-03-11') } }) },
@@ -307,6 +319,7 @@ const SCREENS = [
   { name: 'weeks-done', seed: streak('2026-01-26', undefined, LAST_DAY), go: markAll },
   { name: 'weeks-celebration', sheet: true, seed: streak('2026-01-26', undefined, LAST_DAY), go: weekDone },
   { name: 'weeks-celebration-first', sheet: true, seed: streak('2026-03-09', undefined, LAST_DAY), go: weekDone },
+  { name: 'weeks-celebration-two', sheet: true, seed: streak('2026-03-02', undefined, LAST_DAY), go: weekDone },
   { name: 'weeks-celebration-long', sheet: true, seed: streak('2025-02-03', undefined, LAST_DAY), go: weekDone },
   { name: 'weeks-long', seed: streak('2025-02-03') },
   { name: 'sheet-weeks', sheet: true, seed: streak('2026-01-26', undefined, { [LAST_BACKUP]: BACKED_UP }), go: tap('[data-why="weeks"]') },
@@ -470,6 +483,8 @@ const SCREENS = [
   { name: 'sync-going', go: synced({ available: true, user: PERSON, loaded: 'cache' }) },
   { name: 'sync-error', go: synced({ available: true, user: PERSON, loaded: 'server', refused: 'the server turned down the last save' }) },
   { name: 'you-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, tap('#you-button')) },
+  { name: 'you-signed-out', go: synced({ available: true, user: null, auth: {} }, tap('#you-button')) },
+  { name: 'you-not-linked', go: steps(synced({ available: true, user: PERSON }), page => page.evaluate(async () => (await import('./js/storage/local.js')).metaSet('linkedUid', null)), tap('#you-button')) },
   { name: 'you-sync-signed-in', go: synced({ available: true, user: PERSON, loaded: 'server' }, you('sync')) },
   { name: 'you-sync-signed-out', go: synced({ available: true, user: null }, you('sync')) },
   { name: 'you-library', go: you('library') },
