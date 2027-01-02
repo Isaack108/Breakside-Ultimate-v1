@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### Text follows the phone's size, and nothing is left of the old design
 
-Decided 2027-01-02, in Phase 4's twenty-sixth pull request ([plan](plans/phase-4-cleanup.md)). Our judgment. **The owner hasn't approved it yet.**
+Decided 2027-01-02, in Phase 4's twenty-sixth pull request ([plan](plans/phase-4-cleanup.md)). Our judgment. The owner approved it on 2027-01-02.
 
 - **Text follows the phone's own size, up to twice the usual.** There is no setting for it in *You*: players who need larger text have set their phone to it already. On an iPhone a web page gets it only through Apple's own font (17 px is the usual), so a script in the page's head measures that. Under the usual size the app stays as it is, because 13 px is small enough.
 - **Titles and big numbers stop at a share of the screen's width.** They are large already, and twice that would cut a word in half.
