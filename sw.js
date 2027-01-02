@@ -15,6 +15,9 @@ const HASHES = {};
 const FILES = [
   'breakside.html',
   'privacy.html',
+  'alert-trial.html',
+  'alert-trial-sw.js',
+  'alert-trial-manifest.json',
   'manifest.json',
   'brand/logo.svg',
   'brand/logo-on-light.svg',

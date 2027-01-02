@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Only for the timer alert trial, which is never merged. See docs/plans/phase-5-alert-trial.md. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="Alert trial">
+<title>Alert trial</title>
+<link rel="manifest" href="alert-trial-manifest.json">
+<link rel="icon" href="brand/tab-icon-32.png">
+<link rel="apple-touch-icon" href="brand/app-icon-180.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/system.css">
+<style>
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-text, sans-serif); }
+  main { max-width:30rem; margin:0 auto; padding:calc(var(--space-6, 2rem) + env(safe-area-inset-top)) var(--space-4) var(--space-6, 2rem); display:grid; gap:var(--space-4); }
+  section { display:grid; gap:var(--space-3); }
+  p, h1, h2, ol { margin:0; } ol { padding-left:1.4em; } [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Alert trial</h1>
+  <p id="say" role="status"></p>
+
+  <section id="home" hidden>
+    <h2>Add this page to your Home Screen</h2>
+    <p>An iPhone allows alerts only from there.</p>
+    <ol><li>Open this page in Safari, if it isn't already.</li><li>Tap Share (it may be behind the <b>…</b> button), then <b>Add to Home Screen</b>. Leave <b>Open as Web App</b> on, and tap <b>Add</b>.</li><li>Open <b>Alert trial</b> from the Home Screen.</li></ol>
+  </section>
+
+  <section id="start" hidden>
+    <h2>Turn alerts on</h2>
+    <p>Tap the button, then <b>Allow</b>.</p>
+    <button type="button" class="button main" id="on">Turn alerts on</button>
+  </section>
+
+  <section id="ready" hidden>
+    <h2>Send Claude this phone's code</h2>
+    <p>Paste it in the chat, once for each phone. It can only send alerts to this page on this phone.</p>
+    <button type="button" class="button main" id="code">Copy code</button>
+  </section>
+
+  <section id="results" hidden>
+    <h2>What reached this phone</h2>
+    <p>A test where nothing came isn't listed. Also tell Claude how many you saw, heard or felt.</p>
+    <div id="rounds"></div>
+    <div class="acts"><button type="button" class="button" id="copy">Copy results</button></div>
+  </section>
+
+  <section id="sound">
+    <h2>Beep without a signal</h2>
+    <p>For test 8 only. Stop your music, tap the button and lock the phone right away. It should beep after 90 seconds.</p>
+    <div class="acts"><button type="button" class="button" id="beep">Start 90 seconds</button></div>
+    <p id="beep-said" role="status"></p>
+  </section>
+
+  <section id="end" hidden>
+    <div class="acts"><button type="button" class="button" id="off">Turn alerts off</button></div>
+  </section>
+
+  <textarea id="by-hand" readonly hidden rows="6" aria-label="Copy this text by hand"></textarea>
+</main>
+<script>
+const $ = id => document.getElementById(id), say = words => { $('say').textContent = words; };
+const iPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const phone = iPhone ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'other';
+const base64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+// The same store that alert-trial-sw.js writes to.
+function store(mode, run){
+  return new Promise((done, failed) => {
+    const open = indexedDB.open('alert-trial', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('kept');
+    open.onerror = () => failed(open.error);
+    open.onsuccess = () => {
+      const db = open.result, work = db.transaction('kept', mode), asked = run(work.objectStore('kept'));
+      work.oncomplete = () => { db.close(); done(asked.result); };
+      work.onabort = () => { db.close(); failed(work.error); };
+    };
+  });
+}
+const keep = (key, value) => store('readwrite', kept => kept.put(value, key)), kept = key => store('readonly', k => k.get(key));
+const alerts = () => store('readonly', k => k.getAll(IDBKeyRange.bound('alert ', 'alert ~')));
+
+// How far this phone's clock is ahead of the server's, in ms. The server gives whole seconds, so one answer can be half a
+// second out. Each of these eight, spread over a second, narrows it down.
+async function clockAhead(){
+  let least = -Infinity, most = Infinity;
+  const ask = async i => {
+    try {
+      await new Promise(done => setTimeout(done, i * 130));
+      const before = Date.now(), res = await fetch('alert-trial-manifest.json?' + before + i, { method: 'HEAD', cache: 'no-store' }), after = Date.now(), server = Date.parse(res.headers.get('date'));
+      if(Number.isFinite(server)){ least = Math.max(least, before - server - 1000); most = Math.min(most, after - server); }
+    } catch(e){}
+  };
+  await Promise.all(Array.from({ length: 8 }, (_, i) => ask(i)));
+  if(least <= most && Number.isFinite(most - least)) await keep('clock', (least + most) / 2);
+  return (await kept('clock')) || 0;
+}
+
+let registration = null, keys = null, ahead = 0, codeText = '', resultsText = '';
+// Made before the tap, because an iPhone gives the permission only to what the tap itself does.
+async function makeKeys(){
+  const had = await kept('keys');
+  if(had) return had;
+  const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const made = { public: base64url(await crypto.subtle.exportKey('raw', pair.publicKey)), private: (await crypto.subtle.exportKey('jwk', pair.privateKey)).d };
+  await keep('keys', made);
+  return made;
+}
+const bytesOf = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const subscription = async () => registration && registration.pushManager.getSubscription();
+
+async function copy(words, button, done){
+  const was = button.textContent;
+  try { await navigator.clipboard.writeText(words); button.textContent = done; setTimeout(() => { button.textContent = was; }, 2000); }
+  catch(e){ const box = $('by-hand'); box.hidden = false; box.value = words; box.focus(); box.select(); say('Copying was blocked. Copy the text at the bottom by hand.'); }
+}
+
+const late = a => (a.cameAt - ahead - a.sentAt) / 1000, inSeconds = s => Math.max(0, s).toFixed(1) + ' s';
+// Too late to be any use after 60 seconds, so that counts as lost.
+function byRound(list){
+  const runs = {};
+  list.forEach(a => { (runs[a.run] = runs[a.run] || []).push(a); });
+  return Object.values(runs).sort((a, b) => a[0].run - b[0].run).map(all => {
+    all.sort((a, b) => a.n - b.n);
+    const came = all.filter(a => late(a) <= 60);
+    return { round: all[0].round, run: all[0].run, of: all[0].of, all, came, slowest: Math.max(0, ...came.map(late)), inTime: came.filter(a => late(a) <= 5).length, hidden: all.filter(a => !a.shown).length };
+  });
+}
+async function draw(){
+  const on = !!(await subscription().catch(() => null)), rounds = byRound(await alerts());
+  $('start').hidden = on || !registration; $('ready').hidden = $('end').hidden = !on; $('results').hidden = !on && !rounds.length;
+  $('rounds').replaceChildren(...(rounds.length ? rounds.map(r => Object.assign(document.createElement('p'), { textContent: 'Test ' + r.round + ': ' + r.came.length + ' of ' + r.of + ' reached this phone, ' + r.inTime + ' within 5 seconds. Slowest ' + inSeconds(r.slowest) + '.' + (r.hidden ? ' The phone refused to show ' + r.hidden + '.' : '') })) : [Object.assign(document.createElement('p'), { textContent: 'Nothing yet.' })]));
+  // Ready before the tap, because an iPhone may refuse to copy what a tap had to wait for.
+  const s = await subscription().catch(() => null);
+  codeText = s ? JSON.stringify({ phone, subscription: s, keys }) : '';
+  resultsText = [phone + ', ' + navigator.userAgent, 'clock ahead ' + Math.round(ahead) + ' ms'].concat(rounds.map(r => 'Test ' + r.round + ' (run ' + r.run + '): ' + r.came.length + ' of ' + r.of + '. Late: ' + r.all.map(a => '#' + a.n + ' ' + late(a).toFixed(1) + (a.shown ? '' : ' not shown')).join(', '))).join('\n');
+}
+
+$('on').onclick = async () => {
+  $('on').disabled = true;
+  try {
+    // Asked for by subscribe() itself, so nothing comes between the tap and the question.
+    await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesOf(keys.public) });
+    say('Alerts are on.');
+  } catch(e){ say(Notification.permission === 'denied' ? 'Alerts are blocked. Allow them for this page in the phone\'s settings, then open it again.' : 'That didn\'t work: ' + e.message); }
+  $('on').disabled = false;
+  draw();
+};
+$('code').onclick = () => copy(codeText, $('code'), 'Copied');
+$('copy').onclick = () => copy([resultsText].concat($('beep-said').dataset.said || []).join('\n'), $('copy'), 'Copied');
+$('off').onclick = async () => { const s = await subscription(); if(s) await s.unsubscribe(); await store('readwrite', k => k.delete('keys')); keys = await makeKeys(); say('Alerts are off. You can delete this page from your Home Screen.'); draw(); };
+
+// ---------- test 8: silence with a beep at the end, which needs no signal ----------
+const WAIT = Number(new URLSearchParams(location.search).get('wait')) || 90, RATE = 8000, LASTS = 1.14;
+function beepFile(){
+  const n = Math.round(RATE * (WAIT + LASTS)), bytes = new Uint8Array(44 + n), view = new DataView(bytes.buffer), text = (at, s) => { for(let i = 0; i < s.length; i++) bytes[at + i] = s.charCodeAt(i); };
+  text(0, 'RIFF'); view.setUint32(4, 36 + n, true); text(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, RATE, true); view.setUint32(28, RATE, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); text(36, 'data'); view.setUint32(40, n, true);
+  bytes.fill(128, 44);
+  [[0.02, 0.2, 1760], [0.32, 0.2, 1760], [0.62, 0.5, 2349]].forEach(([from, length, pitch]) => { for(let i = 0; i < length * RATE; i++){ const t = i / RATE; bytes[44 + Math.round((WAIT + from) * RATE) + i] = 128 + Math.round(120 * Math.min(1, t / 0.01, (length - t) / 0.03) * Math.tanh(4 * Math.sin(2 * Math.PI * pitch * t))); } });
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+}
+let clip = null;
+const beepSaid = words => { $('beep-said').textContent = $('beep-said').dataset.said = words; };
+$('beep').onclick = async () => {
+  if(!clip){
+    clip = new Audio(beepFile());
+    clip.onended = () => beepSaid('That was the end. Did you hear the beep while the phone was locked?');
+  }
+  try { clip.currentTime = 0; await clip.play(); beepSaid('Lock the phone now.'); } catch(e){ beepSaid('The phone refused to play: ' + e.message); }
+};
+
+(async () => {
+  if(iPhone && !navigator.standalone){ $('home').hidden = false; $('sound').hidden = true; return; }
+  if(!('serviceWorker' in navigator) || !('PushManager' in window)){ say('This phone or browser can\'t get alerts from a web page. An iPhone needs iOS 16.4 or later.'); return; }
+  try {
+    await navigator.serviceWorker.register('alert-trial-sw.js', { scope: 'alert-trial.html' });
+    registration = await navigator.serviceWorker.ready;
+    keys = await makeKeys();
+    ahead = (await kept('clock')) || 0;
+  } catch(e){ say('This page couldn\'t start: ' + e.message); }
+  navigator.serviceWorker.addEventListener('message', draw);
+  document.addEventListener('visibilitychange', async () => { if(!document.hidden){ ahead = await clockAhead(); draw(); } });
+  await draw();
+  ahead = await clockAhead();   // last, so that a weak signal doesn't hold the page up
+  draw();
+})();
+</script>
+</body>
+</html>
