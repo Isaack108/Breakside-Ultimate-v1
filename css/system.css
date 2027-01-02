@@ -697,6 +697,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .loading-mark { height:122px; left:-13px; }
 .loading-name { width:220px; max-width:60vw; }
 #loading:not(.failed) > #loading-words:not(.sr-only) { position:absolute; left:var(--space-5); right:var(--space-5); bottom:calc(var(--space-8) + env(safe-area-inset-bottom)); margin:0; text-align:center; }
+/* The strip under an iPhone's clock, as in tokens.css: this screen is over that one */
+:root[data-theme="light"] #loading::before { content:''; position:absolute; left:0; right:0; top:0; z-index:1; height:env(safe-area-inset-top); background:var(--ink); }
 .loading-back { position:absolute; inset:0; overflow:hidden; background:var(--bg); }
 .loading-back svg { display:block; width:100%; height:100%; }
 .loading-back path { fill:var(--band); }
@@ -991,4 +993,6 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .finish:not(.after) .day-end-arcs { animation:wake var(--finish) linear; }
 .finish .day-end-number { transform-origin:0 100%; animation:spring-up var(--glide) var(--spring) var(--fast) backwards; }
 .flash { position:fixed; inset:0; z-index:2000; background:var(--accent); pointer-events:none; animation:light-up var(--flight) linear both; }
+/* The old background, going from a page that has just taken on other colors */
+.veil { position:fixed; inset:0; z-index:2000; pointer-events:none; animation:fade-out var(--slow) var(--ease) both; }
 .arriving polyline { stroke-dasharray:1; animation:draw var(--glide) var(--ease); }

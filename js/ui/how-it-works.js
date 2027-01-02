@@ -294,10 +294,11 @@ export const GUIDE_PAGES = {
     <p>The installed app keeps its own data, apart from the browser tab you had before. To bring your training over, sign in on both, or use <i>Download backup</i> in the old one and <i>Restore from file</i> in the new one.</p>
     ${heading('Privacy')}
     <p><a href="privacy.html">What the app saves, who can see it and how to delete it</a>. <i>Account and sync</i> can delete your account and its cloud data, or everything saved on this device.</p>`, to: [['sync', 'Account and sync'], ['backup', 'Backup']] },
-  'guide-phone': { title: 'Watch, vibration and motion', line: 'What the app does with your watch and your phone', html: ()=> `
+  'guide-phone': { title: 'Watch, theme, vibration and motion', line: 'What the app does with your watch and your phone', html: ()=> `
     <p><b>Watch.</b> You type a watch's numbers in by hand, if you want them charted, because Garmin doesn't let a personal app read its data. Choose your watch, and the check-in uses the names in its app. With <i>No watch</i> it has no boxes for numbers.</p>
+    <p><b>Theme.</b> Breakside is dark until you pick <i>Light</i> in <i>You</i>, which is easier to read in bright sun. <i>Same as phone</i> changes along with your phone. Each phone keeps its own.</p>
     <p><b>Vibration.</b> On most Android phones, and on iPhones where Safari allows it, you feel a small buzz when you tick an exercise, save a set or finish a day. Where your phone can do it, <i>Vibration on taps</i> in <i>You</i> turns it off.</p>
-    <p><b>Motion.</b> Things move from where they were to where they go, so that you can see what changed. A tap always counts while they do. If your phone is set to reduce motion, nothing moves.</p>`, to: [['watch', 'Watch'], ['buzz', 'Vibration']] }
+    <p><b>Motion.</b> Things move from where they were to where they go, so that you can see what changed. A tap always counts while they do. If your phone is set to reduce motion, nothing moves.</p>`, to: [['watch', 'Watch'], ['theme', 'Theme'], ['buzz', 'Vibration']] }
 };
 const GUIDE_GROUPS = [
   ['Every day', ['guide-today', 'guide-workout', 'guide-check-in', 'guide-change']],

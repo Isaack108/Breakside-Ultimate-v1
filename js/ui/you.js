@@ -22,6 +22,7 @@ import { openPage } from './panels.js';
 import { phaseName, seasonSectionHtml, wireSeasonSection } from './season.js';
 import { namePageHtml, wireNamePage } from './setup.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
+import { themeHtml, themeWords, wireTheme } from './theme.js';
 import { accountHtml, backupHtml, backupWords, renderSyncCard, syncWords, wireBackup } from './sync-card.js';
 import { goalSectionHtml, wireGoalSection } from './training-goal.js';
 import { leadHtml, wireWhys } from './why.js';
@@ -70,6 +71,7 @@ export const YOU_PAGES = {
   name: { title: 'Name', value: ()=> playerName() || 'Not set', html: namePageHtml, wire: wireNamePage },
   watch: { title: 'Watch', value: watchValue, html: watchPageHtml, wire: el => wireWatchPage(el, ()=>renderYouPage('watch')) },
   body: { title: 'Bodyweight and height', value: ()=> [settings.bodyweight && settings.bodyweight + ' lb', settings.height && settings.height + ' in'].filter(Boolean).join(', ') || 'Not set', html: bodyHtml, wire: numbers },
+  theme: { title: 'Theme', value: themeWords, html: themeHtml, wire: el => wireTheme(el, ()=>renderYouPage('theme')) },
   buzz: { title: 'Vibration on taps', when: canBuzz, value: ()=> wantsBuzz() ? 'On' : 'Off', html: buzzCardHtml, wire: el => wireBuzzCard(el, ()=>renderYouPage('buzz')) },
   sound: { title: 'Rest alert', value: restSoundWords, html: restSoundHtml, wire: el => wireRestSound(el, ()=>renderYouPage('sound')) },
   sync: { title: 'Account and sync', value: ()=> hasClaudeStorage ? '' : syncWords(), html: accountHtml, wire: renderSyncCard },
@@ -78,7 +80,7 @@ export const YOU_PAGES = {
 const YOU_GROUPS = [
   ['Training', ['goal', 'equipment', 'season', 'rest', 'limits', 'lifting', 'points']],
   ['About you', ['name', 'watch', 'body']],
-  ['App', ['sound', 'buzz']],
+  ['App', ['theme', 'sound', 'buzz']],
   ['Account and data', ['sync', 'backup', 'privacy']],
   ['Learn', ['library', 'guide']]
 ];

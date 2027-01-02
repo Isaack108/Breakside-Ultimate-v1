@@ -141,7 +141,7 @@ flowchart TD
 
 ## Loading
 
-- The mark and wordmark on near-black, with one flight path drawn across.
+- The mark and wordmark on near-black, with one flight path drawn across. On white if the player picked [the light theme](../decisions.md#dark-until-the-player-picks-light-on-each-phone-by-itself).
 - It is part of the page itself, so it shows at once, offline too.
 - It goes as soon as Today is ready. **There is no minimum time and it never waits for the network.** On a fast phone it may only flash past, so it fades out rather than cutting.
 - If the app can't load, this screen says so, with a *Reload* button. If it stops with an error, the existing message takes its place.
@@ -333,7 +333,7 @@ Each but the first opens its own page, and a page without data says what fills i
 
 ## You
 
-Behind the avatar. One list, each row with its current setting. A row opens its page, and *Injuries and limits* opens its sheet. [Built in PR 21](../decisions.md#you-one-page-one-setting-and-the-limits-open-at-once), with *Name* in PR 23. *Theme* comes in PR 25:
+Behind the avatar. One list, each row with its current setting. A row opens its page, and *Injuries and limits* opens its sheet. [Built in PR 21](../decisions.md#you-one-page-one-setting-and-the-limits-open-at-once), with *Name* in PR 23 and [*Theme* in PR 25](../decisions.md#dark-until-the-player-picks-light-on-each-phone-by-itself):
 
 | Group | Rows |
 |---|---|

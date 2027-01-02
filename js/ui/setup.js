@@ -200,7 +200,7 @@ async function firstWeek(){
 // Each has its `html`, from what `load` found, and `wire`.
 const SETUP_PAGES = {
   welcome: {
-    html: ()=> '<div class="setup-open"><img src="brand/logo.svg" alt="Breakside">' + setupTitle('Train for ultimate, planned around your games.') +
+    html: ()=> '<div class="setup-open"><img class="on-dark" src="brand/logo.svg" alt="Breakside"><img class="on-light" src="brand/logo-on-light.svg" alt="Breakside">' + setupTitle('Train for ultimate, planned around your games.') +
       leadLine('A few short questions first. You can change every answer later.') + '</div>' +
       dockHtml(setupButton('setup-start-now', 'Get started', 'main') + '<div class="player-ways" id="setup-account">' + accountLineHtml() + '</div>' +
         '<div class="player-ways"><button type="button" class="link" id="setup-restore">Restore from file</button><input type="file" id="setup-file" aria-label="Backup file" accept="application/json,.json" hidden></div>'),

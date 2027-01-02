@@ -5,7 +5,7 @@
 //
 //   npm run check:screens                    every screen, at 390 and 320 px
 //   npm run check:screens -- today sheet     only screens with one of these in the name
-//   npm run check:screens -- --light         with the light theme's colors
+//   npm run check:screens -- --light         in the light theme, as a player who picked it
 //   npm run check:screens -- --sight         also pictures of Today and the sample page as
 //                                            color-blind players see them, and in gray
 //
@@ -475,6 +475,13 @@ const SCREENS = [
   { name: 'library-sheet-skipped', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('#library-orange'), settled, tap('#library-o4')) },
   { name: 'library-sheet-limits', sheet: true, seed: { settings2: { ...PLAYER.settings2, limits: LIMITS } }, go: you('library', tap('#library-red'), settled, tap('#library-r15')) },
   { name: 'library-sheet-later', sheet: true, go: you('library', tap('#library-red'), settled, tap('#library-r1')) },
+  { name: 'you-theme', go: you('theme') },
+  { name: 'you-theme-light', light: true, go: you('theme') },
+  { name: 'iphone-light', light: true, iphone: true },
+  { name: 'iphone-light-page', light: true, iphone: true, go: you('season', page => page.evaluate(() => scrollTo(0, 60))) },
+  { name: 'iphone-light-sheet', light: true, iphone: true, sheet: true, go: tap('#status-change') },
+  { name: 'iphone-light-finish', light: true, iphone: true, sheet: true, go: celebration },
+  { name: 'iphone-light-loading', light: true, iphone: true, start: 'waits' },
   { name: 'you-sound', go: you('sound') },
   { name: 'you-sound-no-beep', go: steps(you('sound'), tap('[data-sound="off"]')) },
   { name: 'rest-over-no-beep', go: steps(you('sound'), tap('[data-sound="off"]'), page => page.evaluate(async () => (await import('./js/ui/rest-timer.js')).startRest(1, 'Goblet Squat')), async page => page.clock.setFixedTime(await page.evaluate(() => Date.now() + 1200)), page => page.waitForSelector('.cover')) },
@@ -569,27 +576,37 @@ async function startsBadly(page, how){
 async function openScreen(screen, width, scale = 1){
   const context = await browser.newContext({ viewport: { width, height: HEIGHT }, deviceScaleFactor: scale, hasTouch: true, isMobile: true, reducedMotion: 'reduce', timezoneId: 'America/New_York', locale: 'en-US' });
   context.setDefaultTimeout(8000);
-  const page = await context.newPage(), errors = [];
+  const page = await context.newPage(), errors = [], wrong = [], lit = light || !!screen.light;
   // Off the live addresses there are no Firebase settings, and asking for them finds nothing.
   page.on('console', m => { if(m.type() === 'error' && !m.location().url.includes('/__/firebase/')) errors.push(m.text() + ' ' + m.location().url.replace(SITE, '')); });
   page.on('pageerror', e => errors.push(e.message));
   await page.clock.setFixedTime(new Date(new Date(screen.now || NOW).getTime()));
   // `setup` is a screen of someone who hasn't been through setup, with only its own seed.
   const seed = screen.setup ? screen.seed || {} : screen.seed === null ? { settings2: SETUP_DONE } : { ...PLAYER, ...screen.seed };
-  await page.addInitScript(({ seed, light, buzz }) => {
+  await page.addInitScript(({ seed, lit, buzz }) => {
     Object.defineProperty(Navigator.prototype, 'vibrate', buzz ? { value: () => true, configurable: true } : { value: undefined, configurable: true });
-    if(light) document.addEventListener('readystatechange', () => { document.documentElement.dataset.theme = 'light'; });
-    if(!localStorage.length) Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
-  }, { seed, light, buzz: !!screen.buzz });
+    if(localStorage.length) return;
+    if(lit) localStorage.setItem('husky__theme', '"light"');
+    Object.entries(seed).forEach(([k, v]) => localStorage.setItem('husky_' + k, typeof v === 'string' ? v : JSON.stringify(v)));
+  }, { seed, lit, buzz: !!screen.buzz });
   if(screen.start) await startsBadly(page, screen.start);
-  await page.goto(SITE + (screen.url || 'breakside.html'), { waitUntil: screen.start ? 'commit' : 'load' });
+  // As in the app on an iPhone's home screen, where the page runs under the clock.
+  if(screen.iphone) await (await context.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 59, topMax: 59, bottom: 34, bottomMax: 34 } });
+  // Two pages don't read the setting: their address says it.
+  await page.goto(SITE + (screen.url ? screen.url + (!lit ? '' : screen.url === SAMPLE ? '?theme=light' : '#light') : 'breakside.html'), { waitUntil: screen.start ? 'commit' : 'load' });
   if(screen.start) await page.waitForSelector(STARTS[screen.start]);
   else if(!screen.url) await page.waitForSelector(screen.setup ? '#setup-title' : '.day-title');
   if(screen.go) await screen.go(page);
   // These players have reduce-motion on, so a picture is never taken halfway through anything.
   const moves = await page.evaluate(() => document.fonts.ready.then(() => document.getAnimations().filter(a => a.effect.getComputedTiming().endTime > 0).map(a => a.animationName || a.transitionProperty || 'a script')));
+  // The loading screen is there before its styles and logos are. One that never comes is a problem, and not one that takes a moment.
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)' && Array.from(document.images).every(img => !img.checkVisibility() || img.naturalWidth), null, { timeout: 4000 }).catch(() => {});
+  const isLight = await page.evaluate(() => getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)');
+  if(isLight !== lit) wrong.push('it is in the wrong theme');
+  const missing = await page.evaluate(() => Array.from(document.images).filter(img => img.checkVisibility() && !img.naturalWidth).map(img => img.getAttribute('src')));
+  if(missing.length) wrong.push('a picture is not there: ' + missing.join(', '));
   if(moves.length) errors.push('moves with reduce-motion on: ' + Array.from(new Set(moves)).join(', '));
-  return { context, page, errors };
+  return { context, page, errors, wrong };
 }
 
 async function check(screen, width){
@@ -597,7 +614,8 @@ async function check(screen, width){
   let opened;
   try { opened = await openScreen(screen, width); }
   catch(e){ return ['did not open: ' + e.message.split('\n')[0]]; }
-  const { context, page, errors } = opened;
+  const { context, page, errors, wrong } = opened;
+  problems.push(...wrong);
   // As tall as its content, so the tabs show once, at the bottom.
   if(!screen.sheet) await page.setViewportSize({ width, height: Math.max(HEIGHT, await page.evaluate(() => document.documentElement.scrollHeight)) });
   await page.screenshot({ path: path.join(OUT, screen.name + '-' + width + (light ? '-light' : '') + '.png') });

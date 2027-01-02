@@ -124,8 +124,11 @@ $('#sync-button').onclick = ()=> openPage('sync');
 $('#back').onclick = goBack;
 
 document.addEventListener('click', e=>{
-  const link = e.target.closest && e.target.closest('a[href="privacy.html"]');
-  if(link) leaveForPrivacy();
+  const link = e.target.closest && e.target.closest('a[href^="privacy.html"]');
+  if(!link) return;
+  // That page has no script, so its address says which theme it is in.
+  link.setAttribute('href', 'privacy.html' + (document.documentElement.dataset.theme === 'light' ? '#light' : ''));
+  leaveForPrivacy();
 });
 
 window.addEventListener('unhandledrejection', (e)=>{
@@ -261,6 +264,7 @@ Object.assign(host, { toast, choose, paintSync: ()=>{ paintSyncState(); paintSet
   let deleted = '';
   try {
     deleted = await finishCleanUp();
+    if(deleted && window.showTheme) window.showTheme();   // the choice may be gone with the rest
     await loadCoreState();
     await migrateWeekdayChecklists();
     await startSetup();

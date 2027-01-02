@@ -6,6 +6,20 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Dark until the player picks light, on each phone by itself
+
+Decided 2027-01-02, in Phase 4's twenty-fifth pull request ([plan](plans/phase-4-light-theme.md)), within the [screen map](specs/screen-map.md#you). Our judgment.
+
+- **Dark for everyone who never opens the setting,** also on a phone that is set to light: "dark by default, with a light theme to choose for sunny fields". *Same as phone* is the third choice, and not the default.
+- **The choice stays on that phone,** like the vibration and the rest alert. A phone at the field and a laptop at home may differ, it has to be known before anything loads, and a second device shouldn't change color by surprise. So it isn't in a backup, and deleting this device's data brings dark back.
+- **A few lines in the page itself decide the theme,** before the first thing is drawn, so nothing flashes in the other color. No style asks the phone by itself: then the light colors would be written down twice.
+- **The colors change under a veil of the old background,** which fades in a quarter of a second and takes no taps. It doesn't show when nothing changes, with reduce-motion, or when it was the phone that changed.
+- **Each logo is in the page twice,** once for each theme, and the styles show one. Swapping the file would leave a gap while the other loads.
+- **On an iPhone, a near-black strip stays behind the clock** in light, in the app on the home screen. The clock and battery are always white there, and would be lost on a white page. The other status bar that iPhones offer is picked when the app is added to the home screen and can't follow the setting.
+- **The privacy page takes the theme from its address,** `privacy.html#light`, because it has no script. Opened from anywhere else, it is dark.
+
+**Known limits.** Android's splash screen and the icons stay near-black: they are fixed when the app is installed. On the privacy page, Android's own bar stays near-black in light. That page can also start dark on a slow first visit, until it has all arrived. From the app it comes from the offline copy, and that doesn't show.
+
 ### Under the day's length, only where
 
 Asked for by the owner on 2027-01-01, after the preview of Phase 4's twenty-fourth pull request ([point 43](specs/screen-map.md#owner-feedback-to-address)). Where the rest went is our judgment.

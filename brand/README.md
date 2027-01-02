@@ -8,7 +8,7 @@ Every logo and icon the app uses. **To replace one, keep its file name.** No cod
 | `mark.svg` | Mark alone, on dark | Top of the page on phones, loading screen |
 | `wordmark.svg` | Wordmark, on dark, at least 120 px wide, and better from 170 px | Loading screen |
 | `wordmark-small.svg` | Wordmark under 120 px wide, with no cut | |
-| `logo-on-light.svg`, `mark-on-light.svg`, `wordmark-on-light.svg` | The same, on light backgrounds | |
+| `logo-on-light.svg`, `mark-on-light.svg`, `wordmark-on-light.svg` | The same, on light backgrounds | The same places, in the light theme |
 | `mark-on-teal.svg` | Mark on full teal, for finishing a day and a new week on plan | |
 | `mark-one-color.svg` | Print and embroidery | |
 | `tab-icon.svg` | Browser tab. Its cut is wider, so it shows when tiny | As `tab-icon-16.png` and `tab-icon-32.png` |

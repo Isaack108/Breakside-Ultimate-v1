@@ -27,7 +27,7 @@ Put this at the top of `docs/plans/phase-4-<name>.md`. Keep it under a page, and
 
 **The image to match** is the approved screenshot of this screen, or else the closest one in `docs/design/approved/`, or else `docs/design/today/a-flight-path.html` (`b-jersey.html` for big moments). For a new layout, build it with fixed content first and check that before wiring it up.
 
-**States to consider:** first use, typical, longest, all done, Easy, Lighter, injury limit, rest or off day, no signal, signed out, and light theme once it exists.
+**States to consider:** first use, typical, longest, all done, Easy, Lighter, injury limit, rest or off day, no signal, signed out, and the light theme.
 
 ## 2. Build
 
