@@ -106,9 +106,11 @@
   :root { --fast: 0ms; --slow: 0ms; --glide: 0ms; --flight: 0ms; --finish: 0ms; --confetti: 0ms; --press: 1; }
 }
 
-/* Not switched on until the light theme's own pull request. Here, so every part is made with both. */
-:root[data-theme="light"] {
+/* The light theme. breakside.html's first script sets data-theme. privacy.html has no script: there the address ends in
+   #light, which is the id of the page itself */
+:root[data-theme="light"], :root:target {
   color-scheme: light;
+  color-scheme: only light;   /* or a browser that darkens sites by itself darkens this too. Older ones keep the line above */
   --bg: #FFFFFF;
   --surface: #F4F7F5;
   --raised: #EAEFED;
@@ -133,5 +135,12 @@
   --scrim: rgba(11, 15, 16, 0.45);
   --shadow: 0 8px 24px rgba(11, 15, 16, 0.18);
 }
+
+/* A logo has one file for each theme, and only one shows */
+:root:not([data-theme="light"]):not(:target) .on-light, :root[data-theme="light"] .on-dark, :root:target .on-dark { display:none; }
+
+/* Opened from an iPhone's home screen, the page runs under the clock and the battery, which are always white there. On light
+   they get a dark strip. It is over the sheets, and under what fills the screen with teal. Anywhere else it has no height */
+:root[data-theme="light"] body::before, :root:target body::before { content:''; position:fixed; left:0; right:0; top:0; z-index:1500; height:env(safe-area-inset-top); background:var(--ink); }
 
 body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font-text); font-size:var(--text-m); }

@@ -252,6 +252,17 @@ export function flash(){
   light.onanimationend = ()=>light.remove();
   document.body.appendChild(light);
 }
+// The whole page in other colors: the old background lies over it and goes. Taps go through it. `change` is what changes them.
+export function recolor(change){
+  const back = ()=> moving() ? window.getComputedStyle(document.body).backgroundColor : '', was = back();
+  change();
+  if(back() === was) return;
+  const veil = document.createElement('div');
+  veil.className = 'veil';
+  veil.style.backgroundColor = was;
+  veil.onanimationend = ()=>veil.remove();
+  document.body.appendChild(veil);
+}
 // Covers the whole screen with one giant word, for a rest that ends without a sound. It goes by itself, or with a tap,
 // which does nothing else: what is under it can't be seen. It doesn't move, so reduce-motion changes nothing.
 const COVERS = 5000;   // ms
@@ -273,7 +284,7 @@ export function coverScreen(word, detail){
 export function liftLoading(){
   const loading = document.getElementById('loading');
   if(!loading) return;
-  const mark = $('.loading-mark', loading), home = moving() && $$('.logo img, .setup-open img').find(x=>shown(x) && x.getBoundingClientRect().bottom > 0);
+  const marks = $$('.loading-mark', loading), mark = marks.find(shown) || marks[0], home = moving() && $$('.logo img, .setup-open img').find(x=>shown(x) && x.getBoundingClientRect().bottom > 0);
   if(!moving() || !mark.animate){ loading.remove(); return; }
   loading.classList.add('lifting');
   const from = mark.getBoundingClientRect(), to = home && home.getBoundingClientRect(), flies = to && from.height, alone = flies && to.width < to.height * 2;

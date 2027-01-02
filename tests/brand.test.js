@@ -49,7 +49,10 @@ test('the header is one heading, read out as "Breakside" once', () => {
   const html = read('breakside.html');
   const [heading, ...others] = all(html.slice(html.indexOf('<body>')), /<h1[^>]*>([\s\S]*?)<\/h1>/g);
   assert.deepEqual(others, []);
-  assert.deepEqual(all(heading, /alt="([^"]*)"/g), ['Breakside']);
+  // One picture for each theme, and the other one isn't there for anyone: css/tokens.css.
+  for(const theme of ['dark', 'light']) assert.deepEqual(all(heading.match(new RegExp('<picture class="on-' + theme + '">[\\s\\S]*?</picture>'))[0], /alt="([^"]*)"/g), ['Breakside'], theme);
+  assert.equal(all(heading, /alt="([^"]*)"/g).length, 2);
+  assert.match(read('css/tokens.css'), /:root:not\(\[data-theme="light"\]\):not\(:target\) \.on-light, :root\[data-theme="light"\] \.on-dark, :root:target \.on-dark \{ display:none; \}/);
   assert.equal(heading.replace(/<[^>]+>/g, '').trim(), '');
   for(const drawn of [heading, read('privacy.html')]) assert.doesNotMatch(drawn, /<svg/);   // use a file in brand/
 });
@@ -63,6 +66,7 @@ test('the logos work on their own: outlines only, and a shape to size them by', 
   }
 });
 
+// On light the page's own script changes it: tests/theme.test.js.
 test('the theme color is the background of both pages, so the status bar has no edge', () => {
   const color = manifest.theme_color;
   assert.match(color, /^#[0-9A-F]{6}$/);

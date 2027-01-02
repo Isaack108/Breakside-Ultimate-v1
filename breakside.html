@@ -15,11 +15,31 @@
 <title>Breakside: Ultimate Training</title>
 <link rel="preload" as="font" type="font/woff2" href="fonts/instrument-sans-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/big-shoulders-latin.woff2" crossorigin>
+<script>
+// The theme the player picked in You, before anything is drawn: dark, light, or the same as the phone. Nothing else decides
+// it: js/ui/theme.js saves another choice and calls this again. Old words only, for a browser that is too old for the app.
+(function(){
+  var phone = window.matchMedia('(prefers-color-scheme: light)');
+  window.showTheme = function(){
+    var choice = null;
+    try { choice = JSON.parse(localStorage.getItem('husky__theme')); } catch(e){}
+    var light = choice === 'light' || (choice === 'auto' && phone.matches);
+    document.documentElement.dataset.theme = light ? 'light' : 'dark';
+    // The phone's own bar, in each theme's --bg
+    document.querySelector('meta[name="theme-color"]').content = light ? '#FFFFFF' : '#0B0F10';
+  };
+  phone.addListener(window.showTheme);   // the older name, which every browser knows
+  window.addEventListener('storage', window.showTheme);   // picked in another tab
+  window.showTheme();
+})();
+</script>
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/system.css">
 <!-- The loading screen's, ahead of everything that can wait behind it -->
 <link rel="preload" as="image" href="brand/mark.svg" fetchpriority="high">
 <link rel="preload" as="image" href="brand/wordmark.svg" fetchpriority="high">
+<link rel="preload" as="image" href="brand/mark-on-light.svg" fetchpriority="high">
+<link rel="preload" as="image" href="brand/wordmark-on-light.svg" fetchpriority="high">
 <!-- Every file in js/ and the icons, so the browser fetches them together. tests/modules.test.js checks the list. -->
 <link rel="modulepreload" href="js/app.js">
 <link rel="modulepreload" href="js/data.js">
@@ -103,6 +123,7 @@
 <link rel="modulepreload" href="js/ui/substitute.js">
 <link rel="modulepreload" href="js/ui/sync-card.js">
 <link rel="modulepreload" href="js/ui/tests.js">
+<link rel="modulepreload" href="js/ui/theme.js">
 <link rel="modulepreload" href="js/ui/time-away.js">
 <link rel="modulepreload" href="js/ui/today.js">
 <link rel="modulepreload" href="js/ui/training-goal.js">
@@ -232,14 +253,19 @@
        is a screen to use. Every way of failing to start has to take it away too: see the script at the end. -->
   <div id="loading">
     <div class="loading-back" aria-hidden="true"><div><svg viewBox="0 0 390 700" preserveAspectRatio="none"><path d="M-10 590C150 600 330 500 402 300C360 540 190 650 -10 630Z"/></svg></div></div>
-    <img class="loading-mark" fetchpriority="high" src="brand/mark.svg" alt="">
-    <img class="loading-name" fetchpriority="high" src="brand/wordmark.svg" alt="">
+    <img class="loading-mark on-dark" fetchpriority="high" src="brand/mark.svg" alt="">
+    <img class="loading-mark on-light" fetchpriority="high" src="brand/mark-on-light.svg" alt="">
+    <img class="loading-name on-dark" fetchpriority="high" src="brand/wordmark.svg" alt="">
+    <img class="loading-name on-light" fetchpriority="high" src="brand/wordmark-on-light.svg" alt="">
     <p class="sr-only" id="loading-words" role="status">Loading Breakside</p>
   </div>
   <div class="hp-wrap">
 
     <header class="top">
-      <h1 class="logo"><picture><source media="(max-width: 560px)" srcset="brand/mark.svg"><img src="brand/logo.svg" alt="Breakside"></picture></h1>
+      <h1 class="logo">
+        <picture class="on-dark"><source media="(max-width: 560px)" srcset="brand/mark.svg"><img src="brand/logo.svg" alt="Breakside"></picture>
+        <picture class="on-light"><source media="(max-width: 560px)" srcset="brand/mark-on-light.svg"><img src="brand/logo-on-light.svg" alt="Breakside"></picture>
+      </h1>
       <button type="button" class="link" id="back"><span data-icon="chevron-left"></span>Back</button>
       <div class="top-right">
         <button type="button" class="round" id="sync-button" hidden></button>

@@ -18,16 +18,19 @@ test('it is the first thing in the page, and needs only files that are published
   assert.match(screen, /^<div id="loading">/);
   assert.doesNotMatch(body.slice(0, body.indexOf('<div id="loading">')), /<(?:img|script|header|main)/);
   const files = Array.from(screen.matchAll(/src="([^"]+)"/g), m => m[1]);
-  assert.deepEqual(files, ['brand/mark.svg', 'brand/wordmark.svg']);
+  assert.deepEqual(files, ['brand/mark.svg', 'brand/mark-on-light.svg', 'brand/wordmark.svg', 'brand/wordmark-on-light.svg']);
   for(const file of files){
     assert.ok(read('sw.js').includes("'" + file + "'"), file);
-    assert.ok(page.includes('<link rel="preload" as="image" href="' + file + '" fetchpriority="high">'), file);
+    // Both themes' logos, ahead of the hundred files that can wait behind them
+    assert.match(screen.match(new RegExp('<img[^>]*src="' + file + '"'))[0], /fetchpriority="high"/, file);
+    const early = '<link rel="preload" as="image" href="' + file + '" fetchpriority="high">';
+    assert.ok(page.includes(early) && page.indexOf(early) < page.indexOf('rel="modulepreload"'), file);
   }
   assert.doesNotMatch(screen, /<script|style=|data-icon/);
 });
 
 test('a screen reader hears that it loads, and nothing of the pictures', () => {
-  assert.deepEqual(Array.from(screen.matchAll(/alt="([^"]*)"/g), m => m[1]), ['', '']);
+  assert.deepEqual(Array.from(screen.matchAll(/alt="([^"]*)"/g), m => m[1]), ['', '', '', '']);
   assert.match(screen, /class="loading-back" aria-hidden="true"/);
   assert.match(screen, /<p class="sr-only" id="loading-words" role="status">Loading Breakside<\/p>/);
 });
@@ -66,7 +69,7 @@ test('an error while starting takes it away', () => {
 // ---------- the page's own script ----------
 // Runs it with a page that holds only what it touches.
 function start(protocol = 'https:'){
-  const script = page.match(/<script>\n([\s\S]*?)<\/script>/)[1], listeners = {}, timers = [], words = { className: 'sr-only', textContent: 'Loading Breakside', innerHTML: '' };
+  const script = body.match(/<script>\n([\s\S]*?)<\/script>/)[1], listeners = {}, timers = [], words = { className: 'sr-only', textContent: 'Loading Breakside', innerHTML: '' };
   const buttons = [], loading = { className: '', insertAdjacentHTML: (_, html) => buttons.push(html) }, it = { up: true, wrap: {}, loading, buttons, words, timers, listeners };
   const box = {
     location: { protocol, origin: protocol + '//x' }, setTimeout: (run, ms) => timers.push({ run, ms }),

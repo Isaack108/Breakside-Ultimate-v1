@@ -359,7 +359,8 @@ are signed in. A list shows each setting as it is now, and a tap opens it:
   [season](#season-phase), rest day, [injuries and limits](#injuries-and-limits), lifting
   steps and point length.
 - **About you:** your [watch](#readiness-check-in), and bodyweight and height.
-- **App:** the rest alert, and vibration on taps.
+- **App:** the theme, the rest alert, and vibration on taps. The theme is dark until you pick **Light**, which is
+  easier to read in bright sun, or **Same as phone**. Each phone keeps its own.
 - **Account and data:** [account and sync](#cloud-sync-use-it-on-several-devices),
   [backup](#backing-up-your-data) and privacy.
 - **Learn:** the **exercise library** and **How Breakside works**.

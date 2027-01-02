@@ -52,7 +52,7 @@ async function open({ held = false, still = false, record = false, iphone = fals
     await page.route('**/js/app.js', async route => { await waits; await route.continue(); });
   }
   await page.goto(SITE + 'breakside.html', { waitUntil: held ? 'commit' : 'load' });
-  await page.waitForSelector(held ? '.loading-mark' : seed === NEW ? '#setup-title' : '.day-title');
+  await page.waitForSelector(held ? '.loading-mark:visible' : seed === NEW ? '#setup-title' : '.day-title');
   return { context, page };
 }
 
@@ -1009,6 +1009,7 @@ const tour = [
   ['the season', page => page.click('#you-season')], ['its dates', async page => { await page.fill('#season-start', '2026-04-15'); await page.fill('#season-end', '2026-06-07'); }, 'nothing has to move'], ['add it', page => page.click('#season-save')], ['yes', page => page.click('#hp-choice-foot .save')],
   ['remove it', page => page.locator('[data-season-remove]').click()], ['yes, remove it', page => page.click('#hp-choice-foot .save')], ['back from the season', page => page.click('#back')],
   ['the limits', page => page.click('#you-limits')], ['no sprints', page => page.click('#hp-limits-modal [data-area="speed"][data-lv="skip"]'), 'nothing has to move'], ['leave them', page => page.click('#hp-limits-cancel')],
+  ['the theme', page => page.click('#you-theme')], ['light', page => page.click('#theme-light')], ['back from the theme', page => page.click('#back')],
   ['exercises', page => page.click('#you-library')], ['a pillar there', page => page.click('#library-orange')], ['a how-to', page => page.click('#library-o4')], ['close it', page => page.click('#exercise-sheet [data-way-out]')], ['the pillar again', page => page.click('#library-orange')],
   ['back to you again', page => page.click('#back')], ['the guide', page => page.click('#you-guide')], ['a topic', page => page.click('#guide-limits')], ['back three times', async page => { await page.click('#back'); await sleep(60); await page.click('#back'); await sleep(60); await page.click('#back'); }]
 ];
@@ -1221,6 +1222,50 @@ check('a backup is one tap from the account page, and comes before deleting', {}
   await settle(page); is(/Last downloaded/.test(await page.textContent('#panel-you')), true, 'whether the page says so');
 });
 
+// ---------- the theme ----------
+const LIGHT = { _theme: 'light' }, BACK = { dark: 'rgb(11, 15, 16)', light: 'rgb(255, 255, 255)' };
+const colors = page => page.evaluate(() => [getComputedStyle(document.body).backgroundColor, document.querySelector('meta[name="theme-color"]').content].join()), IN = { dark: BACK.dark + ',#0B0F10', light: BACK.light + ',#FFFFFF' };
+const logos = page => page.evaluate(() => Array.from(document.images).filter(x => x.getBoundingClientRect().height).map(x => x.currentSrc.split('/').pop()).join());
+check('a theme shows with the tap, which the page answers, and stays after a reload', {}, async page => {
+  await page.emulateMedia({ colorScheme: 'dark' }); await mine(page, 'theme'); is(await colors(page), IN.dark, 'the colors at first');
+  const veils = () => page.evaluate(() => new Promise(done => { const at = document.querySelectorAll('.veil').length; requestAnimationFrame(() => done(at)); }));
+  await page.click('#theme-dark'); is(await veils(), 0, 'the number of veils for the same theme again');
+  await page.click('#theme-auto'); is(await veils(), 0, 'the number of veils when the phone is dark too'); is(await colors(page), IN.dark, 'the colors on a dark phone');
+  // The next tap comes while the page is still changing.
+  const light = await middle(page, '#theme-light'), dark = await middle(page, '#theme-dark');
+  await page.touchscreen.tap(...light); is(await veils(), 1, 'the number of veils'); is(await colors(page), IN.light, 'the colors');
+  await page.touchscreen.tap(...dark); is(await colors(page), IN.dark, 'the colors after a quick second tap');
+  await settle(page); is(await page.locator('.veil').count(), 0, 'the number of veils left behind');
+  await page.focus('#theme-light'); await page.keyboard.press('Enter'); await settle(page); is(await page.evaluate(() => document.activeElement.id), 'theme-light', 'what the keyboard is on');
+  await page.click('#back'); await settle(page); is(await page.textContent('[data-value="theme"]'), 'Light', 'the row');
+  await page.click('#back'); await settle(page); is(await logos(page), 'mark-on-light.svg', 'the logo in the header');
+  await page.reload(); await page.waitForSelector('#loading', { state: 'detached' }); is(await colors(page), IN.light, 'the colors after a reload');
+});
+check('the same theme as the phone follows it while the app is open', {}, async page => {
+  const turn = async colorScheme => { await page.emulateMedia({ colorScheme }); await sleep(100); };
+  await turn('dark'); await turn('light'); is(await colors(page), IN.dark, 'the colors, with nothing picked, on a light phone');
+  await mine(page, 'theme'); await page.click('#theme-auto'); is(await colors(page), IN.light, 'the colors on a light phone');
+  await settle(page); await turn('dark'); is(await colors(page), IN.dark, 'the colors once the phone turns dark'); is(await page.locator('.veil').count(), 0, 'the number of veils when nobody tapped');
+});
+check('the loading screen is light before the app runs, and its mark lands on the light one', { held: true, seed: { ...PLAYER, ...LIGHT } }, async page => {
+  is(await colors(page), IN.light, 'the colors'); await page.waitForFunction(() => Array.from(document.images).filter(x => x.getBoundingClientRect().height).every(x => x.complete));
+  is((await logos(page)).split(',').slice(0, 2).join(), 'mark-on-light.svg,wordmark-on-light.svg', 'its logos');
+  await settle(page); const following = followMark(page); await sleep(50); page.release();
+  const { seen, home, shown } = await following; is(isNear(seen[0], seen.at(-1), 20), false, 'that it stays where it was');
+  if(!isNear(seen.at(-1), home, 6)) fail('it ended at ' + seen.at(-1).map(Math.round) + ', and the page\'s own is at ' + home.map(Math.round)); is(shown, 'visible', 'the page\'s own mark');
+});
+check('the privacy page has the app\'s theme, each time, and comes back to it', { seed: { ...PLAYER, ...LIGHT } }, async page => {
+  for(const go of ['the first time', 'the second time']){
+    await page.click('#you-button'); await settle(page); await page.click('#you-privacy'); await page.waitForSelector('.back');
+    is(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), BACK.light, 'its background ' + go); is(await logos(page), 'logo-on-light.svg', 'its logo');
+    await page.click('.back >> nth=0'); await page.waitForSelector('#panel-you.active'); await page.waitForSelector('#loading', { state: 'detached' }); await page.click('#back'); await settle(page);
+  }
+});
+check('with reduce-motion a theme changes at once', { still: true }, async page => {
+  await mine(page, 'theme'); await page.evaluate(() => { window.moved = []; }); await page.click('#theme-light');
+  is(await colors(page), IN.light, 'the colors'); is(await page.locator('.veil').count(), 0, 'the number of veils'); is(await page.evaluate(() => window.moved.length), 0, 'the number of things that moved');
+});
+
 // ---------- setup ----------
 const asked = page => page.evaluate(() => { const on = document.querySelector('#panel-setup.active #setup-title'); return on ? on.textContent : null; });
 const AGE = 'Are you 18 or older?', NAME = 'What should we call you?', GOAL = 'How much do you want to train?', KIT = 'What can you train with?';
@@ -1267,7 +1312,7 @@ check('the name in You shows in its row and in the circle, and emptying it takes
 const followMark = page => page.evaluate(() => new Promise(done => {
   const at = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.height]; }, seen = [];
   const look = () => {
-    const mark = document.querySelector('.loading-mark'), home = Array.from(document.querySelectorAll('.logo img, .setup-open img')).find(x => x.getBoundingClientRect().height);
+    const mark = Array.from(document.querySelectorAll('.loading-mark')).find(x => x.getBoundingClientRect().height), home = Array.from(document.querySelectorAll('.logo img, .setup-open img')).find(x => x.getBoundingClientRect().height);
     if(mark){ seen.push(at(mark)); requestAnimationFrame(look); } else done({ seen, home: home && at(home), shown: !home || getComputedStyle(home).visibility });
   };
   look();
@@ -1296,7 +1341,7 @@ check('a tap counts while the loading screen goes', { held: true }, async page =
   is(await page.locator('#loading').count(), 0, 'the number of loading screens');
 });
 check('with reduce-motion the loading screen is there and then gone', { held: true, still: true }, async page => {
-  is(await page.locator('.loading-mark').isVisible(), true, 'that it shows');
+  is(await page.locator('.loading-mark.on-dark').isVisible(), true, 'that it shows');
   page.release();
   await page.waitForSelector('#loading', { state: 'detached' });
   is(await page.locator('.day-title').isVisible(), true, 'that Today is there');
@@ -1308,7 +1353,7 @@ check('after a reload it goes from a page that was open, and from a long way dow
   await page.waitForSelector('#loading', { state: 'detached' });
   is(await page.locator('#panel-you.active').count(), 1, 'the number of open pages');
   await page.click('#back'); await settle(page);
-  is(await page.locator('.logo img').evaluate(el => getComputedStyle(el).visibility), 'visible', 'the mark in the header');
+  is(await page.locator('.logo .on-dark img').evaluate(el => getComputedStyle(el).visibility), 'visible', 'the mark in the header');
 });
 check('the welcome line answers the check-in, and a tick leaves it where it is', {}, async page => {
   const words = () => page.locator('.welcome').textContent();
