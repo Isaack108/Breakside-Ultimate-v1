@@ -8,8 +8,8 @@ The phases that lead to v1.0. [vision.md](vision.md) says what v1.0 must do; thi
 | 1 | Logic research and the change-plan build order | Done |
 | 2 | Removing Strava support, privacy page and account deletion | Done |
 | 3 | Day controls | Done |
-| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Started. PRs 1 to 27 of the [build order](#phase-4-build-order) are done |
-| 5 | Timer alerts and release | Not started |
+| 4 | Ground-up UI redesign, first-run setup, watch-aware check-in, streaks and training score, and progress view | Done |
+| 5 | Timer alerts and release | Started. The [build order](#phase-5-build-order) is written, and nothing in it is built |
 
 ## Phase 0: foundation and hosting
 
@@ -132,7 +132,7 @@ Built in PR 4 ([plan](plans/phase-4-motion-and-haptics.md), [decision](decisions
 
 [Built in PR 23](decisions.md#setup-asks-one-question-a-screen-and-counts-from-the-day-it-is-done). The [screen map](specs/screen-map.md#setup) has every step. `js/ui/setup.js` asks, and `js/engine/setup.js` decides who is asked what and from which day training counts.
 
-**Still open:** *Your week* fills 8 weeks, and nothing says when they run out. The plan then has no games. *Repeat this week* in Plan has the same gap.
+**Still open:** *Your week* fills 8 weeks, and nothing says when they run out. The plan then has no games. *Repeat this week* in Plan has the same gap. [Phase 5's PR 2](#phase-5-build-order) closes it.
 
 It works offline and without an account, and ends on the first workout. The whole path must fit the 3-minute limit in [vision.md](vision.md#fast-first-workout).
 
@@ -207,30 +207,92 @@ Simple trends for lifts, test results and consistency.
 
 ## Phase 5: timer alerts and release
 
-1. Timer alerts
-2. Clinician review of the injury and illness advice, of the check-in's sore-spot rule, of what the groin limit covers, of whether a sore shoulder needs a limit of its own, and of when low check-ins suggest seeing a clinician ([why](research/change-plan.md#still-open))
-3. Audit the app against [vision.md](vision.md)
-4. Use it for a real week
-5. Link the [privacy page](../privacy.html) from Google's sign-in screen, in the owner's Google Cloud console
-6. Tag v1.0
+The last phase before v1.0. Most of what is left can't be built: it needs real phones, a clinician, a new player and a week of training. So this plan has two lists, and the owner's is the one that sets the pace.
+
+- [What Claude builds](#phase-5-build-order)
+- [What only the owner can do](#what-only-the-owner-can-do)
+- [The order of it all](#the-order-of-it-all)
+
+### Phase 5 build order
+
+One focus per pull request, following the [build routine](../CLAUDE.md#build-routine). Plans go in `docs/plans/phase-5-<name>.md`. **Sign-off** means what it did in [Phase 4](#sign-off): the owner looks before it merges.
+
+| # | Pull request | What it does | Waits for | Sign-off |
+|---|---|---|---|---|
+| 1 | **Release checks as tests** | One test that plans many weeks with every mix of schedule, equipment, injury limits, stage, goal, season and low check-in, and checks the five [*Safe plans*](vision.md#safe-plans) rules in each. A fixed list of Foundation's approved exercises. A test that [the clinician review](clinician-review.md) still quotes the app's words. Anything it finds is fixed in a pull request of its own | Nothing | |
+| 2 | **When your weeks run out** | Setup and *Repeat this week* fill 8 weeks of practices and games. After that the plan thinks there are none, and can put sprints the day before a real game. The app says so in time, and one tap fills the next weeks | Nothing | **Yes** |
+| 3 | **Timer alert trial** | A test page and real alerts on two locked phones, [as described here](research/timer-alerts.md#the-trial). It costs nothing and is never merged | The owner's yes | **Owner tries it** |
+| 4 | **Alerts: the server** | Only if the trial passes and the owner says yes. The small server that waits and sends, with a check of how late it is | PR 3, and a Cloudflare account | Owner merges: it needs a key |
+| 5 | **Alerts: the app** | The setting, the permission, showing and cancelling alerts, the privacy page and the guide | PR 4 | **Yes** |
+| 6 | **The clinician's changes** | Every "must change" from [the review](clinician-review.md), in the app, the guide and the README. If a rule changes and not only its words, that gets a pull request of its own | The clinician | **Yes.** The owner also sends the new words back to the clinician |
+| 7 | **What the phones, the tester and the week find** | One pull request for each problem | The owner's tests | If it changes what's on screen |
+| 8 | **Release audit and v1.0** | [The checklist](release-audit.md), filled in and ticked in [vision.md](vision.md#release-criteria). How many players the free plan carries. Then the tag `v1.0` | Everything above | **Owner merges** |
+| Any time | **Google's ownership line** | One line on the page that proves to Google that the site is the owner's | [Part 2 of the steps](google-sign-in-privacy-link.md#part-2-ask-google-to-show-them) | |
+
+**Why this order:** PR 1 can find unsafe plans, which is worth knowing before anyone else looks. PR 2 closes the one known gap that can lead to an unsafe week. The trial comes early because it decides whether 4 and 5 exist at all.
+
+**PRs 3 to 5 don't hold up v1.0.** Timer alerts aren't a must-have in [vision.md](vision.md). If the trial fails, or the owner says no, v1.0 ships without them.
+
+**Not in Phase 5:** the [two streak gaps](#streaks-and-training-score), watch connections, and everything [out of scope](vision.md#out-of-scope-for-v10).
+
+### What only the owner can do
+
+| | Task | What it needs | Your time | When |
+|---|---|---|---|---|
+| A | **Say yes or no to the alert trial** | [Two pages to read](research/timer-alerts.md#recommendation) | 10 minutes | Now |
+| B | **Find a clinician** and send them [the review](clinician-review.md) | A physical therapist, or similar, who treats athletes. About an hour of theirs, which may cost money | 30 minutes, then waiting | **Now.** It is the longest wait, and v1.0 can't ship without it |
+| C | **Link the privacy page in Google's settings** | [The steps](google-sign-in-privacy-link.md), on a computer | 10 minutes, then 2 to 3 business days for Google | Any time |
+| D | **Find an Android phone** to borrow twice | A real one, for the trial and the phone test | A message | Now |
+| E | **Ask three people who have never seen the app** | Adults who play, each with their own phone. One does the test, two are spare | A few messages | Ask now, test later. Don't show them anything |
+| F | **Try the alerts** on both phones | PR 3, 30 minutes, a gym | 30 minutes | When PR 3 is ready |
+| G | **Decide on alerts:** Cloudflare, Blaze or none | The trial's results | 5 minutes | After F |
+| H | **Use it for [a real week](#a-real-week)** | Your own training | A minute a day more than usual | After PR 2 |
+| I | **Test both phones** | [Parts 3 and 4 of the audit](release-audit.md#3-real-phones) | An hour for each phone | After PR 6, and PR 5 if there is one |
+| J | **Run the three-minute test** | [Part 5 of the audit](release-audit.md#5-three-minutes-never-seen-it) | 15 minutes | The same |
+| K | **Copy the live security rules** to Claude | The Firebase console | 5 minutes | During PR 8 |
+| L | **Say that it is v1.0** | The finished checklist | 10 minutes | Last |
+
+**Nothing here turns on billing.** The only things that might cost money are the clinician's time and, if Google refuses the free address, a web address of your own. Both are your choice.
+
+#### A real week
+
+Seven days in a row, Monday to Sunday, in a week with at least one practice or game. Use the live app as any player would.
+
+1. **The day before:** download a backup, and check that Plan has your real practices and games.
+2. **Every day:** check in, do what it says, and tick it off in the player, not afterwards.
+3. **At least once:** train with no signal, use *Change today*, mark something that hurts (truly or not, and undo it), swap an exercise, and open the app on a second device.
+4. **Write down right away,** in one line, with a screenshot: anything that was wrong, annoying or hard to find, or that you wanted to do and couldn't. Don't judge whether it matters.
+5. **On Sunday,** send Claude the list, and answer three questions: Did it ever tell you something you thought was unsafe? Did you lose anything? Would you use it next week?
+
+**It passes if** nothing unsafe and nothing lost is left open. Small annoyances are sorted into before or after v1.0 together. If PR 6 or 7 changes how days are planned after that week, train with it for three more days.
+
+### The order of it all
+
+| Step | Claude | Owner |
+|---|---|---|
+| **1. Now** | PR 1, then PR 2 | A, B, C, D, E |
+| **2. While the clinician reads** | PR 3, then 4 and 5 if they go ahead | F, G, H |
+| **3. Once the clinician has answered** | PR 6, and fixes from the week (PR 7) | Sign-offs |
+| **4. Nothing on screen changes any more** | Fixes only (PR 7) | I, J |
+| **5. Release** | PR 8 | K, L |
+
+Steps 4 and 5 test the version that will be released. So the first-time tester and the phone tests come after the last change to what players see: each tester is new only once.
 
 ### A rest beep over music
 
-**Unresolved.** The owner wants to hear the beep without losing their music, and left it for a later session on 2026-12-31. On their iPhone every beep from the app pauses the music, and the music doesn't start again. Until then *No beep* is the choice for training with music.
+**Unresolved, and not needed for v1.0.** The owner wants to hear the beep without losing their music, and left it for a later session on 2026-12-31. On their iPhone every beep from the app pauses the music, and the music doesn't start again. Until then *No beep* is the choice for training with music.
 
 - **Tried on that phone, and none worked:** a sound file, Web Audio, both with Safari's `ambient` and `transient` settings, and a spoken "Go". The beeps all paused the music, and the voice wasn't heard. Loudness makes no difference.
 - **Not explained:** Safari's code says that `ambient` and `transient` mix with music. The results also don't say which music app and iOS version it was, or whether silent mode was on. Ask for those first.
 - **Try again after an iOS update.** The test page is `sound-test.html` in commit `11222f5`: publish it in a preview, never in the live app.
-- **Not tried:** a push notification, which has its own sound and also works on a locked phone (next section), and a wrapper app from the App Store, which may lower the music and bring it back.
+- **Not tried:** a push notification, which has its own sound and also works on a locked phone. [The alert trial](research/timer-alerts.md#the-trial) tries it with music playing. Nor a wrapper app from the App Store, which may lower the music and bring it back.
 - **What is known** is in [decisions](decisions.md) and in the comments of `js/ui/rest-sound.js`.
 
 ### Timer alerts on a locked phone
 
-A web page can't set an alarm on the phone, and it stops running soon after the phone locks. So a server has to send a push notification at the moment the rest ends. Checked on 2026-12-30:
+Looked into on 2027-01-02: [what each way needs, costs and can promise](research/timer-alerts.md). A web page can't set an alarm on the phone, so a server has to send a push notification when the rest ends.
 
-- **On iPhone** it needs iOS 16.4 or later, the app on the Home Screen, and a yes to notifications. Whether it makes a sound is up to the phone's settings and Focus. On silent it probably only shows and vibrates.
-- **It needs signal** when the rest starts and when it ends, and can arrive a few seconds late. The timer in the app stays as the one that always works.
-- **To build:** the permission, a service worker that shows the notification, a server that waits and sends, cancelling when a rest is skipped or made longer, rules for who may ask for one, and the privacy page.
-- **Cost:** Firebase's own way (Cloud Functions with Cloud Tasks) needs the pay-as-you-go Blaze plan and a card on file. At this size it should cost $0: each month 2 million function calls and 1 million tasks are free, then $0.40 a million each. A budget alert only warns and doesn't stop spending. It would change the [decision to stay on the free Spark plan](decisions.md), so **the owner decides before anything is built.**
-- **Other ways:** a small server at another host with a free plan, or a wrapper app from the App Store, which could set an alarm without signal or a server but needs a paid Apple developer account. Neither has been checked in detail.
-- **First step:** try one push on the owner's iPhone, locked and on silent. If it can't be noticed, don't build the rest.
+- **Recommended:** a free trial on two phones first. If it passes, a small server on Cloudflare's free plan. Firebase stays on Spark.
+- **Expected cost:** $0 a month, for the owner alone and for 300 players.
+- **Not recommended:** Firebase's own way. It should cost $0 too, but it needs the Blaze plan with a card on file, has no hard stop, and its timer can be minutes late.
+- **The owner decides** after the trial. Nothing is built and no billing changes before that.
