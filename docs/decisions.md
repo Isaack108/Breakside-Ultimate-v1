@@ -8,7 +8,7 @@ All recorded 2026-12-22, unless an entry gives another date. "Today" describes t
 
 ### An account from the start, and a streak that burns
 
-Decided 2027-01-02, in Phase 4's twenty-seventh pull request ([plan](plans/phase-4-account-and-fire.md)). The owner asked for all three: the account question at the start of setup, the warning at the top of *You*, and the fire. The rest is our judgment.
+Decided 2027-01-02, in Phase 4's twenty-seventh pull request ([plan](plans/phase-4-account-and-fire.md)). The owner asked for all three: the account question at the start of setup, the warning at the top of *You*, and the fire. The rest is our judgment, and the owner approved it on 2027-01-02.
 
 - **Welcome offers an account first, and saving on this device second.** Both are one tap. Without a signal the first says so and the second works: the app never needs an account.
 - **The question comes before age,** because the owner wanted it at the start. So the screen says first that Breakside is for players 18 and older, and the page after *No* lets someone who has just made an account delete it.
