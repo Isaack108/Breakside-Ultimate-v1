@@ -203,6 +203,22 @@ test('the previous version eases the same first day after 7 to 13 days with prac
   assert.deepEqual(app.get('settings.timeAway')[today], { why: 'rested', days: 8, asked: true });
 });
 
+// ---------- the flame ----------
+test('the number burns from the second week, higher every two weeks up to ten, and is the same when ill', async () => {
+  const { app } = await back(0);
+  const draw = (count, unwell = false) => app.call('weeksHtml', { count, held: null, week: { days: [] } }, unwell), size = html => Number((html.match(/data-fire="(\d)"/) || [])[1] || 0);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 104].map(n => size(draw(n))), [0, 0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 5]);
+  assert.deepEqual([draw(1), draw(2)].map(html => (html.match(/<svg class="flames"/g) || []).length), [0, 1]);
+  assert.match(draw(7), /aria-hidden="true">.*<span data-count="weeks">7<\/span>/s, 'the number that is counted holds nothing else');
+  assert.equal(size(draw(6, true)), 3);
+  assert.match(draw(6, true), /class="weeks calm"/);
+  assert.match(app.call('newWeekHtml', 12), /day-end-number two" data-fire="5"/);
+  assert.doesNotMatch(app.call('newWeekHtml', 1), /data-fire|flames/);
+  const css = require('node:fs').readFileSync(require('node:path').join(__dirname, '../css/system.css'), 'utf8');
+  const up = [1, 2, 3, 4, 5].map(n => Number(css.match(new RegExp('\\[data-fire="' + n + '"\\] \\{ --up:([\\d.]+)em'))[1]));
+  assert.deepEqual(up, [...up].sort((a, b) => a - b), 'each size is taller');
+});
+
 // ---------- a week celebrated ----------
 test('a celebrated week stays on the count when a practice is added to it', async () => {
   const { app, today } = await back(0);
@@ -240,7 +256,7 @@ test('the panel has the count and what each day of this week came to', async () 
 test('on hold it has no number and no week, and says when the player came back', async () => {
   const { app, today } = await back(9), asked = await panel(app);
   assert.equal(words(asked), 'Weeks on plan On hold Say what kept you away, and your count is back. Answer');
-  assert.doesNotMatch(asked, /weeks-number|week-dots/);
+  assert.doesNotMatch(asked, /weeks-number|week-dots|flames/);
   await app.tick(today);
   await goTo(app, add(today, 1));
   assert.match(words(await panel(app)), /^Weeks on plan On hold You came back on \w+, Feb 25 after a few days with nothing ticked\. Say why, and your count is back\. Answer$/);

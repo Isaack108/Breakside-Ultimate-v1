@@ -23,7 +23,7 @@ import { phaseName, seasonSectionHtml, wireSeasonSection } from './season.js';
 import { namePageHtml, wireNamePage } from './setup.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 import { themeHtml, themeWords, wireTheme } from './theme.js';
-import { accountHtml, backupHtml, backupWords, renderSyncCard, syncWords, wireBackup } from './sync-card.js';
+import { accountHtml, backupHtml, backupWords, paintOnlyHere, renderSyncCard, syncWords, wireBackup } from './sync-card.js';
 import { goalSectionHtml, wireGoalSection } from './training-goal.js';
 import { leadHtml, wireWhys } from './why.js';
 import { watchPageHtml, watchValue, wireWatchPage } from './watch-names.js';
@@ -102,7 +102,8 @@ let drawnPage = '';
 export function renderYouPage(name){
   const el = $('#panel-you'), page = YOU_PAGES[name], play = drawnPage === name ? watch(el) : ()=>{};
   drawnPage = name;
-  el.innerHTML = '<h2 class="title-m" id="you-title" tabindex="-1">' + (page ? page.title : 'You') + '</h2>' + (page ? page.html() : listHtml());
+  el.innerHTML = '<h2 class="title-m" id="you-title" tabindex="-1">' + (page ? page.title : 'You') + '</h2>' + (page ? page.html() : '<div id="only-here"></div>' + listHtml());
+  if(!page) paintOnlyHere();
   if(page && page.wire) page.wire(el);
   wireWhys(el);
   $$('button.row[id^="you-"]:not([data-open-limits])', el).forEach(row=>{ row.onclick = ()=> openPage(row.id.slice('you-'.length)); });

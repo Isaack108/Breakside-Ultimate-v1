@@ -75,7 +75,7 @@ const center = (page, selector) => page.locator(selector).first().evaluate(el =>
 const settle = page => page.waitForFunction(() => !document.getAnimations().some(a => !a.effect.target.closest('.rest-big svg, .rest-bar svg')) && !document.querySelector('.leaving, .growing, .next-ring, .finish, .confetti'));
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 const day = more => ({ seed: { ...PLAYER, ...more } });
-const TODAY = '.tab[data-tab="day"]', PLAN = '.tab[data-tab="plan"]';
+const TODAY = '.tab[data-tab="day"]', PROGRESS = '.tab[data-tab="progress"]', PLAN = '.tab[data-tab="plan"]';
 const BOX = '#day-parts [data-role="part-tick"]', LINE = '#day-parts [data-role="part-open"]';
 const DAY = date => '#week-' + date, T = '2026-03-11';
 const openDay = async (page, date = T) => { await page.click(PLAN); await settle(page); await page.click(DAY(date)); await settle(page); };
@@ -1140,6 +1140,18 @@ check('a week with work still to come is not celebrated, nor one on a day with p
 check('pain keeps a week from being celebrated, and it still counts', { seed: weeksSeed({ 'readiness:2026-03-11': { logged: true, feel: 4, freshness: 3, soreWhere: 'leg' } }) }, async page => {
   await allButOne(page); await sleep(400); await page.locator(BOX).last().evaluate(el => el.click()); await settle(page); is(await celebrated(page), null, 'the week that is saved'); is(await countShown(page), '7', 'the count');
 });
+check('the flame shoots up in Progress and with a new week, and then stands still', { seed: weeksSeed() }, async page => {
+  await page.evaluate(() => { window.flares = 0; document.addEventListener('animationstart', e => { if(e.animationName === 'flare') window.flares++; }, true); });
+  const flares = () => page.evaluate(() => window.flares);
+  await page.click(PROGRESS); await settle(page); await sleep(500); is(await flares(), 1, 'the number of times it shoots up in Progress'); await sleep(900); is(await flares(), 1, 'the number of times after a while');
+  await page.click(TODAY); await settle(page); await sleep(300); is(await flares(), 1, 'the number of times once Today is back');
+  await finishIt(page); await page.waitForSelector(WEEK_DONE); await sleep(900); is(await flares(), 2, 'the number of times with a new week');
+  is(await page.evaluate(() => { const box = s => document.querySelector(s).getBoundingClientRect(), number = box('.week-done .day-end-number > span'), fire = box('.week-done .flames'); return fire.left < number.left && fire.right > number.right && fire.top < number.top && fire.left >= 0 && fire.right <= innerWidth; }), true, 'that it holds the whole number, on the screen');
+});
+check('the flame of someone who is ill stays as it is, and does not shoot up', { seed: weeksSeed({ 'readiness:2026-03-11': { logged: true, feel: 1, freshness: 4, cause: 'ill' } }) }, async page => {
+  await page.evaluate(() => { window.flares = 0; document.addEventListener('animationstart', e => { if(e.animationName === 'flare') window.flares++; }, true); });
+  await page.click(PROGRESS); await settle(page); await sleep(500); is(await page.evaluate(() => window.flares), 0, 'the number of times it shoots up'); is(await page.getAttribute('#panel-progress .weeks-number', 'data-fire'), '3', 'its size');
+});
 const HELD = weeksSeed({ quiet: '2026-03-04' });
 check('on hold, the panel asks, an answer brings the count back, and Undo takes it away', { seed: HELD }, async page => {
   is(await page.textContent('.weeks-held'), 'On hold', 'what stands for the count'); is(await page.locator('.weeks-number, .week-dots').count(), 0, 'the number of counts');
@@ -1325,6 +1337,19 @@ check('setup: Back goes one question back, a reload stays, and no tab shows', { 
 check('setup: a fast double tap answers one question, and another tap while it moves the next', { seed: NEW }, async page => {
   await page.click('#setup-start-now'); await settle(page); await twice(page, '#setup-adult'); await settle(page); await sleep(150); is(await asked(page), NAME, 'the question after a double tap');
   await page.click('#setup-next'); await sleep(500); await page.click('#goal-light'); await settle(page); await sleep(150); is(await asked(page), KIT, 'the question');
+});
+check('setup: where the training is saved, by keyboard and with a double tap', { seed: NEW }, async page => {
+  await twice(page, '#setup-sign-in'); await settle(page); is(await asked(page), 'Train for ultimate, planned around your games.', 'the screen after an account that can\'t be made here');
+  is(await page.locator('.toast').first().textContent().then(t => /not available at this address/.test(t)), true, 'that it says why'); await page.focus('#setup-sign-in');
+  await page.evaluate(async () => { const { Sync } = await import('./js/storage/sync.js'), { paintSetupAccount } = await import('./js/ui/setup.js'); Sync.linking = true; paintSetupAccount(); });
+  is(await page.evaluate(() => document.activeElement.id), 'setup-start-now', 'what the keyboard is on when the button has gone'); is(await page.locator('#setup-start-now').textContent(), 'Get started', 'the button');
+  await page.keyboard.press('Enter'); await settle(page); is(await asked(page), AGE, 'the question');
+});
+check('the notice in You says that it is connecting, and keeps the keyboard\'s place as it goes', { seed: PLAYER }, async page => {
+  await page.click('#you-button'); await settle(page); await sleep(300); await page.focus('#only-here-sign-in');
+  await page.evaluate(async () => { const { Sync } = await import('./js/storage/sync.js'), { metaSet } = await import('./js/storage/local.js'), { paintSyncState } = await import('./js/ui/sync-card.js'); window.step = (state, uid) => { Object.assign(Sync, state); metaSet('linkedUid', uid); paintSyncState(); }; window.step({ available: true, user: {}, linking: true }, null); });
+  await settle(page); is(/Checking your account/.test(await page.textContent('#only-here')), true, 'that it says what it is doing'); is(await page.evaluate(() => document.activeElement.id), 'you-title', 'what the keyboard is on');
+  await page.evaluate(() => window.step({ linking: false, loaded: 'server' }, 'a')); await settle(page); is(await page.locator('.only-here').count(), 0, 'the number of notices'); is(await page.evaluate(() => document.querySelector('#only-here').getBoundingClientRect().height), 0, 'the room it leaves');
 });
 check('setup: No stops for good, and only Back asks again', { seed: NEW }, async page => {
   await page.click('#setup-start-now'); await settle(page); await page.click('#setup-under'); await settle(page); is(await asked(page), 'Breakside is for adults', 'the page'); is(await page.locator('#setup-step .button').count(), 0, 'the number of ways on');

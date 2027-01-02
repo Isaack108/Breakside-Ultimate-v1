@@ -99,6 +99,14 @@ Given on 2027-01-01, when they approved the loading screen and the welcome line:
 |---|---|---|
 | 43 | **The grey line under the day's length says only where:** field, gym or both. It said too many things | 24, then every screen |
 
+Given on 2027-01-02, when they approved PR 26:
+
+| # | What the owner said | Pull request |
+|---|---|---|
+| 44 | **Setup starts with the account:** a button to make one, which saves the training to the cloud, and below it one to save on this device | [27](#setup) |
+| 45 | **The very top of *You* warns** that data is only saved on this device, and that an account saves it online | [27](#you) |
+| 46 | **The number of weeks on plan catches fire,** in the app's colors, when a streak goes on for 2 weeks, and so on | [27](#streak-and-training-score) |
+
 **No control leaves Today before its new home works.** PR 7 put the old controls behind the one *Change today* line, and PR 15 replaced them with the change-day sheet. PR 16 built the day pages, and PR 17 the month and the event page.
 
 ## Rules for every screen
@@ -154,7 +162,7 @@ One question per screen, large tap targets, and a progress line drawn as a fligh
 
 | # | Screen | What it asks | If skipped |
 |---|---|---|---|
-| 1 | **Welcome** | "Train for ultimate, planned around your games." *Get started*, and small: *I already have an account* and *Restore from file* | |
+| 1 | **Welcome** | "Train for ultimate, planned around your games." For players 18 and older. *Create an account*, or *Save on this device only*, and small: *I already have an account*, *Restore from file* and what is saved. Once signed in, *Get started* | |
 | 2 | **Age** | "Are you 18 or older?" *Yes* or *No* | Can't be skipped. *No* explains kindly that the training is made for adults, and stops. Nothing is saved |
 | 3 | **Name** | "What should we call you?" First name or nickname | The app greets without a name |
 | 4 | **Goal** | "How much do you want to train?" Competitive, Regular or Light, each with one line on what a week holds | Regular |
@@ -326,6 +334,7 @@ Each but the first opens its own page, and a page without data says what fills i
 - **It never pushes.** No "don't lose your streak", no countdown, no warning, no notice. When a streak ends, the app just shows the new count.
 - **It asks before it breaks.** After days with nothing ticked that would end it, it is *On hold*, not 0, until the player says what kept them away.
 - **Extra work earns nothing.**
+- **The number burns from 2 weeks in a row,** in teal, and higher at 4, 6, 8 and 10. It never goes out for a day that was ill or hurt. [Built in PR 27](../decisions.md#an-account-from-the-start-and-a-streak-that-burns).
 
 **The training score** is the share of expected work you did over the last 4 weeks. Weeks and days that expected nothing don't use them up. It counts the same work a trained week does (lifts, speed and Prevention), so it moves with your stage. It appears after your first full week. Both wait for your history to load, like every other score.
 
@@ -334,6 +343,8 @@ Each but the first opens its own page, and a page without data says what fills i
 ## You
 
 Behind the avatar. One list, each row with its current setting. A row opens its page, and *Injuries and limits* opens its sheet. [Built in PR 21](../decisions.md#you-one-page-one-setting-and-the-limits-open-at-once), with *Name* in PR 23 and [*Theme* in PR 25](../decisions.md#dark-until-the-player-picks-light-on-each-phone-by-itself):
+
+**At the very top,** without an account: *Saved on this device only*, what that means, and *Create an account*. It can't be dismissed, and goes by itself. [Built in PR 27](../decisions.md#an-account-from-the-start-and-a-streak-that-burns).
 
 | Group | Rows |
 |---|---|
@@ -364,7 +375,7 @@ Stage overrides and *Return to Foundation* move to the stage page in Progress, b
 | Work added, removed or swapped | The list closes up or opens smoothly |
 | Rest timer | The disc drains |
 | Finishing a day, a new week on plan | The disc flies its path, with bold color and type |
-| Progress | Numbers count up, lines draw |
+| Progress | Numbers count up, lines draw, and the flame of a streak shoots up once |
 
 - **Most motion takes 150–300 ms.** Only the celebrations are longer, and a tap ends them.
 - **A tap during motion always counts.** So the real parts move, not a picture of them: [how it is built](../roadmap.md#motion).

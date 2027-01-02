@@ -8,10 +8,10 @@ import {
   Sync, syncError, syncFail, syncLinked, syncNow, syncSignIn, syncSignOut, syncState
 } from '../storage/sync.js';
 import { settings } from '../storage/state.js';
-import { $, toast } from './dom.js';
+import { $, ignoreNextTap, toast } from './dom.js';
 import { icon, remark } from './icons.js';
-import { watch } from './motion.js';
-import { openPage } from './panels.js';
+import { fold, watch } from './motion.js';
+import { activePanel, openPage } from './panels.js';
 import { isSettingUp } from './setup.js';
 import { startOfLine } from './watch-names.js';
 import { leadHtml, wireWhys } from './why.js';
@@ -47,7 +47,42 @@ export function paintSyncState(){
   $('#you-button').innerHTML = '<span>' + (first ? esc(first) : icon('user')) + '</span><span class="sr-only">You</span>';
   const row = $('[data-value="sync"]');
   if(row) row.textContent = words;
+  paintOnlyHere();
   renderSyncCard();
+}
+
+// ---------- the top of You ----------
+// That nothing is in the cloud, until there is an account on this device. It goes by what the device knows, not by syncState(), or it would
+// come and go while Firebase starts. An account that is being deleted has its own words on its page.
+export const NOT_LINKED = 'You are signed in, but your account could not be checked, so nothing is saved there yet.';
+let waitsForGoogle = false;   // the sign-in asked for here waits for Firebase to load
+function onlyHereHtml(){
+  const linked = syncLinked(), box = (title, text, id, words) => '<section class="only-here" aria-labelledby="only-here-title"><h3 class="heading" id="only-here-title">' + icon(ONLY_HERE) + title + '</h3><p>' + text + '</p>' + (id ? accountButton(id, words, 'main') : '') + '</section>';
+  if(hasClaudeStorage || deletionRecord()) return '';
+  // It stays until it is known to have worked.
+  if(Sync.linking) return box('Not in your account yet', 'Checking your account…');
+  if(linked) return signedOutOffline() ? box('You are signed out', 'What you log now is saved on this device only.', 'only-here-page', 'Sign in again') : '';
+  if(Sync.user) return box('Not in your account yet', NOT_LINKED, 'only-here-again', 'Try again');
+  return box('Saved on this device only', 'If you lose this device or clear your browser, you lose what isn\'t in a backup. Make an account, or sign in to yours, to save it online too.', 'only-here-sign-in', waitsForGoogle ? 'Connecting…' : 'Create an account');
+}
+export function paintOnlyHere(){
+  const el = $('#only-here'), html = onlyHereHtml();
+  // A button that is being tapped stays the same one.
+  if(!el || el.dataset.says === html) return;
+  const at = document.activeElement, focused = at && el.contains(at) && at.id, change = ()=>{ el.innerHTML = html; }, first = el.dataset.says === undefined;
+  el.dataset.says = html;
+  if(first) change(); else fold(el, change);
+  if(focused) ($('#' + focused, el) || $('button', el) || $('#you-title')).focus({ preventScroll: true });
+  const on = (id, fn)=>{ const b = $('#' + id, el); if(b) b.onclick = fn; };
+  on('only-here-sign-in', e=>{ 
+    ignoreNextTap(e);
+    if(waitsForGoogle) return;
+    waitsForGoogle = true;
+    paintOnlyHere();
+    syncSignIn(()=>{ waitsForGoogle = false; paintOnlyHere(); return !Sync.user && activePanel() === 'you'; });
+  });
+  on('only-here-again', e=>{ ignoreNextTap(e); syncNow(); });
+  on('only-here-page', ()=> openPage('sync'));
 }
 
 // ---------- the pages in You ----------

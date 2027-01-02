@@ -430,12 +430,13 @@ async function linkDevice(user){
   } finally { Sync.linking = false; }
 }
 
-export async function syncSignIn(){
+// Firebase can take a while to load. `wanted` is asked once it has, so that Google's page never opens for someone who has gone on meanwhile.
+export async function syncSignIn(wanted = ()=> true){
   await syncInit();
-  if(!Sync.auth){
-    host.toast(Sync.available ? 'Signing in needs a connection. Try again when you have signal.' : 'Cloud sync is not available at this address.', 'warn');
-    return;
-  }
+  if(!wanted()) return;
+  const noSignal = ()=> host.toast('Signing in needs a connection. Try again when you have signal.', 'warn');
+  if(Sync.auth ? navigator.onLine === false : Sync.available){ noSignal(); return; }
+  if(!Sync.auth){ host.toast('Cloud sync is not available at this address.', 'warn'); return; }
   Sync.error = '';
   const A = Sync.fb.auth;
   const provider = new A.GoogleAuthProvider();
@@ -448,6 +449,9 @@ export async function syncSignIn(){
       return;
     }
     if(e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
+    if(e && e.code === 'auth/network-request-failed'){ noSignal(); return; }
+    // What Firebase says when Google's script can't load, on Wi-Fi that leads nowhere or with a blocker.
+    if(e && e.code === 'auth/internal-error'){ console.error(e); host.toast('Google\'s sign-in could not open. Check your connection and try again.', 'warn'); return; }
     syncFail(e);
     host.toast('Sign-in failed: ' + Sync.error, 'error');
   }

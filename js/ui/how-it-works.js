@@ -267,6 +267,7 @@ export const GUIDE_PAGES = {
   'guide-score': { title: 'Weeks on plan and training score', line: 'What counts, and what never counts against you', html: ()=> `
     <p><b>A week is on plan</b> when you do about three-quarters of its work, or miss no more than one training day. Extra work adds nothing.</p>
     <p>Rest days, Easy days, days off and tournaments never count against it. Neither do days you were ill, hurt or away, once the app knows.</p>
+    <p>From 2 weeks in a row the number catches fire, and the flame grows every 2 weeks, up to 10. Being ill or hurt never puts it out, once the app knows.</p>
     <p><b>On hold</b> means that nothing was ticked for some days. Say what kept you away, and your count is back.</p>
     ${heading('Your training score')}
     <p>It is how much of your lifts, speed and injury prevention you did in the last four weeks, out of 100. Days you were ill, hurt or away never lower it, once the app knows. Neither the score nor your weeks change anything in your plan.</p>
@@ -280,7 +281,7 @@ export const GUIDE_PAGES = {
 
   // ---------- the app ----------
   'guide-data': { title: 'Your data and account', line: 'Sync, backup, and using the app offline', html: ()=> `
-    <p>Without an account, your training is saved only on this device. Sign in with Google, and it follows you between your phone and your laptop.</p>
+    <p>Without an account, your training is saved only on this device. Lose the device or clear the browser, and what isn't in a backup is gone. Make an account at the top of <i>You</i>, with Google, and it is saved online and follows you between your phone and your laptop.</p>
     ${heading('The cloud at the top')}
     ${list(icon('cloud-check', 's') + ' <b>A check:</b> everything is saved in your account.',
       icon('cloud-up', 's') + ' <b>An arrow:</b> it is on its way, or waiting for a signal.',

@@ -140,6 +140,33 @@ test('the advice about pain is at the top of the limits after a workout, and the
   assert.match(code, /body\.innerHTML = \(limitsIntro \?/);
 });
 
+// ---------- where it is saved ----------
+test('the top of You says that nothing is in the cloud, and only when that is so', async () => {
+  const app = await open(), user = { email: 'a@example.com' };
+  const notice = ({ linked = false, deleting = null, ...sync } = {}) => {
+    app.run("metaSet('linkedUid', " + (linked ? "'a'" : 'null') + "); metaSet('deleting', " + JSON.stringify(deleting) + ')', 'metaSet');
+    app.run('Object.assign(Sync, ' + JSON.stringify({ user: null, auth: null, loaded: null, linking: false, starting: false, error: '', available: true, ...sync }) + ')', 'syncLinked');
+    const html = app.run('onlyHereHtml()', 'onlyHereHtml');
+    assert.ok((html.match(/class="button main"/g) || []).length <= 1);
+    assert.doesNotMatch(html, /caution|alert-triangle/, 'the triangle is for safety');
+    return html && html.match(/<h3.*<\/svg>(.*?)<\/h3>/)[1] + ': ' + html.match(/<button[^>]*>(.*?)<\/button>/)[1];
+  };
+  const ONLY = 'Saved on this device only: Create an account', OUT = 'You are signed out: Sign in again';
+  assert.equal(notice(), ONLY);
+  assert.equal(notice({ available: false }), ONLY, 'an address without a cloud');
+  assert.equal(notice({ starting: true }), ONLY, 'it doesn\'t come and go while the app starts');
+  assert.equal(notice({ error: 'popup' }), ONLY, 'a sign-in that failed');
+  assert.equal(notice({ user }), 'Not in your account yet: Try again', 'the signal went on the way');
+  assert.equal(notice({ user, linked: true, auth: {}, loaded: 'server' }), '');
+  app.run('Object.assign(Sync, { linking: true, user: {} })', 'syncLinked'); app.run("metaSet('linkedUid', null)", 'metaSet');
+  assert.match(app.run('onlyHereHtml()', 'onlyHereHtml'), /Checking your account…/, 'it stays until it has worked');
+  // Nobody with an account reads that they are signed out before Firebase has said so.
+  assert.equal(notice({ linked: true }), '');
+  assert.equal(notice({ linked: true, auth: {}, starting: true }), '');
+  assert.equal(notice({ linked: true, auth: {} }), OUT);
+  assert.equal(notice({ deleting: { uid: 'a', step: 'data' } }), '', 'its page says how far it got');
+});
+
 // ---------- account and backup ----------
 const PERSON = { email: 'a@example.com' };
 const account = (app, { state, user = null, linked = false, deleting = null }) => {
