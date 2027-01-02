@@ -5,8 +5,9 @@ import { barbellsAgreed, barbellsClosed, barbellsStart, changeEquipment } from '
 import { isAdvanced } from '../engine/limits.js';
 import { limitLiveDays } from '../engine/week.js';
 import { todayStr } from '../storage/state.js';
-import { $$, choose, toast } from './dom.js';
+import { $$, toast } from './dom.js';
 import { remark } from './icons.js';
+import { choose } from './sheet.js';
 import { leadHtml } from './why.js';
 
 // What lifts use: on the choice itself, and in full in the question before a change.
@@ -46,7 +47,7 @@ export async function askEquipment(has){
   const yes = await choose('Change to ' + equipmentName(has) + '?',
     '<p>' + EQUIPMENT_ABOUT[has] + (has === 'gym' ? '' : ' ' + LIGHT_LIFTS) + '</p>' +
     '<p>It applies from today. Finished days, and exercises you have ticked, stay as they are.' + barbellsChange(has) + '</p>',
-    [{ label: 'Change equipment', value: true, cls: 'save' }, { label: 'Cancel', value: false, cls: 'cancel' }]);
+    [{ label: 'Change equipment', value: true, cls: 'do' }, { label: 'Cancel', value: false, cls: 'plain', out: true }]);
   if(!yes) return false;
   await changeEquipment(has);
   await limitLiveDays();

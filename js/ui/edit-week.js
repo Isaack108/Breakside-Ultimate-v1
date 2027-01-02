@@ -7,9 +7,10 @@ import { getEffectiveStatus } from '../engine/calendar.js';
 import { changeDay, isDayBegun, loadWeekData, putBack } from '../engine/week.js';
 import { dayAsItIs, isDayAs, undoDay } from './change-day.js';
 import { dayStateHtml, wireDayStates } from './day-state.js';
-import { $, $$, choose, dropUndo, offerUndo, toast } from './dom.js';
+import { $, $$, dropUndo, offerUndo, toast } from './dom.js';
 import { watch } from './motion.js';
 import { goBack, openPage, rerenderActive } from './panels.js';
+import { choose } from './sheet.js';
 import { weekAnchor } from './view.js';
 import { weekSpan } from './week-words.js';
 
@@ -93,7 +94,7 @@ export async function fillWeek(dates, said, apply){
   offerUndo(said + (kept && '. ' + kept), async ()=>{
     const undone = await undoWeek(dates, was, left, added);
     await rerenderActive();
-    if(undone) $('#hp-said').textContent = 'Undone.'; else toast('This week has changed since, so it stays as it is.', 'warn');
+    if(undone) $('#said').textContent = 'Undone.'; else toast('This week has changed since, so it stays as it is.', 'warn');
   });
 }
 // All of it or nothing: a week that is half undone would be one nobody chose. Plans are compared last, because each day's
@@ -118,7 +119,7 @@ async function levelsOf(dates){
 }
 const gamesInWords = (dates, sets) => dates.map((dateStr, i)=> sets[i].level ? dayOfWeekName(dateStr).slice(0, 3) + ' ' + GAME_LEVELS[sets[i].level].abbr + (sets[i].kind === 'game' ? ' game' : ' practice') : null).filter(Boolean).join(', ');
 const NOTHING = 'has no games or practices set to copy.';
-const CANCEL = { label: 'Cancel', value: null, cls: 'cancel' };
+const CANCEL = { label: 'Cancel', value: null, cls: 'plain', out: true };
 // Copies each day's setting to the same weekday from `first` on. A day marked off stays off, and tournaments are left alone: their windows override the day either way. With `clears`, the other days
 // lose their games, or only those that it says yes to. Nothing stays tied to a weekday: any single day can still change. Returns how many days it changed, and `left`.
 async function copyTo(first, sets, clears, isOpen = isStillOpen){
@@ -148,7 +149,7 @@ async function copyLastWeek(dates){
   if(!gamesInWords(before, sets)){ toast('Last week ' + NOTHING, 'warn'); return; }
   const others = here.some((s, i)=>s.level && !sets[i].level && isStillOpen(dates[i]));
   const mode = others ? await choose('Copy last week?', '<p>Copies <b>' + esc(gamesInWords(before, sets)) + '</b> to this week.</p>' + ADD_OR_REPLACE,
-    [{ label: 'Add', value: 'add', cls: 'save' }, { label: 'Replace', value: 'replace', cls: 'confirm' }, CANCEL]) : 'add';
+    [{ label: 'Add', value: 'add', cls: 'do' }, { label: 'Replace', value: 'replace' }, CANCEL]) : 'add';
   if(mode) await fillWeek(dates, 'Last week copied', ()=>copyTo(dates[0], sets, mode === 'replace'));
 }
 async function repeatWeek(dates, weeks){
@@ -157,7 +158,7 @@ async function repeatWeek(dates, weeks){
   const mode = await choose('Repeat for the next ' + weeks + ' weeks?',
     '<p>Copies <b>' + esc(summary) + '</b> to the same days from ' + formatShort(addDays(dates[0], 7)) + ' to ' + formatShort(addDays(dates[6], 7 * weeks)) + '.</p>' + ADD_OR_REPLACE +
     '<p>Days you marked off stay off, tournaments are left alone, and you can still change any single day afterwards.</p>',
-    [{ label: 'Add', value: 'add', cls: 'save' }, { label: 'Replace', value: 'replace', cls: 'confirm' }, CANCEL]);
+    [{ label: 'Add', value: 'add', cls: 'do' }, { label: 'Replace', value: 'replace' }, CANCEL]);
   if(!mode) return;
   dropUndo();
   let written = 0;

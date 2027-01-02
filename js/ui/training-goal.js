@@ -2,8 +2,9 @@
 import { addDays, formatShort, mondayOf } from '../util.js';
 import { todayStr } from '../storage/state.js';
 import { chooseGoal, goalOn, goalProgress, GOALS, goalStarts, nextGoal } from '../engine/goals.js';
-import { $$, choose, toast } from './dom.js';
+import { $$, toast } from './dom.js';
 import { remark } from './icons.js';
+import { choose } from './sheet.js';
 import { leadHtml } from './why.js';
 
 // What a week holds: on the choice itself, and in full behind the info button and in the question before a change.
@@ -47,7 +48,7 @@ export async function changeGoal(key){
   const yes = await choose('Change to ' + goalName(key) + '?',
     '<p>' + ABOUT[key] + '</p>' + (key === 'light' ? '<p>' + LIGHT_THROWS + '</p>' : '') +
     '<p>It starts ' + when + '. ' + (up ? 'Sessions are added over a few weeks, one step a week at most. A step waits during a tournament or lighter week, or while you are ill, hurt or easing back, after many low check-ins, and after a week you didn\'t train.' : 'What you have already done still counts.' + (from > todayStr ? ' If this week is too much, mark a day off.' : '')) + '</p>',
-    [{ label: 'Change goal', value: true, cls: 'save' }, { label: 'Cancel', value: false, cls: 'cancel' }]);
+    [{ label: 'Change goal', value: true, cls: 'do' }, { label: 'Cancel', value: false, cls: 'plain', out: true }]);
   if(!yes) return false;
   await chooseGoal(key);
   toast('Training goal: ' + goalName(key) + ', starting ' + when + '.', 'success');

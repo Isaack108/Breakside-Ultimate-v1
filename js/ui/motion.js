@@ -276,7 +276,7 @@ export function coverScreen(word, detail){
   const timer = setTimeout(()=>uncover(), COVERS);
   uncover = ()=>{ clearTimeout(timer); cover.remove(); uncover = null; };
   cover.onclick = ()=>uncover();
-  document.getElementById('husky-root').appendChild(cover);
+  document.getElementById('app').appendChild(cover);
 }
 // ---------- the loading screen ----------
 // Takes it off the screen that has just been drawn under it. Its mark flies to the one on the page, which is the mark
@@ -354,7 +354,7 @@ export function fillScreen(html, block, title, next = null){
   let timer = setTimeout(land, moves ? lasts('finish') : STANDS);
   unfill = end;
   ['pointerdown', 'keydown'].forEach(type=>document.addEventListener(type, stop, true));
-  document.getElementById('husky-root').appendChild(cover);
+  document.getElementById('app').appendChild(cover);
   // Once it covers all, the page goes to its top under it, also for someone who ends it with a tap.
   setTimeout(()=>{ if(shown(block)) window.scrollTo(0, 0); }, moves ? lasts('slow') : 0);
   return true;
@@ -396,7 +396,7 @@ function standScreen(next, block, room, how){
   let timer = setTimeout(lift, WEEK_STANDS);
   unfill = end;
   document.addEventListener('keydown', onKey, true);
-  document.getElementById('husky-root').appendChild(cover);
+  document.getElementById('app').appendChild(cover);
   next.shown();
 }
 // Each piece of the giant block goes to where the same one is in the real block.
@@ -427,7 +427,7 @@ function throwConfetti(disc){
   box.setAttribute('aria-hidden', 'true');
   Object.assign(box.style, { width: px(wide), height: px(window.innerHeight) });
   for(let i = 0; i < PIECES; i++) box.append(document.createElement('i'));
-  document.getElementById('husky-root').appendChild(box);
+  document.getElementById('app').appendChild(box);
   const between = (from, to)=>from + Math.random() * (to - from), x = at.left + at.width / 2, y = at.top + at.height / 2;
   Array.from(box.children).forEach(piece=>{
     const across = between(-1.25, 0.25) * wide, up = between(80, 720), turn = between(-540, 540), flutter = between(1, 3);

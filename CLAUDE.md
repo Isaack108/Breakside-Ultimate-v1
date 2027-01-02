@@ -4,7 +4,7 @@ Ultimate frisbee training app: one HTML page (plus `privacy.html`, which has no 
 
 ## Layout
 
-`breakside.html` has the markup and loads `js/app.js`. `css/tokens.css` has every color, size and space, and `css/system.css` the parts built from them. The styles still in `breakside.html` belong to the old screens. Imports only go down this list:
+`breakside.html` has the markup and loads `js/app.js`. `css/tokens.css` has every color, size and space, and `css/system.css` the parts built from them. `breakside.html` has none of its own. Imports only go down this list:
 
 1. `js/app.js` starts the app. Nothing imports it.
 2. `js/ui/` draws the screens and handles taps.
@@ -48,7 +48,7 @@ Check the screens for contrast, labels, tap sizes and words cut off, and save pi
 npm run check:screens
 ```
 
-Add a word from a screen's name to check only those (`-- today`), `-- --light` for the light theme, or `-- --sight` for color-blindness pictures.
+Add a word from a screen's name to check only those (`-- today`), `-- --light` for the light theme, `-- --large-text` for text twice as large (`-- --large-text=135` for another size), `-- --small` for 320 by 568 px, `-- --sight` for color-blindness pictures, or `-- --part=1/3` for a third of the screens.
 
 Tap through the app while things move, with and without reduce-motion, and record both in `screens/` (same needs; about a minute):
 
@@ -114,7 +114,7 @@ GitHub runs the full app tests, the missing-import check and the Firebase tests 
 | `npm run test:firebase`, installing Java 25 if it's missing | Only when the change touches sync or saved data |
 | Random player histories, and plans compared before and after over many schedules | Only when the planner or scoring changes |
 | Smoke check: run `node tools/build-site.mjs`, serve `dist/`, open every tab at phone size and confirm there are no console errors | Always, except when only `.md` files change |
-| `npm run check:screens`, in both themes | Only when what's on screen changes |
+| `npm run check:screens`, in both themes, and once with `-- --large-text` | Only when what's on screen changes |
 | `npm run check:motion` | Only when something moves, buzzes or redraws differently |
 | Full click-through of the changed screens at phone size | Only when what's on screen changes |
 
@@ -164,17 +164,18 @@ Leave those for the owner, and say why in the pull request.
 - **The guide is `GUIDE_PAGES` in `js/ui/how-it-works.js`,** one page per topic, named `guide-…`. A rule that changes is put right there too, in the topic it belongs to and nowhere else: `tests/guide.test.js` holds the facts about safety. The library is `js/ui/bank.js`: `libraryStates` says why the plan leaves an exercise out, and its sheet is `librarySheetHtml`, drawn in Today's `#exercise-sheet`.
 - **The player asks "Did anything hurt?" before it ticks work that brings harder work back.** `liftsALimit` in `js/ui/day-words.js` lists it: a new rule that waits for a tick goes there.
 - **The player's pages come from `js/ui/player-pages.js`,** their sets from `js/ui/player-sets.js`, and `js/ui/player.js` draws them. A rest it starts in `js/ui/rest-timer.js` is for one exercise, and `checkRest` ends it when that is no longer asked for. What was skipped or stopped because it hurts is in `js/ui/day-end.js`: anything new that asks for work goes through `workLeft` or `asksForWork` there. `dayEnd` there says how a day ends, and on a practice or game day the effort answer (`js/ui/day-effort.js`) is what says it was played. An answer must never take a warm-up away: `untickedWarmUp` asks about it instead. Only `keepAwake` in `js/ui/awake.js` keeps the screen on.
-- **New sheets open with `openSheet` in `js/ui/sheet.js`,** which handles every way out: swipe, tap outside, Escape, Back and `data-way-out`. An exercise's is `js/ui/exercise-sheet.js`, and its swaps come from `swapChoices`.
+- **New sheets open with `openSheet` in `js/ui/sheet.js`,** which handles every way out: swipe, tap outside, Escape, Back and `data-way-out`. An exercise's is `js/ui/exercise-sheet.js`, and its swaps come from `swapChoices`. What lies under a sheet gets `inert` on each `.screen` itself, never on `.wrap`: after that, Chrome sometimes took no taps on a screen that slid in later.
 - **A row with one exercise has its name, and one with several their group's.** `partsOf` in `js/engine/parts.js` names them, and numbers go in the `--dose` column with their unit under them (`doseHtml`). Each screen has one main button, whose words say its state; the rest are plain `.button`s in `.acts`.
 - **The rest sound is `js/ui/rest-sound.js`.** It plays a sound file, because Web Audio alone stayed mute on the owner's iPhone: don't make Web Audio the first way again. No sound from a web page leaves the music playing there: files, Web Audio, both of Safari's mixing settings and speech were all tried. So *No beep* asks for no sound at all. A tap has to unlock it: call `primeSound()` in any tap that starts or goes on with a rest, before anything that waits. The file runs muted from two seconds before the end. Unmute it only just before the beep, because that is what stops the player's music, and an iPhone can't be told to start it again. Only a real iPhone shows whether it is heard, with *Test rest sound* in *You*.
-- **An old sheet's way out that changes nothing has `data-way-out`,** which the phone's Back taps. Leave it off a question that needs an answer.
+- **A question is `choose` in `js/ui/sheet.js`,** never the browser's `confirm`. Give the answer that changes nothing `out: true`: it is what a swipe, a tap outside, Escape and Back answer. Without one the question stays. The second tap of a double tap answers nothing. After it, check that what it was about is still open. The check-in and the limits decide for themselves when they close, and use `raise` and `lower`.
+- **Text can be twice as large.** Sizes are in rem. Big ones are capped by the screen's width in `css/tokens.css`. The head's second script sets `data-text="large"` where things need to go one under the other: those styles are in the "large text" part of `css/system.css`.
 - **Players never read the code's names,** such as Orange, RPE, deload or unit. `tests/names.test.js` fails on them; the list is in `tests/old-names.mjs`. `js/ui/effort.js` turns the planner's RPE into words.
 - **What to do shows, and why is a tap away.** `whyLine` in `js/ui/why.js` draws the line and its info button. The triangle (`caution`) is only for a safety instruction, which never hides; other notes use `remark`. `tests/design.test.js` checks who has it.
 - **How the player or a day is doing is a row in `js/ui/status-card.js`,** which opens a sheet. A row shows only when it applies, and *Change today* is always last. Anything new that a player can say about one day is a row in its sheet, `js/ui/change-day.js`, for Today and Plan alike: every answer there needs an *Undo* that `dayAsItIs` and `undoDay` cover. Once `isDayOver` (`js/ui/day-end.js`), the check-in and *Change today* go from the Today tab, but not from today's page in Plan, and the way to set limits stays. How much of the plan the day is stands beside its length, from `js/ui/day-level.js`. Safety instructions stay outside the card. The check-in's sheet (`js/ui/readiness.js`) saves by itself: there is no *Save*, and `saveSheet` waits for every answer.
 - **The streak and the training score are worked out in `js/engine/streak.js`,** each time, from the days' scores. Save nothing about them except which week was celebrated (`settings.weekCelebrated`), and let no rule of the plan read them. Show a count only after `streakHold`: it is on hold, never 0, until the player says what kept them away. `js/ui/weeks-on-plan.js` draws it. What a day expects and how this week's days count come from `scoring.js` and `dayCounts` in `week.js`. A day something was skipped or stopped because it hurt, or a limit was set, is a key of its own, `hurt:<date>` (`saveHurt` in `state.js`).
 - **A buzz goes through `js/ui/haptics.js`:** `buzz()` for Android and `feelTap(button)` for iPhones, after each redraw. Never rely on it: many phones have none.
 - **Shared state is reassigned only where it is declared.** Other modules read `todayStr` or `events` directly but change them through a setter (`setToday`, `setEvents`).
-- **A new file in `js/` needs a `modulepreload` line** in `breakside.html` **and a line in `FILES`** in `sw.js`, and top-level names must be unique across all modules. The tests check all three.
+- **A new file in `js/` needs a `modulepreload` line** in the `<template>` of `breakside.html` **and a line in `FILES`** in `sw.js`, and top-level names must be unique across all modules. The tests check all three.
 - **A file that isn't in `FILES` is not published.** That goes for logos, icons and fonts too.
 - **Logos come only from `brand/`,** by file name. Never draw one in the code. `brand/README.md` says what each file is for.
 - **Nothing the app needs to start may come from another site.** It would fail offline, or hold up the page on a weak signal.

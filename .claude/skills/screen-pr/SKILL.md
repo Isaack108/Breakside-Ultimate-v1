@@ -31,8 +31,8 @@ Put this at the top of `docs/plans/phase-4-<name>.md`. Keep it under a page, and
 
 ## 2. Build
 
-- Build from the design system: values in `css/tokens.css`, parts in `css/system.css`, icons and notes from `js/ui/icons.js`. `docs/design/system.html` shows them all. If one is missing, add it there with a reason. Names that start with `hp-` belong to the old screens: don't use them in a new one.
-- When a new screen replaces an old one, delete the old styles from `breakside.html` and lower the counts in `tests/design.test.js`.
+- Build from the design system: values in `css/tokens.css`, parts in `css/system.css`, icons and notes from `js/ui/icons.js`. `docs/design/system.html` shows them all. If one is missing, add it there with a reason.
+- When a new screen replaces an old one, delete the styles that nothing uses any more from `css/system.css`.
 - One obvious next action: one main button, whose words change with the state (start, resume, finish). Everything else is a plain `.button` or a `.link`, all the same size. Never two buttons that say roughly the same thing.
 - A list of exercises uses `.line`: the title, one smaller line under it, and the number in its column with its unit below. One exercise is titled with its name, and several with their group's. Details on tap. Group with space before adding a line, and with a line before adding a box.
 - Use the pillars' real names (Speed, not Red), from the screen map's Names table.
@@ -47,7 +47,7 @@ Put this at the top of `docs/plans/phase-4-<name>.md`. Keep it under a page, and
 
 ## 3. Look and compare
 
-1. Add the screen's states to `SCREENS` in `tools/check-screens.mjs`. Run `npm run check:screens`, and again with `-- --light`, and fix what it finds. The pictures are in `screens/`. If the screen shows pillars, run it with `-- --sight` and look at the color-blindness pictures.
+1. Add the screen's states to `SCREENS` in `tools/check-screens.mjs`. Run `npm run check:screens`, and again with `-- --light` and `-- --large-text`, and fix what it finds. The pictures are in `screens/`. If the screen shows pillars, run it with `-- --sight` and look at the color-blindness pictures.
 2. Run `npm run check:motion`, with the screen's moves added to its `tour`. It checks taps during motion and reduce-motion, and records both for the sign-off pack.
 3. Put your screenshot beside the image to match. **List the differences first,** then fix them: hierarchy, spacing, text size, color, alignment, content.
 4. Repeat, at most three rounds. If it still isn't right, the brief or the layout is wrong: go back to it.

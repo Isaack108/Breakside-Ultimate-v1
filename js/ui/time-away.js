@@ -80,7 +80,7 @@ export async function undoTimeAway(before, after){
 }
 async function showAwayCard(){
   if(activePanel() !== dayPanel() || dayViewDate !== todayStr) await showTab('day'); else await rerenderActive();
-  const card = $('#hp-away-card');
+  const card = $('#away-card');
   if(card) glideTo(card, 'nearest');
 }
 // The sheet was closed before it had a length for `why`, so Today asks for it.
@@ -101,7 +101,7 @@ async function afterAnswer(why, before){
     await undoTimeAway(before, after);
     if(dropLimits) dropLimits();
     await rerenderActive();
-    $('#hp-said').textContent = 'Undone.';
+    $('#said').textContent = 'Undone.';
   });
   if(why === 'injured' && !limitsActive()) dropLimits = openLimitsEditor('Mark what hurts here and the plan works around it until you clear it. If nothing does any more, tap Cancel.');
 }
@@ -124,17 +124,17 @@ export function timeAwayCardHtml(){
   if(loading) return '';
   const notes = returnNotes(back), today = (settings.timeAway || {})[todayStr];
   if(askingOn !== todayStr) asking = null;
-  const cancel = '<button type="button" class="hp-link-btn" data-away-cancel>Cancel</button>';
-  if(asking) return '<div class="hp-ref-card" id="hp-away-card"><h3>' + LONG_ASK + '</h3>' + questionHtml(asking) + cancel + '</div>';
-  if(ask) return '<div class="hp-ref-card" id="hp-away-card"><h3 id="away-title" tabindex="-1">' + WHY_ASK + '</h3>' +
-    '<div class="hp-sub" style="margin-top:0">' + (away && !(today && today.asked) ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back, and keeps your weeks on plan.' +
+  const cancel = '<button type="button" class="link" data-away-cancel>Cancel</button>';
+  if(asking) return '<div class="panel day-card" id="away-card"><h3 class="heading">' + LONG_ASK + '</h3>' + questionHtml(asking) + cancel + '</div>';
+  if(ask) return '<div class="panel day-card" id="away-card"><h3 class="heading" id="away-title" tabindex="-1">' + WHY_ASK + '</h3>' +
+    '<p>' + (away && !(today && today.asked) ? 'Nothing has been ticked for ' + away + ' days. ' : '') + 'Your answer sets how the plan eases you back, and keeps your weeks on plan.' +
       (away >= 14 && ['light', 'steady', 'heavy', 'advanced'].indexOf(liftingStep(todayStr)) >= 0 ? ' Whatever you answer, the lifting wave starts again at week 1.' : '') +
-      '</div>' + (notes.length ? (returnWaits(back).length ? caution : remark)('Until you answer: ' + esc(notes.join(' '))) : '') +
+      '</p>' + (notes.length ? (returnWaits(back).length ? caution : remark)('Until you answer: ' + esc(notes.join(' '))) : '') +
     questionHtml(null) + '</div>';
   if(!notes.length && !(today && adviceList(today.why))) return '';
   const checkOnly = !today && onlyCheck(back);
-  return '<div class="hp-ref-card" id="hp-away-card"><h3>' + (checkOnly ? 'Landing check' : 'Easing back') + '</h3>' + returnHtml(back) +
-    (today ? adviceList(today.why) : '') + (checkOnly ? '' : '<button type="button" class="hp-link-btn" id="away-change" data-away-open>Change what kept you away</button>') + '</div>';
+  return '<div class="panel day-card" id="away-card"><h3 class="heading">' + (checkOnly ? 'Landing check' : 'Easing back') + '</h3>' + returnHtml(back) +
+    (today ? adviceList(today.why) : '') + (checkOnly ? '' : '<button type="button" class="link" id="away-change" data-away-open>Change what kept you away</button>') + '</div>';
 }
 // What the row in the change-day sheet says beside it, or null without one: while the history loads the length would come out
 // wrong, and Today's card may be asking the same.

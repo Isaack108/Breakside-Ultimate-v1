@@ -1,7 +1,5 @@
 /* The parts every screen is built from. Values come from tokens.css, and
-   docs/design/system.html shows each part. Names that start with "hp-" belong to the screens
-   from before the design system: they share a part here until their own pull request
-   replaces them, and new screens don't use them. */
+   docs/design/system.html shows each part. */
 
 *, *::before, *::after { box-sizing:border-box; }
 button, input, select, textarea { font-family:inherit; }
@@ -11,9 +9,9 @@ button, input, select, textarea { font-family:inherit; }
 .sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 
 /* ---------- icons ---------- */
-.icon { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-0.25em; }
-.icon.s { width:16px; height:16px; vertical-align:-0.15em; }
-.icon.l { width:24px; height:24px; }
+.icon { width:1.25rem; height:1.25rem; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:-0.25em; }
+.icon.s { width:1rem; height:1rem; vertical-align:-0.15em; }
+.icon.l { width:1.5rem; height:1.5rem; }
 
 /* A pillar's icon with its name. js/ui/icons.js is the only place that writes this */
 .pillar { display:inline-flex; align-items:center; gap:var(--space-1); min-width:0; }
@@ -46,31 +44,31 @@ button, input, select, textarea { font-family:inherit; }
 
 /* ---------- buttons ---------- */
 /* One .main on a screen: the next thing to do */
-.button, .hp-btn, .hp-modal-foot button, .hp-rest-btn {
+.button {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--tap); min-width:var(--tap);
   padding:var(--space-2) var(--space-4); border:0; border-radius:var(--radius-pill); background:var(--raised); color:var(--ink);
   font-weight:600; font-size:var(--text-m); line-height:1.25; cursor:pointer; }
 .button.main { min-height:60px; width:100%; font-size:var(--text-l); }
 /* The main button when there is nothing to do but wait, and one of two answers that are equally good */
-.button.main, .button.do, .hp-btn.primary, .hp-modal-foot button.save { background:var(--accent); color:var(--on-accent); }
+.button.main, .button.do { background:var(--accent); color:var(--on-accent); }
 .button.main.calm { background:var(--raised); color:var(--ink); }
 /* Everything else to tap on Today and in the workout: one size, one look, side by side */
 .acts { display:flex; flex-wrap:wrap; gap:var(--space-2); }
 #rest-sound .acts { align-items:center; margin:var(--space-4) 0; }
-.button.plain, .hp-btn.danger, .hp-modal-foot button.cancel { background:transparent; box-shadow:inset 0 0 0 1px var(--edge); }
-.button:active, .hp-btn:active, .hp-modal-foot button:active, .hp-rest-btn:active { box-shadow:inset 0 0 0 2px var(--ink); }
+.button.plain { background:transparent; box-shadow:inset 0 0 0 1px var(--edge); }
+.button:active { box-shadow:inset 0 0 0 2px var(--ink); }
 /* Disabled is an outline with quiet text, never see-through */
-.button:disabled, .hp-btn:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--dim); cursor:default; }
+.button:disabled { background:transparent; box-shadow:inset 0 0 0 1px var(--line); color:var(--dim); cursor:default; }
 
 /* Everything you can press gives a little and springs back. While it is smaller its tap area is
    bigger, so a tap on the very edge still counts */
-.button, .choice, .hp-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day {
+.button, .choice, .step, .round > *, .month-day {
   position:relative; -webkit-tap-highlight-color:transparent; transition:transform var(--slow) var(--spring), background var(--fast), color var(--fast); }
-:is(.button, .choice, .hp-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day):active:not(:disabled) { transform:scale(var(--press)); }
-:is(.button, .choice, .hp-btn, .hp-modal-foot button, .hp-rest-btn, .hp-step-btn, .round > *, .month-day):active::after { content:''; position:absolute; inset:-5%; }
+:is(.button, .choice, .step, .round > *, .month-day):active:not(:disabled) { transform:scale(var(--press)); }
+:is(.button, .choice, .step, .round > *, .month-day):active::after { content:''; position:absolute; inset:-5%; }
 
 /* A link that is a button, in the color that means "you can tap this" */
-.link, .hp-link-btn { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
+.link { display:inline-flex; align-items:center; gap:var(--space-1); min-height:var(--tap); padding:0; border:0; background:none; color:var(--accent); font-weight:600; font-size:var(--text-s); text-align:left; cursor:pointer; }
 /* A way out that isn't the thing to do, such as Skip */
 .link.quiet { color:var(--dim); font-weight:500; }
 .link.plain { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
@@ -87,7 +85,7 @@ a { color:var(--accent); }
 /* A question that fits on one line, with its answer beside it */
 .prompt { display:flex; align-items:center; gap:0 var(--space-3); min-height:var(--tap); font-size:var(--text-s); }
 .prompt > * { background:var(--bg); }
-.prompt > .round { margin-left:auto; margin-right:calc(-1 * var(--space-3)); }
+.prompt > .round { flex:none; margin-left:auto; margin-right:calc(-1 * var(--space-3)); }
 .notice-body p { margin:0 0 var(--space-3); color:var(--ink); }
 
 /* ---------- choices ---------- */
@@ -133,6 +131,9 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .tick::before { content:''; position:absolute; left:50%; top:50%; width:var(--tap); height:var(--tap); transform:translate(-50%, -50%); }
 .tick[aria-checked="true"], [aria-checked="true"] > .tick { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
 
+.tick > .icon { max-width:100%; max-height:100%; }
+.node .icon { max-width:20px; max-height:20px; }
+
 /* The exercise to do next: the edge of its box turns teal, and a ring runs there from the last one */
 .tick.next { border-color:var(--accent); }
 .next:has(> .next-ring) { border-color:var(--edge); }
@@ -146,8 +147,21 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .struck { background:linear-gradient(currentColor, currentColor) no-repeat 0 55% / 100% 2px; }
 @media (forced-colors: active) { .struck { text-decoration:line-through; } }
 
+/* A number with a minus and a plus, which can be typed too. Its unit is inside the box, so that the whole box is tapped to type */
+.stepper { display:flex; flex:1 1 130px; align-items:stretch; gap:var(--space-2); }
+.step { display:flex; flex:none; align-items:center; justify-content:center; min-width:var(--tap); min-height:48px; padding:0; border:0; border-radius:var(--radius-s); background:var(--raised); color:var(--ink); font-weight:700; font-size:var(--text-l); line-height:1; cursor:pointer; }
+.step:active { background:var(--accent); color:var(--on-accent); }
+.step-value { position:relative; display:flex; flex:1; flex-direction:column; align-items:center; justify-content:center; min-width:56px; min-height:48px; border:1px solid var(--edge); border-radius:var(--radius-s); background:var(--bg); }
+.step-value:focus-within { border-color:var(--accent); }
+.step-input { flex:1; width:100%; min-width:0; min-height:var(--tap); padding:0; border:0; outline:0; background:transparent; color:var(--ink); font-weight:700; font-size:var(--text-m); text-align:center; }
+.step-input:not(:only-child) { padding-bottom:1.125rem; }
+.step-input::placeholder { color:var(--dim); opacity:1; }
+.step-value small { position:absolute; left:0; right:0; bottom:var(--space-1); color:var(--dim); font-size:var(--text-s); line-height:1.1; text-align:center; pointer-events:none; }
+.step-clear { min-height:48px; padding:0 var(--space-3); border:0; border-radius:var(--radius-s); background:var(--raised); color:var(--ink); font-size:var(--text-s); white-space:nowrap; cursor:pointer; }
+.step-clear:active { box-shadow:inset 0 0 0 2px var(--ink); }
+
 /* ---------- groups ---------- */
-.panel, .hp-ref-card { background:var(--surface); border-radius:var(--radius-m); }
+.panel { background:var(--surface); border-radius:var(--radius-m); }
 .panel { padding:var(--space-4); }
 .row { display:flex; align-items:center; gap:var(--space-3); min-height:var(--tap); padding:var(--space-3) 0; border-bottom:1px solid var(--line); }
 .row:last-child { border-bottom:0; }
@@ -156,9 +170,9 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .row .quiet { font-size:var(--text-s); }
 
 /* A small fact about a day or an exercise. No box around it, so it doesn't look like a button */
-.tag, .hp-chip { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
-.tag.good .icon, .hp-chip.good .icon { color:var(--accent); }
-.tag.bad .icon, .hp-chip.bad .icon { color:var(--alert); }
+.tag { display:inline-flex; align-items:center; gap:var(--space-1); color:var(--ink); font-weight:600; font-size:var(--text-s); line-height:1.25; }
+.tag.good .icon { color:var(--accent); }
+.tag.bad .icon { color:var(--alert); }
 
 /* A list of rows, some of which open a page: the name, what it is set to, and an arrow */
 .list { margin-top:var(--space-5); }
@@ -178,6 +192,10 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 @media (max-width:359px) { .row.tap .quiet { font-size:var(--text-s); } }
 
 /* ---------- the frame: header, tabs and pages ---------- */
+#app { min-height:100vh; overflow-x:clip; }
+/* Opened from the home screen the page runs under the status bar and beside the notch */
+.wrap { max-width:980px; margin:0 auto; padding:calc(var(--space-6) + env(safe-area-inset-top)) max(var(--space-5), env(safe-area-inset-right)) var(--space-8) max(var(--space-5), env(safe-area-inset-left)); }
+@media (max-width:560px) { .wrap { padding-top:calc(var(--space-4) + env(safe-area-inset-top)); padding-bottom:calc(var(--tabs) + var(--space-8) + env(safe-area-inset-bottom)); } }   /* above the tabs */
 .top { position:relative; z-index:11; display:flex; align-items:center; gap:var(--space-2); min-height:var(--tap); margin-bottom:var(--space-4); }
 /* Only the height is set, so a new logo in brand/ can have any proportions */
 .logo { margin:0; font-size:var(--text-m); }
@@ -185,15 +203,17 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .top-right { display:flex; align-items:center; margin-left:auto; }
 /* On a page, Back takes the header's place and stays in reach. Messages go below it */
 .top.on-page { position:sticky; top:0; margin-top:calc(-1 * env(safe-area-inset-top)); padding-top:env(safe-area-inset-top); background:var(--bg); }
-#husky-root:has(.top.on-page) .hp-toasts { top:calc(var(--tap) + var(--space-6) + env(safe-area-inset-top)); }
+#app:has(.top.on-page) .toasts { top:calc(var(--tap) + var(--space-6) + env(safe-area-inset-top)); }
 .top #back, .top.on-page > :not(#back) { display:none; }
 .top.on-page #back { display:inline-flex; font-size:var(--text-m); }
 /* A button with only an icon or a letter. The circle in it is smaller than its tap area */
 .round { display:flex; align-items:center; justify-content:center; width:var(--tap); height:var(--tap); padding:0; border:0; background:none; color:var(--dim); cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .round[hidden] { display:none; }
+.round > .icon { max-width:32px; max-height:32px; }
 .round.bad { color:var(--alert); }
 .avatar { justify-content:flex-end; color:var(--ink); }
-.avatar > span:first-child { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:var(--surface); font-weight:600; font-size:var(--text-m); }
+.avatar > span:first-child { display:flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:50%; background:var(--surface); font-weight:600; font-size:var(--text-across); }
+.avatar .icon { max-width:24px; }
 
 .tabs { isolation:isolate; display:flex; margin-bottom:var(--space-5); padding:var(--space-1); border-radius:var(--radius-m); background:var(--surface); }
 .tab { position:relative; display:flex; flex:1 1 0; align-items:center; justify-content:center; gap:var(--space-2); min-height:var(--tap); padding:0; border:0; background:none; color:var(--dim); font-weight:500; font-size:var(--text-s); cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -206,7 +226,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 @media (max-width:560px) {
   /* A bar at the bottom, within reach of a thumb */
   .tabs { position:fixed; left:0; right:0; bottom:0; z-index:950; margin:0; padding:var(--space-1) var(--space-1) calc(var(--space-1) + env(safe-area-inset-bottom)); border-top:1px solid var(--line); border-radius:0; background:var(--bg); }
-  .tab { flex-direction:column; gap:0; min-height:52px; }
+  .tab { flex-direction:column; gap:0; min-height:calc(var(--tabs) - 9px); }
   .tab-mark { inset:1px auto auto calc(50% - 24px); width:48px; height:26px; border-radius:var(--radius-pill); }
   .needs-checkin::after { position:absolute; top:2px; left:calc(50% + 12px); }
 }
@@ -236,26 +256,64 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* The same, or news, in a box across the screen. The icon says which */
 .banner { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-3) var(--space-4); margin-bottom:var(--space-3); border-radius:var(--radius-m); background:var(--surface); color:var(--ink); font-size:var(--text-s); line-height:1.5; }
 .banner > span { flex:1; min-width:0; }
+.banner .acts { display:flex; margin-top:var(--space-2); }
 .banner.caution { border:1px solid var(--edge); }
 .banner.good > .icon { color:var(--accent); }
 .banner.info > .icon { color:var(--dim); }
 
+:is(.caution, .remark) + :is(.caution, .remark) { margin-top:var(--space-2); }
+/* Two or more things to know in one note */
+.advice { margin:0; padding-left:1.125rem; }
+.advice li { margin-bottom:var(--space-1); }
+/* What to do and how hard: full-strength, like a safety note */
+.tip { margin-top:var(--space-1); color:var(--ink); font-size:var(--text-s); line-height:1.5; }
+/* What was lifted, last time or just now */
+.last-set { color:var(--dim); font-size:var(--text-s); }
+.last-set.logged { color:var(--ink); }
+.log-boxes { display:flex; flex-wrap:wrap; gap:var(--space-2); }
+
+/* ---------- messages ---------- */
+/* Over everything, for a few seconds. One that offers Undo is a button */
+.toasts { position:fixed; left:50%; top:max(var(--space-3), env(safe-area-inset-top)); z-index:2000; display:flex; flex-direction:column; gap:var(--space-2); width:min(92vw, 440px); transform:translateX(-50%); pointer-events:none; }
+.toast { display:flex; align-items:flex-start; gap:var(--space-3); padding:var(--space-3) var(--space-4); border-radius:var(--radius-m); background:var(--raised); color:var(--ink); font-size:var(--text-s); line-height:1.5; box-shadow:var(--shadow); cursor:pointer; pointer-events:auto; animation:drop-in var(--slow) var(--ease); }
+.toast.success .icon { color:var(--accent); }
+.toast.error .icon { color:var(--alert); }
+
+/* ---------- the rest timer's bar ---------- */
+.rest-bar { position:fixed; left:50%; bottom:calc(var(--space-5) + env(safe-area-inset-bottom)); z-index:940; display:none; align-items:center; gap:var(--space-3); width:min(100vw - 2 * var(--space-3), 440px); padding:var(--space-3); overflow:hidden; border-radius:var(--radius-m); background:var(--raised); box-shadow:var(--shadow);
+  transform:translateX(-50%); translate:0 200%; pointer-events:none; transition:translate var(--slow) var(--ease), display var(--slow) allow-discrete; }
+.rest-bar.show { display:flex; translate:0 0; pointer-events:auto; }
+@starting-style { .rest-bar.show { translate:0 200%; } }
+@media (max-width:560px) { .rest-bar { bottom:calc(var(--tabs) + var(--space-4) + env(safe-area-inset-bottom)); } }
+/* The disc from above, emptying as you rest */
+.rest-disc { flex:none; width:44px; height:44px; fill:none; transform:rotate(-90deg); }
+.rest-disc .rim { stroke:var(--edge); stroke-width:2; }
+.rest-disc .left { stroke:var(--accent); stroke-width:16; stroke-dasharray:50.27; transition:stroke-dashoffset var(--slow) linear; }
+.rest-disc .groove { stroke:var(--raised); stroke-width:1.5; }
+.rest-text { flex:1; min-width:0; }
+.rest-time { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
+.rest-label { overflow:hidden; color:var(--dim); font-size:var(--text-s); text-overflow:ellipsis; white-space:nowrap; }
+.rest-bar .button { background:var(--surface); font-size:var(--text-s); }
+.rest-bar.done, .rest-bar.done .rest-label { background:var(--accent); color:var(--on-accent); }
+.rest-bar.done .button { background:var(--on-accent); color:var(--accent); }
+.rest-bar.done .rest-disc { border-radius:50%; background:var(--on-accent); animation:spring-up var(--glide) var(--spring); }
+
 /* ---------- sheets ---------- */
 /* From the bottom on a phone, in the middle on anything wider */
-.sheet, .hp-modal { position:fixed; inset:0; z-index:1000; display:none; align-items:flex-end; justify-content:center; background:transparent; pointer-events:none;
+.sheet { position:fixed; inset:0; z-index:1000; display:none; align-items:flex-end; justify-content:center; background:transparent; pointer-events:none;
   transition:background var(--slow), display var(--slow) allow-discrete; }
-.sheet.open, .hp-modal.open { display:flex; background:var(--scrim); pointer-events:auto; }
-.sheet > div, .hp-modal-content { display:flex; flex-direction:column; width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow:hidden; border-radius:var(--radius-m) var(--radius-m) 0 0; background:var(--surface); padding-bottom:env(safe-area-inset-bottom);
+.sheet.open { display:flex; background:var(--scrim); pointer-events:auto; }
+.sheet > div { display:flex; flex-direction:column; width:100%; max-width:480px; max-height:88vh; max-height:88dvh; overflow:hidden; border-radius:var(--radius-m) var(--radius-m) 0 0; background:var(--surface); padding-bottom:env(safe-area-inset-bottom);
   transform:translateY(100vh); transition:transform var(--slow) var(--ease); }
 /* It rises from below the screen and drops back. A closing one is already out of the way of taps */
-.sheet.open > div, .hp-modal.open > .hp-modal-content { transform:none; }
+.sheet.open > div { transform:none; }
 @starting-style {
-  .sheet.open, .hp-modal.open { background:transparent; }
-  .sheet.open > div, .hp-modal.open > .hp-modal-content { transform:translateY(100%); }
+  .sheet.open { background:transparent; }
+  .sheet.open > div { transform:translateY(100%); }
 }
 @media (min-width:561px) {
-  .sheet, .hp-modal { align-items:center; }
-  .sheet > div, .hp-modal-content { border-radius:var(--radius-m); padding-bottom:0; }
+  .sheet { align-items:center; }
+  .sheet > div { border-radius:var(--radius-m); padding-bottom:0; }
 }
 
 /* A sheet's title and way out, what scrolls, and what stays in sight below it. The bar says it can be swiped away */
@@ -266,14 +324,16 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .sheet-body { flex:1 1 auto; min-height:0; padding:var(--space-2) var(--space-5) var(--space-6); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .sheet-body > * + * { margin-top:var(--space-6); }
 .sheet-body p { margin:var(--space-1) 0 0; line-height:1.5; }
-#why-sheet p + p { margin-top:var(--space-3); }
+:is(#why-sheet, #question-sheet) p + p { margin-top:var(--space-3); }
+#question-body { line-height:1.5; }
+#question-body > p:first-child { margin-top:0; }
 .sheet-body p .pillar { display:inline; }   /* it starts a sentence */
 .sheet-body p .pillar .icon { margin-right:var(--space-1); }
 .sheet-foot { position:relative; flex:none; display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-2); padding:var(--space-3) var(--space-5) var(--space-3); border-top:1px solid var(--line); }
 .sheet-foot::before { content:''; position:absolute; left:0; right:0; bottom:calc(100% + 1px); height:var(--space-6); background:linear-gradient(to top, var(--surface), transparent); pointer-events:none; }   /* there is more above */
 .sheet-foot > .heading { width:100%; }
 .sheet-foot > .button { flex:1 1 auto; white-space:normal; }
-@media (max-width:560px) { .sheet-head::before { content:''; position:absolute; left:calc(50% - 18px); top:var(--space-2); width:36px; height:4px; border-radius:var(--radius-pill); background:var(--edge); } }
+@media (max-width:560px) { .sheet:not(.stays) .sheet-head::before { content:''; position:absolute; left:calc(50% - 18px); top:var(--space-2); width:36px; height:4px; border-radius:var(--radius-pill); background:var(--edge); } }
 
 /* ---------- the change-day sheet ---------- */
 /* Each row opens in place to its answers */
@@ -293,8 +353,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .change-answers > p { margin-top:0; font-size:var(--text-s); }
 .change-answers > * + p { margin-top:var(--space-3); }
 .change-answers > .saved { margin-top:var(--space-1); }
-/* All the answers in one look, with a second line or not. Today asks the same about time away */
-:is(.changes, #hp-away-card) .choices.stack .choice { border-radius:var(--radius-m); }
+/* All the answers in one look, with a second line or not */
+.changes .choices.stack .choice { border-radius:var(--radius-m); }
 .change-answers > .heading { font-size:var(--text-m); outline:0; }
 .changes-foot { align-items:center; }
 .changes-foot > span { flex:1; }
@@ -304,15 +364,21 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .sheet-dose { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 var(--space-3); margin-top:var(--space-2); }
 .sheet-swapped { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--space-3); font-size:var(--text-s); }
 .sheet-body > .sheet-notes { margin-top:0; }
-.sheet-notes > .hp-ex-tip, .sheet-notes > .caution { font-size:var(--text-m); line-height:1.5; }
+.sheet-notes > .tip, .sheet-notes > .caution { font-size:var(--text-m); line-height:1.5; }
 .sheet-notes > * + * { margin-top:var(--space-2); }
-.steps { margin:var(--space-2) 0 0; padding-left:var(--space-5); line-height:1.5; }
+.steps { margin:var(--space-2) 0 0; padding-left:1.25rem; line-height:1.5; }
 .steps li + li { margin-top:var(--space-2); }
 .sheet-body .list { margin-top:var(--space-1); }
 .sheet-body .list .quiet { display:block; font-size:var(--text-s); text-align:left; }
 .sheet-foot .heading > .quiet { display:block; font-weight:400; font-size:var(--text-s); }
 
 /* ---------- the day ---------- */
+/* A card on Today about more than the day: what kept the player away, easing back, an easy week after a season */
+.day-card { margin-bottom:var(--space-4); font-size:var(--text-s); line-height:1.5; }
+.day-card > * + * { margin-top:var(--space-3); }
+.day-card > p { margin-bottom:0; color:var(--dim); }
+.day-card > .heading { line-height:1.25; outline:0; }
+.day-card .choices.stack .choice { border-radius:var(--radius-m); }
 /* Today: the day's name with the disc beside it, and its flight path down through the parts. The
    path is behind everything, so whatever opens over it needs its own background */
 .day { max-width:560px; margin:0 auto; }
@@ -414,7 +480,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 /* The boxes to type in, then what to do with them */
 .inside .acts, .sheet-body .acts { margin-top:var(--space-4); }
 .inside > .acts:first-child { margin-top:0; }
-.inside > p { margin:0 0 var(--space-4); font-size:var(--text-s); line-height:1.5; }
+:is(.inside, [data-load-panel]) > p { margin:0 0 var(--space-4); font-size:var(--text-s); line-height:1.5; }
 .inside > div + div { margin-top:var(--space-2); }
 .drill { border-top:1px solid var(--line); }
 .drill .line { gap:var(--space-3); }
@@ -432,13 +498,14 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .inside > div + .row { margin-top:var(--space-2); border-top:1px solid var(--line); }
 .inside > .row:first-child { margin-top:calc(-1 * var(--space-3)); }
 .inside > .row .quiet { display:block; font-size:var(--text-s); text-align:left; }
-/* How hard the day was: a row that opens, or the question itself. Ten answers in two rows of five */
+/* How hard the day was: a row that opens, or the question itself. Ten answers in two rows of five. In larger text a number
+   is taller than its button, so those move down a little */
 .effort { background:var(--bg); }
 .effort > .row { border:solid var(--line); border-width:1px 0; }
 .effort > .row .icon { transition:transform var(--slow) var(--ease); }
 .effort > .row[aria-expanded="true"] { border-bottom:0; }
 .effort > .row[aria-expanded="true"] .icon { transform:rotate(180deg); }
-.effort-asks { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); }
+.effort-asks { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); margin-bottom:calc(0.5rem - var(--space-2)); }
 .effort .link { justify-content:flex-end; min-width:var(--tap); font-size:var(--text-m); }
 .effort-scale > .link { justify-content:flex-start; }
 .effort-scale { padding-bottom:var(--space-2); }
@@ -471,11 +538,11 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .dock p { margin:0 0 var(--space-2); color:var(--ink); font-size:var(--text-s); text-align:center; }
 .dock.even { display:flex; gap:var(--space-2); }
 .dock.even .button { flex:1; padding:0 var(--space-2); background:var(--raised); color:var(--ink); font-size:var(--text-m); }
-@media (max-width:560px) { .dock { bottom:calc(61px + env(safe-area-inset-bottom)); margin-bottom:calc(-1 * var(--space-8)); padding-bottom:var(--space-3); } }
+@media (max-width:560px) { .dock { bottom:calc(var(--tabs) + env(safe-area-inset-bottom)); margin-bottom:calc(-1 * var(--space-8)); padding-bottom:var(--space-3); } }
 /* The rest timer goes above the button, which is the way back to the exercise it is for */
-#husky-root:has(:is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event, #panel-progress-page, #panel-you).active .dock .button) .hp-rest-bar { bottom:calc(60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); }
-#husky-root:has(.hp-rest-bar.show) :is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event, #panel-progress-page, #panel-you) .dock { margin-top:calc(2 * var(--space-8)); }
-@media (max-width:560px) { #husky-root:has(:is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event, #panel-progress-page, #panel-you).active .dock .button) .hp-rest-bar { bottom:calc(61px + 60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); } }
+#app:has(:is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event, #panel-progress-page, #panel-you).active .dock .button) .rest-bar { bottom:calc(60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); }
+#app:has(.rest-bar.show) :is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event, #panel-progress-page, #panel-you) .dock { margin-top:calc(2 * var(--space-8)); }
+@media (max-width:560px) { #app:has(:is(#panel-day, #panel-date, #panel-plan, #panel-edit-week, #panel-event, #panel-progress-page, #panel-you).active .dock .button) .rest-bar { bottom:calc(var(--tabs) + 60px + var(--space-3) + var(--space-2) + env(safe-area-inset-bottom)); } }
 
 /* ---------- Plan ---------- */
 /* Two arrows and what is open. They stand together at the edge, so that they stay under the thumb when the words change */
@@ -505,14 +572,15 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .now { color:var(--accent); font-weight:600; }
 /* ---------- Plan: the month ---------- */
 .month { display:grid; gap:var(--space-4); }
-.month-grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); row-gap:var(--space-1); }
+.month-grid { --mark:min(1rem, 20px); --ring:max(32px, 2 * var(--text-across)); display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); row-gap:var(--space-1); }
 .month-grid > .quiet { padding-bottom:var(--space-1); font-size:var(--text-s); text-align:center; }
 /* Each day still 44 px wide on the narrowest phone */
 @media (max-width:359px) { .month-grid { margin:0 calc(-1 * var(--space-4)); } .month-day .month-marks { gap:0; } }
 /* A day is its number, and under it what it is. The number stands in the same circle as a stop on the path */
-.month-day { isolation:isolate; display:flex; flex-direction:column; align-items:center; gap:var(--space-1); min-height:60px; padding:var(--space-1) 0; border:0; background:none; color:var(--ink); font-size:var(--text-m); cursor:pointer; }
-.month-number, .month-ring { display:flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:50%; background:var(--bg); }
-.month-marks { display:flex; gap:var(--space-1); height:16px; color:var(--dim); }
+.month-day { isolation:isolate; display:flex; flex-direction:column; align-items:center; gap:var(--space-1); min-height:60px; padding:var(--space-1) 0; border:0; background:none; color:var(--ink); font-size:var(--text-across); cursor:pointer; }
+.month-number, .month-ring { display:flex; align-items:center; justify-content:center; width:var(--ring, 32px); height:var(--ring, 32px); border-radius:50%; background:var(--bg); }
+.month-marks { display:flex; gap:var(--space-1); height:var(--mark); color:var(--dim); }
+.month-marks .icon { width:var(--mark); height:var(--mark); }
 .month-day.past { color:var(--dim); }
 .month-day.today .month-number { box-shadow:inset 0 0 0 2px var(--accent); font-weight:700; }
 .done > .month-number, .month-ring.done { background:var(--accent); color:var(--on-accent); font-weight:600; }
@@ -520,7 +588,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .partly:not(.today) > .month-number, .month-ring.partly { border:2px dashed var(--edge); }
 /* The way to an event, through it and out again. Every day on it has an icon, and those are its stops */
 .month-day.on-path::before, .month-mark.on-path { background:radial-gradient(circle, var(--path) 1.4px, transparent 1.6px) 50% 50% / 7px 3px repeat-x; }
-.month-day.on-path::before { content:''; position:absolute; left:0; right:0; top:calc(var(--space-1) + 32px + var(--space-1) + 6.5px); z-index:-1; height:3px; }
+.month-day.on-path::before { content:''; position:absolute; left:0; right:0; top:calc(2 * var(--space-1) + var(--ring) + (var(--mark) - 3px) / 2); z-index:-1; height:3px; }
 .month-day.path-start::before { left:50%; }
 .month-day.path-end::before { right:50%; }
 .on-path .icon { background:var(--bg); box-shadow:0 0 0 2px var(--bg); }
@@ -568,14 +636,16 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .edit-week section > p { margin:0 0 var(--space-3); color:var(--dim); font-size:var(--text-s); line-height:1.5; }
 .fills { flex-direction:column; }
 .fills + .link { margin-top:var(--space-2); }
-.edit-day > .hp-day-state + p { margin:var(--space-2) 0 0; text-wrap:pretty; }
-.edit-day > .hp-day-state:empty { display:none; }
+.day-state { display:flex; flex-direction:column; gap:var(--space-2); }
+.day-state-note { color:var(--dim); font-size:var(--text-s); line-height:1.5; }
+.edit-day > .day-state + p { margin:var(--space-2) 0 0; text-wrap:pretty; }
+.edit-day > .day-state:empty { display:none; }
 .how-hard .choice { flex-direction:column; border-radius:var(--radius-s); }
 
 /* ---------- the session player ---------- */
 /* One exercise over the whole screen, readable at arm's length. The header and the tabs make room */
-#husky-root:has(:is(#panel-player, #panel-setup).active) :is(.top, .tabs) { display:none; }
-#husky-root:has(:is(#panel-player, #panel-setup).active) .hp-wrap { padding-top:0; padding-bottom:0; }
+#app:has(:is(#panel-player, #panel-setup).active) :is(.top, .tabs) { display:none; }
+#app:has(:is(#panel-player, #panel-setup).active) .wrap { padding-top:0; padding-bottom:0; }
 .player.active { display:flex; flex-direction:column; max-width:560px; min-height:100vh; min-height:100dvh; margin:0 auto; }
 .player-top { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:var(--space-2); padding-top:calc(var(--space-2) + env(safe-area-inset-top)); background:var(--bg); }
 .player-top > .round { flex:none; margin-left:calc(-1 * var(--space-3)); color:var(--ink); }
@@ -606,7 +676,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .player-dose.long .number { font-size:var(--display-m); }
 .player-dose .number small { font-size:var(--text-l); }
 .player-notes > * + *, .player-effort > * + * { margin-top:var(--space-2); }
-:is(.player-notes, .player-effort) > :is(.hp-ex-tip, .caution, .hp-load-prev) { font-size:var(--text-m); line-height:1.5; }
+:is(.sheet-notes, .player-notes, .player-effort) > .tip { margin-top:var(--space-1); }
+:is(.player-notes, .player-effort) > :is(.tip, .caution, .last-set) { font-size:var(--text-m); line-height:1.5; }
 .player .steps { font-size:var(--text-l); line-height:1.45; }
 /* Quieter than what keeps the player safe */
 .player-cue { color:var(--dim); font-size:var(--text-m); line-height:1.5; }
@@ -634,21 +705,21 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .rest-big > span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:var(--display-l); line-height:1; }
 /* The disc is the timer here, so the bar waits until it is out of sight */
 /* One teal thing at a time: for as long as the bar says Go, it is that */
-#husky-root:has(.hp-rest-bar.show.done) .dock .button.main { background:var(--raised); color:var(--ink); }
-#husky-root:has(#panel-player.active .rest-big:not(.over)) .hp-rest-bar { display:none; transition:translate var(--slow) var(--ease); }
+#app:has(.rest-bar.show.done) .dock .button.main { background:var(--raised); color:var(--ink); }
+#app:has(#panel-player.active .rest-big:not(.over)) .rest-bar { display:none; transition:translate var(--slow) var(--ease); }
 /* Over without a sound: the whole screen says so */
 .cover { position:fixed; inset:0; z-index:2000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-5); padding:var(--space-6); background:var(--accent); color:var(--on-accent); text-align:center; }
 .cover b { font-family:var(--font-display); font-weight:900; font-size:var(--display-xl); line-height:0.8; }
 .cover span { font-weight:600; font-size:var(--text-l); }
 /* What was lifted */
-.player-log .hp-load-grid > .grow { flex:1 0 100%; }
+.player-log .log-boxes > .stepper { flex:1 0 100%; }
 .player-log > * + * { margin-top:var(--space-4); }
 .player-log > p { margin-bottom:0; color:var(--dim); line-height:1.5; }
 .player-ways { display:flex; margin-top:var(--space-1); align-items:center; justify-content:center; gap:var(--space-6); }
 .player-ways .link { min-width:0; font-size:var(--text-m); line-height:1.25; pointer-events:auto; }
 /* The rest timer goes above the button here, so that *Something hurts?* is never covered */
-#husky-root:has(#panel-player.active) .hp-rest-bar { bottom:calc(60px + var(--tap) + var(--space-5) + env(safe-area-inset-bottom)); }
-#husky-root:has(#panel-player.active):has(.hp-rest-bar.show) .player-page:not(:has(.rest-big:not(.over))) { padding-bottom:calc(2 * var(--space-8)); }
+#app:has(#panel-player.active) .rest-bar { bottom:calc(60px + var(--tap) + var(--space-5) + env(safe-area-inset-bottom)); }
+#app:has(#panel-player.active):has(.rest-bar.show) .player-page:not(:has(.rest-big:not(.over))) { padding-bottom:calc(2 * var(--space-8)); }
 /* The whole workout, in a sheet */
 .sheet .node { display:flex; align-items:center; justify-content:center; border:2px solid var(--edge); background:var(--surface); }
 .sheet .node.here { border-color:var(--accent); }
@@ -781,7 +852,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .word { font-family:var(--font-display); font-weight:800; font-size:var(--display-s); line-height:1; }
 @media (max-width:359px) { .trend > .spark { display:none; } }
 /* ---------- the pages behind You ---------- */
-#panel-you > .choices, #panel-you > .acts, #hp-sync-card > .acts, #tap-buzz > .choices { margin-top:var(--space-5); }
+#panel-you > .choices, #panel-you > .acts, #sync-card > .acts, #tap-buzz > .choices { margin-top:var(--space-5); }
 #panel-you > p, #tap-buzz > p { margin:0; }
 #tap-buzz > .quiet { margin-top:var(--space-4); font-size:var(--text-s); }
 /* What follows from a choice, under it */
@@ -801,11 +872,11 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .account-now > div { min-width:0; }
 .account-now .title-s { display:block; }
 .account-now p { margin:var(--space-1) 0 0; font-size:var(--text-s); line-height:1.5; overflow-wrap:anywhere; }
-#hp-sync-card > .page-lead { margin-top:var(--space-6); font-size:var(--text-s); line-height:1.5; }
+#sync-card > .page-lead { margin-top:var(--space-6); font-size:var(--text-s); line-height:1.5; }
 #panel-you > .fields > p, #panel-you > .page-lead { font-size:var(--text-m); }
 /* The limits: an area and what it covers, with its three levels beside it in one pill */
-#hp-limits-body { font-size:var(--text-s); }
-#hp-limits-body > * + * { margin-top:var(--space-5); }
+#limits-body { font-size:var(--text-s); }
+#limits-body > * + * { margin-top:var(--space-5); }
 .limit-area { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); padding:var(--space-2) 0; border-bottom:1px solid var(--line); }
 .limit-area:last-child { border-bottom:0; }
 .limit-area > span { min-width:0; line-height:1.3; }
@@ -815,8 +886,8 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .segments .choice { flex:none; min-width:52px; background:none; }
 /* An area nobody limited stays quiet, so the limited ones stand out */
 .segments .choice[data-lv="full"][aria-checked="true"] { box-shadow:inset 0 0 0 2px var(--edge); }
-#hp-limits-body .row > .round { margin:calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; }
-@media (max-width:359px) { #hp-limits-modal .sheet-foot > .button { padding:var(--space-2) var(--space-3); font-size:var(--text-s); } }
+#limits-body .row > .round { margin:calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0; }
+@media (max-width:359px) { #limits-sheet .sheet-foot > .button { padding:var(--space-2) var(--space-3); font-size:var(--text-s); } }
 #limits-count { display:flex; align-items:center; width:100%; min-height:var(--tap); margin:0 0 var(--space-1); font-size:var(--text-s); }
 /* ---------- the pages behind it ---------- */
 .page-lead + .acts { margin-top:var(--space-4); }
@@ -864,7 +935,7 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .guide > .heading { display:flex; align-items:center; gap:var(--space-2); }
 .guide > * + .heading { margin-top:var(--space-7); }
 .guide > .heading + * { margin-top:var(--space-2); }
-.guide ul { padding-left:var(--space-5); }
+.guide ul { padding-left:1.25rem; }
 .guide li + li { margin-top:var(--space-2); }
 .guide li > .icon { vertical-align:text-bottom; }
 .guide ul:has(> li > .icon:first-child) { padding-left:0; list-style:none; }
@@ -950,6 +1021,46 @@ textarea.input { min-height:calc(2 * var(--tap)); resize:vertical; }
 .confetti i:nth-child(4n) { background:var(--accent-deep); }
 .confetti i:nth-child(5n) { top:-6px; left:-10px; width:20px; height:12px; border:2px solid var(--ink); border-radius:50%; background:var(--accent); }
 .day-end-plain { margin:var(--space-3) 0 0; color:var(--ink); font-weight:600; font-size:var(--text-l); }
+
+/* ---------- large text ---------- */
+/* The head of breakside.html sets data-text when the screen is less than 20 letters wide, which is from about 120% on most phones. What
+   stands side by side then goes one under the other */
+[data-text="large"] {
+  & :is(.line-open, .row):has(> .number) { grid-template-columns:minmax(0, 1fr); }
+  & :is(.line-open, .row) > .number { text-align:left; }
+  & :is(.line-open, .row, .opens, .trend) > .number small { display:inline; margin-left:var(--space-2); }
+  & .choices { flex-wrap:wrap; }
+  & .choices:not(.stack) > .choice { flex:1 1 auto; padding:var(--space-2) var(--space-4); }
+  & :is(.choices.four, .choices.five) { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  & .choices.days { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  & .how-hard .choice { flex-direction:row; gap:var(--space-2); }
+  & .pair { grid-template-columns:minmax(0, 1fr); }
+  & .limit-area { flex-direction:column; align-items:stretch; }
+  & .segments .choice { flex:1; }
+  /* What a row is set to goes under its name */
+  & .row.tap:has(> .quiet) { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:0; }
+  & .row.tap:has(> .quiet) > .main { grid-column:2; max-width:none; }
+  & .row.tap > .quiet { grid-column:2; max-width:none; font-size:var(--text-s); text-align:left; }
+  & .row.tap:has(> .quiet) > :is(.icon, .turns) { grid-row:1 / 3; }
+  & .row.tap:has(> .quiet) > .icon:first-child { margin-right:var(--space-3); }
+  & .row.tap:has(> .quiet) > :is(.icon, .turns):last-child { grid-column:3; margin-left:var(--space-3); }
+  & .notice > .row > .main { flex:1; }
+  & .preview-head { flex-wrap:wrap; }
+  & .row.tap.trend { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-content:center; gap:0 var(--space-3); padding:var(--space-4) 0; }
+  & .trend > .spark { display:none; }
+  & .trend > :is(.number, .word) { grid-row:2; text-align:left; white-space:normal; }
+  & .trend > .icon { grid-column:2; grid-row:1 / 3; align-self:center; }
+  & .prompt { display:grid; grid-template-columns:minmax(0, 1fr) auto; }
+  & .prompt > .link { grid-row:2; justify-self:start; }
+  /* The disc stays beside the day's name, smaller. Its path would only show as loose dots between the words */
+  & .flight-disc { width:48px; height:63px; }
+  & .flight > .flight-curve { display:none; }
+  & .month-grid > .quiet { font-size:var(--text-across-s); }
+  & .player-ways { flex-wrap:wrap; gap:0 var(--space-6); }
+  & .player-ways .link { font-size:var(--text-s); }
+  /* Long advice under a sheet must not push what is above it out of sight */
+  & .sheet-foot { max-height:45vh; overflow-y:auto; }
+}
 
 /* ---------- motion ---------- */
 /* js/ui/motion.js adds these names for as long as something moves. Times come only from tokens.css */

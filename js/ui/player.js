@@ -19,7 +19,7 @@ import { cuesOf, doneLabel, isPageDone, legOf, pageAfter, pagesLeft, pagesOf, pa
 import { asksWeight, isEnough, logHtml, restHtml, restKey, setsHtml, setsNow, setsSoFar } from './player-sets.js';
 import { addRest, endRestOf, isRestBetween, restIsOf, restSecondsFor, restStartHtml, startRest, stopRest, whenRestEnds } from './rest-timer.js';
 import { primeSound } from './rest-sound.js';
-import { dropSheet, openSheet } from './sheet.js';
+import { dropSheet, isSayingSo, openSheet } from './sheet.js';
 import { playerAt, setPlayerAt } from './view.js';
 import { dropDraft, effortTip, loggedHtml, rowFacts, saveBoxes, wirePanels } from './workout-rows.js';
 
@@ -60,7 +60,7 @@ export function startPlayer(){
 }
 function closePlayer(){
   // The limits are open over it. Closing or saving them draws it again.
-  if(activePanel() !== 'player' || $('.hp-modal.open')) return;
+  if(activePanel() !== 'player' || isSayingSo()) return;
   dropSheet();
   goBack();
 }
@@ -226,7 +226,7 @@ async function finishSet({ d, rows }, r, sets){
   const secs = restSecondsFor(r.ex, r.color);
   startRest(secs, r.ex.name, restKey(r), sets.done + 1 >= sets.least);
   await renderPlayer();
-  $('#hp-said').textContent = 'Set ' + (sets.done + 1) + ' done. Rest for ' + secs + ' seconds.';
+  $('#said').textContent = 'Set ' + (sets.done + 1) + ' done. Rest for ' + secs + ' seconds.';
 }
 // A rest stops when its exercise is no longer asked for: ticked, skipped, swapped, ruled out by a limit or a check-in, or
 // yesterday's. Nothing may call a player back to work that has gone. Asked after every redraw, wherever the player is.
@@ -241,12 +241,12 @@ export async function checkRest(){
 whenRestEnds({
   wanted: isRestWanted,
   // Nothing calls to a player who is saying what hurts.
-  quiet: ()=>!!$('.hp-modal.open') || (!!sheet && sheet.kind !== 'list'),
+  quiet: ()=>isSayingSo() || (!!sheet && sheet.kind !== 'list'),
   // Over while its page is in sight: the next set is there without a tap.
   shown: ()=>{
     if(activePanel() !== 'player' || !onPage || onPage.view !== 'rest' || !playerAt) return false;
     rested = { of: restIsOf(), done: onPage.done };
-    renderPlayer().then(()=>{ $('#hp-said').textContent = 'Rest is over. Next set.'; });
+    renderPlayer().then(()=>{ $('#said').textContent = 'Rest is over. Next set.'; });
     return true;
   }
 });

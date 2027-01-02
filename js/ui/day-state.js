@@ -39,21 +39,21 @@ export function dayStateHtml(dateStr){
   const state = dayState(dateStr), pick = (attr, on, label) => '<button type="button" class="choice" ' + attr +
     ' aria-pressed="' + on + '">' + label + '</button>';
   const level = levelNow(dateStr), playing = state === 'practice' || state === 'game';
-  return '<div class="hp-day-state" data-state-date="' + dateStr + '">' +
+  return '<div class="day-state" data-state-date="' + dateStr + '">' +
     (state === 'event' ? '' : '<div class="choices four" role="group" aria-label="What kind of day">' +
       DAY_STATES.map(([key, name])=>pick('data-state="' + key + '"', key === state, name)).join('') + '</div>') +
     (playing ? '<div class="choices how-hard' + (state === 'practice' ? ' five' : '') + '" role="group" aria-label="How hard">' +
       GAME_LEVELS.filter(gl=>gl.level >= LEAST_LEVEL[state]).map(gl=>pick('data-level="' + gl.level + '"', gl.level === level, levelMark(gl.level) + gl.abbr)).join('') + '</div>' +
-      '<div class="hp-day-state-note">' + esc(GAME_LEVELS[level].label) + '</div>' : '') + '</div>';
+      '<div class="day-state-note">' + esc(GAME_LEVELS[level].label) + '</div>' : '') + '</div>';
 }
 // Every control inside `box`. `done` redraws the screen after a change.
 export function wireDayStates(box, done){
-  $$('.hp-day-state', box).forEach(el=>{
+  $$('.day-state', box).forEach(el=>{
     // What the screen shows. The day itself may have changed since, by a quick first tap or on another device.
     const dateStr = el.dataset.stateDate, drawn = dayState(dateStr);
     const after = async selector => {
       await done();
-      const same = $('.hp-day-state[data-state-date="' + dateStr + '"] ' + selector, box);
+      const same = $('.day-state[data-state-date="' + dateStr + '"] ' + selector, box);
       if(same) same.focus();
     };
     const change = async (to, selector) => {

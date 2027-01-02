@@ -68,7 +68,7 @@ test('a theme picked in another tab changes this one too', () => {
 });
 
 test('it runs before the styles and the app, in words that an old browser knows', () => {
-  assert.ok(head.indexOf('<script>') < head.indexOf('rel="stylesheet"') && head.indexOf('<script>') < head.indexOf('rel="modulepreload"'));
+  assert.ok(head.indexOf('<script>') < head.indexOf('rel="stylesheet"') && !head.includes('rel="modulepreload"'));
   assert.ok(head.indexOf('name="theme-color"') < head.indexOf('<script>'), 'the bar\'s color is there to change');
   assert.doesNotMatch(script, /=>|`|\b(?:let|const|import|async)\b|\?\.|\?\?/);
   // Nothing else decides which theme it is.
@@ -133,7 +133,7 @@ test('after everything on the device is deleted, it is dark at once', () => {
 test('an iPhone\'s white clock has a dark strip on light, over the sheets and under what is all teal', () => {
   const system = read('css/system.css'), layer = (css, name) => Number(css.match(new RegExp('^' + name.replace(/[.#]/g, '\\$&') + ' \\{[^}]*z-index:(\\d+)', 'm'))[1]);
   const strip = Number(tokens.match(/body::before \{[^}]*z-index:(\d+)[^}]*height:env\(safe-area-inset-top\); background:var\(--ink\)/)[1]);
-  for(const under of ['.sheet, .hp-modal', '.top', '.plan-switch', '.player-top']) assert.ok(strip > layer(system, under), under);
+  for(const under of ['.sheet', '.top', '.plan-switch', '.player-top']) assert.ok(strip > layer(system, under), under);
   for(const full of ['.cover', '.finish', '.flash', '#loading']) assert.ok(strip < layer(system, full), full);
   assert.match(system, /:root\[data-theme="light"\] #loading::before \{[^}]*height:env\(safe-area-inset-top\); background:var\(--ink\)/);
 });

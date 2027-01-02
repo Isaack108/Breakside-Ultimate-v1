@@ -218,7 +218,7 @@ async function leaveDeletedAccount(snap){
   if(Sync.user !== user) return;
   await unlink();
   await host.choose('Your cloud data was deleted', 'It was deleted on another device, so this one has stopped syncing. Your data on this device is still here. You can keep using the app without an account.',
-    [{ label:'OK', value:true, cls:'save' }]);
+    [{ label:'OK', value:true, cls: 'do', out: true }]);
 }
 
 function listen(){
@@ -397,7 +397,7 @@ async function linkDevice(user){
     const cloud = entriesIn(found);
     if(hasMarker(found)){
       const next = await host.choose('This account was being deleted', 'Its cloud data was deleted, but the account wasn\'t. You can finish deleting it, or start using it again.',
-        [{ label:'Finish deleting', value:'finish', cls:'save' }, { label:'Use this account again', value:'again', cls:'cancel' }]);
+        [{ label:'Finish deleting', value:'finish', cls: 'do' }, { label:'Use this account again', value:'again', cls: 'plain' }]);
       if(Sync.user !== user) return;
       if(next === 'finish'){ finishOnThisDevice(user).catch(syncFail); return; }
       if(!await accountExists()){ host.toast('That account has already been deleted. You can sign in again to start a new one.', 'warn', 9000); return; }
@@ -413,7 +413,7 @@ async function linkDevice(user){
           'This device also has its own saved data. Which copy should this device use?<br><br>' +
           '<b>Use cloud data</b> — pick this if you have been training on another device. This device\'s current data is replaced (a backup copy is kept on this device).<br><br>' +
           '<b>Replace cloud with this device</b> — pick this if this device has your real history. Your other devices switch to it.',
-          [{label:'Use cloud data', value:'cloud', cls:'save'}, {label:'Replace cloud with this device', value:'device', cls:'cancel'}]);
+          [{label:'Use cloud data', value:'cloud', cls: 'do'}, {label:'Replace cloud with this device', value:'device', cls: 'plain'}]);
       }
     }
     // Signed out, or already linked from another tab, while the question was open.
@@ -457,7 +457,7 @@ export async function syncSignOut(){
   const n = getOutbox().length, wasSignedIn = !!Sync.user;
   if(n && !await host.choose('Some changes haven\'t uploaded yet',
     n + ' saved ' + (n === 1 ? 'item has' : 'items have') + ' not reached your account. Signed out, they stay on this device only. To keep them in your account, connect to the internet and wait for <b>Synced</b> first.',
-    [{label: wasSignedIn ? 'Stay signed in' : 'Cancel', value:false, cls:'save'}, {label: wasSignedIn ? 'Sign out anyway' : 'Continue anyway', value:true, cls:'cancel'}])) return;
+    [{label: wasSignedIn ? 'Stay signed in' : 'Cancel', value:false, cls: 'do', out: true}, {label: wasSignedIn ? 'Sign out anyway' : 'Continue anyway', value:true, cls: 'plain'}])) return;
   await unlink();
   host.toast(wasSignedIn ? 'Signed out. Your data stays on this device.' : 'This device no longer syncs. Your data stays on it.');
 }

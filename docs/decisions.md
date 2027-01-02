@@ -6,6 +6,21 @@ What has been decided and what is known to be broken. Newest entries go at the t
 
 All recorded 2026-12-22, unless an entry gives another date. "Today" describes the code on that date.
 
+### Text follows the phone's size, and nothing is left of the old design
+
+Decided 2027-01-02, in Phase 4's twenty-sixth pull request ([plan](plans/phase-4-cleanup.md)). Our judgment. **The owner hasn't approved it yet.**
+
+- **Text follows the phone's own size, up to twice the usual.** There is no setting for it in *You*: players who need larger text have set their phone to it already. On an iPhone a web page gets it only through Apple's own font (17 px is the usual), so a script in the page's head measures that. Under the usual size the app stays as it is, because 13 px is small enough.
+- **Titles and big numbers stop at a share of the screen's width.** They are large already, and twice that would cut a word in half.
+- **With little room, things go one under the other.** That starts where 20 letters' widths no longer fit across, not at a fixed size, so it also helps a small phone. Until then the layout is the same.
+- **Every question is a sheet in the app's own look,** and no browser box is left. A swipe, a tap outside, Escape and Back give the answer that changes nothing. Two questions have no such answer and stay until one is given: which of two copies to keep, and what to do about an account that was being deleted.
+- **Leaving a half-done check-in, the main button is *Keep going*.** Someone who has just said that they are ill or hurt mustn't lose it to a stray tap. The same goes for *Keep it* when clearing one.
+- **Exercises are called what a beginner can look up:** "Romanian Deadlift" and not "RDL", "Line Sprints" and not "Suicide Sprints". The saved IDs are the same, and the library's search still finds the old words.
+- **The app's files wait until the styles are there.** The browser used to ask for all hundred at once, and the loading screen's styles had to share a weak line with them: 3.4 seconds of nothing on slow 4G, now 0.9. Today is ready 0.1 s later. It matters once per phone, because the offline copy opens in half a second.
+- **The files aren't joined or made smaller.** That needs a build step, which the app [doesn't have](#the-code-is-split-into-es-modules-with-no-build-step).
+- **The second tap of a double tap never answers a question.** Its buttons come up where the one that asked was, so a double tap on *Clear check-in* cleared it. The browser's box didn't have that problem.
+- **A message with *Undo* waits while the keyboard or a screen reader is on it.** It went after a few seconds, also in the middle of being read out.
+
 ### Dark until the player picks light, on each phone by itself
 
 Decided 2027-01-02, in Phase 4's twenty-fifth pull request ([plan](plans/phase-4-light-theme.md)), within the [screen map](specs/screen-map.md#you). Our judgment. The owner approved it on 2027-01-02.

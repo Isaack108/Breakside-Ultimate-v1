@@ -122,7 +122,7 @@ test('a Lighter day trims conditioning and skill to about two-thirds, minutes in
   assert.deepEqual(ids(w, THU).filter(id => /^[sb]/.test(id)), ['s4', 's12', 's14', 'b4']);
   const page = app.doses(day(w, THU), w.rowsByDate[THU]);
   assert.deepEqual(day(w, THU).counts, { red: 0, orange: 0, blue: 3, skill: 2, green: 0 });
-  assert.match(page, /20-27 min Z2 \(trimmed from 30-40 min Z2\)/);
+  assert.match(page, /20-27 min easy \(trimmed from 30-40 min easy\)/);
   assert.match(page, /4x60s, 60s rest \(trimmed from 6x60s\)/);
 });
 

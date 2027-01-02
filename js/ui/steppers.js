@@ -11,13 +11,13 @@ export function stepperHtml(field, value, opts){
   const o = Object.assign({step:1, min:0, max:100, digits:0, def:null, sub:'', nullable:false, aria:null}, opts||{});
   const has = !(value == null || value === '');
   const aria = o.aria || (o.sub && o.sub.indexOf('<') < 0 ? o.sub : field.replace(/([A-Z])/g, ' $1').toLowerCase());
-  return '<div class="hp-stepper grow" data-stepper="' + field + '" data-step="' + o.step + '" data-min="' + o.min +
+  return '<div class="stepper" data-stepper="' + field + '" data-step="' + o.step + '" data-min="' + o.min +
     '" data-max="' + o.max + '" data-digits="' + o.digits + '" data-default="' + (o.def == null ? o.min : o.def) + '">' +
-    '<button class="hp-step-btn" data-delta="-1" type="button" aria-label="Decrease ' + esc(aria) + '">&minus;</button>' +
-    '<div class="hp-step-val"><input class="hp-step-input" data-step-val type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"' +
+    '<button class="step" data-delta="-1" type="button" aria-label="Decrease ' + esc(aria) + '">&minus;</button>' +
+    '<div class="step-value"><input class="step-input" data-step-val type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"' +
       ' placeholder="—" aria-label="' + esc(aria) + '" value="' + (has ? stepFmt(value, o.digits) : '') + '">' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</div>' +
-    '<button class="hp-step-btn" data-delta="1" type="button" aria-label="Increase ' + esc(aria) + '">+</button>' +
-    (o.nullable ? '<button class="hp-step-clear" data-step-clear type="button">n/a</button>' : '') +
+    '<button class="step" data-delta="1" type="button" aria-label="Increase ' + esc(aria) + '">+</button>' +
+    (o.nullable ? '<button class="step-clear" data-step-clear type="button">n/a</button>' : '') +
     '</div>';
 }
 export function wireSteppers(ctx, state, onChange){
@@ -50,7 +50,7 @@ export function wireSteppers(ctx, state, onChange){
     valEl.onkeydown = (e)=>{ if(e.key === 'Enter') valEl.blur(); };
     valEl.onclick = (e)=> e.stopPropagation();
     valEl.onfocus = ()=>{ try { valEl.select(); } catch(e){} };
-    $$('.hp-step-btn', st).forEach(b=>{
+    $$('.step', st).forEach(b=>{
       b.onclick = (e)=>{
         e.stopPropagation();
         const raw = state[field];

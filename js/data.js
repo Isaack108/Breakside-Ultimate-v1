@@ -30,16 +30,16 @@ export const EXERCISES = {
     ]},
     { key:'unilateral', label:'One leg at a time', units:2, list:[
       {id:'o4', name:'Bulgarian Split Squat', vol:'4x6/side, 3010', ben:'One-leg strength for cutting'},
-      {id:'o5', name:'Single-Leg RDL', vol:'3x8/side', ben:'Balance, and hamstring strength for stopping'},
+      {id:'o5', name:'Single-Leg Romanian Deadlift', vol:'3x8/side', ben:'Balance, and hamstring strength for stopping'},
       {id:'o6', name:'Weighted Step-Up', vol:'3x8/side', ben:'One-leg strength for cuts and layout takeoffs'},
       {id:'o7', name:'Loaded Walking Lunge', vol:'3x10/side', ben:'One-leg strength that lasts through cut after cut'}
     ]},
     { key:'upper_pull', label:'Pulls', units:1, list:[
       {id:'o8', name:'Pull-Ups / Rows', vol:'4x6-8', ben:'Upper-back strength, and control when you reach for a disc'},
-      {id:'o9', name:'Single-Arm DB Row', vol:'3x10/side', ben:'Back strength, one side at a time, and a steadier throwing arm'}
+      {id:'o9', name:'Single-Arm Dumbbell Row', vol:'3x10/side', ben:'Back strength, one side at a time, and a steadier throwing arm'}
     ]},
     { key:'upper_push', label:'Pushes', units:1, list:[
-      {id:'o10', name:'Incline DB Bench Press', vol:'4x8', ben:'Chest and shoulder strength'},
+      {id:'o10', name:'Incline Dumbbell Bench Press', vol:'4x8', ben:'Chest and shoulder strength'},
       {id:'o11', name:'Landmine Press', vol:'3x8/side', ben:'Pushing strength, and steady shoulders when you reach'}
     ]},
     { key:'core_power', label:'Trunk and turning power', units:1, list:[
@@ -91,7 +91,7 @@ export const EXERCISES = {
     { key:'top_speed', label:'Top speed', units:2, list:[
       {id:'r1', name:'Max Velocity Sprints', vol:'4-6x, 3-5min rest', tier:'advanced', ben:'Top speed, to get away deep for hucks'},
       {id:'r2', name:'Flying 30s', vol:'4x30m fly, 4 min rest', tier:'advanced', ben:'Running at top speed, with a run-in to build up to it'},
-      {id:'r11', name:'Resisted Sled Sprints (10% BW)', vol:'5x20m, full rest', tier:'advanced', ben:'A harder push in the first three steps'},
+      {id:'r11', name:'Light Sled Sprints (10% of your weight)', vol:'5x20m, full rest', tier:'advanced', ben:'A harder push in the first three steps'},
       {id:'r12', name:'Band-Assisted Overspeed Sprints', vol:'4x30m, 4 min rest', tier:'advanced', ben:'Faster steps than you can manage by yourself'},
       {id:'r24', name:'Relaxed Flying 10s', vol:'2-4x10m fly, 4 min rest', swapOnly:true, ben:'Your first fast running, kept relaxed and built up slowly'},
       {id:'r25', name:'Fast Flying 10s', vol:'3-4x10m fly, 4-5 min rest', tier:'build', swapOnly:true, ben:'Close to top speed for a moment at a time, once relaxed runs are routine'},
@@ -136,15 +136,15 @@ export const EXERCISES = {
     // only seen on old days.
     { key:'rsa', label:'Repeat sprints', units:2, list:[
       {id:'b1', name:'Repeat Sprints (20 m)', vol:'2x(6x20m), 30s rest, 3 min between sets', tier:'build', step:'repeats', ben:'Sprint after sprint without slowing down, as late in a long point'},
-      {id:'b8', name:'Suicide Sprints (10-20-30m)', vol:'6 reps, 30s rest', tier:'advanced', swapOnly:true, ben:'Repeat sprints that get longer, as cuts do'}
+      {id:'b8', name:'Line Sprints (10-20-30m)', vol:'6 reps, 30s rest', tier:'advanced', swapOnly:true, ben:'Repeat sprints that get longer, as cuts do'}
     ]},
     { key:'shuttle_conditioning', label:'Shuttles', units:2, tier:'advanced', list:[
       {id:'b2', name:'Shuttle Run Ladders', vol:'4-6 reps, 90s rest', swapOnly:true, ben:'Turning again and again while tired'},
       {id:'b9', name:'300-Yard Shuttle Repeats', vol:'4 reps, 3 min rest', swapOnly:true, ben:'Longer repeat sprints, for the end of long points'}
     ]},
     { key:'aerobic_base', label:'Long and easy', units:1, list:[
-      {id:'b4', name:'Long Aerobic Run/Bike', vol:'30-40 min Z2', ben:'Recovering faster between points'},
-      {id:'b10', name:'Easy Bike or Swim (Z2)', vol:'30-40 min Z2', ben:'Easy fitness with no impact, for legs that are sore from practice'}
+      {id:'b4', name:'Long Aerobic Run/Bike', vol:'30-40 min easy', ben:'Recovering faster between points'},
+      {id:'b10', name:'Easy Bike or Swim', vol:'30-40 min easy', ben:'Easy fitness with no impact, for legs that are sore from practice'}
     ]},
     { key:'tempo', label:'Tempo runs', units:1, list:[
       {id:'b3', name:'Tempo Runs (under 70%)', vol:'10x100m, 30s rest', ben:'Running fitness that leaves you fresh'}
@@ -160,8 +160,8 @@ export const EXERCISES = {
     ]},
     { key:'game_sim_rsa', label:'As long as your points', units:2, tier:'advanced', list:[
       {id:'b20', name:'Point-Length Repeats (your logged points)', dyn:'point_repeat', vol:'', ben:'Work and rest as long as the points you logged'},
-      {id:'b21', name:'Point-Length Shuttle Sim', dyn:'point_shuttle', vol:'', swapOnly:true, ben:'As long as your points, with turns in every run'},
-      {id:'b22', name:'Back-to-Back Point Sim (no sub)', dyn:'point_b2b', vol:'', ben:'Two points in a row with no sub, the hardest thing a tournament asks'}
+      {id:'b21', name:'Point-Length Shuttles', dyn:'point_shuttle', vol:'', swapOnly:true, ben:'As long as your points, with turns in every run'},
+      {id:'b22', name:'Two Points in a Row (no sub)', dyn:'point_b2b', vol:'', ben:'Two points in a row with no sub, the hardest thing a tournament asks'}
     ]}
   ],
   skill: [
@@ -241,16 +241,16 @@ export const EXERCISES = {
   green: [
     { key:'mobility_joint', label:'Mobility', units:1, list:[
       {id:'g3', name:'90/90 Hip Switches', vol:'3x8/side', ben:'Looser hips for low, wide cuts'},
-      {id:'g4', name:'Ankle CARs + Banded Mob', vol:'2x10/side', ben:'Looser ankles for cutting and landing'},
+      {id:'g4', name:'Ankle Circles and Band Stretch', vol:'2x10/side', ben:'Looser ankles for cutting and landing'},
       {id:'g5', name:'Thoracic Spine Rotation', vol:'2x8/side', ben:'A back that turns easily when you throw'},
-      {id:'g6', name:'World Greatest Stretch', vol:'2x5/side', ben:'Loosens the whole body'}
+      {id:'g6', name:'World\'s Greatest Stretch', vol:'2x5/side', ben:'Loosens the whole body'}
     ]},
     { key:'tissue_prep', label:'Foam rolling and massage', units:1, list:[
       {id:'g7', name:'Foam Roll / Fascia Release', vol:'5-10 min', ben:'Eases tight, sore muscles'},
       {id:'g11', name:'Lacrosse Ball Trigger Point (calves/glutes)', vol:'5-8 min', ben:'Reaches the sore spots that a foam roller misses'}
     ]},
     { key:'core_stability_iso', label:'Trunk control', units:1, list:[
-      {id:'g9', name:'Pallof Press (iso hold)', vol:'3x10s x8', ben:'Practice at keeping your trunk still'},
+      {id:'g9', name:'Pallof Press (hold)', vol:'3x10s x8', ben:'Practice at keeping your trunk still'},
       {id:'g10', name:'Bird Dog / Dead Bug', vol:'2x8/side', ben:'Moving your arms and legs while your back stays still'}
     ]},
     { key:'downshift', label:'Winding down', units:1, list:[
@@ -574,8 +574,8 @@ export const HOW_TO = {
   g3: ['Sit on the floor with both knees bent at 90°, one leg in front of you and one out to the side.',
        'Keeping your feet on the floor, rotate both knees over to the other side to switch positions.',
        'Sit tall and move slowly. Use your hands for support if you need to.'],
-  g4: ['Circles (CARs): lift one foot and slowly draw the biggest circle you can with the ankle, 5 each direction, moving only the ankle.',
-       'Banded mob: loop a band low around the front of your ankle, anchored behind you. In a half-kneel with that foot flat, rock the knee forward over your toes, heel down.',
+  g4: ['Circles: lift one foot and slowly draw the biggest circle you can with the ankle, 5 each direction, moving only the ankle.',
+       'Band stretch: loop a band low around the front of your ankle, anchored behind you. In a half-kneel with that foot flat, rock the knee forward over your toes, heel down.',
        'Do 10 rocks per side. No band? Do the rocks without one.'],
   g5: ['Lie on your side with your knees bent to 90° and stacked, arms straight out in front with your hands together.',
        'Open the top arm up and over to the other side, following it with your eyes and turning through your upper back while your knees stay down.',
@@ -599,7 +599,7 @@ export const HOW_TO = {
        'Or take an easy 5–10 minute walk breathing only through your nose.',
        'You should feel calmer by the end.'],
   g15: ['Jog easily for 2–3 minutes, then do skips, side shuffles, carioca and backpedals across about 20 m.',
-        'Dynamic mobility, about 5 each side: leg swings, walking lunges with a twist, World Greatest Stretch.',
+        'Dynamic mobility, about 5 each side: leg swings, walking lunges with a twist, World\'s Greatest Stretch.',
         'Activation, then ramp up: 10 glute bridges and 10 sideways steps each way with a band around your ankles (or 10 lateral lunges), then 3–4 build-up runs to 80–90% before any sprinting or cutting.'],
   g16: ['Row, bike, jog or march on the spot easily for 3–5 minutes.',
         'Mobility, about 5 each side: 90/90 hip switches, ankle rocks and thoracic rotations.',

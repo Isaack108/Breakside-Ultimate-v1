@@ -345,10 +345,10 @@ test('the page for under 18s offers what someone has saved, and an account they 
   const page = async seed => html(await open(seed), 'not-yet');
   const fresh = await page({}), trained = await page(TRAINED), linked = await page(LINKED);
   assert.match(fresh, /nothing was saved/);
-  assert.doesNotMatch(fresh, /setup-backup|hp-sync-card/);
+  assert.doesNotMatch(fresh, /setup-backup|sync-card/);
   assert.match(trained, /setup-backup[\s\S]*setup-delete/);
-  assert.doesNotMatch(trained, /nothing was saved|hp-sync-card/);
-  assert.match(linked, /hp-sync-card/);
+  assert.doesNotMatch(trained, /nothing was saved|sync-card/);
+  assert.match(linked, /sync-card/);
   assert.doesNotMatch(linked, /nothing was saved|setup-delete/);
 });
 test('someone who trains is told why, sees their choice, and is not offered Regular', async () => {

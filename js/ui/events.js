@@ -4,11 +4,12 @@ import { addDays, daysBetween, esc, formatShort, isDate } from '../util.js';
 import { FULL_TAPER_DAYS, isMainEvent, taperLength, usualTaper } from '../engine/calendar.js';
 import { mainEventProblem, TAPER_PRACTICE, taperChoices } from '../engine/taper.js';
 import { events, saveEvents, saveSettings, setEvents, settings, todayStr } from '../storage/state.js';
-import { $, $$, choose, dropUndo, offerUndo, toast } from './dom.js';
+import { $, $$, dropUndo, offerUndo, toast } from './dom.js';
 import { icon, remark } from './icons.js';
 import { monthOf } from './month.js';
 import { watch } from './motion.js';
 import { eventOnPage, goBack, openPage, rerenderActive, turnToEvent } from './panels.js';
+import { choose } from './sheet.js';
 import { setCalMonthAnchor } from './view.js';
 import { spanOf } from './week-words.js';
 
@@ -131,7 +132,7 @@ async function deleteEvent(id){
   // Taking away days that are behind the player changes how they count, and a message can't put that back.
   const asks = hasRested(ev);
   if(asks && !await choose('Delete ' + ev.name + '?', '<p>' + (openAnswers(ev).begun ? 'The days you played and rested then count as ordinary days, so they can turn into missed ones.' : 'The days you have rested for it then count as ordinary days, so they can turn into missed ones.') + ' This can\'t be undone.</p>',
-    [{ label: 'Delete', value: true, cls: 'cancel' }, { label: 'Keep it', value: false, cls: 'save' }])) return;
+    [{ label: 'Delete', value: true, cls: 'plain' }, { label: 'Keep it', value: false, cls: 'do', out: true }])) return;
   dropUndo();
   eventDraft = null;
   setEvents(events.filter(x=>x.id !== id));
@@ -141,7 +142,7 @@ async function deleteEvent(id){
   offerUndo('Deleted ' + ev.name, async ()=>{
     if(!eventById(id)){ setEvents(events.concat(ev)); await saveEvents(); }
     await rerenderActive();
-    $('#hp-said').textContent = 'Undone.';
+    $('#said').textContent = 'Undone.';
   });
 }
 // Leaving by any way but the main button keeps what was typed, and says so. panels.js calls it whenever no event is open.

@@ -94,10 +94,10 @@ test('four weeks of check-ins are loaded, which the count of low weeks needs', a
 
 // ---------- trims ----------
 test('low readiness cuts sets and caps lift effort', () => {
-  const sets = s => ['4x5', '3x8/side', '4-6x, 3-5min rest', '30-40 min Z2'].map(v => app.call('adjustVolForReadiness', v, s));
-  assert.deepEqual(sets(1), ['4x5', '3x8/side', '4-6x, 3-5min rest', '30-40 min Z2']);
-  assert.deepEqual(sets(0.67), ['3x5', '2x8/side', '3-4x, 3-5min rest', '30-40 min Z2']);
-  assert.deepEqual(sets(0.4), ['2x5', '1x8/side', '2x, 3-5min rest', '30-40 min Z2']);
+  const sets = s => ['4x5', '3x8/side', '4-6x, 3-5min rest', '30-40 min easy'].map(v => app.call('adjustVolForReadiness', v, s));
+  assert.deepEqual(sets(1), ['4x5', '3x8/side', '4-6x, 3-5min rest', '30-40 min easy']);
+  assert.deepEqual(sets(0.67), ['3x5', '2x8/side', '3-4x, 3-5min rest', '30-40 min easy']);
+  assert.deepEqual(sets(0.4), ['2x5', '1x8/side', '2x, 3-5min rest', '30-40 min easy']);
   const cap = s => ['RPE 6-7', 'RPE 7-8', 'RPE 8-9'].map(label => app.call('readinessRpeCap', label, s));
   assert.deepEqual(cap(0.67), ['RPE 6', 'RPE 7', 'RPE 7']);
   assert.deepEqual(cap(0.4), ['RPE 6', 'RPE 6', 'RPE 6']);

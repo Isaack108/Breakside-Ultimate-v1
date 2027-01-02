@@ -148,18 +148,18 @@ const account = (app, { state, user = null, linked = false, deleting = null }) =
 };
 test('the account page has one main button at most, and every way out of trouble', async () => {
   const app = await open(), ids = html => Array.from(html.matchAll(/<button type="button" class="button[^"]*" id="([\w-]+)"/g), m => m[1]);
-  const OUT = ['backup-first', 'hp-delete-device'], ALL = ['hp-sync-now', 'hp-sync-signout', 'backup-first', 'hp-delete-account'];
+  const OUT = ['backup-first', 'delete-device'], ALL = ['sync-now', 'sync-signout', 'backup-first', 'delete-account'];
   for(const [about, state, buttons, main] of [
     ['no cloud here', { state: 'unconfigured' }, OUT, 0],
-    ['never signed in', { state: 'signed-out' }, ['hp-sync-signin', ...OUT], 1],
-    ['signed out by itself', { state: 'signed-out', linked: true }, ['hp-sync-signin', 'hp-sync-signout'], 1],
+    ['never signed in', { state: 'signed-out' }, ['sync-signin', ...OUT], 1],
+    ['signed out by itself', { state: 'signed-out', linked: true }, ['sync-signin', 'sync-signout'], 1],
     ['synced', { state: 'synced', user: PERSON, linked: true }, ALL, 0],
     ['offline', { state: 'offline', user: PERSON, linked: true }, ALL, 0],
     ['an error', { state: 'error', user: PERSON, linked: true }, ALL, 0],
-    ['an error before signing in', { state: 'error' }, ['hp-sync-signin', ...OUT], 1],
-    ['deleting', { state: 'deleting', user: PERSON, linked: true, deleting: { step: 'data' } }, ['hp-delete-finish', 'hp-sync-now', 'backup-first'], 1],
-    ['deleting, the account is left', { state: 'deleting', user: PERSON, linked: true, deleting: { step: 'account' } }, ['hp-delete-finish', 'hp-delete-keep', 'backup-first'], 1],
-    ['deleting, signed out', { state: 'deleting', linked: true, deleting: { step: 'account' } }, ['hp-delete-finish', 'hp-sync-signout', 'backup-first'], 1]
+    ['an error before signing in', { state: 'error' }, ['sync-signin', ...OUT], 1],
+    ['deleting', { state: 'deleting', user: PERSON, linked: true, deleting: { step: 'data' } }, ['delete-finish', 'sync-now', 'backup-first'], 1],
+    ['deleting, the account is left', { state: 'deleting', user: PERSON, linked: true, deleting: { step: 'account' } }, ['delete-finish', 'delete-keep', 'backup-first'], 1],
+    ['deleting, signed out', { state: 'deleting', linked: true, deleting: { step: 'account' } }, ['delete-finish', 'sync-signout', 'backup-first'], 1]
   ]){
     const html = account(app, state);
     assert.deepEqual(ids(html), buttons, about);
@@ -184,7 +184,7 @@ test('a backup has its own page, which warns only when there is no other copy', 
   assert.match(says('offline', true, ''), /may have changes that are nowhere else/);
   app.run("metaSet('lastBackupAt', new Date('2026-03-02T12:00').getTime())", 'metaSet');
   assert.equal(app.call('backupWords'), 'Mon, Mar 2');
-  assert.doesNotMatch(html, /hp-delete/);
+  assert.doesNotMatch(html, /delete-/);
 });
 test('what the app says about deleting and backing up names pages that exist', () => {
   const said = ['js/app.js', 'js/storage/account.js', 'js/storage/local.js', 'js/ui/how-it-works.js', 'privacy.html', 'README.md'].map(read).join('\n');

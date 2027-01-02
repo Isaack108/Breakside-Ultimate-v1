@@ -39,6 +39,11 @@ test('the page preloads every module, and only modules that exist', () => {
   const html = fs.readFileSync(path.join(ROOT, 'breakside.html'), 'utf8');
   const preloaded = Array.from(html.matchAll(/<link rel="modulepreload" href="(.*?)">/g), m => m[1]).sort();
   assert.deepEqual(preloaded, files.concat('vendor/tabler/icons.js'));
+  // In the head they would compete with the styles on a weak signal: see "Start-up" in docs/plans/phase-4-cleanup.md.
+  const [, list, script] = html.match(/<template id="ahead">([\s\S]*?)<\/template>\s*<script>(.*?)<\/script>/);
+  assert.equal(list.match(/modulepreload/g).length, preloaded.length, 'all of them wait in the template');
+  assert.match(script, /^document\.head\.appendChild\(document\.getElementById\('ahead'\)\.content\);$/);
+  assert.ok(html.indexOf('id="loading"') < html.indexOf('<template id="ahead">'), 'after the loading screen');
 });
 
 test('every module is used, or is waiting for its screen', () => {

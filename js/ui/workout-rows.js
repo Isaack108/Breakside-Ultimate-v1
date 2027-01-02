@@ -7,7 +7,7 @@ import { restingUp, toGo } from '../engine/calendar.js';
 import { onDay } from '../engine/equipment.js';
 import { isHardWork } from '../engine/hard-days.js';
 import { LANDING_CAT } from '../engine/landing.js';
-import { LIFT_KINDS, liftLogDefaults, liftTarget, PAIRS, startWeight } from '../engine/lifting.js';
+import { liftLogDefaults, startWeight } from '../engine/lifting.js';
 import { EASE_SCALE, easedAreas, sprintNote, trimMinutes, warmUpNote } from '../engine/limits.js';
 import { isStopOrCut } from '../engine/planner.js';
 import { BUILD_UPS, hasSoreSpot, isEasyScale, isLighterScale, isTrimmed } from '../engine/readiness.js';
@@ -23,22 +23,11 @@ import { dayMark, icon } from './icons.js';
 import { startRest } from './rest-timer.js';
 import { stepperHtml, wireSteppers } from './steppers.js';
 
-// Chips and summaries describe what is actually prescribed: the number of
-// exercises per pillar. The old unit-based labels called 4–6 strength units
-// "Full Session+" although they produce the same six exercises as three.
-export const exerciseCount = n => n + ' exercise' + (n === 1 ? '' : 's');
-function pillarCount(d, color){ return d.rows ? d.rows.filter(r=>r.color === color).length : d.counts[color] || 0; }
 // How much a check-in, time away or a limit takes out of a lift. Under 1, the effort drops too.
 const effortScale = (d, ex) => Math.min(d.readinessScale ? d.readinessScale.scale : 1, d.back ? d.back.share : 1, ex && d.dateStr >= todayStr && easedAreas(ex).length ? EASE_SCALE : 1);
-// The day's lifting effort, or '' when a limit makes one lift easier than another: the rows then say it.
-function dayEffort(d){
-  const lifts = (d.rows || []).filter(r=>r.color === 'orange').map(r=>r.ex), pair = lifts.find(ex=>PAIRS[ex.id]);
-  const scales = new Set(lifts.map(ex=>effortScale(d, ex)));
-  return scales.size > 1 ? '' : effortText(liftTarget(d, pair), scales.size ? Array.from(scales)[0] : effortScale(d));
-}
 // One sprint exercise at full effort. Not for a day made smaller, or one of stops and cuts.
 const lowSpeed = (d, n) => n === 1 && !isTrimmed(d) && !d.back && !(d.rows && d.rows.some(r=>r.color === 'red' && (isStopOrCut(r.catKey) || r.ex.id === BUILD_UPS)));
-const chip = (text, mark = '', kind = '') => '<div class="hp-chip' + (kind ? ' ' + kind : '') + '">' + mark + '<span>' + text + '</span></div>';
+const chip = (text, mark = '', kind = '') => '<div class="tag' + (kind ? ' ' + kind : '') + '">' + mark + '<span>' + text + '</span></div>';
 function easingChips(d){
   let html = '';
   if(d.taper && !d.status.isOff) html += chip(esc(restingUp(d.taper.event, d.taper.daysOut)), icon('trending-down', 's'));
@@ -81,8 +70,7 @@ const lacksNote = d => [d.noField ? 'No field: no sprints, hard cuts, games or d
   d.noLifts ? 'No lift here: it is on another day if a safe one was free.' : '',
   d.gear ? 'No gym: ' + (d.gear === 'none' ? 'nothing here needs equipment.' : 'nothing here needs more than dumbbells.') : ''].filter(Boolean).join(' ');
 // Which way to do it and how hard: full-strength, because it keeps players safe.
-export const tip = html => '<div class="hp-ex-tip">' + html + '</div>';
-const isStepLift = r => LIFT_KINDS.indexOf(r.catKey) >= 0;
+export const tip = html => '<div class="tip">' + html + '</div>';
 // What a day gives each exercise: its dose after the check-in and the limits, its notes, and what was logged.
 // The check-in trims sets on any day, frozen or not: a frozen plan stores
 // the exercises, not their sets, so skipping the trim on frozen days put the
@@ -105,20 +93,20 @@ export function rowFacts(d, r){
 }
 export const effortTip = (d, r, { effortCut }) => r.rpeTarget ? tip(effortCut < 1 ? '<b>' + (d.dateStr === todayStr ? 'Today' : 'This day') + ':</b> ' + effortText(r.rpeTarget, effortCut, r.ex)
   : '<b>' + (d.phase === 'inseason' && (d.lifts === 'steady' || d.lifts === 'light') ? 'In-season' : 'Week ' + r.progWeek) + ':</b> ' + effortText(r.rpeTarget, 1, r.ex) + ' ' + effortNote(r.rpeTarget)) : '';
-export const loggedHtml = ({ logRec, prevLog }) => logRec ? '<div class="hp-load-prev logged">Logged: ' + logRec.w + ' x ' + logRec.reps + ', how hard ' + logRec.rpe +
+export const loggedHtml = ({ logRec, prevLog }) => logRec ? '<div class="last-set logged">Logged: ' + logRec.w + ' x ' + logRec.reps + ', how hard ' + logRec.rpe +
     (epley1RM(logRec.w, logRec.reps, logRec.rpe) ? ' · estimated best ' + epley1RM(logRec.w, logRec.reps, logRec.rpe) : '') + '</div>'
-  : prevLog ? '<div class="hp-load-prev">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ', how hard ' + prevLog.rpe + '</div>' : '';
+  : prevLog ? '<div class="last-set">Last time: ' + prevLog.w + ' x ' + prevLog.reps + ', how hard ' + prevLog.rpe + '</div>' : '';
 // The three boxes, with what was typed, logged or lifted last time in them.
 export function logBoxesHtml(d, r, { logRec, prevLog }){
   const logDef = liftLogDefaults(d), now = draftFor(d.dateStr, r.slotKey, r.ex.id) || logRec || prevLog;
-  return '<div class="hp-load-grid">' +
+  return '<div class="log-boxes">' +
       stepperHtml('w', now ? now.w : null, {step:5, min:0, max:800, def: prevLog ? prevLog.w : startWeight(r.ex.id), sub:'weight'}) +
       stepperHtml('reps', now ? now.reps : logDef.reps, {step:1, min:1, max:30, def:logDef.reps, sub:'reps'}) +
       stepperHtml('rpe', now ? now.rpe : logDef.rpe, {step:0.5, min:5, max:10, digits:1, def:logDef.rpe, sub:'how hard'}) +
     '</div>';
 }
 export function logPanelInner(d, r, facts){
-  return '<div class="hp-swap-hint" style="margin:0 0 8px;">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</div>' + logBoxesHtml(d, r, facts) +
+  return '<p class="quiet">What you actually lifted, so you can see it go up over the weeks. ' + HOW_HARD + '</p>' + logBoxesHtml(d, r, facts) +
     '<div class="acts"><button type="button" class="button" data-role="load-save">Save weight</button>' +
       (facts.logRec ? '<button type="button" class="button" data-role="load-clear">Delete</button>' : '') + '</div>';
 }

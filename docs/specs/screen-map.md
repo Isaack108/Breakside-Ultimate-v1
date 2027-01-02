@@ -347,6 +347,11 @@ Behind the avatar. One list, each row with its current setting. A row opens its 
 
 Stage overrides and *Return to Foundation* move to the stage page in Progress, behind a confirmation, as now.
 
+## Every screen
+
+- **Text follows the phone's own size,** up to twice the usual. Where there is too little room, what stood side by side goes one under the other. [Built in PR 26](../decisions.md#text-follows-the-phones-size-and-nothing-is-left-of-the-old-design).
+- **A question is a sheet** with its answers as buttons, never a browser box. A swipe, a tap outside, Escape and Back change nothing. A question that needs an answer stays.
+
 ## Motion and haptics
 
 **The app should feel alive, not like a page with small effects added** ([owner feedback](#owner-feedback-to-address)). Everything that changes on screen moves from where it was to where it goes, and every tap gets an answer at once. PR 4 has to show this on today's screens, in every row below that they already have, not only on a sample page.
